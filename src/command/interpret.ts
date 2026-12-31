@@ -161,9 +161,13 @@ function staysailsReefed(line: string, ctx: ParseContext): Interpretation | null
 /** A line nothing could read as it stands, put as the orders it is made of (free-words.ts); null if it is not to be made out. */
 function inFreeWords(line: string, ctx: ParseContext): Interpretation | null {
   const order = (words: string) => { const r = readAsTyped(words, ctx); return !r.unresolved && r.reply.kind === "directive"; };
-  const words = freeWords(line, ctx, order);
+  // An order that wants only its vessel is asked of ("run away": from which?), when nothing in the line is an order whole.
+  const asks = (words: string) => { const r = readAsTyped(words, ctx); return !r.unresolved && r.reply.kind === "clarify" && !/^I (?:see|know of) no/.test(r.reply.question); };
+  const words = freeWords(line, ctx, order) ?? freeWords(line, ctx, asks);
   const r = words ? readAsTyped(words, ctx) : null;
-  if (!r || r.unresolved || r.reply.kind !== "directive") return null;
+  if (!r || r.unresolved) return null;
+  if (r.reply.kind === "clarify") return r;
+  if (r.reply.kind !== "directive") return null;
   const to = normaliseIn(line, ctx).to;
   if (to) r.reply.directive.to = to;
   return r;

@@ -967,11 +967,12 @@ export function dayComplete(w: World): boolean {
   });
 }
 
-/** The escorts that have not struck, by name, nearest first in the convoy's order: why the day cannot yet be ended. */
-export function escortsNotStruck(w: World): string[] {
+/** The escorts that have not struck, by name (null when we've not made hers out), nearest first in the convoy's order: why the day cannot yet be ended. */
+export function escortsNotStruck(w: World): { id: string; name: string | null }[] {
   const c = w.convoy;
   if (!c) return [];
-  return c.vessels.filter((x) => x.role === "escort" && !vesselOf(w, x.id)?.rulings?.beaten).map((x) => spokenName(w, x.id) ?? vesselOf(w, x.id)?.ship.name ?? x.id);
+  return c.vessels.filter((x) => x.role === "escort" && !vesselOf(w, x.id)?.rulings?.beaten)
+    .map((x) => ({ id: x.id, name: spokenName(w, x.id)?.replace(/^(?:the|a) .*/, "") || null }));
 }
 
 /**

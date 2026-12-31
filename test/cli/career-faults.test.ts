@@ -103,6 +103,9 @@ describe("the letters and the papers (T83, C1, C7 to C9)", () => {
     const prison = firstCommandLetter(newCareer("Thomas Hale"), w);
     expect(prison.lines[0]).toMatch(/^ *Sir, it is with the deepest regret/);
     expect(prison.lines.join(" ")).not.toMatch(/The French are aboard|written from a French prison:/);
+    // His own letter, and it stops where he signed it: the court martial is not in it, nor the game's bracket (mission-1-newcomer.md).
+    expect(prison.lines.at(-1)).toMatch(/humble servant\.$/);
+    expect(prison.lines.join(" ")).not.toMatch(/court martial|The career/);
     expect(ours(w)).toBeTruthy();
   });
 

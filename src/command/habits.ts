@@ -121,4 +121,42 @@ export const HABITS: readonly HabitRow[] = [
   [/^(?:what(?:'s| is)) (?:our )?quarters status$|^(?:what(?:'s| is)|how(?:'s| is)) (?:status|state) of quarters$/, "are we at quarters"],
   [/^what(?:'s| is) (?:our )?(?:draught|draft)(?: (?:on|of|in|aboard) .+)?$/, "what's our draught"],
   [/^what(?:'s| is) (?:our )?(?:bearing|distance|range|course|speed|bearing and distance|bearing and range|distance and bearing|range and bearing|course and speed|speed and course)(?: (?:from|to|of)) (.+)$|^what(?:'s| is) (.+?)'s? (?:bearing|distance|range|course|speed|course and speed|speed and course|bearing and distance)$/, "what do you make of $1$2"],
+  // The first mission by a stranger (docs/review/mission-1-newcomer.md): what he asks of the enemy, of his own fire, and of those he has lost.
+  [/^(?:what|which)(?: (?:should|shall|must|do) (?:we|i))? do (?:next|first|now)$|^(?:what should|what shall|what must) (?:we|i) do (?:next|first|now)$|^what (?:next|now)$|^how (?:do|can|could|shall|should|will) (?:we|i) (?:beat|win|fight|sink|take|capture|defeat)(?: (?:her|them|him|this|it|enemy|fight))?$/, "what do i do now"],
+  [/^(?:search|look|go looking|hunt|go) (?:for|after) (?:convoy|them|(?:french )?merchantmen|merchants|merchant ships|others|rest(?: of them)?|enemy|french)(?: again)?$|^find (?:convoy|them|merchantmen|merchants|enemy|french)(?: again)?$/, "what do i do now"],
+  [/^(?:are|is) (?:we|she|it|they)(?: (?:now|yet))? (?:in|within|inside) (?:gun |firing |cannon )?(?:range|reach|shot|gunshot)(?: now| yet)?$|^(?:can|could|will) (?:we|our guns|guns) (?:hit|reach|shoot|fire at) (?:her|them)(?: from here| now| yet)?$/, "do the guns bear"],
+  [/^(?:are|is) we (?:in|within|inside) (?:gun |firing |cannon )?(?:range|reach|shot|gunshot) (?:of|to|with) (.+?)(?: now| yet)?$|^is (.+?) (?:in|within|inside) (?:gun |firing |cannon )?(?:range|reach|shot|gunshot)(?: now| yet)?$/, "do the guns bear on the $1$2"],
+  [/^(?:which way|where away|whereabouts|in which direction|what direction)(?: (?:is|are|'s))? (.+?)(?: now)?$/, "what do you make of $1", 1],
+  [/^(?:did|have|are|do) we (?:hit|hitting|hurt|hurting|damage|damaged|harm|harmed|struck)(?: (.+?))?(?: (?:yet|at all|much|badly))?$/, "what do you make of $1", 1],
+  [/^how (?:badly|much|bad|hard|well)(?: (?:is|are|has|have))? (.+?)(?: been)? (?:hurt|damaged|hit|holed|battered|knocked about|harmed|doing|standing it)(?: now)?$/, "what do you make of $1", 1],
+  [/^what (?:damage|harm|hurt)(?: (?:have|has|did|do|is))?(?: (?:we|our guns))?(?: (?:done|do|did|doing))? (?:to|on) (.+)$|^what (?:damage|harm) have we done (.+)$/, "what do you make of $1$2"],
+  [/^what(?:'s| is| will| would| does)? (.+?) (?:do|doing|going to do|up to|about|intend|intend to do|want|mean to do)(?: (?:next|now))?$/, "what do you make of $1", 1],
+  [/^(?:is|are) (.+?) still (?:ours|our prize|ours to keep|with us)$/, "is $1 ours", 1],
+  [/^why (?:have|has|are|did|do|is) (?:we|you|she|ship|master)(?: (?:just|now))? (?:turned|turning|turn|changed|changing|bearing|bore|wearing|tacking|heading|going|hauled|hauling|altered|steered)\b.*$|^why (?:north|south|east|west)(?:[- ]?(?:by[- ])?(?:north|south|east|west))*$|^why (?:that|this|such a)? ?(?:way|course|heading|direction)$|^why (?:[nsew]{1,3}|[nsew]{1,2} by [nsew])$/, "what are your intentions"],
+  [/^(?:where|which way|where away|whereabouts)(?: (?:did|have|has|are|would|will|could|might|do))? (?:they|convoy|(?:french )?merchantmen|merchants|merchant ships|others|rest(?: of them)?|enemy ships|french|all of them|everybody)(?: (?:all|now))?(?: (?:go|gone|went|run|run to|have run to|have gone|have gone to|get to|got to|be|lie|gone to|disappear|disappear to))?(?: now)?$/, "what vessels are in sight"],
+  [/^(?:can|could|will|shall|are|do) (?:we|she)(?: (?:hope to|ever))? (?:catch|gaining on|gain on|overtake|overhaul|overhauling|outrun|outrunning|catching|come up with|faster than)(?: up (?:with|to))? (.+?)(?: (?:now|yet))?$/, "what do you make of $1", 1],
+  [/^(?:break off|give up|leave off|abandon|call off|stop|end|drop|quit)(?: (?:the )?chase| chasing(?: (?:her|them|it))?| pursuit| hunt)$/, "steady as she goes"],
+  // Nobody made out for an enemy yet: what there is in sight.
+  [/^(?:which way|where|where away|whereabouts) (?:is|are) (?:nearest )?(?:enemy|frenchmen|frenchman)(?: now)?$/, "what vessels are in sight"],
+  // His guns, in the words of one who has seen it done.
+  [/^(?:run|push|roll) (?:them|those|both sides|both) out$|^(?:get|make)(?: (?:our|all))? (?:guns|cannons?|gun crews|crews) ready(?: (?:to fire|for action|to shoot))?$|^(?:get )?ready (?:our )?guns$|^(?:prepare|ready|get ready) to fire$|^prepare (?:our )?guns$/, "run out the guns"],
+  [/^(?:clear|get)(?: (?:our))? decks?(?: (?:clear|ready))?(?: for (?:action|battle|fighting|a fight))$|^(?:all hands to|everyone to) (?:the )?guns$/, "beat to quarters"],
+  [/^(?:hold|wait|don't fire|do not fire|hold off)(?: (?:your|our|with))?(?: (?:fire|firing))? (?:until|till) (?:we|she|they|she is|we are)(?:'re|'s)?(?: (?:are|is|come|get|have got))? (?:close|closer|near|nearer|in range|within range|close enough|near enough|up with her|alongside)(?: (?:enough|to her|in))?$/, "fire only within effective range"],
+  [/^(?:fire|shoot|fire away|open fire)(?: as (?:they|guns) bear)? (?:at|on) (?:both|both of them|2 of them|all|all of them|them all|everything|anything|everybody|anyone|every 1 of them|whoever bears|whatever bears)(?: as (?:they|guns) bear)?$|^shoot (?:both|all)(?: of)?(?: them)?$/, "fire on any enemy as they bear"],
+  [/^(?:keep|go on|carry on|continue|keep on)(?: (?:on|up))? (?:attacking|firing|fighting|shooting|attack|fight|with attack|with fight|engaging|hitting her|at (?:her|it))$|^fight on$|^(?:give|let) (?:her|them) (?:have )?(?:everything|all|it|it hot|what for)(?: (?:we've got|we have|we have got|you've got|you have|in both barrels))?$|^(?:press|continue) attack$/, "engage her"],
+  // To lay her for it, and to be out of it.
+  [/^(?:turn|bring|swing|come round|put|get|lay|steer)(?: (?:her|us|ship|round|around|about))*(?: so)?(?: that)?(?: (?:our|the))? ?(?:guns|broadside|cannons?)(?: (?:can|will|may|do))? (?:hit|bear on|reach|point at|fire at|face|shoot at) (.+)$/, "yaw to bring the guns to bear on $1"],
+  [/^(?:get|go|come|move|sail|draw|take us|bring us|bring her)(?: (?:us|her|in|much|a bit|a little|even))* (?:closer|nearer) (?:to|with) (.+)$/, "close $1", 1],
+  [/^(?:retreat|withdraw|flee|disengage|run|run away|run for it|run for our lives|sail away|escape|get away|get clear|get out|get out of (?:here|it|this|range|their range|her range)|get (?:us|her) (?:out|away|clear)(?: of (?:here|this|it|range|their range|her range))?|get away from (?:her|them|here)|break (?:off|away)|break off(?: (?:the )?(?:action|fight|attack|engagement|battle))?|leave off (?:the )?(?:action|fight|attack)|call off (?:the )?(?:attack|fight)|pull back|back off|fall back|draw back|stand away from (?:her|them))$/, "haul off"],
+  [/^(?:retreat|withdraw|flee|run|run away|escape|get away|sail away|make off)(?: (?:to|towards?|for|due))+ (north|south|east|west|north-?east|north-?west|south-?east|south-?west)$/, "steer $1"],
+  [/^(?:we|i)(?: (?:want to|wish to|must|will|shall|would like to|have to|do|should))? (?:surrender|strike|give up|yield)(?: (?:ship|to (?:her|them)|now|colou?rs|our colou?rs))*$|^surrender(?: (?:ship|to (?:her|them)|now))*$|^(?:show|put up|hoist|raise) (?:a |our )?white flag$/, "strike our colours"],
+  [/^(?:can|may|shall|could|should) we (?:go|sail|head|turn for|make for|put in|return)(?: (?:back|to|in to))* ?(?:home|port|harbour)(?: now)?$/, "make for port"],
+];
+/** The nearest of them and the enemy, by the names the parser reads ("the nearest sail", "the nearest enemy": context.ts, `picksOf`). */
+export const NAMED: readonly Row[] = [
+  [/\b(?:nearest|closest|nearer|closer) (?:enemy|warship|enemy ship|enemy vessel|escort|frenchm[ae]n|french ship)\b/, "the nearest enemy"],
+  [/\b(?:nearest|closest)(?: (?:1|one|ship|vessel|boat|sail|of them|to us))?$/, "the nearest sail"],
+  [/\b(?:nearest|closest)(?: (?:1|one|ship|vessel|of them))\b/, "the nearest sail"],
+  [/\bclosest (?=\w)/, "the nearest "],
+  [/(?<!nearest )\benemy(?: (?:ship|vessel))?$/, "the nearest enemy"],
 ];

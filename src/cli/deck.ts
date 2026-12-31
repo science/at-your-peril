@@ -40,6 +40,8 @@ import { recallToGuns } from "../orders/recall.ts";
 import { sectionName } from "../ship/ship.ts";
 import { orderWreck } from "../orders/wreck.ts";
 import { yaw } from "../orders/yaw.ts";
+import { herHarm } from "../orders/seen.ts";
+import { tackleOf } from "../orders/anchors.ts";
 import { yawToFire } from "../orders/yaw-fire.ts";
 import { wetSails } from "../orders/wet-sails.ts";
 import { landingToMake, lastPickupGone, mayComeAgain, oneNight, offerSurfCounsel, offerToLeaveNight, asksBeforeLight, offerToWaitForLight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
@@ -108,7 +110,7 @@ import { compassName, compassWords, describeRelative, norm180 } from "../core/an
 import { byEye, rangeWords } from "../core/distance.ts";
 import { knownOf, nameOf, spokenName } from "../orders/known.ts";
 import { aboutTimeWords } from "../core/clock.ts";
-import { bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, describeEvent, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
+import { harmWords, bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, describeEvent, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spoken, spokenAll, type Speaker } from "../present/speaker.ts";
 import { agoWords, minutesWords, perceive, sailsSet, secondsWords } from "../present/view.ts";
@@ -222,7 +224,10 @@ function makeOf(world: World, id: string): string {
     // Then what he can make out of her force as she closes (the first command's UAT, 2026-12-17).
     const v = fixed ? undefined : world.ships.find((x) => x.id === id && x !== me);
     const force = v ? forceWords(world, me, v) : null;
-    return led(force ? `${told} ${force}` : told);
+    // And her harm, of one we have been firing on: what can be seen of it from our deck (mission-1-newcomer.md).
+    const marks = v && v.rulings?.log.length && !v.prize && gunTarget(world)?.id === id && seen.rangeCables !== null ? harmWords(herHarm(v, seen.rangeCables * CABLE)) : null;
+    const harm = marks ? `${marks === "no harm to be seen" ? "There's no harm to be seen in her from here" : `What I can see of her harm: ${marks}`}.` : null;
+    return led([told, force, harm].filter(Boolean).join(" "));
   }
   // A place the written orders name: where his reckoning puts it, as "where is the cove?" was answered before it was a mark.
   const place = seen ? null : orderedPlace(world, id);
@@ -265,11 +270,15 @@ export function sightAnswer(world: World): string {
   // Lost in the fog, or run out of sight in clear air (ticket T30: those dropped out of the list unnamed).
   const lost = Object.values(me.known?.list ?? {}).filter((k) => (k.lostAt !== undefined || (k.kind === "vessel" && !k.deck && !k.masthead && trackedVessel(world, k.id)))
     && !seen.some((m) => m.id === k.id) && state(k.id) !== "escaped")
-    .map((k) => nameOf(world, k)); // after the colon, no capital (T81: "Lost to sight: The cutter")
+    .map((k) => {
+      // Where she was last seen, from where we are now: which way they went is what he asks (mission-1-newcomer.md).
+      const at = reckonedOf(world), dx = k.last.x - at.x, dy = k.last.y - at.y;
+      return `${nameOf(world, k)}, last seen ${compassName((Math.atan2(dx, dy) * 180) / Math.PI)}, ${rangeWords(byEye(Math.hypot(dx, dy) / NAUTICAL_MILE))} from here, ${agoWords(world.t - k.last.t)}`;
+    }); // after the colon, no capital (T81: "Lost to sight: The cutter")
   // Escaped, she is named here, once (ticket T30), in sight or not (T81).
   const gone = world.convoy?.vessels.filter((x) => x.state === "escaped" && !seen.some((m) => m.id === x.id) && spokenName(world, x.id) !== null).map((x) => spokenName(world, x.id)!) ?? [];
   const parts = [said.length ? `In sight, sir: ${said.join("; ")}.` : "Nothing in sight, sir."];
-  if (lost.length) parts.push(`Lost to sight: ${list(lost)}.`);
+  if (lost.length) parts.push(`Lost to sight: ${lost.join("; ")}.`);
   if (gone.length) parts.push(`Escaped: ${list(gone)}.`);
   return parts.join(" ");
 }
@@ -1262,9 +1271,12 @@ function makePortAnswer(world: World): string {
   if (!c || c.stranger) return "We've no convoy here to leave, sir.";
   if (c.ended) return "The day is done, sir.";
   if (mayMakeForPort(world)) return "Aye aye, sir: we'll make for the rendezvous, and let the rest go.";
-  const names = escortsNotStruck(world).map((n) => `the ${n}`);
+  const left = escortsNotStruck(world);
+  // Not made out, they have no names to be told by.
+  if (left.some((x) => !x.name)) return "The convoy's warships have not struck, sir.";
+  const names = left.map((x) => `the ${x.name}`), lost = left.every((x) => { const k = knownOf(ours(world), x.id); return !!k && (k.lostAt !== undefined || (!k.deck && !k.masthead)); });
   const who = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "the escort";
-  return `${who[0]!.toUpperCase()}${who.slice(1)} ${names.length > 1 ? "have" : "has"} not struck, sir.`;
+  return `${who[0]!.toUpperCase()}${who.slice(1)} ${names.length > 1 ? "have" : "has"} not struck, sir${lost ? `, and we've lost sight of ${names.length > 1 ? "them" : "her"}` : ""}.`;
 }
 
 /**
@@ -1587,6 +1599,8 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "anchor" && asksFartherOut(world, order)) return [`Master: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "anchor" && asksShortOfPool(world, order)) return [`Pilot: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "anchor" && order.what === "weigh" && asksToTurn(world, [{ kind: "anchor", deck: order }])) return [`Master: ${inquiryWords(world.officers.inquiry!, world)}`];
+  // "Bring our broadside to bear on her", at sea with no spring to work: it is the ship that is turned for it (mission-1-newcomer.md).
+  if (order.kind === "anchor" && order.what === "spring" && order.how === "bear" && order.target && !(ours(world).crew.moored || tackleOf(ours(world)).some((a) => a.spring || a.where === "down"))) return [yaw(world, order.target)];
   if (order.kind === "anchor") return anchorAnswer(world, order);
   if (order.kind === "pumps") {
     const me = ours(world);

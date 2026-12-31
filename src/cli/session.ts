@@ -1271,7 +1271,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     // "How far to larboard, sir?" answered "two points" (T108): two points to larboard.
     const howFar = s.askedHowFar;
     delete s.askedHowFar;
-    if (understood?.unresolved && howFar) {
+    // "90 degrees" is as many degrees to that hand, and not the course due east that the words alone would be (mission-1-newcomer.md).
+    if (howFar && (understood?.unresolved || /^\W*(?:about |by )?[\w -]+ (?:degrees?|deg|points?)\W*$/i.test(text) && !/^\W*(?:steer|turn|come|head|go|set)\b/i.test(text))) {
       const sea = howFar.complete(text), r = interpretOffline(sea, contextFor(world));
       if (!r.unresolved && r.reply.kind === "directive") understood = { ...r, landsman: { words: howFar.words, sea: normalise(sea).text } };
     }
@@ -2062,7 +2063,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (!asked && CARRY_ON.has(sessionWords(cmd, rest))) return true;
   if (STATUS_WORDS.includes(sessionWords(cmd, rest))) return true;
   if (stationWord(cmd, rest)) return true;
-  if (!asked && civility(s, [cmd, ...rest].join(" "))) return true;
+  if (!asked && (civility(s, [cmd, ...rest].join(" ")) || gameAsked([cmd, ...rest].join(" ")) || signalAsked(s.clock.world, [cmd, ...rest].join(" ")))) return true;
   if (eraseWords(cmd, rest)) return true;
   if (cmd === "study" && rest.length > 0) return true;
   if (cmd === "directions" && (alone || (rest.length === 1 && /^\d+$/.test(rest[0]!)))) return true;
@@ -2086,7 +2087,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   const world = s.clock.world;
   if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? runOn(s) : [spoken("master", "Very good, sir.")];
   if (cmd === "help" || cmd === "?") return helpRead(s, arg);
-  const civil = civility(s, [cmd, ...rest].join(" "));
+  const civil = civility(s, [cmd, ...rest].join(" ")) ?? gameAsked([cmd, ...rest].join(" ")) ?? signalAsked(world, [cmd, ...rest].join(" "));
   if (civil) { note(s, { kind: "question" }); return civil; }
   const to = stationWord(cmd, rest);
   // Where a night begins at the chart (`planning`), he is on the ship's books on deck already, and in his cabin on the page till the clock runs: going up is what the page's button does.
@@ -2262,6 +2263,25 @@ const AUTO_PAUSE_WORDS: Record<AutoPause, string> = {
   aggressive: "Auto-pause aggressive: the clock stops after every report, sail set and tacks done included.",
   off: "Auto-pause off.",
 };
+
+/** The clock to be hurried, or the day begun again, in a player's own words: neither is an order, and the control is named for him (mission-1-newcomer.md). */
+function gameAsked(said: string): string[] | null {
+  const words = said.replace(/[^a-z' ]/gi, "").trim().toLowerCase();
+  if (/^(?:can (?:i|we) |please |let's |how do i |make )?(?:speed|hurry|fast forward|skip|jump|advance|run)(?: up)?(?: the)?(?: (?:time|clock|game|things|ahead|forward|on))+(?: (?:up|ahead|faster|forward))?$|^(?:make )?(?:time|the clock|the game) (?:go |run |pass )?(?:faster|quicker)$|^fast forward$|^faster time$/.test(words))
+    return ["(x20 hurries the clock, any number to x100, and x1 is a second for a second. next runs on until something happens, and wait 10 for ten minutes.)"];
+  if (/^(?:can (?:i|we) |please |i want to |let me |how do i )?(?:start|begin|try|do|play|restart)(?: (?:this|it|that|the (?:mission|day|level|game|fight|battle)))?(?: (?:over|again|afresh|from the (?:beginning|start)))(?: again)?$|^(?:can (?:i|we) |please |i want to |how do i )?(?:restart|reset)(?: (?:this|it|the (?:mission|day|level|game)))?$/.test(words))
+    return ["(quit leaves this unfinished. Choose it again at the menu, or go on with your career there, and it begins again from the first.)"];
+  return null;
+}
+
+/** The French private signal, and what we are to do about it: we have no answer to it, and can gain time (the-private-signal.md). */
+function signalAsked(world: World, said: string): string[] | null {
+  const c = world.convoy?.challenge;
+  if (!c || c.ended) return null;
+  const words = said.replace(/[^a-z' ]/gi, "").trim().toLowerCase();
+  if (!/^(?:(?:can|could|should|shall|do|must) (?:we|i) )?(?:answer|reply to|respond to)(?: (?:her|the|that|this|their|its|french|private))* ?(?:signals?|flags|hoist|challenge)?(?: (?:somehow|with something|in any way))?$|^(?:what|how) (?:can|could|should|shall|do|must|would) (?:we|i) (?:answer|reply|respond)(?: (?:to )?(?:her|it|that|the signal|her signal|that signal|them))?$/.test(words)) return null;
+  return [spoken("first-lieutenant", "We've no answer to give her, sir: it's not in our books. We can gain time while she waits for one. (gain time)")];
+}
 
 /** What is said to a man before anything is asked of him: a newcomer's first line as often as not (learning-the-ropes.md). */
 function civility(s: Session, said: string): string[] | null {

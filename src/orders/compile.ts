@@ -21,7 +21,8 @@ import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { armedEnemy } from "./enemies.ts";
 import { enemyOf } from "./gun-reports.ts";
 import { distanceWords } from "../core/distance.ts";
-import { knownOf, nameOf } from "./known.ts";
+import { gunTarget } from "./firing.ts";
+import { knownOf, nameOf, spokenName } from "./known.ts";
 import { shipSees, targetOf } from "./clarity.ts";
 import { isDeckIntent } from "./directive.ts";
 import type { AskAbout, AskJob, Course, Directive, Intent } from "./directive.ts";
@@ -259,6 +260,9 @@ function standIn(world: World): OrderSpec | string {
   const way = wayIn(world);
   if (way) return "go" in way ? { kind: "make-for", target: way.go, name: orderedPlace(world, way.go)!.name } : way.words;
   const place = servicePlace(world);
+  // "Get closer", with a ship at the end of our guns: nearer to her (mission-1-newcomer.md).
+  const her = gunTarget(world);
+  if (!place && her) return { kind: "keep-station", target: her.id, name: spokenName(world, her.id) ?? her.name, mode: "close" };
   if (!place) return "Stand in to what, sir? Give me a course, or a place to make for.";
   const at = reckonedOf(world), d = Math.hypot(at.x - place.x, at.y - place.y);
   const p = nearerPoint(world, place);

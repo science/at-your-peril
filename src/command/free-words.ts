@@ -8,7 +8,7 @@
  * no order is ever dropped here without a word.
  */
 import type { ParseContext } from "./context.ts";
-import { HABITS, type Row } from "./habits.ts";
+import { HABITS, NAMED, type Row } from "./habits.ts";
 import { normalise } from "./normalise.ts";
 
 /** Words said before or after an order that add nothing to it. */
@@ -147,13 +147,15 @@ const HOME: readonly Row[] = [[/^(?:(?:go|head|steer|sail|get|take|bring|be|back
 
 /** A remark, which asks nothing and orders nothing. It is let go only when nothing reads it. */
 const REMARK = /^(?:he|she|it|they) (?:doesn't|don't|does not|do not) (?:look|seem|feel)\b|^there(?:'ll be| (?:will|must|should) be| is|'s) (?:now )?(?:(?:plenty of|enough|lots of) )?(?:water|light|time)(?: enough)?(?: (?:now|by now|for us|for her|on bar|over bar|yet|left|in it))*$|^(?!.*\benough\b)(?:(?:a|half a|\S+) (?:miles?|cables?|fathoms?|feet|minutes?|hours?)$|i(?:'m|'ve|'ll|'d)? (?!want|need|say|order)|i said (?:both|so|it)|that(?:'s| is| was)\b|it(?:'s| is| was)\b|we(?:'re|'ve| are| have)\b|we (?:may|might)(?: just)? as well be\b|(?:he|she|they)(?:'s|'re| is| are) (?!to\b)|there(?:'s| is| are)\b|off (?:she|he|they|you) go(?:es)?$|good\b|(?:damn|dammit|damnation|hell|blast|bless|christ|lord|oh)\b|god (?:speed|bless|be with|help|willing)\b|well done|well$|splendid|thank|mind\b|not here$|never mind|you know\b|you(?:'re| are)\b|(?:lovely|beautiful|marvellous|wonderful|excellent|capital|perfect|bravo|nicely done|handsomely done|there she goes|here we go|steady now|easy now|careful now)\b|what(?:'s| is) (?:the |your |all this |all the )?(?:hurry|rush|fuss)$|no (?:hurry|rush|harm done)\b)/;
+/** A cry, or a word of what an order is for, which is no order: "hurrah!", "oops, wrong way", "and let us have a better look at her" (mission-1-newcomer.md). */
+const CRY = /^(?:hurrah|hooray|huzza|huzzah|bravo|oops|whoops|damn|damn it|blast|sorry|good|good work|good shot|well done|well fought|excellent|splendid|wrong way|oh no|quick|quickly|hurry|please|at last)(?: (?:sir|men|lads|everyone|all|gentlemen|mr \w+))?$|^(?:and )?(?:let us|let's|so (?:that )?(?:we|i) can|we'll|we can|i want to)(?: (?:get|have|take))? (?:a )?(?:(?:better|closer|good|proper) )?(?:look|see) (?:at|of)?(?: ?(?:her|them|it|what she is|who she is))$/;
 /** An order's tail, to the officer and not to the ship: "and tell me when we are nearly there", "and do what the pilot tells you". */
 const ASIDE = /^(?:(?:no )?(?:don't|we'll not|we won't) leave (?:her|them|him|jolly boat|boats?|anyone|anybody)(?: behind)?|mr \w+|pilot|renouf|gentlemen|let (?:her|ship) (?:stop|come to a stop|lose (?:her )?way)|all right|alright|right|very well|well|now|then|yes|no|oh|ah|(?:just )?(?:as|like) (?:he|you|they|pilot|the pilot|renouf|master|the master|mr \w+) (?:says?|said|told us|told me|tells? (?:us|me)|advises?|advised|suggests?|wants?|would)|(?:she's|she is) yours|you (?:take|have) her(?: now)?|(?:just )?(?:let me|give me (?:a (?:minute|moment)|time|room) to) (?:think|see|look|have a look|have a think|catch my breath)(?: .*)?)$|^(?:and |then |but )*(?:(?:keep|have) (?:a |your )?(?:(?:sharp|good|close|weather) )*(?:eye|eyes|lookout|watch) (?:on|for|out)|tell me|let me know|call me|call out|shout|give a shout|warn me|say (?:when|if)|wake me|give me a shout|sing out)\b.*$|^(?:and |then |but )*(?:do|mind) (?:what|as|whatever) .*\b(?:says?|tells?|told|bids?)\b.*$|^(?:and |then |but )*tell (?:the |our )?(?:4|passengers|guests|friends|visitors|people|them|soldiers)(?: (?:of them|to))* (?:get|be|make|stand by|come|have)\b.*(?:ready|things|together|up|bags|coats|boots)\b.*$|^(?:and |then |but )*tell (?:the )?(?:men|hands|people|them)(?: that| they've| they)? (?:to be (?:quick|careful|smart)|to look sharp|well done|done well|thank|i'm|i am)\b.*$|^(?:and |then |but )*(?:(?:let's not|don't) (?:dawdle|hang about|waste|be long|dally)|(?:be )?(?:quick|sharp|smart)(?: about it)?$|(?:handsomely|gently|carefully|steadily|smartly|easy|softly|nice and (?:easy|slow|steady|quiet))(?: (?:now|then|does it|as you go|lads|all))*$|(?:mind (?:you |we )?)?don't let .*|be quick|look sharp|(?:mr \w+|he|you|they|men|somebody)(?:'s| is| are)?(?: to)? (?:take|have) (?:good )?care of|(?:take|have) (?:good )?care of|look after|quickly|quietly|as quick as|i'll watch|i'll leave it)\b.*$|^(?:and |then |but )*(?:i mean|for me|will you|would you|both of them)$/;
 /** Not to be taken apart: a denial, a choice of two, or a condition is his own affair and needs the whole line. */
 const WHOLE = /\b(?:don't|do not|never|not|or|if|unless|instead)\b/;
 
 /** A remark, or a word to the officer about how it is to be done: nothing is lost if nobody answers it. */
-export const isRemark = (text: string): boolean => { const said = normalise(text).text; return !said || REMARK.test(said) || ASIDE.test(said) || ASIDE.test(said.replace(LEAD, "")); };
+export const isRemark = (text: string): boolean => { const said = normalise(text).text; return !said || REMARK.test(said) || CRY.test(said) || ASIDE.test(said) || ASIDE.test(said.replace(LEAD, "")); };
 
 const bareOf = (text: string) => text.split(" ").filter((w) => w && w !== "the").join(" ").replace(/\binto\b/g, "in to").replace(/\bonto\b/g, "on to").replace(/\b(?:d'you|do you) (?:think|reckon|suppose) /g, "");
 /** "The other boat as well, the little one": which boat is meant, by the words a landsman has for her. */
@@ -189,6 +191,8 @@ function pieceRead(text: string, ctx: ParseContext, reads: (line: string) => boo
   if (reads(text)) return normalise(text).text;
   const jolly = ctx.service && ctx.ours ? jollyNamed(said).replace(TOO, "") : said;
   const tries = [said, jolly, jolly.replace(LEAD, ""), jolly.replace(TAIL, ""), jolly.replace(LEAD, "").replace(TAIL, "")].map((t) => t.trim()).filter(Boolean);
+  // The nearest of them, or the enemy, by the name that the parser reads for her.
+  tries.unshift(...tries.flatMap((t) => { const row = NAMED.find(([re]) => re.test(t)); return row ? [t.replace(row[0], row[1])] : []; }));
   for (const t of new Set(tries)) {
     const course = courseSaid(t, reads);
     if (course) return course;
@@ -210,7 +214,7 @@ function piecesRead(pieces: string[], ctx: ParseContext, reads: (line: string) =
     if (ctx.lieOff && ctx.outward && out.length && /^(?:and |then )*(?:stop|heave to|lie to|wait)(?: (?:again|there|out there|for .*))+$/.test(said)) continue;
     // "One more boatload, and then we go": what he means to do after it, and is asked of when the boat is back.
     if (/^send .* for soldiers$|\b(?:boatload|load|trip|boat)(?: more)?$/.test(out.at(-1) ?? "") && /^(?:and |then )*(?:we|we'll|we will|we shall|we're|we are) (?:go|leave|weigh|off|be off|gone|be gone|away)$/.test(said)) continue;
-    if (!said || ASIDE.test(said) || ASIDE.test(said.replace(LEAD, ""))) continue;
+    if (!said || CRY.test(said) || ASIDE.test(said) || ASIDE.test(said.replace(LEAD, ""))) continue;
     const got = one(p);
     if (got) { if (out.at(-1) !== got) out.push(got); }
     else if (!REMARK.test(said) && !REMARK.test(said.replace(LEAD, ""))) return null;

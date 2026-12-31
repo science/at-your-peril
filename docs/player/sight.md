@@ -135,7 +135,9 @@ escort judged a man-of-war of her rig is given her briefed name as a supposition
 I should think"), and it is known once her ports are counted or she fires on you under her
 colours. Two strangers called alike are told apart by where they lie ("the chasse-marée on the
 starboard bow", "the nearer lugger ahead"), and "the nearest sail" or "the nearest chasse-marée"
-names one in an order. How an order naming a ship not yet made out is taken is in
+names one in an order. "The enemy" is the nearest man-of-war of theirs that has not struck. "Where are
+they?" or "where did they go?" gives you those in sight, and for each of the others where she was last
+seen, how far that is from you now, and how long ago. How an order naming a ship not yet made out is taken is in
 [The first command](first-command.md).
 
 ### How sure he is

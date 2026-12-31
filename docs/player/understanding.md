@@ -69,6 +69,11 @@ nor plainly a remark, you are told so, and nothing in it is done.
   after he said it.
 - **"Stand off", with a bank close to leeward,** is to fill and stand off it. Elsewhere outside the pilot's sands it is still to stand out to sea.
 
+In a fight the plainest words will do: "get closer", "turn so that our guns can hit her", "hold your
+fire until we are close", "keep attacking", "break off the action", "get us out of here", "give up the
+chase", "how badly is she hurt?", "are we in range?", "what now?". Where an order needs a ship and you
+have named none, you are asked which.
+
 ## Slips of the pen
 
 A mistyped word is put right when all of these hold:

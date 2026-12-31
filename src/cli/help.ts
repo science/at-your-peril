@@ -2414,8 +2414,9 @@ Ships your orders name (the first command's convoy) are strangers all the same w
 An escort judged a man-of-war of her rig is given her name as a supposition, "the Vigilante, I
 should think"; it is known once her ports are counted, or she fires on you under her colours.
 Sails alike are told by where they lie, "the chasse-marée on the starboard bow", "the nearer
-lugger ahead"; "the nearest sail" or "the nearest chasse-marée" names one in an order. Name one
-not yet made out, and the only sail of her rig is taken: "The brig on the starboard bow is
+lugger ahead"; "the nearest sail" or "the nearest chasse-marée" names one in an order, and "the
+enemy" is the nearest man-of-war of theirs that has not struck. "Where are they?" gives those in
+sight, and where each of the others was last seen. Name one not yet made out, and the only sail of her rig is taken: "The brig on the starboard bow is
 likeliest her, sir." With none, or two: "Which is the Vigilante, sir? We've not made her out yet."
 When she is made out, or proves another sail than the one you were given, he offers to go for her.
 

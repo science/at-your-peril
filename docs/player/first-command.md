@@ -103,8 +103,9 @@ A French convoy lies scattered over the sea before you:
 
 **If you don't know how to begin,** ask `what do I do now?`, or `I'd welcome your advice on our situation`. The first
 lieutenant gives you a plain step: "We could close with the warships, sir, and sink or capture them." Once one of
-them is made out he says where she bears, and the order that closes her. It is a sound way, and not
-the only one.
+them is made out he says where she bears, and the order that closes her. Later in the day he speaks of what lies before you
+then: the ship you are engaging, a prize that has struck and has none of your people in her, or, when they are all lost to sight,
+where they were last seen and the course for it. It is a sound way, and not the only one.
 
 You know their names from your orders, but not which sail is which. Each is a stranger when
 first seen, and your officers make her out as she closes, stage by stage
@@ -794,7 +795,7 @@ mopping up, and you need not chase them. `make for port` (or "that will do for t
 the prizes and make sail for home", "let the rest go") ends the day there: the sloop makes for
 the rendezvous off Ushant with what prizes she has. It is judged as it stands: par with a prize
 taken, and the merchants neither taken nor struck count as escaped. Before both escorts have
-struck the first lieutenant says which has not ("The Furet has not struck, sir."). When both have
+struck the first lieutenant says which has not ("The Furet has not struck, sir, and we've lost sight of her."). When both have
 struck and no struck vessel is waiting for a boat, he offers it: "Both escorts have struck, sir,
 and we have two prizes. Shall we gather them and make for the rendezvous off Ushant, and let the
 rest go?" Tell him no and he asks again in half an hour, then each hour; the clock runs on

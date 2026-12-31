@@ -16,6 +16,17 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## The first command, played by a stranger from the live site (2026-12-31)
+
+- **The play and what came of it:** `docs/review/mission-1-newcomer.md`, with its questions for the user.
+- **What do I do now?** in the first command (`plainStep`, `src/present/plain-step.ts`) speaks of what lies before her: the ship within reach, a struck vessel with none of our people in her, where the lost were last seen. The master's word that the lugger
+  is the weatherly one is not given in a fight or before the sails are made out (`escortInHand`, `escortsUnmade`).
+- **The search for a lost convoy** is asked once (`underItYet` in `officers.ts`), and says where they were last seen and whether we are steering for it.
+- **Plain words** are rows in `src/command/habits.ts`, held by `test/cli/mission-1-words.test.ts`. "The nearest ..." and "the enemy" are picks (`picksOf` in `context.ts`; `NAMED` in `habits.ts` puts the player's words into them). A line that only wants its vessel is now asked "Which
+  vessel, sir?" and not refused (`inFreeWords` in `interpret.ts`, its second try).
+- **"Bring our broadside to bear on her" at sea** is the yaw; with an anchor down it is still the spring. "Get closer" with a ship engaged closes her. "90 degrees", in answer to "How far to larboard, sir?", is an amount and no compass course.
+- **What vessels are in sight?** gives each lost one where she was last seen. `what do you make of her?` adds what can be seen of the harm to the ship we are engaging.
+- **Not mended:** the orders to go round a vessel, to ram her, to send boats to several prizes at once, and "turn to starboard and give her a broadside" are not understood.
 ## The pickup and the closing pages, played going badly (2026-12-30)
 
 - **The last night could not be ended.** On the 9th, too late in the tide, both officers asked to stand out to sea and the master answered that there was no land to stand off from. `lastPickupGone` and `leaveThemAshore` (`src/orders/surf-counsel.ts`) are the rule; the session ends the night by them, and the career writes it by the event.

@@ -298,7 +298,10 @@ export function firstCommandPar(c: Career): { gazetted: string; letter: Letter }
 /** The day's letter and the Admiral's answer, kept in his papers (the-career-frame.md, "The papers"). */
 export function firstCommandLetter(c: Career, w: World): Letter {
   // The letter itself and the Admiral's answer, without the game's framing line before it (T83, C7).
-  return { date: FOUGHT, from: c.name, to: "Admiral Sir Edmund Carrow", lines: firstCommandReport(w).filter(Boolean).slice(1).filter((l) => !/^Your letter to .*:$/.test(l)) };
+  const lines = firstCommandReport(w).filter(Boolean).slice(1).filter((l) => !/^Your letter to .*:$/.test(l));
+  // Written from a prison, it stops where he signed it: the court martial came long after, and is told on the day's own paper.
+  const signed = w.convoy?.ended === "taken" ? lines.findIndex((l) => /humble servant\.$/.test(l)) : -1;
+  return { date: FOUGHT, from: c.name, to: "Admiral Sir Edmund Carrow", lines: signed < 0 ? lines : lines.slice(0, signed + 1) };
 }
 
 /**
