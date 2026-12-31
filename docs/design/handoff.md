@@ -16,6 +16,21 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## The pickup and the closing pages, played going badly (2026-12-30)
+
+- **The last night could not be ended.** On the 9th, too late in the tide, both officers asked to stand out to sea and the master answered that there was no land to stand off from. `lastPickupGone` and `leaveThemAshore` (`src/orders/surf-counsel.ts`) are the rule; the session ends the night by them, and the career writes it by the event.
+- **Aground at the pickup** the first lieutenant speaks first of getting her off (`taskAnswer`), and `stand out to sea` given twice leaves her to the officers (`Session.leftFast`).
+- **The close** (`service-close.ts`) goes by the hour of a raid (`marched`, `when`), by a week in harbour in which nothing was heard (`heardOfLeft`), and by the nights on which the four waited with no word (`Career.service.waited`, written by `pickupNotMade` and `weekDone`).
+- **A "no" answers a matter as it stands when it is given** (`answerQuestion`): Renouf asked again in the same second, because the shoal was nearer than when he first spoke.
+- **Run off from her boat:** `drifted` (`landing-aims.ts`) goes on while the boat is coming back, by the service's place, and says that she has run and not drifted when he was spoken to of leaving her. `HandsChanged` has `lies` when the master heaves her to at a place, and no course is said.
+- **The papers:** an entry whose later lines are set in ends at the next line back at its margin (`reading.ts`); four people had been run into one paragraph.
+- **Tests:** `test/cli/pickup-bay.test.ts`, `test/cli/pickup-from-career.test.ts`, `test/exercise/service-close.test.ts`. The play is `docs/review/mission-2-newcomer-5.md`.
+## *The Sea Warriors* read for the game (2026-12-30): paper only
+
+- **Written:** `docs/references/sea-warriors-notes.md`, from the user's own copy of Woodman's book, read whole. No rule, code or plan was changed.
+- **Read it before building mission 3,** the private signal or a chase: it opens with ten finds, and "What contradicts what we have built" names thirteen places by file.
+- **The book is in copyright and this repository is public.** It stays in `docs/references/sources/local`, which git ignores. Whoever writes from it uses his own words, and compares them with the book by script before committing.
+
 ## The player's own ways of saying it, read without Jev (2026-12-30)
 
 - **Why:** a player on the public site has no Jev. Of 2,546 lines in the user's own journals, 257 different ones could be read by Jev alone; now 100 fewer or so, and most of those left name a ship not yet in sight where the scan opened the level, are the game's own controls, or are slips of the fingers.

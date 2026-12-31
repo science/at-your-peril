@@ -33,6 +33,9 @@ were deliberately left out.
   another vessel's speed when ranging up alongside (shortening sail, backing the mizzen topsail),
   grapnel limits against a light vessel, and the finding that the Royal Navy did not practise
   boarding against another vessel while working up; for `docs/design/the-hoy.md`.
+- `sea-warriors-notes.md`: what Richard Woodman's *The Sea Warriors* (2001) has for this game, in our own words: ten finds, then chases, ruses
+  and false signals, Brest watched and news carried, the Breton coast, sloops' fights, striking and prizes, ships in trouble, officers;
+  what contradicts what is built; nine ideas for missions. The book itself is in copyright and is not in the repository.
 - `boarding-cases.md`: 86 boardings of ships still fighting, 1793 to 1815, one by one with their losses, and
   what they add up to: how it began, how they lay, how long, what decided it (45 of 72 first rushes
   were beaten); for `docs/design/boarding-while-fighting.md`.
