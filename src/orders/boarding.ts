@@ -27,6 +27,8 @@ export const HE_CALLS_S = 40, HE_SENDS_BACK_S = 60;
 export const FROM_THE_GUNS = 18, TRIMMERS_FIRST = 18, SECOND = 28;
 /** News of her far end comes by a runner or by shouting, so long after (s). */
 export const RUNNER_S = 15;
+/** A party back from a rush and left standing so long (s) lies down. */
+export const IDLE_S = 45;
 /** Nothing told for so long (s), the first lieutenant says how it stands. */
 export const LULL_S = 120;
 /** Clear of each other, she opens at this (m/s) till she is so far off. */
@@ -265,8 +267,9 @@ const PLACES_OF: readonly Place[] = ["quarterdeck", "waist", "forecastle"];
 /** What the first lieutenant makes of her before the boarders go: from the men he can see, and whether they stand to their guns or at the rail. */
 export function assess(b: HandToHand): { seen: number; aft: number; formed: boolean; soon: boolean } {
   const f = b.fight, seen = PLACES_OF.reduce((n, place) => n + seenIn(b, { deck: "hers", place }), 0), aft = seenIn(b, { deck: "hers", place: "quarterdeck" });
+  const one = partyBy(f, "first"), ready = one && !one.gone ? one.men : FROM_THE_GUNS + TRIMMERS_FIRST;
   const down = Math.round((f.decks.hers.down / f.decks.hers.company) * 100) / 100;
-  return { seen, aft, formed: !!b.called, soon: aft >= 14 && down * b.guess < 0.35 };
+  return { seen, aft, formed: !!b.called, soon: aft >= 14 && (down * b.guess < 0.35 || aft > ready) };
 }
 
 /** What the first lieutenant would have the captain do now, by what he can see: `present/boarding-words.ts` says it. */
@@ -299,6 +302,12 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
     if (b.told.lie) p.lying = true;
     if (up) { send(p, { deck: "hers", place: NO_PLACE[b.told[`to:${id}`] ?? 2]! }, { on: true }); tell({ what: "goes", band: id, men: p.men }); }
     else { const a = assess(b); tell({ what: "formed", band: id, men: p.men, guns: partyBy(f, "guns")?.men ?? 0, ...a, first: b.told.opinion === undefined }, 2, id === "first"); b.told.opinion = t; }
+  }
+  // Back from a beaten rush and given nothing to do, they get down out of the fire without being told.
+  for (const p of f.parties) if (p.side === "ours" && (p.id === "first" || p.id === "second")) {
+    const key = `idle:${p.id}`;
+    if (p.gone || p.lying || p.broken || p.crossing || p.task.kind !== "hold" || across(p) || b.told[`home:${p.id}`] === undefined) { delete b.told[key]; continue; }
+    if (t - (b.told[key] ??= t) >= IDLE_S) p.lying = true;
   }
   herCaptain(world, b, tell);
   const rng = Rng.fromState(b.dice);
@@ -366,10 +375,10 @@ function said(b: HandToHand, t: number, e: FightEvent, tell: Tell): void {
       return (e.at.place === "quarterdeck" ? tell : later)({ what: "taken", band, at: e.at.place, left: PLACES_OF.filter((x) => sideIn(f, "hers", { deck: "hers", place: x }) > 0) }, 2, true);
     }
     case "fell-back":
-      if (!mine && (e.to ? !b.told[`back:${e.from.place}`] : true)) { b.told[`back:${e.from.place}`] = t; (e.from.place === "forecastle" ? later : tell)({ what: "they-give", from: e.from.place, ...(e.to ? { to: e.to.place } : {}) }, 1); }
+      if (!mine && t - (b.told[`back:${e.from.place}`] ?? -1e9) > (e.to ? 1e8 : 120)) { b.told[`back:${e.from.place}`] = t; (e.from.place === "forecastle" ? later : tell)({ what: "they-give", from: e.from.place, ...(e.to ? { to: e.to.place } : {}) }, 1); }
       return;
     case "broke": if (mine) tell({ what: "ours-break", band, at: e.at.place, over: across(p!) }, 2, true); else tell({ what: "they-break" }, 1); return;
-    case "home": if (mine) tell({ what: "home", band, men: e.men, lost: e.lost }, 2, true); return;
+    case "home": if (mine) b.told[`home:${band}`] = t; if (mine) tell({ what: "home", band, men: e.men, lost: e.lost }, 2, true); return;
     case "cut-off": if (mine) tell({ what: "cut-off", men: e.men }, 3, true); return;
     case "surrendered": if (mine) later({ what: "surrendered", men: e.men }, 2); return;
     case "leader-down": if (mine && e.name === LEADS.first) b.told.lisle = t; if (mine) (p!.at.deck === "ours" || sideIn(f, "ours", { deck: "hers", place: "quarterdeck" }) ? tell : later)({ what: "leader-down", band, name: e.name }, 2); return;

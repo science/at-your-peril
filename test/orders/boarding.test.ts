@@ -42,6 +42,15 @@ describe("a ship fast alongside", () => {
     expect(cutClear(w).how).toBe("asks");
     expect(cutClear(w).how).toBe("cutting");
   });
+  it("a party beaten back does not stand in the waist to be shot at", () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const w = boardersLevel(seed); callBand(w, "first"); run(w, 62); sendBand(w, "first"); run(w, 600);
+      const p = partyBy(w.handToHand!.fight, "first")!;
+      if (!p.gone && p.at.deck === "ours" && !p.crossing) { seen++; expect(p.lying, `seed ${seed}`).toBeTruthy(); }
+    }
+    expect(seen).toBeGreaterThan(1);
+  });
   it("holds the brig against her side", () => {
     const w = boardersLevel(1), me = w.ships[0]!.ship; run(w, 30);
     const v = w.ships.find((x) => x.id === "hermine")!.ship;

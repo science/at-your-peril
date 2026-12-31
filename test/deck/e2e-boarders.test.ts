@@ -27,6 +27,7 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
 
   it("at once, on a crew that stands", async () => {
     await begin(1);
+    await p.lookAt(/Hermine/);
     await p.shot("fast");
     await p.press("stand by to board");
     await p.until(/in the waist, sir/, 10, keepFast);
