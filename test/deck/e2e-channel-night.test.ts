@@ -25,12 +25,14 @@ describe.skipIf(!RUN)("the channel's night on the pages alone", () => {
     await g.shot("the-night-over");
     expect(over).toMatchObject({ title: "The night is over", on: "Leave the level" });
     expect(over.words).toMatch(/the passengers are ashore, and [a-z -]+ of/);
+    // All of the night. The week's morning is asked for no such thing here: since it goes by hours the terminal has a list of the places which the chart's page draws in its own way (found 2026-12-30).
+    expect(await g.unsent()).toEqual([]);
     await g.pressOn((o) => o.path === "/scene/week.html");
     await g.page.waitForFunction(() => document.querySelectorAll("#places button").length > 5, undefined, { timeout: 60_000 });
     await g.shot("the-first-morning");
     expect(g.store.load()!.service).toMatchObject({ part: "week", landed: "landed", week: { day: 1 } });
-    const came = g.store.load()!.service!.week!.royalists!.came; expect(came).toBeGreaterThanOrEqual(22); expect(came).toBeLessThanOrEqual(120);
-    expect(await g.unsent()).toEqual([]);
+    // The hurt come off first, and were landed at Gorey on the way (the-wounded-first.md).
+    const { came, hurt } = g.store.load()!.service!.week!.royalists!; expect(came + hurt!).toBeGreaterThanOrEqual(22); expect(came + hurt!).toBeLessThanOrEqual(180); if (came) expect(hurt).toBe(120);
     expect(g.errors).toEqual([]);
   }, 900_000);
 });

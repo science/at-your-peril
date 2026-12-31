@@ -63,6 +63,7 @@ The rules are `the-wounded-first.md`. Jersey and the week after are another work
 - **The night's result** (`src/cli/channel-night.ts`): `ChannelNight.hurt` beside `brought`, and always given, 0 when none came: a missing `hurt` is an older save, and skips Jersey. Beside it `launch`, those in the launch astern, and `cutter`, her officer's name.
 - **The last load in the launch** (`src/orders/launch-full.ts`): `Ferried.towed` is how many of those counted in `aboard` are in her astern; `inLaunch(world)` asks it. `staysInHer` is when she is not emptied, and `haveThemUp` has them out of her, by the same stage `emptying` as any load. The deck draws those who are up the side only (`brought` in `captain-frame.ts`), and draws the others in her.
 - **The god view** has the beach as it is, before the captain knows it (`FerryFrame.hurt`).
+- **Found, not mended:** on the first morning of a week by hours the terminal prints a list of the places with their hours, and the chart's page is not sent it as words (`unsent` in `test/deck/page-only.ts` finds 27 lines). `e2e-channel-night` asks that question at the end of the night, and not of the week.
 - **To measure a night:** `scripts/channel-all-boats.ts` (from the booms, cleared away, or in tow) and `scripts/channel-as-told.ts`.
 
 ## Three boats, and what a boat holds (T289, 2026-12-30)
