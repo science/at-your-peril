@@ -207,6 +207,7 @@ For Bréhat, Saint-Quay, the Pointe du Roselier and Fort-la-Latte you may have t
 - **Where they land.** Close under the guns is quick, and is often heard. The far beach is seldom watched, but the walk in the dark takes an hour or more, and a party can lose its way.
 - **The hour** is laid off on the chart. At seven the place is awake; at four it is asleep, but from the far beach it may be light before they are back. The master gives the tide, which matters most for getting off. At Saint-Quay and at the
   Roselier the sands dry, and boats left at low water are on dry land. At Bréhat the stream runs hard except about the turn. Under Fort-la-Latte there is always water.
+- **The launch's carronade.** In her bow it fires grape on soldiers who follow the party down to the boats, and it takes up the room of eight men: forty-nine land, and not fifty or, with the royalists, fifty-seven. She is heavier with it, to shove off a drying beach or to hold at a ledge in a swell. See [The boats' guns](boats.md#the-boats-guns).
 - **Who stays with the boats.** Ten men and an officer on the beach keep the boats afloat and cover the party as it comes down, and are missed at the wall.
 - **What is done to the guns.** Spikes take five minutes, and the guns fire again in a day or so. To burst them and blow up the magazine takes forty minutes, in which soldiers may come; and it finishes the battery.
 

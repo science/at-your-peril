@@ -31,7 +31,8 @@ export function boatGunsKit(h: ShipShape["hull"], guns: { carronade?: true; swiv
     const x = h.lwl * 0.44 - LONG / 2, z = h.rail + 0.16;
     box(kit, "darkWood", LONG * 2.2, 0.3, 0.1, x - LONG * 0.45, 0, h.rail - 0.14);
     box(kit, "wood", LONG * 0.8, 0.24, 0.14, x, 0, h.rail - 0.04);
-    for (const s of [-1, 1]) box(kit, "darkWood", 0.12, 2 * halfBreadthAt(h.outline, x + s * LONG * 0.35) * 0.9, 0.08, x + s * LONG * 0.35, 0, h.rail - 0.22);
+    // Shorter than she is broad at the rail, for her side falls in below it.
+    for (const s of [-1, 1]) box(kit, "darkWood", 0.12, 2 * halfBreadthAt(h.outline, x + s * LONG * 0.35) * 0.6, 0.08, x + s * LONG * 0.35, 0, h.rail - 0.22);
     barrel(kit, x, 0, z, LONG, BORE * 0.85, BORE * 1.3);
   }
   for (let i = 0; i < (guns.swivels ?? 0); i++) {

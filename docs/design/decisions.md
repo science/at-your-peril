@@ -11,6 +11,15 @@ The user's story is in `the-wounded-first.md`. Decided in the building of it:
 - **To lie at Gorey is offered once and asked about once more,** because it passes over the whole week. It costs a step of regard with d'Auvergne, with Sir Edmund, with each of his officers and with his people, and a step of his name as a seaman (ESTIMATES, `LAY` in `service.ts`), and nobody is lost by it.
 - **The hour at which she weighed is not told.** She is round the corner of Jersey at eight in any wind, for with a poor one she weighed the earlier.
 - **A landing that is skipped is taken to have brought a hundred and fifty, thirty of them sound** (ESTIMATE; half way between a captain who does only as he is told and one who loses no time). It was sixty-four of a hundred and twenty.
+## 2026-12-30: the launch's carronade, and two swivels in each of two boats (T292)
+
+The user: "yes, you can build the 12 pdr carronade at the bow of the launch and two swivel guns on the launch and the cutter. That can "clear the beach" to make raids safer on retreat." Decided in the building of it (`boat-guns.md`):
+
+- **The carronade costs eight seats and the swivels none.** The men who stay with the boats serve the swivels. Those of the launch serve the carronade when she has it, and then her swivels are silent.
+- **With royalists it is they who make the room.** Ten of ours still go, for the powder and the spikes.
+- **They take away a share of the soldiers' fire at the beach, and do nothing anywhere else.** The shares are estimates, and were not changed after they were measured.
+- **It is the captain's to choose, everywhere.** The first lieutenant says once what it is and what it costs. Left to himself he leaves it in the ship.
+- **A boat that fires wakes the coast,** with a swivel as with a carronade.
 
 ## 2026-12-30: the raiding week goes by hours, on a plan laid off on the chart (T290)
 

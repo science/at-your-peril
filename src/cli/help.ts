@@ -1792,6 +1792,33 @@ ${more("landing.md")}`,
       "wait for the light", "answer the light", "send the boat", "take us home", "where are the passengers?", "what time is it?", "what's the weather like?"] },
   },
   {
+    id: "boat-guns", title: "The boats' guns", aliases: ["swivel", "swivels", "boat gun", "launch's carronade"],
+    summary: "the launch's carronade and the boats' swivels, which cover a party at the beach",
+    guide: "boats.md",
+    body: `THE BOATS' GUNS
+
+The brig-sloop's launch has a 12-pounder carronade, kept in the ship until you want it in her bow.
+The launch and the cutter have two swivels each, half-pounders on the rail, whenever they go on a
+raid. They take up nobody's seat: the men who stay with the boats serve them.
+
+  put the carronade in the launch        ten minutes' work, the launch in the ship or beside her
+  take the carronade out of the launch
+Or settle it with the raid: it is the last thing in the plan, at Erquy and in the week's raids.
+
+What it costs: the room of eight men. The three boats then land forty-nine and not fifty-seven, or
+thirty-seven of our own and not forty-five. While it is in her she carries eight fewer of anybody.
+
+What they do: when soldiers come down on your party at the beach, the boats fire on them, and
+fewer of your people are hit while they get in.
+  The carronade      grape, to about 200 yards, a round in a minute and a half; twenty rounds
+  The swivels        musket balls, to about 100 yards, and much less of them
+  By night           they fire at flashes and voices, and do less
+They do nothing for the taking of the battery, nor for people cut off inland. And when a boat has
+fired, every battery on that coast is alarmed.
+${more("boats.md")}`,
+    examples: { orders: ["put the carronade in the launch", "take the carronade out of the launch"] },
+  },
+  {
     id: "batteries", title: "Coastal batteries and raids", aliases: ["battery", "raid", "storm", "fort", "spike", "furnace", "heated", "fire"],
     summary: "a battery's guns, heated shot and fire aboard, and taking a battery from the land side",
     guide: "batteries.md",
@@ -1818,6 +1845,7 @@ Taking it from the land side ("take us in closer" is to the landing place; hoist
   land the party to destroy the battery    the same, the guns destroyed and not only spiked
 ("Attack the battery" and "send the men in" do too.) The plan's items, changed by their numbers:
   1 who leads   2 how many   3 where   4 the work (spike or destroy)   5 when (now or after dark)
+Last: the launch's carronade in her bow, or left in the ship (help boat-guns).
 The officers say the flaws they see. "carry on" sends them, in whatever boat is on the boat rope,
 as many as she lands: the cutter forty-five, with the launch in company; the jolly boat twelve.
 With none alongside they go as soon as one is. "belay" gives it up. Its buttons: Alerts.
@@ -1836,9 +1864,8 @@ The raid level (npm start raid, or raid-night): the Albatross four miles north o
 1796. Two batteries on the heights, one with a furnace; a gun on the point with no works; troops
 in the village. Land at the cove under the cape (short climb, under the town battery's gun) or the
 strand below the town (out of the guns, but beside the village): the first lieutenant proposes the
-cove. Damage is real: the batteries'
-shot kills and wounds. It ends with the party back aboard or lost ashore, the ship lost, or the
-raid given up ("stand out to sea", twice, with nobody sent), and your letter to the admiral.
+cove. Damage is real. It ends with the party back aboard or lost ashore, the ship lost, or the raid
+given up ("stand out to sea", twice, with nobody sent), and your letter to the admiral.
 ${more("batteries.md")}`,
     examples: { orders: ["are we close enough?", "how close can we get?", "take us in closer", "storm the battery", "land the party to destroy the battery", "recall the party", "how does the battery bear?", "how far is the cape?", "where are the batteries?"] },
   },

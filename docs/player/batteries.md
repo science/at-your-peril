@@ -72,6 +72,8 @@ The plan as it stands is laid out in numbered items:
 4. **The work:** spike the guns (five minutes; the French will have them served again in hours), or destroy them
    (spiked first, then burst, the carriages burned and the magazine blown: over half an hour more).
 5. **When:** now, or after dark.
+6. **The launch's carronade:** left in the ship, or in her bow, in the room of eight men. It covers the party at the beach, and does nothing for them anywhere else: see [The boats' guns](boats.md#the-boats-guns).
+   With royalists aboard it is the seventh, for they are the sixth.
 
 Type a number to change an item, then the number of the choice you want. The officers say the flaws they see as the
 plan stands: the daylight, a long climb with the troops near, too few men for the guard, the boats under the guns.

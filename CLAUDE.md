@@ -271,6 +271,7 @@ entry there, and here change only the line it changes.
   coast she is on (`src/coast/directions.ts`): Faden's *Petit Neptune Français* verbatim for Cape Frehel, La Fresnaye
   and Bréhat, the master giving his French fathoms in ours; Erquy road the game's own ("the Jersey pilots"); each set
   sailed safe by `test/coast/directions.test.ts`.
+- **Built 2026-12-30, the boats' guns** (`boat-guns.md`, T292): the launch's 12-pounder carronade, shipped in the room of eight men by a raid's plan or "put the carronade in the launch", and swivels in the launch and the cutter; they cover a party at the beach. `npx tsx scripts/boat-guns.ts` measures them.
 - **Built 2026-12-11, towing** (`towing.md`): a hawser between two ships as a damped spring
   (`src/orders/tow.ts`, one of `ShipState.pulls`), jerked by the sea, parting past its strength; a hulk
   is the hardest tow, a ship under a little sail the easiest; "take the brig in tow", "cast off the

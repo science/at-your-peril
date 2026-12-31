@@ -90,6 +90,8 @@ now when faced with 57 soldiers."
 - **With fewer royalists** ours make up the number as they did, to fifty in the week and to thirty seamen and the marines at Erquy. The marines go first, as far as there is room beside the ten.
 - **With none**, a party of our own goes in the cutter and the launch, which land 45 (it was forty). So with twelve marines lent, thirty seamen go with them at Erquy and not twenty-eight.
 
+**The launch's carronade** (T292, `boat-guns.md`) takes the room of eight of the forty-seven when the captain has it shipped.
+
 **One trip.** The first lieutenant names the boats and gives his reason: "The launch, the cutter and the jolly boat hold fifty-seven, and to go back for more would keep the first of the party about an hour upon that
 beach." In the week he says it at the council. The second trip that there was already is left: it is wanted when a boat is stove, or when the captain sends more of ours.
 

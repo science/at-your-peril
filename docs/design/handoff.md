@@ -22,6 +22,16 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The scene is within the mission:** in `career-flow.ts` its stage has `within`, so the path does not move on when it ends. It is told by the event `at-gorey`, written as the night ends (`toGorey` in `service.ts`). Lying there is `lieAtGorey`: the costs, the week over with nothing in it, and the pickup next.
 - **By name:** `npm start the-week -- --royalists 50` has fifty sound men aboard, and begins out of Gorey. `scripts/royalist-weeks.ts --by-hours` does too, and `--offing` has it as it was.
 - **Tests:** `test/exercise/gorey.test.ts`, and on the page `./scripts/test.sh deck e2e-gorey`.
+## The boats' guns (T292, 2026-12-30)
+
+- **Built:** the launch's 12-pounder carronade, shipped in her bow at the captain's word in the room of eight men, and two swivels each in the launch and the cutter on every raid. They fire on soldiers who come down on a party at the beach. The design and every figure measured: `boat-guns.md`.
+- **Where:** the figures in `src/ship/boat-guns.ts` (`GUN_SEATS`, `fireLeft`); the world in `src/orders/boat-guns.ts` (`shipCarronade`, `carronadeIn`, `gunSeats`, `gunsAtBeach`, `boatsFire`; state in `BoatsState.carronade` and `Raid.boatGuns`; event `BoatGunsOpened`); the council's last item, `"carronade"`, in `raid-council.ts`; the week in `storming.ts` (`RaidPlan.gun`, `partyBy`, `followed`) and the moment `gun` of `storming-words.ts`.
+- **To ask what a boat carries off, use `carriesOff(world, id)`** (`ferry.ts`) and not `holdsOf`: it takes the carronade's room away. For a raid, `landsOf(world, b)`.
+- **The scene of settling a week's raid has one answer more,** after the hour. A test that answers by numbers counts it.
+- **Orders:** intent `boat-gun`, read by the lexicon; its Jev verb waits in `docs/review/rerecord-queue.md`. Help: `help boat-guns`.
+- **Measure it:** `npx tsx scripts/raid-royalists.ts --gun ship,bow`, `npx tsx scripts/boat-guns.ts`.
+- **Found:** the tide leaves up to 200 m of sand under some landing places, so a gun's range is to the soldiers and not to the landing place (`soldiersOff`). The browser test of the raid's plan still asked for fifty royalists, and was mended.
+- **Left:** the launch as a vessel of her own on the way in to a raid, so that her gun is seen there.
 
 ## The raiding week by hours (T290, 2026-12-30; WP1 to WP5 built)
 

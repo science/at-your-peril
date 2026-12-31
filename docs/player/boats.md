@@ -298,6 +298,28 @@ turned back, it adds "; the recall is flying". Signalled or hailed to heave to, 
 keep her distance ([Signals](signals.md)), it says so: "The cutter is lying to by our signal",
 "The cutter is steering north by our signal"; and "; our signal to her is flying" until she answers.
 
+## The boats' guns
+
+In the game: `help boat-guns`.
+
+The *Pelican*'s launch has a gun of her own: a 12-pounder carronade, a short gun on a slide, which fires over her bow. It is kept in the ship until you want it.
+`put the carronade in the launch` ships it, which takes ten minutes, and `take the carronade out of the launch` has it out again. It can be done with the launch in the ship or lying beside her,
+and not while she is away. You may also settle it with a raid: it is the last thing in the first lieutenant's plan at Erquy, and one of the things you settle in the cabin for the other batteries.
+
+The launch and the cutter have two swivels each as well: half-pounders, turned by hand on a post at the rail. They go with the boats on every raid, and you need not ask for them.
+
+**What the carronade costs** is the room of eight men, for the gun, its slide, its powder and the men who work it. The three boats land forty-nine with it and fifty-seven without it; with no royalists aboard at Erquy,
+thirty-seven and forty-five. For as long as it is in her, she carries eight fewer of anybody. The swivels cost no room, as the men who stay with the boats serve them.
+
+**What they do.** When soldiers come down on your party at the beach, the boats fire on them. The soldiers keep further off and fire less, and fewer of your people are hit while they are getting in.
+
+- The carronade fires grape to about 200 yards, a round in a minute and a half, and has twenty rounds with it.
+- The swivels fire musket balls to about 100 yards, and do far less.
+- By night they have only flashes and voices to fire at, and do less than by day.
+- Boats that lie a long way out, with the tide gone from under the beach, may be too far off for either.
+
+**What they do not.** They do nothing for the taking of a battery, and nothing for people who are cut off inland. When one of them has fired, everybody on that coast knows where your boats are, and every battery is alarmed.
+
 ## Following her
 
 - `keep station two cables astern of the cutter`: the master cons the ship in her wake.
