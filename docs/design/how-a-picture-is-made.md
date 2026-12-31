@@ -80,6 +80,15 @@ Then, from a worktree that will stay until morning (the runner reads its `shots.
 
 **One thing wrong in a good painting** is painted alone and laid back by `part.py` (5 to 8 cents), so that everybody else stays the same. The mask must cover all of what was there: a chin was left behind once. Another man in the same picture is best put in so.
 
+**What the first night taught (n1, 2026-12-30: 24 pictures, 37 paintings, $4.22, from 20:21 to 00:01):**
+
+- **Write the card again from the photograph, before you pass it.** The words must say what is there now, and what each hand does. The card was written before the pose was, and where the two disagree the paint invents.
+- **Plain Blender people may be as rough as they are,** if the words say what they stand for: whole jackets, hair and caps of 1796, fingers closed upon a thing. `words.py` says part of it for every such picture (`DUMMIES`).
+- **A reason for `again` begins with what stays.** "The light, the coat, his likeness stay exactly so. Only this was wrong: ..." Thirteen pictures were painted a second time; ten needed nothing more, and three a small mend by hand or a part of the first laid in (the flag at Gorey, a plume, a shoe and a gun carriage).
+- **Hands on a bar, an oar or a rope** hang beside it in the photograph. Say "the palms flat upon the wood, the fingers over its far side".
+- **Small faults cost nothing by hand:** a flag, a hat's plume, hair painted too white. Save them as a new file beside the painting (`<name>.b.flag.png`), and give the page that one.
+- **Ask the gate for few cores.** Unreal and Blender on the card use one or two; asking for six, they waited behind the whole suite.
+
 ## What is not automatic
 
 The card, the recipe, the shot, a new set or pose; every judgement; charts, flags, spectacles and parts painted again; putting an approved painting into the game (`week-names.test.ts` and `the-jersey-scenes.md` say how). For the user's own judgement, give him the page of the last stop: one large picture each, Good or Again, and one button that copies his answers.

@@ -104,7 +104,7 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## The pictures' night runner (2026-12-30)
 
-`tools/scene/night/night.py` takes a list of shots through every stage, from a face that is not made yet to the page where the user judges. It goes on where it was stopped. The stages are in `plan.py`, the guards in `guards.py`, the contact sheets in `pages.py`, the words for the paint in `words.py`; tests in `test/scene/night_test.py`. The instructions, for an agent that knows nothing of it, are `how-a-picture-is-made.md`; the list for its first night is `night-pictures.md`. It was landed before it had run Blender, Unreal or the paint for a real picture. `paint.ts` now stops at $35 in all, and a second paint job at the same time is refused.
+`tools/scene/night/night.py` takes a list of shots through every stage, from a face that is not made yet to the page where the user judges. It goes on where it was stopped. The stages are in `plan.py`, the guards in `guards.py`, the contact sheets in `pages.py`, the words for the paint in `words.py`; tests in `test/scene/night_test.py`. The instructions, for an agent that knows nothing of it, are `how-a-picture-is-made.md`; the list for its first night is `night-pictures.md`. Its first night was that of 2026-12-30 (n1): all twenty-four pictures of the list painted by midnight for $4.22, waiting on the user's judgement (`.claude/day-2026-12-30/pictures/judge-n1.html` in the main checkout); none is in the game. What it taught is in the instructions. `paint.ts` now stops at $35 in all, and a second paint job at the same time is refused.
 
 ## The raiding week by hours (T290, 2026-12-30; WP1 to WP4 built)
 
