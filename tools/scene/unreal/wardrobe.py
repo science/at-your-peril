@@ -31,6 +31,7 @@ OWN = {"Count": dict(blue=(0.030, 0.0165, 0.0085), white=(0.33, 0.27, 0.18)),   
        "Kergoat": dict(blue=(0.0420, 0.0240, 0.0125), white=(0.34, 0.32, 0.27), breeches=(0.13, 0.105, 0.070)),                              # a farmer's brown coat over the old white waistcoat of the King's regiment
        "SisterElder": dict(blue=(0.0300, 0.0310, 0.0340), white=(0.36, 0.34, 0.30))}                         # grey wool
 OWN["KergoatShaved"] = OWN["Kergoat"]
+for n in ("Two", "Three", "Four"): OWN["Rennie" + n] = OWN["Rennie"]
 for new, old in {"AbbeOne": "Abbe", "AbbeTwo": "Abbe"}.items(): OWN[new] = OWN[old]          # the faces made on 2026-12-29 wear what the man they are to be wore
 HANDS = {"Carrow": (0.50, 0.285, 0.205)}                              # years ashore and in a cabin: paler than a man's who stands a watch
 if os.environ.get("MAN") in HANDS: CLOTHS["hand"] = (CLOTHS["hand"][0], HANDS[os.environ["MAN"]], *CLOTHS["hand"][2:])

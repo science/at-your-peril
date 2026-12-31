@@ -451,7 +451,7 @@ The Pelican's gunroom, about midnight (if anybody was saved). About 5 minutes. W
   >
   > "I ought to know that," says Mr Penhallow. "I have been into it for a cargo of pilchards."
 
-- **Card `m3-rennie-asks`, Mr Rennie on the ladder.** Close, the lantern below him, wiping his spectacles. He has found something out, and would as soon it had been somebody else. (Who: Mr Rennie.)
+- **Card `m3-rennie-asks`, Mr Rennie on the ladder.** Close, the lantern below him, wiping his hands. He has found something out, and would as soon it had been somebody else. (Who: Mr Rennie.)
 
   > Mr Rennie asks for a word with you upon the ladder. "The lieutenant of infantry in the corner, sir, with the broken wrist, who has not opened his mouth. I set it for him. He opened it then, and it wasn't French that he said. I had two winters in Edinburgh with a man from Cork."
 
@@ -668,7 +668,7 @@ from all the others. The real people have portraits, which may be looked at for 
 - **Sir Edward Pellew.** 39, a real man. A Cornishman, six feet and more and broad with it; a big square good-humoured face, red with weather, high forehead, thick dark hair cut short and going back at the temples. Moves like a topman. Bearing: easy, loud, and suddenly not. The Indefatigable's captain, who went to sea at thirteen and was called the best seaman of his rank. A seaman's jacket over a post captain's waistcoat. Portraits may be looked at, and none copied.
 - **Lieutenant Michel Corrigan.** 26, a grocer's son from the North Mall at Cork, sent to an uncle at Nantes to be made a priest and found by the Revolution instead. Slight, narrow-shouldered, reddish-fair hair cropped like a soldier's, pale lashes, a long upper lip, freckles gone grey with cold; one wrist bound up. Bearing: a clever boy's, held very still. Blue infantry coat with white lapels, stained by the sea.
 - **Mr Henry Lisle.** 22, still to be made for T227. Middling height, thin, quick; light brown hair that will not stay tied, a wide mouth, his mother's Jersey nose, ears that stand out. He is the one whose face changes most in this mission: delight, then the rock, then something quieter.
-- **Mr Alexander Rennie.** 41, surgeon, still to be made for T227. Small and spare, bald in front with sandy hair behind, thick spectacles, dry lines each side of the mouth. The abbé wears steel spectacles pushed up; Mr Rennie's are horn, and always on his nose.
+- **Mr Alexander Rennie.** 28, surgeon, two years in the Navy and good at his work (the user, 2026-12-31, T298). Tall, narrow and bony, a long pale face, thick sandy hair to the collar, no spectacles. His looks are in `tools/scene/cards.json`.
 - **Mr William Sayle.** 30, first or second lieutenant when Mr Ashby has gone. Tall and stooping in low decks, a smooth careful oval face, fair, already a little stout from five years in a guardship; the best linen aboard. Civil to everybody, and slow to laugh.
 - **Mr Jago Hext.** 15, midshipman, new. A Fowey boat-builder's son. All wrists; black hair, a chapped nose, front teeth with a gap; somebody else's comforter. Draws well, and is put to keep the signal slate for it.
 - **Mr Kitto.** The clerk, already in the game's words and never yet drawn. 34, narrow, stained, a high collar and a permanent slight cold; writes the most beautiful hand in the squadron.

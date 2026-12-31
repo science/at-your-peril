@@ -23,7 +23,7 @@ from week import DECK, GANG, NAVY, SLOP, view
 
 GROUPS = [*week.GROUPS, "sun"]
 VIEWS = {
-    "wounded-gunwale": view((1.60, 6.3, 2.15), (-0.12, 0.9, 0.66), 34),
+    "wounded-gunwale": view((0.30, 5.9, 1.75), (-0.46, 0.9, 0.55), 30),
     "wounded-sand": view((1.5, -9.3, 1.35), (1.8, 6.0, 1.05), 25),
     "wounded-back": view((0.35, -7.2, 1.62), (-0.05, 6.0, 1.05), 26),
     "beach-last": view((0.0, -34.0, 2.45), (1.9, 0.0, 1.95), 29),
@@ -242,17 +242,17 @@ def _wounded_wood():
 
 
 def _wounded_gunwale():
-    """Over the boat's side: four men in the sea to their waists hand one in, and two seamen take him under the arms."""
-    beach(26.0, 8.0); bottom(week.boat((0.0, 0.0, 0.10), 0.0, 6.6, 0), 6.6); e = -0.80      # her bow toward us and to the right; the sea bed is let down here, for they stand in it
+    """They get one in over the boat's side backwards (the user, 2026-12-31): his face to us, his shoulders over the gunwale already and his arms flung wide along it, his legs in the sea; two in the water have him by the hip and the armpit, and two in the boat by the arms."""
+    beach(26.0, 8.0); bottom(week.boat((0.0, 0.0, 0.10), 0.0, 6.6, 0), 6.6); e = -0.80      # her bow to the left of us; the sea bed is let down here, for they stand in it
     [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith("sand")]
-    high = {"arm_l": ((0.10, 0.86, -0.42), (-0.02, 0.93, 0.36)), "arm_r": ((0.10, 0.86, -0.42), (-0.02, 0.93, 0.36)), "bend": 8, "nod": 12}; hands = []
-    for x, y, k, s in ((1.12, 1.42, 0, -1), (1.16, 2.12, 2, -1), (0.02, 1.46, 3, 1), (-0.02, 2.20, 4, 1)): _, q = breton(k, high, (x, y), face(s, -0.05), e); hands += [q("middle_01_l"), q("middle_01_r")]
-    z = sum(h.z for h in hands) / 8 - 0.02; breton(1, {**folk.POSES["lies"], "nod": 26, "arm_l": ((0.75, 0.10, -0.55), (0.35, 0.25, 0.30)), "leg_l": ((0.10, 0.10, -1.0), (0.05, -0.10, -1.0))}, (0.56, 1.92), math.pi, z, hat=False, laid="back", more=("bound:leg_l:0.35", "bound:head:0"))      # his head toward the boat, so that they have him under the arms, and we see his face
-    for x, k in ((0.98, 0), (0.16, 1)): seaman(k, {**folk.POSES["reaches-down"], "bend": 40, "arm_l": ((0.05, 0.80, -0.55), (-0.15, 0.95, 0.0)), "arm_r": ((0.05, 0.80, -0.55), (-0.15, 0.95, 0.0))}, (x, 0.05), face(0.56 - x, 1), -0.12)
-    seaman(3, "pulls", (-1.6, 0.0), face(0.6, 1), -0.05); light((1.30, 0.25, 0.13), 4.0); light((-0.55, 0.15, 0.13), 4.0)
-    # the next pair, waiting with theirs, and one behind them with the other lantern
-    for x, y, k, s in ((-2.35, 2.45, 5, -1), (-3.35, 2.35, 1, 1)): breton(k, {**high, "nod": 0, "turn": 18 * s}, (x, y), face(s, 0), e)
-    breton(3, "carried", (-2.85, 2.45), face(0.5, -1), 0.42, hat=False, ground=False); _, q = breton(4, {**folk.POSES["holds-high"], "nod": 14, "turn": 10}, (2.30, 2.45), face(-1, -0.30), e); h = q("middle_01_r"); light(h, 2.2, True)      # on the side that is not the words'
+    him, _ = breton(1, {"arm_l": ((0.95, 0.02, 0.42), (0.92, 0.05, 0.40)), "arm_r": ((0.97, 0.0, 0.30), (0.95, 0.05, 0.16)), "leg_l": ((0.12, 0.22, -0.97), (0.05, -0.20, -0.98)), "leg_r": ((0.16, 0.50, -0.85), (0.02, -0.10, -1.0)), "bend": -10, "nod": 20, "turn": 12}, (0.0, 1.62), math.pi, -0.30, hat=False, more=("bound:head:0", "bound:leg_r:0.40")); him.rotation_euler.x = math.radians(-32)
+    for x, y, k, s in ((0.66, 1.42, 0, -1), (-0.66, 1.46, 3, 1)):      # one hand under his arm, the other at his hip
+        near, far = ((0.08, 0.80, -0.56), (-0.10, 0.94, -0.10)), ((0.16, 0.88, -0.30), (-0.06, 0.92, 0.40)); breton(k, {"arm_l": far if s < 0 else near, "arm_r": near if s < 0 else far, "leg_l": ((0.10, 0.45, -0.88), (0.02, -0.15, -1.0)), "bend": 16, "nod": 4, "turn": 6 * s}, (x, y), face(s, -0.42), e, hat=False)
+    for x, k, s in ((0.56, 0, -1), (-0.60, 1, 1)): seaman(k, {**folk.POSES["reaches-down"], "bend": 58, "arm_l": ((0.10, 0.70, -0.70), (-0.05, 0.60, -0.75)), "arm_r": ((0.10, 0.70, -0.70), (-0.05, 0.60, -0.75)), "turn": 14 * s}, (x * 1.15, 0.0), face(0.18 * s, 1), -0.12)
+    seaman(3, "pulls", (1.75, 0.0), face(-0.5, 1), -0.05); light((-1.05, 0.30, 0.13), 3.0); light((1.05, 0.35, 0.13), 3.0); point("near", (0.55, 2.9, 1.25), 1.6, 0.05, "lantern")      # and a little of the lantern's light on his face
+    # the next pair, waiting with theirs in the dark, and one with the other lantern on the side that is not the words'
+    for x, y, k, s in ((-2.55, 1.75, 5, -1), (-3.55, 1.65, 1, 1)): breton(k, {"arm_l": ((0.10, 0.86, -0.42), (-0.02, 0.93, 0.36)), "arm_r": ((0.10, 0.86, -0.42), (-0.02, 0.93, 0.36)), "bend": 8, "turn": 18 * s}, (x, y), face(s, 0), e)
+    breton(3, "carried", (-3.05, 1.75), face(0.5, 1), 0.42, hat=False, ground=False); _, q = breton(4, {**folk.POSES["holds-high"], "nod": 14, "turn": 10}, (1.70, 1.75), face(-1, -0.15), e); light(q("middle_01_r"), 1.7, True)
 
 
 # ---------------------------------------------------------------- her side and her deck

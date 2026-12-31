@@ -4,13 +4,13 @@ import numpy as np
 # The least green and blue there may be in his skin, for its red, and how much of the way to it he is brought; then how much his hair is greyed. Sir Edmund's skin was the colour of brick
 # in the light of his cabin. Mr Ashby's red is the user's wish, and only the worst of it is taken off: light that has gone through his nose and ears burnt there.
 PALE = {"Carrow": (.60, .42, .6, .65), "Ashby": (.35, .24, .9, 0), "Abbe": (.60, .42, .5, 0), "Renouf": (.55, .40, .5, 0), "Dauvergne": (.50, .36, .6, 0), "Bouillon": (.53, .385, .7, 0), "Penhallow": (.42, .29, .4, 0), "Count": (.46, .31, .45, 0),
-        "Corlay": (.55, .41, .75, 0), "Lisle": (.44, .29, .3, 0), "Rennie": (.55, .40, .5, 0), "Kergoat": (.50, .36, .5, 0), "KergoatShaved": (.50, .36, .5, 0), "Doctor": (.46, .31, .4, 0), "SisterElder": (.52, .38, .6, 0)}
+        "Corlay": (.55, .41, .75, 0), "Lisle": (.44, .29, .3, 0), "Rennie": (.55, .40, .5, 0), "RennieTwo": (.50, .35, .4, 0), "RennieThree": (.50, .35, .4, 0), "RennieFour": (.50, .35, .4, 0), "Kergoat": (.50, .36, .5, 0), "KergoatShaved": (.50, .36, .5, 0), "Doctor": (.46, .31, .4, 0), "SisterElder": (.52, .38, .6, 0)}
 for new, old in {"PrinceOne": "Dauvergne", "PrinceTwo": "Dauvergne", "PrinceThree": "Dauvergne", "AbbeOne": "Abbe", "AbbeTwo": "Abbe"}.items(): PALE[new] = PALE[old]
 PALE["PrinceOne"] = PALE["PrinceTwo"] = PALE["PrinceThree"] = (.57, .415, .75, 0)      # he is to be pale, and his skin came out the colour of a farmer's
 
 
 # Whose lips are to be made less pink, and how much: Epic's young men came out as if they were painted.
-LIPS = {"Dauvergne": .8, "Bouillon": .8, "Armand": 1.0, "Abbe": .7, "Renouf": .7, "Penhallow": .7, "Corlay": .5, "Count": .5, "Lisle": .9, "Rennie": .7, "Kergoat": .7, "KergoatShaved": .8, "Doctor": .6, "SisterElder": .5}
+LIPS = {"Dauvergne": .8, "Bouillon": .8, "Armand": 1.0, "Abbe": .7, "Renouf": .7, "Penhallow": .7, "Corlay": .5, "Count": .5, "Lisle": .9, "Rennie": .7, "RennieTwo": .8, "RennieThree": .8, "RennieFour": .8, "Kergoat": .7, "KergoatShaved": .8, "Doctor": .6, "SisterElder": .5}
 LIPS.update({"PrinceOne": .8, "PrinceTwo": .8, "PrinceThree": .8, "AbbeOne": .9, "AbbeTwo": .9})
 
 

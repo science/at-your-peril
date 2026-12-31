@@ -98,8 +98,8 @@ class Tonight(unittest.TestCase):
         faces = open(CODE + "/tools/scene/unreal/faces.py").read(); book = self.book
         for n in self.list["pictures"]: [self.assertIn(f'"{m["look"]}": dict(', faces) for m in plan.men_of(book.shots.get(n, {}))]
     def test_the_surgeon_has_his_coat_off_only_when_he_works(self):
-        c = self.book.cast["Rennie"]; self.assertEqual([plan.cut_of(c, "wiping"), plan.cut_of(c, "tying"), plan.cut_of(c, None)], ["civil", "shirt", "civil"])
-        cuts = {s.key: s.run[0][0][-1] for s in self.n.look()[1] if s.kind == "coat"}; self.assertEqual(cuts["coat Rennie tying"], "shirt"); self.assertEqual(cuts["coat Rennie wiping"], "civil")
+        c = self.book.cast["RennieTwo"]; self.assertEqual([plan.cut_of(c, "wiping"), plan.cut_of(c, "tying"), plan.cut_of(c, None)], ["civil", "shirt", "civil"])
+        cuts = {s.key: s.run[0][0][-1] for s in self.n.look()[1] if s.kind == "coat"}; self.assertEqual(cuts["coat RennieTwo tying"], "shirt"); self.assertEqual(cuts["coat RennieTwo wiping"], "civil")
 
 
 class ANight(Case):

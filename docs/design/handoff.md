@@ -294,6 +294,13 @@ The plan and what was found: `our-boats.md`.
 - **A look is a showing:** `seenOff` in `src/exercise/week-feint.ts` is the one place that says so. At the council `lookDraws` (`council-plans.ts`) silences "it wakes them" and gives the proposer his reason (`look-draws`, `council-words.ts`). Tests: `test/exercise/week-feint.test.ts`.
 - **Erquy sitting up, played:** `RaidLevelOptions.sitting` and `RaidGround.sitting`, the place of the last raid by its name; `guardAdded` (it was `doubled`) and `awaited` in `src/orders/raid-warned.ts`. `week.alarmed` goes before it, and the two are never together. The evening's report says that they had been sitting up. Tests: `test/orders/raid-warned.test.ts`. Figures: `batteries.md`.
 - **There is no option for it by itself** (as `--alarmed` is for a warned coast): it comes from the career's week alone.
+## The night of the 28th judged: five pictures changed, Mr Rennie at 28 (2026-12-31, T298)
+
+- **In the game:** the doctor and the three sisters are on her deck by night when the hurt lie between the guns (`books/hurt.ts`, moment `deck`). `cards.test.ts` holds councils in weeks with the royalists too.
+- **Mr Rennie is twenty-eight,** two years in the Navy and good at it: `career.ts`, `cards.json`, `memories.json`, `night/words.py`, the plans. A career begun before keeps the old line of him in its save. `mem-surgeon` still shows him old.
+- **Five paintings changed,** waiting on the user, none in the game: `wounded-side.c`, `kergoat-down.d`, `wounded-sand.c.mark`, `gorey-weighing.c.head`, `beach-last.c.glass`. The words are in `jersey-paintings.py` (`CHANGES`, and `PARTS` for `part.py`: `words <name>` prints them), the arithmetic in `mend.py`. Found: a part in which a man must lean has to hold his head and his whole back, or the body moves and the head stays; a first try, right but for that, can be given as the second picture; a lantern that is moved leaves its path on the water behind.
+- **Prepared for when the card is free:** `night/lists/again.json` (his portrait, his three pictures, and `wounded-gunwale` composed anew), three mixes for his face, his own seat at the table away from the stove (`shots.json`), and the words for M. de Kergoat's two portraits (`change face-kergoat.b face-kergoat-shaved.b`) and for `mem-surgeon`.
+
 ## Nine pictures photographed again, with their hands (2026-12-30, T286 part B)
 
 For the user to judge: `.claude/day-2026-12-30/pictures/look-again.html` in the main checkout, with `NOTES-photographs.md` beside it. Nothing of it is in `public/` or in the game.

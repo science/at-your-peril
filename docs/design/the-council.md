@@ -240,13 +240,13 @@ For whoever makes the portraits. No two of them may be mistaken for each other b
 - *How he sits:* leaning over the table, nearer to us than anybody. *How he listens:* with his mouth a little open, waiting to speak.
 - *His alone:* fair hair; youth; the black stock; leaning in.
 
-**Mr Rennie, the surgeon.** The man of `mem-surgeon`: match it.
+**Mr Rennie, the surgeon.** Twenty-eight, two years in the Navy, and good at his work (the user, 2026-12-31, T298). The painting `mem-surgeon` still shows him old, and is to be mended when his new portrait is approved.
 
-- *Age and build:* forty-five; tall, narrow and dry.
-- *Face:* long and sallow, hollow cheeks, sandy lashes. *Hair:* sandy, going grey, cut shorter for the breakfast than in that painting. *Weathering:* none; he lives below.
-- *Dress:* a black waistcoat buttoned wrong by one, a plain blue coat put on over it to come to breakfast, a clean white neckcloth; steel spectacles pushed up on his forehead.
-- *How he sits:* very upright on the corner nearest the door. *How he listens:* with one eyebrow up.
-- *His alone:* the spectacles; the pallor; cropped hair.
+- *Age and build:* twenty-eight; tall, narrow and dry.
+- *Face:* long, bony and pale, a little freckled, sandy lashes. *Hair:* sandy with some red in it, thick, to the collar. *Weathering:* none; he lives below.
+- *Dress:* a black waistcoat buttoned wrong by one, a plain blue coat put on over it to come to breakfast, a clean white neckcloth; no spectacles, for they are Renouf's.
+- *How he sits:* very upright on the far side of the table, at the end nearest the door, with nothing behind him but the boards. *How he listens:* with one eyebrow up.
+- *His alone:* the pallor; the sandy hair to his collar; the plain coat with nothing on it.
 
 **Jean Renouf, the pilot.** Also in the scenes at Jersey (`council-renouf`): one man in both. Whichever is painted first is the likeness for the other.
 
@@ -256,8 +256,7 @@ For whoever makes the portraits. No two of them may be mistaken for each other b
 - *How he sits:* square, filling the picture, his arms under the table's edge. *How he listens:* chewing, and watching the captain and not the chart.
 - *His alone:* red at the throat; the earring; the breadth; no uniform.
 
-**The pair who could be confused** are Mr Penhallow and Mr Rennie: in the paintings that there are, both are long in the face, lined and going grey. Mr Penhallow is white-haired, whiskered, brown as leather, and sits low. Mr Rennie is sandy, clean shaven, cropped and pale, with steel
-on his forehead, and sits high. After them, Mr Penhallow and Renouf, both old and weathered: the one is long and the other is round and broad, with red at his throat. Look at each pair side by side, small and dark, before any money is spent.
+**The pair who could be confused** are now Mr Rennie and Mr Lisle, both thin, fair and young: Mr Lisle is straw-haired, pink at the nose, in white lapels and leaning in; Mr Rennie is sandy, pale, in a coat with nothing on it, and sits back. After them, Mr Penhallow and Renouf, both old and weathered: the one is long and the other is round and broad, with red at his throat. Look at each pair side by side, small and dark, before any money is spent.
 
 ## For the host: paint them
 

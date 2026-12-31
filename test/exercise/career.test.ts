@@ -11,6 +11,10 @@ import { careerStore } from "../../src/cli/saves.ts";
 import { BACKGROUNDS, CAREER_VERSION, DEFAULT_NAME, acquaintance, migrateCareer, newCareer, personIn } from "../../src/exercise/career.ts";
 import { introPages } from "../../src/exercise/intro.ts";
 
+describe("the surgeon (the user, 2026-12-31, T298)", () => {
+  it("is a young man, not long in the service, and good at his work", () => { const r = personIn(newCareer("John Carver"), "surgeon")!; expect(r.character).toMatch(/twenty-eight/); expect(r.character).toMatch(/two years/); expect(r.skill).toBe(1); });
+});
+
 describe("the career", () => {
   it("a new career: a commander of 1794 in the brig-sloop Pelican, with her people named", () => {
     const c = newCareer("John Carver");

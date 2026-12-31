@@ -82,7 +82,7 @@ The pool is played on the deck page, which has no paintings. Two things are want
 - **The end of the mission.** `serviceClose` and what follows it are told on the same paper. Each of its pages takes one picture: `fetched-four` or `castle-window` at Gorey roads, `dauvergne-weighing` with the log, `castle-stair`, `sands-drill`. No new scene is written for them.
 - **Tests:** a reading keeps its picture through `withoutPapers`; a picture that a reading names is in the stills; the clock stands while M. de Kergoat's paper lies there.
 
-**2. One short scene in paintings, between the level and the week.** *Built 2026-12-30 (`the-wounded-first.md`, "The passage there"), shorter than this: it shows `wounded-boat`, `-deck`, `-wood`, `-gunwale`, `-sand`, `-back`, `beach-last`, `surgeon-below`, `sister-cup` and `sister-asleep`, and Gorey shows `gorey-landing`. `wounded-side`, `kergoat-down`, `doctor-sisters`, `gorey-captain`, `-shoes` and `-weighing` are shown nowhere yet.* A book, `src/exercise/books/hurt.ts`, called "From the beach to Jersey". The career opens it as it opens the passengers' (`jersey.ts`: a beat with `book: "hurt"`). Five moments:
+**2. One short scene in paintings, between the level and the week.** *Built 2026-12-30 (`the-wounded-first.md`, "The passage there"), shorter than this: it shows `wounded-boat`, `-deck`, `-wood`, `-gunwale`, `-sand`, `-back`, `beach-last`, `surgeon-below`, `sister-cup` and `sister-asleep`, and Gorey shows `gorey-landing`. `doctor-sisters` has had its place on her deck since 2026-12-31 (T298), by night when the hurt lie between the guns. `wounded-side`, `kergoat-down`, `gorey-captain`, `-shoes` and `-weighing` are shown nowhere yet.* A book, `src/exercise/books/hurt.ts`, called "From the beach to Jersey". The career opens it as it opens the passengers' (`jersey.ts`: a beat with `book: "hurt"`). Five moments:
 
 - **"What Mr Lisle saw"** (`wounded-wood`, `-sand`, `-gunwale`, `-back`, and `beach-last` if any were left). The captain was in his ship and saw none of the beach. That night, when the land is out of sight, the officer who had the cutter tells him of it, in plain words. So the pictures are what he saw. The book takes the name from the game, for it may be another officer.
 - **"The deck"** (`wounded-boat`, `-side`, `-deck`, `doctor-sisters`). The captain goes forward along his own deck, and it takes him some time.
@@ -120,7 +120,7 @@ The full words are in `cards.json`. A mix is a proposal from Epic's faces, to be
 
 **The youngest sister, 24.** Film face, below the line. *Mix:* Celeste 0.46, Aera 0.28, Jelena 0.26; body Celeste, 158 cm; skin Celeste, tone about (0.20, 0.42); hair `Hair_S_PulledBack`, light brown, under the cap. In her one picture her eyes are shut, which is the easiest look of all.
 
-**Mr Rennie, 45.** Film face. He is the man of the painting `mem-surgeon`: put that beside every try. *Mix:* as built, chosen among trials (`tools/scene/unreal/people.py`), the cheeks drawn in and the jaw narrow; his hair of one length to the collar, for a head cropped at the sides is of our own time. *Must not be:* Sir Edmund, who has more of Walter, or Captain d'Auvergne. *Coat:* the cut `civil`. The waistcoat buttoned wrong by one is for the paint, in words. *His spectacles are a question:* see the end.
+**Mr Rennie, 28.** Film face, a new one (the user, 2026-12-31, T298: "young ... not long established in the Navy as a surgeon"; the first, at 45, was a good painting of the wrong man). Two years a surgeon in the Navy, and good at it. *Mix:* three for the quick sheet, `RennieTwo`, `RennieThree`, `RennieFour` (`tools/scene/unreal/people.py`); the one chosen is named `RennieTwo`. Thick sandy hair to the collar, no grey, no spectacles. *Must not be:* Mr Lisle, who is as thin and fair, or Mr Ashby. *Coat:* the cut `civil`. The waistcoat buttoned wrong by one is for the paint, in words. The painting `mem-surgeon` shows the old one, and is mended after his portrait is approved (`jersey-paintings.py words mem-surgeon.young`).
 
 **Mr Lisle, 22.** Made, built for film, his portrait painted (`face-lisle`). Nothing is wanted but poses.
 
@@ -160,7 +160,7 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 ### A. Cards that the player met
 
 **`breakfast-rennie-plain`.** *Story:* he waits for the sailors to finish, and then says one dry thing.
-- *Camera:* across the table at the height of his eyes, 21 degrees, from about (-0.15, 0.51, 1.27). He has Mr Ashby's place, (-0.5, 1.95).
+- *Camera:* across the table at the height of his eyes, 34 degrees, from about (0.35, 0.45, 1.30). His own place, (0.74, 1.93): the far side, at the end nearest the door, with only the boards behind him. The stove is M. de Kergoat's (T298: each man at the table has one place, and one thing behind him).
 - *Light:* the skylight, soft and warm-white, on his forehead and the length of his nose; a weak lamp on the other cheek.
 - *Hands and eyes:* he is wiping a small knife clean on his napkin, slowly, as he would an instrument, and looks up from it at us under one raised brow. So he is caught at something and does not sit to be painted.
 - *Right for 1796:* a surgeon has no uniform of his own yet: a plain blue coat, with no lapels in white, no anchor and no epaulette.
@@ -169,7 +169,7 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 
 **`breakfast-rennie-grave`.** *Story:* he gives a number.
 - *Camera:* the same, a little lower and nearer, 20 degrees.
-- *Hands and eyes:* his cup is pushed away and one hand lies flat on a folded paper, his list. His eyes are on us and do not move. He is tired.
+- *Hands and eyes:* his cup is pushed away and one hand lies flat on a folded paper, his list. His eyes are on us and do not move. He has been up all night and looks it; there are a few old brown stains on his cuffs, neckcloth and coat, and a trace of them about his nails (T298: "be careful not to overdo it").
 - *Made and new:* as before; the hand from `leaning`. *Hard?* Easy, once he is made.
 
 **`breakfast-lisle-stubborn`.** *Story:* he does not agree, and is too polite to say how much.
@@ -210,13 +210,10 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 - *Made:* deck, light, the pose (`standing-rail`, its rail hand opened as in `standing-hail`). *New:* his face, his coat. *Hard?* Middling. The danger is a beggar or a hero: he is a tired gentleman with something disagreeable to say.
 - *Cut to:* the men behind him, if they come out badly.
 
-**`wounded-gunwale`.** *Story:* the one that carries all the rest. They put the hurt in ahead of themselves.
-- *Camera:* as if from another boat, 1.3 m over the water, four metres from her bow, 34 degrees.
-- *Light:* a lantern in the bottom of the boat, warm, so that the light rises out of her on to the faces that bend over. A second, weak, in the hand of a man in the water behind.
-- *Hands and eyes:* four men in the sea with a man between them, a hand spread under his head; two seamen take him under the arms. All of them look at him or at their hold, and nobody at us. The next pair waits, and one shifts his load higher.
-- *Right for 1796:* our boat in the game's own shape; the oars laid in; seamen in jackets and round hats.
-- *Made:* the boat, the seamen, the night sea. *New:* the beach, the carried man, men standing in water. *Hard?* The hardest in Blender, for eight bodies touch. Seen small and lit from below, the paint can close the gaps. Count the arms before it is painted.
-- *Cut to:* two bearers and one seaman, nearer.
+**`wounded-gunwale`.** *Story:* the one that carries all the rest. They put the hurt in ahead of themselves. Composed anew (T298): in the first he lay flat upon nothing.
+- *Camera:* from the water before the boat's side, 1.3 m up, 32 degrees.
+- *What is seen:* he is got in backwards, his face to us, his upper back over the gunwale and his arms flung wide, his legs in the sea; two in the water have him by the hip and the armpit, two in the boat by the arms. He is in agony, and makes no sound.
+- *Light:* a lantern held high at the left, and what comes out of the boat.
 
 **`wounded-sand`.** *Story:* everybody who can walk is carrying somebody.
 - *Camera:* on the sand, 1.2 m up, from the side, 40 degrees, some fifteen metres off, so that they are a line of dark shapes a third of the picture high.
@@ -268,7 +265,7 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 - *Light:* a lantern over the table, warm, on two heads, two pairs of forearms and a white back; a candle nearer us in the eldest sister's hand.
 - *Hands and eyes:* Mr Rennie ties, the end of the bandage in his teeth; the doctor holds the arm still and speaks to the man. Both look at the arm.
 - *Right for 1796:* shirts and aprons; a tin basin, lint, a roll of linen, a bottle. No saw, no blood to speak of, no mask.
-- *Film figures:* two, bent (`stooping` for both, one turned). *New:* the place, their shirts. *Hard?* Hard. *Cut to:* put both faces three-quarters away, and use the painting `mem-surgeon` for his.
+- *Film figures:* two, bent (`stooping` for both, one turned). *New:* the place, their shirts. *Hard?* Hard. *Cut to:* put both faces three-quarters away.
 
 **`wounded-boat`.** *Story:* what the seamen row over.
 - *Camera:* from the rail, looking down, 34 degrees: `cutting-away` turned round.
@@ -367,7 +364,7 @@ Fifty-six names are still drawn as cards in the game. Fifty of them have a paint
 
 ## Questions for the user
 
-1. **Mr Rennie's spectacles.** His card has steel ones pushed up on his forehead. Since then they were made Renouf's own mark, and taken from the abbé for that reason. Mr Rennie sits at the same table. *Taken unless told otherwise:* he has none, as in the painting of him that is in the game. His sheet and two cards are left as they were written until this is settled.
+1. **Mr Rennie's spectacles** (answered by what the user called good, 2026-12-31: he has none). What was asked: his card has steel ones pushed up on his forehead. Since then they were made Renouf's own mark, and taken from the abbé for that reason. Mr Rennie sits at the same table.
 2. **M. de Kergoat** (answered, 2026-12-30: "sounds good. He should look tired and demoralized." So it is in his lids, his mouth and his shoulders, on the photograph and not only in the words; no lifted chin, no tears.) What was asked: 46, big-boned and gone thin, a wide face, a nose once broken, bearded on the landing night and shaved at the table, in a brown country coat with a white sash. The faces can be looked at before they are built.
 3. **Is it right that the beach is told by the officer who had the cutter,** that same night? The captain himself never sees it. *Taken unless told otherwise:* yes.
 4. **May one of them die in the night?** Answered, 2026-12-30: one of the hurt dies on the passage to Jersey. No picture shows it, and nothing in the morning's pictures is cheerful (`sister-asleep`, `gorey-landing`).

@@ -232,7 +232,7 @@ export const PELICAN_PEOPLE: readonly Person[] = [
   { role: "master", name: "Mr Josiah Penhallow", short: "Mr Penhallow",
     regard: 0, character: "a grey Cornishman who came up through the coasting trade, sure of his charts and of every port from Falmouth to the Downs, who owns he has never taken a ship in among the Breton rocks" },
   { role: "surgeon", name: "Mr Alexander Rennie", short: "Mr Rennie",
-    regard: 0, character: "an Edinburgh man, dry and exact, who asks how many hammocks she slings before he asks anything else", skill: 1 },
+    regard: 0, character: "an Edinburgh man of twenty-eight, two years a surgeon in the King's ships and well thought of in the last of them, dry and exact, who asks how many hammocks she slings before he asks anything else", skill: 1 },
   { role: "purser", name: "Mr Samuel Grigg", short: "Mr Grigg",
     regard: 0, character: "anxious about his accounts, and about the cheese" },
   { role: "boatswain", name: "Mr Abel Coombe", short: "Mr Coombe",

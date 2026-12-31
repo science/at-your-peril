@@ -1,0 +1,18 @@
+{
+ "_": "T298, part B (the user's words of 2026-12-31): Mr Rennie at 28 from a new face, and the man got in over the gunwale composed anew. M. de Kergoat's portraits are changes to the paintings that there are: ../../jersey-paintings.py change face-kergoat.b face-kergoat-shaved.b.",
+ "pictures": {
+  "face-rennie": {
+   "how": "head",
+   "man": "RennieTwo"
+  },
+  "breakfast-rennie-plain": {},
+  "breakfast-rennie-grave": {
+   "words": "THE STAINS\nThe blood on him is old and brown, and there is little of it: four or five small stains on the two cuffs, one at the edge of the neckcloth, two or three on the front of the coat and one sleeve, hardly darker than the blue. On the hands no more than a dark line under a few nails and some flecks in the creases of two or three fingertips. They are not dipped, not gloved in it, and not red."
+  },
+  "surgeon-below": {},
+  "wounded-gunwale": {
+   "how": "scene",
+   "set": "hurt"
+  }
+ }
+}

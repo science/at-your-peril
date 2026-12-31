@@ -66,6 +66,13 @@ describe("the picture that each of the two scenes begins with", () => {
   });
 });
 
+describe("the doctor and the three sisters among those on the deck (T298)", () => {
+  /** What is told of them on the deck, and the picture it is told with. */
+  const deck = (c: Career) => frameOf(beginIn(BOOKS["hurt"]!, c)).lines.find((l) => l.shows?.includes("doctor-sisters"));
+  it("are seen by night, when the hurt lie between the guns", () => { for (const k of ["hurt", "some", "all"] as const) { const l = deck(over(...NIGHTS[k])); expect(l?.words, k).toMatch(/doctor/); expect(l?.words, k).toMatch(/sisters/); } });
+  it("and not by day, nor when all the hurt are below, nor when there are none", () => { for (const c of [over(143, 120, { seen: true }), over(22, 22), over(0, 0)]) expect(deck(c)).toBeUndefined(); });
+});
+
 describe("the one who died", () => {
   it("is not landed at Gorey, nor counted there or upon the stair at the end; what is thought of the captain goes by all whom he brought off", () => {
     const c = over(143, 120), gorey = scene(c, "gorey").told; expect(broughtOff(c)).toBe(143); expect(gorey).toMatch(/a hundred and forty-two/); expect(gorey).not.toMatch(/a hundred and forty-three|a hundred and twenty\b(?! men)/);
