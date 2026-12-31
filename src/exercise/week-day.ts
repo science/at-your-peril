@@ -65,7 +65,7 @@ export function morningChoices(week: Week): Choice[] {
   const reach = reachable(week.station, week.weather[week.day - 1]!);
   return [...notAtAPlace(week), ...DISTRICTS.flatMap((d): Choice[] => (reach.includes(d.id) ? thingsAt(week, d) : canStandFor(week, d.id) ? [{ kind: "stand", district: d.id }] : []))];
 }
-const notAtAPlace = (week: Week): Choice[] => [{ kind: "offing" }, ...(shelters(week.weather[week.day - 1]!) ? [{ kind: "anchorage" } as const] : [])];
+const notAtAPlace = (week: Week): Choice[] => [{ kind: "offing" }, ...(!week.hours && shelters(week.weather[week.day - 1]!) ? [{ kind: "anchorage" } as const] : [])];
 /** All that there is to be done off a place, whether or not she can be there. */
 function thingsAt(week: Week, d: District): Choice[] {
   const at = { district: d.id };

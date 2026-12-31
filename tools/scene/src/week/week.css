@@ -49,6 +49,8 @@ a { color: #f3e6ca; }
 #plan:empty, #own:empty { display: none; }
 .hours #plan { padding-top: .5rem; border-top: 1px solid rgba(233, 220, 194, .16); }
 #plan h2:empty { display: none; }
+.theirs { margin: 0 0 .7rem; }
+.theirs .do.on { border-color: #c9843a; background: rgba(201, 132, 58, .18); }
 #plan .hint { font-style: italic; color: #f3e6ca; }
 .legs { margin: 0 0 .5rem; padding: 0; list-style: none; }
 .legs li { margin: 0 0 .5rem; padding: .1rem .3rem .2rem .6rem; border-left: 2px solid rgba(233, 220, 194, .25); }

@@ -8,6 +8,7 @@ import { councilFacts, type Company, type Seat, type Sitter } from "./council-fa
 import { agreeNext, lookDraws, objections, planStands, proposals, settled, type Objection, type Plan } from "./council-plans.ts";
 import * as W from "./council-words.ts";
 import type { Book, Act, Line, Moment, Play, Saying, When, Own } from "./lightbox.ts";
+import { aimsLaid } from "./council-legs.ts";
 import { heardOn } from "./week-feint.ts";
 import { weekChart } from "./week-chart.ts";
 import { morningChoices, type Choice } from "./week-day.ts";
@@ -52,7 +53,7 @@ export function councilOf(week: Week, company: Company): Council {
 
   // Every thing said has a number, which is what `to` counts while it is answered, so that each moment knows where to go on to; and it is nothing again on coming anywhere.
   type Say = Saying & { to: string };
-  const moments: Record<string, Moment> = {}, acts: Record<string, Act> = {}, plans: Council["plans"] = {}, ends: string[] = ["nothing"], numbers: string[] = [];
+  const moments: Record<string, Moment> = {}, acts: Record<string, Act> = {}, plans: Council["plans"] = {}, ends: string[] = ["nothing", ...(week.hours ? ["chart"] : [])], numbers: string[] = [];
   const by = (id: string): number => { if (!numbers.includes(id)) numbers.push(id); return numbers.indexOf(id) + 1; }, did = (id: string): When => ({ count: "to", least: by(id), most: by(id) }), never = (count: string): When => ({ count, most: 0 });
   const act = (id: string, answers: readonly Line[], ...changes: { count: string; by: number }[]): void => { acts[id] = { answers, changes: [{ count: "to", by: by(id) }, ...changes] }; };
   const moment = (id: string, shows: string, lines: readonly Line[], says: readonly Say[], own: { own: Own; beyond: readonly Say[] } | null, ...enters: { count: string; by: number }[]): void => {
@@ -64,14 +65,16 @@ export function councilOf(week: Week, company: Company): Council {
   const kept: Say[] = stands && stands.state !== "broken" && stands.state !== "done" ? [{ act: "keep", words: W.agrees(week, stands), to: "settled" }] : [];
   const ask = chart.places.map((p): Say => ({ act: `ask-${p.id}`, words: `What of ${p.name}?`, when: never(p.id), to: `at-${p.id}` })), more: Say = { act: "bay", words: "And elsewhere in the bay?", when: { count: "asked", most: 5 }, to: "bay" };
 
+  // By hours, he may have a plan of his own on the chart already, and ask what they say to it (T290, WP5).
+  const his = aimsLaid(week), ofHis: Say[] = his.length ? [{ act: "mine", words: "I have laid something off already. What do you say to it?", when: never("shown"), to: "mine" }] : [];
   // The breakfast begins, and the captain comes back to the chart between one place and another.
   const stood = (): Line[] => { if (!stands || (stands.why === "beaten" && lastDeed(week)?.outcome === "beaten-off")) return []; // The first lieutenant has just said as much of yesterday.
     const s = W.standing(x, stands); return [{ words: s.words, shows: W.face(s.by, s.mood) }]; };
-  moment("table", "breakfast-table", at("table", () => [...W.opening(x), ...stood()]), [...kept, ...ask, advise, leave], null);
+  moment("table", "breakfast-table", at("table", () => [...W.opening(x), ...stood()]), [...ofHis, ...kept, ...ask, advise, leave], null);
   // A line for each time he comes back to it: the same two were told every time (found in play, 2026-12-26).
   const TIMES = 5, each = (f: () => Line) => Array.from({ length: TIMES }, (_, i): Line => ({ ...f(), when: { count: "asked", ...(i ? { least: i + 1 } : {}), ...(i < TIMES - 1 ? { most: i + 1 } : {}) } }));
   act("bay", at("said bay", () => each(() => W.elsewhere(x))));
-  moment("bay", "breakfast-chart", at("bay", () => each(() => W.back(x))), [...kept, ...ask, advise, leave], null);
+  moment("bay", "breakfast-chart", at("bay", () => each(() => W.back(x))), [...ofHis, ...kept, ...ask, advise, leave], null);
 
   // Each place: the master's hours, then whoever has the most to say of it, and the rest if they are asked, in any order.
   const seats = company.sitters.map((s) => s.seat).filter((s) => s !== "surgeon"), first: Seat = seats.includes("master") ? "master" : seats[0]!, after = (["french", "pilot", "order"] as const).filter((s) => s !== first && seats.includes(s));
@@ -111,7 +114,8 @@ export function councilOf(week: Week, company: Company): Council {
   // What was only spoken of is not offered beside a man's plan that is for the same thing, in the same words.
   const weigh: Say[] = [
     ...(stands?.after && mine.some((p) => JSON.stringify(planStands(week, p).today) === JSON.stringify(stands.today) && JSON.stringify(p.aims[0]) === JSON.stringify(stands.next)) ? [] : kept), ...mine.map((plan, i): Say => ({ act: `take-${i + 1}`, words: W.takes(x, plan, planStands(week, plan)), to: "settled" })),
-    { act: "against", words: `And what is to be said against the other${mine.length > 2 ? "s" : ""}?`, when: never("con"), to: "weighed" }, { act: "own", words: "I have something else in mind.", to: "own" }, { ...more, words: "Let me hear more of the bay first." }, leave,
+    { act: "against", words: `And what is to be said against the other${mine.length > 2 ? "s" : ""}?`, when: never("con"), to: "weighed" }, ...(week.hours ? [{ act: "chart", words: `Pencil ${mine.length > 1 ? "them" : "it"} on the chart for me, and I'll look at ${mine.length > 1 ? "them" : "it"} there.`, to: "chart" }] : []), ...ofHis,
+    { act: "own", words: "I have something else in mind.", to: "own" }, { ...more, words: "Let me hear more of the bay first." }, leave,
   ];
   act("advise", at("said advise", () => [W.plansLine(x)]));
   // Here he gives his decision, and here he may give it in his own words (the-lightbox.md, "In his own words"). A plan of his own that he names is answered before it is settled, as when he chooses it.
@@ -139,6 +143,13 @@ export function councilOf(week: Week, company: Company): Council {
     act(`do-${i + 1}`, at(`said do-${i + 1}`, () => [W.taken(x, plan)]), end(id));
   });
   shared = 1;
+  if (week.hours) { act("chart", at("said chart", () => [W.pencilled(x)]), { count: "end", by: 1 }); moments.chart = { shows: "breakfast-after", lines: at("chart", () => [W.leftLine(x, true)]) }; }
+  if (his.length) {
+    const { lines, against } = W.againstHis(x, his), plan: Plan = { by: "captain", name: captain, aims: his, day: week.day }; plans.mine = { plan, ...(against ? { against, heard: "said mine" } : {}) };
+    act("mine", at("said mine", () => [lines[0] ?? W.beat(x)]), { count: "shown", by: 1 });
+    moment("mine", "breakfast-chart", [...lines.slice(1), ...at("mine", () => [W.yours(x)])], [{ act: "stands", words: "I have heard you, and it stands as I have it.", to: "settled" }, { ...advise, words: "What would you have me do instead?" }, { ...more, words: "Let me hear more of the bay first." }, leave], null);
+    act("stands", at("said stands", () => [W.taken(x, plan)]), end("mine"));
+  }
   act("leave", at("said leave", () => [W.veryGood(x)]));
   moments.settled = { shows: "breakfast-after", lines: at("settled", () => [W.settledLine(x)]) }; moments.left = { shows: "breakfast-after", lines: at("left", () => [W.leftLine(x)]) };
 
@@ -148,7 +159,7 @@ export function councilOf(week: Week, company: Company): Council {
   const book: Book = {
     id: "breakfast", title: "The officers at breakfast", place: `The ${company.ship}'s cabin, ${chart.date}`, enter: "Sit down with them", leave: "Go on deck",
     opens: "breakfast-table", with: "first-lieutenant", names: { captain: "Darrow", ship: company.ship }, gallery: {}, facts: {}, trials: [{ words: `The morning of ${chart.date}`, facts: {} }],
-    counts: { to: { from: 0, least: 0 }, asked: { from: 0 }, heard: { from: 0, most: 1 }, con: { from: 0 }, end: { from: 0 }, ...Object.fromEntries(chart.places.map((p) => [p.id, { from: 0 }])) },
+    counts: { to: { from: 0, least: 0 }, asked: { from: 0 }, heard: { from: 0, most: 1 }, shown: { from: 0, most: 1 }, con: { from: 0 }, end: { from: 0 }, ...Object.fromEntries(chart.places.map((p) => [p.id, { from: 0 }])) },
     first: "table", moments, acts, goals: [{ id: "plan", words: "A plan for the week.", when: { count: "end", least: 1 } }],
     ends: ends.map((id, i) => ({ id, when: { count: "end", least: i, most: i }, lines: [] })), after: [],
   };
@@ -159,12 +170,14 @@ export function councilOf(week: Week, company: Company): Council {
 export function councilClosed(week: Week, council: Council, p: Play): void {
   if (!p.end) return;
   const been = [...p.passed, ...p.said.map((s) => `said ${s.act}`)], held = (week.council ??= { held: 0, said: {} });
-  held.held++; held.day = week.day; held.dead = week.killed;
+  held.held++; held.day = week.day; if (week.hours) held.at = week.hours.at; held.dead = week.killed;
   for (const where of new Set(been)) for (const id of council.uses[where] ?? []) held.said[id] = (held.said[id] ?? 0) + 1;
   if (council.cove.some((where) => been.includes(where))) week.coveTold = true;
   if (council.sitting.some((where) => been.includes(where))) week.sittingTold = heardOn(week)!;
   for (const c of week.counsel ?? []) if (c.came) c.told = true;
   if (p.end === "kept") agreeNext(week);
-  const it = council.plans[p.end];
+  const it = council.plans[p.end], heard = (c: Council["plans"][string]) => (c.against && c.heard && been.includes(c.heard) ? c.against : undefined);
+  // What they put to him is to be looked at on the chart, however it ended.
+  if (week.hours) { delete week.put; if (been.includes("plans")) { const put = Object.entries(council.plans).filter(([k]) => k.startsWith("plan-")).map(([k, c]) => ({ k, plan: structuredClone(c.plan), ...(heard(c) ? { against: heard(c)! } : {}) })), on = put.findIndex((y) => y.k === p.end); week.put = { at: week.hours.at, plans: put.map(({ k: _, ...y }) => y), ...(on >= 0 ? { on } : {}), ...(week.hours.legs.length ? { own: structuredClone(week.hours.legs) } : {}) }; } }
   if (it) settled(week, structuredClone(it.plan), it.against && it.heard && been.includes(it.heard) ? [it.against] : []);
 }

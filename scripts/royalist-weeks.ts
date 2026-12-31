@@ -15,6 +15,7 @@
  * officers put forward no raids, so that only the first and the third are of any interest there.
  */
 import { companyOf } from "../src/exercise/council-facts.ts";
+import { legsOf } from "../src/exercise/council-legs.ts";
 import { planStands, proposals, settled } from "../src/exercise/council-plans.ts";
 import { oursOf, royalistsOf } from "../src/exercise/royalists.ts";
 import { giveChoice } from "../src/exercise/week-between.ts";
@@ -38,7 +39,7 @@ function laid(w: Week, captain: Captain): boolean {
   const h = w.hours!, fits = (): boolean => { const p = reckon(w); return p.home.spare >= 0 && !p.legs.some((r) => r.why.some((x) => isWrong(x) && x !== "daylight" && x !== "sea")); };
   if (captain === FIRST || captain === RAID) {
     const plans = proposals(w, companyOf(null, w)), plan = (captain === FIRST ? undefined : plans.find((p) => p.aims.some((a) => a.kind === "raid"))) ?? plans[0]; if (!plan) return false;
-    settled(w, plan, []); for (let n = plan.aims.length; n; n--) { h.legs = []; layAims(w, plan.aims.slice(0, n)); if (fits()) return true; } return false;
+    h.legs = legsOf(w, plan); settled(w, plan, []); return h.legs.length > 0;
   }
   const near = DISTRICTS.filter((d) => batteryAt(w, d.id) && d.id !== "erquy" && d.id !== "frehel").sort((a, b) => reckon(w, [{ kind: "sail", to: a.id }]).ends.at - reckon(w, [{ kind: "sail", to: b.id }]).ends.at);
   for (const d of near) {

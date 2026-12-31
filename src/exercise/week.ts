@@ -12,7 +12,7 @@ import type { LostMen } from "./lost-men.ts";
 import type { NightPlan, Went } from "./cutting-out.ts";
 import type { RaidPlan, RaidWent } from "./storming.ts";
 import type { Royalists } from "./royalists.ts";
-import type { Counsel, CouncilsHeld, Plan } from "./council-plans.ts";
+import type { Counsel, CouncilsHeld, Plan, Put } from "./council-plans.ts";
 import type { Hours } from "./week-hours.ts";
 
 /** The days of a week from the landing on the 29th: the morning after it to the morning before the pickup's night. */
@@ -161,6 +161,8 @@ export interface Week {
   plan?: Plan;
   counsel?: Counsel[];
   council?: CouncilsHeld;
+  /** In a week by hours: what the officers put to him last, to be looked at on the chart (T290). */
+  put?: Put;
   /** The royalist soldiers brought off the beach on the landing night (the-royalists.md, R3). Absent in a week that has none, in which nothing is changed by there being such a thing. */
   royalists?: Royalists;
   /** Every battery has been warned (R3): she was among the sands of the pilot's channel when the day broke, on them or afloat (`Channel.seen`, `src/orders/shut-in.ts`; the user, 2026-12-30), or `--alarmed`, in the week or a level played by itself. Shut in and got away in the dark, she was fired into there and then, and the week begins no worse for it. */

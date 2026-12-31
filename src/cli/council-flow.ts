@@ -14,6 +14,7 @@ import { weekChart } from "../exercise/week-chart.ts";
 import { readWeek } from "./week-said.ts";
 import { firstLieutenantAway, morningChoices, type Choice } from "../exercise/week-day.ts";
 import { isChoice, lastDeed } from "../exercise/week-three.ts";
+import { lightAt } from "../exercise/week-hours.ts";
 import type { Week } from "../exercise/week.ts";
 import type { SceneAt } from "./scene-server.ts";
 import type { WeekFlow } from "./week-flow.ts";
@@ -24,8 +25,10 @@ export interface Sitting { council: Council; play: Play; said: Said[] }
 /** As it is offered on the chart (the user, 2026-12-25). */
 export const CALL = "Call the officers to council, to consider your options.";
 /** Whether they can be called this morning: once, for they have their duties; and when there is something to choose, which on a last day with the wind on the land there is not. */
-export const canCall = (week: Week): boolean => isChoice(week) && week.council?.day !== week.day && (!week.three || morningChoices(week).length > 1);
+/** By hours (T290) it is once a morning, from the first light until noon, which is when they come to him; at any other hour they are on deck, or asleep. */
+export const canCall = (week: Week): boolean => week.hours ? forenoon(week) && (week.council?.at === undefined || week.hours.at - week.council.at > 12) : isChoice(week) && week.council?.day !== week.day && (!week.three || morningChoices(week).length > 1);
 
+const forenoon = (week: Week): boolean => { const { at } = week.hours!, clock = at % 24; return clock < 12 && lightAt(week, at) !== "dark"; };
 /** What was settled, as it stands this morning: how the officers report it, and, unless it is off or all of it is done, the words by which it is gone on with, and what that comes to today. */
 export function settledToday(week: Week): { report: string; label?: string; choice?: Choice } | null {
   if (week.three && !isChoice(week)) return null; // the second day of a choice is taken up already: it was told of a plan for another place beside the question of what is to be done here
@@ -75,8 +78,8 @@ function plainly(flow: WeekFlow, said: string): { say: Said[] } | { told: string
   const part = typedSaying(p, line, true); return part && (f.says[part - 1]!.words.endsWith("?") || (!asks && !names.some((n) => low.replace(/[.!]$/, "") === n.toLowerCase()))) ? { say: [part] } : null;
 }
 
-/** One line typed while they sit. `over`: they have gone, and the chart is before him again. */
-export function councilLine(flow: WeekFlow, said: string): { lines: string[]; over?: true } {
+/** One line typed while they sit. `over`: they have gone, and the chart is before him again; `kept`, by hours: what was settled before is to be gone on with. */
+export function councilLine(flow: WeekFlow, said: string): { lines: string[]; over?: true; kept?: true } {
   const st = flow.sitting!, heard = heardIn(said.trim()), line = said.trim().toLowerCase(), n = frameOf(st.play).says.length;
   if (/^(leave|back|chart|skip|break( it)? off)$/.test(line)) { delete flow.sitting; return { lines: ["", "(You break it off, and nothing is settled.)"], over: true }; }
   const it = heard ? { say: [heard] } : /^\d+$/.test(line) ? { say: [Number(line)] } : plainly(flow, said), choose = `(Choose 1 to ${n}; leave to break it off.)`;
@@ -86,7 +89,7 @@ export function councilLine(flow: WeekFlow, said: string): { lines: string[]; ov
   const lines = playLines(st.play, flow.own);
   if (!st.play.end) return { lines };
   councilClosed(flow.week, st.council, st.play);
-  flow.sat = councilAt(flow)!; delete flow.sitting;
+  flow.sat = councilAt(flow)!; delete flow.sitting; if (flow.week.hours) return { lines, ...(st.play.end === "kept" ? { kept: true as const } : {}) };
   const now = settledToday(flow.week); if (now?.choice) flow.offered = true;
   return { lines: [...lines, "", ...wrap(now?.choice ? `(Settled: ${doing(flow.week, now.choice)}. Type go for that, or chart for the chart of the bay: any other day's work may still be chosen.)` : "(Nothing is settled. The chart of the bay is before you: type chart to see it again.)")] };
 }

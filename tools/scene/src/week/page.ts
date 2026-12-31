@@ -7,7 +7,7 @@ import type { WeekAt } from "../../../../src/cli/week-flow.ts";
 import type { ChartPlace } from "../../../../src/exercise/week-chart.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import { deck as deckAt, goOn } from "../../../deck/src/follow.ts";
-import { keyed, legList, lettered, offer, orderLine, placeWords as planPlace } from "./plan.ts";
+import { keyed, legList, lettered, offer, orderLine, placeWords as planPlace, theirPlans } from "./plan.ts";
 import { Sheet } from "./sheet.ts";
 import { HourStrip } from "./strip.ts";
 import { choiceWords, openedAt, stampOf, thingsBeside } from "./words.ts";
@@ -49,6 +49,9 @@ function told(now: WeekAt | null): void {
   if (leg && !now.hours?.legs[leg - 1]) leg = null;
   draw();
   // By hours: carried out as far as this, he is told of it first; and a leg that is laid off is brought into view.
+  // What the officers would do, and which of them is pencilled in, is what he has come back to the chart for.
+  const put = (h: typeof now.hours) => (h?.theirs ? h.theirs.findIndex((t) => t.on) : undefined);
+  if (now.hours?.theirs && !now.question && put(now.hours) !== put(was?.hours)) { document.querySelector(".theirs")!.scrollIntoView({ block: "start" }); return; }
   if (now.hours) { if (now.hours.now !== was?.hours?.now || !!now.question !== !!was?.question) $("table").scrollTop = 0; else if (now.hours.legs.length > (was?.hours?.legs.length ?? 0)) $(`leg-${now.hours.legs.length}`).scrollIntoView({ block: "nearest" }); return; }
   if (now.chart.day !== was?.chart.day) $("table").scrollTop = 0;
   // Settled this morning, and so the day's report is read already: the button to go on with it is brought into view.
@@ -110,7 +113,7 @@ function drawHours(now: WeekAt): void {
   // What may be done at the place that is open comes before what may be done anywhere.
   if ($("here").nextElementSibling !== $("apart")) $("here").after($("apart"));
   $("told").replaceChildren(...h.told.map((w) => el("p", w, h.told === chart.report ? "" : "evening")));
-  $("plan").replaceChildren(...(question ? [el("h2", question.of), ...question.words.map((w) => el("p", w)), ...question.answers.map((a, i) => offer({ key: String(i + 1), line: a }, () => go(String(i + 1)), sending))] : [el("h2", h.legs.length ? "The plan" : ""), ...legList(h, leg, go, sending)]));
+  $("plan").replaceChildren(...(question ? [el("h2", question.of), ...question.words.map((w) => el("p", w)), ...question.answers.map((a, i) => offer({ key: String(i + 1), line: a }, () => go(String(i + 1)), sending))] : [...theirPlans(h, go, sending), el("h2", h.legs.length ? "The plan" : ""), ...legList(h, leg, go, sending)]));
   $("places").replaceChildren(...(question ? [] : chart.places.map((x) => { const b = el("button", `${x.n}. ${x.name}`); b.setAttribute("aria-pressed", String(x.id === chosen)); b.addEventListener("click", () => choose(x.id)); return b; })));
   $("here").replaceChildren(...(p ? planPlace(h, p, go, sending) : []));
   $("apart").replaceChildren(...(question ? [] : [...lettered(h, p ? chosen : null).filter((o) => !o.at).map((o) => offer(o, go, sending)), ...(now.council ? [thing(now.council, now.council)] : [])]));

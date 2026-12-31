@@ -103,7 +103,8 @@ function notes(week: Week, leg: Leg, from: number, to: number, back: number, uns
   if (leg.kind === "land" && week.targets[leg.battery] !== "standing") out.push("down");
   if (leg.kind === "land" && shortOfHands(week)) out.push("hands");
   if (from < back + RESTED - 0.01) out.push("spent");
-  if (force >= NO_LANDING_FORCE) out.push("sea");
+  // Nobody knows tomorrow's sea.
+  if (force >= NO_LANDING_FORCE && dayOf(from) <= dayOf(week.hours!.at)) out.push("sea");
   if (on >= 1) out.push("daylight"); else if (on > 0) out.push("dusk");
   if (on < 1 && off > 0.3) out.push("light-back");
   if (!on && moonAt(week, from + pull)) out.push("moon");

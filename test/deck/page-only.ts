@@ -21,7 +21,7 @@ interface Heard {
 /** Said at the terminal of the program itself, and not of the game: the addresses of the pages, the echo of a line that a page sent, and that the program was begun and is ended. */
 const OF_THE_PROGRAM = [/^(Play|God view \(the truth\)|The deck in the older view[^:]*): http/, /\(from (the|a) [^)]*\)$/, /^\(In paintings, and played there or here:/, /^\(The chart itself, to choose from there or here:/, /^At Your Peril: a ship that sails\.$/, /^Orders:/,
   // How a number or a page of his papers is asked for by typing: the page has buttons.
-  /^\(Choose [\d to]+; papers to read your papers\./, /^\(Carry on where you were\.\)$/, /^\((Choose [\d to]+|1 to go on)(\.|; leave to break it off\.)\)$/, /^\(A place, by its number or its name,/,
+  /^\(Choose [\d to]+; papers to read your papers\./, /^\(Carry on where you were\.\)$/, /^\((Choose [\d to]+|1 to go on)(\.|; leave to break it off\.)\)$/, /^\(A place, by its number or its name,/, /^\(Type .*'s plan, to see it laid off;/,
   /^\(Settled: .* Type go for that, or chart for the chart of$/, /^the bay: any other day's work may still be chosen\.\)$/,
   // The heading of a scene, whose name is on its card, and of a morning, whose date is over the chart; and the chart itself, which is drawn.
   /^[^a-z]+ {2}\([^)]*179\d\)$/, /^THE MORNING OF [^a-z]+ {2}\(day \d of \d(; the \w+ of \w+ choices)?\)$/, /^The chart of the bay is on the table\./,

@@ -73,7 +73,7 @@ Everything can be typed, in the terminal or in the line on the page:
 - `rub out`, `rub out 3`, `rub out all`; `plan` reads it over; `chart` shows the whole bay; `4` or `erquy` shows what is known of a place
 - `go` carries it out
 
-You may also call the officers to council (`council`, or press it on the page), and have what you settle with them laid off for you: see below.
+You may also call the officers to council (`council`, or press it on the page), and have their plans laid off for you to look at: see below.
 
 ### Carried out
 
@@ -87,7 +87,7 @@ A week that was begun before this rule, and is kept in a career, goes on by its 
 
 ## The officers' council
 
-You may call your officers down once in a day, and you need never do it. It takes two to four minutes. If
+You may call your officers down once in a day, in the forenoon, from when it is light until noon, and you need never do it. At other hours they are on deck or asleep: lay off a wait until daylight, and call them then. It takes two to four minutes. If
 you play from the chart's page, it is a scene with pictures, and you come back to the chart when it ends; in the terminal it is told in words. (The pictures are
 not painted yet. In their place are cards that say what each will show.) `leave` breaks it off at any moment, and nothing is lost by that.
 
@@ -101,6 +101,10 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
 - **Ask what they would have you do.** Two or three plans are put to you, each by the man who believes in it, and
   somebody objects. They do not want the same things: the first lieutenant wants noise a long way from the cove, the second lieutenant wants a fight,
   and the master wants his ship back.
+- **Each gives his hours:** when she would be off the place, and when the boats would go in. They propose nothing that cannot be done before she is wanted at the cove.
+- **Have their plans pencilled on the chart,** and look at them there before you decide. The council ends, and nothing is settled. Beside the chart is a list of what each of them would do. Press one (or type `mr ashby's plan`) and it is
+  laid off on the chart and the strip, in the place of what was there; press another and it takes that one's place. If you had laid something off yourself it is in the list too, as `my own plan`. `go` settles the one that is on the chart. The list is there until she is under way.
+- **Ask what they say to a plan of your own,** if you have laid one off before they come. They speak of what does not fit in it, and then of what they have against it. You may let it stand.
 - **Settle one,** or say that you have something else in mind, or thank them and settle nothing.
 - **Or say it in your own words,** once the plans have been put: "we'll do as the master says", "look into Dahouët", "how many men
   would that cost us, Mr Ashby?", "I'll think about it". They are sent to Jev, a service that reads them, so they need a key for it (see
@@ -110,7 +114,7 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
 - **Ask whether you will be back in time:** "shall we be back at the cove by tomorrow night?" The master answers from the wind he has.
 - **What you order of yourself is what is done,** though they are against it. If she has looked into that harbour already, you are told what was there before you settle it.
 
-What you settle is laid off on the chart in legs, after whatever stands there already, each thing at an hour that the officers would choose. You may alter it as you may any plan, and `go` carries it out.
+What you settle is laid off on the chart in legs, in the place of what was there, each thing at an hour that the officers would choose. If it is your own plan that you let stand, it is left as you have it. You may alter it as you may any plan, and `go` carries it out.
 
 Hearing a man and deciding otherwise costs you nothing with him. How it turns out does: a man whose advice you took, and who was
 right, stands better with you; a man whom you did not listen to, and who was right, remembers it.

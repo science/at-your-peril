@@ -15,7 +15,7 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
-## The raiding week by hours (T290, 2026-12-30; WP1 to WP4 built)
+## The raiding week by hours (T290, 2026-12-30; WP1 to WP5 built)
 
 - **Built:** every new week of mission 2, in the career and by `npm start the-week`, goes by hours, and by a plan that the captain lays off in legs on the chart of the bay. It was three choices of two days each. The plan is `the-weeks-plan.md`; how it is built, where it lives, the ESTIMATES and the figures before and after are in `the-weeks-plan-as-built.md`.
 - **How a week is known:** `Week.hours` is there, or it is an older one. A save with `three` and no `hours` goes on by three choices, and one with neither has a choice each morning. In a test, `delete week.hours` makes an older week of a new one.
@@ -23,7 +23,8 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Found, and mended:** the same men could be landed again within the hour, four times in a night, so nobody is sent in again within twelve hours (`RESTED`). The day that a hole in her bow costs was not told off.
 - **The look at the landing (WP4):** `landingSeen` in `week-legs.ts` says how well a landing is known, by the log; `RaidNight.known` carries it to the odds (`lostIn` in `storming.ts`), and only in a week by hours. A look from close in is a sight of her by day, as showing her off is (`seenOff`), and may bring the corvette there.
 - **Names on the chart of the bay:** the six places are written first, close to their numbers, and nothing is ever written over anything else. What has no room is shown under the pointer (`Sheet.leftOut`, `labelRoom`).
-- **Left:** WP5, the council by the plan.
+- **The council by the plan (WP5):** the officers' plans in legs are `council-legs.ts` (`legsOf`, `whole`, `aimsLaid`); what was put to him, until she is under way, is `Week.put`; `theirs`, `pencil` and `settledOnChart` in `plan-flow.ts` show them, lay one off, and settle it by carrying it out. In `council-words.ts` a line that speaks of two days is behind `byThree` or `twoDays`, and one that speaks of hours behind `week.hours`: a new line for the council wants the same care. `test/exercise/council-hours.test.ts` reads forty weeks for words that are false by hours.
+- **Left:** two lines or more for Jev's record of the council by hours ("put them on the chart", "what of my own plan?"), at the next paid run; whole weeks measured again when the party is fifty-seven; WP7, the jetty.
 
 ## Three boats, and what a boat holds (T289, 2026-12-30; being built)
 ## Three boats, and what a boat holds (T289, 2026-12-30)

@@ -44,6 +44,21 @@ describe.skipIf(!RUN)("the week by hours on the chart's page", () => {
     await shot("3-the-plan");
   }, 120_000);
 
+  it("beside what the officers would do, each pencilled on the chart when it is pressed, and his own again", async () => {
+    await press("officers to council", "#apart"); await page.waitForFunction(() => location.pathname.endsWith("scene.html"), undefined, LONG); await shot("4-the-council");
+    // A page of the scene is turned until what he would say is there to be pressed, and then until he is back at the chart.
+    const turned = (w: string | null) => page.evaluate((w) => {
+      const seen = (e: HTMLElement | null) => !!e && !(e as HTMLButtonElement).disabled && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }), all = [...document.querySelectorAll<HTMLElement>("#choices button")].filter(seen), it = w ? all.find((b) => b.textContent!.includes(w)) : undefined;
+      if (it) { it.click(); return true; } const on = ["#begin", "#on"].map((q) => document.querySelector<HTMLElement>(q)).find(seen); on?.click(); return false;
+    }, w).catch(() => false);
+    const until = async (done: () => Promise<boolean>, what: string) => { for (const by = Date.now() + 90_000; !(await done()); await page.waitForTimeout(150)) if (Date.now() > by) throw new Error(`never came: ${what}`); };
+    for (const words of ["What would you have me do?", "on the chart for me"]) { await until(() => turned(words), words); await shot(`4-${words.slice(0, 7).trim().replace(" ", "-")}`); }
+    await until(async () => (await page.evaluate(() => location.pathname).catch(() => "")).endsWith("week.html") || (await turned(null)), "the chart"); await page.waitForSelector("#plan .theirs button", LONG);
+    const names = await page.evaluate(() => [...document.querySelectorAll("#plan .theirs button b")].map((b) => b.textContent!)); expect(names.length).toBeGreaterThan(2); expect(names.at(-1)).toBe("My own plan");
+    await press(names[0]!, "#plan"); await page.waitForSelector(`#plan .theirs button.on:has-text("${names[0]}")`, LONG); expect(await page.evaluate(() => { const b = document.querySelector("#plan .theirs button.on")!.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; })).toBe(true); await shot("4-their-plan");
+    await press("My own plan", "#plan"); await legs(7);
+  }, 180_000);
+
   it("carried out to the look, and to the hour of the landing, and what came of it told there", async () => {
     await press("Carry it out."); await page.waitForFunction(() => /We lay well out off Saint-Quay/.test(document.querySelector("#told")!.textContent!), undefined, LONG); await legs(4);
     await press("Carry it out."); await page.waitForFunction(() => /Will you settle with us/.test(document.querySelector("#plan")!.textContent!), undefined, LONG); await shot("4-the-boats-alongside");

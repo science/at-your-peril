@@ -68,6 +68,8 @@ describe.skipIf(!RUN)("mission 2 on the pages alone: the week", () => {
     await g.pressOn((o) => o.path === "/scene/week.html");
     await everyPlace();
     await g.shot("after-the-second-raid");
+    // They come to him in the forenoon, when it is light, and it is still night.
+    await type("wait till 8 in the morning"); await legs(1); await press("Carry it out.");
     await g.page.click('#apart button:has-text("council")', LONG);
     await g.at("/scene/scene.html");
     await g.pressOn((o) => o.path === "/scene/week.html" || o.path.startsWith("/deck/"));

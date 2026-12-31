@@ -1,6 +1,7 @@
 /** The week by hours at the terminal (docs/design/the-weeks-plan-as-built.md; T290, WP3): the plan laid off in words, altered, and carried out; and the same for the chart's page. */
 import { describe, expect, it } from "vitest";
 import { openWeek, weekLine, weekLines, weekOpen, type WeekFlow } from "../../src/cli/week-flow.ts";
+import { PLAN_OF } from "../../src/cli/plan-flow.ts";
 import { readPlan } from "../../src/cli/plan-said.ts";
 import { weekChart } from "../../src/exercise/week-chart.ts";
 import { royalistsOf } from "../../src/exercise/royalists.ts";
@@ -63,6 +64,27 @@ describe("the week by hours, played", () => {
   it("puts a council's plan on the chart in legs", () => {
     const { flow } = open(); say(flow, "council"); for (let i = 0; i < 40 && flow.sitting; i++) say(flow, "1");
     if (flow.week.plan) expect(kinds(flow).length).toBeGreaterThan(0);
+  });
+  it("has the officers' plans pencilled in one after another, to be looked at with their hours, and settled only when it is carried out", () => {
+    const { flow } = open(); say(flow, "council"); say(flow, "What would you have me do?"); const out = say(flow, "Pencil them on the chart for me, and I'll look at them there."); expect(flow.sitting).toBeUndefined(); expect(flow.week.plan).toBeUndefined(); expect(kinds(flow)).toEqual([]);
+    const their = weekOpen(flow)!.hours!.theirs!; expect(their.length).toBeGreaterThan(1); for (const t of their) expect(t.words).toMatch(/ over at the end\.$/); expect(out).toContain(their[0]!.line); expect(weekOpen(flow)!.says).toContain(their[1]!.line);
+    const seen = their.map((t) => { say(flow, t.line); const h = weekOpen(flow)!.hours!; expect(h.theirs!.filter((y) => y.on).map((y) => y.line)).toEqual([t.line]); expect(h.legs.length).toBeGreaterThan(0); expect(h.legs.some((l) => l.why.some((w) => w.wrong))).toBe(false); expect(h.strip.blocks.length).toBe(h.legs.length); return JSON.stringify(h.legs); }); expect(new Set(seen).size).toBe(seen.length); expect(flow.week.plan).toBeUndefined();
+    say(flow, "go"); expect(PLAN_OF(flow.week.plan!.name)).toBe(their.at(-1)!.line); expect(flow.week.counsel).toHaveLength(1); expect(weekOpen(flow)?.hours?.theirs).toBeUndefined();
+  });
+  it("keeps what he had laid off himself, beside theirs, and leaves it as it is if he lets it stand", () => {
+    const { flow } = open(); say(flow, "sail to saint-quay"); say(flow, "wait till dark"); say(flow, "land"); const mine = structuredClone(flow.week.hours!.legs); say(flow, "council"); expect(say(flow, "I have laid something off already. What do you say to it?")).toMatch(/says (Mr|M\.) /); say(flow, "I have heard you, and it stands as I have it.");
+    expect(flow.week.hours!.legs).toEqual(mine); expect(flow.week.plan!.by).toBe("captain");
+    const b = open().flow; b.week.hours!.legs = structuredClone(mine); say(b, "council"); say(b, "What would you have me do?"); say(b, "Pencil them on the chart for me, and I'll look at them there."); expect(b.week.hours!.legs).toEqual(mine);
+    say(b, weekOpen(b)!.hours!.theirs![0]!.line); expect(b.week.hours!.legs).not.toEqual(mine); say(b, "My own plan"); expect(b.week.hours!.legs).toEqual(mine); say(b, "go"); expect(b.week.plan).toBeUndefined();
+  });
+  it("says of a plan of theirs that begins with a day out of sight that it does", () => {
+    const { flow } = open(); flow.week.put = { at: flow.week.hours!.at, plans: [{ plan: { by: "surgeon", name: "Mr Rennie", role: "surgeon", aims: [{ kind: "offing" }, { kind: "raid", district: "saint-quay", battery: "saint-quay" }], day: 1 } }] };
+    expect(weekOpen(flow)!.hours!.theirs![0]!.words).toMatch(/^Mr Rennie's plan: lie in the offing, out of sight, then go in against the battery at Saint-Quay\. /);
+  });
+  it("calls them once in the forenoon, when it is light, and at no other hour", () => {
+    const { flow } = open(); expect(weekOpen(flow)!.council).toBeDefined(); say(flow, "council"); say(flow, "leave"); expect(weekOpen(flow)!.council).toBeDefined();
+    say(flow, "council"); say(flow, "That will do, gentlemen. I am obliged to you."); expect(flow.sitting).toBeUndefined(); expect(weekOpen(flow)!.council).toBeUndefined();
+    for (const [at, may] of [[14, false], [22, false], [29, false], [31.6, true], [33, true]] as const) { flow.week.hours!.at = at; flow.week.day = at < 32 ? 1 : 2; expect(!!weekOpen(flow)!.council, String(at)).toBe(may); } expect((flow.week.hours!.at = 22, say(flow, "council"))).toContain("before noon");
   });
   it("is taken up again as it was left, with what was told last", () => {
     const { flow } = open(); say(flow, "look at the landing at saint-quay"); say(flow, "wait till daylight before 2"); say(flow, "go"); const kept = JSON.parse(JSON.stringify(flow.week)), again = text(weekLines({ week: kept }));

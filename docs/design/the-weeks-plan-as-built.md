@@ -69,18 +69,28 @@ An older week asks for one of the three hours, and its odds and its words are wh
 3. The chart's page: the list, the line and the strip.
 4. Every new week in a career goes by hours, and so does the week begun by its name.
 
-## As built (2026-12-30, WP1 to WP4)
+## As built (2026-12-30, WP1 to WP5)
 
 - **Where it is:** the clock in `src/exercise/week-hours.ts`; the legs, and what does not fit, in `week-legs.ts`; carrying out in `week-carry.ts`; what is said of a plan in `week-plan-words.ts`; the strip's blocks in `week-strip.ts`. The typed orders are read by `src/cli/plan-said.ts` and answered by `plan-flow.ts`. The page is `tools/scene/src/week/`: `plan.ts` (the list), `strip.ts` (the hours) and `sheet.ts` (the line on the chart).
 - **The men sleep.** This was not in the plan. Without it, a captain who asked nobody could land the same men at the same battery four times in one night, and made from six to twelve raids in a week. A party, or the boats' crews, are not sent again within twelve hours of being back aboard (`RESTED`, an ESTIMATE). It is said beside the leg when it is laid off.
 - **The hole in her bow costs a day.** A ship holed on the rock at the landing gives her first day to the carpenter, as before: the week opens at eight on the second morning.
 - **When she is wanted, she goes.** If six in the evening of the last day comes with legs still to do, the master puts her head for the cove. No morning is turned after the last.
-- **What the council settles** is laid off in legs (`layAims`), each landing at an hour that the officers would choose (`lateHour`): dark, with water for the boats, and off again before first light. This is for the present; WP5 has the officers propose in legs.
+- **What the council settles** is laid off in legs (`layAims`), each landing at an hour that the officers would choose (`lateHour`): dark, with water for the boats, and off again before first light.
 - **The raid on the Cap d'Erquy, played,** has the level's own hours, by day or by night as the clock is. The hours that it takes in the week are the reckoned ones.
 - **What a look at the landing is worth (WP4).** By dark lanes to a place that nobody has seen, a party with none of the country in it never finds it 14 times in a hundred, and 5 with a moon, as before. Looked at from well out it is a little under half of that, and from close in about a seventh (ESTIMATES). Soldiers of the country always find the way. But whoever is in them, boats take half an hour longer in the dark to find a beach that none of our own people has seen. A place where they have landed before is known. So is Erquy, where the captain was in March. A look into a harbour tells as much of the shore beside it as a look from well out.
 - **What a look costs.** Time, and daylight. From close in she is seen, as when she is shown off the place: they are the more awake that night, a corvette may be sent there, and if they were sitting up for her elsewhere they march there. The first lieutenant counts who turns out. From well out she is noticed one day in ten (an ESTIMATE), and he says so.
 - **With no look before it,** a landing in the dark has one plain line beside it, from the first lieutenant, or from the master if there are soldiers of the country to show the way on shore. It is not marked as wrong, and nobody says what a look would win.
 - **Where there is no room for a name on the chart** it is left out and shown under the pointer. The six places are written first.
+- **The officers' plans in legs (WP5)** are `src/exercise/council-legs.ts`. `legsOf` lays a plan off as he who proposes it would: a look at the landing first, if nobody has seen it and she would only be waiting for the dark (the second lieutenant would not have waited to look); a day out of sight ends at eight the next morning. It keeps no more of the plan than fits, and `proposals` puts nothing that does not. Nobody proposes the anchorage, or to stand for a place overnight: those were ways to spend a day.
+- **They give their hours** as they put a plan: when she would be off the place, and when the boats would go in. The master opens with the nearest and the farthest place by the hours, where he had said what could be reached by dark.
+- **Looked at before it is settled.** "Pencil them on the chart for me" ends the council with nothing settled. The plans are kept in `Week.put` until she is under way, and the page and the terminal list them, each to be laid off by one press. His own, if he had one, is in the list. To carry out the one that is on the chart settles it, with whoever spoke against it, as if he had taken it at the table.
+- **His own plan** may be put to them: "I have laid something off already. What do you say to it?" What does not fit is said first, by the man who says it on the chart, and then what there is against each thing in it. Three men speak at most, each once.
+- **Settling a plan at the table replaces what was on the chart.** It was laid off after it until now.
+- **By its hours:** the master speaks against a thing when it would leave fewer than six hours over (`NEAR_THING`, an ESTIMATE), or when the passage is more than six hours.
+- **When they come:** once in a day, from first light until noon. The plan has them meet when one is to be made or no longer fits. That is most often at four in the morning, after a raid, and the paintings of the council have daylight in the skylight and breakfast on the table. So he waits for the morning, and calls them then.
+- **A plan that was settled, on a later morning,** has no day of its own: whether there is time for it is for the chart. It waits only for the sea, or for soldiers that a fisherman has told of.
+- **Tomorrow's sea is nobody's to know.** A landing laid off for a later day is no longer marked for today's sea.
+- **Jev has two more meanings to choose from by hours:** asking for the plans on the chart, and speaking of his own. The recorded lines are all from weeks without hours, and none of them changed. New lines for these two wait for a paid run.
 - **ESTIMATES:** half an hour in the boats each way; a look, half an hour from well out and an hour and a half from close in; a look into a harbour, an hour and a half; showing her off, two hours; boats sent in for a vessel, an hour and a half to three hours; a party that loses its way, four hours; how likely a landing by daylight is to be beaten off.
 
 ### Whole weeks, before and after
@@ -101,5 +111,12 @@ An older week asks for one of the three hours, and its odds and its words are wh
 - **No look:** nobody aboard 3.56, 1.26, 20.1 and 62.1; with 120 soldiers 4.08, 2.25, 4.2 and 23.2.
 
 A look makes each raid the likelier to succeed (with nobody aboard, 37 in a hundred against 35), and takes time in which another might have been made. Over the week the two come to much the same.
+
+**With the officers' plans in legs (WP5), by hours, a quiet coast.** The captains who lay off their own are not touched by it. The script takes the plan as `legsOf` lays it off.
+
+- **The officers' first plan:** nobody aboard 2.11, 0.90, 10.1 and 30.2 (before it 2.14, 0.91, 9.7 and 29.0); with 50 soldiers 2.13, 1.43, 1.4 and 6.8 (2.00, 1.43, 1.0 and 4.7); with 120 soldiers 2.13, 1.49, 1.0 and 4.2 (2.00, 1.48, 0.9 and 3.4).
+- **A raid whenever one is put to him:** with 120 soldiers 2.57, 1.70, 1.4 and 6.0 (before it 2.44, 1.68, 1.1 and 5.2).
+
+They land a little oftener than before, one week in eight at Fort-la-Latte, and lose a few more for it.
 
 So a captain may land four times in the week if he spares nobody. He then carries about two batteries, for twenty-eight killed and wounded if he looks first and thirty-nine if he does not, where the officers' plan has four. Those captains are rules in a script and not players: they go back to a battery that beat them off, and send in a party that is much reduced.

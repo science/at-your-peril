@@ -13,6 +13,13 @@ function button(words: string, cls: string, does: () => void, off = false): HTML
 /** What is offered now, each with the letter that does it: at the place that is open, and then at none. */
 export const lettered = (h: PlanAt, open: string | null): { key: string; line: string; at: boolean }[] => [...(open ? h.places[open]!.offers.map((line) => ({ line, at: true })) : []), ...h.anywhere.map((line) => ({ line, at: false }))].slice(0, LETTERS.length).map((o, i) => ({ ...o, key: LETTERS[i]! }));
 
+/** The plans that the officers put to him, each of which may be laid off to be looked at; the one that is on the chart is marked. */
+export function theirPlans(h: PlanAt, send: Send, sending: boolean): HTMLElement[] {
+  if (!h.theirs?.length) return [];
+  const list = el("div", "", "theirs"); list.append(el("h2", "What they would do"));
+  for (const t of h.theirs) { const b = button("", `do${t.on ? " on" : ""}`, () => send(t.line), sending); b.setAttribute("aria-pressed", String(!!t.on)); b.append(el("b", t.line), t.words.slice(t.line.length)); list.append(b); }
+  return [list];
+}
 /** The list of the legs, the way home, and the button that carries it out. */
 export function legList(h: PlanAt, chosen: number | null, send: Send, sending: boolean): HTMLElement[] {
   if (!h.legs.length) return [el("p", h.hint, "hint")];

@@ -1407,7 +1407,7 @@ the chart, the list of legs, and a strip of all the hours that are left. Or type
   wait till dark before 3   put before the third leg; 2 till 9 pm: its end at another hour
   allow 3 hours for 4       the hours that you allow for the fourth leg, a landing
   rub out, rub out 3, rub out all; plan reads it over; chart, the whole bay; 4 or erquy, one place
-  council                   the officers: what you settle with them is laid off in legs
+  council                   the officers, in the forenoon: mr ashby's plan, my own plan show each
   go                        carry it out
 On the page: 1 to 6 open a place, letters lay a thing off, Backspace rubs out, Enter carries it out.
 What does not fit is said beside the leg. By daylight a landing party is seen from the first boat,
