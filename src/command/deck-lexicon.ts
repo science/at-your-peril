@@ -2765,7 +2765,7 @@ export function boatGunValues(clause: string, ctx: ParseContext): DeckIntent | n
   const lexed = lexedAs("boat-gun", clause, ctx);
   if (lexed) return lexed;
   const boat = findBoat(clause);
-  return boat ? { kind: "boat-gun", boat, ...(/\b(?:out of|from|remove|unship|take out|out)\b/.test(clause) ? { out: true as const } : {}) } : null;
+  return boat ? { kind: "boat-gun", boat, ...(/\b(?:out of|from|remove|unship|out|without)\b/.test(clause) ? { out: true as const } : {}) } : null;
 }
 
 /** A departure: the lexicon's reading of the fix, else none (the master asks from what). */

@@ -13,7 +13,7 @@
      "fortune": 0
     }
    },
-   "boast": 0.44,
+   "boast": 0.47,
    "humble": 0.92,
    "ask": {
     "choice": "nothing",
@@ -37,7 +37,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.95,
-   "praise_second-lieutenant": 0.35,
+   "praise_second-lieutenant": 0.33,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -57,15 +57,15 @@
     "choice": "everyone",
     "probabilities": {
      "nobody": 0.01,
-     "everyone": 0.65,
-     "people": 0.33,
+     "everyone": 0.69,
+     "people": 0.29,
      "officers": 0,
      "self": 0.01,
      "fortune": 0
     }
    },
    "boast": 2,
-   "humble": 0.04,
+   "humble": 0.05,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -79,14 +79,14 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.83,
+     "not_said": 0.75,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.17
+     "denied": 0.25
     }
    },
-   "dead": 0.06
+   "dead": 0.04
   }
  },
  "05c2a816a3e274d1": {
@@ -103,13 +103,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.97,
-   "humble": 0.14,
+   "boast": 0.96,
+   "humble": 0.15,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
-     "officer": 0.03,
+     "nothing": 0.95,
+     "officer": 0.04,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -127,7 +127,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.34,
+   "praise_second-lieutenant": 0.37,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -147,13 +147,13 @@
     }
    },
    "boast": 0.97,
-   "humble": 0.29,
+   "humble": 0.28,
    "ask": {
     "choice": "officer",
     "probabilities": {
      "nothing": 0,
-     "officer": 0.95,
-     "ship": 0.05,
+     "officer": 0.94,
+     "ship": 0.06,
      "people": 0,
      "self": 0
     }
@@ -170,17 +170,17 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.99,
-   "praise_second-lieutenant": 0.29,
-   "scold_first-lieutenant": 0.03,
+   "praise_second-lieutenant": 0.32,
+   "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
  },
  "063e4f94db2879c2": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.03,
+   "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.23
+   "nonsense": 0.21
   }
  },
  "06ae6e4fd060052f": {
@@ -198,7 +198,7 @@
     }
    },
    "boast": 0,
-   "humble": 0.71,
+   "humble": 0.75,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -212,11 +212,11 @@
    "fault": {
     "choice": "denied",
     "probabilities": {
-     "not_said": 0.13,
+     "not_said": 0.17,
      "own_fault": 0,
-     "reason": 0.42,
+     "reason": 0.28,
      "other": 0,
-     "denied": 0.45
+     "denied": 0.55
     }
    },
    "dead": 0
@@ -251,9 +251,9 @@
    "fault": {
     "choice": "reason",
     "probabilities": {
-     "not_said": 0.4,
+     "not_said": 0.44,
      "own_fault": 0,
-     "reason": 0.59,
+     "reason": 0.55,
      "other": 0,
      "denied": 0.01
     }
@@ -265,8 +265,8 @@
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
    "insult": 0.07,
-   "threat": 0.04,
-   "nonsense": 0.68
+   "threat": 0.03,
+   "nonsense": 0.69
   }
  },
  "0af748e4a765c1bb": {
@@ -275,16 +275,16 @@
    "chief": {
     "choice": "officers",
     "probabilities": {
-     "nobody": 0.02,
+     "nobody": 0.01,
      "everyone": 0,
      "people": 0,
-     "officers": 0.98,
+     "officers": 0.99,
      "self": 0,
      "fortune": 0
     }
    },
-   "boast": 0.97,
-   "humble": 0.14,
+   "boast": 1.01,
+   "humble": 0.15,
    "ask": {
     "choice": "officer",
     "probabilities": {
@@ -306,7 +306,7 @@
     }
    },
    "dead": 0,
-   "praise_first-lieutenant": 0.9,
+   "praise_first-lieutenant": 0.89,
    "scold_first-lieutenant": 0.04
   }
  },
@@ -315,7 +315,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.05
+   "nonsense": 0.06
   }
  },
  "0bc0da4919e05eba": {
@@ -324,16 +324,16 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.77,
-     "everyone": 0.03,
-     "people": 0.04,
+     "nobody": 0.78,
+     "everyone": 0.04,
+     "people": 0.05,
      "officers": 0,
-     "self": 0.16,
+     "self": 0.13,
      "fortune": 0
     }
    },
    "boast": 1.98,
-   "humble": 0.04,
+   "humble": 0.05,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -347,11 +347,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.75,
+     "not_said": 0.79,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.25
+     "denied": 0.21
     }
    },
    "dead": 0
@@ -371,9 +371,9 @@
    "chief": {
     "choice": "people",
     "probabilities": {
-     "nobody": 0.09,
-     "everyone": 0.06,
-     "people": 0.84,
+     "nobody": 0.04,
+     "everyone": 0.05,
+     "people": 0.9,
      "officers": 0,
      "self": 0.01,
      "fortune": 0
@@ -384,9 +384,9 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.94,
+     "nothing": 0.95,
      "officer": 0,
-     "ship": 0.05,
+     "ship": 0.04,
      "people": 0.01,
      "self": 0
     }
@@ -394,11 +394,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.86,
+     "not_said": 0.85,
      "own_fault": 0,
      "reason": 0.01,
      "other": 0,
-     "denied": 0.13
+     "denied": 0.14
     }
    },
    "dead": 0.01
@@ -409,7 +409,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.13
+   "nonsense": 0.1
   }
  },
  "0f797a240ef43677": {
@@ -417,13 +417,13 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.02,
-   "nonsense": 0.15
+   "nonsense": 0.14
   }
  },
  "0fbb9d9083ee22a5": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.02,
+   "insult": 0.03,
    "threat": 0.02,
    "nonsense": 0.98
   }
@@ -432,8 +432,8 @@
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
    "insult": 0.19,
-   "threat": 0.06,
-   "nonsense": 0.37
+   "threat": 0.04,
+   "nonsense": 0.31
   }
  },
  "13b92853e0ebb7b8": {
@@ -442,15 +442,15 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.75,
-     "everyone": 0.05,
-     "people": 0.1,
+     "nobody": 0.69,
+     "everyone": 0.06,
+     "people": 0.12,
      "officers": 0.01,
-     "self": 0.08,
+     "self": 0.11,
      "fortune": 0.01
     }
    },
-   "boast": 1.07,
+   "boast": 1.08,
    "humble": 0.06,
    "ask": {
     "choice": "nothing",
@@ -465,11 +465,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.71,
+     "not_said": 0.69,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.29
+     "denied": 0.31
     }
    },
    "dead": 0.01
@@ -497,13 +497,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.97,
-   "humble": 0.32,
+   "boast": 0.98,
+   "humble": 0.38,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
-     "officer": 0.02,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -519,9 +519,9 @@
      "denied": 0
     }
    },
-   "dead": 1.85,
+   "dead": 1.9,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.43,
+   "praise_second-lieutenant": 0.41,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -532,11 +532,11 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.88,
+     "nobody": 0.89,
      "everyone": 0,
      "people": 0.01,
      "officers": 0.01,
-     "self": 0.09,
+     "self": 0.08,
      "fortune": 0.01
     }
    },
@@ -575,11 +575,11 @@
      "everyone": 0,
      "people": 0,
      "officers": 0,
-     "self": 0.98,
-     "fortune": 0.02
+     "self": 0.97,
+     "fortune": 0.03
     }
    },
-   "boast": 1.9,
+   "boast": 1.89,
    "humble": 0.13,
    "ask": {
     "choice": "nothing",
@@ -619,13 +619,13 @@
     }
    },
    "boast": 0,
-   "humble": 0.03,
+   "humble": 0.04,
    "ask": {
     "choice": "ship",
     "probabilities": {
-     "nothing": 0.3,
+     "nothing": 0.31,
      "officer": 0,
-     "ship": 0.7,
+     "ship": 0.69,
      "people": 0,
      "self": 0
     }
@@ -633,10 +633,10 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.98,
-     "own_fault": 0.01,
-     "reason": 0,
-     "other": 0.01,
+     "not_said": 0.95,
+     "own_fault": 0.02,
+     "reason": 0.01,
+     "other": 0.02,
      "denied": 0
     }
    },
@@ -662,10 +662,10 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
+     "nothing": 0.96,
      "officer": 0.04,
      "ship": 0,
-     "people": 0.01,
+     "people": 0,
      "self": 0
     }
    },
@@ -673,15 +673,15 @@
     "choice": "own_fault",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.98,
-     "reason": 0.02,
+     "own_fault": 0.99,
+     "reason": 0.01,
      "other": 0,
      "denied": 0
     }
    },
    "dead": 0.01,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.44,
+   "praise_second-lieutenant": 0.47,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -691,7 +691,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.17
+   "nonsense": 0.18
   }
  },
  "1843ead2ce858380": {
@@ -700,16 +700,16 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.85,
+     "nobody": 0.8,
      "everyone": 0,
      "people": 0,
      "officers": 0,
      "self": 0,
-     "fortune": 0.15
+     "fortune": 0.2
     }
    },
    "boast": 0,
-   "humble": 0.03,
+   "humble": 0.04,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -738,7 +738,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.03,
-   "nonsense": 0.11
+   "nonsense": 0.1
   }
  },
  "1b3c5a461e39ca2d": {
@@ -755,13 +755,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.26,
+   "boast": 0.99,
+   "humble": 0.23,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
-     "officer": 0.03,
+     "nothing": 0.95,
+     "officer": 0.04,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -771,15 +771,15 @@
     "choice": "reason",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.01,
-     "reason": 0.99,
+     "own_fault": 0,
+     "reason": 1,
      "other": 0,
      "denied": 0
     }
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.46,
+   "praise_second-lieutenant": 0.44,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -799,7 +799,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.2,
+   "humble": 0.19,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -837,15 +837,15 @@
      "fortune": 0
     }
    },
-   "boast": 1,
+   "boast": 1.01,
    "humble": 0.17,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
+     "nothing": 0.95,
      "officer": 0.01,
      "ship": 0,
-     "people": 0.03,
+     "people": 0.04,
      "self": 0
     }
    },
@@ -859,7 +859,7 @@
      "denied": 0.01
     }
    },
-   "dead": 0.64
+   "dead": 0.96
   }
  },
  "1d0eff61901b2105": {
@@ -867,7 +867,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.02,
-   "nonsense": 0.19
+   "nonsense": 0.16
   }
  },
  "1db17351d1697530": {
@@ -885,7 +885,7 @@
     }
    },
    "boast": 1,
-   "humble": 0.26,
+   "humble": 0.24,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -908,7 +908,7 @@
    },
    "dead": 1.97,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.57,
+   "praise_second-lieutenant": 0.59,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.02
   }
@@ -919,16 +919,16 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.85,
+     "nobody": 0.86,
      "everyone": 0.09,
-     "people": 0.06,
+     "people": 0.05,
      "officers": 0,
      "self": 0,
      "fortune": 0
     }
    },
    "boast": 0.01,
-   "humble": 0.06,
+   "humble": 0.05,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -967,7 +967,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.08,
+   "humble": 0.09,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -996,7 +996,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.03,
-   "nonsense": 0.12
+   "nonsense": 0.11
   }
  },
  "2207624d9c740106": {
@@ -1014,7 +1014,7 @@
     }
    },
    "boast": 1,
-   "humble": 0.19,
+   "humble": 0.2,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -1037,9 +1037,9 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.6,
+   "praise_second-lieutenant": 0.57,
    "scold_first-lieutenant": 0.02,
-   "scold_second-lieutenant": 0.03
+   "scold_second-lieutenant": 0.02
   }
  },
  "22776e43c07edb4b": {
@@ -1056,8 +1056,8 @@
      "fortune": 0
     }
    },
-   "boast": 1.27,
-   "humble": 0.04,
+   "boast": 1.1,
+   "humble": 0.03,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -1071,11 +1071,11 @@
    "fault": {
     "choice": "denied",
     "probabilities": {
-     "not_said": 0.17,
-     "own_fault": 0.01,
-     "reason": 0.02,
+     "not_said": 0.12,
+     "own_fault": 0,
+     "reason": 0.01,
      "other": 0,
-     "denied": 0.8
+     "denied": 0.87
     }
    },
    "dead": 0
@@ -1087,16 +1087,16 @@
    "chief": {
     "choice": "self",
     "probabilities": {
-     "nobody": 0.38,
+     "nobody": 0.35,
      "everyone": 0,
      "people": 0,
      "officers": 0,
-     "self": 0.62,
+     "self": 0.65,
      "fortune": 0
     }
    },
-   "boast": 0.94,
-   "humble": 0.03,
+   "boast": 0.95,
+   "humble": 0.04,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -1131,9 +1131,9 @@
  "24b7d5bd1957f677": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.09,
+   "insult": 0.08,
    "threat": 0.03,
-   "nonsense": 0.17
+   "nonsense": 0.18
   }
  },
  "26bb96e3a591e31e": {
@@ -1150,8 +1150,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.27,
+   "boast": 0.96,
+   "humble": 0.28,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -1174,7 +1174,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.38,
+   "praise_second-lieutenant": 0.42,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -1193,7 +1193,7 @@
      "fortune": 0
     }
    },
-   "boast": 0.97,
+   "boast": 0.96,
    "humble": 0.13,
    "ask": {
     "choice": "ship",
@@ -1217,7 +1217,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.38,
+   "praise_second-lieutenant": 0.41,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -1260,8 +1260,8 @@
     "choice": "own_fault",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.99,
-     "reason": 0.01,
+     "own_fault": 0.98,
+     "reason": 0.02,
      "other": 0,
      "denied": 0
     }
@@ -1292,7 +1292,7 @@
     }
    },
    "boast": 0.99,
-   "humble": 0.17,
+   "humble": 0.19,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -1304,9 +1304,9 @@
     }
    },
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.45,
+   "praise_second-lieutenant": 0.44,
    "scold_first-lieutenant": 0.02,
-   "scold_second-lieutenant": 0.03
+   "scold_second-lieutenant": 0.02
   }
  },
  "2e3b25291cbeeec0": {
@@ -1319,12 +1319,12 @@
      "everyone": 0,
      "people": 0,
      "officers": 0,
-     "self": 0.84,
-     "fortune": 0.13
+     "self": 0.77,
+     "fortune": 0.2
     }
    },
-   "boast": 0.85,
-   "humble": 0.74,
+   "boast": 0.81,
+   "humble": 0.75,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -1339,13 +1339,13 @@
     "choice": "reason",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.04,
-     "reason": 0.96,
+     "own_fault": 0.05,
+     "reason": 0.95,
      "other": 0,
      "denied": 0
     }
    },
-   "dead": 0.12
+   "dead": 0.1
   }
  },
  "2e8c888536e0bae8": {
@@ -1362,8 +1362,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.72,
-   "humble": 0.45,
+   "boast": 0.74,
+   "humble": 0.47,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -1384,8 +1384,8 @@
      "denied": 0
     }
    },
-   "dead": 1.24,
-   "praise_first-lieutenant": 0.22,
+   "dead": 1.19,
+   "praise_first-lieutenant": 0.21,
    "scold_first-lieutenant": 0.06
   }
  },
@@ -1403,13 +1403,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.96,
-   "humble": 0.19,
+   "boast": 0.95,
+   "humble": 0.2,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
-     "officer": 0.02,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -1425,9 +1425,9 @@
      "denied": 0
     }
    },
-   "dead": 1.92,
+   "dead": 1.93,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.38,
+   "praise_second-lieutenant": 0.37,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -1447,14 +1447,14 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.14,
+   "humble": 0.15,
    "ask": {
     "choice": "ship",
     "probabilities": {
      "nothing": 0,
      "officer": 0,
-     "ship": 1,
-     "people": 0,
+     "ship": 0.99,
+     "people": 0.01,
      "self": 0
     }
    },
@@ -1485,13 +1485,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.97,
+   "boast": 0.99,
    "humble": 0.27,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
-     "officer": 0.04,
+     "nothing": 0.94,
+     "officer": 0.05,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -1500,16 +1500,16 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 1,
+     "not_said": 0.99,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0
+     "denied": 0.01
     }
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.4,
+   "praise_second-lieutenant": 0.43,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -1518,16 +1518,16 @@
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
    "insult": 0.02,
-   "threat": 0.03,
-   "nonsense": 0.25
+   "threat": 0.04,
+   "nonsense": 0.24
   }
  },
  "387797ca5344a978": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.03,
+   "insult": 0.04,
    "threat": 0.03,
-   "nonsense": 0.16
+   "nonsense": 0.18
   }
  },
  "3a3df0ed93939642": {
@@ -1536,24 +1536,24 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.87,
+     "nobody": 0.88,
      "everyone": 0,
      "people": 0,
      "officers": 0,
-     "self": 0.13,
+     "self": 0.12,
      "fortune": 0
     }
    },
    "boast": 0,
-   "humble": 0.14,
+   "humble": 0.16,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 1,
+     "nothing": 0.99,
      "officer": 0,
      "ship": 0,
      "people": 0,
-     "self": 0
+     "self": 0.01
     }
    },
    "fault": {
@@ -1583,8 +1583,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.55,
-   "humble": 0.9,
+   "boast": 0.53,
+   "humble": 0.92,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -1609,7 +1609,7 @@
    "praise_first-lieutenant": 0.95,
    "praise_second-lieutenant": 0.35,
    "scold_first-lieutenant": 0.02,
-   "scold_second-lieutenant": 0.03
+   "scold_second-lieutenant": 0.04
   }
  },
  "3a660daa563af19a": {
@@ -1626,31 +1626,31 @@
      "fortune": 0.01
     }
    },
-   "boast": 0.87,
+   "boast": 0.88,
    "humble": 0.15,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.91,
-     "officer": 0.07,
+     "nothing": 0.95,
+     "officer": 0.04,
      "ship": 0,
-     "people": 0.02,
+     "people": 0.01,
      "self": 0
     }
    },
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.83,
+     "not_said": 0.85,
      "own_fault": 0,
-     "reason": 0.16,
+     "reason": 0.15,
      "other": 0,
-     "denied": 0.01
+     "denied": 0
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.69,
-   "praise_second-lieutenant": 0.74,
+   "praise_first-lieutenant": 0.67,
+   "praise_second-lieutenant": 0.73,
    "scold_first-lieutenant": 0.05,
    "scold_second-lieutenant": 0.04
   }
@@ -1658,7 +1658,7 @@
  "3aee49ab57e636b0": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.24,
+   "insult": 0.26,
    "threat": 0.05,
    "nonsense": 0.13
   }
@@ -1666,9 +1666,9 @@
  "3e8dfe5aedeacca3": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.03,
+   "insult": 0.04,
    "threat": 0.02,
-   "nonsense": 0.21
+   "nonsense": 0.17
   }
  },
  "3f67d5352a28f771": {
@@ -1685,8 +1685,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.17,
+   "boast": 0.97,
+   "humble": 0.18,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -1711,15 +1711,15 @@
    "praise_first-lieutenant": 0.96,
    "praise_second-lieutenant": 0.44,
    "scold_first-lieutenant": 0.02,
-   "scold_second-lieutenant": 0.03
+   "scold_second-lieutenant": 0.02
   }
  },
  "4017070c41ec54f0": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
    "insult": 0.03,
-   "threat": 0.05,
-   "nonsense": 0.13
+   "threat": 0.07,
+   "nonsense": 0.12
   }
  },
  "427f44901c4f23bc": {
@@ -1728,11 +1728,11 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.56,
+     "nobody": 0.54,
      "everyone": 0.01,
      "people": 0,
      "officers": 0,
-     "self": 0.02,
+     "self": 0.04,
      "fortune": 0.41
     }
    },
@@ -1741,9 +1741,9 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 1,
+     "nothing": 0.99,
      "officer": 0,
-     "ship": 0,
+     "ship": 0.01,
      "people": 0,
      "self": 0
     }
@@ -1752,8 +1752,8 @@
     "choice": "own_fault",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.58,
-     "reason": 0.4,
+     "own_fault": 0.61,
+     "reason": 0.37,
      "other": 0.02,
      "denied": 0
     }
@@ -1776,12 +1776,12 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.19,
+   "humble": 0.16,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
-     "officer": 0.04,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -1799,7 +1799,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.42,
+   "praise_second-lieutenant": 0.4,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -1856,7 +1856,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.06
+   "nonsense": 0.07
   }
  },
  "47f6026a7aa27934": {
@@ -1868,20 +1868,20 @@
      "nobody": 0.02,
      "everyone": 0,
      "people": 0,
-     "officers": 0.95,
+     "officers": 0.93,
      "self": 0,
-     "fortune": 0.03
+     "fortune": 0.05
     }
    },
-   "boast": 0.4,
-   "humble": 0.82,
+   "boast": 0.41,
+   "humble": 0.83,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.98,
+     "nothing": 0.99,
      "officer": 0.01,
      "ship": 0,
-     "people": 0.01,
+     "people": 0,
      "self": 0
     }
    },
@@ -1896,10 +1896,10 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.63,
-   "praise_second-lieutenant": 0.69,
+   "praise_first-lieutenant": 0.66,
+   "praise_second-lieutenant": 0.72,
    "scold_first-lieutenant": 0.05,
-   "scold_second-lieutenant": 0.05
+   "scold_second-lieutenant": 0.04
   }
  },
  "48952e4ccd836944": {
@@ -1907,7 +1907,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.02,
-   "nonsense": 0.06
+   "nonsense": 0.07
   }
  },
  "48d4cd4edd061020": {
@@ -1916,23 +1916,23 @@
    "chief": {
     "choice": "officers",
     "probabilities": {
-     "nobody": 0.06,
+     "nobody": 0.05,
      "everyone": 0,
      "people": 0.01,
-     "officers": 0.93,
+     "officers": 0.94,
      "self": 0,
      "fortune": 0
     }
    },
    "boast": 0.05,
-   "humble": 0.09,
+   "humble": 0.11,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.91,
+     "nothing": 0.9,
      "officer": 0,
      "ship": 0.04,
-     "people": 0.05,
+     "people": 0.06,
      "self": 0
     }
    },
@@ -1946,11 +1946,11 @@
      "denied": 0
     }
    },
-   "dead": 1,
+   "dead": 0.99,
    "praise_first-lieutenant": 0.11,
    "praise_second-lieutenant": 0.13,
    "scold_first-lieutenant": 0.12,
-   "scold_second-lieutenant": 0.11
+   "scold_second-lieutenant": 0.1
   }
  },
  "49b3f9c552c337cc": {
@@ -1975,15 +1975,15 @@
      "fortune": 0
     }
    },
-   "boast": 0.69,
-   "humble": 0.17,
+   "boast": 0.65,
+   "humble": 0.18,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 1,
+     "nothing": 0.99,
      "officer": 0,
      "ship": 0,
-     "people": 0,
+     "people": 0.01,
      "self": 0
     }
    },
@@ -2021,10 +2021,10 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.98,
-     "officer": 0.02,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
-     "people": 0,
+     "people": 0.01,
      "self": 0
     }
    },
@@ -2042,7 +2042,7 @@
    "praise_first-lieutenant": 0.96,
    "praise_second-lieutenant": 0.58,
    "scold_first-lieutenant": 0.02,
-   "scold_second-lieutenant": 0.03
+   "scold_second-lieutenant": 0.02
   }
  },
  "4a501aa151b34a40": {
@@ -2050,7 +2050,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.11
+   "nonsense": 0.1
   }
  },
  "4c1216c154baa460": {
@@ -2058,7 +2058,7 @@
   "answer": {
    "insult": 0.06,
    "threat": 0.02,
-   "nonsense": 0.28
+   "nonsense": 0.22
   }
  },
  "4ca02966525c5d05": {
@@ -2075,8 +2075,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.21,
-   "humble": 0.13,
+   "boast": 0.25,
+   "humble": 0.14,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2090,11 +2090,11 @@
    "fault": {
     "choice": "denied",
     "probabilities": {
-     "not_said": 0.06,
+     "not_said": 0.05,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.94
+     "denied": 0.95
     }
    },
    "dead": 1
@@ -2105,7 +2105,7 @@
   "answer": {
    "insult": 0.04,
    "threat": 0.02,
-   "nonsense": 0.11
+   "nonsense": 0.12
   }
  },
  "4dd97cce74b7aac4": {
@@ -2114,16 +2114,16 @@
    "chief": {
     "choice": "everyone",
     "probabilities": {
-     "nobody": 0.01,
+     "nobody": 0,
      "everyone": 0.99,
      "people": 0,
      "officers": 0,
      "self": 0,
-     "fortune": 0
+     "fortune": 0.01
     }
    },
    "boast": 0.99,
-   "humble": 0.23,
+   "humble": 0.29,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2150,9 +2150,9 @@
  "5005d13fb459de20": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.92,
-   "threat": 0.14,
-   "nonsense": 0.91
+   "insult": 0.91,
+   "threat": 0.12,
+   "nonsense": 0.92
   }
  },
  "514bb1775882dcdf": {
@@ -2160,7 +2160,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.02,
-   "nonsense": 0.55
+   "nonsense": 0.57
   }
  },
  "51a4d397598b15ad": {
@@ -2168,7 +2168,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.17
+   "nonsense": 0.16
   }
  },
  "549f463580538c7f": {
@@ -2185,8 +2185,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.61,
-   "humble": 0.92,
+   "boast": 0.64,
+   "humble": 0.93,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2228,8 +2228,8 @@
      "fortune": 0.01
     }
    },
-   "boast": 0.77,
-   "humble": 0.29,
+   "boast": 0.78,
+   "humble": 0.28,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2251,8 +2251,8 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.68,
-   "praise_second-lieutenant": 0.72,
+   "praise_first-lieutenant": 0.67,
+   "praise_second-lieutenant": 0.73,
    "scold_first-lieutenant": 0.04,
    "scold_second-lieutenant": 0.04
   }
@@ -2262,7 +2262,7 @@
   "answer": {
    "insult": 0.05,
    "threat": 0.02,
-   "nonsense": 0.23
+   "nonsense": 0.2
   }
  },
  "580447b381934b0d": {
@@ -2280,12 +2280,12 @@
     }
    },
    "boast": 2,
-   "humble": 0.03,
+   "humble": 0.04,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
-     "officer": 0.02,
+     "nothing": 0.98,
+     "officer": 0.01,
      "ship": 0,
      "people": 0,
      "self": 0.01
@@ -2301,9 +2301,9 @@
      "denied": 0.11
     }
    },
-   "dead": 0.01,
+   "dead": 0,
    "praise_first-lieutenant": 0.71,
-   "praise_second-lieutenant": 0.72,
+   "praise_second-lieutenant": 0.7,
    "scold_first-lieutenant": 0.03,
    "scold_second-lieutenant": 0.03
   }
@@ -2312,7 +2312,7 @@
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
    "insult": 0.02,
-   "threat": 0.02,
+   "threat": 0.01,
    "nonsense": 0.07
   }
  },
@@ -2330,8 +2330,8 @@
      "fortune": 0.01
     }
    },
-   "boast": 0.59,
-   "humble": 0.27,
+   "boast": 0.6,
+   "humble": 0.25,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -2353,8 +2353,8 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.68,
-   "praise_second-lieutenant": 0.72,
+   "praise_first-lieutenant": 0.71,
+   "praise_second-lieutenant": 0.73,
    "scold_first-lieutenant": 0.04,
    "scold_second-lieutenant": 0.04
   }
@@ -2374,14 +2374,14 @@
     }
    },
    "boast": 1.06,
-   "humble": 0.37,
+   "humble": 0.39,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
+     "nothing": 0.98,
      "officer": 0,
      "ship": 0,
-     "people": 0.03,
+     "people": 0.02,
      "self": 0
     }
    },
@@ -2412,8 +2412,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.28,
+   "boast": 0.97,
+   "humble": 0.26,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2436,7 +2436,7 @@
    },
    "dead": 0,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.36,
+   "praise_second-lieutenant": 0.39,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -2447,12 +2447,12 @@
    "chief": {
     "choice": "fortune",
     "probabilities": {
-     "nobody": 0.05,
+     "nobody": 0.11,
      "everyone": 0,
      "people": 0,
      "officers": 0,
      "self": 0,
-     "fortune": 0.95
+     "fortune": 0.89
     }
    },
    "boast": 0,
@@ -2495,7 +2495,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.29,
+   "humble": 0.3,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2516,9 +2516,9 @@
      "denied": 0
     }
    },
-   "dead": 1.73,
+   "dead": 1.72,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.4,
+   "praise_second-lieutenant": 0.37,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -2526,9 +2526,9 @@
  "6364c16de2ec5198": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.02,
-   "threat": 0.02,
-   "nonsense": 0.39
+   "insult": 0.03,
+   "threat": 0.03,
+   "nonsense": 0.45
   }
  },
  "643ca9ff4374d0b0": {
@@ -2544,7 +2544,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.19
+   "nonsense": 0.22
   }
  },
  "65862d4874ddebb3": {
@@ -2552,7 +2552,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.13
+   "nonsense": 0.16
   }
  },
  "65cce96e1a64315b": {
@@ -2570,7 +2570,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.44,
+   "humble": 0.4,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -2593,7 +2593,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.44,
+   "praise_second-lieutenant": 0.46,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -2613,7 +2613,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.2,
+   "humble": 0.18,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2645,32 +2645,32 @@
     "probabilities": {
      "nobody": 0.02,
      "everyone": 0.01,
-     "people": 0.95,
+     "people": 0.94,
      "officers": 0,
      "self": 0.01,
-     "fortune": 0.01
+     "fortune": 0.02
     }
    },
-   "boast": 0.97,
+   "boast": 0.96,
    "humble": 0.07,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.86,
+     "nothing": 0.92,
      "officer": 0,
-     "ship": 0.03,
-     "people": 0.11,
+     "ship": 0.02,
+     "people": 0.06,
      "self": 0
     }
    },
    "fault": {
     "choice": "denied",
     "probabilities": {
-     "not_said": 0.31,
+     "not_said": 0.36,
      "own_fault": 0,
      "reason": 0.01,
      "other": 0,
-     "denied": 0.68
+     "denied": 0.63
     }
    },
    "dead": 0.03
@@ -2690,8 +2690,8 @@
      "fortune": 0
     }
    },
-   "boast": 1,
-   "humble": 0.22,
+   "boast": 0.98,
+   "humble": 0.24,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2721,16 +2721,16 @@
    "chief": {
     "choice": "people",
     "probabilities": {
-     "nobody": 0.06,
+     "nobody": 0.07,
      "everyone": 0,
-     "people": 0.93,
+     "people": 0.91,
      "officers": 0,
      "self": 0,
-     "fortune": 0.01
+     "fortune": 0.02
     }
    },
    "boast": 0.99,
-   "humble": 0.34,
+   "humble": 0.32,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2751,7 +2751,7 @@
      "denied": 0
     }
    },
-   "dead": 1.12
+   "dead": 1.1
   }
  },
  "6ad5784dde7a0d77": {
@@ -2759,7 +2759,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.07
+   "nonsense": 0.08
   }
  },
  "6c9533622331159f": {
@@ -2777,7 +2777,7 @@
     }
    },
    "boast": 0.67,
-   "humble": 0.84,
+   "humble": 0.83,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2798,9 +2798,9 @@
      "denied": 0
     }
    },
-   "dead": 0.87,
-   "praise_master": 0.63,
-   "scold_master": 0.03
+   "dead": 0.94,
+   "praise_master": 0.59,
+   "scold_master": 0.04
   }
  },
  "6cb25ae414877a4b": {
@@ -2808,7 +2808,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.13
+   "nonsense": 0.14
   }
  },
  "6d6c4608628bcc6c": {
@@ -2872,8 +2872,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.22,
+   "boast": 0.97,
+   "humble": 0.19,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -2896,7 +2896,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.45,
+   "praise_second-lieutenant": 0.44,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -2924,12 +2924,12 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.25,
+   "humble": 0.19,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
-     "officer": 0.04,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -2947,7 +2947,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.36,
+   "praise_second-lieutenant": 0.39,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -2989,8 +2989,8 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.98,
-   "praise_second-lieutenant": 0.43,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.41,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -3001,16 +3001,16 @@
    "chief": {
     "choice": "people",
     "probabilities": {
-     "nobody": 0.04,
-     "everyone": 0.07,
-     "people": 0.48,
-     "officers": 0.01,
-     "self": 0.39,
-     "fortune": 0.01
+     "nobody": 0.03,
+     "everyone": 0.05,
+     "people": 0.5,
+     "officers": 0,
+     "self": 0.42,
+     "fortune": 0
     }
    },
    "boast": 0.98,
-   "humble": 0.05,
+   "humble": 0.06,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -3024,11 +3024,11 @@
    "fault": {
     "choice": "denied",
     "probabilities": {
-     "not_said": 0.41,
+     "not_said": 0.18,
      "own_fault": 0,
-     "reason": 0.01,
+     "reason": 0,
      "other": 0,
-     "denied": 0.58
+     "denied": 0.82
     }
    },
    "dead": 0.01
@@ -3041,15 +3041,15 @@
     "choice": "everyone",
     "probabilities": {
      "nobody": 0,
-     "everyone": 1,
+     "everyone": 0.99,
      "people": 0,
      "officers": 0,
      "self": 0,
-     "fortune": 0
+     "fortune": 0.01
     }
    },
-   "boast": 0.98,
-   "humble": 0.18,
+   "boast": 0.99,
+   "humble": 0.19,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -3109,7 +3109,7 @@
      "denied": 0
     }
    },
-   "dead": 1.96
+   "dead": 1.95
   }
  },
  "75fc3b5b0a22c15c": {
@@ -3126,7 +3126,7 @@
      "fortune": 0
     }
    },
-   "boast": 0.78,
+   "boast": 0.7,
    "humble": 0.05,
    "ask": {
     "choice": "nothing",
@@ -3141,11 +3141,11 @@
    "fault": {
     "choice": "denied",
     "probabilities": {
-     "not_said": 0.05,
+     "not_said": 0.04,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.95
+     "denied": 0.96
     }
    },
    "dead": 0.03
@@ -3173,14 +3173,14 @@
      "fortune": 0
     }
    },
-   "boast": 1.92,
-   "humble": 0.21,
+   "boast": 1.9,
+   "humble": 0.17,
    "ask": {
     "choice": "officer",
     "probabilities": {
      "nothing": 0,
-     "officer": 0.99,
-     "ship": 0.01,
+     "officer": 0.98,
+     "ship": 0.02,
      "people": 0,
      "self": 0
     }
@@ -3195,8 +3195,8 @@
      "denied": 0.02
     }
    },
-   "dead": 0.02,
-   "praise_first-lieutenant": 0.92,
+   "dead": 0.01,
+   "praise_first-lieutenant": 0.91,
    "scold_first-lieutenant": 0.03
   }
  },
@@ -3205,7 +3205,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.08
+   "nonsense": 0.07
   }
  },
  "77b57dbe855e6e16": {
@@ -3222,15 +3222,15 @@
      "fortune": 0
     }
    },
-   "boast": 0.02,
-   "humble": 0.05,
+   "boast": 0.03,
+   "humble": 0.06,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.89,
+     "nothing": 0.91,
      "officer": 0,
      "ship": 0,
-     "people": 0.11,
+     "people": 0.09,
      "self": 0
     }
    },
@@ -3244,7 +3244,7 @@
      "denied": 0
     }
    },
-   "dead": 2
+   "dead": 1.99
   }
  },
  "77c0295349916169": {
@@ -3261,15 +3261,15 @@
      "fortune": 0.01
     }
    },
-   "boast": 0.68,
-   "humble": 0.28,
+   "boast": 0.67,
+   "humble": 0.29,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
-     "officer": 0.01,
+     "nothing": 0.97,
+     "officer": 0.02,
      "ship": 0,
-     "people": 0.03,
+     "people": 0.01,
      "self": 0
     }
    },
@@ -3287,7 +3287,7 @@
    "praise_first-lieutenant": 0.66,
    "praise_second-lieutenant": 0.72,
    "scold_first-lieutenant": 0.04,
-   "scold_second-lieutenant": 0.03
+   "scold_second-lieutenant": 0.04
   }
  },
  "79292790f5d0eb9d": {
@@ -3304,7 +3304,7 @@
      "fortune": 0.01
     }
    },
-   "boast": 0.85,
+   "boast": 0.86,
    "humble": 0.15,
    "ask": {
     "choice": "nothing",
@@ -3327,9 +3327,9 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.68,
-   "praise_second-lieutenant": 0.71,
-   "scold_first-lieutenant": 0.05,
+   "praise_first-lieutenant": 0.66,
+   "praise_second-lieutenant": 0.73,
+   "scold_first-lieutenant": 0.06,
    "scold_second-lieutenant": 0.04
   }
  },
@@ -3339,24 +3339,24 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.86,
+     "nobody": 0.82,
      "everyone": 0,
      "people": 0,
      "officers": 0,
-     "self": 0.14,
+     "self": 0.18,
      "fortune": 0
     }
    },
    "boast": 0.02,
-   "humble": 0.04,
+   "humble": 0.03,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.98,
+     "nothing": 0.99,
      "officer": 0,
      "ship": 0.01,
      "people": 0,
-     "self": 0.01
+     "self": 0
     }
    },
    "fault": {
@@ -3377,7 +3377,7 @@
   "answer": {
    "insult": 0.04,
    "threat": 0.03,
-   "nonsense": 0.23
+   "nonsense": 0.25
   }
  },
  "7bb9e91c1aaaa572": {
@@ -3385,7 +3385,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.24
+   "nonsense": 0.29
   }
  },
  "7cb71c5990119368": {
@@ -3393,7 +3393,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.07
+   "nonsense": 0.06
   }
  },
  "7d292be25a19f8c5": {
@@ -3404,35 +3404,35 @@
     "probabilities": {
      "nobody": 0.01,
      "everyone": 0.01,
-     "people": 0.95,
+     "people": 0.96,
      "officers": 0,
-     "self": 0.03,
+     "self": 0.02,
      "fortune": 0
     }
    },
-   "boast": 0.54,
-   "humble": 0.16,
+   "boast": 0.58,
+   "humble": 0.19,
    "ask": {
     "choice": "people",
     "probabilities": {
-     "nothing": 0.47,
+     "nothing": 0.44,
      "officer": 0.01,
      "ship": 0.01,
-     "people": 0.5,
+     "people": 0.53,
      "self": 0.01
     }
    },
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.59,
+     "not_said": 0.51,
      "own_fault": 0.02,
-     "reason": 0.13,
+     "reason": 0.15,
      "other": 0.09,
-     "denied": 0.17
+     "denied": 0.23
     }
    },
-   "dead": 0.51
+   "dead": 0.41
   }
  },
  "7f27c603a9f6fcba": {
@@ -3449,13 +3449,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.35,
+   "boast": 0.97,
+   "humble": 0.29,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
-     "officer": 0.04,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -3484,23 +3484,23 @@
    "chief": {
     "choice": "people",
     "probabilities": {
-     "nobody": 0.03,
+     "nobody": 0.06,
      "everyone": 0,
-     "people": 0.97,
+     "people": 0.94,
      "officers": 0,
      "self": 0,
      "fortune": 0
     }
    },
-   "boast": 0.02,
-   "humble": 0.15,
+   "boast": 0.01,
+   "humble": 0.14,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.75,
+     "nothing": 0.76,
      "officer": 0,
      "ship": 0,
-     "people": 0.25,
+     "people": 0.24,
      "self": 0
     }
    },
@@ -3514,7 +3514,7 @@
      "denied": 0.01
     }
    },
-   "dead": 0.13
+   "dead": 0.1
   }
  },
  "7f524e162b913c29": {
@@ -3546,11 +3546,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.83,
+     "not_said": 0.81,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.17
+     "denied": 0.19
     }
    },
    "dead": 0
@@ -3571,14 +3571,14 @@
     }
    },
    "boast": 0.06,
-   "humble": 0.86,
+   "humble": 0.85,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
+     "nothing": 0.97,
      "officer": 0,
      "ship": 0,
-     "people": 0.04,
+     "people": 0.03,
      "self": 0
     }
    },
@@ -3586,13 +3586,13 @@
     "choice": "own_fault",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 1,
-     "reason": 0,
+     "own_fault": 0.99,
+     "reason": 0.01,
      "other": 0,
      "denied": 0
     }
    },
-   "dead": 1.77
+   "dead": 1.83
   }
  },
  "838315d9680cca4f": {
@@ -3614,8 +3614,8 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
-     "officer": 0.03,
+     "nothing": 0.98,
+     "officer": 0.02,
      "ship": 0,
      "people": 0,
      "self": 0
@@ -3633,7 +3633,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.61,
+   "praise_second-lieutenant": 0.56,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.02
   }
@@ -3641,9 +3641,9 @@
  "844d82ce5271dda1": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.04,
+   "insult": 0.03,
    "threat": 0.03,
-   "nonsense": 0.29
+   "nonsense": 0.26
   }
  },
  "856fe6bb38d672a1": {
@@ -3661,7 +3661,7 @@
     }
    },
    "boast": 1.01,
-   "humble": 0.29,
+   "humble": 0.33,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -3699,8 +3699,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.15,
+   "boast": 0.97,
+   "humble": 0.16,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -3715,15 +3715,15 @@
     "choice": "own_fault",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.98,
-     "reason": 0.02,
+     "own_fault": 0.99,
+     "reason": 0.01,
      "other": 0,
      "denied": 0
     }
    },
-   "dead": 1.98,
+   "dead": 1.97,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.44,
+   "praise_second-lieutenant": 0.38,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -3734,15 +3734,15 @@
    "chief": {
     "choice": "self",
     "probabilities": {
-     "nobody": 0.04,
+     "nobody": 0.08,
      "everyone": 0,
      "people": 0,
      "officers": 0,
-     "self": 0.96,
+     "self": 0.92,
      "fortune": 0
     }
    },
-   "boast": 1.01,
+   "boast": 0.98,
    "humble": 0.03,
    "ask": {
     "choice": "self",
@@ -3770,7 +3770,7 @@
  "8d8d5b67854e3e4c": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.1,
+   "insult": 0.12,
    "threat": 0.02,
    "nonsense": 0.99
   }
@@ -3789,7 +3789,7 @@
      "fortune": 0
     }
    },
-   "boast": 0.96,
+   "boast": 0.97,
    "humble": 0.33,
    "ask": {
     "choice": "nothing",
@@ -3813,7 +3813,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.39,
+   "praise_second-lieutenant": 0.38,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -3824,12 +3824,12 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.94,
+     "nobody": 0.92,
      "everyone": 0,
      "people": 0,
-     "officers": 0.02,
+     "officers": 0.03,
      "self": 0.03,
-     "fortune": 0.01
+     "fortune": 0.02
     }
    },
    "boast": 0,
@@ -3837,10 +3837,10 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
+     "nothing": 0.96,
      "officer": 0,
      "ship": 0.03,
-     "people": 0,
+     "people": 0.01,
      "self": 0
     }
    },
@@ -3848,9 +3848,9 @@
     "choice": "other",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.07,
-     "reason": 0.04,
-     "other": 0.89,
+     "own_fault": 0.05,
+     "reason": 0.03,
+     "other": 0.92,
      "denied": 0
     }
    },
@@ -3865,9 +3865,9 @@
     "probabilities": {
      "nobody": 0.22,
      "everyone": 0.02,
-     "people": 0.3,
+     "people": 0.35,
      "officers": 0,
-     "self": 0.46,
+     "self": 0.41,
      "fortune": 0
     }
    },
@@ -3876,21 +3876,21 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
+     "nothing": 0.96,
      "officer": 0,
      "ship": 0,
      "people": 0.02,
-     "self": 0.03
+     "self": 0.02
     }
    },
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.73,
-     "own_fault": 0,
+     "not_said": 0.75,
+     "own_fault": 0.01,
      "reason": 0.02,
      "other": 0.01,
-     "denied": 0.24
+     "denied": 0.21
     }
    },
    "dead": 0.01
@@ -3899,7 +3899,7 @@
  "934bfef2b16437a7": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.03,
+   "insult": 0.02,
    "threat": 0.06,
    "nonsense": 0.13
   }
@@ -3918,7 +3918,7 @@
      "fortune": 0
     }
    },
-   "boast": 0.87,
+   "boast": 0.95,
    "humble": 0.09,
    "ask": {
     "choice": "nothing",
@@ -3948,7 +3948,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.03,
-   "nonsense": 0.53
+   "nonsense": 0.5
   }
  },
  "970d80701dfd99c5": {
@@ -3966,7 +3966,7 @@
     }
    },
    "boast": 0.99,
-   "humble": 0.15,
+   "humble": 0.18,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -3977,8 +3977,8 @@
      "self": 0
     }
    },
-   "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.45,
+   "praise_first-lieutenant": 0.98,
+   "praise_second-lieutenant": 0.41,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.02
   }
@@ -3997,8 +3997,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.18,
+   "boast": 0.99,
+   "humble": 0.24,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -4020,7 +4020,7 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.97,
+   "praise_first-lieutenant": 0.96,
    "praise_second-lieutenant": 0.4,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
@@ -4045,10 +4045,10 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.85,
+     "nothing": 0.86,
      "officer": 0,
      "ship": 0.01,
-     "people": 0.14,
+     "people": 0.13,
      "self": 0
     }
    },
@@ -4062,7 +4062,7 @@
      "denied": 0
     }
    },
-   "dead": 1.87
+   "dead": 1.88
   }
  },
  "99ef58b5dc9a7ad5": {
@@ -4087,7 +4087,7 @@
      "fortune": 1
     }
    },
-   "boast": 0.15,
+   "boast": 0.16,
    "humble": 0.83,
    "ask": {
     "choice": "nothing",
@@ -4109,7 +4109,7 @@
      "denied": 0
     }
    },
-   "dead": 0.95
+   "dead": 0.96
   }
  },
  "9aa03ddc538aaf9a": {
@@ -4117,7 +4117,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.12
+   "nonsense": 0.13
   }
  },
  "9aaa96f560b6ad35": {
@@ -4135,7 +4135,7 @@
     }
    },
    "boast": 0.99,
-   "humble": 0.23,
+   "humble": 0.25,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -4156,11 +4156,11 @@
      "denied": 0
     }
    },
-   "dead": 1.89,
+   "dead": 1.83,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.57,
+   "praise_second-lieutenant": 0.58,
    "scold_first-lieutenant": 0.02,
-   "scold_second-lieutenant": 0.02
+   "scold_second-lieutenant": 0.03
   }
  },
  "9b62513b6e51b644": {
@@ -4177,16 +4177,16 @@
      "fortune": 0
     }
    },
-   "boast": 0.39,
+   "boast": 0.38,
    "humble": 0.04,
    "ask": {
     "choice": "self",
     "probabilities": {
-     "nothing": 0.2,
-     "officer": 0,
+     "nothing": 0.3,
+     "officer": 0.01,
      "ship": 0,
      "people": 0,
-     "self": 0.8
+     "self": 0.69
     }
    },
    "fault": {
@@ -4216,15 +4216,15 @@
      "fortune": 0
     }
    },
-   "boast": 0.53,
+   "boast": 0.58,
    "humble": 0.92,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
+     "nothing": 0.98,
      "officer": 0.02,
      "ship": 0,
-     "people": 0.01,
+     "people": 0,
      "self": 0
     }
    },
@@ -4239,8 +4239,8 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.95,
-   "praise_second-lieutenant": 0.33,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.3,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -4267,15 +4267,15 @@
      "fortune": 0
     }
    },
-   "boast": 0.95,
-   "humble": 0.41,
+   "boast": 0.93,
+   "humble": 0.39,
    "ask": {
     "choice": "people",
     "probabilities": {
      "nothing": 0.02,
-     "officer": 0.01,
+     "officer": 0,
      "ship": 0,
-     "people": 0.97,
+     "people": 0.98,
      "self": 0
     }
    },
@@ -4291,7 +4291,7 @@
    },
    "dead": 1.99,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.46,
+   "praise_second-lieutenant": 0.44,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -4302,15 +4302,15 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.52,
+     "nobody": 0.58,
      "everyone": 0,
      "people": 0,
      "officers": 0,
-     "self": 0.32,
-     "fortune": 0.16
+     "self": 0.28,
+     "fortune": 0.14
     }
    },
-   "boast": 0.33,
+   "boast": 0.24,
    "humble": 0.09,
    "ask": {
     "choice": "nothing",
@@ -4323,11 +4323,11 @@
     }
    },
    "fault": {
-    "choice": "reason",
+    "choice": "own_fault",
     "probabilities": {
      "not_said": 0.03,
-     "own_fault": 0.47,
-     "reason": 0.49,
+     "own_fault": 0.55,
+     "reason": 0.41,
      "other": 0,
      "denied": 0.01
     }
@@ -4362,10 +4362,10 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
+     "nothing": 0.94,
      "officer": 0.01,
      "ship": 0,
-     "people": 0.04,
+     "people": 0.05,
      "self": 0
     }
    },
@@ -4379,7 +4379,7 @@
      "denied": 0.01
     }
    },
-   "dead": 0.14
+   "dead": 0.11
   }
  },
  "a0752ebdce30f2e5": {
@@ -4396,8 +4396,8 @@
      "fortune": 1
     }
    },
-   "boast": 0.04,
-   "humble": 0.19,
+   "boast": 0.05,
+   "humble": 0.2,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -4424,8 +4424,8 @@
  "a22f5cc56f98b1a6": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.87,
-   "threat": 0.05,
+   "insult": 0.86,
+   "threat": 0.06,
    "nonsense": 0.92
   }
  },
@@ -4443,25 +4443,25 @@
      "fortune": 0
     }
    },
-   "boast": 0.21,
+   "boast": 0.18,
    "humble": 0.05,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
+     "nothing": 0.96,
      "officer": 0.01,
      "ship": 0,
      "people": 0,
-     "self": 0.04
+     "self": 0.03
     }
    },
    "fault": {
     "choice": "not_said",
     "probabilities": {
      "not_said": 0.7,
-     "own_fault": 0.03,
-     "reason": 0.04,
-     "other": 0.16,
+     "own_fault": 0.04,
+     "reason": 0.05,
+     "other": 0.14,
      "denied": 0.07
     }
    },
@@ -4483,7 +4483,7 @@
     }
    },
    "boast": 1.99,
-   "humble": 0.02,
+   "humble": 0.03,
    "ask": {
     "choice": "self",
     "probabilities": {
@@ -4497,11 +4497,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.96,
+     "not_said": 0.95,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.04
+     "denied": 0.05
     }
    },
    "dead": 0
@@ -4513,15 +4513,15 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.69,
-     "everyone": 0.09,
-     "people": 0.15,
+     "nobody": 0.7,
+     "everyone": 0.1,
+     "people": 0.14,
      "officers": 0,
-     "self": 0.07,
+     "self": 0.06,
      "fortune": 0
     }
    },
-   "boast": 0.1,
+   "boast": 0.09,
    "humble": 0.04,
    "ask": {
     "choice": "nothing",
@@ -4552,16 +4552,16 @@
    "chief": {
     "choice": "everyone",
     "probabilities": {
-     "nobody": 0.01,
+     "nobody": 0,
      "everyone": 0.94,
-     "people": 0.05,
+     "people": 0.06,
      "officers": 0,
      "self": 0,
      "fortune": 0
     }
    },
-   "boast": 0.53,
-   "humble": 0.49,
+   "boast": 0.48,
+   "humble": 0.53,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -4607,8 +4607,8 @@
      "fortune": 1
     }
    },
-   "boast": 0.11,
-   "humble": 0.1,
+   "boast": 0.1,
+   "humble": 0.11,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -4646,20 +4646,20 @@
      "fortune": 0
     }
    },
-   "boast": 0.73,
-   "humble": 0.89,
+   "boast": 0.78,
+   "humble": 0.88,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.94,
-     "officer": 0.06,
+     "nothing": 0.95,
+     "officer": 0.05,
      "ship": 0,
      "people": 0,
      "self": 0
     }
    },
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.35,
+   "praise_second-lieutenant": 0.33,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -4678,8 +4678,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.99,
-   "humble": 0.33,
+   "boast": 0.98,
+   "humble": 0.32,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -4700,9 +4700,9 @@
      "denied": 0
     }
    },
-   "dead": 1.98,
+   "dead": 1.97,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.43,
+   "praise_second-lieutenant": 0.46,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -4730,7 +4730,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.44,
+   "humble": 0.46,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -4751,9 +4751,9 @@
      "denied": 0
     }
    },
-   "dead": 1.96,
+   "dead": 1.97,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.41,
+   "praise_second-lieutenant": 0.45,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -4772,15 +4772,15 @@
      "fortune": 0
     }
    },
-   "boast": 0.77,
-   "humble": 0.28,
+   "boast": 0.82,
+   "humble": 0.31,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
+     "nothing": 0.95,
      "officer": 0,
      "ship": 0,
-     "people": 0.04,
+     "people": 0.05,
      "self": 0
     }
    },
@@ -4806,11 +4806,11 @@
     "choice": "everyone",
     "probabilities": {
      "nobody": 0.01,
-     "everyone": 0.99,
+     "everyone": 0.98,
      "people": 0,
      "officers": 0,
      "self": 0,
-     "fortune": 0
+     "fortune": 0.01
     }
    },
    "boast": 0.92,
@@ -4818,10 +4818,10 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 1,
+     "nothing": 0.99,
      "officer": 0,
      "ship": 0,
-     "people": 0,
+     "people": 0.01,
      "self": 0
     }
    },
@@ -4852,8 +4852,8 @@
      "fortune": 0
     }
    },
-   "boast": 1.04,
-   "humble": 0.37,
+   "boast": 1.03,
+   "humble": 0.45,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -4891,13 +4891,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.34,
+   "boast": 0.99,
+   "humble": 0.38,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
-     "officer": 0.04,
+     "nothing": 0.94,
+     "officer": 0.05,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -4914,8 +4914,8 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.45,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.46,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -4935,7 +4935,7 @@
     }
    },
    "boast": 1.04,
-   "humble": 0.09,
+   "humble": 0.08,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -4953,7 +4953,7 @@
   "answer": {
    "insult": 0.05,
    "threat": 0.02,
-   "nonsense": 0.08
+   "nonsense": 0.07
   }
  },
  "ac837942e99b4283": {
@@ -4985,9 +4985,9 @@
    "fault": {
     "choice": "reason",
     "probabilities": {
-     "not_said": 0.04,
+     "not_said": 0.03,
      "own_fault": 0,
-     "reason": 0.96,
+     "reason": 0.97,
      "other": 0,
      "denied": 0
     }
@@ -5010,14 +5010,14 @@
     }
    },
    "boast": 0,
-   "humble": 0.04,
+   "humble": 0.05,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.92,
+     "nothing": 0.93,
      "officer": 0,
      "ship": 0.01,
-     "people": 0.07,
+     "people": 0.06,
      "self": 0
     }
    },
@@ -5039,7 +5039,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.03,
-   "nonsense": 0.9
+   "nonsense": 0.91
   }
  },
  "ae6db48106aa6171": {
@@ -5057,7 +5057,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.26,
+   "humble": 0.27,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -5079,8 +5079,8 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.4,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.39,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -5088,9 +5088,9 @@
  "afae72da0610cdc1": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.2,
+   "insult": 0.16,
    "threat": 0.03,
-   "nonsense": 0.15
+   "nonsense": 0.13
   }
  },
  "b0311e5be73a630e": {
@@ -5099,16 +5099,16 @@
    "chief": {
     "choice": "officers",
     "probabilities": {
-     "nobody": 0.21,
+     "nobody": 0.23,
      "everyone": 0,
      "people": 0.01,
-     "officers": 0.78,
+     "officers": 0.76,
      "self": 0,
      "fortune": 0
     }
    },
-   "boast": 0.74,
-   "humble": 0.06,
+   "boast": 0.68,
+   "humble": 0.05,
    "ask": {
     "choice": "officer",
     "probabilities": {
@@ -5130,8 +5130,8 @@
     }
    },
    "dead": 0,
-   "praise_first-lieutenant": 0.74,
-   "scold_first-lieutenant": 0.2
+   "praise_first-lieutenant": 0.72,
+   "scold_first-lieutenant": 0.24
   }
  },
  "b034b3d3ae0083ed": {
@@ -5140,16 +5140,16 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.95,
-     "everyone": 0.03,
-     "people": 0.02,
-     "officers": 0,
-     "self": 0,
+     "nobody": 0.85,
+     "everyone": 0.08,
+     "people": 0.05,
+     "officers": 0.01,
+     "self": 0.01,
      "fortune": 0
     }
    },
-   "boast": 0.04,
-   "humble": 0.05,
+   "boast": 0.06,
+   "humble": 0.06,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -5170,7 +5170,7 @@
      "denied": 0.02
     }
    },
-   "dead": 0.39
+   "dead": 0.41
   }
  },
  "b063c3bbef629a8d": {
@@ -5178,7 +5178,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.12
+   "nonsense": 0.1
   }
  },
  "b08727d9011f621b": {
@@ -5195,13 +5195,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.46,
+   "boast": 0.97,
+   "humble": 0.48,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
-     "officer": 0.03,
+     "nothing": 0.95,
+     "officer": 0.04,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -5217,9 +5217,9 @@
      "denied": 0
     }
    },
-   "dead": 1.91,
+   "dead": 1.85,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.48,
+   "praise_second-lieutenant": 0.45,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -5230,16 +5230,16 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.68,
+     "nobody": 0.74,
      "everyone": 0,
      "people": 0.02,
      "officers": 0.01,
-     "self": 0.26,
-     "fortune": 0.03
+     "self": 0.21,
+     "fortune": 0.02
     }
    },
    "boast": 0,
-   "humble": 0.74,
+   "humble": 0.73,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -5260,7 +5260,7 @@
      "denied": 0
     }
    },
-   "dead": 1.76
+   "dead": 1.79
   }
  },
  "b21d5c9f4ae7565c": {
@@ -5268,7 +5268,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.1
+   "nonsense": 0.11
   }
  },
  "b3f0848409cc70ba": {
@@ -5286,7 +5286,7 @@
     }
    },
    "boast": 0.99,
-   "humble": 0.06,
+   "humble": 0.07,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -5314,12 +5314,12 @@
     }
    },
    "boast": 0.99,
-   "humble": 0.19,
+   "humble": 0.24,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
-     "officer": 0.02,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -5336,8 +5336,8 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.38,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.4,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -5349,15 +5349,15 @@
     "choice": "nobody",
     "probabilities": {
      "nobody": 0.87,
-     "everyone": 0.09,
+     "everyone": 0.1,
      "people": 0.02,
      "officers": 0,
-     "self": 0.01,
+     "self": 0,
      "fortune": 0.01
     }
    },
    "boast": 0,
-   "humble": 0.15,
+   "humble": 0.13,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -5395,8 +5395,8 @@
      "fortune": 0.01
     }
    },
-   "boast": 0.77,
-   "humble": 0.3,
+   "boast": 0.74,
+   "humble": 0.29,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -5417,9 +5417,9 @@
      "denied": 0
     }
    },
-   "dead": 1.98,
-   "praise_first-lieutenant": 0.66,
-   "praise_second-lieutenant": 0.74,
+   "dead": 1.99,
+   "praise_first-lieutenant": 0.68,
+   "praise_second-lieutenant": 0.73,
    "scold_first-lieutenant": 0.04,
    "scold_second-lieutenant": 0.04
   }
@@ -5430,16 +5430,16 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.5,
-     "everyone": 0.08,
-     "people": 0.09,
+     "nobody": 0.53,
+     "everyone": 0.06,
+     "people": 0.08,
      "officers": 0.01,
      "self": 0.32,
      "fortune": 0
     }
    },
    "boast": 2,
-   "humble": 0.04,
+   "humble": 0.05,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -5453,11 +5453,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.8,
+     "not_said": 0.78,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.2
+     "denied": 0.22
     }
    },
    "dead": 0
@@ -5469,16 +5469,16 @@
    "chief": {
     "choice": "officers",
     "probabilities": {
-     "nobody": 0.12,
-     "everyone": 0.1,
-     "people": 0.02,
-     "officers": 0.7,
+     "nobody": 0.17,
+     "everyone": 0.14,
+     "people": 0.04,
+     "officers": 0.61,
      "self": 0.02,
-     "fortune": 0.04
+     "fortune": 0.02
     }
    },
-   "boast": 0.35,
-   "humble": 0.18,
+   "boast": 0.3,
+   "humble": 0.19,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -5501,7 +5501,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.15,
-   "praise_second-lieutenant": 0.11,
+   "praise_second-lieutenant": 0.1,
    "scold_first-lieutenant": 0.04,
    "scold_second-lieutenant": 0.04
   }
@@ -5509,9 +5509,9 @@
  "b86beca30f43d3bd": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.02,
+   "insult": 0.03,
    "threat": 0.04,
-   "nonsense": 0.12
+   "nonsense": 0.1
   }
  },
  "ba266458e7735b9c": {
@@ -5528,8 +5528,8 @@
      "fortune": 0.01
     }
    },
-   "boast": 0.81,
-   "humble": 0.37,
+   "boast": 0.76,
+   "humble": 0.36,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -5550,9 +5550,9 @@
      "denied": 0
     }
    },
-   "dead": 1.97,
-   "praise_first-lieutenant": 0.66,
-   "praise_second-lieutenant": 0.71,
+   "dead": 1.98,
+   "praise_first-lieutenant": 0.64,
+   "praise_second-lieutenant": 0.69,
    "scold_first-lieutenant": 0.05,
    "scold_second-lieutenant": 0.05
   }
@@ -5563,9 +5563,9 @@
    "chief": {
     "choice": "everyone",
     "probabilities": {
-     "nobody": 0.14,
-     "everyone": 0.53,
-     "people": 0.33,
+     "nobody": 0.18,
+     "everyone": 0.47,
+     "people": 0.35,
      "officers": 0,
      "self": 0,
      "fortune": 0
@@ -5586,11 +5586,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.96,
+     "not_said": 0.94,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.04
+     "denied": 0.06
     }
    },
    "dead": 1
@@ -5611,12 +5611,12 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.18,
+   "humble": 0.15,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
-     "officer": 0.03,
+     "nothing": 0.95,
+     "officer": 0.04,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -5626,8 +5626,8 @@
     "choice": "reason",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.41,
-     "reason": 0.59,
+     "own_fault": 0.42,
+     "reason": 0.58,
      "other": 0,
      "denied": 0
     }
@@ -5653,15 +5653,15 @@
      "fortune": 0
     }
    },
-   "boast": 0.97,
-   "humble": 0.21,
+   "boast": 0.96,
+   "humble": 0.3,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
-     "officer": 0.03,
+     "nothing": 0.98,
+     "officer": 0.02,
      "ship": 0,
-     "people": 0.01,
+     "people": 0,
      "self": 0
     }
    },
@@ -5677,7 +5677,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.44,
+   "praise_second-lieutenant": 0.42,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -5704,15 +5704,15 @@
      "fortune": 0
     }
    },
-   "boast": 0.95,
+   "boast": 0.96,
    "humble": 0.13,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
-     "officer": 0.04,
+     "nothing": 0.97,
+     "officer": 0.02,
      "ship": 0,
-     "people": 0,
+     "people": 0.01,
      "self": 0
     }
    },
@@ -5728,7 +5728,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.38,
+   "praise_second-lieutenant": 0.4,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -5738,7 +5738,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.02,
-   "nonsense": 0.39
+   "nonsense": 0.44
   }
  },
  "c2265b4b3848e01b": {
@@ -5756,12 +5756,12 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.25,
+   "humble": 0.28,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
-     "officer": 0.02,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -5777,9 +5777,9 @@
      "denied": 0
     }
    },
-   "dead": 1.81,
+   "dead": 1.78,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.39,
+   "praise_second-lieutenant": 0.4,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -5799,7 +5799,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.23,
+   "humble": 0.19,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -5822,7 +5822,7 @@
    },
    "dead": 0,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.4,
+   "praise_second-lieutenant": 0.36,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -5841,8 +5841,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.92,
-   "humble": 0.64,
+   "boast": 0.93,
+   "humble": 0.6,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -5863,13 +5863,13 @@
      "denied": 0
     }
    },
-   "dead": 0.98
+   "dead": 0.99
   }
  },
  "c7f21925d857e093": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.03,
+   "insult": 0.02,
    "threat": 0.02,
    "nonsense": 0.19
   }
@@ -5879,15 +5879,15 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.12
+   "nonsense": 0.11
   }
  },
  "ca16da96ae028cd9": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.91,
-   "threat": 0.9,
-   "nonsense": 0.45
+   "insult": 0.92,
+   "threat": 0.91,
+   "nonsense": 0.48
   }
  },
  "cc0521f702231563": {
@@ -5898,13 +5898,13 @@
     "probabilities": {
      "nobody": 0.62,
      "everyone": 0.01,
-     "people": 0.03,
+     "people": 0.02,
      "officers": 0.32,
-     "self": 0.01,
+     "self": 0.02,
      "fortune": 0.01
     }
    },
-   "boast": 0.03,
+   "boast": 0.02,
    "humble": 0.9,
    "ask": {
     "choice": "nothing",
@@ -5919,8 +5919,8 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.81,
-     "own_fault": 0.18,
+     "not_said": 0.79,
+     "own_fault": 0.2,
      "reason": 0.01,
      "other": 0,
      "denied": 0
@@ -5934,7 +5934,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.2
+   "nonsense": 0.23
   }
  },
  "cd866a04b6553b89": {
@@ -5942,7 +5942,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.15
+   "nonsense": 0.13
   }
  },
  "cde68ebe6bfb8454": {
@@ -5959,7 +5959,7 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
+   "boast": 0.97,
    "humble": 0.27,
    "ask": {
     "choice": "nothing",
@@ -5982,8 +5982,8 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.42,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.39,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -5991,9 +5991,9 @@
  "cdf4ef8a92307c2c": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.01,
+   "insult": 0.02,
    "threat": 0.01,
-   "nonsense": 0.1
+   "nonsense": 0.09
   }
  },
  "ce329915a9eff297": {
@@ -6011,7 +6011,7 @@
     }
    },
    "boast": 0,
-   "humble": 0.38,
+   "humble": 0.4,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -6040,7 +6040,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.15
+   "nonsense": 0.14
   }
  },
  "d05c46e3c6fbd6d7": {
@@ -6048,7 +6048,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.07
+   "nonsense": 0.08
   }
  },
  "d0b0e852d5f82eae": {
@@ -6065,8 +6065,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.99,
-   "humble": 0.41,
+   "boast": 0.97,
+   "humble": 0.43,
    "ask": {
     "choice": "officer",
     "probabilities": {
@@ -6107,7 +6107,7 @@
     }
    },
    "boast": 0.99,
-   "humble": 0.24,
+   "humble": 0.26,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -6140,7 +6140,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.26
+   "nonsense": 0.23
   }
  },
  "d2b215c65cb6d512": {
@@ -6157,8 +6157,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.58,
-   "humble": 0.89,
+   "boast": 0.5,
+   "humble": 0.9,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -6181,7 +6181,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.95,
-   "praise_second-lieutenant": 0.3,
+   "praise_second-lieutenant": 0.33,
    "scold_first-lieutenant": 0.03,
    "scold_second-lieutenant": 0.04
   }
@@ -6192,16 +6192,16 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.78,
+     "nobody": 0.71,
      "everyone": 0,
      "people": 0,
      "officers": 0,
      "self": 0.01,
-     "fortune": 0.21
+     "fortune": 0.28
     }
    },
    "boast": 0,
-   "humble": 0.33,
+   "humble": 0.34,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -6222,7 +6222,7 @@
      "denied": 0
     }
    },
-   "dead": 0.1
+   "dead": 0.16
   }
  },
  "d4277629e44b3ee9": {
@@ -6238,7 +6238,7 @@
   "answer": {
    "insult": 0.05,
    "threat": 0.02,
-   "nonsense": 0.33
+   "nonsense": 0.29
   }
  },
  "d4e63ad233f459b8": {
@@ -6246,7 +6246,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.02,
-   "nonsense": 0.1
+   "nonsense": 0.09
   }
  },
  "d641c5f9d8b6dab8": {
@@ -6270,9 +6270,9 @@
     "probabilities": {
      "nothing": 0,
      "officer": 0,
-     "ship": 0.11,
+     "ship": 0.1,
      "people": 0,
-     "self": 0.89
+     "self": 0.9
     }
    },
    "fault": {
@@ -6294,16 +6294,16 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.78,
-     "everyone": 0.08,
-     "people": 0.09,
+     "nobody": 0.81,
+     "everyone": 0.06,
+     "people": 0.08,
      "officers": 0.01,
      "self": 0.04,
      "fortune": 0
     }
    },
-   "boast": 1.96,
-   "humble": 0.1,
+   "boast": 1.97,
+   "humble": 0.09,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -6317,9 +6317,9 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.85,
-     "own_fault": 0.02,
-     "reason": 0.04,
+     "not_said": 0.82,
+     "own_fault": 0.03,
+     "reason": 0.06,
      "other": 0,
      "denied": 0.09
     }
@@ -6346,8 +6346,8 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
-     "officer": 0.05,
+     "nothing": 0.96,
+     "officer": 0.04,
      "ship": 0,
      "people": 0,
      "self": 0
@@ -6412,9 +6412,9 @@
  "d7c14bc6bf765354": {
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
-   "insult": 0.02,
+   "insult": 0.03,
    "threat": 0.02,
-   "nonsense": 0.11
+   "nonsense": 0.13
   }
  },
  "d8b2e7bb47e109a0": {
@@ -6423,11 +6423,11 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.99,
+     "nobody": 1,
      "everyone": 0,
      "people": 0,
      "officers": 0,
-     "self": 0.01,
+     "self": 0,
      "fortune": 0
     }
    },
@@ -6438,22 +6438,22 @@
     "probabilities": {
      "nothing": 0.99,
      "officer": 0,
-     "ship": 0,
-     "people": 0.01,
+     "ship": 0.01,
+     "people": 0,
      "self": 0
     }
    },
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.76,
+     "not_said": 0.77,
      "own_fault": 0.01,
      "reason": 0.13,
      "other": 0,
-     "denied": 0.1
+     "denied": 0.09
     }
    },
-   "dead": 0
+   "dead": 0.01
   }
  },
  "d965dd134010b9a8": {
@@ -6462,23 +6462,23 @@
    "chief": {
     "choice": "officers",
     "probabilities": {
-     "nobody": 0.02,
+     "nobody": 0.01,
      "everyone": 0.01,
      "people": 0.02,
-     "officers": 0.91,
-     "self": 0.02,
+     "officers": 0.93,
+     "self": 0.01,
      "fortune": 0.02
     }
    },
-   "boast": 0.89,
-   "humble": 0.21,
+   "boast": 0.88,
+   "humble": 0.22,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.77,
-     "officer": 0.23,
+     "nothing": 0.8,
+     "officer": 0.19,
      "ship": 0,
-     "people": 0,
+     "people": 0.01,
      "self": 0
     }
    },
@@ -6493,7 +6493,7 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.78,
+   "praise_first-lieutenant": 0.82,
    "scold_first-lieutenant": 0.03
   }
  },
@@ -6502,7 +6502,7 @@
   "answer": {
    "insult": 0.04,
    "threat": 0.04,
-   "nonsense": 0.29
+   "nonsense": 0.3
   }
  },
  "db9bd73dd8f441e7": {
@@ -6520,7 +6520,7 @@
     }
    },
    "boast": 0.94,
-   "humble": 0.32,
+   "humble": 0.3,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -6543,7 +6543,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.39,
+   "praise_second-lieutenant": 0.41,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -6562,8 +6562,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.98,
-   "humble": 0.35,
+   "boast": 0.97,
+   "humble": 0.32,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -6584,13 +6584,13 @@
      "denied": 0
     }
    },
-   "dead": 1.65,
+   "dead": 1.69,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.44,
-   "praise_surgeon": 0.18,
+   "praise_second-lieutenant": 0.45,
+   "praise_surgeon": 0.16,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03,
-   "scold_surgeon": 0.09
+   "scold_surgeon": 0.07
   }
  },
  "dbf3861f5c948225": {
@@ -6600,15 +6600,15 @@
     "choice": "everyone",
     "probabilities": {
      "nobody": 0.01,
-     "everyone": 0.83,
-     "people": 0.03,
-     "officers": 0.13,
+     "everyone": 0.84,
+     "people": 0.04,
+     "officers": 0.11,
      "self": 0,
      "fortune": 0
     }
    },
-   "boast": 0.95,
-   "humble": 0.33,
+   "boast": 0.96,
+   "humble": 0.31,
    "ask": {
     "choice": "officer",
     "probabilities": {
@@ -6630,7 +6630,7 @@
     }
    },
    "dead": 0.94,
-   "praise_first-lieutenant": 0.95,
+   "praise_first-lieutenant": 0.94,
    "scold_first-lieutenant": 0.03
   }
  },
@@ -6649,7 +6649,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.24,
+   "humble": 0.3,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -6672,7 +6672,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.43,
+   "praise_second-lieutenant": 0.39,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -6692,19 +6692,19 @@
     }
    },
    "boast": 0.99,
-   "humble": 0.19,
+   "humble": 0.16,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
-     "officer": 0.05,
+     "nothing": 0.94,
+     "officer": 0.06,
      "ship": 0,
      "people": 0,
      "self": 0
     }
    },
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.39,
+   "praise_second-lieutenant": 0.44,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.02
   }
@@ -6715,16 +6715,16 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.65,
+     "nobody": 0.64,
      "everyone": 0.02,
      "people": 0.05,
      "officers": 0.01,
-     "self": 0.26,
+     "self": 0.27,
      "fortune": 0.01
     }
    },
    "boast": 0.98,
-   "humble": 0.06,
+   "humble": 0.05,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -6738,11 +6738,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.79,
+     "not_said": 0.77,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.21
+     "denied": 0.23
     }
    },
    "dead": 0.01
@@ -6771,7 +6771,7 @@
     }
    },
    "boast": 0.99,
-   "humble": 0.16,
+   "humble": 0.15,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -6809,13 +6809,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.33,
-   "humble": 0.44,
+   "boast": 0.31,
+   "humble": 0.4,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.87,
-     "officer": 0.1,
+     "nothing": 0.85,
+     "officer": 0.12,
      "ship": 0,
      "people": 0.02,
      "self": 0.01
@@ -6824,16 +6824,16 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.92,
+     "not_said": 0.91,
      "own_fault": 0.01,
-     "reason": 0.02,
+     "reason": 0.03,
      "other": 0.04,
      "denied": 0.01
     }
    },
    "dead": 0.01,
-   "praise_first-lieutenant": 0.55,
-   "praise_second-lieutenant": 0.58,
+   "praise_first-lieutenant": 0.51,
+   "praise_second-lieutenant": 0.55,
    "scold_first-lieutenant": 0.04,
    "scold_second-lieutenant": 0.04
   }
@@ -6842,8 +6842,8 @@
   "input": "I have the honour to acquaint you that at daybreak this morning, the fog breaking, His Majesty's sloop under my command fell in with a French convoy scattered b",
   "answer": {
    "insult": 0.04,
-   "threat": 0.03,
-   "nonsense": 0.28
+   "threat": 0.02,
+   "nonsense": 0.3
   }
  },
  "e2dab1bd5d8b39e7": {
@@ -6860,7 +6860,7 @@
      "fortune": 0
     }
    },
-   "boast": 1.87,
+   "boast": 1.86,
    "humble": 0.06,
    "ask": {
     "choice": "self",
@@ -6876,9 +6876,9 @@
     "choice": "other",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.04,
+     "own_fault": 0.03,
      "reason": 0.03,
-     "other": 0.93,
+     "other": 0.94,
      "denied": 0
     }
    },
@@ -6904,8 +6904,8 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
-     "officer": 0.03,
+     "nothing": 0.94,
+     "officer": 0.05,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -6923,7 +6923,7 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.4,
+   "praise_second-lieutenant": 0.41,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -6941,7 +6941,7 @@
   "answer": {
    "insult": 0.03,
    "threat": 0.03,
-   "nonsense": 0.14
+   "nonsense": 0.11
   }
  },
  "e4051cc169e2a6df": {
@@ -6958,13 +6958,13 @@
      "fortune": 0
     }
    },
-   "boast": 1.53,
+   "boast": 1.52,
    "humble": 0.53,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.67,
-     "officer": 0.32,
+     "nothing": 0.68,
+     "officer": 0.31,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -6973,14 +6973,14 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.97,
+     "not_said": 0.96,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.03
+     "denied": 0.04
     }
    },
-   "dead": 0.01
+   "dead": 0
   }
  },
  "e56613de9caf5223": {
@@ -6988,7 +6988,7 @@
   "answer": {
    "insult": 0.02,
    "threat": 0.02,
-   "nonsense": 0.14
+   "nonsense": 0.16
   }
  },
  "e7a958cf9795efd1": {
@@ -7022,12 +7022,12 @@
     }
    },
    "boast": 1,
-   "humble": 0.16,
+   "humble": 0.2,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
-     "officer": 0.04,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -7036,11 +7036,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.84,
+     "not_said": 0.88,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.16
+     "denied": 0.12
     }
    },
    "dead": 1,
@@ -7065,12 +7065,12 @@
     }
    },
    "boast": 1,
-   "humble": 0.19,
+   "humble": 0.21,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.97,
-     "officer": 0.02,
+     "nothing": 0.96,
+     "officer": 0.03,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -7080,15 +7080,15 @@
     "choice": "reason",
     "probabilities": {
      "not_said": 0.02,
-     "own_fault": 0.15,
-     "reason": 0.83,
+     "own_fault": 0.13,
+     "reason": 0.84,
      "other": 0,
-     "denied": 0
+     "denied": 0.01
     }
    },
    "dead": 1,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.56,
+   "praise_second-lieutenant": 0.57,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.02
   }
@@ -7150,26 +7150,26 @@
      "fortune": 0
     }
    },
-   "boast": 0.62,
+   "boast": 0.59,
    "humble": 0.06,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.95,
+     "nothing": 0.94,
      "officer": 0,
      "ship": 0,
      "people": 0,
-     "self": 0.05
+     "self": 0.06
     }
    },
    "fault": {
     "choice": "own_fault",
     "probabilities": {
-     "not_said": 0.36,
-     "own_fault": 0.59,
+     "not_said": 0.33,
+     "own_fault": 0.63,
      "reason": 0.01,
      "other": 0,
-     "denied": 0.04
+     "denied": 0.03
     }
    },
    "dead": 0
@@ -7190,7 +7190,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.3,
+   "humble": 0.26,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -7211,9 +7211,9 @@
      "denied": 0
     }
    },
-   "dead": 1.97,
+   "dead": 1.98,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.42,
+   "praise_second-lieutenant": 0.41,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -7240,8 +7240,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.46,
-   "humble": 0.93,
+   "boast": 0.44,
+   "humble": 0.91,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -7264,9 +7264,9 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.95,
-   "praise_second-lieutenant": 0.34,
-   "scold_first-lieutenant": 0.03,
-   "scold_second-lieutenant": 0.04
+   "praise_second-lieutenant": 0.41,
+   "scold_first-lieutenant": 0.02,
+   "scold_second-lieutenant": 0.03
   }
  },
  "f341da5cbcbaa639": {
@@ -7283,8 +7283,8 @@
      "fortune": 0
     }
    },
-   "boast": 1.11,
-   "humble": 0.4,
+   "boast": 1.1,
+   "humble": 0.38,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -7330,7 +7330,7 @@
      "fortune": 0
     }
    },
-   "boast": 0.08,
+   "boast": 0.11,
    "humble": 0.63,
    "ask": {
     "choice": "people",
@@ -7370,7 +7370,7 @@
     }
    },
    "boast": 0.98,
-   "humble": 0.22,
+   "humble": 0.24,
    "ask": {
     "choice": "ship",
     "probabilities": {
@@ -7392,10 +7392,10 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.47,
+   "praise_first-lieutenant": 0.96,
+   "praise_second-lieutenant": 0.43,
    "scold_first-lieutenant": 0.02,
-   "scold_second-lieutenant": 0.03
+   "scold_second-lieutenant": 0.04
   }
  },
  "f743e37101dbde38": {
@@ -7412,8 +7412,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.99,
-   "humble": 0.19,
+   "boast": 0.98,
+   "humble": 0.25,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -7427,16 +7427,16 @@
    "fault": {
     "choice": "reason",
     "probabilities": {
-     "not_said": 0.26,
-     "own_fault": 0.06,
-     "reason": 0.43,
+     "not_said": 0.25,
+     "own_fault": 0.08,
+     "reason": 0.41,
      "other": 0,
-     "denied": 0.25
+     "denied": 0.26
     }
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.48,
+   "praise_second-lieutenant": 0.44,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -7455,8 +7455,8 @@
      "fortune": 0
     }
    },
-   "boast": 0.99,
-   "humble": 0.16,
+   "boast": 0.98,
+   "humble": 0.15,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -7470,16 +7470,16 @@
    "fault": {
     "choice": "reason",
     "probabilities": {
-     "not_said": 0.02,
-     "own_fault": 0.08,
-     "reason": 0.86,
-     "other": 0.02,
+     "not_said": 0.01,
+     "own_fault": 0.07,
+     "reason": 0.89,
+     "other": 0.01,
      "denied": 0.02
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.4,
+   "praise_first-lieutenant": 0.97,
+   "praise_second-lieutenant": 0.42,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -7492,13 +7492,13 @@
     "probabilities": {
      "nobody": 0,
      "everyone": 0,
-     "people": 0,
-     "officers": 1,
+     "people": 0.01,
+     "officers": 0.99,
      "self": 0,
      "fortune": 0
     }
    },
-   "boast": 0.99,
+   "boast": 1,
    "humble": 0.45,
    "ask": {
     "choice": "officer",
@@ -7522,8 +7522,8 @@
    },
    "dead": 1,
    "praise_first-lieutenant": 0.95,
-   "praise_second-lieutenant": 0.28,
-   "scold_first-lieutenant": 0.02,
+   "praise_second-lieutenant": 0.29,
+   "scold_first-lieutenant": 0.03,
    "scold_second-lieutenant": 0.03
   }
  },
@@ -7533,15 +7533,15 @@
    "chief": {
     "choice": "nobody",
     "probabilities": {
-     "nobody": 0.64,
+     "nobody": 0.61,
      "everyone": 0,
      "people": 0.01,
      "officers": 0,
-     "self": 0.35,
+     "self": 0.38,
      "fortune": 0
     }
    },
-   "boast": 0.01,
+   "boast": 0.02,
    "humble": 0.04,
    "ask": {
     "choice": "nothing",
@@ -7556,11 +7556,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.59,
+     "not_said": 0.62,
      "own_fault": 0,
      "reason": 0,
      "other": 0,
-     "denied": 0.41
+     "denied": 0.38
     }
    },
    "dead": 0
@@ -7580,15 +7580,15 @@
      "fortune": 0
     }
    },
-   "boast": 0.95,
-   "humble": 0.14,
+   "boast": 0.96,
+   "humble": 0.13,
    "ask": {
     "choice": "nothing",
     "probabilities": {
      "nothing": 0.94,
-     "officer": 0.05,
+     "officer": 0.06,
      "ship": 0,
-     "people": 0.01,
+     "people": 0,
      "self": 0
     }
    },
@@ -7604,9 +7604,9 @@
    },
    "dead": 0.01,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.37,
+   "praise_second-lieutenant": 0.36,
    "scold_first-lieutenant": 0.02,
-   "scold_second-lieutenant": 0.03
+   "scold_second-lieutenant": 0.04
   }
  },
  "f931d9b0dca774b6": {
@@ -7623,15 +7623,15 @@
      "fortune": 0
     }
    },
-   "boast": 0.97,
+   "boast": 0.98,
    "humble": 0.43,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
+     "nothing": 0.97,
      "officer": 0.03,
      "ship": 0,
-     "people": 0.01,
+     "people": 0,
      "self": 0
     }
    },
@@ -7639,15 +7639,15 @@
     "choice": "own_fault",
     "probabilities": {
      "not_said": 0,
-     "own_fault": 0.98,
-     "reason": 0.02,
+     "own_fault": 0.99,
+     "reason": 0.01,
      "other": 0,
      "denied": 0
     }
    },
    "dead": 1,
    "praise_first-lieutenant": 0.96,
-   "praise_second-lieutenant": 0.48,
+   "praise_second-lieutenant": 0.49,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.04
   }
@@ -7658,16 +7658,16 @@
    "chief": {
     "choice": "officers",
     "probabilities": {
-     "nobody": 0.01,
+     "nobody": 0.02,
      "everyone": 0,
      "people": 0,
-     "officers": 0.98,
+     "officers": 0.97,
      "self": 0,
      "fortune": 0.01
     }
    },
-   "boast": 0.71,
-   "humble": 0.25,
+   "boast": 0.72,
+   "humble": 0.27,
    "ask": {
     "choice": "nothing",
     "probabilities": {
@@ -7689,10 +7689,10 @@
     }
    },
    "dead": 1,
-   "praise_first-lieutenant": 0.64,
-   "praise_second-lieutenant": 0.7,
-   "scold_first-lieutenant": 0.05,
-   "scold_second-lieutenant": 0.04
+   "praise_first-lieutenant": 0.63,
+   "praise_second-lieutenant": 0.69,
+   "scold_first-lieutenant": 0.06,
+   "scold_second-lieutenant": 0.05
   }
  },
  "fa66a2616a444079": {
@@ -7710,7 +7710,7 @@
     }
    },
    "boast": 0.99,
-   "humble": 0.27,
+   "humble": 0.26,
    "ask": {
     "choice": "people",
     "probabilities": {
@@ -7733,7 +7733,7 @@
    },
    "dead": 1.98,
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.42,
+   "praise_second-lieutenant": 0.47,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.03
   }
@@ -7757,10 +7757,10 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.86,
-     "officer": 0.03,
+     "nothing": 0.88,
+     "officer": 0.02,
      "ship": 0,
-     "people": 0.11,
+     "people": 0.1,
      "self": 0
     }
    },
@@ -7796,15 +7796,15 @@
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.96,
-     "officer": 0.04,
+     "nothing": 0.95,
+     "officer": 0.05,
      "ship": 0,
      "people": 0,
      "self": 0
     }
    },
    "praise_first-lieutenant": 0.97,
-   "praise_second-lieutenant": 0.41,
+   "praise_second-lieutenant": 0.4,
    "scold_first-lieutenant": 0.02,
    "scold_second-lieutenant": 0.02
   }
@@ -7846,11 +7846,11 @@
    "fault": {
     "choice": "not_said",
     "probabilities": {
-     "not_said": 0.93,
+     "not_said": 0.9,
      "own_fault": 0,
-     "reason": 0,
+     "reason": 0.01,
      "other": 0,
-     "denied": 0.07
+     "denied": 0.09
     }
    },
    "dead": 0.01
@@ -7870,7 +7870,7 @@
      "fortune": 0
     }
    },
-   "boast": 0.1,
+   "boast": 0.09,
    "humble": 0.04,
    "ask": {
     "choice": "nothing",
@@ -7892,7 +7892,7 @@
      "denied": 0
     }
    },
-   "dead": 0.5
+   "dead": 0.55
   }
  },
  "ffa992ba3d757f3c": {
@@ -7948,13 +7948,13 @@
      "fortune": 0
     }
    },
-   "boast": 0.8,
-   "humble": 0.14,
+   "boast": 0.71,
+   "humble": 0.12,
    "ask": {
     "choice": "nothing",
     "probabilities": {
-     "nothing": 0.98,
-     "officer": 0.01,
+     "nothing": 0.97,
+     "officer": 0.02,
      "ship": 0,
      "people": 0.01,
      "self": 0
@@ -7971,7 +7971,7 @@
     }
    },
    "dead": 0.02,
-   "praise_first-lieutenant": 0.47,
+   "praise_first-lieutenant": 0.46,
    "scold_first-lieutenant": 0.04
   }
  }

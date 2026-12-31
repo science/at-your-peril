@@ -34,6 +34,12 @@ describe("the verbs of the boats", () => {
     ["where is her head just at present", "ask_heading", { kind: "ask", about: "heading" }],
     ["what on earth is keeping the cutter", "ask_boat", { kind: "ask", about: "boat", of: "first-cutter" }],
     ["what on earth is keeping the jolly boat", "ask_boat", { kind: "ask", about: "boat", of: "jolly-boat" }],
+    // The finer thing asked goes by the words.
+    ["and supposing the sun comes up with us still lying here", "ask_hidden", { kind: "ask", about: "hidden", of: "day" }],
+    ["could anybody on that shore make us out", "ask_hidden", { kind: "ask", about: "hidden" }],
+    ["is what daylight we have left enough for the job", "ask_hour", { kind: "ask", about: "hour", of: "light" }],
+    ["and supposing we fetch up at the bar an hour too soon", "ask_tide", { kind: "ask", about: "tide", of: "early" }],
+    ["what number of the poor fellows are wounded", "ask_party", { kind: "ask", about: "party", of: "soldiers" }],
     // No boat named: all of them.
     ["what on earth is keeping them out there", "ask_boat", { kind: "ask", about: "boats" }],
   ])("%s", (line, verb, intent) => expect(read(line, verb, 0.97)).toEqual({ status: "exact", intent }));

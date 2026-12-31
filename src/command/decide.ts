@@ -283,6 +283,9 @@ const FOLLOW_US = /\b(?:follow|tag along|come (?:along|on|after)|keep up)\b/;
  */
 function saidPlainly(verb: Verb, clause: string, ctx: ParseContext): Verb {
   const has = (r: RegExp) => r.test(clause);
+  // The re-record of 2026-12-30: the people sent below and called up are no boat's, and a mark that the captain measures by is measured.
+  if (verb === "recall_boat" && has(/\b(?:up top|topside|on deck|from below)\b/) && !findBoat(clause)) return "disguise_ship";
+  if (verb === "ask_bearing" && has(/\bcompass\b/) && ctx.marks.some((m) => m.place && m.id === "spire") && has(/\b(?:spire|mill|windmill|tree|church|steeple|ruins?)\b/)) return "take_bearing";
   // The re-record of 2026-12-28.
   if (verb === "ask_float" && has(/\b(?:flood|ebb)\b/) && !has(/\b(?:float|lift|off)\b/)) return "ask_tide";
   if (verb === "ask_arrival" && ctx.raid && has(/\b(?:pull|row)\b/)) return "ask_how_close";
@@ -707,7 +710,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "take_off_party": return ok(landingValues("take-off", clause, ctx));
     case "storm_battery": return ok(stormValues(clause, ctx));
     case "withdraw_party": return ok({ kind: "withdraw" });
-    case "ask_tide": return ok({ kind: "ask", about: "tide" });
+    case "ask_tide": return ok(ctx.service && ctx.marks.some((m) => m.place && m.id === "entry") && /\b(?:early|too soon)\b/.test(clause) ? { kind: "ask", about: "tide", of: "early" } : { kind: "ask", about: "tide" });
     case "ask_bearing": {
       const pilots = pilotsOwn(clause, ctx);
       if (pilots) return ok(pilots);
@@ -732,11 +735,12 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "ask_surf": return ok({ kind: "ask", about: "surf" });
     case "ask_task": return ok({ kind: "ask", about: "task" });
     case "ask_light": return ok({ kind: "ask", about: "light" });
-    case "ask_party": return ok({ kind: "ask", about: "party" });
-    case "ask_hidden": return ok({ kind: "ask", about: "hidden" });
+    case "ask_party": return ok(ctx.soldiers && /\b(?:hurt|wounded|injured|sound|fit|unhurt)\b/.test(clause) ? { kind: "ask", about: "party", of: "soldiers" } : { kind: "ask", about: "party" });
+    case "ask_hidden": return ok(/\b(?:daybreak|dawn|day|daylight|sunrise|sun|light|morning)\b/.test(clause) && /\b(?:us|we|we're|she|ship)\b/.test(clause) && /\b(?:still|caught|stuck|left|lying|here)\b/.test(clause)
+      ? { kind: "ask", about: "hidden", of: "day" } : { kind: "ask", about: "hidden" });
     case "ask_arrival": return ok({ kind: "ask", about: "arrival" });
     case "ask_how_close": return ok({ kind: "ask", about: "how-close" });
-    case "ask_hour": return ok({ kind: "ask", about: "hour" });
+    case "ask_hour": return ok(/\b(?:light|daylight)\b/.test(clause) && /\benough\b/.test(clause) ? { kind: "ask", about: "hour", of: "light" } : { kind: "ask", about: "hour" });
     case "ask_weather": return ok({ kind: "ask", about: "weather" });
     case "ask_first": return ok({ kind: "ask", about: "first" });
     case "ask_quarters": return ok({ kind: "ask", about: "quarters" });
@@ -917,6 +921,8 @@ function measuresIn(text: string): { word: string; index: number }[] {
  */
 function unused(clause: string, outcome: JevOutcome, left: { word: string; index: number }[]): JevOutcome {
   if (!left.length || outcome.status === "escalate") return outcome;
+  // "What if we're there an hour too soon?": how much too soon makes no odds to the answer.
+  if (outcome.status === "exact" && outcome.intent.kind === "ask" && outcome.intent.about === "tide" && outcome.intent.of === "early") return outcome;
   // A question back of the reader's may come of the measure it could not place ("What course, sir?" of "steer 330 at 4 knots").
   const verb = outcome.status === "exact" ? outcome.intent.kind : outcome.verb;
   const said = left.map((m) => MEASURE_SAID.exec(clause.slice(0, m.index + m.word.length))![0]);

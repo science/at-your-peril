@@ -116,3 +116,8 @@ Added 2026-12-16 for `docs/references/anchors.md` (who answered for a lost ancho
   master's and boatswain's articles on the stores, the expense books and charges against wages. The
   text layer of the Naval Marine Archive's scan, long-s OCR.
   [navalmarinearchive.com](https://navalmarinearchive.com/pdf/reg_instructions_service_sea_1731.pdf)
+- `local/woodman-2001-the-sea-warriors.md` (and `.epub`): Richard Woodman, *The Sea Warriors: Fighting Captains and
+  Frigate Warfare in the Age of Nelson* (London: Constable, 2001). The user's own copy (2026-12-30), turned into
+  markdown with a heading for each chapter. In copyright: never committed, copied elsewhere or quoted at length. Notes
+  say in our own words what it tells, with the chapter. Only in the main checkout,
+  `/home/steve/dev/at-your-peril/docs/references/sources/local/`.

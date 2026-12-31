@@ -23,7 +23,22 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
-The heading, the passengers into a boat, the boat asked after and three questions, below, and the three prototypes, whose verbs wait until the user joins them to a mission.
+Only the three prototypes, whose verbs wait until the user joins them to a mission.
+
+**The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
+
+**The cliff path (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if it joins mission 2. Intent `{ kind: "draw-off"; side?: "east" | "west"; ready?: true }`: the jolly boat sent along the shore
+to draw soldiers off. The lexicon reads "draw them off (to the westward)", "make a noise to the westward", "send the jolly boat to the west point to wait for a light" (fixture groups `draw-off*`). Jev: one verb `draw_off`
+("send a boat along the shore to make a noise and draw the soldiers away from the beach"), the side and whether she waits read from the words. New wordings of `show-light` (one light): "call the boat off", "call her off", "tell the cutter to come off" (`CALL_OFF`).
+
+**The false lights (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if the false lights join mission 3. Intent `{ kind: "night-signal"; what: "make" | "add" | "cask" | "slate" | "who" | "between"; target?: string; call?: "rocket" | "lanterns"; guns?: number; means?: "hold" | "starboard" | "larboard" | "bring-to" }`:
+a French night signal made back to them. The lexicon reads "send up a rocket and fire three guns", "two lanterns and one gun", "make their signal to turn to starboard (with a rocket)", "fire another gun", "put a cask over with a lantern", "what does the slate say", "who would take us for the admiral", "put us between them and their admiral" (fixture groups `night-*`). Jev: one verb `night_signal` ("counterfeit the enemy fleet's night signal with rockets, lanterns and guns, or ask what is known of it"), the rest read from the words. Listed in `WAITING_FOR_RERECORD` until the run.
+
+## Done
+
+**The run of 2026-12-30** (Jev alone, within the user's budget). Six new verbs: `embark`, `ask_boat`, `boat_gun`, `sound_men_first`, `rock_light`, `ask_heading`; the older verbs' descriptions widened for all that
+stands below, down to "A third newcomer's words". Of the fixture's lines for Jev 575 were read right, 84 asked back rightly, 7 asked back wrongly, and 3 read wrong, which were mended in the reading of the words
+(`saidPlainly` in `decide.ts`, `boatGunValues`). Tests: `test/command/taught-boats.test.ts`. What the newcomers of the same night could not say goes into the next run.
 
 **The carronade in the launch (T292, 2026-12-30), built, and read by the lexicon.** Intent `{ kind: "boat-gun"; boat; out?: true }`: the 12-pounder carronade put in the launch's bow for a raid, or taken out of her again. Jev: one verb `boat_gun`: "Put the
 carronade in a boat's bow, or take it out of her", with the boat and `out` read from the words (`readBoatGun`, `deck-lexicon.ts`). A boat must be named, for the ship's own guns are carronades: "load the carronades" is `load`. Jev lines: "I want that twelve-pounder in the
@@ -71,17 +86,6 @@ also whether there is any way yet to get the men off (`of: "way-off"`). `measure
 **A third newcomer's words (2026-12-30, `mission-2-newcomer-2.md`): more wordings of verbs that Jev has.** The lexicon reads them (`plain-service.ts`, `plain-questions.ts`). `full_and_by`: "keep her as close to the wind as she'll go". The marks' bearing: "what bearing is the
 spire?". The light shown: "give them one light in answer". `slip_cable`: "slip the kedge". The way to a place: "how long to reach the entry?". The anchor asked after, with `of: "weigh"` from the words (`readPlainAsk`): "how long would it take to weigh?".
 Added in the bad nights, the same day: "send them in again" and "send both boats in again" (both boats for the soldiers); "only the cutter, leave the jolly boat where she is" (`hoist_out`); "set the topsails when the anchor's up" (sail and weigh); "heave in the cable" (to a short stay); "when will the bar be shut?"; "send the cutter back in for one more load, and she's to meet us outside" (`meet-outside.ts`). `wait_for` the light: "tell me when there's a light on the beach", "let me know when you see a light ashore". What is to be done: "what can we do about that gun?", "get us out of range".
-
-**The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
-
-**The cliff path (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if it joins mission 2. Intent `{ kind: "draw-off"; side?: "east" | "west"; ready?: true }`: the jolly boat sent along the shore
-to draw soldiers off. The lexicon reads "draw them off (to the westward)", "make a noise to the westward", "send the jolly boat to the west point to wait for a light" (fixture groups `draw-off*`). Jev: one verb `draw_off`
-("send a boat along the shore to make a noise and draw the soldiers away from the beach"), the side and whether she waits read from the words. New wordings of `show-light` (one light): "call the boat off", "call her off", "tell the cutter to come off" (`CALL_OFF`).
-
-**The false lights (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if the false lights join mission 3. Intent `{ kind: "night-signal"; what: "make" | "add" | "cask" | "slate" | "who" | "between"; target?: string; call?: "rocket" | "lanterns"; guns?: number; means?: "hold" | "starboard" | "larboard" | "bring-to" }`:
-a French night signal made back to them. The lexicon reads "send up a rocket and fire three guns", "two lanterns and one gun", "make their signal to turn to starboard (with a rocket)", "fire another gun", "put a cask over with a lantern", "what does the slate say", "who would take us for the admiral", "put us between them and their admiral" (fixture groups `night-*`). Jev: one verb `night_signal` ("counterfeit the enemy fleet's night signal with rockets, lanterns and guns, or ask what is known of it"), the rest read from the words. Listed in `WAITING_FOR_RERECORD` until the run.
-
-## Done
 
 ### The re-record of 2026-12-29 (the night of the 28th; Jev's half alone)
 
