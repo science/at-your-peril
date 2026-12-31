@@ -15,6 +15,7 @@ import { groundTold, stepRoundUp } from "./round-up.ts";
 import { lieOnOars, runToStop, stepSweeps, STOPPED, type SweepsAt, type SweepsReady } from "./sweeps.ts";
 import { stepNerve } from "./nerve.ts";
 import { stepRemedies, type Remedies } from "./remedies.ts";
+import { solid, stepSolids, type Met, type Solids } from "./solids.ts";
 import { stepDisguise, type Disguise } from "./disguise.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
@@ -210,6 +211,8 @@ export interface World {
    * holds between them. Off (absent) by default, and nothing in the game changes; on, `nerve` is on with it.
    */
   boarding?: true;
+  /** With `boarding`: the ships that touch, and what blows have done to each (solids.ts). Begun at the first step. */
+  solids?: Solids;
   /** Our captain wounded and carried below (--nerve; wounded.ts): out of the fight for the rest of the mission. */
   wounded?: Wound;
   /**
@@ -663,6 +666,7 @@ export function cloneWorld(world: World): World {
     ...(coast ? { coast } : {}),
     ships: ships.map(({ cls, rng: own, ...v }) => ({ ...structuredClone(v), cls, ...(own ? { rng: own.clone() } : {}) })),
     rng: rng.clone(),
+    ...(world.solids?.dice ? { solids: { ...structuredClone({ ...world.solids, dice: undefined }), dice: world.solids.dice.clone() } } : {}),
     ...(umpires ? { umpires: Object.fromEntries(Object.entries(umpires).map(([id, r]) => [id, r.clone()])) } : {}),
   };
 }
@@ -802,7 +806,7 @@ export function stepWorld(world: World): GameEvent[] {
   const hailed: Said[] = []; // what our boats' officers report to the ship
   const others = world.ships.slice(1).map((v) => {
     const watched = world.watched?.[v.id];
-    if (watched) { v.ship.x += watched.east * DT; v.ship.y += watched.north * DT; return { v, crew: [], tel: null }; }
+    if (watched) { const was = { x: v.ship.x, y: v.ship.y, heading: v.ship.heading }; v.ship.x += watched.east * DT; v.ship.y += watched.north * DT; return { v, was, crew: [], tel: null }; }
     const own = envOf(world, v.ship);
     followQuarry(world, v, own);
     followStation(world, v);
@@ -826,8 +830,10 @@ export function stepWorld(world: World): GameEvent[] {
     // Our boat bilged is lost, and told if seen or heard (NB15).
     if (v.officer?.kind === "boat" && ground.some((e) => e.type === "Bilged")) hailed.push(...wreckBoat(world, v));
     advancePitch(world.t + DT, v.cls, v.ship, own, v.id);
-    return { v, crew, tel: v.tel };
+    return { v, was, crew, tel: v.tel };
   });
+  // Ships that are solid (--boarding; solids.ts): each pair that meets shoves, turns and hurts the other.
+  const met = world.boarding ? stepSolids(world, [{ v: me, was: prev }, ...others]) : null;
   world.t += DT;
   const t = world.t;
   for (const o of world.objects) if (o.motion) stepMotion(o, DT, streamAt(world, o), world.wind.meanDir);
@@ -874,7 +880,8 @@ export function stepWorld(world: World): GameEvent[] {
   }
   if (world.cabin) events.push(...stepCabin(world));
   if (me.aloft) events.push(...stepAloft(world));
-  if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
+  if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev, met)));
+  if (met) events.push(...met.events.filter((x) => x.to.includes(me.id)).map((x) => x.event));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.
   if (!world.forecast) for (const v of world.ships) {
     if (v.known && !knownDue(world, DT)) continue;
@@ -913,7 +920,7 @@ export function stepWorld(world: World): GameEvent[] {
   for (const o of world.objects) if (o.motion && o.motion.state !== "lashed" && world.contacts.touching[o.id]) separate(me.cls.hull, me.ship, o);
   // So does a ship no heavier than ours.
   for (const { v } of others) {
-    if (!world.contacts.touching[v.id] || v.cls.hull.displacement > me.cls.hull.displacement) continue;
+    if (!world.contacts.touching[v.id] || v.cls.hull.displacement > me.cls.hull.displacement || (met && solid(world, v))) continue;
     const b = bodyOf(v);
     separate(me.cls.hull, me.ship, b);
     v.ship.x = b.x;
@@ -938,6 +945,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepRepairs(world, me));
   // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
   const aboard = new Map(others.map(({ v }) => [v.id, world.sailedOnly ? [] : [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
+  if (met) for (const x of met.events) for (const id of x.to) if (id !== me.id) aboard.get(id)?.push(x.event);
   // A course set near the guns fired may take fire (T125): ours told, another ship's burns as she will.
   if (!world.sailedOnly) {
     const fired = new Map([[me.id, gunsIn(events)], ...others.map(({ v }) => [v.id, gunsIn(aboard.get(v.id)!)] as [string, number])]);
@@ -1241,14 +1249,20 @@ function meantTouches(world: World, events: GameEvent[]): GameEvent[] {
   });
 }
 
-function contactEvents(world: World, prev: { x: number; y: number; heading: number }): GameEvent[] {
+function contactEvents(world: World, prev: { x: number; y: number; heading: number }, met: Met | null): GameEvent[] {
   const { ship, cls } = ours(world), t = world.t;
   const now = { x: ship.x, y: ship.y, heading: ship.heading };
   // A boat on our boat rope lies against the side by intent, and is hauled in against it: that is no collision.
   const roped = ours(world).boatRope?.vessel;
   if (roped) delete world.contacts.touching[roped];
-  const bodies = world.ships.length > 1 ? [...world.objects, ...world.ships.slice(1).filter((v) => v.id !== roped && !heldAtSide(v)).map(bodyOf)] : world.objects;
+  const bodies = world.ships.length > 1 ? [...world.objects, ...world.ships.slice(1).filter((v) => v.id !== roped && !heldAtSide(v) && !(met && solid(world, v))).map(bodyOf)] : world.objects;
   const r = detectContacts(world.contacts, cls.hull, prev, now, DT, bodies);
+  // The ships that are solid have been tried already, by their outlines: told and kept as any other touch.
+  for (const x of met?.begun ?? []) if (x.a === ours(world).id) {
+    world.contacts.touching[x.b] = true;
+    r.started.push({ object: x.b, part: x.onA.part, side: x.onA.part === "stem" || x.onA.part === "stern" ? null : x.onA.side, speedKn: x.speedKn, closingKn: x.closingKn, at: { x: x.x, y: x.y } });
+  }
+  for (const x of met?.ended ?? []) if (x.a === ours(world).id) { delete world.contacts.touching[x.b]; r.ended.push(x.b); }
   return [
     ...r.started.map((c): GameEvent => ({ t, type: "ContactStarted", significance: 2, data: { object: c.object, part: c.part, side: c.side, speedKn: c.speedKn, closingKn: c.closingKn, x: c.at.x, y: c.at.y } })),
     ...r.ended.map((id): GameEvent => ({ t, type: "ContactEnded", significance: 0, data: { object: id } })),

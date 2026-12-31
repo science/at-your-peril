@@ -99,11 +99,11 @@ function face(P: Poly, Q: Poly): { gap: number; i: number; nx: number; ny: numbe
 interface Manifold { gap: number; n: Pt; points: Pt[] }
 
 /** How P and Q stand: the gap between them along the best face (negative, how deep), the way from P to Q, and the places that meet. */
-function manifold(P: Poly, Q: Poly): Manifold | null {
+function manifold(P: Poly, Q: Poly, within = TOUCH): Manifold | null {
   const p = face(P, Q);
-  if (p.gap > TOUCH) return null;
+  if (p.gap > within) return null;
   const q = face(Q, P);
-  if (q.gap > TOUCH) return null;
+  if (q.gap > within) return null;
   const own = p.gap >= q.gap - 1e-6, ref = own ? P : Q, inc = own ? Q : P, f = own ? p : q;
   const a = ref[f.i]!, b = ref[(f.i + 1) % ref.length]!;
   // The other's face most nearly set against this one, cut to the length of this.
@@ -120,7 +120,7 @@ function manifold(P: Poly, Q: Poly): Manifold | null {
   const gap = Math.max(p.gap, q.gap), n = own ? { x: f.nx, y: f.ny } : { x: -f.nx, y: -f.ny };
   const take = (x: number, y: number) => {
     const deep = (x - a.x) * f.nx + (y - a.y) * f.ny;
-    if (deep <= TOUCH && !points.some((o) => Math.hypot(o.x - x, o.y - y) < 0.05)) points.push({ x: x - f.nx * deep / 2, y: y - f.ny * deep / 2 });
+    if (deep <= within && !points.some((o) => Math.hypot(o.x - x, o.y - y) < 0.05)) points.push({ x: x - f.nx * deep / 2, y: y - f.ny * deep / 2 });
   };
   const lo = Math.max(0, Math.min(sc, sd)), hi = Math.min(len, Math.max(sc, sd));
   if (hi >= lo && Math.abs(sd - sc) > 1e-9) for (const s of [lo, hi]) { const g = (s - sc) / (sd - sc); take(c.x + (d.x - c.x) * g, c.y + (d.y - c.y) * g); }
@@ -277,6 +277,14 @@ export function collide(a0: Pose, a1: Moving, b0: Pose, b1: Moving, dt: number, 
   return out;
 }
 
+/** Where two bodies touch, if they lie within so much (m) of each other, and the way from the first to the second. */
+export function touch(a: Pose, A: Shape, b: Pose, B: Shape, within: number): { at: Pt; n: Pt } | null {
+  const m = manifold(placed(A, a), placed(B, b), within);
+  if (!m) return null;
+  const k = m.points.length;
+  return { n: m.n, at: { x: m.points.reduce((o, p) => o + p.x, 0) / k, y: m.points.reduce((o, p) => o + p.y, 0) / k } };
+}
+
 /** How deep (m) two bodies are one in the other: 0 clear or only touching. */
 export function overlap(a: Pose, A: Shape, b: Pose, B: Shape): number {
   const P = placed(A, a), Q = placed(B, b), g = Math.max(face(P, Q).gap, face(Q, P).gap);
@@ -285,11 +293,12 @@ export function overlap(a: Pose, A: Shape, b: Pose, B: Shape): number {
 
 /**
  * Two ships left one in the other at the end of a step are moved apart until they only touch, each by the other's share of their
- * mass. The poses are changed and the speeds are not.
+ * mass. The poses are changed and the speeds are not. False when they were clear.
  */
-export function part(a: Moving, b: Moving, pairs: readonly Bodies[]): void {
+export function part(a: Moving, b: Moving, pairs: readonly Bodies[]): boolean {
   const wa = a.fixed ? 0 : 1 / a.mx, wb = b.fixed ? 0 : 1 / b.mx;
-  if (wa + wb === 0) return;
+  if (wa + wb === 0) return false;
+  let any = false;
   for (let round = 0; round < 12; round++) {
     let moved = false;
     for (const p of pairs) {
@@ -298,8 +307,9 @@ export function part(a: Moving, b: Moving, pairs: readonly Bodies[]): void {
       const nx = f.gap >= g.gap ? f.nx : -g.nx, ny = f.gap >= g.gap ? f.ny : -g.ny, push = -gap;
       a.x -= (nx * push * wa) / (wa + wb); a.y -= (ny * push * wa) / (wa + wb);
       b.x += (nx * push * wb) / (wa + wb); b.y += (ny * push * wb) / (wa + wb);
-      moved = true;
+      moved = any = true;
     }
-    if (!moved) return;
+    if (!moved) break;
   }
+  return any;
 }

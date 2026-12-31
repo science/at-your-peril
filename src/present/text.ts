@@ -72,6 +72,7 @@ import type { MastSeen } from "../orders/seen.ts";
 import { calledBefore, spokenName } from "../orders/known.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
+import type { HarmItem } from "../orders/solids.ts";
 import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, takeFromGunsAsk, wellDepth, wellTrend, wellWords, wouldLeaveWords } from "../orders/water.ts";
 import { armingWords, besideDraught, fathomWords, leadCall, underKeelWords } from "../orders/lead.ts";
@@ -607,6 +608,17 @@ function eventWords(e: GameEvent, world: World): string | null {
       }
     }
     case "ContactEnded": return null;
+    case "BlowHarm": return blowWords(world, d.items as HarmItem[]);
+    case "BowspritFoul": {
+      const mine = d.of === ours(world).id, spar = d.spar === "jib-boom" ? "jib-boom" : "bowsprit", other = spokenName(world, String(mine ? d.over : d.of)) ?? "the other";
+      const place = d.place ? `${d.side} ${d.place}` : "";
+      return mine ? `Our ${spar} is over ${theOf(other)}'s ${place || "deck"}, sir, and foul of her ${d.mast} shrouds.`
+        : `${capital(theOf(other))}'s ${spar} is in over our ${place || "side"}, sir, and foul of the ${d.mast} shrouds.`;
+    }
+    case "ShipsFoul": {
+      const a = spokenName(world, String(d.a)), b = spokenName(world, String(d.b));
+      return a && b ? `${capital(theOf(a))} and ${theOf(b)} have run aboard of each other, sir!` : null;
+    }
     case "Grounded": {
       // The officer of the watch feels her take the ground (the-coast.md, CS5): where, and on what if he can tell.
       const where = d.at === "forefoot" ? "forward" : d.at === "heel" ? "aft" : "amidships";
@@ -2592,4 +2604,28 @@ export function nerveWords(state: string, where: string, most: boolean, o: { pla
     default:
       return `${cap(join(places))}: ${state}, sir.`;
   }
+}
+
+/** What a blow between two ships has broken (solids.ts), ours first, in one line. */
+function blowWords(world: World, items: readonly HarmItem[]): string | null {
+  const us = ours(world).id, said: string[] = [];
+  for (const own of [true, false]) {
+    const list = items.filter((i) => (i.ship === us) === own), whose = own ? "our" : "her";
+    // The jib-boom goes with the bowsprit, and the chains with the mast they held.
+    const gone = (what: HarmItem["what"], mast?: string) => list.some((i) => i.what === what && !i.sprung && (mast === undefined || i.mast === mast));
+    for (const i of list) {
+      if (i.what === "jib-boom" && gone("bowsprit")) continue;
+      if (i.what === "chains" && gone("mast", i.mast)) continue;
+      const at = i.on ? ` on the ${i.on.side} ${i.on.place === "waist" ? "side of the waist" : i.on.place}` : "";
+      said.push(i.what === "jib-boom" ? `${whose} jib-boom is ${i.sprung ? "sprung" : "carried away"}`
+        : i.what === "bowsprit" ? `${whose} bowsprit is ${i.sprung ? "sprung" : "gone"}`
+        : i.what === "bulwark" ? `${whose} bulwark is stove in${at}`
+        : i.what === "chains" ? `${whose} ${i.on?.side ?? ""} ${i.mast} chains are carried away`
+        : i.what === "mast" ? `${whose} ${i.mast}mast ${i.sprung ? "is sprung" : "has gone by the board"}`
+        : `${whose} side is stove near the water${at}`);
+    }
+  }
+  if (!said.length) return null;
+  const last = said.pop()!, line = said.length ? `${said.join(", ")}, and ${last}` : last;
+  return `${capital(line)}, sir.`;
 }
