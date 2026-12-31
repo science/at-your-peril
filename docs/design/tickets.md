@@ -110,6 +110,10 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 - **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
 - **Done when** the review is written and landed, and it says plainly what was not played.
 
+### T291. The wounded first: the landing night, Jersey and the raids (the user, 2026-12-30) *Being built.*
+
+`the-wounded-first.md` has the user's words, what is settled and what was measured. In the pool: 180 men, the 120 hurt before the 60 sound, a doctor and three nurses, M. de Kergoat's news. Then a night at Jersey, and the raiding week begun from there. The launch's gun waits on `docs/references/boat-guns.md`.
+
 ### T290. The week planned on the chart (the user, 2026-12-30) *WP1 to WP4 and WP6 built 2026-12-30 (`the-weeks-plan-as-built.md`); WP5 being built.*
 
 `the-weeks-plan.md` has the user's words, the answers and the steps. The week goes by hours and not by three choices. The captain lays off legs on the chart: sail, look at the landing, wait for the dark, land, take them off, sail on. The passages and the waits are reckoned for him, and a strip shows the days, the nights and what is left. WP6 (he was at Erquy as a volunteer) is small and is done by the lead. WP7 (the fishing jetty) comes last.
