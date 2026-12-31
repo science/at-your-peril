@@ -24,12 +24,12 @@ import { presetArea, setSailArea } from "../ship/ship.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { away, bearing, CABLE, far, goingAbout, helmOrder, hoveTo, inHand, making, mark, MILE, me, offBow, offWind, ordered, pointedAt, ranOn, sailWork, speedKn, spilled, tack, waitFor } from "./look.ts";
 import { at, seaOf } from "./sea.ts";
+import { lessonLevel } from "./names.ts";
 import type { Eye, Lesson, Page } from "./types.ts";
 
 export type { Lesson } from "./types.ts";
 
-/** The level that a lesson is, by name. */
-export const lessonLevel = (id: string): string => `learn-${id}`;
+export { lessonLevel };
 
 const UNDER_WAY: Page = {
   say: "She lies stopped. Have the master get her moving, or, as he would call it, under way.", line: "get her under way",

@@ -1,10 +1,10 @@
-import { LESSONS, lessonLevel } from "../../../src/learn/lessons.ts";
+import { LESSON_IDS, lessonLevel } from "../../../src/learn/names.ts";
 
 /**
  * What the address of the game's page may ask for, and no more (docs/design/the-public-site.md, "The address"): a level from this list, and how the deck is drawn. Anything else in it
  * is passed over, so that a link cannot start the game with its options for testing.
  */
-export const LEVELS: readonly string[] = ["career", ...LESSONS.map((l) => lessonLevel(l.id)), "out-and-back", "out-and-back-tide", "windward-leeward", "triangle", "narrows", "bring-to", "hoy", "boat", "great-guns", "sham-fight"];
+export const LEVELS: readonly string[] = ["career", ...LESSON_IDS.map(lessonLevel), "out-and-back", "out-and-back-tide", "windward-leeward", "triangle", "narrows", "bring-to", "hoy", "boat", "great-guns", "sham-fight"];
 /** The game as players have it (args.ts): no paid service, and a day at sea kept. */
 export const FOR_PLAYERS: readonly string[] = ["--players", "--offline", "--keep-day"];
 
