@@ -42,6 +42,7 @@ LOOKS = {
     "up": dict(head=(-3, 17, 0), eyes=(1, -15), look=0, face=dict(browRaiseOuter=.50, browRaiseIn=.28, browLateral=.10, mouthPressU=.18, mouthPressD=.18)),
     # "Good." It is the warmest word he has.
     "dry": dict(head=(-9, 4, -8), eyes=(6, -3), look=0, face=dict(browRaiseOuterR=.62, browRaiseInR=.30, eyeCheekRaise=.42, eyeSquintInner=.24, mouthCornerPullR=.58, mouthCornerPullL=.22, mouthDimpleR=.70, mouthPressU=.20, mouthPressD=.20, noseNasolabialDeepenR=.45)),
+    "wry": dict(head=(-7, 3, -5), eyes=(5, -2), look=0, face=dict(browRaiseOuterR=.60, browRaiseInR=.30, browDownL=.12, eyeSquintInner=.14, mouthCornerPullR=.16, mouthDimpleR=.30, mouthPressU=.26, mouthPressD=.26, noseNasolabialDeepenR=.15)),      # as "dry", for a wide mouth, on which that is a grin (T298: young Mr Rennie)
     # "No." He lets the word stand a moment.
     "no": dict(head=(1, 11, 0), eyes=(0, -9), look=0, face=dict(browDown=.80, browLateral=.62, eyeSquintInner=.46, eyeLowerLidUp=.20, mouthPressU=.60, mouthPressD=.60, mouthCornerDepress=.55, jawChinRaiseD=.34, jawClench=.7, noseNasolabialDeepen=.25)),
     # Your letter, at his right hand.

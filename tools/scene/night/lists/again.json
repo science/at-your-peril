@@ -3,11 +3,12 @@
  "pictures": {
   "face-rennie": {
    "how": "head",
-   "man": "RennieTwo"
+   "man": "RennieTwo",
+   "words": "THE FACE\nHis skin is one even pale colour with its freckles; no red or pink patch between the brows. Give him the jaw of a grown man, with the shadow of a sandy beard shaved the day before; the hair is thick and pushed back anyhow, a man's and not dressed, sandy brown with only a little red."
   },
   "breakfast-rennie-plain": {},
   "breakfast-rennie-grave": {
-   "words": "THE STAINS\nThe blood on him is old and brown, and there is little of it: four or five small stains on the two cuffs, one at the edge of the neckcloth, two or three on the front of the coat and one sleeve, hardly darker than the blue. On the hands no more than a dark line under a few nails and some flecks in the creases of two or three fingertips. They are not dipped, not gloved in it, and not red."
+   "words": "THE STAINS\nThe blood on him is old, dry and brown, never red. It is seen at a second look and then not to be mistaken: on each cuff three or four stains, the largest as big as a thumbnail; one on the neckcloth's edge; three or four on the coat, a little darker and browner than the blue. On the hands it is slight: dirt under the nails and flecks, as on one who has washed and not got it out. They are not dipped, not gloved in it, and the fingertips are not black."
   },
   "surgeon-below": {},
   "wounded-gunwale": {

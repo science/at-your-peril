@@ -173,6 +173,13 @@ class OnPaper(Case):
 
 
 class TheGuards(unittest.TestCase):
+    def test_a_game_that_a_browser_test_begins_in_the_scenes_folder_is_not_the_user_s(self):
+        """2026-12-31: one was taken for the user's, and Unreal was closed for it in the middle of a man."""
+        main = "node /x/scenes-16/src/cli/main.ts career --save hale"
+        self.assertIsNone(guards.game([(1, main + " --viz 0 --offline --no-journal", "/x/.claude/worktrees/scenes-16", False)]))
+        self.assertIn("user's game", guards.game([(1, main, "/x/.claude/worktrees/scenes-16", False)]))
+        self.assertIn("user's game", guards.game([(1, main + " --no-journal", "/x/.claude/worktrees/scenes-16", True)]))
+
     def test_know_the_users_game_from_an_agents(self):
         tsx = "node tsx src/cli/main.ts --save x"; self.assertTrue(guards.game([(1, tsx, "/r/.claude/worktrees/scenes-16", False)])); self.assertTrue(guards.game([(1, tsx, "/r", True)])); self.assertIsNone(guards.game([(1, tsx, "/r/.claude/worktrees/boats", False), (2, "vim src/cli/main.ts.md", "/r", False)]))
         s = '0 0 127.0.0.1:46486 127.0.0.1:%s users:(("%s",pid=8,fd=4))'; self.assertTrue(guards.game([], s % ("5174 ", "firefox-bin"))); self.assertIsNone(guards.game([], s % ("5174 ", "node"))); self.assertIsNone(guards.game([], s % ("443 ", "firefox-bin")))

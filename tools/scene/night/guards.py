@@ -19,6 +19,7 @@ def processes():
 def game(ps, sockets=""):
     """The user's own game: one begun in the scenes' folder or at a terminal, or a browser open on it. Those that tests and agents begin have neither."""
     for _, args, cwd, terminal in ps:
+        if not terminal and "--no-journal" in args and re.search(r"--viz 0\b", args): continue      # a browser test's, in whatever folder: the user's keeps its journal
         if re.search(r"(^|[ /])src/cli/main\.ts", args) and ("/scenes-16" in cwd or "at-your-peril-scenes" in cwd or terminal): return f"the user's game is open ({cwd.rsplit('/', 1)[-1]})"
     for l in sockets.splitlines():
         if re.search(r'"(firefox|chrome|chromium|brave)(?!-headless)', l) and re.search(r":(%s)\s" % "|".join(PORTS), l): return "a browser is open on the game"

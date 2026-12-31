@@ -246,13 +246,15 @@ def _wounded_gunwale():
     beach(26.0, 8.0); bottom(week.boat((0.0, 0.0, 0.10), 0.0, 6.6, 0), 6.6); e = -0.80      # her bow to the left of us; the sea bed is let down here, for they stand in it
     [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith("sand")]
     him, _ = breton(1, {"arm_l": ((0.95, 0.02, 0.42), (0.92, 0.05, 0.40)), "arm_r": ((0.97, 0.0, 0.30), (0.95, 0.05, 0.16)), "leg_l": ((0.12, 0.22, -0.97), (0.05, -0.20, -0.98)), "leg_r": ((0.16, 0.50, -0.85), (0.02, -0.10, -1.0)), "bend": -10, "nod": 20, "turn": 12}, (0.0, 1.62), math.pi, -0.30, hat=False, more=("bound:head:0", "bound:leg_r:0.40")); him.rotation_euler.x = math.radians(-32)
-    for x, y, k, s in ((0.66, 1.42, 0, -1), (-0.66, 1.46, 3, 1)):      # one hand under his arm, the other at his hip
-        near, far = ((0.08, 0.80, -0.56), (-0.10, 0.94, -0.10)), ((0.16, 0.88, -0.30), (-0.06, 0.92, 0.40)); breton(k, {"arm_l": far if s < 0 else near, "arm_r": near if s < 0 else far, "leg_l": ((0.10, 0.45, -0.88), (0.02, -0.15, -1.0)), "bend": 16, "nod": 4, "turn": 6 * s}, (x, y), face(s, -0.42), e, hat=False)
-    for x, k, s in ((0.56, 0, -1), (-0.60, 1, 1)): seaman(k, {**folk.POSES["reaches-down"], "bend": 58, "arm_l": ((0.10, 0.70, -0.70), (-0.05, 0.60, -0.75)), "arm_r": ((0.10, 0.70, -0.70), (-0.05, 0.60, -0.75)), "turn": 14 * s}, (x * 1.15, 0.0), face(0.18 * s, 1), -0.12)
-    seaman(3, "pulls", (1.75, 0.0), face(-0.5, 1), -0.05); light((-1.05, 0.30, 0.13), 3.0); light((1.05, 0.35, 0.13), 3.0); point("near", (0.55, 2.9, 1.25), 1.6, 0.05, "lantern")      # and a little of the lantern's light on his face
-    # the next pair, waiting with theirs in the dark, and one with the other lantern on the side that is not the words'
-    for x, y, k, s in ((-2.55, 1.75, 5, -1), (-3.55, 1.65, 1, 1)): breton(k, {"arm_l": ((0.10, 0.86, -0.42), (-0.02, 0.93, 0.36)), "arm_r": ((0.10, 0.86, -0.42), (-0.02, 0.93, 0.36)), "bend": 8, "turn": 18 * s}, (x, y), face(s, 0), e)
-    breton(3, "carried", (-3.05, 1.75), face(0.5, 1), 0.42, hat=False, ground=False); _, q = breton(4, {**folk.POSES["holds-high"], "nod": 14, "turn": 10}, (1.70, 1.75), face(-1, -0.15), e); light(q("middle_01_r"), 1.7, True)
+    # Each of the four who lift has his own way of doing it (T286: no two in one posture). One has gone down to the neck of it and has his shoulder and both arms under the thigh; the other stands up straight, leans back and has him under the arm, and looks at his face.
+    breton(0, {"arm_l": ((0.16, 0.90, -0.30), (-0.30, 0.90, 0.25)), "arm_r": ((0.10, 0.86, -0.46), (-0.10, 0.92, 0.30)), "leg_l": ((0.12, 0.80, -0.58), (0.02, -0.40, -0.90)), "leg_r": ((0.10, 0.20, -0.95), (0.02, -0.50, -0.86)), "bend": 44, "nod": -16, "turn": -10}, (0.70, 1.74), face(-1, -0.30), e - 0.30, hat=False)
+    breton(3, {"arm_l": ((0.10, 0.86, -0.16), (-0.08, 0.90, 0.30)), "arm_r": ((0.22, 0.70, -0.62), (-0.10, 0.96, -0.12)), "leg_l": ((0.10, 0.36, -0.92), (0.02, 0.05, -1.0)), "leg_r": ((0.10, -0.26, -0.95), (0.02, -0.30, -0.95)), "bend": -7, "nod": -8, "turn": 14}, (-0.70, 1.44), face(1, -0.42), e, hat=False)
+    # In the boat one hangs right over the side to get hold of him; the other sits back with a foot against her side and hauls upon his arm.
+    seaman(0, {**folk.POSES["reaches-down"], "bend": 62, "arm_l": ((0.10, 0.70, -0.70), (-0.05, 0.60, -0.75)), "arm_r": ((0.10, 0.70, -0.70), (-0.05, 0.60, -0.75)), "turn": -16}, (0.62, 0.0), face(-0.18, 1), -0.12)
+    seaman(1, {**folk.POSES["pulls"], "arm_l": ((0.06, 0.86, -0.40), (-0.06, 0.96, -0.22)), "arm_r": ((0.08, 0.90, -0.34), (-0.10, 0.98, -0.12)), "bend": -14, "nod": 10, "turn": -20, "lean": 8}, (-0.94, -0.16), face(0.42, 1), 0.02)
+    seaman(3, {**folk.POSES["looks-back"], "arm_r": ((0.30, 0.30, -0.90), (0.10, 0.90, -0.10))}, (1.62, -0.10), face(0.9, 0.9), -0.05); light((-1.05, 0.30, 0.13), 3.0); light((1.05, 0.35, 0.13), 3.0); point("near", (0.55, 2.9, 1.25), 1.6, 0.05, "lantern")      # and a little of the lantern's light on his face
+    # one with the other lantern on the side that is not the words'
+    _, q = breton(4, {**folk.POSES["holds-high"], "nod": 6, "turn": 10}, (1.44, 2.05), face(-1, -0.35), e); light(q("middle_01_r"), 1.7, True)
 
 
 # ---------------------------------------------------------------- her side and her deck
