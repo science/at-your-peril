@@ -2,10 +2,12 @@
 import { describe, expect, it } from "vitest";
 import { boardersLevel } from "../../src/cli/boarders-level.ts";
 import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
+import { parseArgs } from "../../src/cli/args.ts";
 import { levelAim } from "../../src/orders/level-orders.ts";
 import { overThere } from "../../src/orders/boarding.ts";
 
 const fresh = (seed: number) => createSession(boardersLevel(seed), { scenario: "boarders", seed, autoPause: "normal" });
+const repelling = (seed: number) => createSession(boardersLevel(seed, { repel: true }), { scenario: "boarders-repel", seed, autoPause: "normal" });
 const say = (s: Session, l: string) => execute(s, l).join("\n");
 const NOT_READ = /don't (follow|understand)|didn't (catch|follow)|I see no|Which|not sure|\?$/i;
 function on(s: Session, until: RegExp, most = 40): string {
@@ -67,5 +69,24 @@ describe("a brig boarded, played", () => {
   it("plays the same twice", () => {
     const play = () => { const s = fresh(5); return ["next", "boarders", "next", "boarders away", "next", "next", "next"].map((l) => say(s, l)).join("\n"); };
     expect(play()).toBe(play());
+  });
+});
+
+describe("a brig that boards us, played", () => {
+  it("reads every order that is put in an officer's mouth, in four fights, and each of them ends", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const s = repelling(seed), seen = new Set<string>();
+      for (let i = 0; i < 90 && !s.dayEnded; i++) {
+        const read = say(s, i === 1 ? "repel boarders" : i === 2 ? "load with grape and hold it" : i === 12 ? "second party to the quarterdeck" : i === 20 ? "boarders away" : "next");
+        for (const m of read.replace(/\s+/g, " ").matchAll(/Ashby[^⚑]*?\(([^()]*)\)/g)) for (const o of m[1]!.split("; or ")) if (!/^1st|:/.test(o)) seen.add(o.trim());
+      }
+      expect(s.dayEnded, `seed ${seed}`).toBe(true);
+      const t = repelling(seed); say(t, "next");
+      for (const o of seen) expect(say(t, o), o).not.toMatch(/don't (follow|understand)|didn't (catch|follow)|I see no|Which|not sure/i);
+    }
+  });
+  it("is begun by --repel, and by no other level", () => {
+    expect(parseArgs(["boarders", "--repel"]).scenario).toBe("boarders-repel");
+    expect(() => parseArgs(["raid", "--repel"])).toThrow(/boarders/);
   });
 });

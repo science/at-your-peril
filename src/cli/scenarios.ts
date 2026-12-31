@@ -218,6 +218,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "Her people are still at their guns, not four yards away, and you can hear them being told what to do. Mr Lisle has his sword out and is trying to look as if he had only just thought of it.",
     create: (seed?: number) => boardersLevel(seed ?? 1),
   },
+  // The other way about: she boards us (B2). `npm start boarders -- --repel`, by which name it is asked for (args.ts).
+  "boarders-repel": {
+    title: "Boarders: a French brig comes to board you (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "Boarders repelled: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, the 3rd of October 1796, half past ten in the forenoon, twelve miles north of the Isle of Batz. The French brig Hermine has fired into you for twenty minutes and is no longer firing much. "
+      + "She has put her helm over, and more people are walking about on her forecastle than she needs there.",
+    create: (seed?: number) => boardersLevel(seed ?? 1, { repel: true }),
+  },
   // A meeting at sea in the middle of mission 2's week (called-on-deck.md): a prototype, started by name, in no menu and no career.
   "called-on-deck": {
     title: "Called on deck: three French vessels come out (a prototype)",

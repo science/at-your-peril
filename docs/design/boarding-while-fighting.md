@@ -1,6 +1,6 @@
 # Boarding a Ship That Still Fights: the Plan
 
-**Status (2026-12-30): a plan; B1 is being built.** The user asked for it that night: "it's
+**Status (2026-12-31): B1, B2 and B3 are built,** as prototypes by name or behind an option; what came out is under "B1 as built", "B2 as built" and "B3 as built". B4 is next. The user asked for it that night: "it's
 inevitably needed ... even if we don't use it in the larger mission 3 context" (`decisions.md`).
 The history is `docs/references/boarding-cases.md`, 86 cases counted, and `boarding-in-action.md`.
 Mission 3's first step (`mission-3-plan.md`, "By boarding") is one use of it.
@@ -321,7 +321,63 @@ These belong to the level and not to the model of the fight. They were written a
 - **A minute and a half before she touches** somebody can see where they stand thickest. One time in six there is too much smoke.
 - **Grape loaded beforehand and held is fired five seconds after she touches.** If nobody has ordered it the guns are loaded with round shot, and it is 40 s.
 - **Beaten back, he tries once more after four minutes,** if he has twenty fit men whose nerve is over a half, and at the place where he sees fewest of us. After that his people cut the lashings, as they do in B1.
-- **In B1 also:** a captain who is not careful (four in ten) sends his people after ours when a rush of ours breaks, 20 s later, if their nerve is over 0.6. So a beaten rush is not followed by a quarter of an hour of nothing.
+- **Beaten for good, he cuts himself clear in earnest:** a lashing lasts two minutes, on the average (`PART.leaves` 0.5 a minute), and less may be done if our muskets are on them. Until then nobody in her cuts anything, for she means to be fast.
+  (Written after the first play and before the first measure: she had lain there twenty minutes with nothing to do.)
+- **In B1 also:** a captain who is not careful (four in ten) sends his people after ours when a rush of ours breaks, 20 s later, if their nerve is over 0.6 (**changed after the first measure to 0.45:** "B2 as built"). So a beaten rush is not followed by a quarter of an hour of nothing.
+
+## B1 as built (2026-12-31)
+
+`npm start boarders`. The fight is `src/orders/deck-fight.ts`, which knows no sides; the level's captain, parties, officers and counsel are `src/orders/boarding.ts`; the words `src/present/boarding-words.ts`; the orders `src/command/boarding-orders.ts`.
+
+**Played from the page alone, four ways** (`./scripts/test.sh deck e2e-boarders`; one play of each, so these are stories and not a measure):
+
+1. *At once, on a standing crew.* The rush was beaten in 80 seconds and Mr Lisle was hit. Then came some twenty-five minutes with nothing worth deciding, until the lashings parted. **Dull.**
+2. *After grape.* Sent after one round, against the first lieutenant's advice, they took her quarterdeck and were thrown back after five minutes. One more round of grape made her strike. The best of the four.
+3. *By both ends.* The first party took the quarterdeck; the second was hit by grape on the bowsprit and thrown back. She struck after a second spell.
+4. *Called back too late.* Eighteen of the party were left. After that, slack again until the ships parted.
+
+- **What is good:** everything before the rush. When to call them, whether to wait for grape, one end or two.
+- **What was unclear, and is mended:** the first lieutenant advised sending a handful against ninety; said the same words again and again; spoke by the master's mouth; and a beaten party stood up to be shot at.
+- **What is still wrong:** *after a beaten rush there is little to do.* B2 gave her captain leave to follow it, which happens in about three beaten rushes of ten and does not end the fight: 83 in 100 fights begun at once are still going on after forty minutes. And *the picture shows
+  nothing of the fight:* the *Hermine* lies behind the panels and nobody on either deck moves for it (B9).
+
+## B2 as built (2026-12-31)
+
+`npm start boarders -- --repel` (the level `boarders-repel`; `play.ts new boarders --repel`). Her captain's plan is `src/orders/her-boarders.ts`. New orders: a party posted on our own deck ("repel boarders", "second party to the waist"), grape held until she touches, and "strike".
+
+**One figure was changed after it had been measured.** I had written that an eager captain follows a beaten rush of ours if his people's nerve is over 0.6. It never happened: 0 of 139 beaten rushes, over six plans. The figure had been set without looking at what the nerve of such
+a crew is by then, which is 0.1 to 0.6 and mostly under 0.5. It now goes by `FLAGGING` (0.45), as every other body he sends does. A rush sent at once is then followed in 10 of 33. In the odd-numbered cases two beaten rushes of seven were followed and won (the *Cherokee*, the *Wasp*).
+Seven cases are few, and the figure was tried once and left. One more figure (`PART.leaves`) was written after the first play and before the first measure.
+
+**By plans** (`npx tsx scripts/boarders-plans.ts --repel`). 40 fights each; a difference of less than about twenty in a hundred means nothing at that number:
+
+- nothing done at all: the ship lost 48 in 100; 32 of ours down;
+- pikes on the quarterdeck, and no more: lost 60; 41 down. Not to be told apart from doing nothing;
+- by where her people are seen to gather, both parties posted, grape held, lying down, help sent: lost 3; 45 down;
+- the same, and following them back when they break: lost 3, and she is taken in 58; 42 down.
+
+And 100 fights each, to see which part of the good plan does the work:
+
+- pikes on the quarterdeck and grape held for her: lost 20; 39 down;
+- the same, lying down till she touches: lost 21; 34 down;
+- the same, standing, and help sent wherever they come aboard: **lost 5;** 41 down;
+- both: lost none; 38 down.
+
+- **Help sent at once is what keeps the ship.** Lying down saves about five men and does not alter how it ends.
+- **Seeing where they gather is worth nothing that this shows.** Posting by it lost 3 in 100, and the plain plan with help sent did as well with fewer hurt. It is an interesting thing to be told and not yet a decision. *Not met.*
+- **He never tries a second time.** Written as "once more after four minutes, if twenty have a nerve over a half": 0 of 58 beaten attacks. Their nerve is by then 0.42 at the most, so his `FLAGGING` would not serve either. In the accounts a crew that rushes two, three or eight times is common, and numbers told by
+  repetition. The model's beaten men do not get their hearts back as real ones did. *Not met,* and left: it is a matter of how nerve comes back, or of his sending other men, and not of a threshold.
+- **B1's measure against the record has not moved** by what B2 changed in the fight: over all 73 in 100 first rushes beaten, 88 where beaten in truth, 47 carried where carried in truth (odd cases, 200 fights each).
+
+**Played from the page alone, four ways** (one play of each):
+
+1. *Standing at the rail* (seed 8). Her grape put fifteen down as she touched, and Mr Lisle's people broke. They had the quarterdeck in a minute; the boatswain's people went in twice to take it back; and they had the ship in eight minutes. A decision about every twenty seconds. **The most exciting play of the eight, and it was lost.**
+2. *Grape held, lying down* (seed 2). A dozen of hers fell in her waist and her people never got over the side. Cut clear after six minutes. Safe, and rather quiet.
+3. *Where they gather, and followed back* (seed 5). Thrown back, followed, thrown back in our turn, and followed again as she cut at the lashings; she struck after eleven minutes.
+4. *Nothing done until they were aboard* (seed 6). Both parties called with the French on the quarterdeck, and it was enough. She was let go. **After the attack was beaten there were five minutes of being fired at with little to do.**
+
+- **Unfair?** Her grape as she touches can break the party that was sent to meet her before anybody has struck a blow, as in the first play. The first lieutenant says so beforehand and lying down lessens it.
+- **The captain wounded** was thought of and not built. The machinery there is (`wounded.ts`) hands the ship to a first lieutenant who fights the guns and knows nothing of a fight on deck. For B6.
 
 ## Steps
 

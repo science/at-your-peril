@@ -26,7 +26,10 @@ const START = 2.5 * 3600;
 /** The Hermine's people, and the soldiers among them. */
 const HERS = { company: 130, soldiers: 14 };
 
-export function boardersLevel(seed = 1): World {
+/** And when it is she who boards: a captain with more men, and a part of a company of soldiers. */
+const HERS_BOARDING = { company: 150, soldiers: 30 };
+
+export function boardersLevel(seed = 1, o: { repel?: true } = {}): World {
   const dice = new Rng(seedFor(new Rng(seed), "boarders")), wind = { from: 300, kn: 12 };
   const lie = estimateWeatherliness(ALBATROSS, ALBATROSS.sailLadder[0]!, wind.kn);
   const world = createWorld({ cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 20, speedKn: 1, wind, seed, weatherliness: lie, origin: { lat: 48.95, lon: -4.1 }, t: START - 600, epoch: Date.UTC(1796, 9, 3, 8, 0) });
@@ -48,17 +51,17 @@ export function boardersLevel(seed = 1): World {
   world.t = START; me.quarters!.readyAt = v.quarters!.readyAt = START;
   delete world.reckoned;
   // The twenty minutes before: a dozen of ours down, and of hers from fifteen to thirty-five.
-  const ourDown = Math.round(dice.range(8, 16)), herDown = Math.round(dice.range(15, 35));
+  const ourDown = Math.round(dice.range(8, 16)), herDown = Math.round(o.repel ? dice.range(20, 35) : dice.range(15, 35));
   world.handToHand = beginBoarding(world, {
-    enemy: v.id, careful: dice.next() < 0.6, lies: { x: 10, y: 10, dh: 0 },
+    enemy: v.id, careful: dice.next() < 0.6, ...(o.repel ? { repels: true as const, lies: { x: -10, y: -10, dh: 0 } } : { lies: { x: 10, y: 10, dh: 0 } }),
     ours: { company: 121, down: ourDown, temper: PAR_TEMPER, beam: ALBATROSS.hull.beam },
-    hers: { ...HERS, down: herDown, temper: { ...PAR_TEMPER, quality: crewQuality(v.ship.crew) }, beam: ALBATROSS.hull.beam },
+    hers: { ...(o.repel ? HERS_BOARDING : HERS), down: herDown, temper: { ...PAR_TEMPER, quality: crewQuality(v.ship.crew) }, beam: ALBATROSS.hull.beam },
   });
   const r = rulingsOf(me);
   r.real = true; r.killed = Math.round(ourDown / 3); r.wounded = ourDown - r.killed;
-  world.aims = ["Take the Hermine"];
+  world.aims = [o.repel ? "Keep the ship" : "Take the Hermine"];
   world.officers = createOfficers(world);
-  world.levelOrders = orders();
+  world.levelOrders = o.repel ? repelOrders() : orders();
   return world;
 }
 
@@ -72,6 +75,18 @@ function orders(): LevelOrders {
       "She lies along our starboard side, a third of her length ahead of us. Two lashings hold her. Our gangway is against her quarterdeck, our fore chains against her waist, and our bowsprit over her forecastle. The swell works at the lashings, and her people will cut them if they are let alone.",
       "Mr Lisle leads the boarders: two men from every gun and a party of topmen, six and thirty in all, and while they are gone from the guns the guns are slow. The boatswain can find eight and twenty more. The marines are on the quarterdeck with their muskets, and are worth more there than you may think.",
       "(A prototype: this level is in no menu and no career, and counts for nothing. Stand by to board. Boarders lie down. Clear her quarterdeck with grape. Marines, fire at her waist. Boarders away. Second party after him. Take her forecastle. Hold what you have. How does Mr Lisle do? Keep her fast. Recall the boarders. Cut her clear. Ask what would you advise? at any time.)",
+    ],
+  };
+}
+
+function repelOrders(): LevelOrders {
+  return {
+    ...orders(), id: "boarders-repel", heads: ["The Hermine", "How she will lie", "Your people", "What may be ordered"],
+    lines: [
+      "The French brig Hermine, of sixteen guns, has been taking the Jersey packets. You are to find her and take her. You have found her, and for twenty minutes you have fired into each other at half a cable. She has some 150 people, and a good many of them are soldiers. She is now coming at your larboard quarter, and it is not to fire at you.",
+      "She will lie along your larboard side, a third of her length astern. Her gangway will be against your quarterdeck, which is the widest way over; her fore chains against your waist; and her bowsprit over your forecastle. You have between two minutes and three.",
+      "Mr Lisle can have six and thirty men with pikes and cutlasses in a minute, two from every gun and the rest from the braces, and while they are gone the guns are slow. The boatswain can find eight and twenty more. The marines and the afterguard are on the quarterdeck. Your guns have round shot in them until you say otherwise.",
+      "(A prototype: this level is in no menu and no career, and counts for nothing. Repel boarders. Second party to the waist. Marines to the quarterdeck. Load with grape and hold it. Clear her waist with grape. Boarders lie down. How goes it? And when she is beaten back: boarders away. Keep her fast. Cut her clear. Strike. Ask what would you advise? at any time.)",
     ],
   };
 }

@@ -1398,7 +1398,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       if (compiled.ask === "advice") {
         const his = hisAdvice(s), task = his === null ? taskAnswer(world) : null;
         if (task !== null) toldStep(world, task);
-        return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken("master", his ?? AS_SHE_IS)];
+        return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken(world.handToHand ? "first-lieutenant" : "master", his ?? AS_SHE_IS)];
       }
       if (compiled.ask === "first") return [...deckSaid, spoken("master", firstAnswer(world))];
       if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];

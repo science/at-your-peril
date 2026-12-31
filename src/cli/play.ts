@@ -35,7 +35,7 @@ import { roundsFor, type CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { drawSeed, gameSeed, parseAttention, parseNight, parseRoyalists, seedLine } from "./args.ts";
+import { drawSeed, gameSeed, parseAttention, repelled, parseNight, parseRoyalists, seedLine } from "./args.ts";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { execute, inquiryKey, interruptPrompt, type Session } from "./session.ts";
@@ -179,7 +179,7 @@ export function writeGame(log: CommandLog): string {
 export const readGame = readCommandLog;
 
 const USAGE = `Usage:
-  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--boarding] [--company q,b] [--attention 0..1] [--royalists N] [--alarmed]
+  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--boarding] [--repel] [--company q,b] [--attention 0..1] [--royalists N] [--alarmed]
   npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
   npx tsx src/cli/play.ts look <game>
   npx tsx src/cli/play.ts career new|say|move|look|papers|inspect <name> ...   (the career: play-career.ts)`;
@@ -221,7 +221,9 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     const alarm = flag(args, "--attention"), attention = alarm === null ? undefined : parseAttention(alarm);
     const men = flag(args, "--royalists"), royalists = men === null ? 0 : parseRoyalists(men);
     const which = flag(args, "--night"), night = which === null ? undefined : parseNight(which);
-    const level = args[0];
+    const repel = args.includes("--repel");
+    if (repel) args.splice(args.indexOf("--repel"), 1);
+    const level = repel ? repelled(args[0] ?? null) : args[0];
     const fixed = given === null ? null : Number(given);
     if (!level || (fixed !== null && (!Number.isInteger(fixed) || fixed < 1))) return [USAGE];
     if (damage !== null && damage !== "umpires" && damage !== "real") return [USAGE];

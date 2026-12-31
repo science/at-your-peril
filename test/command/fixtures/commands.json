@@ -15165,6 +15165,228 @@
       "jev": [],
       "model": [],
       "fast": true
+    },
+    {
+      "id": "repel-post",
+      "section": "deck",
+      "status": "active",
+      "canonical": "repel boarders",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "post"
+        }
+      },
+      "lexicon": [
+        "pikes to the side",
+        "pikes and cutlasses to repel them"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true,
+      "repels": true
+    },
+    {
+      "id": "repel-post-quarterdeck",
+      "section": "deck",
+      "status": "active",
+      "canonical": "pikes to the quarterdeck",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "post",
+          "at": "quarterdeck"
+        }
+      },
+      "lexicon": [
+        "pikes to the quarterdeck",
+        "hold the quarterdeck",
+        "retake the quarterdeck",
+        "clear the quarterdeck",
+        "drive them off the quarterdeck"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true,
+      "repels": true
+    },
+    {
+      "id": "repel-post-first",
+      "section": "deck",
+      "status": "active",
+      "canonical": "first party to the waist",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "post",
+          "who": "first",
+          "at": "waist"
+        }
+      },
+      "lexicon": [
+        "first party to the waist",
+        "boarders to the waist",
+        "send the boarders to the waist"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true,
+      "repels": true
+    },
+    {
+      "id": "repel-post-second",
+      "section": "deck",
+      "status": "active",
+      "canonical": "second party to the waist",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "post",
+          "who": "second",
+          "at": "waist"
+        }
+      },
+      "lexicon": [
+        "second party to the waist",
+        "send the boatswain's people to the waist"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true,
+      "repels": true
+    },
+    {
+      "id": "repel-post-marines",
+      "section": "deck",
+      "status": "active",
+      "canonical": "marines to the forecastle",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "post",
+          "who": "marines",
+          "at": "forecastle"
+        }
+      },
+      "lexicon": [
+        "marines to the forecastle",
+        "get the marines on the forecastle"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true,
+      "repels": true
+    },
+    {
+      "id": "repel-grape",
+      "section": "deck",
+      "status": "active",
+      "canonical": "clear her forecastle with grape",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "grape",
+          "at": "forecastle"
+        }
+      },
+      "lexicon": [
+        "clear her forecastle with grape",
+        "grape into her forecastle"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true,
+      "repels": true
+    },
+    {
+      "id": "repel-hold-grape",
+      "section": "deck",
+      "status": "active",
+      "canonical": "load with grape and hold it",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "grape"
+        }
+      },
+      "lexicon": [
+        "load with grape and hold it"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true,
+      "repels": true
+    },
+    {
+      "id": "repel-over",
+      "section": "deck",
+      "status": "active",
+      "canonical": "second party away",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "away",
+          "who": "second"
+        }
+      },
+      "lexicon": [
+        "second party over the side after them"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true,
+      "repels": true
+    },
+    {
+      "id": "fast-strike",
+      "section": "deck",
+      "status": "active",
+      "canonical": "strike",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "strike"
+        }
+      },
+      "lexicon": [
+        "strike our colours",
+        "we surrender",
+        "haul down our colours",
+        "give her up"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-lead",
+      "section": "deck",
+      "status": "active",
+      "canonical": "I'll lead them myself",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "lead"
+        }
+      },
+      "lexicon": [
+        "I'll lead them myself",
+        "I shall lead the boarders",
+        "follow me"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
     }
   ]
 }

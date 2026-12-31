@@ -22,8 +22,9 @@ describe("the orders with a ship fast alongside", () => {
     expect(read("everyone over")).toMatchObject({ what: "away" });
   });
   it("leaves the rest alone", () => {
-    for (const s of ["what's the wind", "how fast are we going", "how many men have we lost", "what would you advise", "give them a cheer", "get her under way", "load with round shot", "steer north", "strike the colours", "yes", "no", "belay", "help"]) expect(read(s), s).toBeNull();
+    for (const s of ["what's the wind", "how fast are we going", "how many men have we lost", "what would you advise", "give them a cheer", "get her under way", "load with round shot", "steer north", "strike the topgallant masts", "haul down the colours", "yes", "no", "belay", "help"]) expect(read(s), s).toBeNull();
   });
+  it("reads a surrender, which is asked back once", () => { for (const s of ["strike", "strike the colours", "strike our colours", "surrender"]) expect(read(s), s).toMatchObject({ what: "strike" }); });
   it("reads none of it when no ship is fast", () => { for (const s of ["fire", "come back", "how goes it", "lie down"]) expect(readDeckFight(s, not), s).toBeNull(); });
   it("knows when he means to go himself", () => { for (const s of ["i'll lead them myself", "i will go with the boarders", "follow me"]) expect(read(s), s).toMatchObject({ what: "lead" }); });
 });

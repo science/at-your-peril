@@ -1391,6 +1391,12 @@ Your gangway is against her quarterdeck, your bowsprit over her forecastle. Mr L
 
 While she is fast you can neither steer nor sail. The guess at her numbers is by eye.
 A party that is beaten comes back by itself. Given some minutes it can go again.
+
+npm start boarders -- --repel     the same, and it is she who boards you: two or three minutes off
+  repel boarders            the first party to the quarterdeck, or "first party to the waist",
+                            "second party to the waist", "marines to the forecastle"
+  load with grape and hold it     for the moment she touches
+  strike                    asked once, and done if you say it again
 More: docs/player/boarders.md
 ```
 

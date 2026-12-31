@@ -6,7 +6,7 @@
 import { numberWords } from "../core/words.ts";
 import { across, partyBy, sideIn, type Place } from "../orders/deck-fight.ts";
 import {
-  assess, bandState, boardingCost, counsel, howGoes, LEADS, seenIn,
+  assess, bandState, pressedAt, toSend, boardingCost, counsel, howGoes, LEADS, seenIn,
   type HandToHand, type GrapeAnswer, type SendAnswer,
 } from "../orders/boarding.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -21,6 +21,8 @@ export function byEye(x: number): string {
   if (x < 15) return "a dozen";
   return x >= 95 ? "a hundred and more" : `${n(Math.round(x / 10) * 10 || 20)} or so`;
 }
+/** "in the waist", "on the quarterdeck": whose it is, before it. */
+const inOn = (place: Place, whose: string): string => `${place === "waist" ? "in" : "on"} ${whose} ${place}`;
 const PLACE: Record<Place, string> = { forecastle: "forecastle", waist: "waist", quarterdeck: "quarterdeck" };
 const WHO: Record<string, string> = { first: LEADS.first, second: LEADS.second, marines: "the marines" };
 const people = (band: unknown) => (band === "marines" ? "The marines" : `${WHO[String(band)] ?? "The boarders"}'s people`);
@@ -29,7 +31,18 @@ const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1)
 export function boardingWords(d: Record<string, unknown>, world: World): string {
   const b = world.handToHand!, at = PLACE[d.at as Place], men = Number(d.men ?? 0), band = String(d.band ?? "");
   switch (d.what) {
-    case "opening": return opening(b);
+    case "opening": return b.repels ? `She means to board, sir. They're leaving their after guns, and there's a crowd going forward with cutlasses. She'll be into our larboard quarter in two or three minutes, her gangway to our quarterdeck and her bowsprit over our forecastle. (repel boarders; or load with grape and hold it; or marines to the waist)` : opening(b);
+    case "gather": return gatherWords(d.plan as string | undefined);
+    case "touches": return "She's into us, sir! They've grapnels in our mizen chains, and in the fore rigging.";
+    case "they-come": return `${theyCome(b, d)} ${sending(b, d.at as Place)}`;
+    case "lost-place": return `They have our ${at}, sir!${d.at === "quarterdeck" ? " We're all of us back at the mainmast." : ""} ${sending(b, d.at as Place)}`;
+    case "cleared": return d.at === "quarterdeck" ? "We have the quarterdeck again, sir." : `The ${at} is clear of them, sir.`;
+    case "we-give": return d.to ? `${givers(band)} are giving back from the ${PLACE[d.from as Place]}, sir.` : `${givers(band)} have run below, sir.`;
+    case "again": return `They're getting them together for another try, sir. I'd look for them ${d.at === "waist" ? "in our waist" : `on our ${at}`}, where there's fewest of us. ${sending(b, d.at as Place)}`;
+    case "leaves": return "They've had enough, sir. They're at the lashings with axes. We can let her go, or keep her and follow them. (keep her fast; or boarders away; or cut her clear)";
+    case "they-hang": return "They're hanging back at the rail, sir. They don't care for the look of it.";
+    case "they-are-cut-off": return `She's clear of us, sir, and there's ${n(men)} of her people left aboard us.`;
+    case "they-surrender": return `They've thrown down their arms, sir: ${n(men)} of them.`;
     case "formed": return formedWords(b, d);
     case "goes": return `${WHO[band]}'s people are up, ${n(men)} of them, and going.`;
     case "over-first": return d.way === "bowsprit" ? `${cap(WHO[band]!)} is out along the bowsprit, sir, and into her head.` : d.way === "chains" ? `${cap(WHO[band]!)} has jumped for her fore chains, sir.` : band === "marines" ? "The marines are over the gangway, sir." : `${WHO[band]} is over her rail, sir, and they're after him.`;
@@ -39,17 +52,17 @@ export function boardingWords(d: Record<string, unknown>, world: World): string 
       return `${people(band)} are hanging ${where}, sir${there}. ${d.leader ? "They've seen what's waiting for them." : "There's nobody to give them a lead."} (recall the boarders${d.bows ? "" : "; or clear her quarterdeck with grape"})`;
     }
     case "taken": return takenWords(b, d);
-    case "held": return `They've come at our people on her ${at} again, sir, and been thrown back.`;
+    case "held": return `They've come at our people ${inOn(d.at as Place, "her")} again, sir, and been thrown back.`;
     case "driven": return `They've driven our people off her ${at}, sir.`;
-    case "they-give": return d.to ? `They're giving ground on her ${PLACE[d.from as Place]}, sir, and falling back on her ${PLACE[d.to as Place]}.` : `They're running below from her ${PLACE[d.from as Place]}, sir.`;
-    case "they-break": return "Their people have had enough of it, sir, and are going back over the rail.";
+    case "they-give": return d.to ? `They're giving ground ${inOn(d.from as Place, "her")}, sir, and falling back to her ${PLACE[d.to as Place]}.` : `They're running below from her ${PLACE[d.from as Place]}, sir.`;
+    case "they-break": return d.again ? "The rest of them are going back over the rail, sir." : "They've had enough of it, sir, and are going back over the rail. If you mean to follow them, this is the time. (boarders away; or second party away; or hold what you have)";
     case "ours-break": return `Our people are breaking, sir. They're coming back over the side anyhow.`;
     case "home": return `${people(band)} are back aboard, sir: ${men ? n(men) : "none"} on their feet${Number(d.lost) ? `, and ${n(Number(d.lost))} not` : ""}.${againWords(b, band)}`;
     case "cut-off": return `She's clear of us, sir, and ${n(men)} of our people are in her.`;
     case "surrendered": return `I can see hands up on her deck, sir. That's ${n(men)} of ours who have given it up.`;
-    case "leader-down": return d.name === LEADS.first ? "Mr Lisle is down, sir. I saw them drag him clear of it." : d.name === LEADS.second ? "The boatswain is down, sir." : "The man who was leading them is down, sir.";
+    case "leader-down": return d.name === LEADS.first ? (d.here ? "Mr Lisle's hit, sir. They're taking him below." : "Mr Lisle is down, sir. I saw them drag him clear of it.") : d.name === LEADS.second ? (d.here ? "The boatswain's hit, sir." : "The boatswain is down, sir.") : "The man who was leading them is down, sir.";
     case "captain-down": return "That was their captain, sir, by the skylight. He's down, and they're carrying him below.";
-    case "grape-ours": return Number(d.struck) ? `That was well in among them on her ${at}, sir: ${byEye(Number(d.struck))} down. ${Number(d.left) > 3 ? `There's ${byEye(Number(d.left))} on their feet there yet.` : "There's hardly a man standing there."}` : `It went over them, sir. There's ${byEye(Number(d.left))} on her ${at} yet.`;
+    case "grape-ours": return Number(d.struck) ? `That was well in among them ${inOn(d.at as Place, "her")}, sir: ${byEye(Number(d.struck))} down. ${Number(d.left) > 3 ? `There's ${byEye(Number(d.left))} on their feet there yet.` : "There's hardly a man standing there."}` : `It went over them, sir. There's ${byEye(Number(d.left))} ${inOn(d.at as Place, "her")} yet.`;
     case "grape-hers": return Number(d.struck) === 0 ? "Grape, sir, and all of it in the hammocks." : d.formed && Number(d.struck) >= 4 ? `Grape, sir, right among the boarders: ${n(Number(d.struck))} down. They can't stand there and be shot at. (boarders lie down; or boarders away)` : `Grape, sir, into the ${at}: ${n(Number(d.struck))} down.`;
     case "lull": { const counselled = boardingAdvice(world) ?? ""; return `${howWords(world)} ${d.again ? again(counselled) : counselled}`.trim(); }
     case "he-calls": return Number(d.over) ? `They're leaving their guns to come at our people, sir, ${byEye(Number(d.seen))} of them. (second party after him; or clear her waist with grape)` : `He has seen our boarders, sir. They're leaving their guns and crowding up to the rail to meet us, ${byEye(Number(d.seen))} of them. They stand thick for grape. (clear her waist with grape; or boarders lie down; or boarders away)`;
@@ -71,6 +84,7 @@ function opening(b: HandToHand): string {
 
 function formedWords(b: HandToHand, d: Record<string, unknown>): string {
   const who = WHO[String(d.band)]!, men = n(Number(d.men));
+  if (d.repels) return `${cap(who)} has ${men} ${d.at === "waist" ? "in the waist" : `on the ${d.at}`}, sir, with pikes and cutlasses.${d.band === "first" && b.closes && !partyBy(b.fight, "first")?.lying ? ` There's half a crew left to each gun. Her grape will find fewer of them if they're lying down when she touches. (boarders lie down${b.closes && !b.fight.aim.ours?.grape ? "; or load with grape and hold it" : ""})` : ""}`;
   if (d.band === "second") return `${cap(who)} has ${men} more in the waist, sir, to follow. (second party after him; or take her forecastle with the second party)`;
   const base = `${who} has ${men} in the waist, sir. There's half a crew left to each gun.`;
   if (!d.first) return `${base} (boarders away; or boarders lie down)`;
@@ -80,7 +94,7 @@ function formedWords(b: HandToHand, d: Record<string, unknown>): string {
 
 function takenWords(b: HandToHand, d: Record<string, unknown>): string {
   const left = (d.left as Place[]).map((p) => PLACE[p]), second = bandState(b, "second");
-  const place = d.at as Place, lead = place === "quarterdeck" ? "Her quarterdeck is ours, sir. I can see our people round the wheel." : `They're cheering on her ${PLACE[place]}, sir. A boy has come back along the rail to say we have it.`;
+  const place = d.at as Place, lead = place === "quarterdeck" ? "Her quarterdeck is ours, sir. I can see our people round the wheel." : `They're cheering ${inOn(place, "her")}, sir. A boy has come back along the rail to say we have it.`;
   if (!left.length) return lead;
   const more = second === "over" || second === "gone" ? "hold what you have; or recall the boarders" : "second party after him; or hold what you have";
   return `${lead} They still have her ${list(left)}. (${more})`;
@@ -106,6 +120,8 @@ export function howWords(world: World): string {
   const b = world.handToHand;
   if (!b) return "We've nobody over there, sir.";
   const all = howGoes(b);
+  if (b.closes) return `She's ${b.closes.left > 100 ? "two minutes" : b.closes.left > 45 ? "a minute" : "half a minute"} off, sir.${standingWords(b)}`;
+  if (!all.length && b.repels) return `${standingWords(b).trim()} ${theirsWords(b)}`.trim();
   if (!all.length) {
     const a = assess(b), first = bandState(b, "first");
     const have = first === "stations" ? "Mr Lisle has not called his people yet" : first === "coming" ? "Mr Lisle's people are coming up" : first === "gone" ? "There's nobody left of Mr Lisle's party to send" : partyBy(b.fight, "first")!.leader?.up === false ? `There's ${n(partyBy(b.fight, "first")!.men)} of Mr Lisle's people in the waist, and nobody to lead them` : `Mr Lisle has ${n(partyBy(b.fight, "first")!.men)} in the waist`;
@@ -120,30 +136,60 @@ export function howWords(world: World): string {
   }).join(" ");
 }
 
+/** By which way they come, and where. */
+const theyCome = (b: HandToHand, d: Record<string, unknown>): string => d.way === "gangway" ? `They're coming over the side, sir, ${b.repels ? "on to the quarterdeck" : "after our people, into the waist"}!` : d.way === "chains" ? `They're coming by the fore chains, sir, into the ${PLACE[d.at as Place]}!` : `They're coming in along the bowsprit, sir, on to the forecastle!`;
+/** Where our own people stand. */
+function standingWords(b: HandToHand): string {
+  const at = (["quarterdeck", "waist", "forecastle"] as const).map((place) => ({ place, n: sideIn(b.fight, "ours", { deck: "ours", place }) })).filter((x) => x.n > 0);
+  return at.length ? ` We've ${list(at.map((x) => `${n(x.n)} ${x.place === "waist" ? "in the waist" : `on the ${x.place}`}`))}.` : "";
+}
+/** And theirs: aboard us, and in her by eye. */
+function theirsWords(b: HandToHand): string {
+  const here = (["quarterdeck", "waist", "forecastle"] as const).map((place) => ({ place, n: sideIn(b.fight, "hers", { deck: "ours", place }) })).filter((x) => x.n > 0);
+  return here.length ? `There's ${list(here.map((x) => `${byEye(x.n)} of them ${x.place === "waist" ? "in the waist" : `on the ${x.place}`}`))}.` : `There's none of them aboard us, and I make it ${byEye(assess(b).seen)} on their feet in her.`;
+}
+/** Who may be sent to a place of our own, as orders. */
+function sending(b: HandToHand, at: Place): string {
+  const xs = toSend(b, at).map((id) => `${id === "first" ? "first party" : id === "second" ? "second party" : "marines"} to the ${at}`);
+  return xs.length ? `(${xs.join("; or ")})` : "(hold what you have)";
+}
+const givers = (band: string): string => (band === "marines" ? "The marines" : band === "guns" ? "The guns' crews" : band === "aft" ? "The afterguard" : `${WHO[band] ? cap(WHO[band]!) : "Our"}${WHO[band] ? "'s" : ""} people`);
+/** What can be seen of his plan while she comes. */
+function gatherWords(plan: string | undefined): string {
+  switch (plan) {
+    case "together": return "They're thick in her waist, sir, soldiers and all, and hardly a man forward. I'd look for them on the quarterdeck. (repel boarders; or clear her waist with grape; or marines to the quarterdeck)";
+    case "two-ends": return "There's a crowd in her waist, sir, and soldiers by her foremast. I'd look for them aft, and in our waist at the same time. (repel boarders; or second party to the waist; or clear her waist with grape)";
+    case "forward": return "They're thickest by her foremast, sir, with the soldiers amidships. I'd look for them in our waist, by the chains. (first party to the waist; or clear her forecastle with grape; or marines to the quarterdeck)";
+    default: return "I can't make out where they are for the smoke, sir. They might come anywhere. (repel boarders; or second party to the waist; or clear her waist with grape)";
+  }
+}
+
 /** What his order to send a party is answered. */
 export function sendWords(a: SendAnswer, who: "first" | "second" | "marines"): string {
   const name = who === "marines" ? "The marines" : WHO[who]!;
   if (a.ok) {
-    const way = a.from === "waist" ? "over the gangway" : a.to === "forecastle" ? "by the bowsprit" : "by the fore chains";
+    const way = a.by === "gangway" ? "over the gangway" : a.by === "bowsprit" ? "by the bowsprit" : "by the fore chains";
     return a.calls ? `${name === LEADS.first ? "Mr Lisle" : "The boatswain"} is calling them up, sir, and will go ${way} as soon as he has them.` : `${who === "second" ? "Second party" : who === "marines" ? "Marines" : "Boarders"} away, sir, ${way}!`;
   }
   switch (a.why) {
     case "gone": return `There's nobody left of ${who === "marines" ? "the marines" : `${name}'s party`} to send, sir.`;
     case "none-left": return "There are no more hands to call, sir.";
     case "over": return `${name === "The marines" ? "They're" : `${name}'s people are`} on their way over now, sir.`;
+    case "closes": return "She's not touched us yet, sir. (repel boarders)";
     case "broken": return "They're coming back in a crowd, sir. They must get their breath before they'll hear anything.";
     default: return "She's going off from us, sir. We can't get at her.";
   }
 }
 
-export function grapeWords(a: GrapeAnswer, at: Place | null): string {
+export function grapeWords(b: HandToHand, a: GrapeAnswer, at: Place | null): string {
   if (at === null) return "Hold your fire there! They've stopped, sir.";
   switch (a) {
     case "aye": return `Grape into her ${PLACE[at]}, aye aye, sir: as fast as they can load.`;
-    case "no-bear": return `None of ours will bear on her ${PLACE[at]} as we lie, sir. We can reach her quarterdeck and her waist.`;
-    case "own-people": return `Our own people are on her ${PLACE[at]}, sir.`;
+    case "held": return `Load with grape, and hold it till she touches. It'll go into her ${PLACE[at]}, sir.`;
+    case "no-bear": return `None of ours will bear on her ${PLACE[at]} as we lie, sir. We can reach her ${list(b.fight.guns.filter((g) => g.side === "ours").map((g) => PLACE[g.bears.place]))}.`;
+    case "own-people": return `Our own people are ${inOn(at!, "her")}, sir.`;
     case "no-crews": return "There are not hands enough left at the guns, sir.";
-    case "nobody": return `There's nobody on her ${PLACE[at]} to fire at, sir. They'll fire if anybody shows himself.`;
+    case "nobody": return `There's nobody ${inOn(at!, "her")} to fire at, sir. They'll fire if anybody shows himself.`;
     case "apart": return "She's clear of us, sir.";
   }
 }
@@ -153,13 +199,18 @@ export function boardingAdvice(world: World): string | null {
   const b = world.handToHand;
   if (!b || b.ended) return null;
   const f = b.fight, a = assess(b), first = bandState(b, "first");
+  const laid = f.aim.ours?.grape;
   switch (counsel(b)) {
+    case "prepare": return `I'd have Mr Lisle's people on the quarterdeck, sir, lying down till she touches, and grape in the guns. (${[first === "stations" ? "repel boarders" : "boarders lie down", ...(laid ? [] : ["load with grape and hold it"]), "marines to the waist"].join("; or ")})`;
+    case "help": { const at = pressedAt(b)!, to = sending(b, at); return to === "(hold what you have)" ? "Everybody we have is at it, sir. They must hold. (hold what you have; or strike)" : `They want help ${at === "waist" ? "in the waist" : `on the ${at}`}, sir. ${to}`; }
+    case "follow-up": return `They're out of breath, sir, and so are we. If we go over now we may have her. If not, I'd be rid of her. (boarders away; or clear her waist with grape; or cut her clear)`;
+    case "stand": return `They're not done with us yet, sir. I'd give her grape while we wait. (${laid ? "" : "clear her waist with grape; or "}boarders lie down; or cut her clear)`;
     case "apart": return "She's clear of us, sir. There's nothing we can do for them but hope they carry her.";
     case "lash": return "I'd have another lashing on her, sir, whatever else. If she goes, they go with her. (keep her fast)";
     case "back-up": return `I'd back them up, sir, while they've a footing. ${sideIn(f, "ours", { deck: "hers", place: "forecastle" }) === 0 ? "By her forecastle, if you want her people looking two ways." : "Straight after them."} (second party after him; or take her forecastle with the second party)`;
     case "fight-on": return "They must fight it out now, sir. If they give, I'd have them back before she breaks away. (hold what you have; or recall the boarders)";
     case "no-more": return "I'd not send any more, sir. There are too many of them for what we have left. The guns may do it yet, or we can be rid of her. (clear her quarterdeck with grape; or clear her waist with grape; or cut her clear)";
-    case "soon": return `There's ${byEye(a.aft)} on her quarterdeck yet, sir. I'd keep the boarders down behind the hammocks and give her grape until it's thinner. (${first === "stations" ? "stand by to board" : "boarders lie down"}; or clear her quarterdeck with grape)`;
+    case "soon": return `There's ${byEye(a.aft)} on her quarterdeck yet, sir. I'd keep the boarders down behind the hammocks and give her grape until it's thinner. (${[first === "stations" ? "stand by to board" : partyBy(f, "first")?.lying ? "" : "boarders lie down", laid === "quarterdeck" ? "" : "clear her quarterdeck with grape"].filter(Boolean).join("; or ") || "boarders away"})`;
     case "second": return "They're too few to go alone, sir. I'd have the boatswain's people up as well, and send them both. (call the second party)";
     case "go": return `I'd go now, sir. She'll not be any weaker for our waiting, and the lashings won't last for ever. (${first === "stations" ? "stand by to board" : "boarders away"})`;
   }

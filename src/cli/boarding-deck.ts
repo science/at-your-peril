@@ -1,6 +1,6 @@
 /** The orders of a captain with an enemy fast alongside, carried out and answered (docs/design/boarding-while-fighting.md, B1; orders/boarding.ts). */
 import type { DeckFightIntent, DeckIntent } from "../orders/directive.ts";
-import { bandState, callBand, cutClear, grapeAt, holdOn, keepFast, LEADS, lieDown, musketsAt, recallAll, sendBand, sendMarines, type Band } from "../orders/boarding.ts";
+import { bandState, bestGrape, callBand, cutClear, grapeAt, holdOn, keepFast, LEADS, lieDown, musketsAt, post, pressedAt, recallAll, sendBand, sendMarines, strikeToHer, toSend, type Band } from "../orders/boarding.ts";
 import type { World } from "../orders/world.ts";
 import { grapeWords, howWords, sendWords } from "../present/boarding-words.ts";
 import { countWords } from "../core/words.ts";
@@ -25,15 +25,19 @@ function meantHere(o: DeckIntent): DeckFightIntent | null {
 export function deckFightAnswer(world: World, order: DeckIntent): string[] | null {
   const b = world.handToHand;
   if (!b) return order.kind === "deck-fight" ? say("There's no enemy fast alongside, sir.") : null;
+  if (order.kind === "repel-boarders") order = { kind: "deck-fight", what: "post" };
   if (order.kind === "load" || order.kind === "guns") return say("They're loaded with grape, sir, and they'll load with nothing else while she lies there.");
   if (order.kind === "quarters") return say("We're at quarters, sir.");
-  if (order.kind === "repel-boarders") return say("Mr Lisle's people will be ready for them at the gangway, sir, if they come. (stand by to board)");
   const o = meantHere(order);
   if (!o) return null;
   if (b.ended) return say("It's over, sir.");
   const band: Band = o.who === "second" ? "second" : "first";
+  if (b.closes && (o.what === "keep-fast" || o.what === "cut-clear" || o.what === "how" || o.what === "recall" || o.what === "hold")) return say(o.what === "how" ? howWords(world) : "She's not touched us yet, sir.");
   switch (o.what) {
-    case "stand-by": switch (callBand(world, band)) {
+    case "post": return posted(world, o);
+    case "strike": return say(strikeToHer(world) === "asks" ? "Strike to her, sir? They've not got her yet. (strike; or hold what you have)" : "Haul down the colours there. Aye, sir.");
+    case "stand-by": if (b.repels && bandState(b, band) === "stations") return posted(world, { ...o, what: "post", who: band });
+      switch (callBand(world, band)) {
       case "called": return say(band === "first" ? "Boarders! Two men from every gun, and the topmen told off for it. Mr Lisle will have them in the waist in a minute, sir." : "The boatswain is calling them down from the braces, sir. A minute.");
       case "coming": return say(`${LEADS[band]} is getting them together now, sir.`);
       case "ready": return say(bandState(b, band) === "over" ? "They're over there now, sir." : "They're in the waist and waiting for the word, sir.");
@@ -54,9 +58,9 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
       if (!r.over) return say(r.stayed ? "They'll stay where they are, sir." : "There's nobody over there to call back, sir.");
       return say(b.fight.apart ? "They can hear us, sir, but there's no way back for them." : `Boarders, come back! Come back aboard! There's ${countWords(r.over)} of them to get over the rail, sir, and they'll have to fight their way to it.`);
     }
-    case "grape": { const at = o.at ?? "quarterdeck"; return say(grapeWords(grapeAt(world, at), at)); }
-    case "cease": grapeAt(world, null); return say(grapeWords("aye", null));
-    case "muskets": { const at = o.at ?? "quarterdeck"; musketsAt(world, at); return say(`Marines, at her ${at}! Pick your men!${at === "quarterdeck" ? " They'll keep them off the lashing, too, sir." : ""}`); }
+    case "grape": { const at = o.at ?? bestGrape(b); return say(grapeWords(b, grapeAt(world, at), at)); }
+    case "cease": grapeAt(world, null); return say(grapeWords(b, "aye", null));
+    case "muskets": { const at = o.at ?? bestGrape(b); musketsAt(world, at); return say(`Marines, at her ${at}! Pick your men!${at === "quarterdeck" ? " They'll keep them off the lashing, too, sir." : ""}`); }
     case "how": return say(howWords(world));
     // The captain leads nobody over yet: the plan's question 1 is the user's.
     case "lead": return say("Mr Lisle has the boarders, sir, and he'd take it hard. And somebody must be on this deck to say when they're to come back. (boarders away)");
@@ -71,5 +75,19 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
       const r = cutClear(world);
       return say(r.how === "apart" ? "She's clear of us already, sir." : r.how === "asks" ? `${r.over ? `There's ${countWords(r.over)} of our people in her, sir.` : "Our people are going over this minute, sir."} If I cut now they stay there. (recall the boarders; or cut her clear)` : `Axes there! Cut her clear!${r.over ? "" : " She'll be off us in a minute, sir."}`);
     }
+  }
+}
+
+/** "Repel boarders", "marines to the waist": a party sent to stand somewhere on our own deck. Nobody named, it is whoever is to be had. */
+function posted(world: World, o: DeckFightIntent): string[] {
+  const b = world.handToHand!, at = o.at ?? pressedAt(b) ?? (b.repels ? "quarterdeck" : "waist"), who = o.who ?? toSend(b, at)[0] ?? "first";
+  const name = who === "marines" ? "The marines" : `${LEADS[who]}'s people`, where = `${at === "forecastle" ? "on" : at === "waist" ? "in" : "on"} the ${at}`;
+  switch (post(world, who, at)) {
+    case "calls": return say(`Pikes and cutlasses! ${LEADS[who as Band]} is calling ${who === "first" ? "two men from every gun, sir," : "them down from the braces, sir,"} and will have them ${where} in a minute.`);
+    case "going": return say(`${name} to the ${at}, aye aye, sir.`);
+    case "there": return say(`${name} are ${where}, sir, and will stay there.`);
+    case "over": return say(`${name} are over there, sir. (recall the boarders)`);
+    case "broken": return say(`${name} are in a crowd, sir. They must get their breath.`);
+    case "gone": return say(`There's nobody left of ${who === "marines" ? "the marines" : `${LEADS[who]}'s party`} to send, sir.`);
   }
 }

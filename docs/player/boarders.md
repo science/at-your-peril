@@ -35,4 +35,19 @@ You stay on your own quarterdeck. Mr Lisle leads the boarders, and what you know
 
 While she is fast she can be neither steered nor sailed.
 
+## When she boards you
+
+`npm start boarders -- --repel` is the same fight the other way about. The *Hermine* has more people, some of them soldiers, and she is coming at your larboard quarter to board. You have between two minutes and three.
+
+She will lie along your larboard side, a third of a length astern. Her gangway meets your quarterdeck, which is the widest way over; her fore chains meet your waist; and her bowsprit lies over your forecastle.
+
+- `Repel boarders` calls Mr Lisle's people from the guns and puts them on the quarterdeck. `First party to the waist`, `second party to the quarterdeck` and `marines to the waist` put them where you say, before she touches and afterwards.
+- **Look where her people gather.** A minute and a half before she touches, Mr Ashby says where they stand thickest, if the smoke lets him. Her captain does not always do the same thing.
+- **She has grape in her guns, and fires it as she touches.** People who stand at your rail are what it is for. `Boarders lie down` until she is alongside, and fewer are hit; they get up by themselves when anybody comes over.
+- `Load with grape and hold it` has your own guns ready for the moment she touches. Otherwise they have round shot in them, and grape takes the better part of a minute.
+- **Send help, and send it at once.** Nothing else does so much to keep the ship. When they are over your side, or have taken a part of your deck, you are told where, and who can be sent. When they hold all of it the ship is lost. `Strike` gives her up sooner; it is asked once, and done if you say it again.
+- **When they go back over the rail** they are in a crowd and out of breath. `Boarders away` then follows them. Or stay where you are, and before long her captain will most likely cut himself clear.
+
+In the first level it can happen to you too. If your own rush is beaten, a bold captain may send his people back over the gangway after yours.
+
 It ends when one side has the other's deck, when she strikes, or when the ships are apart. Then you are told what it cost.

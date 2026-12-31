@@ -60,7 +60,7 @@ export const COLOURS_S = 60;
 /** The next party goes to help of one attacked after so long (s). */
 export const HELP_S = 25;
 /** A lashing parts by the swell, and by men cutting it whom nobody stops, a minute; with none left they are apart in so long; a new one takes so long and so many hands. Men cutting under our muskets do so much of it; and our own people with axes have her clear in `axes` seconds. */
-export const PART = { swell: 0.03, cut: 0.1, apartS: 60, lashS: 75, lashMen: 4, covered: 0.3, axes: 20 } as const;
+export const PART = { swell: 0.03, cut: 0.1, apartS: 60, lashS: 75, lashMen: 4, covered: 0.3, axes: 20, leaves: 0.5 } as const;
 /** Her captain strikes with this share of her people down or below (strike.ts, MOST_MEN). */
 export const STRIKES = 0.6;
 
@@ -136,6 +136,10 @@ export interface DeckFight {
   /** The lashings that hold. */
   lashings: string[];
   lashing?: { side: Side; left: number };
+  /** Where on her deck each lashing is made fast, and may be cut. Her waist and her quarterdeck, unless it is said. */
+  lashedAt?: Record<string, Place>;
+  /** Whether her people cut the lashings: absent, those who stand by them do; "not", she means to board; "hard", she has had enough, and it is what they are told to do. */
+  cuts?: "not" | "hard";
   /** Our people are cutting her clear: seconds left. */
   axes?: number;
   /** Coming apart: seconds left; and apart. */
@@ -512,6 +516,7 @@ function melee(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     for (const p of here) {
       if (p.gone) continue;
       p.guns = false;
+      p.lying = false; // nobody is boarded lying down
       p.tired += (TIRES * dt) / 60;
       p.hand = (p.hand ?? 0) + dt;
       if (p.arms === "tools" && p.hand >= SNATCH_S) p.arms = "cutlass"; // they have snatched up something better by now
@@ -559,9 +564,9 @@ function holdFast(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     return;
   }
   for (const id of [...f.lashings]) {
-    const s: Spot = { deck: "hers", place: id === "fore" ? "waist" : "quarterdeck" }, cutting = f.coded.includes("hers") && !boardsUs(f) && sideIn(f, "hers", s) >= PART.lashMen && sideIn(f, "ours", s) === 0;
+    const s: Spot = { deck: "hers", place: f.lashedAt?.[id] ?? (id === "fore" ? "waist" : "quarterdeck") }, cutting = f.cuts !== "not" && f.coded.includes("hers") && !boardsUs(f) && sideIn(f, "hers", s) >= PART.lashMen && sideIn(f, "ours", s) === 0;
     const covered = f.aim.ours?.muskets === s.place ? PART.covered : 1; // men cutting are what our muskets are told to fire at
-    if (rng.next() < 1 - Math.exp((-(PART.swell + (cutting ? PART.cut * covered : 0)) * dt) / 60)) {
+    if (rng.next() < 1 - Math.exp((-(PART.swell + (cutting ? (f.cuts === "hard" ? PART.leaves : PART.cut) * covered : 0)) * dt) / 60)) {
       f.lashings.splice(f.lashings.indexOf(id), 1);
       ev.push({ type: "lashing-parted", lashing: id, left: f.lashings.length });
       if (!f.lashings.length) f.parting = PART.apartS;
@@ -642,13 +647,13 @@ function think(f: DeckFight, side: Side): void {
 }
 
 /** A fight about to begin: the ships fast, everybody at his place. */
-export function createFight(o: Pick<DeckFight, "ways"> & Partial<Pick<DeckFight, "guns" | "lashings" | "coded" | "aim">> & {
+export function createFight(o: Pick<DeckFight, "ways"> & Partial<Pick<DeckFight, "guns" | "lashings" | "lashedAt" | "coded" | "aim">> & {
   decks: Record<Side, { beam: number; company: number; before: number; captain?: boolean; captainName?: string }>;
   parties: (Omit<Party, "began" | "jolts" | "tired" | "task" | "loaded" | "muskets"> & Partial<Pick<Party, "muskets" | "loaded" | "task" | "began">>)[];
 }): DeckFight {
   const deck = (d: { beam: number; company: number; before: number; captain?: boolean; captainName?: string }): Deck => ({ beam: d.beam, company: d.company, before: d.before, down: d.before, captain: { name: d.captainName ?? "the captain", up: d.captain ?? true }, colours: true, held: 0 });
   return {
-    t: 0, decks: { ours: deck(o.decks.ours), hers: deck(o.decks.hers) }, ways: o.ways, guns: o.guns ?? [], lashings: o.lashings ?? ["fore", "after"], aim: o.aim ?? {}, coded: o.coded ?? ["hers"], helpAt: {},
+    t: 0, decks: { ours: deck(o.decks.ours), hers: deck(o.decks.hers) }, ways: o.ways, guns: o.guns ?? [], lashings: o.lashings ?? ["fore", "after"], ...(o.lashedAt ? { lashedAt: o.lashedAt } : {}), aim: o.aim ?? {}, coded: o.coded ?? ["hers"], helpAt: {},
     parties: o.parties.map((p) => ({ task: { kind: "hold" }, muskets: 0, loaded: true, began: p.men, ...p, jolts: 0, tired: 0 })),
   };
 }

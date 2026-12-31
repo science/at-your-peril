@@ -28,14 +28,19 @@ export function readDeckFight(text: string, ctx: ParseContext): DeckFightIntent 
   const k = (what: DeckFightIntent["what"], more: Partial<DeckFightIntent> = {}): DeckFightIntent => ({ kind: "deck-fight", what, ...more });
 
   // What is none of these, though it has their words in it.
-  if (/\b(?:cheer|under way|how fast|surgeon|cutter|launch)\b|^load\b/.test(s)) return null;
-  if (/\b(?:i|i'll|i'm|me|myself|captain)\b.*\b(?:lead|go|going|board|cross|join|over)\b|\bfollow me\b/.test(s) && !/\b(?:let|tell) me\b/.test(s)) return k("lead");
+  if (/\b(?:cheer|under way|how fast|surgeon|cutter|launch)\b/.test(s) || (/^load\b/.test(s) && !/\bgrape\b/.test(s))) return null;
+  if (/\b(?:i|i'll|i shall|i'm|me|myself|captain)\b.*\b(?:lead|go|going|board|cross|join|over)\b|\bfollow me\b/.test(s) && !/\b(?:let|tell) me\b/.test(s)) return k("lead");
   // Asked how it goes.
   if (/^(?:how|what|where|who|is|are|has|have (?:they|we|you|our)|can you see)\b/.test(s)) {
     return /\b(?:lisle|boarders|they|it|he|our (?:people|men)|marines|coombe|boatswain|party|fight|fighting|over there|going|happening)\b/.test(s) && /\b(?:do(?:ing)?|does|goes?|going|fare|faring|getting on|stand|happening|news|holding|see|see of|are|is|winning|like)\b/.test(s)
       && !/\b(?:advise|suggest|wind|course|speed|time|damage|men have we lost|many (?:men )?have we)\b/.test(s) ? k("how") : null;
   }
   if (/^(?:report|any (?:news|word)\b.*|what news\b.*)$/.test(s)) return k("how");
+
+  if (/^(?:i |we |we'll |i'll )?(?:strike(?: (?:to (?:her|them)|(?:our|the) (?:colours|ensign|flag)))?|surrender(?: (?:to (?:her|them)|the ship))?|give (?:her |the ship )?up|haul down our (?:colours|ensign|flag))$/.test(s)) return k("strike");
+  // Where ours are to stand on their own deck.
+  if (/\brepel\b|\bpikes?(?:men)?\b/.test(s)) return k("post", { ...(who ? { who } : {}), ...(at ? { at } : {}) });
+  if (ctx.repels && at && !/\bher\b|\btheir\b/.test(s) && !/\b(?:fire|grape|canister|guns?|shoot|sweep)\b/.test(s) && (who || /\b(?:to|on|at)\b|^(?:clear|hold|retake|take|defend|drive|man|reinforce|help|save|get|send)\b/.test(s))) return k("post", { ...(who ? { who } : {}), at });
 
   // Cutting her clear, and keeping her.
   if (/\b(?:do not|don'?t|never) (?:let|allow) (?:her|them)\b/.test(s)) return k("keep-fast");

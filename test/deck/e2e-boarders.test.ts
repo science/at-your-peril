@@ -78,3 +78,59 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
     await end("called-back");
   }, 400_000);
 });
+
+describe.skipIf(!RUN)("a brig that boards us, played from the page alone", () => {
+  let p: Played;
+  afterEach(() => p?.close());
+  const begin = async (seed: number) => {
+    p = await playOnPage("boarders-repel", boardersLevel(seed, { repel: true }), seed);
+    await p.page.waitForFunction(() => !(document.querySelector("#paper") as HTMLElement).hidden, undefined, { timeout: 30_000 });
+    await p.page.keyboard.press("Escape");
+    await p.until(/She means to board/, 2);
+  };
+  /** The first answer the officers offer that begins so; false when there is none. */
+  const press = async (...starts: string[]) => { const b = (await p.alerts()).flatMap((a) => a.answers), one = starts.map((s) => b.find((x) => x.startsWith(s))).find(Boolean); if (!one) return false; await p.press(one); return true; };
+  const help = () => press("second party to the", "marines to the", "first party to the");
+  const end = async (name: string, step: () => Promise<boolean>) => {
+    await p.until(/The level is over/, 90, step);
+    await p.shot(`${name}-end`);
+    expect((await p.paper())!.text).toMatch(/killed/);
+    expect(p.errors).toEqual([]);
+  };
+
+  it("met standing at the rail", async () => {
+    await begin(8);
+    await p.shot("repel-coming");
+    await p.press("repel boarders");
+    await p.until(/She's into us/, 10);
+    await p.shot("repel-touches");
+    await end("repel-standing", help);
+  }, 400_000);
+
+  it("met lying down, with grape held for her, and let go", async () => {
+    await begin(2);
+    await p.press("repel boarders");
+    await p.say("load with grape and hold it");
+    await p.say("boarders lie down");
+    await p.until(/She's into us/, 10);
+    await end("repel-grape", () => press("second party to the", "marines to the", "first party to the", "cut her clear"));
+  }, 400_000);
+
+  it("met where they gather, and followed back", async () => {
+    await begin(5);
+    await p.until(/thick|crowd in her waist|make out where/, 5);
+    await p.press("first party to the waist");
+    await p.say("second party to the quarterdeck");
+    await p.say("clear her forecastle with grape");
+    await p.say("boarders lie down");
+    await p.until(/She's into us/, 10);
+    await end("repel-followed", () => press("second party to the", "marines to the", "first party to the", "boarders away", "keep her fast"));
+  }, 400_000);
+
+  it("nothing done until they are aboard", async () => {
+    await begin(6);
+    await p.until(/They're coming/, 10);
+    await p.shot("repel-late");
+    await end("repel-late", help);
+  }, 400_000);
+});

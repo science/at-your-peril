@@ -46,6 +46,8 @@ export interface Group {
   rowed?: true;
   /** An enemy fast alongside, for this group's lines alone (B1). */
   fast?: true;
+  /** And it is she who boards us (B2). */
+  repels?: true;
 }
 
 export interface Corpus {
@@ -75,6 +77,7 @@ export function contextOf(corpus: Corpus, g: Group): ParseContext {
     ...(g.raid ? { raid: g.raid } : {}),
     ...(g.rowed ? { rowed: g.rowed } : {}),
     ...(g.fast ? { fast: g.fast } : {}),
+    ...(g.repels ? { repels: g.repels } : {}),
   };
 }
 

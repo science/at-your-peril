@@ -3,6 +3,12 @@ import { ON_THE_BEACH } from "../exercise/royalists.ts";
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
 /** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--officers-by-jev] [--damage umpires|real] [--escorts as-now|coordinated]` (npm start takes the same). With no level, the level menu. */
+/** `boarders --repel` is the same fight with the French brig boarding us (boarding-while-fighting.md, B2): a level by its own name, so that a game kept of it needs nothing else. */
+export function repelled(level: string | null): string {
+  if (level !== "boarders") throw new Error("--repel goes with the level boarders alone");
+  return "boarders-repel";
+}
+
 export interface Args {
   /** The level to start at once; null shows the level menu (docs/design/level-menu.md). */
   scenario: string | null;
@@ -94,6 +100,7 @@ export function parseSkills(s: string): Record<string, number> {
 }
 
 export function parseArgs(argv: string[]): Args {
+  let repel = false;
   const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false, boarding: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -126,6 +133,7 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "--nerve") args.nerve = true;
     else if (a === "--players") args.players = true;
     else if (a === "--boarding") args.boarding = true;
+    else if (a === "--repel") repel = true;
     else if (a === "--attention") args.attention = parseAttention(argv[++i]);
     else if (a === "--royalists") args.royalists = parseRoyalists(argv[++i]);
     else if (a === "--alarmed") args.alarmed = true;
@@ -144,6 +152,7 @@ export function parseArgs(argv: string[]): Args {
       args.viz = { port: next !== undefined && /^\d+$/.test(next) ? Number(argv[++i]) : DEFAULT_VIZ_PORT };
     } else if (!a.startsWith("--")) args.scenario = a;
   }
+  if (repel) args.scenario = repelled(args.scenario);
   return args;
 }
 
