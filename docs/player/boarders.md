@@ -19,7 +19,9 @@ The people of both ships are drawn on the deck page where they stand, as many as
 - **Go to the side she lies on,** or **up into the weather shrouds** (`Alt+E`), where you look down on both decks over the heads of your own people. On the far side of your quarterdeck you see mostly their backs.
 - **Which are yours?** Red coats are your marines. Blue coats with white crossbelts are French soldiers. Long dark coats and cocked hats are officers, of either ship. The seamen of both ships wear what they please, as they did, and are told apart by where they stand and which way they face.
 - **The line between them moves.** Where the blades are up, that is where it is being settled. People running for the hatches, or back to the rail, are giving way.
-- **The fallen stay where they fell** until it is over.
+- **The ropes are to be seen.** A grapnel flies from the rail and bites, or falls short and is hauled in for another throw. A lashing is so many turns of thick rope from rail to rail, with men at it while it is passed. Yards that are locked have gear wound round them. Hers you see only as far as you can make out that part of her.
+- **How a rope went.** With axes at it, it was cut: the turns hang down one ship's side. With no axe at it, it parted by the strain, and both ends fly back. If men with axes stand at a rail, look there.
+- **The fallen stay where they fell** while it is hot. When the deck is thick with them, the first to fall are taken below as soon as there are hands free: two men carry one who cannot walk, and one helps a man who can. A party that comes back over the rail in good order brings its hurt with it. When it is over they are all taken down by the main hatch.
 - **You hear it** as well (`F9` silences it): the shout as they go, steel, pistols and muskets. When it falls quiet, look again.
 
 ## What decides it

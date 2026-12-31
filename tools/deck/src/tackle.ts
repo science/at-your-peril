@@ -10,7 +10,7 @@ import { halfBreadthAt } from "../../../src/core/shapes.ts";
 import type { RopeEnd, RopeSeen, RopesSeen } from "../../../src/present/ropes-seen.ts";
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import type { P3 } from "./geometry.ts";
-import { railTopAt } from "./rail.ts";
+import { nettingAt, railTopAt } from "./rail.ts";
 import { sideAt } from "./rigging.ts";
 
 /** One rope as it runs, or one piece of a grapnel's iron; `r` its half-thickness (m). */
@@ -42,7 +42,8 @@ function hung(a: P3, b: P3, long: number | undefined, n = 8): P3[] {
 function madeFast(s: ShipShape, e: RopeEnd): { out: P3; from: P3[] } {
   const h = s.hull, side = Math.sign(e.y) || 1, y = side * halfBreadthAt(h.outline, e.x), rail = h.raised?.rail ?? h.rail;
   switch (e.on) {
-    case "rail": { const top = railTopAt(h, e.x) + 0.03; return { out: [e.x, y + side * 0.06, top], from: [[e.x, y - side * 0.75, h.deck + 0.5], [e.x, y - side * 0.22, top]] }; }
+    // Over the hammocks where they are stowed, which lie broad on the rail.
+    case "rail": { const top = railTopAt(h, e.x) + (nettingAt(h.lwl, e.x) ? 0.14 : 0.03); return { out: [e.x, y + side * 0.06, top], from: [[e.x, y - side * 0.75, h.deck + 0.5], [e.x, y - side * 0.26, top - 0.05]] }; }
     case "mast": return { out: [e.x, 0, h.deck + 1.6], from: [] };
     case "bowsprit": { const b = s.bowsprit, k = b ? (e.x - b.from[0]) / (b.to[0] - b.from[0]) : 0; return { out: [e.x, 0, b ? b.from[1] + (b.to[1] - b.from[1]) * k : rail], from: [] }; }
     case "shrouds": return { out: [e.x, side * (sideAt(s, e.x) - 0.25), rail + 1.5], from: [] };

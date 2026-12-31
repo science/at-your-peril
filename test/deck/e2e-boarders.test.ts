@@ -49,6 +49,8 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
     const seen = async (ok: (m: Men) => boolean, what: string): Promise<Men> => { for (let k = 0; k < 40; k++) { const m = await p.page.evaluate(() => (window as unknown as { __deck: DeckHandle }).__deck.fray()); if (m && ok(m)) return m; await p.page.waitForTimeout(500); } throw new Error(`never seen: ${what}`); };
     const first = await seen((m) => m.hers.length > 40 && m.ours.length > 80, "the people of both ships");
     expect(first.ours.every((x) => x.side === "ours")).toBe(true); expect(first.hers.every((x) => x.side === "hers")).toBe(true);
+    // The two lashings that hold her: four turns each, and more than one piece to a turn.
+    expect(await p.page.evaluate(() => (window as unknown as { __deck: DeckHandle }).__deck.tackle())).toBeGreaterThan(40);
     await p.press("stand by to board");
     await p.until(/in the waist, sir/, 10, keepFast);
     await p.press("boarders away");

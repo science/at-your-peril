@@ -852,7 +852,7 @@ Each can be played or measured, and none touches the career.
 - **B6. The whole of it.** `npm start hand-to-hand`: an open-sea fight against a brig of your own size, with the refusal lifted behind the option. "Board her on the quarter"; the master's approach; the warning of the officers. Played from the page alone.
 - **B7. The captains.** `board` as a plan and as a fear. Twenty seeded coded fights with and without. The demo to par.
 - **B8. Soldiers,** none to sixty, ours or theirs. This gives mission 3 what it needs for `npm start picket`, and the honest measure of both ways of winning.
-- **B9. The page in full** (the first part is built, at the end of this page): figures fighting, sounds, a wounded officer brought back; then the captain's own eye going across, if the user wants it.
+- **B9. The page in full** (the first two parts are built, at the end of this page): figures fighting, sounds, the ropes, the hurt taken below, a wounded officer brought back; then the captain's own eye going across, if the user wants it.
 - **B10. Swivels, grenades, nettings, fire.** Only what the play shows to be missed.
 - **Then the user's word** on where it is on by default: the first command, and what replaces `press.ts`.
 
@@ -1057,4 +1057,25 @@ Until now a captain read of the fight in the panels, and nobody on either deck m
 - The level stops at the moment she gives up, so her people are seen with their arms down and many of them still in the middle of a step.
 - In the thick of it our seamen and hers cannot be told apart but by which way they face. It was so. It is a question for the user.
 
-**Not built:** the lashings and grapnels as ropes in the picture, the wounded carried below, an officer brought back, names over our leaders, and the captain's eye going across.
+**Not built:** an officer brought back, names over our leaders, and the captain's eye going across. (The ropes and the hurt came with the second part, below.)
+
+## B9, the second part, as built: the ropes, and the hurt taken below (2026-12-31)
+
+The page showed two ships side by side and nothing between them, and a man who had lain long enough was gone from one picture to the next. Both are mended, in both views. Nothing in the game changes: the golden check is the same in all 43 scenarios.
+
+**What he can see of the ropes** (`ropesSeen` in `src/present/ropes-seen.ts`, sent as `PovFrame.ropes`). Every hold of `holds.ts` that joins our ship to another: what it is, where our end is made fast, and whether our axes are at it. Her end, how much rope is out, and her axes are sent only if that part of her can be made out through smoke, night and bulwark. So are the turns of a lashing as they are passed, and each throw of the grapnels with how far it fell short. **No strain is sent.** He cannot see it, and the page does not hint that a rope is about to go. A bowsprit that lies against her and has caught nothing is not a rope, and is left out.
+
+**How they are drawn** (`tools/deck/src/tackle.ts` works them out, and is tested without a picture; `tackle3d.ts` draws them, the same for both views).
+
+- A grapnel flies in an arc with its line behind it, bites at the other rail, and its line then hangs by how much is out. One that falls short drops in the water and is hauled back.
+- A lashing is four turns over both rails, drawn together in the middle. Fouled yards, a caught anchor and shrouds round a bowsprit are tangles of smaller rope.
+- A rope is not told as cut or parted. It is no longer in what he sees, and the page remembers whether an axe was at it. Cut, it falls from the rail where the axe was and hangs from the other. Parted, both halves whip back. The ends are got in after some fourteen seconds.
+- What he can no longer make out stays where he last saw it. After a jump of the clock nothing is acted: things are as they now are.
+
+**The men at a rope** stand at the rope itself, and not anywhere in that part of the ship.
+
+**The hurt** (`melee.ts`). "What the fallen do" is as it was: they lie where they fell. What has changed is what happened to those the page used to take away in a moment, which are these: the first to fall, when there are more on a deck than are drawn; all of them, once it is over; and those of a party that goes back over the rail in good order. Two men now carry one, at the head and the feet, or one man helps another who can walk, to the main hatch. The bearers are lent by people who have nothing in hand, three loads at a time on a deck, and go back to their places. Nobody is spared while the enemy is close, and a hurt man is set down again if they come. A party beaten back in disorder leaves its hurt behind.
+
+**This is the picture's and not the game's.** The men who carry are not taken from the fight's numbers, and the surgeon's count is not moved by it.
+
+**Not built:** a pose for the man who throws a grapnel; shrouds that have parted, hanging loose; the men at the ropes when ships are fast outside a fight on deck (the ropes are drawn there, and nobody is seen at them). An officer brought back, names over our leaders and the captain's eye going across are as before.

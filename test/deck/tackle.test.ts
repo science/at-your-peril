@@ -4,6 +4,8 @@ import type { RopeSeen, RopesSeen } from "../../src/present/ropes-seen.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { FLIGHT_S, GONE_S, Tackle, type Strand } from "../../tools/deck/src/tackle.ts";
+import { TackleMesh } from "../../tools/deck/src/tackle3d.ts";
+import * as THREE from "three";
 import type { P3 } from "../../tools/deck/src/geometry.ts";
 
 const brig = shapeOf(ALBATROSS), half = brig.hull.beam / 2;
@@ -89,5 +91,14 @@ describe("the ropes between two ships, as drawn", () => {
 
   it("draws nothing to a ship that is not in the picture", () => {
     expect(new Tackle(brig).step(seen(rope()), { shape: () => undefined, inOurs: (p) => p }, 0)).toEqual([]);
+  });
+
+  it("is drawn piece by piece from place to place, in three's axes, and not at all when there is none", () => {
+    const m = new TackleMesh(), g = new THREE.Matrix4(); m.draw([{ points: [[1, 2, 3], [1, 2, 5], [1, 4, 5]], r: 0.02 }]);
+    expect(m.drawn).toBe(2); m.root.getMatrixAt(1, g);
+    // Its two ends, half a piece each way along it: x forward, z up is three's y, y to starboard three's z.
+    const a = new THREE.Vector3(0, -0.5, 0).applyMatrix4(g), b = new THREE.Vector3(0, 0.5, 0).applyMatrix4(g);
+    expect(a.distanceTo(new THREE.Vector3(1, 5, 2))).toBeLessThan(0.05); expect(b.distanceTo(new THREE.Vector3(1, 5, 4))).toBeLessThan(0.05);
+    m.draw([]); expect(m.drawn).toBe(0); expect(m.root.visible).toBe(false);
   });
 });

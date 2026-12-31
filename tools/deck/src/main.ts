@@ -2367,7 +2367,11 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   frayOff: false,
   /** How many pieces of rope are drawn between us and a ship close aboard (B9). */
   tackle: () => tackle?.mesh.drawn ?? 0,
-  fray: () => (fray ? { ours: fray.men.on("ours"), hers: fray.men.on("hers") } : null),
+  fray: () => {
+    // Plainly what each is and where: a man with a hurt man in his care holds him, and is held by him, which is not to be sent out of the page.
+    const plain = (deck: "ours" | "hers") => fray!.men.on(deck).map(({ id, side, act, x, y, z }) => ({ id, side, act, x, y, z }));
+    return fray ? { ours: plain("ours"), hers: plain("hers") } : null;
+  },
   /** How many hulls the sea keeps its water out of now (T29): ours, and others near the eye. */
   get dryHulls() { return dryNow; },
   get dwell() { return dwell.held; },

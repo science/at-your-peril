@@ -57,6 +57,8 @@ export interface DeckHandle {
   crew(): Record<string, { x: number; y: number }>;
   inTheWay(): string[];
   /** The men of a fight on deck, by the deck they are on (B9). */
+  /** How many pieces of the ropes between our ship and another are drawn. */
+  tackle(): number;
   fray(): Record<"ours" | "hers", { id: string; side: string; act: string; x: number; y: number; z: number }[]> | null;
   dryHulls: number;
   dwell: number;

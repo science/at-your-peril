@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import type { Strand } from "./tackle.ts";
 
-const ROOM = 1600, HEMP = 0xb99a66, IRON = 0x2b2c30;
+const ROOM = 1600, HEMP = 0x96794a, IRON = 0x2b2c30;
 
 export class TackleMesh {
   readonly root: THREE.InstancedMesh<THREE.CylinderGeometry, THREE.MeshLambertMaterial>;
