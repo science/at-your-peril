@@ -119,4 +119,10 @@ A look makes each raid the likelier to succeed (with nobody aboard, 37 in a hund
 
 They land a little oftener than before, one week in eight at Fort-la-Latte, and lose a few more for it.
 
+**With fifty-seven landing (T289) where seventy did, by hours, a quiet coast.** With nobody aboard nothing moves.
+
+- **The officers' first plan, 120 soldiers:** 2.13, 1.49, 1.0 and 4.3.
+- **The nearest battery, looked at from well out, late in the night, 120 soldiers:** 4.06, 2.12, 3.9 and 21.9 (with seventy 4.01, 2.11, 4.2 and 24.1).
+- **On a coast that was warned, 120 soldiers:** the officers' first plan 2.20, 0.90, 2.0 and 13.6; the patient captain 4.15, 1.31, 6.8 and 40.5.
+
 So a captain may land four times in the week if he spares nobody. He then carries about two batteries, for twenty-eight killed and wounded if he looks first and thirty-nine if he does not, where the officers' plan has four. Those captains are rules in a script and not players: they go back to a battery that beat them off, and send in a party that is much reduced.
