@@ -122,6 +122,8 @@ The user: "How can we send 70 men on a raid with two boats, if we could only pul
 1. All her sound boats used in the pool, together, the first lieutenant offering and counting them all.
 2. One rule for what a boat holds, in the pool and in a raid, from May's figures as they really are: `ships-boats.md` has 21 men for a 20 ft cutter, `ferry.ts` says 26.
 3. In a raid the twenty of ours are at the oars going in, and land; a few men stay with each boat. The council names the boats, and says why one trip.
+**Decided by the user the same day, in place of the four boats above:** "I think we should limit this ship to 3 boats. Launch, cutter, jolly boat." The second cutter goes. "I think the way to win the channel/landing mission would be to hove to and tow all three boats behind the ship well before entering the channel. Then it's fast to pull boats forward, load them, and send them ashore." So all three can be towed at once, each seen or at least named by a label when he looks aft. The first lieutenant offers the launch "as soon as the cutter casts off with to land": "It takes a while to put in the water especially if it wasn't readied in advance, so more competence about the ship yields an easier mission." Nobody tells the captain that towing all three in is the good way. Three boats hold fewer than the raid's seventy: the figures are to be put to the user before the raid is changed.
+
 4. **Asked of the user, and not to be built till answered:** may the captain land all hundred and twenty in more trips than one, at the risk of it?
 
 ### T288. Our boats seen, and at work in the world (the user, 2026-12-30) *Being built.*
