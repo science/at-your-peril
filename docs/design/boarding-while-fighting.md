@@ -609,6 +609,8 @@ B1 pretends. Two lashings part by dice, and the *Hermine* is put back in her pla
 - **The ships are apart when nothing holds and there are three metres between them.** Nobody can get across that. Men who are going over when a rope parts can still go, while the sides are close.
 - **"Haul her in again".** Grapnels, while she is within their reach. It is offered once, when the last rope has gone. If they bite, the men haul, and she is fast when one lashing is passed.
 
+**Found in reading B4's code, before the join.** The two levels set `world.sailedOnly`, so that the ordinary guns keep out of the fight on deck. B4 reads the same flag as a master's reckoning run ahead: with it set, nobody throws, lashes or cuts (`stepWork` in `holds.ts`), and nothing is hurt (`hurts` in `solids.ts`). So the levels must stop using it. The great guns are to be kept out by a condition of their own, that a fight on deck is going on (`world.handToHand`, and `guns` in it not yet set). The new test is that a lashing ordered in the level is passed in sixty seconds.
+
 **The time.** In the record a bow in the quarter lay fast for 15 to 30 minutes. By B1's dice two lashings that nobody renews are gone in about a quarter of an hour, and with axes at them in three or four minutes. By real ropes it will be whatever it is. One reason for a short time may be that nobody works the sails to stay. If the ropes part early, that is to be looked at first, as something the captain can order, and no strength of rope is to be moved.
 
 **To be measured:** how long the ships stay fast with nobody cutting; then the plans above, with the whole world stepped.
