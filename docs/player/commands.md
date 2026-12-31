@@ -2789,10 +2789,9 @@ The first lieutenant tells you as it happens:
   "Men leaving the after guns for the hatchways, sir!"
   "They're running below, sir! The after guns are silent."
 
-Ask him at any time:
+Ask him at any time (or warn the surgeon: he is told, you hear how he stands, and no drum beats):
   how are the people?     away from quarters, what kind of company she is and how they stand
                           toward you; at quarters, which guns stand and which do not
-  warn the surgeon        he is told, and you hear how he stands: it calls nobody to quarters
 
 An enemy beaten lifts them; men gone below come back up. Disengaged two minutes (no man struck,
 no gun within five cables fired) they rest, over an hour. Men who think the world of you hold
