@@ -45,7 +45,7 @@ describe.skipIf(!RUN)(`the public site, in ${WHICH}`, () => {
     expect(await page.locator("h1").innerText()).toBe("At Your Peril");
     await page.locator(".play").click();
     const f = await up(page);
-    await f.locator("#paper").getByText("Your career").first().waitFor(LONG);
+    await f.locator("#paper").getByText("Take command").first().waitFor(LONG);
     await page.goto(`${url}credits/`);
     const said = await page.locator("main").evaluate((e) => e.textContent ?? "");
     for (const w of ["EMODnet Bathymetry Consortium (2024)", "Licence Ouverte 2.0", "Ifremer", "At Your Peril uses Unreal® Engine", "Epic Games, Inc. All rights reserved", "AI tools", "three.js authors", "Colin McDonnell", "David Hoskins", "Hershey", "SIL OPEN FONT LICENSE", "Environment Agency"]) expect(said, w).toContain(w);
@@ -96,7 +96,7 @@ describe.skipIf(!RUN)(`the public site, in ${WHICH}`, () => {
     await says(f, /clock starts/i);
     await type(f, "steer north west"); await says(f, /> steer north west/); await page.waitForTimeout(800);
     await page.locator("#give").click();
-    expect(await page.locator("#paper").innerText()).toMatch(/Nothing is sent unless you send it/);
+    await expect.poll(() => page.locator("#paper").innerText()).toMatch(/Nothing is sent unless you send it/);
     await page.getByText("What is in it").click();
     await expect.poll(() => page.locator("#paper pre").innerText()).toMatch(/steer north west/);
     const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save the record to a file" }).click()]);
