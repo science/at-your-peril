@@ -6,6 +6,7 @@ import { placeOn } from "../../src/contact/bowsprit.ts";
 import { holdsOf, madeFast } from "../../src/orders/holds.ts";
 import { toldByTheFight } from "../../src/orders/boarding-ropes.ts";
 import { gapBetween } from "../../src/orders/solids.ts";
+import { describeEvent } from "../../src/present/text.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 
 const run = (w: World, s: number, till: (es: GameEvent[]) => boolean = () => false): GameEvent[] => {
@@ -29,6 +30,10 @@ describe("two ships held by real ropes in the fight on deck", () => {
     // That the sides touch is no news of a ship that is lashed to us.
     expect(es.some((e) => /^Contact/.test(e.type))).toBe(false);
     expect(gapBetween(ours(w), hers(w))).toBeLessThan(1.5);
+  });
+  it("nobody looks her over for shot holes while her people are fought hand to hand", () => {
+    const w = boardersLevel(1), es = run(w, 900, () => w.handToHand!.guns !== undefined);
+    expect(es.map((e) => describeEvent(e, w)).join("\n")).not.toMatch(/shows no harm|as she looks/);
   });
   it("stays fast with nobody cutting", () => {
     const w = still(boardersLevel(2)); run(w, 600);

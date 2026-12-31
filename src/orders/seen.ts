@@ -10,6 +10,7 @@
  * glass to show men on her deck (HOLES_SEEN_RANGE): leaving her guns when a group of hers breaks, her deck emptying when
  * most of them have gone below (the share at which a captain of ordinary resolve strikes, strike.ts).
  */
+import { gunsWait } from "./boarding.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { clarity, vesselTarget } from "./clarity.ts";
 import type { Ruling } from "./rulings.ts";
@@ -109,7 +110,8 @@ function makesOut(world: World, us: Vessel, her: Vessel): boolean {
 /** One look at `her` from our deck: the events for what is newly seen (real damage only). */
 export function lookAtHer(world: World, her: Vessel): GameEvent[] {
   const us = ours(world), r = her.rulings;
-  if (world.damage !== "real" || her === us || her.cls.boat || !r) return [];
+  // While her people are fought hand to hand nobody looks her over for shot holes: the fight on deck has its own words (boarding.ts).
+  if (world.damage !== "real" || her === us || her.cls.boat || !r || gunsWait(world)) return [];
   const s = (r.seenFromUs ??= { upTo: 0, fire: 0, low: false, next: 0 });
   if (world.t < s.next - 1e-9) return [];
   s.next = world.t + LOOK_S;

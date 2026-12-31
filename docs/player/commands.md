@@ -1380,15 +1380,15 @@ Your gangway is against her quarterdeck, your bowsprit over her forecastle. Mr L
                             second party", by the bowsprit, so that she must look two ways
   clear her quarterdeck with grape      or her waist: each gun as it is loaded, some two
                             minutes. Men crowded at a rail are what it is for
-  marines, fire at her quarterdeck      muskets; they also keep axes off the lashings
-  fire at her officers      fewer hits, and more of them on whoever leads
+  marines, fire at her quarterdeck      or "at her officers": muskets keep axes off the lashings
   marines into the tops     half of them, in a minute: they see behind her hammocks from up there
-  send the marines over
   hold what you have        they stand where they are
   recall the boarders       they must get back to the rail and over it, and may be cut down doing it
   how does Mr Lisle do?     what can be seen of it from here
-  keep her fast             another lashing. If the last goes, whoever is in her is lost to you
-  cut her clear             he asks once if your people are in her. Then it is the great guns
+  keep her fast             another lashing, or grapnels ("haul her in again") if she has drawn off
+                            a little. If she gets away, whoever is in her is lost to you
+  cut her clear             everything cut, and your topsails filled: some four minutes. He asks
+                            once if your people are in her. Then it is the great guns
 
 A beaten party comes back by itself. "Rally the boarders" makes it up again from the braces and
 the guns, with somebody to lead it, in a minute. Those called back in order bring their hurt home;

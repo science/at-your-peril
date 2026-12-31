@@ -238,7 +238,7 @@ const again = (advice: string) => `I'm of the same mind, sir. ${/\([^()]*\)$/.ex
 export function boardingReport(world: World): string[] {
   const b = world.handToHand!, c = wholeCost(world, b), how = b.ended!.how, me = ours(world).ship.name, her = world.ships.find((v) => v.id === b.enemy)!.ship.name, f = b.fight;
   const mins = Math.max(1, Math.round((b.ended!.t - b.told.began!) / 60)), lisle = f.parties.find((p) => p.leader?.name === LEADS.first), down = b.told.lisle !== undefined || (lisle && !lisle.leader!.up);
-  const bill = c.killed + c.wounded === 0 ? "It has cost you nobody since she was made fast." : `Since she was made fast it has cost you ${n(c.killed)} killed and ${n(c.wounded)} wounded${c.taken ? `, and ${n(c.taken)} left prisoners in her` : how === "parted" && hurtThere(b) ? `, and ${n(hurtThere(b))} of the wounded are still in her` : ""}${down ? "; Mr Lisle is one of the wounded" : ""}.`;
+  const bill = c.killed + c.wounded === 0 ? "It has cost you nobody since she was made fast." : `Since she was made fast it has cost you ${n(c.killed)} killed and ${n(c.wounded)} wounded${c.taken ? `, and ${n(c.taken)} left prisoners in her` : how === "parted" && hurtThere(b) ? `, and ${n(hurtThere(b))} of the wounded ${hurtThere(b) === 1 ? "is" : "are"} still in her` : ""}${down ? "; Mr Lisle is one of the wounded" : ""}.`;
   const hers = `Of the ${her}'s ${n(f.decks.hers.company)} there are ${n(Math.round(c.hersDown / 5) * 5)} or so killed and hurt.`;
   switch (how) {
     case "carried": return [`It has taken ${n(mins)} minutes. The ${her}'s people sit in rows along her waist with their hands on their heads, and her colours are over the arm of one of your topmen, who does not know whom to give them to.`, `${bill} ${hers}`];

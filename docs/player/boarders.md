@@ -22,7 +22,8 @@ You stay on your own quarterdeck. Mr Lisle leads the boarders, and what you know
 - **Your guns are slow without the boarders,** who come from the guns' crews. If you call them too soon they stand about to be shot at.
 - **Her captain watches you.** When he sees boarders formed he may call his own people from their guns to the rail. Then her guns are quiet, and her people stand thick.
 - **Two places at once.** `Take her forecastle with the second party` sends the boatswain by the bowsprit while Mr Lisle is on her quarterdeck, and her people have to turn both ways.
-- **The lashings.** The swell works at them, and axes do more. `Keep her fast` passes another. If the last one goes with your people in her, they fight on alone, or are taken.
+- **The lashings.** Both ships lie to, and while they do the ropes hold. What ends it is axes: her people cut wherever none of yours stands by. When nothing holds her she makes sail. `Keep her fast` passes another lashing in a minute, if the sides are close enough. If she has drawn off a few yards, `haul her in again` throws grapnels. If she gets away with your people in her, they fight on alone, or are taken.
+- **The yards** may lock as the ships roll together. That holds her too, and takes longer to cut.
 - **Coming back is the dangerous part.** `Recall the boarders` while they hold their ground, and most get home. Once they break they come back in a crowd.
 
 ## The orders
@@ -33,7 +34,7 @@ You stay on your own quarterdeck. Mr Lisle leads the boarders, and what you know
 - `Marines, fire at her waist`, `fire at her officers`, `marines into the tops`, `marines down from the tops`, `send the marines over`.
 - `Hold what you have`, `recall the boarders`.
 - `How does Mr Lisle do?` tells you what can be seen. `What would you advise?` gives you the first lieutenant's mind, and he goes by his eye like you.
-- `Keep her fast`, `cut her clear`. If your people are in her he asks once, and does it if you say it again.
+- `Keep her fast`, `haul her in again`, `cut her clear`. If your people are in her he asks once, and does it if you say it again.
 
 - `Rally the boarders` when they have been thrown back.
 
@@ -44,7 +45,7 @@ While she is fast she can be neither steered nor sailed.
 - **Meet them.** A bold captain sends his people after yours. `First party to the waist`, or whoever you are told can be sent.
 - **Rally, and go again.** `Rally the boarders` puts what is left of both parties together, makes them up from the braces and the guns, and finds somebody to lead them if Mr Lisle is down. It takes a minute, and the guns are slower for it. The men who have been across are still tired.
 - **Give her more grape first.** They have crowded to the rail to beat you, and that is what grape is for.
-- **Be rid of her.** `Cut her clear`, and when there are some thirty yards between you the great guns can be used again. She has a captain, and he will use his. You cannot lay her aboard a second time.
+- **Be rid of her.** `Cut her clear`. Your people cut everything that holds her, and your topsails are filled, for two ships that lie to do not drift apart. It takes about four minutes. The ship to leeward gets clear most easily. Then, when there are some thirty yards between you the great guns can be used again. She has a captain, and he will use his. You cannot lay her aboard a second time.
 - **Your hurt.** People who are called back in time bring their wounded with them. Those who break and run do not. The wounded who lie in her go with her if she gets away.
 
 ## When she boards you
