@@ -1,4 +1,7 @@
 /** What a painted still may cost (tools/scene/paint.ts, docs/design/the-stills.md): the user's limit is never passed. */
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LIMIT, WORST, cost, mayPaint, paint, spentIn } from "../../tools/scene/paint.ts";
 
@@ -9,7 +12,7 @@ describe("the money for pictures", () => {
   });
   it("counts an answer that does not say as the worst it could be", () => { expect(cost(undefined)).toBe(WORST); });
   it("stops while there is still room for the dearest picture, and holds what is being painted now against it", () => {
-    expect(LIMIT).toBe(30);
+    expect(LIMIT).toBe(35); // the user, 2026-12-30
     expect(mayPaint([], 0)).toBe(true);
     expect(mayPaint([LIMIT - WORST], 0)).toBe(true);
     expect(mayPaint([LIMIT - WORST + 0.01], 0)).toBe(false);
@@ -31,5 +34,21 @@ describe("the ledger of what is spent", () => {
   it("is one line a picture, each with its cost", () => {
     expect(spentIn('{"name":"inn","cost":0.07}\n{"name":"cabin","cost":0.13}\n')).toEqual([0.07, 0.13]);
     expect(spentIn("")).toEqual([]);
+  });
+});
+
+describe("two paint jobs at once (the slip of 2026-12-30, 10:54)", () => {
+  const desk = () => { const d = mkdtempSync(join(tmpdir(), "paint-")), said: string[] = [], sent: string[] = []; writeFileSync(join(d, "spent.jsonl"), "");
+    return { d, said, sent, desk: { ledger: join(d, "spent.jsonl"), say: (s: string) => { said.push(s); }, send: async (url: string) => { sent.push(url); return Response.json({}); } } }; };
+  it("are never begun: the second says who is painting, and paints nothing", async () => {
+    const t = desk(); writeFileSync(join(t.d, "painting.lock"), String(process.pid));
+    expect(await paint(["no-such-job.json", "all"], t.desk)).toBe(5);
+    expect(t.sent).toEqual([]); expect(t.said.join()).toMatch(new RegExp(`another paint job is running.*${process.pid}.*nothing painted`));
+    expect(existsSync(join(t.d, "painting.lock"))).toBe(true);
+  });
+  it("are not feared from one that is dead, and the lock is given back however a job ends", async () => {
+    const t = desk(); writeFileSync(join(t.d, "painting.lock"), "999999999");
+    await paint(["no-such-job.json", "all"], t.desk).catch(() => 0);
+    expect(t.said.join()).not.toMatch(/another paint job/); expect(existsSync(join(t.d, "painting.lock"))).toBe(false);
   });
 });

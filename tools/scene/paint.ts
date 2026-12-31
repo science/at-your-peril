@@ -2,14 +2,14 @@
  * Has a staged still (shots.json, unreal/still.py) finished by OpenAI's image model, as the inn was (docs/design/the-stills.md).
  *   npx tsx tools/scene/paint.ts <job.json> <name,name | all>
  * The job: { "out": folder, "quality": "high", "size": "2048x1152", "pictures": { name: { "prompt": words, "from": [the still first, then what it is to be like] } } }
- * IT COSTS MONEY (about 7 cents a picture): the user, 2026-12-24, "now you can use the model regularly". It stops at LIMIT in all ($20, and $10 more by the user on 2026-12-29), by the ledger in
+ * IT COSTS MONEY (about 7 cents a picture): the user, 2026-12-24, "now you can use the model regularly". It stops at LIMIT in all ($20; $10 more by the user on 2026-12-29; $5 more on 2026-12-30: "Your budget can increase by $5 for the ongoing paint work if you need it"), by the ledger in
  * raw/stills/spent.jsonl; ask before raising that. Git ignores raw/, so the ledger is in the main checkout alone: run from there, and nowhere else will it paint (T215). The key is read from this folder's credentials/env.production, where the user put it, and is never printed or kept.
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const LIMIT = 30;
+export const LIMIT = 35;
 /** More than any one picture should cost ($): kept back for each being painted, and what one costs that does not say. */
 export const WORST = 0.6;
 interface Usage { input_tokens_details?: { image_tokens?: number; text_tokens?: number }; output_tokens?: number }
@@ -32,10 +32,28 @@ export const spentIn = (ledger: string): number[] => ledger.trim().split("\n").f
 /** Where the ledger is, how the service is asked, and where the words go: given by a test, which asks nobody. */
 interface Desk { ledger?: string; send?: (url: string, init: RequestInit) => Promise<Response>; say?: (line: string) => void }
 
+const alive = (pid: number) => { if (!(pid > 0)) return false; try { process.kill(pid, 0); return true; } catch { return false; } };
+/** Has the one place at the easel, or says who has it. The lock lies by the ledger, which two jobs would else both count from; one left by a job that died is taken over. */
+function sitDown(lock: string): number | null {
+  for (let i = 0; i < 2; i++) {
+    try { writeFileSync(lock, String(process.pid), { flag: "wx" }); return null; } catch (e) { if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e; }
+    const who = Number(readFileSync(lock, "utf8")); if (alive(who)) return who;
+    unlinkSync(lock);
+  }
+  return -1;
+}
+
 /** Paints what the arguments ask for, and answers with the exit code. */
-export async function paint(argv: readonly string[], { ledger = LEDGER, send = fetch, say = console.log }: Desk = {}): Promise<number> {
+export async function paint(argv: readonly string[], desk: Desk = {}): Promise<number> {
+  const { ledger = LEDGER, say = console.log } = desk, lock = join(dirname(ledger), "painting.lock");
   // With no ledger the limit would be counted from nothing, and the whole of it allowed again (T215).
   if (!existsSync(ledger)) { say(`no ledger of what is spent (${ledger}): nothing painted, nothing spent. Run it from the main checkout, where the ledger is kept`); return 4; }
+  const other = sitDown(lock);
+  if (other !== null) { say(`another paint job is running (process ${other}): nothing painted, nothing spent. Wait for it`); return 5; }
+  try { return await paintNow(argv, { ledger, send: desk.send ?? fetch, say }); } finally { unlinkSync(lock); }
+}
+
+async function paintNow(argv: readonly string[], { ledger, send, say }: Required<Desk>): Promise<number> {
   const key = readFileSync(KEYS, "utf8").match(/^(?:export )?OPENAI_API(?:_KEY)?=["']?([^"'\s]+)/m)?.[1];
   if (!key) { say("no OpenAI key in the file: nothing painted, nothing spent"); return 3; }
   const job = JSON.parse(readFileSync(argv[0]!, "utf8")) as Job, only = argv[1]?.split(",").filter(Boolean), unknown = only?.filter((n) => n !== "all" && !job.pictures[n]);

@@ -1,0 +1,13 @@
+{
+ "_": "Who is who for the night's runner (night.py): the figure's name in ../unreal/people.py; `who` in ../cards.json; the cut of his clothes (CUTS in ../unreal/coat/coat.py); his approved painted portrait in raw/jersey/painted. A figure made for a new person has a new name and a line here; `portrait` is written in when his is approved, and until then the night has one painted first.",
+ "Ashby": {"who": "ashby", "cut": "lieutenant", "portrait": "ashby-evening.b"},
+ "Lisle": {"who": "lisle", "cut": "lieutenant", "portrait": "face-lisle"},
+ "PrinceThree": {"who": "dauvergne", "cut": "captain", "portrait": "face-dauvergne.b"},
+ "Count": {"who": "count", "cut": "gentleman", "portrait": "face-count.b"},
+ "Armand": {"who": "armand", "cut": "riding", "portrait": "face-armand.c"},
+ "AbbeTwo": {"who": "abbe", "cut": "civil", "portrait": "face-abbe-second.b"},
+ "Corlay": {"who": "corlay", "cut": "gown", "portrait": "face-corlay.c"},
+ "Renouf": {"who": "renouf", "cut": "jacket", "portrait": "face-renouf.b"},
+ "Penhallow": {"who": "penhallow", "cut": "civil", "portrait": "face-penhallow.d"},
+ "Carrow": {"who": "carrow", "cut": "admiral", "portrait": null}
+}

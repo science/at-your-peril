@@ -1,5 +1,7 @@
 # Mr Ashby and Sir Edmund, by Unreal and MetaHuman
 
+**How a picture is made from first to last, the user's rules for it, and what goes wrong, is in `docs/design/how-a-picture-is-made.md`; `../night/night.py` runs the stages by itself. This page explains the scripts.**
+
 A trial, 2026-12-23. Unreal Engine 5.9 (Epic's ready-built Linux zip, unpacked in `~/.local/opt/unreal/5.9.0` on the host) is used as a studio
 for still pictures. The game does not use Unreal, and nothing of Epic's is in this repository: only our scripts.
 
@@ -16,6 +18,7 @@ for still pictures. The game does not use Unreal, and nothing of Epic's is in th
   arrays of those, and with `--page` the pictures the page shows; `lay.py` tries him in the room, and finds what stands before him.
 - `cine.py`: has him built as Epic builds a figure for film, with his skin at 8k (`MAN=Ashby SKIN=8k`). About four minutes and up to 25 GB of memory. `film.py`: that figure in the studio,
   and the path tracer; what must be set for them is told there. `portrait.py` and `beside.py`: one face by several ways, laid side by side.
+- `port.py`: one studio picture of a head (`portrait.py`) developed at full size, to be painted from.
 - `rig.py`: gives a face its rig and its fine skin from Epic's service. It needs the Epic sign-in, made once by hand.
 
     FRAMES=1 MAN=Ashby BUILD=1 OUT=/some/folder FACES=/Game/Ashby/Ashby ./job.sh studio.py
@@ -66,13 +69,7 @@ quick sheet (`sheet.py`) without writing them into the file. A hair groom cannot
 
 On the deck `sunup` is a low warm sun over her starboard side, and `open:x` takes her larboard side away there, for a camera that looks in along a gun. What the hands hold, and small faults, are put right in the painting: `../jersey-again.py` has the words of these pictures, and `../part.py` paints one part again and lays it back.
 
-**Soft candles, and paint that is paint (T286, the user's second look):** two bright points of light throw a hard dark head on the wall for every head at the table, and the paint then draws round each. In the state, `soft:R` gives candles and lanterns a radius of R metres (0.09 at the supper), and the third number of `candle:x:y:power` is that candle's strength, so that one rules and the other fills. `lights` in a shot multiplies the strength of a named light in that picture. A man whose light has changed wants a new word in `probe`, or the old light at that place is used again. The other half was the words given to the paint: `../jersey-oil.py` has those that work, and says why.
-
-**Unreal waits for memory:** `job.sh` starts nothing until 16.6 GB are free, for `unreal.sh` refuses below that, and says when it waits. If a run stands still, look at what else is running on the machine.
-
-**A picture once more with another man in it (T283):** a new name in `shots.json` with the one man changed; copy the others' layers in `<run>/man` to the new name; then `shoot.py <run> probe,room,him <name>`, `MAN=<him> shoot.py <run> man <name>` and `shoot.py <run> still <name>`.
-
-**To have the stills painted (T283):** `../jersey-paintings.py` writes the job for `paint.ts` out of each card's `seen` and its own table of what each person is and what the paint may put right. Paint the portraits first and look at them.
+**Soft candles (T286):** two bright points of light throw a hard dark head on the wall for every head at the table, and the paint then draws round each. In the state, `soft:R` gives candles and lanterns a radius of R metres (0.09 at the supper), and the third number of `candle:x:y:power` is that candle's strength, so that one rules and the other fills. `lights` in a shot multiplies the strength of a named light in that picture. A man whose light has changed wants a new word in `probe`, or the old light at that place is used again.
 
 The project for film is `projects/Portrait` (`AYP_PROJECT`), a copy of the first with ray tracing and path tracing switched on. Never render the rooms on the card while Unreal is open: it has
 not the memory for both. On the processor (`CUDA_VISIBLE_DEVICES=`) they can go on together.
