@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { argsFor, deckQuery, FOR_PLAYERS, LEVELS } from "../../tools/site/src/asked.ts";
 import { readSaveFile, recordOf, saveFile } from "../../tools/site/src/files.ts";
-import { LEVELS as MENU } from "../../src/cli/levels.ts";
+import { PLAYERS_LEVELS } from "../../src/cli/players.ts";
 
 describe("the address", () => {
   it("starts the players' game, and a level only from the list", () => {
@@ -10,7 +10,7 @@ describe("the address", () => {
     expect(argsFor("?level=narrows")).toEqual([...FOR_PLAYERS, "narrows"]);
     for (const no of ["?level=pilots-channel", "?level=--dev", "?level=demo", "?args=--dev", "?level=narrows%20--dev", "?dev&seed=3", "?level="]) expect(argsFor(no), no).toEqual(FOR_PLAYERS);
   });
-  it("every level on the list is one that the game's menu has", () => { for (const l of LEVELS) expect(MENU.map((x) => x.name), l).toContain(l); });
+  it("the list is what the players' menu offers, lessons and all", () => expect([...LEVELS].sort()).toEqual(PLAYERS_LEVELS.map((l) => l.name).sort()));
   it("the deck is asked for in its older view, or lightly drawn, and no other way", () => {
     expect(deckQuery("?view=old&level=hoy")).toBe("?view=old"); expect(deckQuery("?view=new&quality=low")).toBe("?view=new&quality=low");
     expect(deckQuery("?bench&view=x&quality=high")).toBe("");

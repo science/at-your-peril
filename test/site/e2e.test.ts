@@ -12,7 +12,7 @@ import { serveSite } from "./serve.ts";
 const RUN = process.env.SITE_E2E === "1", WHICH = process.env.SITE_BROWSER ?? "chromium";
 const LONG = { timeout: 90_000 };
 
-describe.skipIf(!RUN)(`the public site, in ${WHICH}`, () => {
+describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
   let browser: Browser, url = process.env.SITE_URL ?? "", close = async (): Promise<void> => {};
   const errors: string[] = [], strangers: string[] = [];
   beforeAll(async () => {

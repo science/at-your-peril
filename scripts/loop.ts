@@ -102,7 +102,7 @@ export function changedTests(main = "main"): Map<string, Changed> {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   /** What runs the tests that a variable switches on, where test.sh has a word for it. Staging runs none of them. */
-  const run: Record<string, (file: string) => string> = { DECK_E2E: (f) => `./scripts/test.sh deck ${f}`, VIZ_E2E: () => "./scripts/test.sh viz" };
+  const run: Record<string, (file: string) => string> = { DECK_E2E: (f) => `./scripts/test.sh deck ${f}`, VIZ_E2E: () => "./scripts/test.sh viz", SITE_E2E: () => "./scripts/test.sh site" };
   let n = 0, off = 0;
   for (const [file, t] of changedTests(process.argv[2])) {
     for (const l of t.lines) { console.log(`${file}:${l}`); n++; }
