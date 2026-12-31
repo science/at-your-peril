@@ -15207,7 +15207,7 @@
         "keep her fast",
         "pass another lashing",
         "more grapnels",
-        "lash her alongside",
+        "make her fast alongside",
         "don't let her get away",
         "hold her fast"
       ],
@@ -15219,7 +15219,7 @@
       "id": "fast-cut",
       "section": "deck",
       "status": "active",
-      "canonical": "cut her clear",
+      "canonical": "cut her loose",
       "expect": {
         "kind": "directive",
         "intent": {
@@ -15228,8 +15228,8 @@
         }
       },
       "lexicon": [
-        "cut her clear",
-        "cut the lashings",
+        "cut her loose",
+        "cut her lashings",
         "cut us loose",
         "get us clear of her"
       ],
