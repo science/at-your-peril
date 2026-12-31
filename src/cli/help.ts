@@ -1377,7 +1377,9 @@ size, nobody hurt yet, and you may beat her with the guns or lay her aboard
                             reach. "Board her" alone is on the quarter
   stand by to board         told off now, and in the waist as you touch her
   repel boarders            the same, for wherever she touches you
-She may come and board you, if you have lost a good many men: you are told that she means to.
+She may come and board you, if she sees many of you fall, or is losing: you are told that she
+means to, and when her boarders leave her guns for it. Or she may not have you: she hauls off as you
+come, and cuts the ropes if you get hold of her. Hurt her masts first (aim at her rigging).
 Clear of each other again you are back at the guns, and may board her a second time.
 Once she is fast alongside, the orders are those of "help boarders".
 ${more("boarders.md")}`,

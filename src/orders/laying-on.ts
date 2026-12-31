@@ -170,7 +170,7 @@ export function mindsOf(world: World, b: HandToHand, tell: Tell): void {
 function minds(world: World, v: Vessel, her: Vessel, c: Captain, m: BoardMind, range: number, tell: Tell, b: HandToHand): void {
   lookOver(world, v, her, m);
   if (!c.fighting) return;
-  const f = factsFor(world, v, her, m, c.temperament === "careful"), w = weigh(f);
+  const f = factsFor(world, v, her, m, c.temperament === "careful"), w = (m.weighed = weigh(f));
   if (shyOf(f)) m.shy = true; else delete m.shy;
   if (c.boarding) {
     // With a rope's length between them he does not think better of it, whatever the watch says or he sees.

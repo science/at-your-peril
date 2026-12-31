@@ -5,6 +5,8 @@ import { alertsOf, createSession, execute, type Session } from "../../src/cli/se
 import { captainOf } from "../../src/orders/captain.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { woundCaptain } from "../../src/orders/wounded.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
+import { stepWorld } from "../../src/orders/world.ts";
 import { boardingReport } from "../../src/present/boarding-words.ts";
 
 const fresh = (seed: number) => createSession(handToHandLevel(seed), { scenario: "hand-to-hand", seed, autoPause: "normal" });
@@ -28,6 +30,19 @@ describe("an open-sea fight, played", () => {
     expect(say(s, ASK)).toMatch(/board her on the quarter/);
     captainOf(s.clock.world.ships[1]!)!.boarding = true;
     expect(say(s, ASK)).toMatch(/load with grape/);
+  });
+  it("asked while she keeps away from us, or waits for us at her rail, he says what is to be done about it; and his people's order is read", () => {
+    const s = fresh(1), w = s.clock.world, m = captainOf(w.ships[1]!)!.mind!;
+    say(s, "board her on the quarter"); m.fears = { since: w.t, last: w.t };
+    expect(say(s, ASK)).toMatch(/hauling off|keeps away/);
+    m.stands = true;
+    expect(say(s, ASK)).toMatch(/at her rail[^()]*\(load with grape/);
+  });
+  it("the god view has what her captain makes of boarding: the odds as he counts them, and his reasons", () => {
+    const w = handToHandLevel(1);
+    for (let i = 0; i < 30; i++) stepWorld(w);
+    const mind = snapshot(w).ships.find((x) => x.id === w.ships[1]!.id)!.mind!;
+    expect(mind.boards!.odds).toBeGreaterThan(0.5); expect(mind.boards!.goes).toBe(false); expect(mind.boards!.reasons).toEqual([]);
   });
   it("every order he puts in a captain's mouth is read, in three fights", () => {
     for (const seed of [1, 2, 3]) {

@@ -45,6 +45,8 @@ export interface BoardMind {
   /** She comes at him and he will not have it: since when, and when he last saw it. He can't get away from her: he waits for her. */
   fears?: { since: number; last: number };
   stands?: true;
+  /** As he last weighed it, for the god view. */
+  weighed?: Weighed;
   /** What has been told of him, once. */
   said: Partial<Record<"shies" | "waits", true>>;
 }
