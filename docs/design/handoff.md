@@ -17,6 +17,12 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## The raiding week by hours (T290, 2026-12-30; WP1 to WP5 built)
 
+## The pictures' night runner (2026-12-30)
+
+`tools/scene/night/night.py` takes a list of shots through every stage, from a face that is not made yet to the page where the user judges. It goes on where it was stopped. The stages are in `plan.py`, the guards in `guards.py`, the contact sheets in `pages.py`, the words for the paint in `words.py`; tests in `test/scene/night_test.py`. The instructions, for an agent that knows nothing of it, are `how-a-picture-is-made.md`; the list for its first night is `night-pictures.md`. It was landed before it had run Blender, Unreal or the paint for a real picture. `paint.ts` now stops at $35 in all, and a second paint job at the same time is refused.
+
+## The raiding week by hours (T290, 2026-12-30; WP1 to WP4 built)
+
 - **Built:** every new week of mission 2, in the career and by `npm start the-week`, goes by hours, and by a plan that the captain lays off in legs on the chart of the bay. It was three choices of two days each. The plan is `the-weeks-plan.md`; how it is built, where it lives, the ESTIMATES and the figures before and after are in `the-weeks-plan-as-built.md`.
 - **How a week is known:** `Week.hours` is there, or it is an older one. A save with `three` and no `hours` goes on by three choices, and one with neither has a choice each morning. In a test, `delete week.hours` makes an older week of a new one.
 - **In a week by hours `reportDay` does not turn the day.** It writes down what was done and the hours owed for it, and `settleUp` or `carryOn` (`week-carry.ts`) tells them off. So `while (w.day < 5) reportDay(w, ...)` never ends on such a week: a test did this, and hung.
