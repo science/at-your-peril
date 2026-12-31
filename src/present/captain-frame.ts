@@ -26,6 +26,7 @@
 import { soundingLines } from "./soundings.ts";
 import { holesSeenWithin } from "../orders/seen.ts";
 import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
+import { deckSeen, type DeckSeen } from "./deck-seen.ts";
 import { landPlace, type LandPlace } from "./land.ts";
 import { landmarksSeen, landShapes, type LandmarkSeen } from "./landmarks.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
@@ -172,6 +173,8 @@ export interface PovFrame {
   night?: NightSeen;
   /** Her anchors in use as the captain knows them: the slate's lines, and the cables and buoys the deck draws (A11). */
   anchors?: AnchorsSeen;
+  /** With an enemy fast alongside or coming at us to board: the people on both decks, as he sees them (deck-seen.ts, B9). In those levels alone. */
+  fight?: DeckSeen;
 }
 
 export interface OwnShip {
@@ -342,8 +345,11 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     ...(world.coast && soundingLines(world).length ? { soundings: soundingLines(world) } : {}),
     anchors: anchorsSeen(world, me),
     ...((world.nightFleet || world.patrol || world.cliff) && me === ours(world) ? { night: nightSeen(world)! } : {}),
+    ...fightOf(world, me),
   });
 }
+
+const fightOf = (world: World, me: Vessel): Pick<PovFrame, "fight"> => { const fight = me === ours(world) ? deckSeen(world) : null; return fight ? { fight } : {}; };
 
 /** A study through the glass as the frame carries it: course to the point, speed to the half knot, harm in words. */
 function studySeen(s: Study): NonNullable<SeenThing["study"]> {
