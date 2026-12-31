@@ -81,8 +81,8 @@ describe("two others", () => {
 
 describe("what the blow does", () => {
   it("at four knots abreast the main chains: her jib-boom goes, and our bulwark, and more; the officers say so in a line", () => {
-    const w = meeting({ kn: 4, at: [-6, -4.6], heading: 90 });
-    const events = sail(w, 40);
+    const w = meeting({ kn: 4, at: [-6, -4.6], heading: 90, off: 18 });
+    const events = sail(w, 60);
     const harm = events.filter((e) => e.type === "BlowHarm").flatMap((e) => e.data!.items as { ship: string; what: string }[]);
     expect(harm.some((h) => h.ship === "brig" && h.what === "jib-boom")).toBe(true);
     expect(harm.some((h) => h.ship === ours(w).id && h.what === "bulwark")).toBe(true);

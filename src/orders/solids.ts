@@ -11,8 +11,8 @@
  * - `world.solids.hurt[id]`: bulwarks stove and chains carried away, by place (B1: a bulwark down is no cover there).
  *
  * **The harm, in the order things meet it.** All ESTIMATES, written with their reasons before anything was measured:
- * - A spar bears WORK joules for each cubic metre of it that stands out, and then breaks. The jib-boom goes, then the bowsprit.
- *   What a spar bore is taken from the blow, and the ships come on with the rest. Bent by more than half of what
+ * - A spar run against a ship's side bears WORK joules for each cubic metre of it that stands out, and then breaks. The jib-boom goes,
+ *   then the bowsprit. (In her shrouds it is held as a spring and breaks by bending: `holds.ts`.) What it bore is taken from the blow, and the ships come on with the rest. Bent by more than half of what
  *   it bears, it is sprung, and weaker for the wind too.
  * - Of the energy lost where the hulls meet, half (UPPER) goes into the upper works, for the head and the catheads stand out over
  *   the wales and meet the bulwark as the stem meets the side; the wales and the timbers take the other half, and only give.
@@ -97,6 +97,8 @@ export interface Hurt {
   bulwarks: PlaceOn[];
   /** The chains and shrouds of a mast carried away, on one side. */
   chains: { mast: Exclude<MastId, "bowsprit">; side: "starboard" | "larboard" }[];
+  /** How many of a mast's shrouds have parted on a side, by "<mast>:<side>" (holds.ts). */
+  shrouds?: Record<string, number>;
   /** What each of her parts bears, against the ordinary (drawn the first time it is struck). */
   strength: Record<string, number>;
 }
@@ -108,8 +110,6 @@ export interface Solids {
   lost: Record<string, number>;
   /** When our people were last told, or would have been, that two others were foul of each other. */
   foul: Record<string, number>;
-  /** A bowsprit in a mast's rigging, by "<whose>:<in whose>": said once while it lies there. */
-  against: Record<string, Exclude<MastId, "bowsprit">>;
   dice?: Rng;
 }
 
@@ -117,7 +117,7 @@ export interface Solids {
 export interface HarmItem {
   /** Whose. */
   ship: string;
-  what: "jib-boom" | "bowsprit" | "bulwark" | "chains" | "mast" | "hull";
+  what: "jib-boom" | "bowsprit" | "bulwark" | "chains" | "shrouds" | "mast" | "hull";
   /** Only strained: a spar sprung, a mast weakened. */
   sprung?: true;
   mast?: Exclude<MastId, "bowsprit">;
@@ -134,7 +134,7 @@ export interface Across extends Over {
   against: Exclude<MastId, "bowsprit"> | null;
 }
 
-const lying = (v: Vessel): Lying => ({ x: v.ship.x, y: v.ship.y, heading: v.ship.heading, cls: v.cls, lost: v.ship.sectionsLost });
+export const lying = (v: Vessel): Lying => ({ x: v.ship.x, y: v.ship.y, heading: v.ship.heading, cls: v.cls, lost: v.ship.sectionsLost });
 
 /**
  * Every bowsprit that lies over another ship's deck now, ours or anyone's. From the ships' poses alone, so it may be asked
@@ -177,7 +177,7 @@ function reachOf(cls: ShipClass): number {
   if (r === undefined) reaches.set(cls, (r = Math.max(Math.hypot(cls.hull.lwl / 2, cls.hull.beam / 2), sparsOf(cls, {})?.end ?? 0)));
   return r;
 }
-const near = (a: Vessel, b: Vessel, spare: number): boolean => {
+export const near = (a: Vessel, b: Vessel, spare: number): boolean => {
   const dx = a.ship.x - b.ship.x, dy = a.ship.y - b.ship.y, r = reachOf(a.cls) + reachOf(b.cls) + spare;
   return dx * dx + dy * dy <= r * r;
 };
@@ -188,9 +188,9 @@ const CLOSES = 6;
 export const solid = (world: World, v: Vessel): boolean => !v.cls.boat && !world.watched?.[v.id];
 
 /** A prize made fast to us is held where she lies (`holdPrize`): she touches, and is not pushed off. */
-const lashed = (world: World, a: Vessel, b: Vessel): boolean => a === world.ships[0] && !!world.boardPrize?.lashed && world.boardPrize.target === b.id;
+export const lashed = (world: World, a: Vessel, b: Vessel): boolean => a === world.ships[0] && !!world.boardPrize?.lashed && world.boardPrize.target === b.id;
 
-function moving(world: World, v: Vessel): Moving {
+export function moving(world: World, v: Vessel): Moving {
   const { ship, cls } = v, m = cls.hull.displacement + (ship.water ?? 0), g = groundVelocity(ship, streamAt(world, ship));
   return {
     x: ship.x, y: ship.y, heading: ship.heading, east: g.east, north: g.north, r: ship.r,
@@ -217,9 +217,9 @@ export interface Met {
 
 /** After every ship has sailed the step, and before anything is made of where they lie: `was` is where each began it. */
 export function stepSolids(world: World, ships: readonly { v: Vessel; was: Pose }[]): Met {
-  const st = (world.solids ??= { touching: {}, hurt: {}, lost: {}, foul: {}, against: {} }), t = world.t + DT;
+  const st = solidsIn(world), t = world.t + DT;
   const met: Met = { begun: [], ended: [], events: [] };
-  const seen = new Set<string>(), leaning = new Set<string>();
+  const seen = new Set<string>();
   for (let i = 0; i < ships.length; i++) {
     const a = ships[i]!;
     if (!solid(world, a.v)) continue;
@@ -227,13 +227,14 @@ export function stepSolids(world: World, ships: readonly { v: Vessel; was: Pose 
       const b = ships[j]!;
       if (!near(a.v, b.v, CLOSES) || !solid(world, b.v)) continue;
       const key = `${a.v.id}|${b.v.id}`;
-      const list = meetings(lying(a.v), lying(b.v)), A = moving(world, a.v), B = moving(world, b.v);
+      // A bowsprit in the shrouds is held as a spring (holds.ts), and is no blow.
+      const list = meetings(lying(a.v), lying(b.v)).filter((m) => m.what !== "rigging"), A = moving(world, a.v), B = moving(world, b.v);
       const held = lashed(world, a.v, b.v);
-      const blows = held ? [] : collide(a.was, A, b.was, B, DT, list.map((m) => ({ ...m.pair, ...bears(world, st, a.v, b.v, m) })));
+      const blows = held ? [] : collide(a.was, A, b.was, B, DT, list.map((m) => ({ ...m.pair, ...bears(world, a.v, b.v, m) })));
       const apart = !held && part(A, B, list.filter((m) => m.what === "hulls").map((m) => m.pair));
       if (blows.length || apart) { settle(world, a.v, A); settle(world, b.v, B); }
       for (const x of blows) st.lost[key] = (st.lost[key] ?? 0) + x.lost;
-      const items = blows.flatMap((x) => harm(world, st, a.v, b.v, list[x.pair]!, x));
+      const items = blows.flatMap((x) => harm(world, a.v, b.v, list[x.pair]!, x));
       if (items.length) {
         met.events.push({ to: [a.v.id, b.v.id], event: { t, type: "BlowHarm", significance: items.some((x) => x.ship === world.ships[0]!.id && x.what !== "bulwark") ? 3 : 2, data: { a: a.v.id, b: b.v.id, items } } });
       }
@@ -253,19 +254,9 @@ export function stepSolids(world: World, ships: readonly { v: Vessel; was: Pose 
           met.ended.push(now);
         }
       }
-      for (const [own, other] of [[a.v, b.v], [b.v, a.v]] as const) {
-        const mast = rigging(lying(own), lying(other)), of = `${own.id}:${other.id}`;
-        if (!mast) continue;
-        leaning.add(of);
-        if (st.against[of] === mast) continue;
-        st.against[of] = mast;
-        const o = liesOver(lying(own), lying(other));
-        met.events.push({ to: [own.id, other.id], event: { t, type: "BowspritFoul", significance: 2, data: { of: own.id, over: other.id, mast, spar: sparsOf(own.cls, own.ship.sectionsLost)!.spar, ...(o ? { place: o.enters.place, side: o.enters.side } : {}) } } });
-      }
     }
   }
   for (const [key, x] of Object.entries(st.touching)) if (!seen.has(key)) { delete st.touching[key]; met.ended.push(x); }
-  for (const of of Object.keys(st.against)) if (!leaning.has(of)) delete st.against[of];
   // Two others foul of each other: told once.
   const us = world.ships[0]!.id;
   for (const x of met.begun) if (x.a !== us) {
@@ -290,16 +281,20 @@ function whereOn(v: Vessel, at: { x: number; y: number }, pose: Pose = v.ship): 
 
 // --- The harm -----------------------------------------------------------------------------------------------
 
-const hurtOf = (st: Solids, v: Vessel): Hurt => (st.hurt[v.id] ??= { bulwarks: [], chains: [], strength: {} });
+const solidsIn = (world: World): Solids => (world.solids ??= { touching: {}, hurt: {}, lost: {}, foul: {} });
+export const hurtOf = (world: World, v: Vessel): Hurt => (solidsIn(world).hurt[v.id] ??= { bulwarks: [], chains: [], strength: {} });
+
+/** The dice of ships that meet and hold, their own. */
+export const diceOf = (world: World): Rng => (solidsIn(world).dice ??= new Rng(seedFor(world.rng, "solids")));
 
 /** This very part's strength against the ordinary, drawn once. */
-function strengthOf(world: World, st: Solids, v: Vessel, name: string): number {
-  const h = hurtOf(st, v);
-  return (h.strength[name] ??= 1 - VARIES + 2 * VARIES * (st.dice ??= new Rng(seedFor(world.rng, "solids"))).next());
+export function strengthOf(world: World, v: Vessel, name: string): number {
+  const h = hurtOf(world, v);
+  return (h.strength[name] ??= 1 - VARIES + 2 * VARIES * diceOf(world).next());
 }
 
 /** In a copy run ahead nothing is hurt, and no dice are thrown. */
-const hurts = (world: World): boolean => !world.forecast && !world.sailedOnly;
+export const hurts = (world: World): boolean => !world.forecast && !world.sailedOnly;
 
 /** The mainmast's thickness (m), or in a vessel that has none the thickest of her masts'. */
 function mainThick(cls: ShipClass): number {
@@ -307,13 +302,17 @@ function mainThick(cls: ShipClass): number {
   return (lower.find((s) => s.mast === "main") ?? lower[0])?.diameter ?? 0.3;
 }
 
+/** How thick her bowsprit is at the stem, and her jib-boom at the bowsprit's cap (m). */
+export const bowspritThick = (cls: ShipClass): number => BOWSPRIT_THICK * mainThick(cls);
+export const jibBoomThick = (cls: ShipClass): number => JIBBOOM_THICK * bowspritThick(cls);
+
 const wood = (length: number, thick: number): number => TAPER * (Math.PI / 4) * thick * thick * length;
 
 /** What a sound spar of this class bears (J): the bowsprit from the stem out, the jib-boom beyond it. */
 export function sparBears(cls: ShipClass, spar: "bowsprit" | "jib-boom"): number {
   const s = sparsOf(cls, {});
   if (!s) return 0;
-  const thick = BOWSPRIT_THICK * mainThick(cls);
+  const thick = bowspritThick(cls);
   return WORK * (spar === "bowsprit" ? wood(s.bowspritEnd - s.from, thick) : wood(s.end - s.bowspritEnd, JIBBOOM_THICK * thick));
 }
 /** What a lower mast bears once its shrouds are gone (J). */
@@ -332,28 +331,28 @@ const outermost = (v: Vessel): { spar: "bowsprit" | "jib-boom"; section: string 
 };
 
 /** The energy a pair of bodies bears before it breaks: a spar's; nothing for hull against hull. */
-function bears(world: World, st: Solids, a: Vessel, b: Vessel, m: Meeting): { bears?: number } {
+function bears(world: World, a: Vessel, b: Vessel, m: Meeting): { bears?: number } {
   if (!m.of || !hurts(world)) return {};
   const v = m.of === "a" ? a : b, o = outermost(v);
   if (!o) return {};
-  return { bears: sparBears(v.cls, o.spar) * strengthOf(world, st, v, o.section) * (v.ship.wounded?.[o.section] ?? 1) };
+  return { bears: sparBears(v.cls, o.spar) * strengthOf(world, v, o.section) * (v.ship.wounded?.[o.section] ?? 1) };
 }
 
 /** A section and all above it gone over the side. */
-function lose(world: World, v: Vessel, section: string): void {
+export function lose(world: World, v: Vessel, section: string): void {
   if (v.ship.sectionsLost[section]) return;
   overTheSide(world, v, carryAway(v.ship, v.cls, section), true);
   if (v.ship.wounded) delete v.ship.wounded[section];
 }
 
 /** What one blow breaks, worked upon the ships. */
-function harm(world: World, st: Solids, a: Vessel, b: Vessel, m: Meeting, blow: Blow): HarmItem[] {
+function harm(world: World, a: Vessel, b: Vessel, m: Meeting, blow: Blow): HarmItem[] {
   if (!hurts(world)) return [];
   if (m.of) {
     const v = m.of === "a" ? a : b, o = outermost(v);
     if (!o) return [];
     if (blow.broke) { lose(world, v, o.section); return [{ ship: v.id, what: o.spar }]; }
-    const share = blow.lost / Math.max(1, sparBears(v.cls, o.spar) * strengthOf(world, st, v, o.section));
+    const share = blow.lost / Math.max(1, sparBears(v.cls, o.spar) * strengthOf(world, v, o.section));
     if (share <= SPRUNG) return [];
     const was = v.ship.wounded?.[o.section] ?? 1;
     (v.ship.wounded ??= {})[o.section] = Math.max(0.1, was - (share - SPRUNG));
@@ -363,13 +362,13 @@ function harm(world: World, st: Solids, a: Vessel, b: Vessel, m: Meeting, blow: 
   const onA = whereOn(a, blow.at, blow.poseA), onB = whereOn(b, blow.at, blow.poseB);
   const gA = GIVES[onA.part], gB = GIVES[onB.part], all = gA + gB;
   if (all === 0) return [];
-  return [...works(world, st, a, onA, (blow.lost * gA) / all), ...works(world, st, b, onB, (blow.lost * gB) / all)];
+  return [...works(world, a, onA, (blow.lost * gA) / all), ...works(world, b, onB, (blow.lost * gB) / all)];
 }
 
 /** What of a ship is broken by this much energy (J) falling to her, at this place of her side. */
-function works(world: World, st: Solids, v: Vessel, on: TouchOn, energy: number): HarmItem[] {
+function works(world: World, v: Vessel, on: TouchOn, energy: number): HarmItem[] {
   if (energy < A_RUB) return [];
-  const out: HarmItem[] = [], h = hurtOf(st, v), cls = v.cls, { x, y, place, side } = on, where: PlaceOn = { x, y, place, side };
+  const out: HarmItem[] = [], h = hurtOf(world, v), cls = v.cls, { x, y, place, side } = on, where: PlaceOn = { x, y, place, side };
   const r = rulingsOf(v);
   // The timbers of her side.
   const oak = scantlingsOf(cls).side / (0.42 * (BRIG_BEAM / 11.68));
@@ -380,7 +379,7 @@ function works(world: World, st: Solids, v: Vessel, on: TouchOn, energy: number)
   }
   let left = energy * UPPER;
   if (!h.bulwarks.some((b) => b.side === side && Math.abs(b.x - x) < SAME_PLACE)) {
-    const takes = bySize(cls, BULWARK) * strengthOf(world, st, v, `bulwark:${side}:${Math.round(x / SAME_PLACE)}`);
+    const takes = bySize(cls, BULWARK) * strengthOf(world, v, `bulwark:${side}:${Math.round(x / SAME_PLACE)}`);
     if (left < takes) return out;
     left -= takes;
     h.bulwarks.push(where);
@@ -392,7 +391,7 @@ function works(world: World, st: Solids, v: Vessel, on: TouchOn, energy: number)
   const lower = mast && cls.sections.find((s) => s.mast === mast.id && s.level === 0);
   if (!mast || !lower || v.ship.sectionsLost[lower.id]) return out;
   if (!h.chains.some((c) => c.mast === mast.id && c.side === side)) {
-    const takes = bySize(cls, CHAINS) * strengthOf(world, st, v, `chains:${mast.id}:${side}`);
+    const takes = bySize(cls, CHAINS) * strengthOf(world, v, `chains:${mast.id}:${side}`);
     if (left < takes) return out;
     left -= takes;
     h.chains.push({ mast: mast.id, side });
@@ -400,7 +399,7 @@ function works(world: World, st: Solids, v: Vessel, on: TouchOn, energy: number)
     if (!r.stays.some((s) => s.mast === mast.id)) r.stays.push({ mast: mast.id, done: 0, at: world.t });
     out.push({ ship: v.id, what: "chains", mast: mast.id, on: where });
   }
-  const took = left / (mastBears(cls, mast.id) * strengthOf(world, st, v, lower.id));
+  const took = left / (mastBears(cls, mast.id) * strengthOf(world, v, lower.id));
   if (took < 0.05) return out;
   const stands = (v.ship.wounded?.[lower.id] ?? 1) - took;
   if (stands <= 0) { lose(world, v, lower.id); out.push({ ship: v.id, what: "mast", mast: mast.id }); }

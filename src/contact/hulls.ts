@@ -133,8 +133,8 @@ function manifold(P: Poly, Q: Poly, within = TOUCH): Manifold | null {
   return { gap, n, points };
 }
 
-/** How the ship's speed is changed by an impulse of (px, py) at a place `rx`, `ry` from her centre, on the heading she has at it. */
-function change(m: Moving, h: number, rx: number, ry: number, px: number, py: number): [number, number, number] {
+/** How a ship's speed is changed by an impulse of (px, py) at a place `rx`, `ry` from her centre, on the heading she has at it. */
+export function change(m: Moving, h: number, rx: number, ry: number, px: number, py: number): [number, number, number] {
   if (m.fixed) return [0, 0, 0];
   const s = Math.sin(h), c = Math.cos(h);
   const ahead = (px * s + py * c) / m.mx, across = (px * c - py * s) / m.my;

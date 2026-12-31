@@ -16,6 +16,7 @@ import { lieOnOars, runToStop, stepSweeps, STOPPED, type SweepsAt, type SweepsRe
 import { stepNerve } from "./nerve.ts";
 import { stepRemedies, type Remedies } from "./remedies.ts";
 import { solid, stepSolids, type Met, type Solids } from "./solids.ts";
+import { stepCatches, stepHolds, type Holds } from "./holds.ts";
 import { stepDisguise, type Disguise } from "./disguise.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
@@ -213,6 +214,8 @@ export interface World {
   boarding?: true;
   /** With `boarding`: the ships that touch, and what blows have done to each (solids.ts). Begun at the first step. */
   solids?: Solids;
+  /** With `boarding`: grapnels, lashings and fouled gear between ships, and the men at them (holds.ts). */
+  holds?: Holds;
   /** Our captain wounded and carried below (--nerve; wounded.ts): out of the fight for the rest of the mission. */
   wounded?: Wound;
   /**
@@ -791,6 +794,7 @@ export function stepWorld(world: World): GameEvent[] {
   const towing = stepTows(world);
   towing.push(...stepSweeps(world)); // the sweeps' push and turn (sweeps.md), set with the other pulls
   towing.push(...stepAnchors(world)); // cables to anchors on the bottom (anchors.ts, anchoring.md A2)
+  const held = world.boarding ? stepHolds(world) : null; // grapnels, lashings, fouled gear (holds.ts)
   steerTow(world, me);
   towing.push(...allowForTow(world, me));
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
@@ -834,6 +838,7 @@ export function stepWorld(world: World): GameEvent[] {
   });
   // Ships that are solid (--boarding; solids.ts): each pair that meets shoves, turns and hurts the other.
   const met = world.boarding ? stepSolids(world, [{ v: me, was: prev }, ...others]) : null;
+  if (met) met.events.push(...held!, ...stepCatches(world, met));
   world.t += DT;
   const t = world.t;
   for (const o of world.objects) if (o.motion) stepMotion(o, DT, streamAt(world, o), world.wind.meanDir);

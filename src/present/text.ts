@@ -616,6 +616,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return mine ? `Our ${spar} is over ${theOf(other)}'s ${place || "deck"}, sir, and foul of her ${d.mast} shrouds.`
         : `${capital(theOf(other))}'s ${spar} is in over our ${place || "side"}, sir, and foul of the ${d.mast} shrouds.`;
     }
+    case "HoldFast": case "HoldParted": case "HoldsCut": case "HoldsGivenUp": return holdWords(world, e.type, d);
     case "ShipsFoul": {
       const a = spokenName(world, String(d.a)), b = spokenName(world, String(d.b));
       return a && b ? `${capital(theOf(a))} and ${theOf(b)} have run aboard of each other, sir!` : null;
@@ -2622,6 +2623,7 @@ function blowWords(world: World, items: readonly HarmItem[]): string | null {
         : i.what === "bowsprit" ? `${whose} bowsprit is ${i.sprung ? "sprung" : "gone"}`
         : i.what === "bulwark" ? `${whose} bulwark is stove in${at}`
         : i.what === "chains" ? `${whose} ${i.on?.side ?? ""} ${i.mast} chains are carried away`
+        : i.what === "shrouds" ? `two of ${whose} ${i.on?.side ?? ""} ${i.mast} shrouds have parted`
         : i.what === "mast" ? `${whose} ${i.mast}mast ${i.sprung ? "is sprung" : "has gone by the board"}`
         : `${whose} side is stove near the water${at}`);
     }
@@ -2629,4 +2631,28 @@ function blowWords(world: World, items: readonly HarmItem[]): string | null {
   if (!said.length) return null;
   const last = said.pop()!, line = said.length ? `${said.join(", ")}, and ${last}` : last;
   return `${capital(line)}, sir.`;
+}
+
+/** Grapnels, lashings and fouled gear between two ships, ours one of them (holds.ts). */
+function holdWords(world: World, type: string, d: Record<string, unknown>): string | null {
+  const us = ours(world).id, mine = d.by === us, her = spokenName(world, String(mine ? d.other : d.by)), name = her ? theOf(her) : "the other", kind = String(d.kind);
+  if (type === "HoldFast") {
+    if (kind === "grapnel") return mine ? `A grapnel's fast in ${name}, sir, from the ${d.place}. Hauling in.` : `${capital(name)} has a grapnel into us, sir, and is hauling in.`;
+    if (kind === "lashing") {
+      if (!d.bowsprit) return mine ? `She's lashed to us, sir, side to side.` : `${capital(name)}'s people have lashed us to her, sir.`;
+      const whose = d.bowsprit === us ? "our bowsprit" : "her bowsprit", under = d.bowsprit === us ? "her" : "our";
+      return mine ? `${capital(whose)} is lashed to ${under} ${d.mast}mast, sir.` : `${capital(name)}'s people have lashed ${whose} to ${under} ${d.mast}mast, sir.`;
+    }
+    if (kind === "anchor") return mine ? `Our anchor has hooked in her ${d.mast} shrouds, sir.` : `Her anchor has hooked in our ${d.mast} shrouds, sir.`;
+    return `Our yards are locked with ${name}'s, sir.`;
+  }
+  if (type === "HoldParted") {
+    const what = kind === "grapnel" ? `${mine ? "A" : "One of her"} grapnel${mine ? "'s line" : " lines"} has parted` : kind === "lashing" ? "The lashing has parted" : kind === "yards" ? "The yards have torn clear"
+      : kind === "anchor" ? `${mine ? "Our" : "Her"} anchor has torn out` : `${mine ? "Our" : "Her"} bowsprit has torn clear`;
+    return `${what}, sir${d.fast ? ". She's fast yet" : ", and nothing holds her"}.`;
+  }
+  if (type === "HoldsCut") return mine ? "All's cut, sir. Nothing holds us to her." : `${capital(name)}'s people have cut everything, sir.`;
+  if (!mine) return null;
+  if (d.what === "grapnels") return "She's out of reach of the grapnels, sir. I've left off throwing.";
+  return `We couldn't pass the lashing, sir: ${d.why === "no bowsprit" ? "the bowsprit's drawn clear" : d.why === "mast gone" ? "the mast's gone" : "she's drawn off"}.`;
 }
