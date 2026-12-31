@@ -518,7 +518,7 @@ What captains did next, by the accounts, and whether our captain could do it bef
 Items 1, 2, 4 and 5 and the clock are built (`rally` and `hurtThere` in `boarding.ts`; `boarding-guns.ts`). Hauling her in again waits for B4's holds, below. Measured with 40 seeds each, after a first rush that went at once and so was mostly beaten:
 
 - *Nothing more is done:* settled within 40 minutes in 20 of 100. This was the dull half-hour.
-- *Rallied, more grape, and over again:* settled in 55 (she is carried in 15 and strikes in 40), after 23 minutes on average, with 29 of ours down. Measured again after B5's first changes, with soldiers in a careful captain's tops: settled in 68 (23 and 45), with 29 down. The two runs differ by no more than 40 seeds can.
+- *Rallied, more grape, and over again:* settled in 55 (she is carried in 15 and strikes in 40), after 23 minutes on average, with 29 of ours down. Measured again after B5's first changes, with soldiers in a careful captain's tops: settled in 68 (23 and 45), with 29 down. The two runs differ by no more than 40 seeds can. **(Measured with the fault that let a fight stand still for ever; see "A fight that never ended" for the figures that replace these.)**
 - *Cut clear, and fought with the guns:* she strikes in 73, after 40 minutes, with 48 of ours down.
 
 So there are two roads, and they differ: one is quicker and cheaper, and leaves nearly half undecided; the other is slower and surer, and costs many more men. Both ships were fought by the coded captains after they parted, and a player may do better or worse.
@@ -589,8 +589,8 @@ None of this touches the fight on deck of B1, which has its own guns. It matters
 
 - **The great guns with the sides touching.** With `--boarding`, a broadside at half a metre strikes with all nine balls and puts down 17 men, 2 a ball. Before, it struck nothing. When she lies a third of a length ahead seven of the nine guns bear and strike. At 30 metres and beyond nothing has changed. My first rule laid every gun on what is square before it, and the guns at the ends then missed her fine bow and stern at 30 metres. So a gun is laid on her middle as before, unless it cannot be trained so far.
 - **Grape still does nearly nothing at five metres,** for the reason given above: it goes into her side.
-- **The marines in the tops.** 40 seeds each. After grape as before: carried 48, struck 20, still going on 30, ours down 20. The same with half the marines aloft: **carried 60, struck 23, still going on 18, ours down 16.** It is a help, and does not decide it. Muskets from the tops with no boarders and no grape: she strikes in 10.
-- **"Fire at her officers"** made no difference that 40 fights can show: carried 43, struck 25. Her captain falls sooner, and fewer of her men fall. It is kept, because a captain may want it, and nobody advises it.
+- **The marines in the tops.** 40 seeds each. After grape as before: carried 48, struck 20, still going on 30, ours down 20. The same with half the marines aloft: **carried 60, struck 23, still going on 18, ours down 16.** It is a help, and does not decide it. Muskets from the tops with no boarders and no grape: she strikes in 10. **(Measured with the fault that let a fight stand still for ever; see "A fight that never ended" for the figures that replace these.)**
+- **"Fire at her officers"** made no difference that 40 fights can show: carried 43, struck 25. Her captain falls sooner, and fewer of her men fall. It is kept, because a captain may want it, and nobody advises it. **(Measured with the fault that let a fight stand still for ever; see "A fight that never ended" for the figures that replace these.)**
 - **Grape among our own people** is asked for twice and fired once. No plan was measured with it.
 - **Musketry between ships** works as it was written down, and is small. It is held to one condition that was not written: a ship's marines fire only once her captain has given the word to the great guns, so that nobody spoils false colours for him.
 - **Men at a rope or an axe** are not yet struck by it: that waits for B4's holds.
@@ -611,6 +611,25 @@ Some had been driven there while they were still told off to the guns, and the r
 **Not mended, and a question.** With the first half of the mend three fights in twelve still did not end in an hour and a half or more. One was the case just described. In the other two we are beaten: most of our gunners have run below, and in one of them ten men are left on deck with a hundred French fast alongside. The French do not come over, because by the game's rule for nerve their people are flagging too. The ships stay fast because the captain in that script passes a new lashing whenever one parts. Mr Ashby does tell him that he would send no more and that we could be rid of her. Whether a flagging crew would still walk aboard a ship with hardly anybody on her deck is a question about nerve. No rule is made for it here.
 
 **What this puts in doubt.** Every share of "still going on" given above for the two levels, and so every share beside it, was measured with this fault in. That is the figures after a beaten rush, B5's plans, and those for when she boards us. They are to be measured again, all of them, and the old ones marked. The measures against the accounts (`scripts/boarding.ts`) do not use this rule and stand.
+
+**Measured again after the mend, when we board her** (40 seeds; of 100; "going on" is after 40 minutes). These replace every earlier figure for these plans.
+
+- At once: carried 3, struck 10, parted 18, going on 70; 41 of ours down.
+- At once, the second party after: carried 18, struck 15, parted 13, going on 55; 50 down.
+- At once, then rallied and again: carried 38, struck 25, parted 3, going on 35; 33 down.
+- Beaten, then cut clear: carried 3, struck 73, parted 18, going on 8; 45 down.
+- Cut clear at once: struck 75, parted 25; 34 down.
+- Called back after two minutes: struck 10, parted 18, going on 73; 43 down.
+- After grape: carried 30, struck 30, parted 3, going on 38; 26 down.
+- After grape, by both ends: carried 60, struck 8, going on 33; 27 down.
+- After grape, with marines in the tops: carried 43, struck 35, going on 23; 19 down.
+- After grape, at her officers: carried 30, struck 23, parted 3, going on 45; 27 down.
+- After grape, then rallied and again: carried 50, struck 28, going on 23; 27 down.
+- Muskets alone, from the tops: struck 8, going on 93; 29 down.
+
+**What it changes.** Her gunners come back to their guns, so she is harder to carry by one rush and does us more harm. After grape she is carried in 30 and not 48. **What was said of the plans against each other still holds:** marines in the tops help (taken in 78 against 60, with fewer of ours down), a rally after a beaten rush settles far more than doing nothing, cutting clear settles most and costs more men than the rally, and aiming at her officers does nothing that can be shown. With 40 seeds a difference of less than about 20 in 100 is not to be relied on, and the marines' is just under that.
+
+**So a rush at once, with nothing done after it, is still undecided after forty minutes in 70 of 100.** That is the dullness spoken of above, and the mend has not cured it.
 
 ## B1's lashings joined to B4's holds, written down before it is built (2026-12-31)
 
