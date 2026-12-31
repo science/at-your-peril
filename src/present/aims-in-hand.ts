@@ -56,6 +56,7 @@ export function aimsInHand(world: World): AimWords[] {
     if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${courseWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
     if (a.turnOnly) return { id: a.about, at: a.at, words: `Her head to be turned to ${courseWords(a.heading!)}`, stands: "the sweeps are bringing it round" };
     if (a.want === "moor") return { id: a.about, at: a.at, words: `To be moored, with her head ${courseWords(a.heading!)}`, stands: a.turning !== undefined ? "the sweeps are bringing her round" : tackleOf(me).some((x) => x.where === "down") ? "the sweeps are going out" : "she is being brought to" };
+    if (a.want === "shift") return { id: a.about, at: a.at, words: "Her berth to be shifted, farther from the bank", stands: tackleOf(me).some((x) => x.where === "down") ? "the anchor is coming up" : "the sweeps are pulling her down the channel" };
     if (a.want === "lay-out") return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be carried out${a.where?.way ? ` ${a.where.way}` : ""}`, stands: "the launch is wanted for it, and is not free yet" };
     if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be let go`, stands: "its cable is being bent" };
     if (a.about === LINE) return { id: a.about, at: a.at, words: a.then?.length ? "Sail to be set, once she is on the pilot's line" : "To be pulled up to the pilot's line", stands: "the sweeps are pulling her up to it" };

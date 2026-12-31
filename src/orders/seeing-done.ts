@@ -27,6 +27,7 @@ import { quietly } from "./loudness.ts";
 import { fireSignalGun } from "./signal-gun.ts";
 import { GLASS, haulDown, hoistsOf, inSight, legible, type Hoist } from "./signals.ts";
 import { moorAim } from "./moor.ts";
+import { shiftAim } from "./shift-berth.ts";
 import { weighAim } from "./turn-first.ts";
 import { lightsShow } from "../weather/light.ts";
 import { LINE, lineAim } from "./to-the-line.ts";
@@ -104,7 +105,7 @@ export function seeDone(world: World): GameEvent[] {
     if (o?.duty === "returning" && !o.signalled && !aimAbout(world, boat.id)) keepAim(world, { about: boat.id, want: "alongside", owner: "first-lieutenant", own: true });
   }
   for (const a of [...(world.kept ?? [])]) {
-    if (a.about === ANCHORS) { out.push(...(a.want === "weigh" ? weighAim(world, a) : a.want === "moor" ? moorAim(world, a) : a.want === "lay-out" ? layOutAim(world, a) : anchorAim(world, a))); continue; }
+    if (a.about === ANCHORS) { out.push(...(a.want === "weigh" ? weighAim(world, a) : a.want === "moor" ? moorAim(world, a) : a.want === "shift" ? shiftAim(world, a) : a.want === "lay-out" ? layOutAim(world, a) : anchorAim(world, a))); continue; }
     if (a.about === LINE) { out.push(...lineAim(world, a)); continue; }
     const boat = boatVessel(world, a.about), o = boatOfficerOf(boat);
     const h = boat && unansweredTo(world, a.about);

@@ -16,6 +16,15 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## Her stern on the bank in the pilot's pool (2026-12-31)
+
+- **Found:** at anchor near the edge of the pool with her head turned out, her heel took the ground an hour after high water, in four evenings of eight for a captain who did as he was told, and nobody had foreseen it. The pilot's hour for the falling water was reckoned at the middle of the ship, and was later than the truth. The whole of it, with the measures: `the-pilots-channel.md`, "Her stern on the bank".
+- **Built** (`src/orders/shift-berth.ts`; words in `src/present/sand-words.ts`): the master's finding `stern-bank`, once for each time she anchors; the order "shift her berth" (`anchor`, `what: "shift"`), an aim in hand (`kept.ts`, `want: "shift"`): weighed, pulled down the channel under the sweeps, let go again, and her head held out (`moor.ts`). `losing-water` gives the hour of her stern where that comes first. While she is shifted, and for half a minute after an anchor is let go, the pilot does not ask for the anchor (`hisAffair`), and "what do I do now?" does not send her out. After: none of eight.
+- **Tests:** `test/orders/stern-bank.test.ts`. Help topic on the marks; `docs/player/landing.md`.
+- **Not taught to Jev** (`docs/review/rerecord-queue.md`). It is for the pilot's channel only: elsewhere it is answered with how to do it by the single orders.
+- **Found and not mended:** "weigh, then pull her ahead a hundred yards, then let go the anchor", all in one, is answered "The best bower is down already, sir" for its last part, and that part is lost.
+
+
 ## A save is written whole or not at all (2026-12-31)
 
 - **Found:** every save was written straight over the old one, so its file was empty for a moment. A browser test read a career's file just then ("Unexpected end of JSON input"); a crash or a full disk at that moment would have lost the career.

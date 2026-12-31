@@ -13,9 +13,10 @@ import { windOnBank } from "./on-the-ground.ts";
 import { ENTRY_ANGLE, entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
-import { aimAbout } from "./kept.ts";
+import { aimAbout, ANCHORS } from "./kept.ts";
 import { hisLine, LINE, lineFirst } from "./to-the-line.ts";
 import { boatName } from "./boats.ts";
+import { tackleOf } from "./anchors.ts";
 import { atFerry, ferryLeft, JOLLY, LAUNCH, shuttles, soldiersGone, soldiersOf, tooShoalFor } from "./ferry.ts";
 import { backWithFour, sendThem, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
@@ -182,6 +183,10 @@ export function channelStep(world: World): LevelStep | null {
   // Ordered to the way out already, and the sweeps at it: he is not told to have it done, though the cable holds it short (moor.ts).
   const turning = !!me.crew.moored && headOrderedOut(world);
   const landed = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land");
+  // Her berth being shifted by the master (shift-berth.ts), nobody is to have her taken out, or the anchor let go where she is.
+  if (aimAbout(world, ANCHORS)?.want === "shift" && !sand) return { aim: "The master is shifting her berth, farther from the bank. The boats go on with their work meanwhile, and will find her there." };
+  // The anchor gone, and she is not yet riding to it: "pull her up to the line" was asked of the captain then, and put by at once.
+  if (landed && aimAbout(world, ANCHORS)?.want === "moor" && !me.crew.moored && !sand && tackleOf(me).some((a) => a.where === "down" && !a.lead)) return { aim: `The master is bringing her up to her anchor, with her head ${out}.` };
   if (landed) {
     // Abreast of a bank to seaward of the bar: "we're clear of the sands", said with four feet under her (played on the page, 2026-12-29).
     if (byTheLine(me.ship).along <= OUT && !sand && !me.crew.moored && sandCloseAboard(world)) return { aim: "The sand is close aboard: stand off it into deep water, before anything else.", remind: "There's sand close aboard, sir: she must be got off it before anything else. (stand off the sand)" };

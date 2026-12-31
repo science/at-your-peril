@@ -484,6 +484,8 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   if (m("(?:man capstan and )?heave (?:in|away)|heave(?: (?:her |us )?off)?|pull (?:her |us )?off(?: rock| ground| rocks)?")) return anchorOrder("heave-in", { scope: "short" });
   if ((r = m(`heave (?:in |away )?(?:(?:her |us )?off )?on ${AN}(?: anchor)?(?:(?:'s)? (?:cable|hawser))?`))) return anchorOrder("heave-in", { scope: "short", ...named(r[1]) });
   if ((r = m(`heave in(?: cable)?(?: to)? ${FATHOMS}`))) return anchorOrder("heave-in", { fathoms: Number(r[1]) });
+  // From too near the bank to a better berth (shift-berth.ts).
+  if (m("shift (?:her|our)? ?(?:berth|anchorage|ground)(?: (?:farther|further|away|clear)(?: (?:from|of|off))?(?: bank| sand)?)?|(?:shift|move) (?:her|us) (?:farther|further|away|clear) (?:from|of|off) (?:bank|sand)")) return anchorOrder("shift");
   if ((r = m(`weigh|up anchor|weigh anchor|weigh ${AN}(?: anchor)?`))) return anchorOrder("weigh", named(r[1]));
   if ((r = m(`slip (?:cable|our cable|${AN}(?:'s)? cable)(?: and buoy it)?|slip and buoy (?:it|cable|our cable)`))) return anchorOrder("slip", named(r[1]));
   // Buoyed beforehand, ready to slip (T178 part 3): "buoy the cable", "have the cable buoyed", "put a buoy on the cable".

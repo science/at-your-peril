@@ -37,6 +37,7 @@ import { nightFacts } from "../orders/patrol-counsel.ts";
 import { luggerSees } from "./patrol-words.ts";
 import { runForBar } from "../orders/channel-sand.ts";
 import { runForBarWords } from "./sand-words.ts";
+import { shifting } from "../orders/shift-berth.ts";
 import { groundAdvice } from "./advice.ts";
 import { floatsAt } from "../orders/master-asks.ts";
 import { plainStep } from "./plain-step.ts";
@@ -71,7 +72,7 @@ export function taskAnswer(world: World, told = false): string | null {
   const word = step && /^Tell the first lieutenant (whether to .+)\.$/.exec(step.aim)?.[1];
   if (word) return `We're waiting for your word, sir: ${word.replace(": it is", ", and it's")}.`;
   // On the way out: whether she will be there in time, and what would help (T284). With his own question of what to do next, that is the help.
-  const run = step && !whole ? runForBar(world) : null, bar = run ? runForBarWords(run) : "";
+  const run = step && !whole && !shifting(world) ? runForBar(world) : null, bar = run ? runForBarWords(run) : "";
   if (/\((?:let go the anchor|anchor in the pool)\)$/.test(bar)) return bar; // there is no getting her out, and he does not ask whether to
   if (step && bar) return step.remind ? `${bar.replace(/ \([^()]*\)$/, "")} ${step.remind}` : `${asDuty(step.aim)} ${bar}${/\)$/.test(bar) ? "" : " (orders: the whole of them)"}`;
   if (step) return `${whole ? `${whole} ` : ""}${step.remind ?? asDuty(step.aim)} (orders: the whole of them)`;

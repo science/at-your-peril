@@ -12392,6 +12392,30 @@
       "model": []
     },
     {
+      "id": "anchor-shift",
+      "section": "deck",
+      "status": "active",
+      "canonical": "shift her berth",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "shift"
+        }
+      },
+      "lexicon": [
+        "shift her berth",
+        "shift our berth",
+        "shift her berth farther from the bank",
+        "shift berth",
+        "shift her anchorage",
+        "move her farther from the bank",
+        "move us away from the bank"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "anchor-moor-heading",
       "section": "deck",
       "status": "active",

@@ -338,6 +338,15 @@ export function letGoHere(world: World, v: Vessel, id: AnchorId): { ok: true; de
   return { ok: true, depth, to };
 }
 
+/** An anchor hove up to the cathead, and not yet catted or since, let go again where she is (shift-berth.ts). Null while it is coming up yet. */
+export function letGoAgain(world: World, v: Vessel, id: AnchorId): { depth: number; to: number } | null {
+  const a = tackleOf(v).find((x) => x.id === id);
+  if (!a || (a.work && a.work.kind !== "cat") || a.where === "down") return null;
+  if (a.work) { delete a.work; releaseParty(v, partyIdOf(id)); }
+  const r = letGoHere(world, v, id);
+  return r.ok ? { depth: r.depth, to: r.to } : null;
+}
+
 /**
  * Each step, before the ships are stepped (after `clearPulls`): every anchor down pulls her by its cable; it
  * holds, drags or bites; its cable chafes, and parts past its strength.

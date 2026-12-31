@@ -18,6 +18,7 @@
  */
 import * as Maths from "../core/maths.ts";
 import { shutIn } from "./channel-sand.ts";
+import { sternOnBank, sternTold } from "./shift-berth.ts";
 import { doubtMargin, doubtOf, reckonedOf, UNSURE_DOUBT, widenDoubt } from "./dead-reckoning.ts";
 import { feelsIn } from "./feel-in.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -34,6 +35,7 @@ import { FATHOM, keepLead, LEAD_KN, LINE_FATHOMS, keepCast, PILOT_FM, type Cast 
 export { keepCast, type Cast };
 import { draughtOf } from "./lighten.ts";
 import { noticed, PILOTS_MATTERS } from "./findings.ts";
+import { aimAbout, ANCHORS } from "./kept.ts";
 import { landInSight } from "./land-watch.ts";
 import { boundForEntry, channelStage, knownGround, offAndOn, pilotAnswers, standsOutOver, tooEarly, waterSoon } from "./channel.ts";
 import { BEND_S, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
@@ -462,14 +464,18 @@ function losingWater(world: World, v: Vessel): Seen | null {
   // Shut in at her anchor, the first lieutenant has said that she will sit down there, and what is to be done for it: not told by the pilot in so many minutes besides (2026-12-30).
   if (v === ours(world) && v.crew.moored && shutIn(world)) return null;
   const at = { x: v.ship.x, y: v.ship.y }, draught = draughtOf(v);
+  // Her stern goes first, where she rides near the bank: the master has told of it; or the hour given is the stern's ("in about an hour", and she was on it in eleven minutes, 2026-12-31).
+  if (v === ours(world) && v.crew.moored && (sternTold(world) || aimAbout(world, ANCHORS))) return null;
+  const stern = v === ours(world) ? sternOnBank(world) : null;
   // In his own pool the pilot has the ground as it is, and not as the chart has it: "in about thirty minutes", and she sat down in eleven (T284).
   const stage = v === ours(world) ? channelStage(world) : null, water = (t: number) => (stage && stage !== "offing" ? depthAt(world, at, t) : believedDepth(world, v, at, t).depth);
   if (water(world.t) < draught) return null; // on the ground already, or as good as
   for (let s = TIDE_STEP; s <= TIDE_AHEAD; s += TIDE_STEP) {
-    if (water(world.t + s) < draught) {
+    const first = stern !== null && stern <= world.t + s;
+    if (first || water(world.t + s) < draught) {
       // One matter where she lies, however she swings about her anchor: said once, and again only when the ground
       // is nearer in time by a step of LOSING_SOONER (T89: said four to six times in a quarter of an hour).
-      return noticed("losing-water", { grace: 0, facts: { seconds: String(s) }, matter: "here", level: LOSING_SOONER.filter((x) => s <= x).length, proposal: null });
+      return noticed("losing-water", { grace: 0, facts: { seconds: String(s), ...(first ? { stern: "yes" } : {}) }, matter: "here", level: LOSING_SOONER.filter((x) => s <= x).length, proposal: null });
     }
   }
   return null;

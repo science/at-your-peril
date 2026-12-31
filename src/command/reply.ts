@@ -8,7 +8,7 @@ import type { ParseContext } from "./context.ts";
 import { WAIT_THINGS } from "../orders/waits.ts";
 import { BOAT_IDS } from "./deck-lexicon.ts";
 
-const ANCHOR_WHATS = new Set(["bend", "come-to", "let-go", "veer", "heave-in", "weigh", "slip", "cut", "buoy", "spring", "kedge", "recover", "lay-back", "make-fast", "moor"]);
+const ANCHOR_WHATS = new Set(["bend", "come-to", "let-go", "veer", "heave-in", "weigh", "slip", "cut", "buoy", "spring", "kedge", "recover", "lay-back", "make-fast", "moor", "shift"]);
 const ANCHOR_IDS = new Set(["best-bower", "small-bower", "sheet", "stream", "kedge"]);
 
 export type Reply =

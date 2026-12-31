@@ -8,7 +8,7 @@ import { gunsWait } from "../orders/boarding.ts";
 import * as Maths from "../core/maths.ts";
 import { beachTold } from "./wounded-words.ts";
 import { mayMeanUp } from "../orders/round-up.ts";
-import { tideLostWords, timeToWeighWords } from "./sand-words.ts";
+import { sternBankWords, tideLostWords, timeToWeighWords } from "./sand-words.ts";
 import { gunOpensWords, shutInWords } from "./shut-in-words.ts";
 import { channelStage, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { yardsSaid, jollyWords, lightsOn, setWords } from "./channel-words.ts";
@@ -1327,7 +1327,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
   "let-go-here": "letting go the anchor here", "sail-at-anchor": "sail set at anchor",
   "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "dries-here": "the anchor let go where the tide will leave her", "lie-outside": "lying outside the sands", "set-to-leeward": "set to leeward of the entry", "row-her": "a move ordered with no sail set and the sweeps in", "line-first": "sail set close to the lee sand", "off-the-line": "the pilot's marks open", "near-entry": "the entry somewhere near", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
-  "shoal-water": "shoal water ahead", "course-again": "going back to what was ordered", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
+  "shoal-water": "shoal water ahead", "course-again": "going back to what was ordered", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "stern-bank": "her stern and the bank", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "give-up-chase": "giving up the chase", "board-done": "every exercise performed", "next-station": "the next station",
@@ -1454,7 +1454,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
         : d.what === "weigh" ? "Shall I weigh the anchor?"
         : d.what === "bend" ? (d.anchor ? "Shall I have its cable bent, to carry it out?" : f.unbent === "yes" ? "Shall I have the cables bent, to let go while there's room?" : "Shall I have them bent?")
         : d.what === "come-to" && f.fathoms && f.ground !== "land" && f.ground !== "shoal" ? "Shall I let go the anchor?" : d.what === "come-to" ? "Shall I bring her to an anchor while there's room?" : d.what === "buoy" ? "Shall I buoy the cable, so we can slip it if she drags?" : d.what === "slip" ? (f.buoyed ? "The cable's buoyed: shall I slip it?" : "Shall I slip the cable and buoy it?") : d.what === "spring" ? "Shall I put a spring on the cable?"
-        : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.toward !== undefined ? `${f.way}, across the channel?` : `${d.ahead ? "ahead" : "astern"}, the way she came on?`}` : "Shall I see to the anchors?";
+        : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.toward !== undefined ? `${f.way}, across the channel?` : `${d.ahead ? "ahead" : "astern"}, the way she came on?`}` : d.what === "shift" ? "Shall I shift her berth?" : "Shall I see to the anchors?";
       return [ask, ask === "Shall I have them bent?" ? "Shall I have the cables bent?" : ask];
     }
     case "repel-boarders": { const ask = "Shall I call away the boarders and pikemen to repel them?"; return [ask, ask]; }
@@ -1683,6 +1683,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "pilot-chart": case "pilots-ground": case "set-off-course": case "tide-against": case "off-the-line": case "near-entry": case "coming-in-one": case "pool-near": case "on-the-bar": case "short-of-pool": case "on-the-sand": return pilotWords(q.kind, f);
     // Told to wait for the water, he is given the order for it.
     case "bar-water": { const tack = standsOffFor(world); return pilotWords(q.kind, tack ? { ...f, standOff: `full and by on the ${tack} tack` } : f); }
+    case "stern-bank": return sternBankWords(f, world.t);
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;
     case "standing-into-danger":

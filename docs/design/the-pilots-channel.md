@@ -753,6 +753,31 @@ The user: "Lying off at the bar with a light makes a lot of sense and would let 
 - **The first lieutenant asks to heave to for the boats** two cables past where she is out (`WELL_OUT`), says "we should be well clear of the sands by now", and does not ask a captain who has stopped her.
 - **The sand ten yards ahead that was not there:** outside the bar the pilot took the channel's side for a wall. He now knows the sand's own height (`pilotKnows`).
 
+## Her stern on the bank (2026-12-31; as built)
+
+**The fault.** A captain who does as he is told lets go near the far edge of the pool, for he is told that he is through the middle of it only when he is. With her head to the wind she lies clear. When the sweeps have turned her head to the way out, her stern lies up toward the bank, and as she drops back to the length of her cable
+on the ebb her heel takes the ground. The pilot reckoned the falling water at the middle of the ship: "she'll sit down here in about an hour", he said at 18:06, and her heel was on at 18:18.
+
+**Who would know, and by what.** The master. Where the anchor lies, how much cable is out, her own length, the lead over the stern as she swings, and the tide are all known aboard. So once for each time she anchors, when her head has been turned, he says what water is under her stern, the earliest hour at which it may be on the sand, that
+heaving in will not serve, and what will; and he offers to do it. He says it only if the hour comes before she should be weighing for the bar, and leaves time for the work. He names neither the pool nor the entry. The pilot, if he speaks of the falling water, gives the stern's hour, and says nothing of it once the master has.
+
+**What serves** was tried from a kept moment (17:48) of two of the evenings:
+
+- the cable hove in to eleven, nine or eight fathoms: the anchor came home, and she was on the bank in most of the tries, some of them sooner;
+- the sweeps laid in and her head let go back to the wind: clear at her anchor, and aground as she weighed with her head the wrong way;
+- weighed, pulled a hundred yards down the channel under the sweeps, and let go again: clear till the bar shut. It takes nine or ten minutes.
+
+So "yes", or "shift her berth", is the last of these (`src/orders/shift-berth.ts`). The boats go on meanwhile.
+
+**Measured, eight evenings, the captain doing as he is told** (`npx tsx scripts/yes-man.ts pilots-channel --seeds 1-8`):
+
+- before: she grounded in four (seeds 1, 2, 6 and 7, from 18:18 to 18:35), and in three of those (1, 2 and 6) she was not out of the bay for some fourteen hours;
+- after: in none. She was shifted in seven (in the other she never came to the pool), and was out the same evening in all eight;
+- told no, she grounded in the same four. The hour he gave was 3, 8, 34 and 20 minutes before it. In the three others he had warned of half past six, and she weighed at about that time with a foot or less to spare at the least;
+- what it costs: every trip of the boats is a few minutes longer, and there is less time for them. In four of the five evenings that got out before, thirteen to thirty-two fewer soldiers came off (155 and 136 fell to 136 and 123); in the fifth, the one that never came to the pool, the same.
+
+**She can be lain there safely:** in the middle of the pool she has room, and he says nothing.
+
 ## Not verified
 
 - **What the royalists wore.** Nothing read so far describes the north Breton royalists' dress in 1796. They are drawn as countrymen in undyed wool, with wide hats and gaiters (`COUNTRYMEN`, `tools/deck/src/fine/dress.ts`), ESTIMATE.

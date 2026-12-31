@@ -580,6 +580,9 @@ the sail in, and the sweeps out to turn her head down the channel. Or `round her
 not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes, or "turn her head out" before he asks: it
 takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground. While she rides to her cable the sweeps may
 bring her head no nearer than two or three points from it. The master says so, and she comes round the rest of the way as the anchor comes up.
+Let go near the edge of the pool, she lies clear while her head is to the wind. With her head turned out her stern lies up toward the bank, and as the tide goes it may take the ground.
+The master tells you so once, with the water that is under her stern and the earliest hour she may touch, and offers what serves: to weigh, pull her a hundred yards or so down the channel with the sweeps, and let go again.
+Say yes, or `shift her berth`. It takes about a quarter of an hour, and the boats have that much farther to pull. Heaving in the cable does not serve: the anchor comes home. If she lies well where she is, he says so.
 Lying to the east of the line with the anchor up, she may fall off on to the sand while the sails fill. `pull her up to the line` has her swept up to
 it first; the master asks for it himself if you order sail there. When she is on the line he steers down the channel under the sweeps, and sets
 whatever sail you have ordered meanwhile. That is his advice and no more: give the sail order again, or say `now`, and he sets it at once, wherever she lies.

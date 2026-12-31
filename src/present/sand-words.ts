@@ -4,6 +4,7 @@
  */
 import { aboutTimeWords } from "../core/clock.ts";
 import { aboutWords, countWords, numberWords } from "../core/words.ts";
+import { yardsSaid } from "./channel-words.ts";
 import type { RunForBar } from "../orders/channel-sand.ts";
 
 type Facts = Record<string, string>;
@@ -24,6 +25,15 @@ export function onSandWords(f: Facts): string {
   if (f.moored) return `${lifts} She'll swing to her anchor when she does.`;
   return f.lee ? `${lifts} But the wind holds her on this side, and she'll only go higher as it rises. I'd have an anchor out to the ${f.toward}ward before then, and heave on it as she lifts.`
     : `${lifts} The wind's off the bank here, and will take her clear of it. Have your helm ready.`;
+}
+
+const FEET = ["no water at all", "a foot", "two feet", "three feet", "four feet", "five feet", "six feet", "seven feet", "eight feet"];
+/** The master, her head turned out: her stern will be on the bank before she is away, and what would serve (shift-berth.ts). The hour is the earliest it may be, to the five minutes before. */
+export function sternBankWords(f: Facts, now: number): string {
+  const feet = Math.max(0, Math.floor(Number(f.under) / 0.3048)), soon = Number(f.at) - now < 300, at = hour(Math.floor(Number(f.at) / 300) * 300);
+  const lies = `Now her head's round, sir, her stern lies up toward the bank. There's ${feet < FEET.length ? FEET[feet] : `${numberWords(feet)} feet`} under it by the lead, and the ebb will take that: she may be on the sand ${soon ? "at any minute" : `by ${at}`}. Heave in, and I think the anchor would come home.`;
+  return f.yards ? `${lies} I'd weigh, pull her ${yardsSaid(Number(f.yards))} down the channel with the sweeps, and let go again there. It's a quarter of an hour's work, and the boats would have that much farther to pull. Shall I?`
+    : `${lies} There's no better berth for her in here: I'd weigh, and take her out while we may. Shall I?`;
 }
 
 /** The first lieutenant: it is time to weigh, and why, once (the user, 2026-12-29); and in the morning, when the water comes back to the bar. */

@@ -1808,8 +1808,8 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 one of the master's mates lies there in her, as a mark to steer for
   have the jolly boat lead us out
                                 she keeps two hundred yards ahead, at two knots and a half
-  how do the lights stand?      on the line hers bears north by west; if it lies to one side of
-                                that, go to that side
+  how do the lights stand?      hers bears north by west on the line; if to one side, go that way
+"Shift her berth" there: weighed, pulled farther from the bank by the sweeps, and let go again.
 "Turn her head out" by the sweeps, weigh, "pull her up to the line", then topsails ("now": at once).
 
 A tide across the line carries her off it. Point her up into the tide until the marks stay in one.

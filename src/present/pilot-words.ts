@@ -54,7 +54,7 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
     case "setting-down":
       return `She's setting down on ${f.ground === "land" ? "the land" : "the shoal"}, Captain, and she'll be on it in ${aboutWords(Number(f.seconds))}.${f.how === "anchor" ? ` ${holdingWords(f)}: I'd let go the anchor, with the boat to ${f.boat}${f.boat === "wait" ? " for" : ""}. Shall we?` : hisAsk(proposal, f)}`;
     case "losing-water":
-      return `This water won't stay for you, Captain: she'll sit down here in ${aboutWords(Number(f.seconds))}.`;
+      return `This water won't stay for you, Captain: ${f.stern ? "her stern may be on the bank" : "she'll sit down here"} in ${aboutWords(Number(f.seconds))}.`;
     case "pilot-chart": {
       if (f.cove === "yes") return `I've pencilled your chart, Captain: the ledge off the west point${f.mended === "yes" ? ", which runs farther than he drew it" : ""}; the rock to the east, that covers at half tide; how far the beach dries; and the clear water up the middle.`;
       const put = Number(f.put), gone = Number(f.gone), rocks = (n: number) => `${numberWords(n)} rock${n === 1 ? "" : "s"}`;

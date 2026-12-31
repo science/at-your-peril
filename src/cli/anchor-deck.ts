@@ -31,6 +31,8 @@ import { closeInquiry } from "../orders/officers.ts";
 import { wayOut, weighedEarly } from "../orders/channel.ts";
 import { weighingNow } from "../orders/anchors.ts";
 import { moorHer } from "../orders/moor.ts";
+import { shiftBerth } from "../orders/shift-berth.ts";
+import { yardsSaid } from "../present/channel-words.ts";
 import { yardsWords } from "../orders/sweeps.ts";
 import { isSet } from "../ship/ship.ts";
 import { leftBehind } from "../present/channel-words.ts";
@@ -62,7 +64,7 @@ function chosen(v: Vessel, o: AnchorOrder, want: AnchorState["where"][]): Anchor
 }
 
 /** Carry out an anchoring order on deck, and the answer. */
-const TAKES_HER = new Set<AnchorOrder["what"]>(["moor", "lay-back", "come-to", "let-go", "weigh", "slip", "cut", "kedge"]);
+const TAKES_HER = new Set<AnchorOrder["what"]>(["moor", "shift", "lay-back", "come-to", "let-go", "weigh", "slip", "cut", "kedge"]);
 
 export function anchorAnswer(world: World, o: AnchorOrder): string[] {
   const v = ours(world);
@@ -83,6 +85,7 @@ export function anchorAnswer(world: World, o: AnchorOrder): string[] {
     case "come-to": return [comeToAnswer(world, v, o)];
     case "let-go": return [letGoAnswer(world, v, o)];
     case "moor": return moorAnswer(world, v, o);
+    case "shift": return [shiftAnswer(world)];
     case "veer": return [veerAnswer(world, v, o)];
     case "heave-in": return [heaveInAnswer(world, v, o)];
     case "weigh": {
@@ -116,6 +119,21 @@ function notBent(v: Vessel): string {
   const bower = tackleOf(v).find((a) => BOWERS.includes(a.id));
   const s = bower?.work?.kind === "bend" ? undefined : BEND_S[bower?.id ?? "best-bower"];
   return `${LIEUTENANT}The cables are not bent, sir${s ? `: it wants ${minutesWords(s)} to bend them` : ": they are being bent now"}.`;
+}
+
+/** "Shift her berth": weighed, pulled farther from the bank by the sweeps, and let go again; or why not. */
+function shiftAnswer(world: World): string {
+  const r = shiftBerth(world);
+  if (r.ok) return `${MASTER}Aye aye, sir. We'll weigh, pull her ${yardsSaid(r.yards)} down the channel, and let go again: a quarter of an hour, and the boats will find her there.`;
+  switch (r.why) {
+    case "not here": return `${MASTER}Where would you have her lie, sir? Weigh, give me a course, and tell me when to let go. (weigh anchor)`;
+    case "aground": return `${MASTER}She's aground, sir: she can't be shifted till she floats.`;
+    case "not anchored": return `${MASTER}She's not at anchor, sir. (let go the anchor)`;
+    case "sweeps": return `${MASTER}I must have her head round before I can shift her, sir, or she'd go on to the bank stern first. (turn her head to ${compassWords(wayOut(world)!)})`;
+    case "lies well": return `${MASTER}She lies well enough where she is, sir: there's room for her stern till the bar shuts.`;
+    case "no room": return `${MASTER}There's no better berth for her in here, sir. I'd weigh, and take her out. (weigh anchor)`;
+    case "no men": return `${LIEUTENANT}I have no men to spare for the capstan, sir.`;
+  }
 }
 
 function comeToAnswer(world: World, v: Vessel, o: AnchorOrder): string {

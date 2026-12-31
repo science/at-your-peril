@@ -23,6 +23,9 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**Her berth shifted (2026-12-31), in the pilot's channel.** No new verb: a new `what` of `anchor`, `"shift"`: weighed, pulled farther from the bank by the sweeps, and let go again. The lexicon reads "shift her berth", "move her farther from the bank" (group `anchor-shift`). Jev:
+in the `anchor` verb's list, "shift: she is at anchor too near a bank, and is to be moved to a better berth and anchored again"; to try on it, "find her a better berth than this", "she's too close to the sand, anchor her somewhere better".
+
 **Two newcomers' words in the pilot's channel (2026-12-30; `mission-2-newcomer-3.md`).** No new verb. Fifteen lines are read by the lexicon now (`test/command/landsman-channel.test.ts` has them as they were typed). These are not, and should be tried on Jev at the
 next run, whose verbs may have them already: "tell me when they are in one" (the marks), "tell him to wait for Mademoiselle Corlay's hand", "tell the surgeon to get ready", "make for the beach" (off the bay by day: "I see no beach hereabouts, sir").
 
