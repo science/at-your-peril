@@ -202,7 +202,7 @@ function onTheStair(c: Career, r: Royalists): string {
   const mend = hurt >= FEW ? "The surgeon at the hospital had made up his mind to lose the half of them, and he tells me now that it will not be so many." : "They are all in the hospital, and the surgeon will not let me go in to them with my boots on.";
   const men = menLevel(r);
   if (men === 3) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}, and there was nobody left on the beach for the dragoons to find. I had not thought that it could be done. ${mend}${back} There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`;
-  if (men === 2) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}, with all of the hurt among them. ${mend}${back} I know that beach, and I know what it is in December, and I am obliged to you for every one."`;
+  if (men === 2) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}, and there was not one of the hurt left upon the beach. ${mend}${back} I know that beach, and I know what it is in December, and I am obliged to you for every one."`;
   if (men === 1) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}. ${mend} I don't reproach you with the number. But I had hoped for more, and so had a good many people on this island."`;
   return `"You put ${countWords(all)} ${all === 1 ? "man" : "men"} on that pier on the 29th, ${surname}. ${mend} You'll have had your reasons for the rest, and I haven't asked you for them. I have now to write to a good many people who have sons."`;
 }
