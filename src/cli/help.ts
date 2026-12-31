@@ -105,7 +105,7 @@ Manoeuvres:
                               the sail", "belay grappling", "belay weighing", "belay the cutter"
 Two orders in one: "tack, then make for No. 1", or "wear and steer SE" (the second when the first
 is done). A sail order and the order after it are given together: "make sail topsails, then steer
-330" does both at once.
+330" does both at once. For orders of more parts, with boats and anchors in them, see help parts.
 
 She cannot sail closer than about six points (67°) to the wind. Order a course inside that and the
 master says so first: "She'll not lie N, sir: the wind's dead ahead. Full and by on the larboard
@@ -125,6 +125,25 @@ ${more("orders.md")}`,
         "bring her two points to starboard", "put her about", "proceed 1 mile", "carry on for ten minutes", "stay on this tack for half a mile"],
       commands: ["belay the sail", "belay the course", "belay everything", "belay the last order", "belay that", "belay the cutter"],
     },
+  },
+  {
+    id: "parts", title: "Orders of several parts", aliases: ["several", "in turn", "to follow", "then", "sequence"],
+    summary: "one line, several orders, each begun when the one before is done",
+    guide: "orders.md",
+    body: `ORDERS OF SEVERAL PARTS
+
+One line may hold several orders joined by "then", for the ship, her boats, her anchors or her
+sweeps. Each is begun when the one before it is done.
+  weigh, then pull her ahead a hundred yards, then let go the anchor
+  heave to, then hoist out the cutter, then steer north
+  heave to, wait till the way is off her, then hoist out the cutter
+The officer says over what is to follow, and "orders" shows it ("To follow").
+
+If the part in hand cannot be done, or you belay it, or you give the helm another order, the rest
+is not gone on to. The officer of the watch tells you so, and what it was: give it again if you
+would still have it done.
+${more("orders.md")}`,
+    examples: { orders: ["heave to, then hoist out the cutter, then steer north", "tack, then steer north-west, then heave to"] },
   },
   {
     id: "sails", title: "Sails", aliases: ["sail", "canvas", "reef", "studding"],
@@ -801,6 +820,7 @@ the day. You have no answer to it. Unanswered in three minutes, she knows you, a
 who sees her hoist doubts you. You can gain time with a ruse, said in your own words:
   gain time                   (or stall her): the signal midshipman picks a ruse
   run up a wrong signal slowly, foul the signal halyards, hoist and lower some flags
+  what can we answer?         what may be said back to a signal, a light or a hail
   fire a gun to leeward       a friend's sign, with no shot: under French colours it buys a
                               minute too. To windward it is a challenge, heard as any gun.
 Each buys a minute or two; a ruse used again buys less. A later one may be seen through: it buys
@@ -1782,7 +1802,7 @@ spire, a tree, a rock, a mill. This is used in the level pilots-channel, and by 
                                 by the sextant, and whether it is opening or closing
   tell me when the spire and the tree are 84 degrees apart
                                 (or: when the spire bears southeast half south) he sings out at it
-  how do the marks stand?       whether the rock and the mill are in one, or which way to go
+  how do the marks stand?       in one, or which way to go ("tell me when they are in one", by day)
   is there water on the bar?    when, and how far; "where is the bar?"; "when must we weigh?"
   lie off                       too early for the water: full and by, off the land. Do not heave to
 
@@ -1833,7 +1853,9 @@ answered, the wait goes on. If it is not to be had he says why, and no time pass
   wait for the boat | until the boats are back     both of them, and done with what they are at
   wait until the surf goes down             on the beach your boat is for, once it can be seen
   wait until she floats                     aground, for the tide to lift her
-An order may follow: "wait until there's water on the bar, then make for the entry".
+  wait till the way is off her              hove to, till she moves slowly enough to drop a boat
+An order may follow: "wait until there's water on the bar, then make for the entry". Or the wait
+may stand in the middle: "heave to, wait till the way is off her, then hoist out the cutter".
 The hour he gives beforehand is by his tables, and may be some minutes out.
 
 What you may ask, and who answers:

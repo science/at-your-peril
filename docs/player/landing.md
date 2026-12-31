@@ -246,6 +246,7 @@ you have answered, the wait goes on. A new order ends it.
 - `wait until the boats are back`: every boat that is away, and done with the people they are fetching.
 - `wait until the surf goes down`, on the beach your boat is for. It must be near enough to be seen.
 - `wait until daylight`, and aground `wait until she floats`.
+- `wait till the way is off her`: she is hove to (under the sweeps, they are stopped), and he says when she moves so slowly that a boat may be dropped.
 
 Beforehand he tells you the hour he looks for it. For the tide that is by the master's tables, which may be some minutes
 out; the wait itself ends when the tide turns. An order may follow it: `wait until there's water on the bar, then make for the entry`.
@@ -448,7 +449,7 @@ and no other.
   work as they do below.
 
 **A line.** Two marks, one behind the other, are in one only when you are on the line through them.
-"How do the marks stand?" says whether they are, which way to go if they are not, and how many yards off the sand is if it is near. Follow the nearer
+"Tell me when they are in one" has the master watch the two marks and sing out at it, while there is daylight to see them by. "How do the marks stand?" says whether they are, which way to go if they are not, and how many yards off the sand is if it is near. Follow the nearer
 one: if it goes out to the right of the farther, go to the right. The course of the line itself does not bring you back
 to it: you sail beside it, as far off as before. The pilot gives you a course that will, and tells you if it is too
 late for that and you had better stand out and come at it again. Call the way to the master, "a little

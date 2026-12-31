@@ -11,7 +11,8 @@ import { crewsAlone } from "./crews-alone.ts";
 import { boatsJoined, possessedVessel, wholeSignalToVessel, readFirstQuestion } from "./deck-lexicon.ts";
 import { findMark, parseMark } from "./slots.ts";
 import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
-import { splitClauses } from "./clauses.ts";
+import { markTurns } from "../orders/in-turn.ts";
+import { clausesAsSaid, splitClauses } from "./clauses.ts";
 import { orderOnceAfloat } from "./wait-words.ts";
 import type { ParseContext } from "./context.ts";
 import { decide, type JevOutcome } from "./decide.ts";
@@ -40,6 +41,8 @@ export interface Interpretation {
   /** The normalised text and its clauses, for the journal. */
   text: string;
   clauses: string[];
+  /** For each clause that a "then" stands before, the captain's words from there to the next one; null for the others (in-turn.ts). Absent with no "then". */
+  turns?: (string | null)[];
   /** Jev's answers for each clause it was asked about, and why a line went up a tier. */
   jev?: { clause: string; answers: JevAnswers; outcome: JevOutcome }[];
   escalated?: string;
@@ -62,9 +65,10 @@ const NOT_UNDERSTOOD = "I don't understand, sir.";
 type Outcome = ClauseParse | JevOutcome;
 
 /** The line's clauses settled into a reply, if they can be: all exact, or one question back. */
-function settle(outcomes: Outcome[], to: Directive["to"] | undefined): Reply | null {
+function settle(outcomes: Outcome[], to: Directive["to"] | undefined, turns?: Interpretation["turns"]): Reply | null {
+  const chained = (intents: Intent[]) => (turns ? markTurns(chain(intents), turns) : chain(intents));
   if (outcomes.every((o) => o.status === "exact")) {
-    const directive = chain(outcomes.map((o) => (o as { intent: Intent }).intent));
+    const directive = chained(outcomes.map((o) => (o as { intent: Intent }).intent));
     if (to) directive.to = to;
     return { kind: "directive", directive };
   }
@@ -77,7 +81,7 @@ function settle(outcomes: Outcome[], to: Directive["to"] | undefined): Reply | n
     if (a.options) reply.options = a.options;
     // The order asked about, with any others of the line read whole, kept for a yes (T148).
     if (a.confirm) {
-      reply.confirm = chain(outcomes.map((o) => (o.status === "exact" ? o.intent : (o as typeof a).confirm!)));
+      reply.confirm = chained(outcomes.map((o) => (o.status === "exact" ? o.intent : (o as typeof a).confirm!)));
       if (to) reply.confirm.to = to;
     }
     return reply;
@@ -164,12 +168,19 @@ function inFreeWords(line: string, ctx: ParseContext): Interpretation | null {
   // An order that wants only its vessel is asked of ("run away": from which?), when nothing in the line is an order whole.
   const asks = (words: string) => { const r = readAsTyped(words, ctx); return !r.unresolved && r.reply.kind === "clarify" && !/^I (?:see|know of) no/.test(r.reply.question); };
   const words = freeWords(line, ctx, order) ?? freeWords(line, ctx, asks);
-  const r = words ? readAsTyped(words, ctx) : null;
+  let r = words ? readAsTyped(words, ctx) : null;
+  // A landsman's word for one of them ("drop the jolly boat") is read only by itself: the sea's in its place.
+  if (words && r?.unresolved) r = readAsTyped(words.split(" then ").map((w) => readAsTyped(w, ctx).landsman?.sea ?? w).join(" then "), ctx);
   if (!r || r.unresolved) return null;
   if (r.reply.kind === "clarify") return r;
   if (r.reply.kind !== "directive") return null;
   const to = normaliseIn(line, ctx).to;
   if (to) r.reply.directive.to = to;
+  // Made out as orders one after another, and no "then" of his between them: they are not made to wait.
+  const parts = splitClauses(line.toLowerCase()), said = clausesAsSaid(line, parts), waits: Directive[] = [];
+  for (let d: Directive | undefined = r.reply.directive; d; d = d.then) if (d.turn !== undefined) waits.push(d);
+  if (parts.length < 2) for (const d of waits) delete d.turn;
+  else if (parts.length === waits.length + 1) waits.forEach((d, k) => { d.turn = said[k + 1]!; });
   return r;
 }
 
@@ -223,11 +234,14 @@ function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretatio
   if ("ask" in kind) return { text: n.text, clauses: [n.text], reply: { kind: "clarify", question: kind.ask, complete: kind.complete, ways: kind.ways }, unresolved: false, tier: "lexicon" };
   const text = kind.text;
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
-  const clauses = wholeSignalToVessel(text, ctx) ? [text] : (guideWhole(text, ctx) ?? meetApart(text, ctx) ?? onceAfloat(text, ctx) ?? aloneIn(text, ctx) ?? splitClauses(text)).flatMap((c) => anchorOff(c, ctx) ?? boatsEach(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
-  const base = { text, clauses };
+  const whole = wholeSignalToVessel(text, ctx) ? [text] : guideWhole(text, ctx) ?? meetApart(text, ctx) ?? onceAfloat(text, ctx) ?? aloneIn(text, ctx), parts = whole ?? splitClauses(text);
+  const each = parts.map((c) => anchorOff(c, ctx) ?? boatsEach(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]), clauses = each.flat();
+  const said = whole || parts.length < 2 ? null : clausesAsSaid(line, parts);
+  const base = { text, clauses, ...(said ? { turns: each.flatMap((cs, k) => cs.map((_, j) => (k && !j ? said[k]! : null))) } : {}) };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
   const lexical = clauses.map((c) => parseClause(c, ctx));
-  const reply = settle(lexical, to);
+  const reply = settle(lexical, to, base.turns);
+  if (reply?.kind === "clarify" && lexical.some((o) => o.status === "clarify" && o.blank)) reply.blank = clauses.map((c, k) => (lexical[k]!.status === "clarify" ? `${c} ___` : c)).join(" then ");
   if (reply) return { ...base, reply, unresolved: false, tier: "lexicon" };
   const verbs = lexical.length === 1 && lexical[0]!.status === "partial" ? lexical[0]!.verbs : undefined;
   return { ...base, ...(verbs ? { verbs } : {}), reply: { kind: "no-order", message: NOT_UNDERSTOOD }, unresolved: true, tier: null };
@@ -305,9 +319,9 @@ export async function interpret(line: string, ctx: ParseContext, providers: Prov
 async function interpretAll(line: string, ctx: ParseContext, providers: Providers): Promise<Interpretation> {
   const offline = interpretLexicon(line, ctx);
   if (!offline.unresolved || (!providers.jev && !providers.model)) return offline;
-  const { text, clauses } = offline;
+  const { text, clauses, turns } = offline;
   const { to } = plainWords(line);
-  const base = { text, clauses };
+  const base = { text, clauses, ...(turns ? { turns } : {}) };
 
   const lexical = clauses.map((c) => parseClause(c, ctx));
   const outcomes: Outcome[] = [...lexical];
@@ -329,7 +343,7 @@ async function interpretAll(line: string, ctx: ParseContext, providers: Provider
     }
   }
   const extra = { ...base, ...(jevLog.length ? { jev: jevLog } : {}), ...(escalated ? { escalated } : {}) };
-  const settled = settle(outcomes, to);
+  const settled = settle(outcomes, to, turns);
   if (settled) return { ...extra, reply: settled, unresolved: false, tier };
 
   // The model for whatever the layers below could not place.

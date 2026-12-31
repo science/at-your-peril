@@ -43,3 +43,9 @@ export function findKeepOn(words: string): Extract<Intent, { kind: "keep-on" }> 
   const time = TIME.exec(clause), minutes = time && waitMinutes(time[0]);
   return minutes ? { kind: "keep-on", minutes, ...held(clause) } : null;
 }
+
+/** "Pull her ahead", "move her up a little", "take us forward": a run with no distance said. He asks how far, and offers one: half a cable, as near as she can well be placed. */
+const LITTLE = "a (?:little|bit|trifle|touch)(?: (?:way|more|further))?|some way|slowly|gently|handsomely";
+const AHEAD = new RegExp(`^(?:pull|move|take|bring|get|shift|push|ease|nudge|haul|warp|row)(?: (?:her|us|the ship))?(?: (?:ahead|forwards?|further ahead)(?: (?:${LITTLE}))*| (?:on|up|along)(?: (?:${LITTLE}))+)$`);
+export const HOW_FAR = "How far ahead, sir? A hundred yards?";
+export const readHowFar = (text: string): Extract<Intent, { kind: "keep-on" }> | null => (AHEAD.test(text) ? { kind: "keep-on", distanceNm: parseRun("100 yards")! } : null);

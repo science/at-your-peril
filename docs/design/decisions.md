@@ -3,6 +3,11 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-31: "then" means when that is done
+
+For every order, on deck or for the helm: a part of a line begins when the part before it is done, and not at once. A part that is not taken up is always told, with its words. Another order for the helm ends what was to follow, and
+does not wait behind it, for the captain's last word is the one that stands. An order joined with no "then" goes as it always did.
+
 ## 2026-12-31: what a stranger was not told (the coordinator's decisions; the user gave the lessons to the sessions to design)
 
 - **Three additions to the lessons:** the ship turned until the guns bear, the chart's rule, and a ninth lesson, *Alongside*. *Board the hoy* stays a trial.

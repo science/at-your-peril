@@ -20,7 +20,7 @@ import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 import { readDeckFight, readLayingOn } from "./boarding-orders.ts";
 import { deckLexiconWords, readDeck, readFirstQuestion, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
-import { endsWithRun, readKeepOn } from "./keep-on-words.ts";
+import { HOW_FAR, readHowFar, endsWithRun, readKeepOn } from "./keep-on-words.ts";
 import { readMoveOn, readMoveTo, readSweepsQuestion } from "./sweeps-words.ts";
 import { normalise } from "./normalise.ts";
 import { readRoundUp } from "./coming-to-words.ts";
@@ -29,7 +29,8 @@ import { readBeGone, readServiceAsk, readStandIn, readWait } from "./service-wor
 
 export type ClauseParse =
   | { status: "exact"; intent: Intent }
-  | { status: "clarify"; verb: IntentKind; question: string }
+  /** `confirm`: what a yes to it is; `blank`: the answer goes at the end of the clause, as a distance does. */
+  | { status: "clarify"; verb: IntentKind; question: string; confirm?: Intent; blank?: true }
   | { status: "partial"; verbs: IntentKind[] }
   | { status: "none" };
 
@@ -917,6 +918,13 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "signal" }),
   },
   {
+    // What is to be said back (found in play, 2026-12-30): to a friend's light, a challenge, or a signal of the cutter's. Off a cove "how do I answer?" is of the light (service-words.ts).
+    verb: "ask",
+    phrases: [...["what", "how"].flatMap((w) => ["can", "do", "shall", "should", "must", "could"].flatMap((v) => ["we", "i"].flatMap((p) => ["answer", "reply", "answer her", "answer it", "answer them", "reply to her", "reply to it", "reply to them"].map((r) => `${w} ${v} ${p} ${r}`)))),
+      "what is our answer", "what's our answer", "what is the answer", "what's the answer", "what answer can we make", "what answer can we give", "what answer do we make", "what answer do we give", "have we an answer", "have we got an answer", "have we any answer"],
+    read: nothing({ kind: "ask", about: "signal", of: "answer" }),
+  },
+  {
     // Get her under way (under-way.md, U1): "get under way", "get her under way", "get us under way", and so on.
     verb: "under-way",
     phrases: [...["under way", "underway", "moving", "going", "sailing", "out of irons", "under command"].flatMap((w) => [`get ${w}`, `get her ${w}`, `get us ${w}`]),
@@ -1241,6 +1249,8 @@ function parseWords(text: string, ctx: ParseContext): ClauseParse {
   if (boat) return { status: "exact", intent: { kind: "ask", about: "boat", of: boat, ...(/^who is in /.test(text) ? { who: true as const } : {}) } };
   const on = readKeepOn(text) ?? readMoveOn(text) ?? readMoveTo(text);
   if (on) return { status: "exact", intent: on };
+  const far = readHowFar(text);
+  if (far) return { status: "clarify", verb: "keep-on", question: HOW_FAR, confirm: far, blank: true };
   const successes = new Map<string, Intent>();
   const clarify: { verb: IntentKind; question: string }[] = [];
   const matched = new Set<IntentKind>();

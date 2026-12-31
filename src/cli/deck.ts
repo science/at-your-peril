@@ -135,8 +135,8 @@ import { asksFartherOut, lieOutside } from "../orders/channel-lie-outside.ts";
 import { outsideTheBar, asksShortOfPool, channelStage, marksSeen, guideAway } from "../orders/channel.ts";
 import { tripsFor } from "../orders/trips.ts";
 import { gunsOverboard, riseOf, startWater, waterAboard } from "../orders/lighten.ts";
-import { markOf, marksStand, measureAngle, takeBearing, waitForAngle, waitForBearing } from "../orders/marks.ts";
-import { orderDisguise, peopleBelow } from "../orders/disguise.ts";
+import { markOf, marksStand, measureAngle, takeBearing, waitForAngle, waitForBearing, waitForOne } from "../orders/marks.ts";
+import { orderDisguise, peopleBelow, speaker } from "../orders/disguise.ts";
 
 /** Whether our ship has a mizzen mast (a brig has not). */
 const hasMizzen = (world: World): boolean => ours(world).cls.sails.some((x) => x.mast === "mizzen");
@@ -197,6 +197,32 @@ function flagOf(world: World, id: string): string {
   const me = ours(world), v = world.ships.find((x) => x.id === id), read = knownOf(me, id)?.made?.colours;
   const nation = read ? read.nation : v && canMakeOut(world, me, "deck", v, "colours") ? colours(v) : null;
   return nation ? `She shows ${NATION_NAMES[nation]} colours.` : read ? "She has hauled down her colours, and shows none." : "I see no colours on her.";
+}
+
+/** "Ask her to show her flag" (found in play, 2026-12-30): what she shows; and if that is nothing, what we have to ask it of her with. Whether she answers is hers to say. */
+function flagAsked(world: World, id: string): string {
+  const said = flagOf(world, id), me = ours(world);
+  if (/^She shows/.test(said)) return said.replace(/\.$/, ", sir.");
+  // What she sees at our peak now, ours or another's, is the captain's affair.
+  const flying = colours(me) !== null;
+  return `${said} We've no way to ask it of her but ${flying ? "a gun to leeward, sir, with our colours flying as they are" : "to show her ours, sir, and a gun to leeward with them"}. (${flying ? "" : "hoist our colours; or "}fire a gun to leeward)`;
+}
+
+/** "Hail her", with nothing said of what for: what may be said to her where she lies, or how to come within hail. */
+function hailedOnly(world: World, o: Extract<DeckIntent, { kind: "hail-boat" }>): string[] {
+  if (o.boat) {
+    const name = boatName(ours(world).cls, o.boat);
+    return [boatVessel(world, o.boat) ? `What shall I tell the ${name}, sir? (recall the ${name})` : `The ${name}'s aboard, sir.`];
+  }
+  const her = world.ships.find((v) => v.id === o.vessel && v !== ours(world));
+  if (!her) return ["There's no one in sight to hail, sir."];
+  // Struck to us, there is one thing to hail her for.
+  if (struckPrizes(world).some((v) => v.id === her.id)) return hailBoatAnswer(world, her.id);
+  const known = spokenName(world, her.id), name = known ? `the ${known.replace(/^the /i, "")}` : "her";
+  if (!withinHail(world, her.id)) return [`She's beyond hail, sir: we must close her first. (close ${name})`];
+  // A merchant may be spoken to as one of her own, or told to strike; a man-of-war is summoned by neither.
+  const cv = world.convoy?.vessels.find((x) => x.id === her.id && x.role === "merchant" && x.state !== "taken");
+  return [`What shall we say to her, sir?${!cv ? "" : cv.believes === "friend" && speaker(world) ? " (hail her in French; or order her to strike)" : " (order her to strike)"}`];
 }
 
 /** A vessel lost sight of longer than this (s): he no longer reckons where she would be. */
@@ -1469,6 +1495,7 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "make-port") return [makePortAnswer(world)];
   if (order.kind === "another-night") return [anotherNightAnswer(world)];
   if (order.kind === "glass-aloft") return [aloftAnswer(world, !!order.down)];
+  if (order.kind === "make-of" && order.asked) return [flagAsked(world, order.vessel)];
   if (order.kind === "make-of") return [order.sail ? `${makeOf(world, order.vessel)} ${sailOf(world, order.vessel)}` : order.flag && world.ships.some((v) => v.id === order.vessel) ? `${makeOf(world, order.vessel)} ${flagOf(world, order.vessel)}` : makeOf(world, order.vessel)];
   // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
   if (order.kind === "grapple" && order.boat) return [offerRecall(world, order.boat, "own-boat") ? lieutenantAsks(world) : OWN_BOAT];
@@ -1623,6 +1650,7 @@ function deckOrder(world: World, order: DeckIntent): string[] {
     if (r.ok && r.from === "order" && r.short) offerMenFromGuns(world, r, { kind: "pumps", men: r.total, from: "guns" }, "men for the pumps from the guns");
     return [`${shared}${pumpsWords(r)}`];
   }
+  if (order.kind === "hail-boat" && order.only) return hailedOnly(world, order);
   if (order.kind === "hail-boat") return order.strike ? summonAnswer(world, order.vessel) : hailBoatAnswer(world, order.vessel);
   if (order.kind === "repel-boarders") return [repelAnswer(world)];
   // "Send the people to the guns", and they are not at quarters: it is the drum he wants.
@@ -2544,11 +2572,12 @@ function measureAnswer(world: World, o: Extract<DeckIntent, { kind: "measure" }>
   if (o.what === "pool") return poolWords(world);
   if (o.what === "pool-marks") return poolMarksAnswer(world);
   if (o.what === "jolly-boat") return boatNow(world, JOLLY)!;
-  const lights = o.what === "line" ? lightsLie(world) : null;
+  const inOne = o.what === "wait" && !o.of, lights = o.what === "line" || inOne ? lightsLie(world) : null;
   if (lights) return lightsWords(world, lights);
   // The boat gone to be one of them, and not there yet.
   if (o.what === "line" && !marksSeen(world) && guideAway(world)) return `The jolly boat isn't showing her light yet, sir. ${jollyWhere(world)}`;
   if (o.what === "line") return world.channel ? marksStand(world) : "I've no marks here to bring in line, sir.";
+  if (inOne) return world.channel ? waitForOne(world) : "I've no marks here to bring in line, sir.";
   const a = o.of ? markOf(world, o.of) : null, b = o.and ? markOf(world, o.and) : null;
   if (o.what === "bearing") return a ? takeBearing(world, a) : whereAnswer(world, o.of ?? "land");
   if (o.what === "wait" && !o.and && a) return waitForBearing(world, a, o.deg ?? 0);

@@ -37,6 +37,9 @@ export const HABITS: readonly HabitRow[] = [
   [/^(?:repair|fix|patch|sew|mend) (?:our |her |torn |holed |damaged )*sails$/, "mend the sails"],
   [/^top sails$/, "set topsails"],
   [/^bar(?:e)? pol(?:e)?s$/, "bare poles"],
+  // Hove to, or with a topsail backed: on again. "Stand on" by itself is to go on as she goes.
+  [/^(?:let (?:her|sails) fill|fill(?: (?:sails|her|them|away|yards|(?:\w+ )?topsails?))*)(?: again)?(?:,? and (?:then )?(?:stand|go|carry|sail|keep|hold|move) on(?: again)?(?: (?:as (?:before|we were|she was)))?|,? and (?:proceed|make sail|get (?:her )?(?:going|moving|under way)))$|^let her fill(?: again)?$/, "fill away"],
+  [/^(?:stand|keep standing|hold) on(?: (?:as (?:she|we|you) (?:goes|go|are|is)|as before|as she lies))?$/, "steady as she goes"],
   [/^back(?: (?:all|our))* (?:sails|yards)$|^(?:set|put|lay|throw|brace)(?: (?:all|our))* (?:sails|yards) (?:all )?a?back$/, "lay all aback"],
   [/^(?:full and by|close hauled|by wind) (?:with|under) (?:all )?(.+)$/, "full and by then set $1"],
   // Speed.

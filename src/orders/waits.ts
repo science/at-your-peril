@@ -14,6 +14,7 @@ import { toKnots } from "../core/units.ts";
 import { barWater } from "./channel.ts";
 import { momentOf } from "./clarity.ts";
 import { ferryLeft, shuttles, soldiersOf } from "./ferry.ts";
+import { SAFE_WAY } from "../crew/boats.ts";
 import { errandBoat, SURF_MOST } from "./landing.ts";
 import { floatsAt } from "./master-asks.ts";
 import { masterTides } from "./pilotage.ts";
@@ -22,7 +23,7 @@ import { surfNow } from "./surf-counsel.ts";
 import { marksSeen } from "./channel-sight.ts";
 import { ours, type World } from "./world.ts";
 
-export const WAIT_THINGS = ["bar", "afloat", "high-water", "low-water", "tide", "ebb", "flood", "moonset", "moonrise", "boats", "surf", "rock"] as const;
+export const WAIT_THINGS = ["bar", "afloat", "high-water", "low-water", "tide", "ebb", "flood", "moonset", "moonrise", "boats", "surf", "rock", "way"] as const;
 export type WaitThing = (typeof WAIT_THINGS)[number];
 export const isThing = (what: string): what is WaitThing => (WAIT_THINGS as readonly string[]).includes(what);
 
@@ -107,6 +108,8 @@ export function waitLook(world: World, what: WaitThing): WaitLook {
     case "moonset": case "moonrise": return moon(world, what);
     case "boats": return boatsOut(world) ? { is: "coming" } : jollyLies(world) ? { is: "not", why: "lying" } : { is: "not", why: "none" };
     case "surf": return surf(world);
+    // So little that a boat may be dropped, or an anchor let go: nobody waits for the last of it.
+    case "way": return Math.abs(toKnots(ours(world).ship.u)) <= SAFE_WAY ? { is: "here" } : { is: "coming" };
     // After dark nobody undertakes it, though the light may be on it (rock-glimpse.ts): that is for the captain's own eye.
     case "rock": return !world.channel ? { is: "not", why: "none" } : marksSeen(world) ? { is: "here" } : { is: "not", why: "dark" };
   }

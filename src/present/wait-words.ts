@@ -41,6 +41,7 @@ export function thingHere(world: World, what: WaitThing): string {
     case "moonset": return spoken("master", moonAnswer(world));
     case "moonrise": return spoken("officer-of-the-watch", "The moon's up now, sir.");
     case "surf": return spoken("first-lieutenant", SURF_FAIR);
+    case "way": return spoken("master", "She has no way on her, sir, to speak of.");
     default: return thingCome(world, what);
   }
 }
@@ -61,6 +62,7 @@ export function thingNot(world: World, what: WaitThing, look: Extract<WaitLook, 
     case "moonset": case "moonrise":
       if (look.why === "none") return spoken("master", "There's no moon to wait for, sir: it's the dark of the moon.");
       return spoken("master", `${what === "moonset" ? "She'll be up till after daybreak" : "Not before daybreak"}, sir. ${moonAnswer(world)}`);
+    case "way": return thingHere(world, what);
     case "rock": return spoken("officer-of-the-watch", look.why === "dark" ? "It's too dark, sir. I couldn't be sure of anything upon the land." : "There's no white rock here that I know of, sir.");
     case "boats":
       return look.why === "lying" ? spoken("first-lieutenant", "The jolly boat's to stay down the channel with her light, sir, and won't come back to us till we're out by her. (recall the jolly boat)")
@@ -84,6 +86,7 @@ export function thingLooked(world: World, what: WaitThing, told?: number): strin
     case "moonset": return `till the moon's down${looked(world, told)}`;
     case "moonrise": return `till the moon's up${looked(world, told)}`;
     case "boats": return `till ${boatsNamed(world)}`;
+    case "way": return "till the way's off her";
     case "surf": return `till there's less surf on that beach${told === undefined ? "" : `, and I'd not look for it before ${aboutTimeWords(told)}`}`;
     case "high-water": case "low-water": return `till ${TIDE[what]}${looked(world, told)}`;
     default: return `till ${TIDE[what]}${looked(world, told)}`;
@@ -114,6 +117,7 @@ export function thingCome(world: World, what: WaitThing): string {
     case "moonrise": return spoken("officer-of-the-watch", "The moon's up, sir.");
     case "boats": return spoken("first-lieutenant", Object.values(ours(world).boats.boats).some((b) => b?.stage === "stove") ? "We've no boat away now, sir." : "The boats are all back with us, sir.");
     case "surf": return spoken("first-lieutenant", SURF_EASED);
+    case "way": return spoken("master", "The way's off her, sir.");
     case "rock": return spoken("officer-of-the-watch", "The white rock's in sight now, sir. (what does the white rock bear?)");
   }
 }

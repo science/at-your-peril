@@ -17,7 +17,9 @@ export type Reply =
   /** `confirm`: the order asked about ("Beg pardon, sir: cease firing?"), carried out on a yes (T148). */
   | { kind: "clarify"; /** The master's to ask, and not the officer of the watch's. */ by?: "master"; verb?: IntentKind; question: string; options?: IntentKind[]; confirm?: Directive;
       /** The line the answer completes, "her" for what was asked (T150 item 5), and the ways given, to the sail each names. */
-      complete?: string; ways?: Record<string, string> }
+      complete?: string; ways?: Record<string, string>;
+      /** The line with "___" where the answer goes: "weigh then pull her ahead ___ then let go the anchor". */
+      blank?: string }
   /** Not an order the ship can carry out: a question, a remark, a negated order, or unknown words. */
   | { kind: "no-order"; message: string };
 
@@ -71,7 +73,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "aim": return i.aim === "hull" || i.aim === "rigging" || i.aim === "decks";
     case "cease-fire": case "grapple": case "cast-off": return true;
     case "lash": case "cut-clear": return i.target === undefined || mark(i.target) || known(i.target);
-    case "hail-boat": return (i.vessel === undefined || mark(i.vessel) || known(i.vessel)) && (i.strike === undefined || i.strike === true);
+    case "hail-boat": return (i.vessel === undefined || mark(i.vessel) || known(i.vessel)) && (i.strike === undefined || i.strike === true) && (i.only === undefined || i.only === true) && (i.boat === undefined || (i.only === true && typeof i.boat === "string"));
     case "repel-boarders": return true;
     case "sweeps": return ["out", "half", "in", "relieve", "ready", "stop"].includes(i.work) && (i.run === undefined || (i.run > 0 && i.run < 50)) && (i.turn === undefined || i.turn === "out" || i.turn === "about" || (i.turn >= 0 && i.turn <= 360)) && (i.to === undefined || (i.to === "line" && i.work === "out")); // `alone` is only ever true
     case "man-guns": return ["marines", "trimmers", "both", "work", "crews"].includes(i.from) && (i.side === undefined || ((i.from === "work" || i.from === "crews") && (i.side === "larboard" || i.side === "starboard")));

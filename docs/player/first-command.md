@@ -674,6 +674,11 @@ gets you only his regrets). With no answer seen in three minutes she knows you f
 for action and calls her convoy to her, and every master who can see her flags trusts your colours
 half as much.
 
+Ask "what can we answer?" and the first lieutenant says as much, and what may be done instead.
+
+A stranger may be spoken to as well. "Hail her" tells you whether she is within hail, and what may be said to her. "Ask her to show
+her flag" tells you what colours she shows; if she shows none, all you have to ask it with is your own colours and a gun to leeward.
+
 You can gain time, as a disguised ship would, by looking like a friend making a poor job of it. Say
 it in your own words; the plain ones are:
 - **Wrong flags, slowly** ("run up a wrong signal slowly"): about a minute and a half.

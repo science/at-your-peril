@@ -49,7 +49,7 @@ export function distanceWords(nm: number): string {
 }
 
 /** A short distance in yards or fathoms, as a move of the ship is given (T271): 100 yards, 50 fathoms. */
-const SHORT = /(\d+|an? (?:hundred|100)|a couple of (?:hundred|100)|half a hundred) (yards?|fathoms?)\b/i;
+const SHORT = /(?:\ba (?=\d{3}))?(\d+|an? (?:hundred|100)|a couple of (?:hundred|100)|half a hundred) (yards?|fathoms?)\b/i;
 const shortNm = (m: RegExpExecArray): number => {
   const n = /^\d/.test(m[1]!) ? Number(m[1]) : /^an? (?:hundred|100)$/i.test(m[1]!) ? 100 : m[1] === "half a hundred" ? 50 : 200;
   return (n * (/^f/i.test(m[2]!) ? 2 : 1)) / YARDS_PER_MILE;

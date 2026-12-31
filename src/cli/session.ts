@@ -13,6 +13,8 @@ import { DAYBREAK, nightLostWords, nightOutWords } from "../present/night-out-wo
 import { landingOutWords } from "../present/landing-out-words.ts";
 import { harmLine, lostWords, readyWords } from "../present/shut-in-words.ts";
 import { luggerComing } from "../orders/patrol-watch.ts";
+import { speaker as frenchSpeaker } from "../orders/disguise.ts";
+import { hailedByCorvette } from "../orders/night-hunter.ts";
 import { comingWords } from "../present/patrol-words.ts";
 import { lanternsNow } from "../orders/cliff-watch.ts";
 import { cliffLast, lanternsWords } from "../present/cliff-words.ts";
@@ -184,6 +186,7 @@ import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from ".
 import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { heldSails } from "../orders/sails-kept.ts";
+import { type InTurn, partTurns, restWords, stands, takesHer, waitAhead, waitLeads } from "../orders/in-turn.ts";
 import { orderedOverTheQuestion, pullToTheLine, takesTheHelm, waitsOnTheLine, overTheLine, sailNow, sailWaits } from "../orders/to-the-line.ts";
 import { leftAlone } from "../command/left-alone.ts";
 import { readWait, waitMinutes } from "../command/service-words.ts";
@@ -223,6 +226,10 @@ export interface Session {
   runner?: { due: number; line: string; reply: Reply }[];
   /** An order from the cockpit being carried out: not sent up again, nor logged again. */
   carrying?: boolean;
+  /** What was ordered to follow something is being put in hand now, by an order given before (in-turn.ts). */
+  takingTurn?: true;
+  /** What was said of it, to be told after the step's own reports. */
+  inTurnSaid?: string[];
   /** The officer's question standing when lines were last handed to the captain (inquiryKey), for the call for orders (T34). */
   heard?: string | null;
   /**
@@ -250,7 +257,7 @@ export interface Session {
   /** The landsman's words read in the line being answered, and the sea's line read (none when the officer asked). */
   landsman?: { words: string[]; sea?: string; asked?: true } | null;
   /** "How far to larboard, sir?" (T108): the answer made whole, and the landsman's words of the question. */
-  askedHowFar?: { complete: (answer: string) => string; words: string[] };
+  askedHowFar?: { complete: (answer: string) => string; words: string[]; /** A distance is asked for: one said by itself is the answer, and no order of its own. */ run?: true };
   lastReport: CaptainView | null;
   lastReportT: number;
   /** How she was last said to lie, at anchor or aground, the hour left out: said once, and again when it is not the same. */
@@ -483,6 +490,7 @@ function attach(s: Session, clock: Clock): void {
 }
 
 function onEvent(s: Session, e: GameEvent): void {
+  if (e.type === "TurnTaken") { s.pending.push(...s.inTurnSaid ?? []); delete s.inTurnSaid; return; }
   if (e.type === "NextAdvised" && s.nexting) return; // he has done it already
   if (e.type === "Inquiry") s.lastAsked = { role: e.data!.role as Speaker, nature: String(e.data!.nature), t: e.t };
   const text = describeEvent(e, s.clock.world);
@@ -557,6 +565,7 @@ function endTheDayNow(s: Session, ended: GameEvent | null): void {
 
 function onStep(s: Session, w: World, events: GameEvent[]): void {
   if (s.runner?.length) carryUp(s, w);
+  if (w.inTurn) takeTurns(s, w, events);
   for (const watch of s.observers) watch(w, events);
   if (s.journal) journalStep(s.journal, w, events);
   if (s.desk) poll(s.desk, w); // a decision raised in this step is sent at once
@@ -590,18 +599,86 @@ function carryUp(s: Session, w: World): void {
   s.runner = s.runner!.filter((o) => !due.includes(o));
   for (const o of due) {
     if (o.reply.kind === "directive" && holdsTheFight(o.reply.directive)) holdLieutenant(w);
-    const kept = s.history.length, record = s.record;
-    s.carrying = true;
-    s.record = null;
     // What is waiting to be told keeps its place: carrying out an order gives back all that waits, and would put this order's words before the last one's.
     const waiting = s.pending;
     s.pending = [];
-    let out: string[];
-    try { out = run(s, o.line, o.reply, false) as string[]; } finally { s.carrying = false; s.record = record; s.history.length = kept; }
+    const out = carriedOut(s, () => run(s, o.line, o.reply, false) as string[]);
     const at = `[${shipsTime(w.t).slice(0, 5)}]`;
     s.pending.unshift(...waiting, `${at} ${spoken("first-lieutenant", `Your order, sir: ${o.line}${/[.?!]$/.test(o.line) ? "" : "."}`)}`, ...out.map((x) => (/^\[\d/.test(x) ? x : `${at} ${x}`)));
   }
   if (s.clock.autoPause !== "off") pause(s.clock);
+}
+
+/** An order carried out by the game, and not logged again: the log has the line it comes of, and a replay comes to it in the same way. */
+function carriedOut(s: Session, does: () => string[]): string[] {
+  const kept = s.history.length, { record, landsman, held, carrying } = s;
+  s.carrying = true;
+  s.record = null;
+  try { return does(); } finally {
+    s.carrying = carrying ?? false;
+    s.record = record;
+    s.landsman = landsman;
+    s.held = held;
+    s.history.length = kept;
+  }
+}
+
+/** What was ordered to be done after something else (in-turn.ts), looked at after each step: put in hand when that is done, or said not to have been. */
+function takeTurns(s: Session, w: World, events: GameEvent[]): void {
+  if (s.dayEnded) { delete w.inTurn; return; }
+  const waiting = s.pending, { paused, interrupt } = s.clock, open = w.officers.inquiry;
+  s.pending = [];
+  const said = goOnInTurn(s, w, events), at = `[${shipsTime(w.t).slice(0, 5)}]`, lines = [...s.pending, ...said].map((x) => (/^\[\d/.test(x) ? x : `${at} ${x}`));
+  s.pending = waiting;
+  s.clock.paused = paused;
+  s.clock.interrupt = interrupt;
+  // He is asked something of it that will not wait.
+  const asks = w.officers.inquiry;
+  const stops = !!asks && asks !== open && questionCannotWait(asks.kind);
+  // Told after what the step itself had to tell: that what went before is done.
+  if (lines.length || stops) { s.inTurnSaid = lines; events.push({ t: w.t, type: "TurnTaken", significance: stops ? 3 : 0, data: {} }); }
+}
+
+/** All that can be put in hand now of what was ordered to follow, and what is said of it. */
+function goOnInTurn(s: Session, w: World, events: readonly GameEvent[]): string[] {
+  const out: string[] = [];
+  for (let t = w.inTurn; t; t = w.inTurn) {
+    const wait = waitAhead(t), how = wait ? (waitedOut(s, wait, t.until) ? "done" : "doing") : stands(w, t, events);
+    if (how === "doing" || (how === "done" && w.officers.inquiry && questionCannotWait(w.officers.inquiry.kind))) return out;
+    delete w.inTurn;
+    if (how === "not") { out.push(notGoneOn(t)); return out; }
+    const { turn, ...next } = t.rest;
+    if (next.intent.kind === "wait-for" && next.then) { out.push(...waitInTurn(s, w, next.intent, next.then, turn ?? "")); continue; }
+    s.takingTurn = true;
+    try { out.push(...carriedOut(s, () => run(s, turn || "as ordered", { kind: "directive", directive: next }, false) as string[])); } finally { delete s.takingTurn; }
+    if (s.dayEnded) delete w.inTurn;
+  }
+  return out;
+}
+
+/** What he has not gone on to, said plainly. */
+const notGoneOn = (t: InTurn): string => spoken("officer-of-the-watch", `I've not gone on to the rest of it, sir: ${restWords(t.rest)}. Give the word if you'd have it done.`);
+
+/** A wait in the middle of a line, come to (the time runs on as he lets it): she lies to where she is, unless she is lying already. */
+function waitInTurn(s: Session, w: World, wait: Extract<Intent, { kind: "wait-for" }>, rest: Directive, words: string): string[] {
+  const v = ours(w), look = isThing(wait.what) ? waitLook(w, wait.what) : null;
+  if (isThing(wait.what) && look?.is === "not") return [thingNot(w, wait.what, look), notGoneOn({ first: [wait], rest, base: w.nextOrderId })];
+  const hour = wait.what === "hour" ? secondsUntil(w.t, wait.at ?? "") : null, until = look?.is === "coming" ? look.at : hour !== null ? w.t + hour : undefined;
+  w.inTurn = { first: [wait], rest, base: w.nextOrderId, ...(until !== undefined ? { until } : {}) };
+  if (look?.is === "here" || waitedOut(s, wait, until)) { w.inTurn.until = w.t; return []; }
+  const out = [spoken("officer-of-the-watch", `We're to ${words} now, sir, and then ${restWords(rest)}.`)];
+  out.push(...liesTo(w, wait.what));
+  return out;
+}
+
+/** An order of his own for the ship while something waits to follow the last: that is not gone on to. The thing itself, ordered now, is only sooner. */
+function overtakes(w: World, d: Directive): string[] {
+  const t = w.inTurn, sooner = t && !t.rest.then && !d.then && JSON.stringify(d.intent) === JSON.stringify(t.rest.intent);
+  let helm = false;
+  for (let x: Directive | undefined = d; x; x = x.then) helm ||= x.turn !== undefined || takesHer(x.intent);
+  if (!t || (!sooner && !helm)) return [];
+  delete w.inTurn;
+  return sooner ? [] : [notGoneOn(t)];
 }
 
 /** Every step of an order but a question and "fight her as you see fit" is the captain's own fight. */
@@ -1287,9 +1364,12 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     const howFar = s.askedHowFar;
     delete s.askedHowFar;
     // "90 degrees" is as many degrees to that hand, and not the course due east that the words alone would be (mission-1-newcomer.md).
-    if (howFar && (understood?.unresolved || /^\W*(?:about |by )?[\w -]+ (?:degrees?|deg|points?)\W*$/i.test(text) && !/^\W*(?:steer|turn|come|head|go|set)\b/i.test(text))) {
-      const sea = howFar.complete(text), r = interpretOffline(sea, contextFor(world));
-      if (!r.unresolved && r.reply.kind === "directive") understood = { ...r, landsman: { words: howFar.words, sea: normalise(sea).text } };
+    const ran = howFar?.run && understood?.reply.kind === "directive" && !understood.reply.directive.then && understood.reply.directive.intent.kind === "keep-on";
+    // Asked in yards, a number by itself is yards, and not the course it is to the helm.
+    const yards = !!howFar?.run && /^\d+$/.test(normalise(text).text);
+    if (howFar && (ran || yards || understood?.unresolved || /^\W*(?:about |by )?[\w -]+ (?:degrees?|deg|points?)\W*$/i.test(text) && !/^\W*(?:steer|turn|come|head|go|set)\b/i.test(text))) {
+      const sea = howFar.complete(yards ? `${normalise(text).text} yards` : text), r = interpretOffline(sea, contextFor(world));
+      if (!r.unresolved && r.reply.kind === "directive") understood = howFar.words.length ? { ...r, landsman: { words: howFar.words, sea: normalise(sea).text } } : r;
     }
     if (understood?.landsman) s.landsman = understood.landsman;
     // A yes or a no with nothing asked (the user's plays, 2026-12-27): said so, and nothing done; a no to a question of which is an answer, that it is neither.
@@ -1341,6 +1421,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       if (kinds) s.clarifiedKinds = kinds;
       if (reply.confirm) s.confirming = { kind: "directive", directive: reply.confirm };
       const asked = understood?.landsman?.asked ? landsmanAsk(seaLine(understood.text)?.text ?? understood.text) : null;
+      const blank = reply.blank;
+      if (blank) s.askedHowFar = { complete: (answer) => blank.replace("___", answer.replace(/^\W*(?:yes|no|about|for|by|make it|say)\b[\s,]*/i, "").replace(/[.!?]+$/, "")), words: [], run: true };
       if (asked?.ask.complete) s.askedHowFar = { complete: (answer) => asked.ask.complete!(answer, asked.m), words: understood!.landsman!.words };
       // A landsman's order for the helm, with the master at it, is his to ask about (the agent's UAT, 2026-12-19).
       return [spoken(reply.by ?? (understood?.landsman?.asked && conOf(world).helm === "master") ? "master" : "officer-of-the-watch", reply.question)];
@@ -1351,6 +1433,22 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     }
     // An order of his own is his answer to whatever was proposed; a question is not.
     if (world.levelOrders?.proposed && reply.kind === "directive" && reply.directive.intent.kind !== "ask" && reply.directive.intent.kind !== "measure") delete world.levelOrders.proposed;
+    // An order of several parts, one of them to wait for another (in-turn.ts): what is to be done first now, and the rest when that is done.
+    const past = world.inTurn ? overtakes(world, reply.directive) : [];
+    const { now, rest: later } = waitLeads(reply.directive) >= 0 ? { now: reply.directive, rest: null } : partTurns(reply.directive);
+    if (later || past.length) {
+      const base = world.nextOrderId, open = world.officers.inquiry, again = s.takingTurn;
+      const said = carriedOut(s, () => runLine(s, text, { ...reply, directive: now }, false) as string[]);
+      if (!later || s.dayEnded || s.quit) return [...past, ...said];
+      const first: Intent[] = [];
+      for (let x: Directive | undefined = now; x; x = x.then) first.push(x.intent);
+      const turn: InTurn = { first, rest: later, base, ...(world.officers.inquiry && world.officers.inquiry !== open ? { asked: true as const } : {}) };
+      world.inTurn = turn;
+      const more = goOnInTurn(s, world, []);
+      // Said once, as he gives it.
+      const follows = world.inTurn === turn && !again ? [spoken("officer-of-the-watch", `When that's done, sir: ${restWords(later)}.`)] : [];
+      return [...past, ...said, ...more, ...follows];
+    }
     // The orders on deck are carried out at once, alongside the orders in force, and answered by those who carry them
     // out (every-order-understood.md, O3); the rest of a sequence is compiled as before.
     const there = anchoringThere(reply.directive);
@@ -1447,6 +1545,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
         return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken(fighting(world) ? "first-lieutenant" : "master", his ?? AS_SHE_IS)];
       }
       if (compiled.ask === "first") return [...deckSaid, spoken("master", firstAnswer(world))];
+      if (compiled.ask === "signal" && compiled.of === "answer") return [...deckSaid, answerWords(world)];
       if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];
       if (compiled.ask === "guns") return [...deckSaid, ...(compiled.crews ? [gunCrewsWords(world)] : []), gunsInHand(world, compiled.side)];
       if (compiled.ask === "losses") return [...deckSaid, ...lossesAnswer(world)];
@@ -1576,7 +1675,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     if (over && "asks" in over) { pause(s.clock); return [...deckSaid, ...drain(s, [spoken("master", inquiryWords(world.officers.inquiry!, world))])]; }
     if (over && "goes" in over) specs = over.goes;
     // An order of his own answers any question put to him; a bare compass letter is only a course, and leaves it open (T162).
-    if (!/^[nsew]$/i.test(text.trim())) closeInquiry(world);
+    // What was to follow an order given before is none, and what he has been asked since stands (in-turn.ts).
+    if (!/^[nsew]$/i.test(text.trim()) && !s.takingTurn) closeInquiry(world);
     // Sent where she is being brought to an anchor, or rides already, or is to be anchored: one end, and the anchoring stands (same-berth.ts).
     const berth = there && (there.anchor.fathoms !== undefined || there.anchor.anchor) ? null : sameBerth(world, specs);
     if (berth && berth.how !== "going") {
@@ -1654,6 +1754,8 @@ function anchorThereSaid(world: World, o: AnchorDeck): string {
 function deckActs(d: Directive): { acts: DeckIntent[]; rest: Directive | null } {
   const acts: DeckIntent[] = [], others: Directive[] = [];
   for (let step: Directive | undefined = d; step; step = step.then) {
+    // What comes after a wait is for when it is over.
+    if (step.intent.kind === "wait-for") { for (let x: Directive | undefined = step; x; x = x.then) others.push(x.then ? { ...x } : x); break; }
     // "Round her up, then let go the anchor" (T273): one thing, and the anchor is for when her way is off.
     const next = step.then?.intent;
     if (step.intent.kind === "round-up" && next?.kind === "anchor" && ["let-go", "come-to", "moor"].includes(next.what)) {
@@ -1870,11 +1972,14 @@ function belayLine(s: Session, ask: BelayAsk): string[] {
     return drain(s, [spoken(who, r.asked)]);
   }
   if (r.offerHoistIn) s.askedHoistIn = r.offerHoistIn;
-  if ("refused" in r) return drain(s, [spoken(who, r.refused)]);
+  // What was to follow is belayed with what goes before it; and it is all there is to belay, where that cannot be (in-turn.ts).
+  const waits = world.inTurn, all = waits && (ask.what === "last" || ask.what === "any" || stands(world, waits, []) === "not") ? waits : null;
+  if (all) delete world.inTurn;
+  if ("refused" in r) return drain(s, all ? [spoken("officer-of-the-watch", `Aye aye, sir. We'll not go on to the rest of it: ${restWords(all.rest)}.`)] : [spoken(who, r.refused)]);
   closeInquiry(world);
   resume(s.clock);
   const hands = handsWords(was, conOf(world), world);
-  return drain(s, [spoken(who, `${r.done}${hands ? ` ${hands.lead ?? hands.tail}` : ""}`)]);
+  return drain(s, [spoken(who, `${r.done}${hands ? ` ${hands.lead ?? hands.tail}` : ""}`), ...(all ? [notGoneOn(all)] : [])]);
 }
 
 /** A line that begins as a helm order, and one that speaks of the sails. */
@@ -2289,13 +2394,24 @@ function gameAsked(said: string): string[] | null {
   return null;
 }
 
+const NO_ANSWER = spoken("first-lieutenant", "We've no answer to give her, sir: it's not in our books. We can gain time while she waits for one. (gain time)");
+
+/** "What can we answer?" (found in play, 2026-12-30): to the lugger's lights or a hail, what may be said back; to a signal, what it was, the midshipman seeing to the pendant; to nothing, that nothing has been made to us. */
+function answerWords(world: World): string {
+  const lugger = luggerComing(world);
+  if (lugger?.how === "challenge" || lugger?.how === "hail") return spoken("first-lieutenant", comingWords(lugger));
+  if (world.convoy?.challenge && !world.convoy.challenge.ended) return NO_ANSWER;
+  if (hailedByCorvette(world)) return spoken("first-lieutenant", frenchSpeaker(world) ? "She wants to know what ship we are, sir, and it must be said in French. (hail her in French)" : "She wants to know what ship we are, sir, and none of us has the French to tell her.");
+  return lastSignalWords(lastSignal(world));
+}
+
 /** The French private signal, and what we are to do about it: we have no answer to it, and can gain time (the-private-signal.md). */
 function signalAsked(world: World, said: string): string[] | null {
   const c = world.convoy?.challenge;
   if (!c || c.ended) return null;
   const words = said.replace(/[^a-z' ]/gi, "").trim().toLowerCase();
   if (!/^(?:(?:can|could|should|shall|do|must) (?:we|i) )?(?:answer|reply to|respond to)(?: (?:her|the|that|this|their|its|french|private))* ?(?:signals?|flags|hoist|challenge)?(?: (?:somehow|with something|in any way))?$|^(?:what|how) (?:can|could|should|shall|do|must|would) (?:we|i) (?:answer|reply|respond)(?: (?:to )?(?:her|it|that|the signal|her signal|that signal|them))?$/.test(words)) return null;
-  return [spoken("first-lieutenant", "We've no answer to give her, sir: it's not in our books. We can gain time while she waits for one. (gain time)")];
+  return [NO_ANSWER];
 }
 
 /** What is said to a man before anything is asked of him: a newcomer's first line as often as not (learning-the-ropes.md). */
@@ -2476,8 +2592,8 @@ function howTheyStand(world: World): string[] {
 
 /** What he has ordered and has not come about yet (T247): the boat recalled, the anchor to be let go. */
 function inHand(world: World): string[] {
-  const aims = aimsInHand(world);
-  return aims.length ? ["In hand:", ...aims.map((a) => `  ${a.words}, ordered ${clockTime(a.at)}: ${a.stands}.`)] : [];
+  const aims = aimsInHand(world), t = world.inTurn;
+  return [...(aims.length ? ["In hand:", ...aims.map((a) => `  ${a.words}, ordered ${clockTime(a.at)}: ${a.stands}.`)] : []), ...(t ? [`To follow: ${restWords(t.rest)}.`] : [])];
 }
 
 /** The chart in words (the text game's chart table): each pencil mark by its number, with the time written beside it. */
@@ -2825,11 +2941,10 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   if (look?.is === "not") return [thingNot(world, thing!, look)];
   const out: string[] = [];
   if (!world.officers.inquiry || world.officers.inquiry.kind === "call-offered" || !questionCannotWait(world.officers.inquiry.kind)) lapse(world);
-  const m = v.crew.manoeuvre;
   // On her way to the cove, where the light is to be seen, she goes on to it and waits there (a playtest, 2026-12-26: hove to two miles and a half off, she drifted out to five).
   const spec = v.order?.spec, to = w.what === "light" && !w.here && makingFor(world) && spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;
   // Hove to off the place already, she is the master's to keep there (keep-off.ts): an order to heave to would leave her to the stream.
-  if (!to && m?.kind !== "heave-to" && !world.keepOff && !v.ship.aground && !ridesNow(v)) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
+  if (!to) out.push(...liesTo(world, w.what));
   if (thing) return waitForThing(s, thing, look?.is === "coming" ? look : null, out);
   // The hour come round while a question stood: the wait is over, not a day longer.
   if (w.what === "hour") { s.waitUntil ??= world.t + secondsUntil(world.t, w.at!)!; if (again && world.t >= s.waitUntil - 1) return out; return [...out, ...callAt(s, w.at!)]; }
@@ -2838,6 +2953,15 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   if (!again) out.push(spoken("officer-of-the-watch", `Aye aye, sir: ${say}.`));
   const was = dark();
   return [...out, ...compress(s, w.what === "light" ? NEXT_LIMIT : 86_400, false, w.what === "light" ? "light" : true, w.what === "light" ? () => waitedOut(s, w) : () => dark() !== was)];
+}
+
+/** She is to lie where she is while something is waited for: hove to, unless she lies already. For her way to come off, the sweeps are stopped, and what is taking it off her is let go on with it. */
+function liesTo(w: World, what: string): string[] {
+  const v = ours(w), m = v.crew.manoeuvre?.kind, sail = v.sailOrder?.spec;
+  if (m === "heave-to" || w.keepOff || v.ship.aground || ridesNow(v)) return [];
+  if (what === "way" && underSweeps(v)) return carryOutDeck(w, { kind: "sweeps", work: "stop" });
+  if (what === "way" && ((v.order?.spec.kind === "round-up" && v.order.status === "active") || (sail?.kind === "make-sail" && sail.preset === "bare poles"))) return [];
+  return [spoken("master", issueAndAcknowledge(w, [{ kind: "heave-to" }]))];
 }
 
 /** At anchor, or with one just let go: she is not to be hove to. */
@@ -2858,20 +2982,22 @@ function waitForThing(s: Session, what: WaitThing, look: { at?: number; told?: n
 }
 
 /** Whether what was waited for has come. */
-function waitedOut(s: Session, w: Extract<Intent, { kind: "wait-for" }>): boolean {
+function waitedOut(s: Session, w: Extract<Intent, { kind: "wait-for" }>, until = s.waitUntil): boolean {
   const world = s.clock.world;
-  if (isThing(w.what)) return waitCome(world, w.what, s.waitUntil);
+  if (isThing(w.what)) return waitCome(world, w.what, until);
   switch (w.what) {
     case "dark": return !!world.sky?.dark;
     case "daylight": return !world.sky?.dark;
     case "light": return (world.lanterns ?? []).some((l) => l.watch?.reported !== undefined);
     case "boat": return !errandBoat(world);
-    case "hour": return s.waitUntil !== undefined && world.t >= s.waitUntil - 1;
+    case "hour": return until !== undefined && world.t >= until - 1;
   }
 }
 
 /** The rest of the line, as the officer of the watch says it over: ", and then make for the cove". */
 function thenWords(s: Session): string {
+  const said = s.waitThen && restWords(s.waitThen);
+  if (said) return `, and then ${said}`;
   const c = s.waitThen && !deckActs(s.waitThen).acts.length ? compileDirective(s.clock.world, s.waitThen) : null;
   return c && "specs" in c && c.specs.length ? `, and then ${c.specs.map((x) => describeOrder(x)).join(", then ")}` : "";
 }
@@ -2884,6 +3010,8 @@ function thenDone(s: Session, w: Extract<Intent, { kind: "wait-for" }>, lines: s
   delete s.waitThen;
   if (s.dayEnded) return lines;
   if (!waitedOut(s, w)) return words ? [...lines, spoken("officer-of-the-watch", `You'd have had us ${words} after that, sir. Give the word when you're ready.`)] : lines;
+  // With something on deck in it, its parts are each in turn (in-turn.ts).
+  if (d.turn !== undefined) { const { turn, ...next } = d; return [...lines, ...carriedOut(s, () => runLine(s, turn || "as ordered", { kind: "directive", directive: next }, false) as string[])]; }
   const { acts, rest } = deckActs(d), out = acts.flatMap((a) => carryOutDeck(world, a));
   const c = rest ? compileDirective(world, rest) : null;
   if (c && "specs" in c) out.push(spoken(orderSpeaker(c.specs[0]!), issueAndAcknowledge(world, c.specs)));

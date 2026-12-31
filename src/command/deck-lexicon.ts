@@ -762,6 +762,8 @@ const ANGLE_OF = /^(?:(?:what(?:'s| is)|measure|take|give me|get|read) )?(?:sext
 const WHEN_APART = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when (.+?) and (.+?) (?:are|is|come to|stand|make|reach|get to) (\d+(?:\.\d+)?)(?: degrees?)?(?: apart)?$/;
 const WHEN_ANGLE = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when angle (?:between|from) (.+?) (?:and|to) (.+?) (?:is|comes to|reaches|makes|gets to) (\d+(?:\.\d+)?)(?: degrees?)?$/;
 const WHEN_BEARS = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when (?:(.+?) (?:bears|is bearing|comes to bear|is at|gets to|comes to)|bearing (?:of|on) (.+?) (?:is|comes to|gets to|reaches)) (.+)$/;
+/** "Tell me when they are in one" (found in play, 2026-12-30): the pilot's two marks, whether he names them or not. */
+const WHEN_ONE = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me|warn me) (?:when|as soon as|once|the moment) (?:they|(?:both |2 |both of |pilot's |leading )*marks|(?:white )?rock and (?:white )?mill|mill and (?:white )?rock)(?:'re| are|)(?: (?:come|get|to come|coming|brought))?(?: in)?(?: to)? (?:one|1|line|lined up)(?: (?:again|with each other))?$/;
 const MARKS_STAND = /^(?:what are (?:pilot's |leading )?marks|(?:do|are) (?:marks|leading marks) (?:stand |standing )?in line(?: now)?|are we (?:on|in) line|how (?:do|are) (?:marks|leading marks|lights|(?:2|two) lights) (?:stand|look|bear|lie|doing)(?: now)?|are (?:marks|leading marks|rock and mill) (?:in line|in (?:one|1)|open|closed|lined up)(?: now)?|how do rock and mill (?:stand|look|bear))$/;
 /** What a player may call a mark besides the last word of its name. */
 export const MARK_WORDS: Record<string, string> = { church: "spire", steeple: "spire", "church spire": "spire", ruin: "spire", ruins: "spire", windmill: "mill", trees: "tree" };
@@ -856,6 +858,7 @@ const readToLine = (said: string, ctx: ParseContext): DeckIntent | null => (ctx.
 
 function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
   if (MARKS_STAND.test(said)) return { kind: "measure", what: "line" };
+  if (WHEN_ONE.test(said)) return { kind: "measure", what: "wait" };
   if (ctx.marks.some((m) => m.place && m.id === "entry")) {
     const bar = said.replace(SAND_BAR, "bar");
     if (WEIGH_BY.test(bar)) return { kind: "measure", what: "weigh-by" };
@@ -1731,6 +1734,12 @@ const MAKE_OF_FRAMES = ["how is * firing", "what is * firing", "what is * firing
 const SAIL_OF_FRAMES = ["what sail is * carrying", "what sails is * carrying", "what sail is * under", "what sail has * set", "what sails has * set",
   "what sail has * got set", "what canvas is * carrying", "what canvas has * set", "what sail does * carry", "what sail is * showing"];
 const FLAG_OF_FRAMES = ["flag", "colours", "colors", "ensign"].flatMap((w) => [`what ${w} is * flying`, `what ${w} is * showing`, `what ${w} is * wearing`, `what ${w} does * fly`, `what ${w} does * show`, `what is * 's ${w}`.replace("* 's", "*'s"), `what ${w} has * up`]);
+/** A vessel bid to show what she is (found in play, 2026-12-30): what she shows is told, and what we have to ask it with. */
+const SHOW_FLAG_FRAMES = ["flag", "colours", "colors", "ensign"].flatMap((w) => ["ask", "order", "tell", "get", "make", "have", "bid", "signal", "call on"].flatMap((v) => ["show", "hoist", "display", "fly"].flatMap((d) => ["her", "his", "their"].flatMap((h) => [`${v} * to ${d} ${h} ${w}`, `${v} * ${d} ${h} ${w}`]))));
+/** Hailed, and nothing said of what for. */
+const HAIL_FRAMES = ["hail *", "give * a hail", "speak *", "speak to *", "speak with *", "call to *"];
+const BARE_HAIL = /^(?:(?:hail|speak|speak to|speak with|call to) (?:her|them|him|vessel|ship|stranger|that (?:sail|ship|vessel))|give (?:her|them|him) a hail)$/;
+const SHOW_FLAG = /^(?:ask|order|tell|get|make|have|bid|signal|call on) (?:her|them|him) (?:to )?(?:show|hoist|display|fly) (?:her|his|their) (?:flag|colou?rs|ensign)$/;
 /** "Her", when one vessel is the matter in hand. */
 const HER_WORDS = ["her", "she", "that vessel", "vessel", "that sail", "the sail", "that ship", "that", "the stranger"];
 
@@ -1915,7 +1924,9 @@ function readRepair(said: string): DeckIntent | null {
 /** On a night's service: the boat pulls with muffled oars whether it is said or not, and "for them" is what she is always sent for. */
 function plainBoat(said: string, ctx: ParseContext): string {
   if (!ctx.service) return said;
-  const plain = said.replace(/ (?:(?:and )?(?:with )?(?:her |their )?(?:oars|rowlocks) muffled|(?:and )?with muffled oars|and muffle (?:her |their )?oars)$/, "");
+  // She keeps to the place's channel of herself (landing.ts, `lane`): "send the cutter in to the cove by the channel".
+  const lane = said.replace(/^((?:send|get|take|row|order|tell) .*\b(?:cutter|launch|boat|her|it)\b.*) (?:by|through|along|up|by way of) (?:channel|lane|way in)$/, "$1");
+  const plain = lane.replace(/ (?:(?:and )?(?:with )?(?:her |their )?(?:oars|rowlocks) muffled|(?:and )?with muffled oars|and muffle (?:her |their )?oars)$/, "");
   return ctx.service === "take-off" ? plain.replace(/^(send (?:in )?(?:\w+ )?(?:cutter|launch|boat)(?: in| ashore)?) for (?:them|passengers|our people)$/, "$1") : plain;
 }
 
@@ -1928,6 +1939,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (sail) return { kind: "make-of", vessel: sail, sail: true };
   const herFlag = readMakeOf(text, ctx, FLAG_OF_FRAMES);
   if (herFlag) return { kind: "make-of", vessel: herFlag, flag: true };
+  const bidden = readMakeOf(text, ctx, SHOW_FLAG_FRAMES);
+  if (bidden) return { kind: "make-of", vessel: bidden, flag: true, asked: true };
   const words = wordsOf(text), said = theFrench(plainBoat(words.join(" "), ctx), ctx);
   const home = readMakePort(said, ctx) ?? readGlassAloft(said);
   if (home) return home;
@@ -2033,6 +2046,11 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (flag) return flag;
   const guns = readGuns(words) ?? readLoad(words) ?? readWarning(words, ctx) ?? readFire(words, ctx);
   if (guns) return guns;
+  const ourOwn = boatIn(said, HAIL_FRAMES), spokenTo = ourOwn ? null : readMakeOf(text, ctx, HAIL_FRAMES);
+  if (ourOwn) return { kind: "hail-boat", only: true, boat: ourOwn };
+  if (spokenTo) return { kind: "hail-boat", vessel: spokenTo, only: true };
+  // Nobody is in sight to be hailed, or asked for her colours: that is said.
+  if (BARE_HAIL.test(said) || SHOW_FLAG.test(said)) return { kind: "hail-boat", only: true };
   const hailed = readHailBoat(said, ctx);
   if (hailed) return hailed;
   const prize = readPossess(said, ctx);

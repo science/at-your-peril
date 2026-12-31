@@ -671,6 +671,7 @@ replay applies the reply without calling the service. Version 1 logs replay unch
   the integration: hove to heading N by W with the wind NE, "steer ESE" has the helmsman hold
   full rudder trying to turn through the wind at 1.5 knots, where a seaman would wear. This
   predates the parser (the old `steer ESE` did the same).
+- **Each step in its turn (2026-12-31).** A step that must wait for the one before carries `turn`, the captain's words for it (`orders/in-turn.ts`, `markTurns`), and the session keeps it till then.
 - "And" versus "then": the Directive has only `then`. A sail order and the order after it now go
   together (decisions.md 2026-12-05), which covers the common case. "Tack and make for No. 1"
   is still read as a sequence, which is what it means at sea anyway.

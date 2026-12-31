@@ -27,7 +27,7 @@ import { ours, type World } from "./world.ts";
 export interface Sights {
   bearings: Record<string, { t: number; bearing: number; at: { x: number; y: number } }>;
   angles: Record<string, { t: number; deg: number }>;
-  wait?: { a: string; b?: string; deg: number; was: number };
+  wait?: { a: string; b?: string; deg: number; was: number; /** Waited for in one, `was` being how far open and to which side. */ one?: true };
 }
 
 /** A bearing serves for a cross with another this long (s). ESTIMATE. */
@@ -111,6 +111,21 @@ export function waitForBearing(world: World, m: Landmark, deg: number): string {
 /** The two marks of the line: the nearer, that is followed, and the farther. */
 const leading = (world: World): [Landmark, Landmark] => [markOf(world, "rock")!, markOf(world, "mill")!];
 
+/** How far the nearer is open to the right of the farther (deg); to the left, less than nothing. */
+function openBy(world: World): number {
+  const [near, far] = leading(world);
+  return norm180(trueBearing(world, near) - trueBearing(world, far));
+}
+
+/** "Tell me when they are in one": how they stand now, and he sings out when they are. After dark he undertakes nothing of them. */
+export function waitForOne(world: World): string {
+  const said = marksStand(world), open = openBy(world), [near, far] = leading(world);
+  if (!marksSeen(world) || / are in one, sir\.$/.test(said)) return said;
+  sights(world).wait = { a: near.id, b: far.id, deg: 0, was: open, one: true };
+  const [, words, order] = /^(.*?)( \([^()]*\))?$/s.exec(said)!;
+  return `${words} I'll sing out when they're in one.${order ?? ""}`;
+}
+
 /** The sand is on the side she has gone to: how near, nobody aboard can see, but the marks so far open are near it. Empty with him away, or room enough. */
 const sandNear = (world: World, side: "east" | "west"): string => channelStage(world) === "offing" || !sandClose(world) ? "" : ` The sand's that way, to the ${side}, and not far.`;
 
@@ -118,7 +133,7 @@ const sandNear = (world: World, side: "east" | "west"): string => channelStage(w
 export function marksStand(world: World): string {
   const [near, far] = leading(world);
   if (!marksSeen(world)) return `I can't make out the marks in this light, sir.`;
-  const open = norm180(trueBearing(world, near) - trueBearing(world, far)), wide = Math.abs(open);
+  const open = openBy(world), wide = Math.abs(open);
   // Open by enough for the pilot to say so, they are not in one to the master (the second newcomer: told both in a minute).
   if (wide <= IN_ONE && !opened(world)) return `${cap(near.name)} and ${far.name} are in one, sir.`;
   const right = open > 0, by = wide < 1 ? "by less than a degree" : `by ${degrees(half(wide))}`;
@@ -141,6 +156,12 @@ export function stepSights(world: World): GameEvent[] {
   if (w.b === undefined) return stepBearing(world, w);
   const a = markOf(world, w.a)!, b = markOf(world, w.b)!;
   if (!marksSeen(world)) { delete world.channel!.sights!.wait; return [{ t: world.t, type: "MarksLost", significance: 2, data: { a: a.name, b: b.name } }]; }
+  if (w.one) {
+    const open = openBy(world);
+    if (Math.abs(open) > IN_ONE && open * w.was > 0) { w.was = open; return []; }
+    delete world.channel!.sights!.wait;
+    return [{ t: world.t, type: "MarksApart", significance: 3, data: { a: a.name, b: b.name, one: true } }];
+  }
   const now = between(world, a, b);
   if ((w.was - w.deg) * (now - w.deg) > 0) { w.was = now; return []; }
   delete world.channel!.sights!.wait;

@@ -36,7 +36,7 @@ const TASK = [
 /** The friends' light: when, where, what it is, whether it has shown, and whether they have seen ours. */
 const LIGHT_ASKED = [
   new RegExp(`^(?:can|could|will|would|shall|should) (?:we|you|the lookouts?) (?:be able to )?(?:see|make out|sight) (?:the |their |any |a )?${LIGHT} from (?:here|this far(?: out)?|where we (?:are|lie)|this distance)$`),
-  /^(?:should|shall|must|do|can) (?:i|we) (?:answer|reply to|signal back to|flash back to|signal|reply|signal back|flash back|flash)(?: (?:them|it|now|yet|the light|their light|the signal|back))*$|^how (?:do|shall|should|can) (?:i|we) (?:answer|reply|signal)(?: (?:them|it|back|the light|to them))*$/,
+  /^(?:should|shall|must|do|can) (?:i|we) (?:answer|reply to|signal back to|flash back to|signal|reply|signal back|flash back|flash)(?: (?:them|it|now|yet|the light|their light|the signal|back))*$|^(?:how|what) (?:do|shall|should|can|must|could) (?:i|we) (?:answer|reply|signal)(?: (?:them|it|back|the light|to them))*$|^what(?:'s| is) (?:our|the) answer$/,
   new RegExp(`^(?:when|what time|at what time|how soon|what hour)(?: will| do| does| should| shall| can| is| are| would)? (?:\\S+ ){0,4}${LIGHT}(?: (?:be )?(?:due|shown?|begin|start|come|on|lit|appear|expected|given|made))?$`),
   /^(?:when|what time|at what time)(?: will| do| should| are) (?:they|the friends|our friends)(?: going to)? (?:signal|show(?: (?:it|themselves|a light|their light|the light))?|flash|light it)(?: us)?$/,
   new RegExp(`^what(?:'s| is| was| will be| sort of| kind of)? (?:the |their |our )?${LIGHT}(?: (?:are|is|do|should|will|shall|must) (?:we|i|they|it|the friends)(?: \\S+){0,4}| (?:be|look like|for))?$`),

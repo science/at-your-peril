@@ -117,6 +117,7 @@ import { shoalStop } from "./shoal-stop.ts";
 import { beginReckoning, keepReckoning, reckonedOf, type Reckoned } from "./dead-reckoning.ts";
 import { keepChart, type ChartRecord } from "./chart.ts";
 import { keepOrderBook, type OrderSection } from "./order-book.ts";
+import type { InTurn } from "./in-turn.ts";
 import type { KeptAim } from "./kept.ts";
 import type { Judging } from "./judged.ts";
 import { seeDone } from "./seeing-done.ts";
@@ -400,6 +401,8 @@ export interface World {
   orderBook?: OrderSection[];
   /** The captain's orders that want an outcome, kept until it is reached (kept.ts; T247). Left out when there are none. */
   kept?: KeptAim[];
+  /** What the captain ordered to be done when something else is (in-turn.ts). Left out when there is nothing. */
+  inTurn?: InTurn;
   /** The officers' choices put to a judge (judged.ts; T247, A7). Left out unless the option is on. */
   judging?: Judging;
   /** A level's briefing aims where it has no written orders: they stand, and are not judged. */
@@ -1505,7 +1508,9 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       const back = worksBack(world, o.id);
       // To be anchored there, she is his yet: he says that she is there, and goes on (anchors.ts, anchorIfThere).
       if (place && v.anchorThere?.order === o.id) data.anchors = true;
-      if (!back) events.push({ t, type: "OrderCompleted", significance: data.anchors ? 1 : 2, data });
+      // With something on deck ordered to follow it (in-turn.ts), it is a step of his order and no call for another.
+      const step = v === ours(world) && !!world.inTurn && o.id >= world.inTurn.base && !place;
+      if (!back) events.push(step ? { t, type: "OrderStepDone", significance: 0, data } : { t, type: "OrderCompleted", significance: data.anchors ? 1 : 2, data });
       if (v.anchorThere?.order === o.id) v.anchorThere.arrived = true;
       const through = v.queue ? undefined : data.through;
       if (data.early !== undefined && !v.queue) {

@@ -16,13 +16,28 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## Each part of an order in its turn, and six plain lines (2026-12-31)
+
+- **Found:** "weigh, then pull her ahead, then let go the anchor", in one line, let go an anchor that was still down, and lost that part. The cause was general: the ship's own orders have a queue, but every order
+  on deck in a line (an anchor, a boat, the sweeps, a gun) was taken out of its place and carried out at once (`deckActs`, `session.ts`).
+- **Built:** `src/orders/in-turn.ts`. `markTurns`, called by the parser, puts `turn` (the captain's own words for it) on each step that must wait for the one before; the session does the first of them and keeps the rest in `World.inTurn`.
+  After each step of the world `stands` says whether what is in hand is doing, done, or come to nothing. Done, the next part is carried out as if it were ordered then. Come to nothing, belayed, or overtaken by another order for the helm, the officer
+  of the watch says what he has not gone on to. A new order that takes time belongs in `takes` and `deckStands` there.
+- **What still goes together as before** (`waitsFor`): a sail order and what follows; two orders for boats, or for guns, which have queues of their own; the guns with laying aboard, raking or a chase; an anchor with heaving to, rounding up, or making for a place.
+- **"Pull her ahead"** with no distance is asked about: "How far ahead, sir? A hundred yards?" Yes, or a distance, answers for the whole line.
+- **Six lines nothing read offline** (`test/cli/unread-in-play.test.ts`): "send the cutter in to the cove by the channel" (she keeps to it of herself); "wait till the way is off her" (a new thing to wait for, `way`, under a knot and a half);
+  "tell me when they are in one" (`waitForOne`, `marks.ts`; by daylight only); "hail her" of a stranger or a boat of ours (`hailedOnly`, `deck.ts`); "ask her to show her flag" (`flagAsked`); "what can we answer?" (`answerWords`, `session.ts`).
+- **No new rule of play:** a stranger does not answer a hail or a request for her colours. The officer says what we have to ask her with.
+- **After dark** "tell me when they are in one" is answered with how the lights lie, where two are shown, and nothing is undertaken.
+- **Tests:** `test/cli/in-turn.test.ts`, `test/cli/unread-in-play.test.ts`. Help topics: `parts` (new), waiting, the marks and colours. Not taught to Jev (`docs/review/rerecord-queue.md`).
+
 ## Her stern on the bank in the pilot's pool (2026-12-31)
 
 - **Found:** at anchor near the edge of the pool with her head turned out, her heel took the ground an hour after high water, in four evenings of eight for a captain who did as he was told, and nobody had foreseen it. The pilot's hour for the falling water was reckoned at the middle of the ship, and was later than the truth. The whole of it, with the measures: `the-pilots-channel.md`, "Her stern on the bank".
 - **Built** (`src/orders/shift-berth.ts`; words in `src/present/sand-words.ts`): the master's finding `stern-bank`, once for each time she anchors; the order "shift her berth" (`anchor`, `what: "shift"`), an aim in hand (`kept.ts`, `want: "shift"`): weighed, pulled down the channel under the sweeps, let go again, and her head held out (`moor.ts`). `losing-water` gives the hour of her stern where that comes first. While she is shifted, and for half a minute after an anchor is let go, the pilot does not ask for the anchor (`hisAffair`), and "what do I do now?" does not send her out. After: none of eight.
 - **Tests:** `test/orders/stern-bank.test.ts`. Help topic on the marks; `docs/player/landing.md`.
 - **Not taught to Jev** (`docs/review/rerecord-queue.md`). It is for the pilot's channel only: elsewhere it is answered with how to do it by the single orders.
-- **Found and not mended:** "weigh, then pull her ahead a hundred yards, then let go the anchor", all in one, is answered "The best bower is down already, sir" for its last part, and that part is lost.
+- **Found, and mended the same day** ("Each part of an order in its turn", above): "weigh, then pull her ahead a hundred yards, then let go the anchor", all in one, lost its last part.
 
 
 ## A save is written whole or not at all (2026-12-31)

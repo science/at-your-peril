@@ -474,7 +474,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.lies && h?.tail) return h.tail.replace(/\.$/, ", when she lies to.");
       return h ? h.lead ?? h.tail ?? null : null;
     }
-    case "OrderStepDone": return `${orderDone(e, world) ?? "Done, sir."} Now ${describeOrder(d.then as OrderSpec)}.`;
+    case "OrderStepDone": return d.then === undefined ? orderDone(e, world) : `${orderDone(e, world) ?? "Done, sir."} Now ${describeOrder(d.then as OrderSpec)}.`;
+    case "TurnTaken": return null; // told in the officers' own words (in-turn.ts)
     case "SailPlanSet": return null; // reported through the order
     case "VesselJudged": {
       const name = vesselName(world, d.vessel);
@@ -676,7 +677,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const on = d.out ? " She's standing out, with the channel astern of her." : "";
       return off < AT_MARK ? `We're at ${name}, sir, by my reckoning.${on}${doubt}` : `${cap(name)}'s abeam, sir, by my reckoning: ${orderedDistanceWords(off / NAUTICAL_MILE)} to ${d.hand}.${on}${doubt}`;
     }
-    case "MarksApart": if (d.bears) return `Mark! ${cap(String(d.a))} bears ${d.bears}, sir.`; return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
+    case "MarksApart": if (d.one) return `Mark! ${cap(String(d.a))} and ${d.b} are in one, sir.`; if (d.bears) return `Mark! ${cap(String(d.a))} bears ${d.bears}, sir.`; return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
     case "JollyBoat": return jollyWords(String(d.what));
     case "OnTheLine": if (d.sail === "none") return `She's up to the line, sir, with way on her${d.out === undefined ? "" : `, and I'm steering ${compassWords(Number(d.out))} under the sweeps`}. Say the word when you want sail on her. (set the topsails)`; return `She's up to the line, sir, with way on her: I'm setting the sail now${d.out === undefined ? "" : `, and steering ${compassWords(Number(d.out))}`}.`;
     case "LineHeld": return d.sail === "none" ? "I've left off pulling her up to the line, sir." : "I've left off pulling her up to the line, sir. The sail's not set yet: give the word for it when you want it.";

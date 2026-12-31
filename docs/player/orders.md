@@ -230,6 +230,19 @@ officer reads it back as one: "All hands to shorten sail, and steer NW by N." An
 pair waits for the helm order in the usual way. A new sail order on its own later does not cancel
 the course.
 
+## Orders of three parts and more
+
+An order may have as many parts as you like, and they need not all be for the helm: `weigh, then pull her ahead a hundred yards,
+then let go the anchor`, or `heave to, then hoist out the cutter, then steer north`. Each part is begun when the one before it is
+done: the boat is hoisted out once the ship lies hove to, and the ship is under way again once the boat is in the water. The
+officer says over what is to follow ("When that's done, sir: hoist out the cutter, then steer north."), and `orders` shows it as
+"To follow".
+
+If the part in hand cannot be done, or you belay it, or you give the helm another order meanwhile, the rest is not gone on to.
+The officer of the watch says so, and what it was, so that you can give it again.
+
+A wait may be one of the parts: `heave to, wait till the way is off her, then hoist out the cutter`.
+
 ## Orders the master carries out
 
 In the sea trials there are orders that hand the conning to the sailing master: `round`,

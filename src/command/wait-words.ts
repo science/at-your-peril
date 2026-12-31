@@ -36,6 +36,7 @@ const THINGS: readonly (readonly [WaitThing, RegExp])[] = [
   ["moonset", /^(?:the )?moon (?:sets|to set|has set|is set|(?:goes|to go|is|has gone) (?:down|in|away)|is gone|goes)$|^(?:the )?moon's (?:down|set|gone)$|^moonset$|^there(?:'s| is) no moon$/],
   ["moonrise", /^(?:the )?moon (?:rises|to rise|has risen|is risen|(?:comes|to come|is) (?:up|out))$|^(?:the )?moon's (?:up|out|risen)$|^moonrise$|^there(?:'s| is) (?:a|some) moon$/],
   ["boats", /^(?:(?:both|all|both of|all of|the 2)(?: of)? )?(?:the |our )?boats(?: to)?(?: (?:both|all))?(?: (?:come|get|be|return|are|have come|have returned|have got))?(?: (?:both|all))?(?: (?:back|home|in|alongside|aboard|off))?(?: again)?$|^(?:both|all) (?:of them )?(?:are |come |to come |get |to be )(?:back|in|alongside|aboard|home)$/],
+  ["way", new RegExp(`^(?:the |her |our |all )*way(?:'s| is| has| comes| goes| to come| to go| to be)? (?:all )?(?:off|come off|gone off|gone|lost)(?: (?:of )?${US})?$|^(?:she|the ship|we)(?:'s| is|'re| are| has|'ve| have)? (?:(?:lost|loses|lose) (?:all )?(?:her |our |the )?way|(?:stopped|stops|stop)(?: moving)?|dead in the water|lying still|still|at rest|no (?:more )?way(?: left)?(?: on)?(?: ${US})?)$`)],
   ["surf", new RegExp(`^(?:the )?(?:surf|sea|seas|swell|waves?|breakers)(?: on (?:the|that) beach)? (?:${FALLS})(?: a (?:bit|little))?$|^(?:the )?(?:sea|surf)'s (?:down|gone down|calmer|calm)$|^(?:calmer|calm|calm enough|safe|safe enough)(?: (?:to land|to send (?:the boat|her|them)(?: in)?|on (?:the )?beach|for the boat))$|^(?:a )?(?:calm|calmer|smoother|lighter|less) (?:sea|surf)$`)],
 ];
 
@@ -58,5 +59,6 @@ export function thingIn(said: string): WaitThing | null {
   if (/\b(?:tide|slack)\b/.test(said)) return "tide";
   if (/\b(?:surf|swell|breakers|waves|sea) \b/.test(`${said} `)) return "surf";
   if (/\bboats\b/.test(said)) return "boats";
+  if (/\bway\b.*\b(?:off|gone|lost)\b|\b(?:lost|loses|no)\b.*\bway\b/.test(said)) return "way";
   return null;
 }

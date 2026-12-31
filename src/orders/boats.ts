@@ -445,7 +445,7 @@ export function hoistIn(world: World, id: string = FIRST_CUTTER): HoistAnswer {
 }
 
 /** A boat of ours on her way back to us: returning, recalled, on a landing's errand that ends in it, or being hauled up on the line. */
-function comingBack(world: World, id: string): boolean {
+export function comingBack(world: World, id: string): boolean {
   const o = boatOfficerOf(boatVessel(world, id));
   return (o?.duty === "returning" && !o.signalled) || o?.duty === "landing" || o?.recalled !== undefined || !!o?.send?.stay || (ours(world).boatRope?.vessel === id && !!ours(world).boatRope!.to);
 }

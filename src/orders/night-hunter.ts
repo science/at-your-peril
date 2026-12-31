@@ -346,6 +346,12 @@ export function watchTheFight(world: World): void {
   beginSearch(world, v, c);
 }
 
+/** She is hailing us, and has had no answer. */
+export function hailedByCorvette(world: World): boolean {
+  const v = corvette(world), c = v && hunterOf(v);
+  return !!c?.hail && c.hail.answered === undefined;
+}
+
 /** Our answer to her hail, in French, by whoever aboard has it best. */
 export function answerCorvette(world: World): { how: "fluent" | "poor"; who: string } | "not hailed" | "none" {
   const v = corvette(world), c = v && hunterOf(v), who = speaker(world);

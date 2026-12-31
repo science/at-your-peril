@@ -198,7 +198,7 @@ export type DeckIntent =
   | { kind: "signal"; what: "answer" | "repeat" | "stall"; ruse?: "wrong" | "foul" | "muddle" }
   /** A question to the watch about a vessel ("what do you make of the hoy?"): answered at once, and no order. */
   /** `sail`: what sail she carries is asked too (T27). `flag`: what colours she shows. */
-  | { kind: "make-of"; vessel: string; sail?: true; flag?: true }
+  | { kind: "make-of"; vessel: string; sail?: true; flag?: true; /** "Ask her to show her flag". */ asked?: true }
   /**
    * Shiver, fill or back sails by hand, spill them all, or stop her ("lay all aback": the after yards
    * aback and the rest spilled until the way is off her; laying-aback.md, L4). No `groups`: every sail
@@ -218,7 +218,7 @@ export type DeckIntent =
   | { kind: "tow"; what: "cast-off" }
   /** Hail a struck vessel to send her own boat across, with her captain and papers (her-boat.ts, T62). No vessel named: the one struck. */
   /** Hail a struck vessel to send her boat (T62); with `strike`, hail one not struck and summon her to strike (T155). */
-  | { kind: "hail-boat"; vessel?: string; strike?: true }
+  | { kind: "hail-boat"; vessel?: string; strike?: true; /** "Hail her", and nothing said of what for: of a vessel, or of a `boat` of ours. */ only?: true; boat?: string }
   /**
    * Repairs (the-convoy-orders.md, 7): asked after, answered by whoever's work it is; the leak fothered or a
    * mast section fished by a party of men. Nothing named: every repair.
@@ -373,4 +373,6 @@ export interface Directive {
   intent: Intent;
   /** The next order in a sequence: "tack, then make for No. 1". */
   then?: Directive;
+  /** It waits till what goes before it in the line is done, and was not to be put in hand with it: the captain's words for it, to be said over (in-turn.ts). */
+  turn?: string;
 }
