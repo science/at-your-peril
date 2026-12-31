@@ -2,7 +2,7 @@
  * What the guns do from a cable down to no range at all (docs/design/boarding-while-fighting.md, B5): one broadside of a brig-sloop into another, held as they lie, by the shot
  * and by how the two lie. How many guns bear, how many balls strike, and the men, guns and leaks it costs.
  *
- *   scripts/gate.sh --mb 500 --cores 1 --label "guns close" -- npx tsx scripts/guns-close.ts [--seeds 30]
+ *   scripts/gate.sh --mb 500 --cores 1 --label "guns close" -- npx tsx scripts/guns-close.ts [--seeds 30] [--boarding]
  */
 import { fireBroadside, setGunTarget } from "../src/orders/firing.ts";
 import { drawAndLoad, runOut } from "../src/orders/guns.ts";
@@ -32,7 +32,7 @@ for (const [name, lies] of Object.entries(LIES)) for (const shot of ["round", "g
   for (let seed = 1; seed <= seeds; seed++) {
     const w = createWorld({ cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 20, speedKn: 0, wind: { from: 300, kn: 12 }, seed, weatherliness: lie });
     const v = addVessel(w, { id: "hermine", cls: ALBATROSS, name: "Hermine", preset: "topsails", heading: 20, speedKn: 0, x: 5000, y: 0, weatherliness: lie });
-    v.nation = "french"; w.damage = "real"; w.officers.enabled = false;
+    v.nation = "french"; w.damage = "real"; if (process.argv.includes("--boarding")) w.boarding = true; w.officers.enabled = false;
     beatToQuarters(w); beatToQuarters(w, v);
     for (let t = 0; t < 2 * (clearingTime(w, ours(w)) + 2); t++) stepWorld(w);
     drawAndLoad(w, shot, "starboard");

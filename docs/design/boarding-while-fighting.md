@@ -557,7 +557,7 @@ None of this touches the fight on deck of B1, which has its own guns. It matters
 **The great guns with the sides touching** (with `--boarding` only, so that no level there is now is changed):
 
 - A ball starts from the port, inside our own side, and so meets hers.
-- Within 60 metres (`CLOSE`) a gun is laid on the part of her that lies nearest to square before its port, and bears if that is within its training.
+- Within 60 metres (`CLOSE`) a gun that cannot be trained on her middle is laid on the part of her that lies nearest to square before its port, and bears if that is within its training.
 - With less than two metres between them (`TOUCHING_LOAD`) a gun takes longer to load, for the rammer has no room outboard: **a quarter longer in a British ship, twice as long in a French one.** Two French captains say of their stiff wooden rammers that loading was hardly possible, and that the British had rope ones. ESTIMATES both, and a fact about the gear.
 
 **Round shot in the deck fight: not built.** A ball puts down 1.2 men, by the measure above. Grape among men crowded together puts down six, and among a gun's crew two or three. In a brig, whose guns stand on the one open deck, no captain would choose round shot. It is another matter in a ship with a gun deck below, whose guns go on while the upper deck is fought for (*Defiance* and *Aigle*). It belongs with the larger ships.

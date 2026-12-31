@@ -56,6 +56,8 @@ import type { GameEvent } from "./types.ts";
 import { envOf, ours, seedFor, type Vessel, type World } from "./world.ts";
 import { Rng } from "../core/rng.ts";
 import { TIRED_LOADING } from "./sweeps.ts";
+import { gapBetween } from "./solids.ts";
+import { nationOf } from "./colours.ts";
 
 export { CAST_LOOSE_S, LOAD_S, RUN_IN_S, RUN_OUT_S, SECURE_S } from "../crew/gun-drill.ts";
 
@@ -373,6 +375,14 @@ type Job = "cast-loose" | "load" | "run-out" | "run-in" | "secure";
 export const raised = (side: GunSide, list: number) => (side === "starboard" ? -list : list);
 
 /** Seconds a job takes an average full crew at this gun: running out by her heel and whether its port is shut. */
+/**
+ * With her side against another's there is no room outboard for the rammer (--boarding; boarding-while-fighting.md, B5): so much longer to load, and more with the stiff
+ * wooden rammers of the French, whose captains said that it was hardly to be done, than with ropes. ESTIMATES.
+ */
+export const CRAMPED = { near: 2, rope: 1.25, stiff: 2 } as const;
+const crampedLoading = (world: World, v: Vessel): number =>
+  world.boarding && !v.cls.boat && world.ships.some((o) => o !== v && !o.cls.boat && Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) < v.cls.hull.lwl + o.cls.hull.lwl && gapBetween(v, o) < CRAMPED.near) ? (nationOf(v) === "french" ? CRAMPED.stiff : CRAMPED.rope) : 1;
+
 function jobSeconds(job: Job, g: GunSpec, v: Vessel, s: GunState): number {
   const drill = GUN_KINDS[g.kind]!.drill;
   if (job === "run-out") return (RUN_OUT_S + RUN_OUT_UPHILL_S * Math.max(0, raised(g.side, v.ship.heel))) * drill + (s.portOpen ? 0 : PORTS_S);
@@ -810,11 +820,12 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
     s.busy = { to: job === "secure" ? "secured" : job === "run-in" ? "cast-loose" : job, ...(job === "run-in" ? { runIn: true as const } : {}), until: t + jobSeconds(job, g, v, s) * p * (job === "run-out" ? roundFactor(world, v, s) : 1) };
   }
   st.last ??= {};
+  const cramped = toLoad.size ? crampedLoading(world, v) : 1;
   for (const [crew, guns] of toLoad) {
     if (!hasPowder(st)) break;
     const g = guns.find((x) => x.side !== st.last![crew]) ?? guns[0]!;
     const s = st.state[g.id]!;
-    s.busy = { to: s.stage, until: t + jobSeconds("load", g, v, s) * pace(g)! * roundFactor(world, v, s), load: { shot: s.shot, blank: st.powder?.blank ?? false, fresh: true } };
+    s.busy = { to: s.stage, until: t + jobSeconds("load", g, v, s) * cramped * pace(g)! * roundFactor(world, v, s), load: { shot: s.shot, blank: st.powder?.blank ?? false, fresh: true } };
     st.last[crew] = g.side;
     if (st.powder) st.powder.left--;
   }

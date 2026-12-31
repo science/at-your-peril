@@ -67,6 +67,8 @@ const AXIS_ABOVE_SILL = 0.3;
 const VELOCITY_ERROR = 0.02;
 /** How far the muzzle stands out from the side when run out (m). */
 const MUZZLE_OUT = 1.6;
+/** Close to, a shot is flown from so far within our own side (m). */
+const INBOARD = 0.3;
 /** A roll smaller than this either way (deg) is no roll: the guns do not wait for it. */
 const SMOOTH = 0.5;
 /** How long the god view keeps a shot (s). */
@@ -128,10 +130,32 @@ export type FireAnswer =
   /** "Fire the chasers" with no chase gun shifted to that port (or any). */
   | { ok: false; why: "none shifted"; port?: "bow" | "stern" };
 
+/** A target, and with --boarding how she lies: her head (deg true) and half her length (m), for guns laid on what of her is before their ports. */
+export type Aimed = Pt & { lies?: { heading: number; half: number } };
+const lengthOf = (world: World, v: Vessel): Aimed => ({ x: v.ship.x, y: v.ship.y, ...(world.boarding && !v.cls.boat ? { lies: { heading: v.ship.heading, half: 0.45 * v.cls.hull.lwl } } : {}) });
+/** Within so far (m) a gun that cannot be trained on her middle is laid on the part of her nearest to square before its port (boarding-while-fighting.md, B5). */
+export const CLOSE = 60;
+
+/** Where a gun is laid on her: her middle; or close to, where it cannot be trained so far, what of her lies nearest to square before its port. */
+function laidOn(v: Vessel, g: GunSpec, target: Aimed): { at: Pt; close: boolean } {
+  const l = target.lies;
+  if (!l || v.guns?.state[g.id]?.chase) return { at: target, close: false };
+  const port = portAt(v, g), h = (l.heading * Math.PI) / 180, square = v.ship.heading + (g.side === "starboard" ? 90 : -90);
+  if (rangeTo(port, target) > CLOSE + l.half) return { at: target, close: false };
+  let at: Pt = target, off = Infinity, near = Infinity;
+  for (let k = -10; k <= 10; k++) {
+    const p = { x: target.x + (k / 10) * l.half * Math.sin(h), y: target.y + (k / 10) * l.half * Math.cos(h) }, a = Math.abs(norm180(bearingTo(port, p) - square));
+    near = Math.min(near, rangeTo(port, p));
+    if (a < off) { off = a; at = p; }
+  }
+  if (near > CLOSE) return { at: target, close: false };
+  return { at: Math.abs(norm180(bearingTo(port, target) - square)) <= GUN_KINDS[g.kind]!.train ? target : at, close: true };
+}
+
 /** Something the guns can be fired at: a vessel or a sea object, by id. */
-export function targetOf(world: World, id: string): (Pt & { name: string }) | null {
+export function targetOf(world: World, id: string): (Aimed & { name: string }) | null {
   const v = world.ships.find((x) => x.id === id);
-  if (v) return { x: v.ship.x, y: v.ship.y, name: v.ship.name };
+  if (v) return { ...lengthOf(world, v), name: v.ship.name };
   const o = world.objects.find((x) => x.id === id) ?? world.batteries?.find((x) => x.id === id);
   return o ? { x: o.x, y: o.y, name: o.name } : null;
 }
@@ -149,7 +173,7 @@ export function targetName(name: string): string {
 }
 
 /** The guns' target, if it is still there. */
-export function gunTarget(world: World, v: Vessel = ours(world)): (Pt & { id: string; name: string }) | null {
+export function gunTarget(world: World, v: Vessel = ours(world)): (Aimed & { id: string; name: string }) | null {
   const id = gunsOf(v).target;
   const t = id ? targetOf(world, id) : null;
   return t && id ? { ...t, id } : null;
@@ -174,9 +198,11 @@ export const AT_WILL_REACH = 1.5;
 export const withinWill = (g: GunSpec, range: number) => range <= AT_WILL_REACH * gunReach(GUN_KINDS[g.kind]!);
 
 /** Whether the target lies within the gun's arc. */
-export function bears(v: Vessel, g: GunSpec, target: Pt): boolean {
+export function bears(v: Vessel, g: GunSpec, target: Aimed): boolean {
   const chase = v.guns?.state[g.id]?.chase;
   if (chase) return chaseBears(v, g, chase, target);
+  const on = laidOn(v, g, target);
+  if (on.close) return Math.abs(norm180(bearingTo(portAt(v, g), on.at) - v.ship.heading - (g.side === "starboard" ? 90 : -90))) <= GUN_KINDS[g.kind]!.train;
   const rel = relativeBearing(v.ship, target);
   return Math.abs(norm180(rel - (g.side === "starboard" ? 90 : -90))) <= GUN_KINDS[g.kind]!.train;
 }
@@ -223,15 +249,15 @@ function inRangeFor(st: GunsState, g: GunSpec, range: number): boolean {
  * What a side's guns fire at: the guns' target; firing on any enemy, the nearest armed enemy in sight that one of the
  * side's guns bears on, the target first if it does.
  */
-function sideTarget(world: World, v: Vessel, side: GunSide): (Pt & { id: string; name: string }) | null {
+function sideTarget(world: World, v: Vessel, side: GunSide): (Aimed & { id: string; name: string }) | null {
   const target = gunTarget(world, v), st = gunsOf(v);
   if (!st.free?.any) return target;
   const guns = (v.cls.armament ?? []).filter((g) => g.side === side && !st.state[g.id]?.chase);
   if (target && guns.some((g) => bears(v, g, target))) return target;
-  const foes = enemiesInSight(world, v, { madeOut: true }).filter((o) => armedEnemy(world, v, o) && guns.some((g) => bears(v, g, o.ship)))
+  const foes = enemiesInSight(world, v, { madeOut: true }).filter((o) => armedEnemy(world, v, o) && guns.some((g) => bears(v, g, lengthOf(world, o))))
     .sort((a, b) => rangeTo(v.ship, a.ship) - rangeTo(v.ship, b.ship));
   const her = foes[0];
-  return her ? { x: her.ship.x, y: her.ship.y, id: her.id, name: her.ship.name } : target;
+  return her ? { ...lengthOf(world, her), id: her.id, name: her.ship.name } : target;
 }
 
 /**
@@ -593,10 +619,10 @@ function aimedAt(world: World, id: string, aim: Aim, shot: ShotKind): number {
 }
 
 /** Fire one gun at the moment `window`, `lag` seconds early or late: lay it, record the shot, and let it recoil. */
-function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & { id: string }, window: number, lag: number, salvo?: number): Shot {
+function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Aimed & { id: string }, window: number, lag: number, salvo?: number): Shot {
   const s = st.state[g.id]!, kind = GUN_KINDS[g.kind]!, charge = s.loaded!, skill = gunSkill(v, g), rng = rngOf(world, v);
   const env = envOf(world), port = portAt(v, g), aim = aimFor(st, s.loaded!.shot);
-  const range = rangeTo(port, target);
+  const on = laidOn(v, g, target), range = rangeTo(port, on.at);
   // A chase gun points along her: its sill is its deck's, the heel cants it sideways, and the pitch raises it (chasers.md).
   const chase = s.chase;
   const height = (chase ? g.sill : portSillAt(g, v.ship.heel, v.cls.hull.beam)) + AXIS_ABOVE_SILL + standsUp(v.ship);
@@ -613,14 +639,15 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   const lineError = spread.line * rng.normal(), elevationError = spread.elevation * rng.normal();
   const velocity = 1 + VELOCITY_ERROR * rng.normal();
   const elevation = l.elevation + side(window) + rollError + elevationError;
-  const azimuth = bearingTo(port, target) + est.line + lineError;
+  const azimuth = bearingTo(port, on.at) + est.line + lineError;
   const shot: Shot = {
     gun: g.id, side: g.side, kind: g.kind, shot: charge.shot, blank: charge.blank, aim, target: target.id,
     t: world.t, window, readyAt: s.readyAt ?? window, x: port.x, y: port.y, height,
     azimuth, elevation, lineError, elevationError, velocity, carriage: l.carriage, wanted: l.wanted, laid: l.laid,
     rollError, range, judged, reach: gunnersGraze(kind, charge.shot, elevation - elevationError, height),
   };
-  const muzzle = portAt(v, g, MUZZLE_OUT);
+  // Close to, the muzzle may be in her side already: the ball is flown from within our own.
+  const muzzle = portAt(v, g, on.close ? -INBOARD : MUZZLE_OUT);
   shot.flight = loose(world, v.id, {
     gun: g.id, side: g.side, deck: deckOf(g), target: target.id, rigging: aim === "rigging", aimHeight: above, laid: l.laid,
     ...(salvo !== undefined ? { salvo } : {}), origin: { x: muzzle.x, y: muzzle.y },
