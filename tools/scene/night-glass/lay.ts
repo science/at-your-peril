@@ -1,7 +1,7 @@
 /**
  * The captain's night glass laid over a finished square painting (T286): the same shader as the page on which the user chose the look, run in Chromium without a window, so that what they chose is what is drawn.
- *   npx tsx tools/scene/night-glass/lay.ts <look.json> <the square painting.png> <the new picture.png> [guard-boat|vessel|quay|plain]
- * The look is the page's settings by name, each 0 to 1. The last word says which part of the painting is far behind and out of focus (`bg` in glass.frag). The round stands to the left of the middle and the words' place is dark at the right.
+ *   npx tsx tools/scene/night-glass/lay.ts <look.json> <the square painting.png> <the new picture.png> [guard-boat|vessel|quay|plain|town]
+ * The look is the page's settings by name, each 0 to 1. The last word says which part of the painting is far behind, or much nearer, and out of focus (`bg` in glass.frag). The round stands to the left of the middle and the words' place is dark at the right.
  * A real night glass showed everything upside down; that is left out on purpose, for nobody could read it.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -9,9 +9,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const HERE = dirname(fileURLToPath(import.meta.url)), SCENES = ["guard-boat", "vessel", "quay", "plain"] as const, W = 3840, H = 2160, ROUND = { x: 1330, y: 1080, r: 985 };
+const HERE = dirname(fileURLToPath(import.meta.url)), SCENES = ["guard-boat", "vessel", "quay", "plain", "town"] as const, W = 3840, H = 2160, ROUND = { x: 1330, y: 1080, r: 985 };
 const [look, from, to, scene = "plain"] = process.argv.slice(2) as [string, string, string, string?];
-if (!look || !from || !to || !SCENES.includes(scene as never)) throw new Error("lay.ts <look.json> <painting.png> <new.png> [guard-boat|vessel|quay|plain]");
+if (!look || !from || !to || !SCENES.includes(scene as never)) throw new Error("lay.ts <look.json> <painting.png> <new.png> [guard-boat|vessel|quay|plain|town]");
 if (existsSync(to)) throw new Error(`${to} is there already`);
 const settings = JSON.parse(readFileSync(look, "utf8")) as Record<string, number>, read = (n: string) => readFileSync(join(HERE, n), "utf8");
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), page = await browser.newPage();

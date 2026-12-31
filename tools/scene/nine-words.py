@@ -40,7 +40,7 @@ JOBS = {
         "No fire and no flames, no sparks, no column or tree of smoke, no stones in the air, nothing broken or burning: it is not an explosion of stores but men firing together. Nobody is to be seen, on the wall or anywhere. A faint narrow warm glimmer lies on the black water below, broken by the waves, much dimmer than the flash, and dies out halfway to us. The ship's dark rail runs along the bottom edge. " + W.END),
 }
 
-# The four seen through the night glass: square, and blender/shots/nightglass.py's; the round of the glass and its faults are laid on afterwards by nightglass.py, and the paint is told nothing of them.
+# The four seen through the night glass: square, and blender/shots/nightglass.py's; the round of the glass and its faults are laid on afterwards by night-glass/lay.ts, and the paint is told nothing of them.
 ROUND = ("What matters stands in the middle of the picture: the four corners will be cut away, so nothing of consequence lies in them. The picture runs to its edges with no frame, no round border and no vignette. ")
 FAR_FOLK = "The people are small and are painted simply, with a few sure strokes, but every one of them is a real man with a man's proportions, clothes that hang and crease, and a face or a turn of the head that says what he is about; no two are alike in build, dress or bearing, and none poses. "
 def night(n, words): return ("2048x2048", [S + n + "-lit.png", P + "cutting-away.c.oars.png"], W.OPEN.split("The second picture")[0] + "The second picture is a painting of the same night by the same hand: take from it only its colours, its darkness, its sky and sea and its brushwork, and nothing that is in it. " + W.DARK + words + W.END.split("nothing new in it. ")[1])

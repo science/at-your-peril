@@ -6,6 +6,7 @@ float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float bg(vec2 u){ if(scene==0) return 1.-smoothstep(.25,.42,u.y)*.999;
  if(scene==1){float side=max(1.-smoothstep(.10,.17,u.x),smoothstep(.79,.85,u.x)); return max((1.-smoothstep(.36,.55,u.y))*side,0.);}
  if(scene==3) return 0.;
+ if(scene==4) return .24*max(smoothstep(.60,.70,u.y), smoothstep(.36,.42,u.y)*max(1.-smoothstep(.27,.30,u.x),smoothstep(.75,.78,u.x)));   // the town: the quay and the two houses on it, so much nearer than the window
  float mast=1.-smoothstep(.335,.350,u.x)*(1.-smoothstep(.400,.415,u.x)); return (1.-smoothstep(.36,.44,u.y))*mast; }
 vec3 tx(vec2 u,float l){return pow(textureLod(T,clamp(u,.001,.999),l).rgb,vec3(2.2));}
 vec3 lens(vec2 u,vec2 dir,float q,float r){

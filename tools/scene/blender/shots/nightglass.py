@@ -1,6 +1,6 @@
 """
 The four pictures of the cutting-out that are seen through the captain's night glass (2026-12-30, T286): `SET=nightglass ../week.sh <name> <folder>`. Square, for the glass's round is cut out of them and its marks laid on by
-../../nightglass.py when they are painted. What they are made of is week.py's, the people ../folk.py's, the ropes ../gun.py's.
+../../night-glass/lay.ts when they are painted. What they are made of is week.py's, the people ../folk.py's, the ropes ../gun.py's.
 """
 import math
 
