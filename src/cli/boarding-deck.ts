@@ -1,9 +1,14 @@
 /** The orders of a captain with an enemy fast alongside, carried out and answered (docs/design/boarding-while-fighting.md, B1; orders/boarding.ts). */
 import type { DeckFightIntent, DeckIntent } from "../orders/directive.ts";
-import { bandState, bestGrape, callBand, cutClear, grapeAt, holdOn, hurtThere, keepFast, leadOf, LEADS, lieDown, marinesAloft, musketsAt, post, pressedAt, rally, recallAll, sendBand, sendMarines, strikeToHer, toSend, type Band } from "../orders/boarding.ts";
+import { bandState, bestGrape, callBand, cutClear, grapeAt, holdOn, hurtThere, keepFast, leadOf, LEADS, lieDown, marinesAloft, musketsAt, post, pressedAt, rally, recallAll, sendBand, sendMarines, sendSoldiers, strikeToHer, toSend, type Band } from "../orders/boarding.ts";
 import { tellOffToRepel } from "../orders/laying-on.ts";
-import type { World } from "../orders/world.ts";
-import { grapeWords, howWords, sendWords } from "../present/boarding-words.ts";
+import { across, partyBy } from "../orders/deck-fight.ts";
+import { MUSKET_REACH } from "../orders/musketry.ts";
+import { MEN_SEEN_RANGE } from "../orders/seen.ts";
+import { fitSoldiers, ladderSeconds, placeSoldiers, SOLDIERS, type Station } from "../orders/soldiers.ts";
+import { ours, type World } from "../orders/world.ts";
+import { grapeWords, howWords, sendWords, soldiersWords } from "../present/boarding-words.ts";
+import * as Maths from "../core/maths.ts";
 import { countWords } from "../core/words.ts";
 import { spoken, type Speaker } from "../present/speaker.ts";
 
@@ -38,9 +43,45 @@ function beforeSheIsFast(world: World, o: DeckIntent): string[] | null {
   }
 }
 
+/** The soldiers carried in her (orders/soldiers.ts): sent on deck, to the rail and below while the ships are at their guns, and over or to a place once she is fast. */
+function soldiersTold(world: World, o: DeckFightIntent): string[] {
+  const b = world.handToHand!, me = ours(world), s = me.soldiers!, guns = b.guns !== undefined, p = partyBy(b.fight, SOLDIERS), v = world.ships.find((x) => x.id === b.enemy)!;
+  if (o.what === "how") return say(soldiersWords(world));
+  if (o.what === "work") return say("They're not seamen, sir. They'd be more hurt by a gun than the Frenchman would. They've their muskets, and that's what they are good for. (soldiers to the rail)");
+  if (fitSoldiers(me) < 1 || (!guns && p?.gone)) return say("There's none of the soldiers left to send, sir.");
+  const go = (to: Station, now: string, coming: string, there: string): string[] => {
+    const a = placeSoldiers(world, me, to);
+    return say(a.how === "there" ? there : a.seconds ? coming : now);
+  };
+  const minute = ladderSeconds(fitSoldiers(me)) > 45 ? "a minute" : "half a minute", range = Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y);
+  // Fast, and they are on deck: the fight's own orders.
+  if (!guns && p) switch (o.what) {
+    case "below": p.lying = !p.crossing && !across(p); return say(p.lying ? "There's no getting them below with her alongside, sir, not without they're in everybody's way. They'll lie down where they are." : "They're going over now, sir. (recall the boarders)");
+    case "stand-by": case "stand-up": p.lying = false; return say("On your feet, the soldiers! Up to the rail!");
+    case "lie-down": p.lying = !p.crossing && !across(p); return say(p.lying ? "Soldiers, lie down! Their officer has it, sir." : "They're over there, sir. They'd not thank us for it.");
+    case "muskets": { const at = o.at ?? bestGrape(b); p.lying = false; musketsAt(world, at); return say(`Soldiers, at her ${at}! Fire as you can load! The marines will fire there too, sir.`); }
+    case "away": return say(sendWords(b, sendSoldiers(world, o.at), "soldiers"));
+    case "post": p.lying = false; return posted(world, { ...o, who: "soldiers" });
+    default: return []; // held and recalled with the rest
+  }
+  switch (o.what) {
+    case "below": return go("below", "", `Soldiers below. Aye aye, sir. They'll be ${minute} getting down, with their muskets.`, "They're below, sir, or on their way there.");
+    case "away": if (guns) return say(`We're not alongside her, sir. (${s.at === "below" && !s.going ? "soldiers on deck; or " : ""}lay her aboard)`);
+      return go("rail", "", `They're below yet, sir. I'm calling them up: ${minute}, and then they'll go when you say the word. (soldiers over)`, "They're on the ladders now, sir. They'll go when you say the word. (soldiers over)");
+    case "stand-by": case "lie-down": if (guns) return go("lying", "Soldiers, lie down! They're down behind the hammocks, sir.", `Soldiers on deck! They'll be ${minute} coming up, sir, and will lie down behind the hammocks till they're wanted.`, "They're lying down behind the hammocks, sir, or will be directly.");
+    // falls through: with her fast they are wanted at the rail
+    case "stand-up": case "muskets": case "post": {
+      const far = guns && range > MUSKET_REACH ? (range <= MEN_SEEN_RANGE ? " She'll see them, sir, and count them, and she's too far off yet for them to hurt her. (soldiers lie down)" : " They can do nothing till she's a great deal nearer, sir.") : "";
+      return go("rail", `Soldiers to the rail!${far}`, `Soldiers on deck, and to the rail! They'll be ${minute} coming up, sir.${far}`, `They're at the rail, sir${far ? "," : ", and firing when they can see anything to fire at."}${far ? ` but they can't reach her.${range <= MEN_SEEN_RANGE ? " (soldiers lie down)" : ""}` : ""}`);
+    }
+    default: return say(guns ? "They're aboard of us yet, sir." : "They're not on deck yet, sir. (soldiers on deck)");
+  }
+}
+
 /** Null when it is not an order of this kind, or there is no ship alongside. */
 export function deckFightAnswer(world: World, order: DeckIntent): string[] | null {
   const b = world.handToHand;
+  if (b && !b.ended && order.kind === "deck-fight" && order.who === "soldiers" && ours(world).soldiers) { const x = soldiersTold(world, order); if (x.length) return x; }
   if (b?.open && b.guns !== undefined && !b.ended) { const x = beforeSheIsFast(world, order); if (x) return x; }
   if (b?.guns !== undefined && !b.ended) return order.kind === "deck-fight" ? say("She's clear of us, sir. It's the guns now.") : null;
   if (!b) return order.kind === "deck-fight" ? say("There's no enemy fast alongside, sir.") : null;
@@ -68,7 +109,7 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
     case "away": {
       if (o.who === "marines") return say(sendWords(world.handToHand!, sendMarines(world, o.at), "marines"));
       // "Take her forecastle", nobody named: those who are waiting for an order, else those who are over there and may go on.
-      const free = (x: Band) => ["ready", "back"].includes(bandState(b, x)), who: Band = o.who ?? (free("first") ? "first" : free("second") && bandState(b, "first") !== "stations" ? "second" : "first");
+      const free = (x: Band) => ["ready", "back"].includes(bandState(b, x)), who: Band = o.who === "second" ? "second" : o.who === "first" ? "first" : (free("first") ? "first" : free("second") && bandState(b, "first") !== "stations" ? "second" : "first");
       return say(sendWords(world.handToHand!, sendBand(world, who, o.at), who));
     }
     case "rally": {
@@ -107,6 +148,7 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
     }
     // falls through never
     case "how": return say(howWords(world));
+    case "below": case "work": return say("We've no soldiers aboard, sir."); // theirs alone
     // The captain leads nobody over yet: the plan's question 1 is the user's.
     case "lead": return say(LEAD);
     case "keep-fast": switch (keepFast(world)) {

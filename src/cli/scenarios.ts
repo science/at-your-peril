@@ -64,10 +64,13 @@ export function sailDrill(seed = 1): World {
 }
 
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
+const soldiersIn = (o?: ScenarioOptions): { soldiers?: number; herSoldiers?: number } => ({ ...(o?.soldiers ? { soldiers: o.soldiers } : {}), ...(o?.herSoldiers ? { herSoldiers: o.herSoldiers } : {}) });
 export interface ScenarioOptions {
   progress?: Progress; par?: boolean; part?: number; night?: number; hour?: LandingHour; marines?: number;
   /** The royalist soldiers aboard for the raid (the-royalists.md, R4). */
   royalists?: number;
+  /** Soldiers aboard in a fight, ours and theirs (boarding-while-fighting.md, B8). */
+  soldiers?: number; herSoldiers?: number;
   /** What the career brings to the cove (T225). */
   cove?: CoveNight;
   /** The anchorage as a day of the week: the blow from the week's draw, and whether the stranger comes in. */
@@ -217,7 +220,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     describe: "Boarders: a prototype, in no menu and no career.\n"
       + "HMS Pelican, 18, brig-sloop, the 3rd of October 1796, half past ten in the forenoon, twelve miles north of the Isle of Batz. The French brig Hermine is fast alongside, after twenty minutes' firing. "
       + "Her people are still at their guns, not four yards away, and you can hear them being told what to do. Mr Lisle has his sword out and is trying to look as if he had only just thought of it.",
-    create: (seed?: number) => boardersLevel(seed ?? 1),
+    create: (seed?: number, o?: ScenarioOptions) => boardersLevel(seed ?? 1, soldiersIn(o)),
   },
   // The other way about: she boards us (B2). `npm start boarders -- --repel`, by which name it is asked for (args.ts).
   "boarders-repel": {
@@ -227,7 +230,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     describe: "Boarders repelled: a prototype, in no menu and no career.\n"
       + "HMS Pelican, 18, brig-sloop, the 3rd of October 1796, half past ten in the forenoon, twelve miles north of the Isle of Batz. The French brig Hermine has fired into you for twenty minutes and is no longer firing much. "
       + "She has put her helm over, and more people are walking about on her forecastle than she needs there.",
-    create: (seed?: number) => boardersLevel(seed ?? 1, { repel: true }),
+    create: (seed?: number, o?: ScenarioOptions) => boardersLevel(seed ?? 1, { repel: true, ...soldiersIn(o) }),
   },
   // An open-sea fight in which either ship may be laid aboard (boarding-while-fighting.md, B6): a prototype, started by name, in no menu and no career.
   "hand-to-hand": {
@@ -237,7 +240,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     describe: "Hand to hand: a prototype, in no menu and no career.\n"
       + "HMS Pelican, 18, brig-sloop, the 3rd of October 1796, half past nine in the forenoon, twelve miles north of the Isle of Batz. The French brig Hermine is half a mile to leeward under her topsails, with her ports open. "
       + "She has not made sail and she has not hauled her wind. Mr Ashby has looked at her twice through the glass, and says that she seems to be waiting for you to begin.",
-    create: (seed?: number) => handToHandLevel(seed ?? 1),
+    create: (seed?: number, o?: ScenarioOptions) => handToHandLevel(seed ?? 1, soldiersIn(o)),
   },
   // A meeting at sea in the middle of mission 2's week (called-on-deck.md): a prototype, started by name, in no menu and no career.
   "called-on-deck": {

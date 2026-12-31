@@ -2332,6 +2332,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   return s.dev ? devCommand(s, cmd, rest, arg) : null;
 }
 
+/** The soldiers that came aboard the ship we are fighting (B8). */
+const theirSoldiers = (world: World): number => world.ships.find((v) => v !== ours(world) && v.soldiers)?.soldiers?.began ?? 0;
 /** All this game was begun with, as a command log's header keeps it, and the journal's start record: enough to lay the same game again. */
 function gameHeader(s: Session): CommandLogHeader {
   return {
@@ -2353,6 +2355,8 @@ function gameHeader(s: Session): CommandLogHeader {
     ...(s.meta.cove ? { cove: s.meta.cove } : {}),
     ...(s.meta.marines ? { marines: s.meta.marines } : {}),
     ...(s.meta.royalists ? { royalists: s.meta.royalists } : {}),
+    ...(ours(s.clock.world).soldiers ? { soldiers: ours(s.clock.world).soldiers!.began } : {}),
+    ...(theirSoldiers(s.clock.world) ? { herSoldiers: theirSoldiers(s.clock.world) } : {}),
     ...(s.meta.blow ? { blow: s.meta.blow } : {}),
     ...(s.meta.stranger === false ? { stranger: false as const } : {}),
     ...(s.meta.raid ? { raid: s.meta.raid } : {}),

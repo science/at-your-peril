@@ -142,8 +142,8 @@ export type Intent =
  */
 export interface DeckFightIntent {
   kind: "deck-fight";
-  what: "stand-by" | "lie-down" | "stand-up" | "away" | "hold" | "recall" | "grape" | "cease" | "muskets" | "how" | "keep-fast" | "cut-clear" | "lead" | "post" | "strike" | "rally" | "tops";
-  who?: "first" | "second" | "marines";
+  what: "stand-by" | "lie-down" | "stand-up" | "away" | "hold" | "recall" | "grape" | "cease" | "muskets" | "how" | "keep-fast" | "cut-clear" | "lead" | "post" | "strike" | "rally" | "tops" | /** Soldiers alone (B8): sent below, or asked to do a seaman's work. */ "below" | "work";
+  who?: "first" | "second" | "marines" | "soldiers";
   at?: "forecastle" | "waist" | "quarterdeck";
   /** Muskets: they are to wait for her officers. */
   officers?: true;

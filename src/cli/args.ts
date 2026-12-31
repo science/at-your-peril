@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { ON_THE_BEACH } from "../exercise/royalists.ts";
+import { MOST_SOLDIERS } from "../orders/soldiers.ts";
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
 /** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--officers-by-jev] [--damage umpires|real] [--escorts as-now|coordinated]` (npm start takes the same). With no level, the level menu. */
@@ -56,6 +57,9 @@ export interface Args {
   attention?: number;
   /** So many sound royalist soldiers are aboard (--royalists 50; the-royalists.md, the-wounded-first.md): the week by itself reads it (R3), and the raid on Erquy (R4). Absent unless given. */
   royalists?: number;
+  /** Soldiers aboard in a fight, ours and theirs (--soldiers 60, --her-soldiers 30; boarding-while-fighting.md, B8): `hand-to-hand` and the boarders levels read them. Absent unless given. */
+  soldiers?: number;
+  herSoldiers?: number;
   /** The night of the pilot's channel (--night 28), which has no other: taken, and changing nothing. */
   night?: number;
   /** The week by itself, the raid or the pickup: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
@@ -76,6 +80,16 @@ export function parseRoyalists(s: string | undefined): number {
   if (!Number.isInteger(n) || n < 0 || n > ON_THE_BEACH) throw new Error(`--royalists takes a whole number from 0 to ${ON_THE_BEACH} (the sound men aboard)`);
   return n;
 }
+
+/** "60": the soldiers aboard in a fight, ours or theirs (`--soldiers`, `--her-soldiers`; B8). */
+export function parseSoldiers(option: string, s: string | undefined): number {
+  const n = s?.trim() ? Number(s) : NaN;
+  if (!Number.isInteger(n) || n < 0 || n > MOST_SOLDIERS) throw new Error(`${option} takes a whole number from 0 to ${MOST_SOLDIERS} (the soldiers aboard)`);
+  return n;
+}
+
+/** Soldiers aboard as they are typed (B8), for the line that plays the same fight again. */
+export const soldiersOptions = (a: Pick<Args, "soldiers" | "herSoldiers">): string => `${a.soldiers ? ` --soldiers ${a.soldiers}` : ""}${a.herSoldiers ? ` --her-soldiers ${a.herSoldiers}` : ""}`;
 
 /** The week's own options as they are typed, for the line that plays the same week again. */
 export const weekOptions = (a: Pick<Args, "royalists" | "alarmed">): string => `${a.royalists === undefined ? "" : ` --royalists ${a.royalists}`}${a.alarmed ? " --alarmed" : ""}`;
@@ -136,6 +150,8 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "--repel") repel = true;
     else if (a === "--attention") args.attention = parseAttention(argv[++i]);
     else if (a === "--royalists") args.royalists = parseRoyalists(argv[++i]);
+    else if (a === "--soldiers") args.soldiers = parseSoldiers(a, argv[++i]);
+    else if (a === "--her-soldiers") args.herSoldiers = parseSoldiers(a, argv[++i]);
     else if (a === "--alarmed") args.alarmed = true;
     else if (a === "--keep-day") args.keepDay = true;
     else if (a === "--night") args.night = parseNight(argv[++i]);
@@ -163,7 +179,7 @@ export function parseArgs(argv: string[]): Args {
  * looked for, so a setting in the user's .npmrc (offline, save) is not mistaken for one.
  */
 export function npmKept(env: Record<string, string | undefined>, scenario: string | null): string | null {
-  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "officers_by_jev", "journal", "damage", "royalists", "alarmed", "night", "players"]
+  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "officers_by_jev", "journal", "damage", "royalists", "soldiers", "her_soldiers", "alarmed", "night", "players"]
     .filter((k) => env[`npm_config_${k}`] !== undefined)
     // npm sets a --no-x option to the empty string, a --x one to "true".
     .map((k) => (k === "journal" || env[`npm_config_${k}`] === "" ? `--no-${k}` : `--${k.replaceAll("_", "-")}`));

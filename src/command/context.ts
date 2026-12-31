@@ -47,6 +47,8 @@ export interface ParseContext {
   fast?: true;
   /** An enemy who may be laid aboard while she fights, and is not fast yet (laying-on.ts): "board her on the quarter" is an order to the master. */
   foe?: string;
+  /** Soldiers of ours are aboard and no part of her company (orders/soldiers.ts): "the soldiers" are they, and not the marines. */
+  troops?: true;
   /** And it is she who boards us: "to the quarterdeck" is ours. */
   repels?: true;
   /** A party to be landed or taken off by the orders in hand, done or not (T218): "take them in" is the boat's, "home" is out to sea. */
@@ -196,6 +198,7 @@ export function contextFor(world: World): ParseContext {
   if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place && !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship") ? "take-off" : world.service.how ?? "land";
   if (world.handToHand?.open && !world.handToHand.ended && !ctx.fast && !fighting(world) && marks.some((m) => m.id === world.handToHand!.enemy)) ctx.foe = ctx.quarry = world.handToHand.enemy;
   if (fighting(world)) { ctx.fast = true; if (world.handToHand!.repels || ourDeckIsTheirs(world)) ctx.repels = true; }
+  if (ours(world).soldiers && world.handToHand && !world.handToHand.ended) ctx.troops = true;
   if (soldiersOf(world) && ferryLeft(world) > 0) ctx.soldiers = true;
   const guide = world.channel?.guide;
   if (world.channel && (!guide || guide.stage === "alongside") && Object.values(world.officers.memory).some((r) => r.kind === "jolly-offered")) ctx.guideRefused = true;

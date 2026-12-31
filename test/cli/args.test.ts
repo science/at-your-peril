@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawSeed, gameSeed, npmKept, parseArgs, seedLine, SEED_MAX } from "../../src/cli/args.ts";
+import { drawSeed, gameSeed, npmKept, parseArgs, seedLine, soldiersOptions, SEED_MAX } from "../../src/cli/args.ts";
 
 describe("command-line arguments", () => {
   it("with no level named, none (the level menu), no seed (each game draws one), auto-pause on, both pages served (T112)", () => {
@@ -67,6 +67,13 @@ describe("command-line arguments", () => {
     expect(() => parseArgs(["--autopause", "sometimes"])).toThrow(/normal, aggressive or off/);
   });
 
+  it("--soldiers N and --her-soldiers N: soldiers aboard in a fight, ours and theirs, none to sixty (boarding-while-fighting.md, B8)", () => {
+    expect(parseArgs(["hand-to-hand", "--soldiers", "60", "--her-soldiers", "30"])).toMatchObject({ scenario: "hand-to-hand", soldiers: 60, herSoldiers: 30 });
+    const none = Object.keys(parseArgs(["hand-to-hand"])); expect(none).not.toContain("soldiers"); expect(none).not.toContain("herSoldiers");
+    for (const bad of ["61", "-1", "2.5", "many"]) { expect(() => parseArgs(["hand-to-hand", "--soldiers", bad])).toThrow("--soldiers takes a whole number from 0 to 60"); expect(() => parseArgs(["hand-to-hand", "--her-soldiers", bad])).toThrow("--her-soldiers takes a whole number from 0 to 60"); }
+    expect(soldiersOptions({ soldiers: 60, herSoldiers: 30 })).toBe(" --soldiers 60 --her-soldiers 30"); expect(soldiersOptions({})).toBe("");
+    expect(npmKept({ npm_config_soldiers: "true" }, "hand-to-hand")).toMatch(/npm kept --soldiers for itself/);
+  });
   it("--royalists N, and --alarmed: the week as a good or a poor landing night leaves it (the-royalists.md); neither, unless given", () => {
     expect(parseArgs(["the-week", "--royalists", "100"])).toMatchObject({ scenario: "the-week", royalists: 100 });
     expect(parseArgs(["the-week", "--royalists", "0", "--alarmed"])).toMatchObject({ royalists: 0, alarmed: true });

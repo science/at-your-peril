@@ -174,7 +174,8 @@ export function mindsOf(world: World, b: HandToHand, tell: Tell): void {
 const SEVERAL = 3, SOLDIERS_TOLD_S = 180;
 /** The soldiers of either ship while the ships are at their guns (B8): up and down their ladders, placed by an officer where no captain of ours says; and what is told of them. */
 function soldiersAtTheGuns(world: World, me: Vessel, v: Vessel, tell: Tell): void {
-  for (const x of [me, v]) settleSoldiers(world, x);
+  settleSoldiers(world, v);
+  if (settleSoldiers(world, me)) tell({ what: "soldiers-up", at: me.soldiers!.at }, 1);
   const hers = seenAt(world, v, me), his = seenAt(world, me, v);
   if (v.soldiers && captainOf(v)) placeByRange(world, v, hers ?? Infinity, MUSKET_REACH);
   // Our captain is below wounded and has sent up nothing, or the measures have put a coded captain in his place.

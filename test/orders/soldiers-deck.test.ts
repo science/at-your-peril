@@ -40,6 +40,10 @@ describe("soldiers in the fight on deck", () => {
     const broke = (more: Partial<Party>) => { let n = 0; for (let s = 1; s <= 20; s++) { const f = fight([men(SOLDIERS, "ours", 20, { embarked: true, ...more }), men("theirs", "hers", 60, { muskets: 0 })]); send(partyBy(f, SOLDIERS)!, { deck: "hers", place: "waist" }); const rng = new Rng(s); for (let i = 0; i < 1200; i++) if (stepFight(f, 0.5, rng).some((e) => e.type === "broke")) { n++; break; } } return n; };
     expect(broke({ stands: true })).toBe(0); expect(broke({})).toBeGreaterThan(5);
   });
+  it("a hundred men are not tired by three: a body wearies by the share of it that fights", () => {
+    const after = (n: number) => { const f = fight([men(SOLDIERS, "ours", n, { embarked: true, stands: true, muskets: 0, at: { deck: "hers", place: "quarterdeck" } }), men("theirs", "hers", 100, { muskets: 0, at: { deck: "hers", place: "quarterdeck" } })]); run(f, 40); return partyBy(f, "theirs")!.tired; };
+    expect(after(5)).toBeGreaterThan(0); expect(after(5)).toBeLessThan(0.1 * (0.04 * 40) / 60);
+  });
   it("go over more slowly than seamen in a sea, and more of them fall between the ships", () => {
     const over = (more: Partial<Party>) => { let n = 0, lost = 0; for (let s = 1; s <= 30; s++) { const f = fight([men("a", "ours", 60, more), men("b", "hers", 1, { at: { deck: "hers", place: "quarterdeck" }, muskets: 0 })]); send(partyBy(f, "a")!, { deck: "hers", place: "waist" }); run(f, 60, s); n += across(partyBy(f, "a")!); lost += 60 - partyBy(f, "a")!.men; } return { n: n / 30, lost: lost / 30 }; };
     const seamen = over({}), soldiers = over({ embarked: true, legs: 0.8 });

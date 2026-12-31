@@ -103,7 +103,7 @@ export function sightOf(world: World, me: Vessel, v: Vessel, guns: DeckSeen["gun
 /** Counted by a man who cannot count them: by fives, and a few by threes. */
 const roughly = (n: number): number => (n <= 0 ? 0 : n < 8 ? Math.max(1, Math.round(n / 3)) * 3 : Math.round(n / 5) * 5);
 
-const LOOKS: Readonly<Record<string, SeenBody["look"]>> = { marines: "marines", "their soldiers": "soldiers", aft: "afterguard", "their officers and afterguard": "afterguard" };
+const LOOKS: Readonly<Record<string, SeenBody["look"]>> = { marines: "marines", "their soldiers": "soldiers", soldiers: "soldiers", "their troops": "soldiers", aft: "afterguard", "their officers and afterguard": "afterguard" };
 
 function doingOf(b: HandToHand, p: Party): Doing {
   const f = b.fight;

@@ -3,6 +3,7 @@
  * which either ship may be laid aboard while she still fights. It begins at half a mile with nobody hurt. It is in no menu and no career, and counts for nothing.
  */
 import { Rng } from "../core/rng.ts";
+import { numberWords } from "../core/words.ts";
 import { sparesBelow } from "../crew/bending.ts";
 import { crewCompany } from "../crew/enemy-company.ts";
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
@@ -52,7 +53,15 @@ export function handToHandLevel(seed = 1, o: SoldiersAboard = {}): World {
   world.aims = ["Take the Hermine"];
   world.officers = createOfficers(world);
   world.levelOrders = orders();
+  world.levelOrders.notes!.splice(1, 0, ...soldiersNote(o.soldiers));
   return world;
+}
+
+/** What the paper says of soldiers aboard (B8); nothing, where there are none. */
+export function soldiersNote(soldiers = 0): { head: string; text: string }[] {
+  if (!soldiers) return [];
+  const many = numberWords(soldiers);
+  return [{ head: "The soldiers", text: `You have ${many} soldiers aboard besides your own people: French royalists, on passage to Jersey, with an officer of their own. They were beaten ashore a month ago, and they know what is done with such men if they are taken. They are no seamen, and will not serve a gun or haul on a brace to any purpose; on deck they are in the way of those who do. They are below at present, where she cannot count them. (Soldiers on deck. Soldiers lie down. Soldiers to the rail. Soldiers, fire at her waist. Soldiers over. Soldiers to the quarterdeck. Soldiers below. How are the soldiers?)` }];
 }
 
 function orders(): LevelOrders {

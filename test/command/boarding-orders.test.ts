@@ -58,3 +58,26 @@ describe("the orders of a fight in which she may be laid aboard, before she is",
     expect(readLayingOn("board her", { marks: [] } as unknown as ParseContext)).toBeNull();
   });
 });
+
+describe("the orders to soldiers carried in the ship (B8)", () => {
+  const troops = { ...fast, troops: true } as ParseContext, guns = { marks: [], foe: "hermine", troops: true } as unknown as ParseContext;
+  const LINES: [string, object][] = [
+    ["soldiers below", { what: "below" }], ["keep the soldiers below", { what: "below" }], ["send the soldiers down the hatches", { what: "below" }], ["get the soldiers out of sight", { what: "below" }],
+    ["soldiers on deck", { what: "stand-by" }], ["bring the soldiers up", { what: "stand-by" }], ["call up the soldiers from below", { what: "stand-by" }], ["have the soldiers stand by to board", { what: "stand-by" }],
+    ["soldiers lie down", { what: "lie-down" }], ["tell the soldiers to keep their heads down", { what: "lie-down" }],
+    ["soldiers to the rail", { what: "stand-up" }], ["line the rail with the soldiers", { what: "stand-up" }], ["soldiers stand up", { what: "stand-up" }],
+    ["soldiers fire at her waist", { what: "muskets", at: "waist" }], ["soldiers, give her a volley", { what: "muskets" }], ["the troops are to fire into her quarterdeck", { what: "muskets", at: "quarterdeck" }],
+    ["soldiers to the quarterdeck", { what: "post", at: "quarterdeck" }], ["soldiers to the forecastle", { what: "post", at: "forecastle" }],
+    ["soldiers over", { what: "away" }], ["soldiers away", { what: "away" }], ["send the soldiers after him", { what: "away" }], ["soldiers to her forecastle", { what: "away", at: "forecastle" }], ["soldiers board her", { what: "away" }], ["soldiers over the side", { what: "away" }],
+    ["how are the soldiers", { what: "how" }], ["where are the soldiers", { what: "how" }], ["how many soldiers have we left", { what: "how" }], ["soldiers hold what you have", { what: "hold" }], ["recall the soldiers", { what: "recall" }],
+  ];
+  it("each by any way of saying it, with her fast and at the guns alike", () => {
+    for (const [line, want] of LINES) { expect(readDeckFight(line, troops), line).toMatchObject({ who: "soldiers", ...want }); expect(readLayingOn(line, guns), line).toMatchObject({ who: "soldiers", ...want }); }
+  });
+  it("hers are not ours, and with none aboard the soldiers are the marines, as they always were", () => {
+    expect(readDeckFight("fire at her soldiers", troops)?.who).not.toBe("soldiers");
+    expect(readDeckFight("soldiers fire at her waist", fast)).toMatchObject({ what: "muskets", at: "waist" });
+    expect(readDeckFight("marines, fire at her waist", troops)).toEqual({ kind: "deck-fight", what: "muskets", at: "waist" });
+    expect(readLayingOn("soldiers on deck", { ...guns, troops: undefined } as unknown as ParseContext)).toBeNull();
+  });
+});

@@ -18,6 +18,7 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { beatToQuarters } from "../orders/quarters.ts";
 import { rulingsOf } from "../orders/rulings.ts";
 import { embark } from "../orders/soldiers.ts";
+import { soldiersNote } from "./hand-to-hand-level.ts";
 import { addVessel, createWorld, ours, seedFor, stepWorld, type World } from "../orders/world.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { drawFrenchCrew } from "../ship/crews.ts";
@@ -69,6 +70,7 @@ export function boardersLevel(seed = 1, o: { repel?: true; soldiers?: number; he
   world.aims = [o.repel ? "Keep the ship" : "Take the Hermine"];
   world.officers = createOfficers(world);
   world.levelOrders = o.repel ? repelOrders() : orders();
+  world.levelOrders.notes!.splice(2, 0, ...soldiersNote(o.soldiers).map((x) => ({ ...x, text: x.text.replace("They are below at present, where she cannot count them.", "They are on deck now, lying down behind the hammocks.") })));
   return world;
 }
 

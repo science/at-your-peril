@@ -175,11 +175,12 @@ function soldiersToo(world: World, b: HandToHand): void {
   if (v.soldiers && first && b.repels) b.attack!.waves.push({ party: THEIR_TROOPS, to: first.to, at: b.attack!.waves.at(-1)!.at + SECOND_S.together });
 }
 /** Those who are on deck by now join it. */
-function comeUp(world: World, b: HandToHand, me: Vessel, v: Vessel): void {
+function comeUp(world: World, b: HandToHand, me: Vessel, v: Vessel): boolean {
   const w = b.fight.ways[0]!;
   const mine = joinTheFight(world, b.fight, me, "ours", { deck: "ours", place: w.ours });
   if (mine && b.told.lie) mine.lying = true;
   joinTheFight(world, b.fight, v, "hers", { deck: "hers", place: w.hers });
+  return !!mine;
 }
 
 /** The ways across as she lies, and each ship's guns laid on what is before them: those in the waist at the first way, those further forward at the next. */
@@ -597,7 +598,7 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   if (b.closes) { closing(b, dt, tell); if (!b.closes) makeFast(world, b); return out; }
   f.hands = { ours: b.trimmers };
   const me = ours(world), v = world.ships.find((x) => x.id === b.enemy)!;
-  if (me.soldiers || v.soldiers) { if (v.soldiers?.at === "below" && !v.soldiers.going) placeSoldiers(world, v, "rail"); comeUp(world, b, me, v); }
+  if (me.soldiers || v.soldiers) { if (v.soldiers?.at === "below" && !v.soldiers.going) placeSoldiers(world, v, "rail"); if (comeUp(world, b, me, v)) tell({ what: "soldiers-up", at: me.soldiers!.at }, 2, true); }
   herCaptain(world, b, tell);
   herPeople(b, tell);
   const rng = Rng.fromState(b.dice);
@@ -800,6 +801,8 @@ export const fastTo = (world: World, id: string): boolean => world.handToHand?.e
 /** The truth of one side's parties for the god view: how many, where, of what heart, and what they are about. Null when there is no such fight. */
 export function partiesDoing(world: World, id: string): string | null {
   const b = world.handToHand, me = ours(world).id, side: Side | null = !b ? null : id === b.enemy ? "hers" : id === me ? "ours" : null;
+  const s = b?.guns !== undefined ? world.ships.find((v) => v.id === id)?.soldiers : undefined;
+  if (s) return `${s.began - s.killed - s.wounded - s.taken} soldiers ${s.going ? `going ${s.going.to === "below" ? "below" : "up"}` : s.at === "below" ? "below" : s.at === "lying" ? "lying down on deck" : "at the rail"}`;
   if (!b || !side || b.guns !== undefined) return null;
   const up = b.fight.tops?.[side];
   return [...b.fight.parties.filter((p) => p.side === side && !p.gone && p.men > 0).map((p) => {

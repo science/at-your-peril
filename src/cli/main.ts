@@ -15,7 +15,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { gameSeed, npmKept, parseArgs, seedLine, weekOptions } from "./args.ts";
+import { gameSeed, npmKept, parseArgs, seedLine, soldiersOptions, weekOptions } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
@@ -292,7 +292,7 @@ async function main(argv: string[]): Promise<void> {
     const day = args.keepDay && args.save && !replay ? dayKeeper(args.save, { level: name, seed, service, fromCareer, journal }, process.env.AYP_BUILD ?? null) : null;
     // --damage overrides the level's (real-damage.md); a replay plays under the mode its log names, else under --damage.
     const rounds = roundsFor(name, args);
-    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, officerMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(args.nerve ? { nerve: true as const } : {}), ...(args.boarding ? { boarding: true as const } : {}), ...(args.company ? { company: args.company } : {}), ...(args.skills ? { skills: args.skills } : {}), ...(args.attention !== undefined ? { pickup: { attention: args.attention } } : {}), ...(args.royalists ? { royalists: args.royalists } : {}), ...(args.alarmed && name.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(args.night && name === "pilots-channel" ? { night: args.night } : {}), ...(service ? { service: true as const } : {}), ...(args.players ? { players: true } : {}) });
+    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, officerMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(args.nerve ? { nerve: true as const } : {}), ...(args.boarding ? { boarding: true as const } : {}), ...(args.company ? { company: args.company } : {}), ...(args.skills ? { skills: args.skills } : {}), ...(args.attention !== undefined ? { pickup: { attention: args.attention } } : {}), ...(args.royalists ? { royalists: args.royalists } : {}), ...(args.soldiers ? { soldiers: args.soldiers } : {}), ...(args.herSoldiers ? { herSoldiers: args.herSoldiers } : {}), ...(args.alarmed && name.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(args.night && name === "pilots-channel" ? { night: args.night } : {}), ...(service ? { service: true as const } : {}), ...(args.players ? { players: true } : {}) });
     if ("error" in started) {
       print([started.error, ""]);
       return false;
@@ -303,7 +303,7 @@ async function main(argv: string[]): Promise<void> {
     viz?.use(session);
     if (left?.legs) viz?.rule(left.legs);
 
-    console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed)] : [])].join("\n"));
+    console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed, soldiersOptions(args))] : [])].join("\n"));
     viz?.log(started.lines, false, { typed: "terminal" }); // the level's opening, on the deck too; the page lays his orders before him of itself
     if (viz) { console.log(pagesLines(viz.url).join("\n")); pagesTold = true; }
     if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);

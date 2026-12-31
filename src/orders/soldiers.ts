@@ -76,9 +76,11 @@ export function placeSoldiers(world: World, v: Vessel, to: Station): { how: "the
 }
 
 /** Those who are where they were going. */
-export function settleSoldiers(world: World, v: Vessel): void {
+export function settleSoldiers(world: World, v: Vessel): boolean {
   const s = v.soldiers;
-  if (s?.going && world.t >= s.going.ready) { s.at = s.going.to; delete s.going; }
+  if (!s?.going || world.t < s.going.ready) return false;
+  s.at = s.going.to; delete s.going;
+  return true;
 }
 
 /** What is left of the pace of her guns and her braces with so many people about the deck who do not work her: 1 with none. */

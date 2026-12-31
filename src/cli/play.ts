@@ -35,7 +35,7 @@ import { roundsFor, type CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { drawSeed, gameSeed, parseAttention, repelled, parseNight, parseRoyalists, seedLine } from "./args.ts";
+import { drawSeed, gameSeed, parseAttention, repelled, parseNight, parseRoyalists, parseSoldiers, seedLine } from "./args.ts";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { execute, inquiryKey, interruptPrompt, type Session } from "./session.ts";
@@ -59,7 +59,7 @@ export interface PlayOptions {
 }
 
 /** The session for a level and seed: no save is kept, and nothing is journalled. */
-function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null, escorts: "as-now" | "coordinated" = "coordinated", night?: number, marines?: number, day: { royalists?: number; calm?: true; nerve?: true; boarding?: true; hour?: "flood" | "middle-watch"; cove?: CoveNight; company?: { quality: number; belief: number }; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; nextTaught?: true; askTold?: true; people?: Officer[] } = {}, charts?: Record<string, ChartNote[]>): { session: Session; lines: string[] } {
+function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null, escorts: "as-now" | "coordinated" = "coordinated", night?: number, marines?: number, day: { royalists?: number; soldiers?: number; herSoldiers?: number; calm?: true; nerve?: true; boarding?: true; hour?: "flood" | "middle-watch"; cove?: CoveNight; company?: { quality: number; belief: number }; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; nextTaught?: true; askTold?: true; people?: Officer[] } = {}, charts?: Record<string, ChartNote[]>): { session: Session; lines: string[] } {
   const r = startLevel(level, { seed, autoPause: replay?.header.autoPause ?? "normal", station: replay?.header.station ?? null, save: null, replay, damage, escorts, ...(night ? { night } : {}), ...(marines ? { marines } : {}), ...day, ...(charts ? { charts } : {}), ...(o.par === false ? { par: false } : {}) });
   if ("error" in r) throw new Error(r.error);
   r.session.history = []; // the opening ("orders") is the game's, not a move: kept out of the log
@@ -79,8 +79,8 @@ function logOf(s: Session, header: CommandLog["header"]): CommandLog {
 }
 
 /** A new game of a level: its log, and the lines that open it. */
-export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; nerve?: true; boarding?: true; company?: { quality: number; belief: number }; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; royalists?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; nextTaught?: true; askTold?: true; people?: Officer[]; charts?: Record<string, ChartNote[]> } = {}): { log: CommandLog; lines: string[] } {
-  const day = { ...(o.royalists ? { royalists: o.royalists } : {}), ...(o.hour ? { hour: o.hour } : {}), ...(o.cove ? { cove: o.cove } : {}), ...(o.calm ? { calm: true as const } : {}), ...(o.nerve ? { nerve: true as const } : {}), ...(o.boarding ? { boarding: true as const } : {}), ...(o.company ? { company: o.company } : {}), ...(o.blow ? { blow: o.blow } : {}), ...(o.stranger === false ? { stranger: false as const } : {}), ...(o.raid ? { raid: o.raid } : {}), ...(o.pickup ? { pickup: o.pickup } : {}), ...(o.anchorage ? { anchorage: o.anchorage } : {}), ...(o.nextTaught ? { nextTaught: true as const } : {}), ...(o.people ? { people: o.people } : {}) };
+export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; nerve?: true; boarding?: true; company?: { quality: number; belief: number }; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; royalists?: number; soldiers?: number; herSoldiers?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; nextTaught?: true; askTold?: true; people?: Officer[]; charts?: Record<string, ChartNote[]> } = {}): { log: CommandLog; lines: string[] } {
+  const day = { ...(o.royalists ? { royalists: o.royalists } : {}), ...(o.soldiers ? { soldiers: o.soldiers } : {}), ...(o.herSoldiers ? { herSoldiers: o.herSoldiers } : {}), ...(o.hour ? { hour: o.hour } : {}), ...(o.cove ? { cove: o.cove } : {}), ...(o.calm ? { calm: true as const } : {}), ...(o.nerve ? { nerve: true as const } : {}), ...(o.boarding ? { boarding: true as const } : {}), ...(o.company ? { company: o.company } : {}), ...(o.blow ? { blow: o.blow } : {}), ...(o.stranger === false ? { stranger: false as const } : {}), ...(o.raid ? { raid: o.raid } : {}), ...(o.pickup ? { pickup: o.pickup } : {}), ...(o.anchorage ? { anchorage: o.anchorage } : {}), ...(o.nextTaught ? { nextTaught: true as const } : {}), ...(o.people ? { people: o.people } : {}) };
   const { session, lines } = start(level, seed, o, null, o.damage ?? null, o.escorts ?? "coordinated", o.night, o.marines, o.askTold ? { ...day, askTold: true } : day, o.charts);
   const escorts = session.clock.world.escorts, chartNotes = session.meta.chartNotes;
   const header: CommandLog["header"] = { type: "commands", v: COMMAND_LOG_VERSION, scenario: level, seed, autoPause: session.clock.autoPause, ...(o.damage ? { damage: o.damage } : {}), ...(escorts ? { escorts } : {}), ...(o.night !== undefined ? { night: o.night } : {}), ...(o.marines ? { marines: o.marines } : {}), ...day, ...(chartNotes ? { chartNotes } : {}) };
@@ -180,7 +180,7 @@ export function writeGame(log: CommandLog): string {
 export const readGame = readCommandLog;
 
 const USAGE = `Usage:
-  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--boarding] [--repel] [--company q,b] [--attention 0..1] [--royalists N] [--alarmed]
+  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--boarding] [--repel] [--company q,b] [--attention 0..1] [--royalists N] [--soldiers N] [--her-soldiers N] [--alarmed]
   npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
   npx tsx src/cli/play.ts look <game>
   npx tsx src/cli/play.ts career new|say|move|look|papers|inspect <name> ...   (the career: play-career.ts)`;
@@ -221,6 +221,7 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     const companyArg = flag(args, "--company"), company = companyArg ? parseCompany(companyArg) : undefined;
     const alarm = flag(args, "--attention"), attention = alarm === null ? undefined : parseAttention(alarm);
     const men = flag(args, "--royalists"), royalists = men === null ? 0 : parseRoyalists(men);
+    const our = flag(args, "--soldiers"), soldiers = our === null ? 0 : parseSoldiers("--soldiers", our), her = flag(args, "--her-soldiers"), herSoldiers = her === null ? 0 : parseSoldiers("--her-soldiers", her);
     const which = flag(args, "--night"), night = which === null ? undefined : parseNight(which);
     const repel = args.includes("--repel");
     if (repel) args.splice(args.indexOf("--repel"), 1);
@@ -231,7 +232,7 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     if (escorts !== null && escorts !== "as-now" && escorts !== "coordinated") return [USAGE];
     const { seed, drawn } = gameSeed(fixed, draw), rounds = roundsFor(level, { alarmed, ...(attention === undefined ? {} : { attention }) });
     const file = named ?? join(root, GAMES_DIR, `${level}-${seed}.jsonl`);
-    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}), ...(nerve ? { nerve: true as const } : {}), ...(boarding ? { boarding: true as const } : {}), ...(company ? { company } : {}), ...(attention !== undefined ? { pickup: { attention } } : {}), ...(royalists ? { royalists } : {}), ...(alarmed && level.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(night ? { night } : {}) });
+    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}), ...(nerve ? { nerve: true as const } : {}), ...(boarding ? { boarding: true as const } : {}), ...(company ? { company } : {}), ...(attention !== undefined ? { pickup: { attention } } : {}), ...(royalists ? { royalists } : {}), ...(soldiers ? { soldiers } : {}), ...(herSoldiers ? { herSoldiers } : {}), ...(alarmed && level.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(night ? { night } : {}) });
     save(file, g.log);
     return [...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []), `Game saved to ${file}. Next: npx tsx src/cli/play.ts move ${file} "<order>"`];
   }

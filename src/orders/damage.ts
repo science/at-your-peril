@@ -257,6 +257,11 @@ function actionOver(world: World, r: Rulings, v: Vessel): boolean {
  * go over the side); after it, the surgeon's count. Speaker first, as the session prints it.
  */
 export function lossesAnswer(world: World, v: Vessel = world.ships[0]!): string[] {
+  const own = crewLosses(world, v), s = v.soldiers, down = s ? s.killed + s.wounded : 0;
+  // Soldiers carried in her are told by themselves (soldiers.ts): they are none of her company.
+  return !s ? own : [...own, `First lieutenant: ${down ? `And ${said(down)} of the soldiers, sir, killed and hurt together` : "And none of the soldiers, sir"}.`];
+}
+function crewLosses(world: World, v: Vessel): string[] {
   // With the umpires, the men they have ruled out of action (ticket T30: "We've lost no men" with ten ruled out).
   if (world.damage !== "real") {
     const out = menOut(v);

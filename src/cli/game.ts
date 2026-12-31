@@ -88,6 +88,9 @@ export interface LevelOptions {
   marines?: number;
   /** The royalist soldiers aboard for a raid (the-royalists.md, R4), likewise. */
   royalists?: number;
+  /** Soldiers aboard in a fight, ours and theirs (--soldiers, --her-soldiers; boarding-while-fighting.md, B8): the levels hand to hand read them. A replay plays its own. */
+  soldiers?: number;
+  herSoldiers?: number;
   /** The anchorage as a day of the week, likewise (J4): the day's blow, and no stranger. */
   blow?: { from: number; kn: number };
   stranger?: false;
@@ -161,7 +164,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const blow = replay ? replay.header.blow : day ? { from: day.blow.from, kn: GALE.kn } : o.blow;
   const stranger = replay ? replay.header.stranger : day ? day.stranger : o.stranger;
   const anchorageDay: AnchorageDay | undefined = replay ? replay.header.anchorage : day ? { ship: day.ship, day: day.day, ...(day.first !== undefined ? { first: day.first } : {}), ...(day.pilot ? { pilot: day.pilot } : {}) } : o.anchorage;
+  const { soldiers, herSoldiers } = replay ? replay.header : o; // kept in the header by who is aboard (gameHeader)
   const world = scenario.create(seed, {
+    ...(soldiers ? { soldiers } : {}), ...(herSoldiers ? { herSoldiers } : {}),
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
     ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}), ...(royalists ? { royalists } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
     ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
