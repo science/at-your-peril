@@ -16,17 +16,17 @@ import { crewQuality } from "../crew/enemy-company.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { bodyToWorld, hullPolygon, worldToBody } from "../ship/outline.ts";
 import { shapeOf } from "../ship/shape.ts";
-import { bandState, beginBoarding, bestGrape, callBand, counsel, grapeAt, HELD_S, keepFast, lieDown, partyLost, post, pressedAt, sendBand, toSend, UNHELD_S, type Band, type HandToHand } from "./boarding.ts";
+import { bandState, beginBoarding, bestGrape, callBand, counsel, grapeAt, HELD_S, keepFast, lieDown, partyLost, post, pressedAt, sendBand, sendSoldiers, soldiersToGo, toSend, UNHELD_S, type Band, type HandToHand } from "./boarding.ts";
 import { adopt, JUMP } from "./boarding-ropes.ts";
 import { callBoarders, createMind, crippled, factsFor, lookOver, seenAt, sendBack, settle, SHAKEN, THINKS_S, turnsBack, weigh, type BoardMind, type GaveUp } from "./boarding-mind.ts";
 import { captainOf, type Captain } from "./captain.ts";
-import type { Way } from "./deck-fight.ts";
+import { partyBy, type Way } from "./deck-fight.ts";
 import { ensureGuns } from "./guns.ts";
 import { GRAPPLE } from "./grapnels.ts";
 import { halfBreadth, holding, holdsOf, lash, madeFast, nearestSide, throwGrapnels } from "./holds.ts";
 import { MUSKET_REACH } from "./musketry.ts";
 import { menOut } from "./rulings.ts";
-import { fitSoldiers, placeByRange, settleSoldiers, soldiersSeen } from "./soldiers.ts";
+import { fitSoldiers, placeByRange, placeSoldiers, settleSoldiers, SOLDIERS, soldiersSeen } from "./soldiers.ts";
 import { gapBetween, near } from "./solids.ts";
 // world.ts imports boarding.ts, and it this; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, seedFor, type Vessel, type World } from "./world.ts";
@@ -283,15 +283,20 @@ const HE_ACTS_S = 5;
 export function lieutenantFights(world: World, b: HandToHand, tell: Tell): void {
   if (world.wounded?.held || Math.floor(world.t / HE_ACTS_S) === Math.floor((world.t - DT) / HE_ACTS_S)) return;
   if (b.told.takesOver === undefined) { b.told.takesOver = world.t; tell({ what: "takes-over" }, 2); }
-  const f = b.fight, grape = (): void => { if (!f.aim.ours?.grape) grapeAt(world, bestGrape(b)); };
+  const me = ours(world), s = me.soldiers;
+  // The soldiers up, and at the rail to fire, unless they are wanted lying down or are over there (B8).
+  if (s?.at === "below" && !s.going) placeSoldiers(world, me, "rail");
+  const f = b.fight, troops = partyBy(f, SOLDIERS), grape = (): void => { if (!f.aim.ours?.grape) grapeAt(world, bestGrape(b)); };
   // The captain's last order before he fell was to cut her clear: it stands, and nobody is sent over or puts a lashing on again.
   if (world.holds?.work.some((x) => x.by === ours(world).id && x.what === "cut") && !pressedAt(b)) return;
-  switch (counsel(b)) {
+  const what = counsel(b);
+  if (troops?.lying && what !== "no-more" && what !== "hopeless") troops.lying = false;
+  switch (what) {
     case "help": { const at = pressedAt(b)!; for (const who of toSend(b, at).slice(0, 1)) post(world, who, at); break; }
     case "soon": if (bandState(b, "first") === "stations") callBand(world, "first"); grape(); break;
     case "second": callBand(world, "second"); break;
-    case "go": case "follow-up": sendBand(world, "first"); break;
-    case "back-up": sendBand(world, "second"); break;
+    case "go": case "follow-up": sendBand(world, "first"); if (bandState(b, "first") !== "coming" && bandState(b, "first") !== "ready" && soldiersToGo(b)) sendSoldiers(world); break;
+    case "back-up": if (soldiersToGo(b)) sendSoldiers(world); else sendBand(world, "second"); break;
     case "lash": keepFast(world); break;
     case "no-more": case "hopeless": lieDown(world, true); grape(); break;
   }

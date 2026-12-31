@@ -83,6 +83,10 @@ export const REACH = 1 / 3;
  */
 export const EMPTY = { odds: 4, quietS: 180 } as const;
 
+/** Soldiers carried in a ship (B8): so many at the rail in each part of a deck, a man to a metre in two ranks; and her guns and braces are left so much of their pace with so many of them about the deck. ESTIMATES. */
+export const RAIL = 20, IN_THE_WAY = 0.3;
+export const roomLeft = (soldiers: number, company: number): number => 1 - Math.min(0.5, (IN_THE_WAY * soldiers) / Math.max(1, company));
+
 export type Task =
   /** Take this place, and then every other of hers in turn (`on`), or hold it. */
   | { kind: "take"; to: Spot; way?: string; on?: true }
@@ -117,7 +121,7 @@ export interface Party {
   came?: Spot;
   task: Task;
   /** Going over: `left` men are still at `from`, the others at `to`. */
-  crossing?: { way: string; from: Spot; to: Spot; left: number; due: number; stalled: number; over: number };
+  crossing?: { way: string; from: Spot; to: Spot; left: number; due: number; stalled: number; over: number; /** When it was sent, where there are soldiers: who goes first over a way is who was sent first. */ since?: number };
   moving?: { to: Place; left: number };
   leader?: Leader;
   lying?: boolean;
@@ -154,6 +158,10 @@ export interface Deck {
   company: number;
   before: number;
   down: number;
+  /** Soldiers carried in her when the day began, and those of them down (B8): never among her own. */
+  troops?: number;
+  troopsDown?: number;
+  troopsBefore?: number;
   captain: Leader;
   colours: boolean;
   /** How long the other side has held her quarterdeck unopposed (s). */
@@ -249,12 +257,15 @@ export function join(p: Party, men: number, theirLoss: number): void {
   p.men = p.began = all;
 }
 
+/** Everybody aboard her when the day began, and all who are down, soldiers with the rest. */
+const aboardHer = (d: Deck): number => d.company + (d.troops ?? 0), allDown = (d: Deck): number => d.down + (d.troopsDown ?? 0);
+
 /** What the fight and the ship's losses have left of a party's nerve, 1 fresh. */
 export function nerveOf(f: DeckFight, p: Party): number {
-  const d = f.decks[p.side], ship = Math.min(1, d.down / Math.max(1, d.company)), own = ownLoss(p);
+  const d = f.decks[p.side], ship = Math.min(1, allDown(d) / Math.max(1, aboardHer(d))), own = ownLoss(p);
   const wear = wearCurve((OWN_WEIGHT * own + SHIP_WEIGHT * ship) / breakShare(p.temper));
   const nerve = Math.min(1, Math.max(0, 1 - wear - p.jolts - p.tired + (p.leader?.up ? LIFT.leader : 0)));
-  return p.walks ? Math.max(FLAGGING, nerve) : nerve;
+  return p.walks || p.stands ? Math.max(FLAGGING, nerve) : nerve;
 }
 
 /** Whether both sides stand in a place. */
@@ -318,7 +329,7 @@ function strike(f: DeckFight, p: Party, s: Spot, n: number, rng: Rng, ev: FightE
   if (p.crossing && same(p.crossing.from, s)) p.crossing.left -= k;
   p.men -= k;
   if (s.deck !== p.side) p.fallen = (p.fallen ?? 0) + k;
-  f.decks[p.side].down += k;
+  if (p.embarked) f.decks[p.side].troopsDown = (f.decks[p.side].troopsDown ?? 0) + k; else f.decks[p.side].down += k;
   if (leads && rng.next() < 1 - Maths.pow(1 - Math.min(1, (LEADER_FALLS * front) / Math.max(here, ABOUT_HIM)), k)) {
     leaderFalls(p, ev);
   }
@@ -419,7 +430,7 @@ function shock(f: DeckFight, side: Side, kind: ShockKind, rng: Rng, ev: FightEve
 
 /** A party gives way: boarders make for home; those who defend go back one place, once, and after that below. */
 function breaks(f: DeckFight, p: Party, ev: FightEvent[]): void {
-  if (p.gone || p.broken) return;
+  if (p.gone || p.broken || p.stands) return;
   for (const q of f.parties) if (q !== p && q.side === p.side && !q.gone && PLACES.some((place) => (["ours", "hers"] as const).some((deck) => menIn(p, { deck, place }) > 0 && menIn(q, { deck, place }) > 0))) q.jolts += CONTAGION;
   if (across(p) > 0 || p.at.deck !== p.side) {
     p.broken = true;
@@ -493,7 +504,7 @@ function go(f: DeckFight, p: Party, way: Way | undefined, deck: Side): void {
   const from = spotOf(way, other(deck)), to = spotOf(way, deck);
   if (!same(p.at, from)) { if (!contested(f, p.at) || p.broken) step(p, from.place); return; }
   p.guns = false;
-  p.crossing = { way: way.id, from, to, left: p.men, due: 0, stalled: 0, over: 0 };
+  p.crossing = { way: way.id, from, to, left: p.men, due: 0, stalled: 0, over: 0, ...(f.parties.some((q) => q.embarked) ? { since: f.t } : {}) };
 }
 
 /** The way home that is nearest along her deck. */
@@ -516,7 +527,7 @@ function close(f: DeckFight, s: Spot, rng: Rng, ev: FightEvent[]): void {
   const hits: Record<Side, number> = { ours: 0, hers: 0 };
   for (const p of f.parties) {
     if (!p.loaded || !p.muskets || !menIn(p, s)) continue;
-    hits[p.side] += Math.min(p.muskets, menIn(p, s), 2 * frontOf(f, s)) * VOLLEY;
+    hits[p.side] += Math.min(p.muskets, menIn(p, s), 2 * frontOf(f, s)) * VOLLEY * (p.legs ?? 1);
     p.loaded = false;
   }
   strikeSide(f, "hers", s, about(hits.ours, rng), rng, ev);
@@ -540,7 +551,8 @@ function cross(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     // Called home, or going the other way after all: those over turn about.
     const homeward = c.to.deck === p.side;
     if (p.task.kind === "home" && !homeward) { p.crossing = { ...c, from: c.to, to: c.from, left: p.men - c.left, due: 0, stalled: 0 }; if (p.crossing.left === 0) { p.at = c.from; delete p.crossing; } continue; }
-    const way = f.ways.find((w) => w.id === c.way)!, others = f.parties.filter((q) => q !== p && q.crossing?.way === c.way && !q.gone && f.parties.indexOf(q) < f.parties.indexOf(p) && q.side === p.side).length;
+    const before = (q: Party): boolean => (q.crossing!.since ?? 0) !== (c.since ?? 0) ? (q.crossing!.since ?? 0) < (c.since ?? 0) : f.parties.indexOf(q) < f.parties.indexOf(p);
+    const way = f.ways.find((w) => w.id === c.way)!, others = f.parties.filter((q) => q !== p && q.crossing?.way === c.way && !q.gone && q.side === p.side && before(q)).length;
     if (others) continue; // one party at a time over a way
     const will = homeward ? 1 : follow(f, p);
     if (will <= 0.05) {
@@ -551,11 +563,11 @@ function cross(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
       } }
       continue;
     }
-    c.due += (way.perMin * will * dt) / 60;
+    c.due += (way.perMin * will * (p.legs ?? 1) * dt) / 60;
     while (c.due >= 1 && c.left > 0 && !p.gone) {
       c.due -= 1;
       const manned = homeward ? 0 : Math.min(1, standIn(f, other(p.side), c.to) / frontOf(f, c.to));
-      const struck = rng.next() < BETWEEN + AT_THE_SIDE * manned;
+      const struck = rng.next() < BETWEEN * (p.embarked ? 2 : 1) + AT_THE_SIDE * manned;
       if (struck) { strike(f, p, c.from, 1, rng, ev, c.over === 0 ? 0.34 : 0); if (p.gone) break; continue; }
       const first = c.over === 0, enemy = sideIn(f, other(p.side), c.to), friends = sideIn(f, p.side, c.to);
       c.left -= 1; c.over += 1;
@@ -592,7 +604,7 @@ function fire(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     if (!p.loaded) { p.loaded = true; continue; }
     const enemy = other(p.side), lying = f.parties.filter((q) => q.side === enemy && menIn(q, s) > 0).every((q) => q.lying);
     const hits = lying ? SHOT_HITS.lying : s.deck !== p.at.deck && s.deck === enemy ? SHOT_HITS.bulwark : SHOT_HITS.open;
-    const rounds = (Math.min(p.muskets, p.men, 2 * frontOf(f, p.at)) * ROUNDS * dt) / 60, up = f.tops?.[enemy];
+    const rounds = (Math.min(p.muskets, p.men, p.embarked && s.deck !== p.at.deck ? alongTheRail(f, p) : 2 * frontOf(f, p.at)) * (p.legs ?? 1) * ROUNDS * dt) / 60, up = f.tops?.[enemy];
     if (up && up.men > 0) {
       const n = Math.min(up.men, about(rounds * TOPS.drawn * TOPS.hit, rng));
       up.men -= n; f.decks[enemy].down += n;
@@ -610,11 +622,14 @@ function fire(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     if (sideIn(f, g.side, g.bears) > 0 && !f.aim[g.side]!.regardless) continue;
     const at = sideIn(f, other(g.side), g.bears) ? g.bears : besideIt(f, g);
     if (!at) continue;
-    g.ready = f.t + SERVE_S * Math.max(1, (g.full ?? 0) / p.men); // fewer hands, slower
+    g.ready = f.t + SERVE_S * (Math.max(1, (g.full ?? 0) / p.men) / roomLeft(f.parties.reduce((n, q) => n + (q.embarked && !q.gone && q.at.deck === g.side && !q.crossing ? q.men : 0), 0), f.decks[g.side].company)); // fewer hands, slower; and soldiers about the deck
     firedOn(f, other(g.side), at);
     grape(f, g.side, at, rng, ev, at === g.bears ? 1 : REACH);
   }
 }
+
+/** Soldiers fire from as much of their own ship's rail as lies against the other. */
+const alongTheRail = (f: DeckFight, p: Party): number => RAIL * Math.max(1, new Set(f.ways.map((w) => w[p.at.deck])).size);
 
 const firedOn = (f: DeckFight, side: Side, s: Spot): void => { for (const p of f.parties) if (p.side === side && menIn(p, s) > 0) p.shotAt = f.t; };
 
@@ -662,7 +677,7 @@ function melee(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     const sides = new Set(here.filter((p) => p.side !== deck && p.came).map((p) => `${p.came!.deck}:${p.came!.place}`)).size, front = frontOf(f, s) * Math.max(1, sides);
     const stand = { ours: standIn(f, "ours", s), hers: standIn(f, "hers", s) };
     const fight = { ours: Math.min(stand.ours, front, UPON_ONE * n.hers), hers: Math.min(stand.hers, front, UPON_ONE * n.ours) };
-    const arms = (side: Side) => here.filter((p) => p.side === side).reduce((x, p) => x + ((p.broken ? 0 : ARMS[p.arms]) * menIn(p, s)) / n[side], 0);
+    const arms = (side: Side) => here.filter((p) => p.side === side).reduce((x, p) => x + ((p.broken ? 0 : ARMS[p.arms] * (p.legs ?? 1)) * menIn(p, s)) / n[side], 0);
     const a = { ours: arms("ours"), hers: arms("hers") };
     strikeSide(f, "hers", s, about((CUT_DOWN * a.ours * fight.ours * dt) / 60, rng), rng, ev);
     strikeSide(f, "ours", s, about((CUT_DOWN * a.hers * fight.hers * dt) / 60, rng), rng, ev);
@@ -763,10 +778,10 @@ function finish(f: DeckFight, ev: FightEvent[]): void {
     const below = f.parties.reduce((n, p) => n + (p.side === side && p.gone === "below" ? p.men : 0), 0);
     if (!f.coded.includes(side)) continue;
     // With us aboard her or coming he fights to the last that anybody does; and what he has borne then, he has borne: he thinks of striking when more fall.
-    const lost = d.down + below, beset = theirs || f.parties.some((p) => p.side !== side && !p.gone && p.crossing?.to.deck === side), borne = f.borne?.[side] ?? d.before;
-    if (lost >= STRIKES * d.company) return end(f, ev, theirs ? "carried" : "struck", side);
+    const all = aboardHer(d), lost = allDown(d) + below, beset = theirs || f.parties.some((p) => p.side !== side && !p.gone && p.crossing?.to.deck === side), borne = f.borne?.[side] ?? d.before + (d.troopsBefore ?? 0);
+    if (lost >= STRIKES * all) return end(f, ev, theirs ? "carried" : "struck", side);
     if (beset) (f.borne ??= {})[side] = lost;
-    else if (f.bears?.[side] !== undefined && lost > borne && lost >= f.bears[side]! * d.company) return end(f, ev, "struck", side);
+    else if (f.bears?.[side] !== undefined && lost > borne && lost >= f.bears[side]! * all) return end(f, ev, "struck", side);
   }
   if (f.apart && !f.onward && !f.parties.some((p) => across(p) > 0)) end(f, ev, "parted");
 }

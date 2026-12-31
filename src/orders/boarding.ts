@@ -15,7 +15,7 @@ import {
   type DeckFight, type FightEvent, type Party, type Place, type Side, type Spot, type Way,
 } from "./deck-fight.ts";
 import {
-  drawPlan, followers, FOLLOWS_S, gathersAt, planned, standsStill, STILL_S, stepAttack, THEIR_BOARDERS, THEIR_SOLDIERS, type HerAttack,
+  drawPlan, followers, SECOND_S, FOLLOWS_S, gathersAt, planned, standsStill, STILL_S, stepAttack, THEIR_BOARDERS, THEIR_SOLDIERS, type HerAttack,
 } from "./her-boarders.ts";
 import { BEATEN_MEN, menOut } from "./rulings.ts";
 import { MOST_MEN, RESOLVE } from "./strike.ts";
@@ -24,8 +24,9 @@ import { cutHer, holdHer, makeFast, stepRopes, type Ropes } from "./boarding-rop
 import { woundCaptain } from "./wounded.ts";
 import { lieutenantFights, mindsOf, passTheFirst, stepLayingOn, type OpenFight } from "./laying-on.ts";
 import { gapBetween } from "./solids.ts";
+import { countThem, joinTheFight, placeSoldiers, SOLDIERS, tallySoldiers, THEIR_TROOPS } from "./soldiers.ts";
 import type { GameEvent } from "./types.ts";
-import { ours, seedFor, type World } from "./world.ts";
+import { ours, seedFor, type Vessel, type World } from "./world.ts";
 
 export type Band = "first" | "second";
 export const LEADS: Readonly<Record<Band, string>> = { first: "Mr Lisle", second: "Mr Coombe" };
@@ -160,7 +161,25 @@ export function beginBoarding(world: World, s: BoardingSetup): HandToHand {
   const up = s.careful && soldiery ? Math.min(IN_HER_TOPS, Math.floor(soldiery.men * TOPS.share)) : 0;
   if (up) { soldiery!.men -= up; soldiery!.began -= up; soldiery!.muskets -= up; fight.tops = { hers: { men: up, from: soldiery!.id } }; }
   b.dice = rng.getState();
+  soldiersToo(world, b);
   return b;
+}
+
+/** Soldiers carried in either ship (B8): those on deck are where the widest way comes aboard, and hers go after her boarders when it is she who boards. */
+function soldiersToo(world: World, b: HandToHand): void {
+  const me = ours(world), v = world.ships.find((x) => x.id === b.enemy);
+  if (!v || (!me.soldiers && !v.soldiers)) return;
+  countThem(world, b.fight, { ours: me, hers: v });
+  comeUp(world, b, me, v);
+  const first = b.attack?.waves[0];
+  if (v.soldiers && first && b.repels) b.attack!.waves.push({ party: THEIR_TROOPS, to: first.to, at: b.attack!.waves.at(-1)!.at + SECOND_S.together });
+}
+/** Those who are on deck by now join it. */
+function comeUp(world: World, b: HandToHand, me: Vessel, v: Vessel): void {
+  const w = b.fight.ways[0]!;
+  const mine = joinTheFight(world, b.fight, me, "ours", { deck: "ours", place: w.ours });
+  if (mine && b.told.lie) mine.lying = true;
+  joinTheFight(world, b.fight, v, "hers", { deck: "hers", place: w.hers });
 }
 
 /** The ways across as she lies, and each ship's guns laid on what is before them: those in the waist at the first way, those further forward at the next. */
@@ -329,10 +348,10 @@ const NO_PLACE: readonly Place[] = ["forecastle", "waist", "quarterdeck"];
 
 export type PostAnswer = "going" | "calls" | "there" | "over" | "gone" | "broken";
 /** "Repel boarders", "marines to the waist": a party of ours sent to a place on our own deck, to stand there and fight whoever comes. Not yet called, it is called. */
-export function post(world: World, who: Band | "marines", at: Place): PostAnswer {
+export function post(world: World, who: Band | "marines" | "soldiers", at: Place): PostAnswer {
   const b = world.handToHand!, p = partyBy(b.fight, who), s: Spot = { deck: "ours", place: at };
   if (!p) {
-    if (who === "marines") return "gone";
+    if (who === "marines" || who === "soldiers") return "gone";
     const c = callBand(world, who);
     if (c === "none") return "gone";
     (b.posts ??= {})[who] = at;
@@ -348,10 +367,11 @@ export function post(world: World, who: Band | "marines", at: Place): PostAnswer
 }
 
 /** Our people to be had for a place on our own deck: those who stand elsewhere and are not at work, then those not called. */
-export function toSend(b: HandToHand, at: Place): (Band | "marines")[] {
-  return (["first", "second", "marines"] as const).filter((id) => {
+export function toSend(b: HandToHand, at: Place): (Band | "marines" | "soldiers")[] {
+  return (["soldiers", "first", "second", "marines"] as const).filter((id) => {
     const p = partyBy(b.fight, id);
-    return p ? !p.gone && !p.broken && !p.crossing && !across(p) && p.at.place !== at && !contested(b.fight, p.at) : id !== "marines" && !b.band[id] && b.trimmers >= 6;
+    if (id === "soldiers" && !p) return false;
+    return p ? !p.gone && !p.broken && !p.crossing && !across(p) && p.at.place !== at && !contested(b.fight, p.at) : id !== "marines" && id !== "soldiers" && !b.band[id] && b.trimmers >= 6;
   });
 }
 
@@ -363,14 +383,18 @@ export function strikeToHer(world: World): "asks" | "struck" {
   return "struck";
 }
 
+/** The soldiers sent over (B8): after whoever was sent before them, if it is by the same way. */
+export const sendSoldiers = (world: World, at?: Place): SendAnswer => sendMarines(world, at, SOLDIERS);
+
 /** The marines sent over after the boarders, or held to their muskets. */
-export function sendMarines(world: World, at?: Place): SendAnswer {
-  const b = world.handToHand, to = overTo(b, at), p = b && partyBy(b.fight, "marines");
+export function sendMarines(world: World, at?: Place, who = "marines"): SendAnswer {
+  const b = world.handToHand, to = overTo(b, at), p = b && partyBy(b.fight, who);
   if (!b || b.ended || !p) return { ok: false, why: "no-ship", band: "first" };
   if (b.closes) return { ok: false, why: "closes", band: "first" };
   if (b.fight.apart || b.fight.parting !== undefined) return { ok: false, why: "apart", band: "first" };
   if (p.gone) return { ok: false, why: "gone", band: "first" };
   if (p.crossing || across(p)) return { ok: false, why: "over", band: "first" };
+  if (p.broken) return { ok: false, why: "broken", band: "first" };
   send(p, { deck: "hers", place: to }, { on: true });
   return { ok: true, band: "first", to, from: "waist", by: waysTo(b.fight, { deck: "hers", place: to })[0]!.id };
 }
@@ -379,7 +403,7 @@ export function sendMarines(world: World, at?: Place): SendAnswer {
 export function lieDown(world: World, down: boolean): number {
   const b = world.handToHand;
   if (!b) return 0;
-  const who = b.fight.parties.filter((p) => p.side === "ours" && !p.gone && !p.guns && p.at.deck === "ours" && !p.crossing && (p.id === "first" || p.id === "second"));
+  const who = b.fight.parties.filter((p) => p.side === "ours" && !p.gone && !p.guns && p.at.deck === "ours" && !p.crossing && (p.id === "first" || p.id === "second" || p.id === SOLDIERS));
   for (const p of who) p.lying = down;
   b.told.lie = down ? 1 : 0;
   return who.reduce((n, p) => n + p.men, 0);
@@ -397,9 +421,9 @@ export function holdOn(world: World): number {
 export function recallAll(world: World): { over: number; stayed: number } {
   const b = world.handToHand, out = { over: 0, stayed: 0 };
   if (!b) return out;
-  for (const id of ["first", "second", "marines"] as const) {
+  for (const id of ["first", "second", "marines", SOLDIERS] as const) {
     const p = partyBy(b.fight, id);
-    if (!p || p.gone) { if (id !== "marines" && b.band[id]?.up) { delete b.band[id]!.up; out.stayed++; } continue; }
+    if (!p || p.gone) { if (id !== "marines" && id !== SOLDIERS && b.band[id]?.up) { delete b.band[id]!.up; out.stayed++; } continue; }
     if (across(p) || p.crossing) { out.over += across(p); recall(p); } else if (p.task.kind === "take") { hold(p); out.stayed += p.men; }
   }
   return out;
@@ -493,12 +517,17 @@ export function howGoes(b: HandToHand): HowGoes[] {
 
 const PLACES_OF: readonly Place[] = ["quarterdeck", "waist", "forecastle"];
 
+/** Our soldiers who are on our own deck and may be sent over (B8). */
+export const soldiersToGo = (b: HandToHand): number => { const p = partyBy(b.fight, SOLDIERS); return p && !p.gone && !p.broken && !p.crossing && !across(p) ? p.men : 0; };
+/** With soldiers aboard: half as many again of ours, sailors and all, as he makes of hers. It is what he goes by before she is fast, too (laying-on.ts, `ENOUGH_MORE`). */
+const manyMore = (b: HandToHand, seen: number): boolean => soldiersToGo(b) > 0 && standing(b.fight, "ours") + b.trimmers >= 1.5 * seen;
+
 /** What the first lieutenant makes of her before the boarders go: from the men he can see, and whether they stand to their guns or at the rail. */
 export function assess(b: HandToHand): { seen: number; aft: number; formed: boolean; soon: boolean } {
   const f = b.fight, seen = PLACES_OF.reduce((n, place) => n + seenIn(b, { deck: "hers", place }), 0), aft = seenIn(b, { deck: "hers", place: b.open ? widest(b) : "quarterdeck" });
-  const one = partyBy(f, "first"), ready = one && !one.gone ? one.men : FROM_THE_GUNS + TRIMMERS_FIRST;
+  const one = partyBy(f, "first"), ready = (one && !one.gone ? one.men : FROM_THE_GUNS + TRIMMERS_FIRST) + soldiersToGo(b);
   const down = Math.round((f.decks.hers.down / f.decks.hers.company) * 100) / 100;
-  return { seen, aft, formed: !!b.called, soon: aft >= 14 && (down * b.guess < 0.35 || aft > ready) };
+  return { seen, aft, formed: !!b.called, soon: aft >= 14 && ((down * b.guess < 0.35 && !manyMore(b, seen)) || aft > ready) };
 }
 
 /** The place of ours where they are, and where they are most; null when there are none of them aboard. */
@@ -510,7 +539,7 @@ export function pressedAt(b: HandToHand): Place | null {
 export const ourDeckIsTheirs = (world: World): boolean => { const b = world.handToHand; return !!b && (pressedAt(b) !== null || b.fight.parties.some((p) => p.side === "hers" && !p.gone && p.task.kind === "take" && p.task.to.deck === "ours")); };
 /** Our people in the two parties who could go over now, or be called. */
 function fitToGo(b: HandToHand): number {
-  return (["first", "second"] as const).reduce((n, id) => { const p = partyBy(b.fight, id); return n + (p ? (p.gone || p.broken ? 0 : p.men) : b.band[id] ? 0 : Math.min(SECOND, b.trimmers)); }, 0);
+  return (["first", "second"] as const).reduce((n, id) => { const p = partyBy(b.fight, id); return n + (p ? (p.gone || p.broken ? 0 : p.men) : b.band[id] ? 0 : Math.min(SECOND, b.trimmers)); }, soldiersToGo(b));
 }
 
 /** What the first lieutenant would have the captain do now, by what he can see: `present/boarding-words.ts` says it. */
@@ -520,17 +549,17 @@ export function counsel(b: HandToHand): Counsel {
   if (b.closes) return "prepare";
   if (f.apart) return "apart";
   if (pressedAt(b)) return "help";
-  if (overThere(f)) return f.lashings.length < 2 && !f.lashing ? "lash" : may(second) ? "back-up" : "fight-on";
+  if (overThere(f)) return f.lashings.length < 2 && !f.lashing ? "lash" : may(second) || soldiersToGo(b) ? "back-up" : "fight-on";
   // She has been beaten back: while her people are out of breath is the time to follow them; until then ours stand where they are.
   if (b.repels) return b.attack?.beaten !== undefined && fitToGo(b) >= 20 ? "follow-up" : "stand";
   const men = (x: Band, called: string, told: number) => (called === "stations" || called === "coming" ? told : called === "gone" ? 0 : partyBy(f, x)?.men ?? 0);
-  const one = men("first", first, FROM_THE_GUNS + TRIMMERS_FIRST), two = men("second", second, SECOND), a = assess(b);
+  const one = men("first", first, FROM_THE_GUNS + TRIMMERS_FIRST), two = men("second", second, SECOND), more = soldiersToGo(b), a = assess(b);
   // So few on our deck that they might walk over to it (deck-fight.ts, EMPTY).
   if (EMPTY.odds * (standing(f, "ours") + b.trimmers) < a.seen) return "hopeless";
   // Two and a half to one is more than he would send anybody against.
-  if (one + two < 10 || a.seen > 2.5 * (one + two)) return "no-more";
+  if (one + two + more < 10 || a.seen > 2.5 * (one + two + more)) return "no-more";
   if (a.soon) return "soon";
-  return one < 24 && second === "stations" ? "second" : "go";
+  return one + more < 24 && second === "stations" ? "second" : "go";
 }
 
 /** One step of it, and what is told. */
@@ -560,13 +589,15 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   }
   if (b.rallies) rallied(b, t, tell);
   // Back from a beaten rush, or having hung back from it, and given nothing to do, they get down out of the fire without being told.
-  for (const p of f.parties) if (p.side === "ours" && (p.id === "first" || p.id === "second")) {
+  for (const p of f.parties) if (p.side === "ours" && (p.id === "first" || p.id === "second" || p.id === SOLDIERS)) {
     const key = `idle:${p.id}`;
     if (p.gone || p.lying || p.broken || p.crossing || p.task.kind !== "hold" || across(p) || (b.told[`home:${p.id}`] === undefined && b.told[`hung:${p.id}`] === undefined && b.attack?.beaten === undefined)) { delete b.told[key]; continue; }
     if (t - (b.told[key] ??= t) >= IDLE_S) p.lying = true;
   }
   if (b.closes) { closing(b, dt, tell); if (!b.closes) makeFast(world, b); return out; }
   f.hands = { ours: b.trimmers };
+  const me = ours(world), v = world.ships.find((x) => x.id === b.enemy)!;
+  if (me.soldiers || v.soldiers) { if (v.soldiers?.at === "below" && !v.soldiers.going) placeSoldiers(world, v, "rail"); comeUp(world, b, me, v); }
   herCaptain(world, b, tell);
   herPeople(b, tell);
   const rng = Rng.fromState(b.dice);
@@ -578,6 +609,8 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   b.dice = rng.getState();
   if (b.told.captain === t && !world.wounded) out.push(woundCaptain(world, b.enemy));
   b.news = b.news.filter((n) => { if (t < n.at) return true; tell(n.data, n.significance, n.data.stop === true); return false; });
+  if (me.soldiers) tallySoldiers(f, me, "ours");
+  if (v.soldiers) tallySoldiers(f, v, "hers");
   const r = ours(world).rulings, c = boardingCost(b); // the surgeon's count is of all her people
   if (r && b.open?.base) { r.killed = b.open.base.killed + c.killed; r.wounded = b.open.base.wounded + c.wounded; }
   else if (r) { const before = Math.round(c.before / 3); r.killed = before + c.killed; r.wounded = c.before - before + c.wounded; }
@@ -615,7 +648,7 @@ type Tell = (data: Record<string, unknown>, significance?: 1 | 2 | 3, stop?: boo
 function herCaptain(world: World, b: HandToHand, tell: Tell): void {
   // Seen coming, and waited for: they are at the rail as soon as the grape in his guns has gone (boarding-mind.ts).
   const waits = !!b.open?.hers?.waits && world.t - b.told.began! < WAITED_S;
-  const f = b.fight, up = waits || f.parties.some((p) => p.side === "ours" && (p.id === "first" || p.id === "second") && !p.gone && !p.lying && (b.repels ? !!p.crossing || across(p) > 0 : p.at.deck === "ours" || p.crossing || across(p) > 0));
+  const f = b.fight, up = waits || f.parties.some((p) => p.side === "ours" && (p.id === "first" || p.id === "second" || p.id === SOLDIERS) && !p.gone && !p.lying && (b.repels ? !!p.crossing || across(p) > 0 : p.at.deck === "ours" || p.crossing || across(p) > 0));
   const crews = f.parties.filter((p) => p.side === "hers" && !p.gone && (p.id === "their guns' crews" || p.id === "their forecastle men"));
   if (up) { b.sees ??= world.t; delete b.hides; } else { b.hides ??= world.t; delete b.sees; }
   if (!b.called && (b.careful || waits) && b.sees !== undefined && world.t - b.sees >= (waits ? AT_ONCE_S : HE_CALLS_S) && f.decks.hers.captain.up) {
@@ -745,7 +778,7 @@ export function partyLost(b: HandToHand): { taken: number; leaders: Partial<Reco
 export interface Cost { killed: number; wounded: number; taken: number; hersDown: number; hersLeft: number; before: number }
 /** What it cost: about one in three of those down is dead. */
 export function boardingCost(b: HandToHand): Cost {
-  const d = b.fight.decks, down = d.ours.down - d.ours.before, taken = b.fight.parties.reduce((n, p) => n + (p.side === "ours" ? p.taken ?? 0 : 0), 0);
+  const d = b.fight.decks, down = d.ours.down - d.ours.before, taken = b.fight.parties.reduce((n, p) => n + (p.side === "ours" && !p.embarked ? p.taken ?? 0 : 0), 0);
   const killed = Math.round(down / 3);
   return { killed, wounded: down - killed, taken, hersDown: d.hers.down, hersLeft: standing(b.fight, "hers"), before: d.ours.before };
 }

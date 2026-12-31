@@ -17,6 +17,7 @@ import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { beatToQuarters } from "../orders/quarters.ts";
 import { rulingsOf } from "../orders/rulings.ts";
+import { embark } from "../orders/soldiers.ts";
 import { addVessel, createWorld, ours, seedFor, stepWorld, type World } from "../orders/world.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { drawFrenchCrew } from "../ship/crews.ts";
@@ -29,7 +30,7 @@ const HERS = { company: 130, soldiers: 14 };
 /** And when it is she who boards: a captain with more men, and a part of a company of soldiers. */
 const HERS_BOARDING = { company: 150, soldiers: 30 };
 
-export function boardersLevel(seed = 1, o: { repel?: true } = {}): World {
+export function boardersLevel(seed = 1, o: { repel?: true; soldiers?: number; herSoldiers?: number } = {}): World {
   const dice = new Rng(seedFor(new Rng(seed), "boarders")), wind = { from: 300, kn: 12 };
   const lie = estimateWeatherliness(ALBATROSS, ALBATROSS.sailLadder[0]!, wind.kn);
   const world = createWorld({ cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 20, speedKn: 1, wind, seed, weatherliness: lie, origin: { lat: 48.95, lon: -4.1 }, t: START - 600, epoch: Date.UTC(1796, 9, 3, 8, 0) });
@@ -54,6 +55,9 @@ export function boardersLevel(seed = 1, o: { repel?: true } = {}): World {
   delete world.reckoned;
   // The twenty minutes before: a dozen of ours down, and of hers from fifteen to thirty-five.
   const ourDown = Math.round(dice.range(8, 16)), herDown = Math.round(o.repel ? dice.range(20, 35) : dice.range(15, 35));
+  // Soldiers in either (B8): lying down on deck when it begins.
+  embark(me, o.soldiers ?? 0, { stands: true }); embark(v, o.herSoldiers ?? 0);
+  for (const x of [me, v]) if (x.soldiers) x.soldiers.at = x === me ? "lying" : "rail";
   world.handToHand = beginBoarding(world, {
     enemy: v.id, careful: dice.next() < 0.6, ...(o.repel ? { repels: true as const, lies: { x: -10, y: -9.3, dh: 0 } } : { lies: { x: 10, y: 9.3, dh: 0 } }),
     ours: { company: 121, down: ourDown, temper: PAR_TEMPER, beam: ALBATROSS.hull.beam },

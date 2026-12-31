@@ -67,7 +67,7 @@ export function stepAttack(f: DeckFight, a: HerAttack): "again" | "leaves" | nul
     return false;
   });
   if (a.waves.length || f.apart || a.over) return null;
-  const his = f.parties.filter((p) => p.side === "hers" && (p.id === THEIR_BOARDERS || p.id === THEIR_SOLDIERS));
+  const his = f.parties.filter((p) => p.side === "hers" && (p.id === THEIR_BOARDERS || p.id === THEIR_SOLDIERS || p.embarked));
   if (his.some((p) => !p.gone && (across(p) || p.crossing || p.task.kind !== "hold"))) { delete a.beaten; return null; }
   a.beaten ??= f.t;
   if (f.t - a.beaten < (a.tries >= 2 ? LEAVES_S : RALLY_S)) return null;

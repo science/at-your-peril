@@ -9,7 +9,7 @@ import { poisson, Rng } from "../core/rng.ts";
 import { CABLE } from "../core/units.ts";
 import { PAR_TEMPER, type Temper } from "../crew/company.ts";
 import { KILLED_SHARE } from "./damage.ts";
-import { FORM_S, SHOT_HITS, type Party, type Side, type Spot } from "./deck-fight.ts";
+import { FORM_S, partyBy, roomLeft, SHOT_HITS, type DeckFight, type Party, type Side, type Spot } from "./deck-fight.ts";
 import { MEN_SEEN_RANGE } from "./seen.ts";
 import { seedFor, type Vessel, type World } from "./world.ts";
 
@@ -45,12 +45,8 @@ export const SOLDIERS = "soldiers", THEIR_TROOPS = "their troops";
 
 /** So much of what finds a seaman on deck finds one of them: at the rail, lying down, and (of a ball between decks) below. */
 const FOUND: Readonly<Record<Station, number>> = { rail: 1, lying: 0.2, below: 0.5 };
-/** The guns and the braces are slower by so much of their number over the ship's, and never by more than half. */
-const IN_THE_WAY = 0.3;
 /** By a hatchway each side, a man with a musket every so often (s). */
 const LADDERS = 2, UP_A_LADDER = 1.5;
-/** So many at the rail in each part of a deck. */
-export const RAIL = 20;
 /** Lying down, they are hidden from a man thirty metres up her mast till she is so near (m). */
 const HIDDEN_TO = 100;
 /** With each metre of sea a landsman does so much less of what is done standing; never less than half. */
@@ -86,8 +82,7 @@ export function settleSoldiers(world: World, v: Vessel): void {
 }
 
 /** What is left of the pace of her guns and her braces with so many people about the deck who do not work her: 1 with none. */
-export const roomToWork = (v: Vessel): number => 1 - Math.min(0.5, (IN_THE_WAY * soldiersOnDeck(v)) / v.cls.complement);
-export const slowedBy = (soldiers: number, company: number): number => 1 / (1 - Math.min(0.5, (IN_THE_WAY * soldiers) / Math.max(1, company)));
+export const roomToWork = (v: Vessel): number => roomLeft(soldiersOnDeck(v), v.cls.complement);
 
 /** Their own dice, apart from the world's and the umpires', so that no other chance is moved. */
 function diceOf(world: World, v: Vessel): Rng {
@@ -136,4 +131,33 @@ export function soldiersParty(world: World, v: Vessel, side: Side, at: Spot): Pa
     embarked: true, legs: seaLegs(world.sea.waveHeight), leader: { name: side === "ours" ? "the soldiers' officer" : "their soldiers' officer", up: s.led !== false },
     ...(s.stands ? { stands: true as const } : {}), ...(s.at === "lying" ? { lying: true } : {}),
   };
+}
+
+/** The fight on deck begins, or is laid out again: who is aboard each, and who is down already. */
+export function countThem(world: World, f: DeckFight, ships: Record<Side, Vessel>): void {
+  for (const side of ["ours", "hers"] as const) {
+    const s = ships[side].soldiers, d = f.decks[side];
+    if (!s) continue;
+    s.base = { killed: s.killed, wounded: s.wounded, taken: s.taken };
+    d.troops = s.began; d.troopsDown = d.troopsBefore = s.began - fitSoldiers(ships[side]);
+  }
+}
+
+/** They join the fight on deck as soon as they are on deck, where the widest way comes; those of a captain with nobody to say otherwise are called up. */
+export function joinTheFight(world: World, f: DeckFight, v: Vessel, side: Side, at: Spot): Party | null {
+  settleSoldiers(world, v);
+  if (!v.soldiers || partyBy(f, side === "ours" ? SOLDIERS : THEIR_TROOPS)) return null;
+  const p = soldiersParty(world, v, side, at);
+  if (p) f.parties.push(p);
+  return p;
+}
+
+/** Their losses in this time alongside, written where the ship's own are not: about one in three of those down is dead, as with hers (`boardingCost`). */
+export function tallySoldiers(f: DeckFight, v: Vessel, side: Side): void {
+  const s = v.soldiers, d = f.decks[side];
+  if (!s?.base) return;
+  const down = (d.troopsDown ?? 0) - (d.troopsBefore ?? 0), killed = Math.round(down / 3), mine = f.parties.filter((p) => p.side === side && p.embarked);
+  s.killed = s.base.killed + killed; s.wounded = s.base.wounded + down - killed;
+  s.taken = s.base.taken + mine.reduce((n, p) => n + (p.taken ?? 0), 0);
+  if (mine.some((p) => p.leader && !p.leader.up)) s.led = false;
 }

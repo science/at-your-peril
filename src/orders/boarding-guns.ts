@@ -42,7 +42,7 @@ function knows(t: number, v: Vessel, share: number): void {
 /** The deck fight is done with, and the ships are ships again. */
 export function toTheGuns(world: World, b: HandToHand): void {
   const v = world.ships.find((x) => x.id === b.enemy)!, me = ours(world), f = b.fight;
-  const gone = (side: "ours" | "hers") => f.decks[side].down + f.parties.reduce((n, p) => n + (p.side === side ? p.taken ?? 0 : 0), 0);
+  const gone = (side: "ours" | "hers") => f.decks[side].down + f.parties.reduce((n, p) => n + (p.side === side && !p.embarked ? p.taken ?? 0 : 0), 0);
   lose(me, gone("ours")); lose(v, gone("hers"));
   rulingsOf(v).real = true;
   knows(world.t, v, gone("hers") / Math.max(1, f.decks.hers.company));

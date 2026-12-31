@@ -128,13 +128,13 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
 /** "Repel boarders", "marines to the waist": a party sent to stand somewhere on our own deck. Nobody named, it is whoever is to be had. */
 function posted(world: World, o: DeckFightIntent): string[] {
   const b = world.handToHand!, at = o.at ?? pressedAt(b) ?? (b.repels ? "quarterdeck" : "waist"), who = o.who ?? toSend(b, at)[0] ?? "first";
-  const name = who === "marines" ? "The marines" : `${LEADS[who]}'s people`, where = `${at === "forecastle" ? "on" : at === "waist" ? "in" : "on"} the ${at}`;
+  const name = who === "marines" || who === "soldiers" ? `The ${who}` : `${LEADS[who]}'s people`, where = `${at === "forecastle" ? "on" : at === "waist" ? "in" : "on"} the ${at}`;
   switch (post(world, who, at)) {
     case "calls": return say(`Pikes and cutlasses! ${LEADS[who as Band]} is calling ${who === "first" ? "two men from every gun, sir," : "them down from the braces, sir,"} and will have them ${where} in a minute.`);
     case "going": return say(`${name} to the ${at}, aye aye, sir.`);
     case "there": return say(`${name} are ${where}, sir, and will stay there.`);
     case "over": return say(`${name} are over there, sir. (recall the boarders)`);
     case "broken": return say(`${name} are in a crowd, sir. They must get their breath.`);
-    case "gone": return say(`There's nobody left of ${who === "marines" ? "the marines" : `${LEADS[who]}'s party`} to send, sir.`);
+    case "gone": return say(`There's nobody left of ${who === "marines" || who === "soldiers" ? `the ${who}` : `${LEADS[who]}'s party`} to send, sir.`);
   }
 }
