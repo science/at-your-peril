@@ -57,6 +57,8 @@ export interface AtWork {
 const UNDER_STERN = 4;
 /** Under way in a ship's company she comes up on her quarter so far out from the side (m), and takes her speed from how far she has to go. ESTIMATES. */
 const COMES_UP_OUT = 9, AHEAD_OF_HER = 30, CLOSES = 0.05;
+/** To a ship going faster than this (m/s) she comes up so; slower, she pulls to her as to one that lies still: kept to her pace at half a knot she was ten minutes and more about it. */
+const FOLLOWS = 0.7;
 /** Passing round the stern of a ship at anchor, so far off it (m). */
 const ROUND_STERN = 40;
 /** A ship that will not take her line yet: she lies so far out on her quarter (m). */
@@ -233,9 +235,12 @@ function comeHome(world: World, v: Vessel, o: BoatOfficer, w: AtWork): void {
     return;
   }
   const to = (x: number, y: number) => bodyToWorld(T, x, y);
-  if (!ridingToAnchor(me) && T.u > KNOT / 2 && Math.hypot(b.x, b.y) < half + 80) {
+  // Her place on the ship's other side, she is not steered for it with the hull between (a newcomer's play, 2026-12-30: pinned against the weather quarter for
+  // twenty-six minutes, the ship hove to and making half a knot): round the stern first, or the bow, as to a ship that lies still, and only then up along the side.
+  const beside = out > beam;
+  if (!ridingToAnchor(me) && T.u > FOLLOWS && Math.hypot(b.x, b.y) < half + 80 && (beside || b.x < -half)) {
     // Under way: she takes the ship's course on her quarter or her bow, and lets herself be come up with, or pulls up.
-    const along = takes ? place.x : -half, wide = hand * (beam + (takes ? COMES_UP_OUT : STANDS_BY));
+    const along = !beside ? -(half + 10) : takes ? place.x : -half, wide = hand * (beam + (takes ? COMES_UP_OUT : STANDS_BY));
     pullAt(world, v, o, to(b.x + AHEAD_OF_HER, Math.abs(b.y - wide) > AHEAD_OF_HER / 2 ? b.y + (Math.sign(wide - b.y) * AHEAD_OF_HER) / 2 : wide), T.u + CLOSES * (along - b.x));
     return;
   }

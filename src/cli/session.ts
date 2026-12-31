@@ -297,6 +297,8 @@ export interface Session {
   players?: true;
   /** A bare "next" with no definite end to wait for was asked about: "yes" runs it, anything else drops it. */
   askedNext: boolean;
+  /** When it was asked (game s): an officer who has put something since has the next yes (`runOnAsked`). */
+  askedNextAt?: number;
   /** When the whole of his aims was last told him (game time): asked again soon, he is told the step alone. */
   aimsTold?: number;
   /** The officer's question that "next" put again in place of asking whether to run on (its key): each is so put once. */
@@ -648,6 +650,28 @@ function ticked(s: Session, wallSeconds: number): string[] {
 /** The order that answers a light seen ashore, put to the captain while it waits for one. */
 const ANSWER_THEM = "answer the light";
 
+/**
+ * Whether "Run on until something turns up?" still waits for its yes: not when an officer has asked or proposed something since. Left standing with the clock running, it had
+ * the captain's yes to "Shall we weigh?", twice, and the ship lay in till morning (a newcomer's play, 2026-12-30).
+ */
+const runOnAsked = (s: Session): boolean => {
+  const world = s.clock.world, since = Math.max(world.officers.inquiry?.at ?? -Infinity, world.levelOrders?.proposed?.t ?? -Infinity, s.lastAsked?.t ?? -Infinity);
+  return s.askedNext && !(since > (s.askedNextAt ?? Infinity));
+};
+
+/** What the first lieutenant has proposed, if it was the last thing put to the captain, and so has his plain yes, though another officer's question is open. */
+const stepHasTheYes = (s: Session): ReturnType<typeof proposedOrders> =>
+  !runOnAsked(s) && !s.confirming && (s.lastAsked?.t ?? -Infinity) <= (s.clock.world.levelOrders?.proposed?.t ?? -Infinity) ? proposedOrders(s.clock.world) : null;
+
+/** A yes or a no said to the officer whose question is open, by his name ("yes, Mr Penhallow"; "Renouf, no"): his, whoever has spoken since. Null if it is neither. */
+function saidByName(world: World, text: string): ReplyKind | null {
+  const q = world.officers.inquiry, name = q && askerOf(world, q)?.toLowerCase(), parts = text.toLowerCase().replace(/[.!]+$/, "").split(/\s*,\s*/);
+  if (!name || parts.length < 2) return null;
+  const rest = parts.filter((x) => x !== name);
+  return rest.length < parts.length ? replyOffline(rest.join(", ")) : null;
+}
+const askerOf = (world: World, q: Inquiry): string | undefined => world.people?.find((p) => p.role === q.role)?.short;
+
 /** The alerts open now, the question or the call for orders first, then the dangers. Reads the session; draws nothing. */
 export function alertsOf(s: Session): Alert[] {
   const world = s.clock.world, o = world.officers, q = o.inquiry, out: Alert[] = [];
@@ -655,9 +679,11 @@ export function alertsOf(s: Session): Alert[] {
   const sits = s.dayEnded ? null : councilOpen(world);
   if (sits) out.push({ kind: "question", t: world.t, who: ROLE_NAMES["first-lieutenant"], ...sits, urgent: true });
   else if (q) {
+    // The first lieutenant's proposal has the plain yes: under this question they name whose they are (2026-12-30: the master's "yes" hove up the anchor).
+    const whose = stepHasTheYes(s) && q.role !== "first-lieutenant" ? askerOf(world, q) : undefined;
     out.push({
       kind: "question", t: q.at, who: ROLE_NAMES[q.role], text: inquiryWords(q, world),
-      answers: (choiceWords(q) ?? "yes; no").split("; "), urgent: q.nature === "danger" || q.nature === "strain" || stopped,
+      answers: (choiceWords(q) ?? (whose ? `yes, ${whose}; no, ${whose}` : "yes; no")).split("; "), urgent: q.nature === "danger" || q.nature === "strain" || stopped,
     });
   } else if (stopped) {
     out.push({
@@ -892,7 +918,7 @@ function placed(s: Session, text: string): boolean {
   if (s.askedHoistIn && replyOffline(text)) return true;
   if (s.dayEnded) return true; // the day's end reads its own few words
   if (world.officers.inquiry && (replyOffline(text) || saidOver(inquiryWords(world.officers.inquiry, world), text))) return true;
-  if (isSpeakFreely(text) || isCommand(s, cmd, rest, text.slice(cmd.length).trim(), s.askedNext)) return true;
+  if (isSpeakFreely(text) || isCommand(s, cmd, rest, text.slice(cmd.length).trim(), runOnAsked(s))) return true;
   const it = interpretOffline(text, contextFor(world));
   // A vessel named that none answers to (T60) is not placed: a slip in her name is put right before he says he knows no such vessel.
   return !it.unresolved && it.reply.kind === "directive" && !namesUnknown(it.reply.directive);
@@ -932,7 +958,7 @@ function slipsPutRight(s: Session, line: string): string {
  */
 function goOnAfterQuestion(s: Session, typed: string): void {
   if (!s.clock.paused) return;
-  if (s.askedBelay || s.clarified !== undefined || s.askedHowFar || s.askedNext) { s.held = true; return; }
+  if (s.askedBelay || s.clarified !== undefined || s.askedHowFar || runOnAsked(s)) { s.held = true; return; }
   if (CLOCK(typed).trim().toLowerCase().split(/\s+/)[0] === "pause" || s.clock.world.officers.inquiry || s.dayEnded || s.quit) return;
   resume(s.clock);
 }
@@ -969,7 +995,7 @@ function saidApart(s: Session, line: string): string[] | null {
   // "Is there still daylight enough for it? If so, in we go": the question is answered, and the order given if there is.
   const so = q ? null : ifLight(line);
   if (so && placed(s, so.ask) && placed(s, so.order)) return lightEnough(world) ? [so.ask, so.order] : [so.ask];
-  const proposed = q || s.askedNext ? null : proposedOrders(world);
+  const proposed = q || runOnAsked(s) ? null : proposedOrders(world);
   const asked = q ? inquiryWords(q, world) : proposed ? world.levelOrders!.proposed!.words : null;
   if (asked !== null) {
     if (replyOffline(line) || (q && (choiceAnswer(q, line) || saidOver(asked, line)))) return null;
@@ -1079,7 +1105,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       if (sailWaits(world)) { resume(s.clock); return drain(s, [spoken("master", SAIL_NOW[sailNow(world)])]); }
     }
     // A question about "next" is answered by the very next line, or dropped.
-    const asked = s.askedNext;
+    const asked = runOnAsked(s);
     s.askedNext = false;
     // So is "Belay which, sir?": the thing named, "the last" or "all". Any other line closes it.
     const belayAsked = s.askedBelay;
@@ -1148,7 +1174,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     }
     // What the first lieutenant has just proposed ("Shall we send the boats?"), told in answer to "next" or of himself: a yes orders it (a newcomer's play, 2026-12-27).
     // Told after an officer's question that is still open, it is what was last put to him, and the question is put again when it is done.
-    const proposal = given === undefined && !asked && !s.confirming && !answered && (s.lastAsked?.t ?? -Infinity) <= (world.levelOrders?.proposed?.t ?? -Infinity) ? proposedOrders(world) : null;
+    const named = given === undefined && !answered ? saidByName(world, text) : null;
+    const proposal = given === undefined && !asked && !s.confirming && !answered && !named && (s.lastAsked?.t ?? -Infinity) <= (world.levelOrders?.proposed?.t ?? -Infinity) ? proposedOrders(world) : null;
     const toIt = proposal ? replyOffline(text) : null;
     if (proposal && toIt === "yes") {
       const was = world.officers.inquiry;
@@ -1173,7 +1200,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     // (or the command log kept) is logged with it, so a replay needs no Jev.
     const lowered = answered ? null : lowerNow(s, text);
     if (lowered) return lowered;
-    const answer = answered ?? (world.officers.inquiry ? choiceAnswer(world.officers.inquiry, text) : null)
+    const answer = answered ?? named ?? (world.officers.inquiry ? choiceAnswer(world.officers.inquiry, text) : null)
       ?? (world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? replyOffline(text) ?? (saidOver(inquiryWords(world.officers.inquiry, world), text) ? "yes" : null) : null);
     if (answer && world.officers.inquiry) {
       const entry: CommandEntry = answered ? { t: world.t, line: text, answer } : { t: world.t, line: text };
@@ -2118,6 +2145,10 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     return [AUTO_PAUSE_WORDS[s.clock.autoPause]];
   }
   if (cmd === "next") {
+    // At the moment that an officer has asked in the pilot's channel, his question is put once more before the night goes on without it: the tide waits for neither, and
+    // "next" ran by the pilot's "Shall we stand in for the entry?" and the master's of the light at the bar (a newcomer's play, 2026-12-30). The second runs on.
+    const put = world.officers.inquiry;
+    if (rest[0] === undefined && world.channel && put?.at === world.t && s.nextPut !== inquiryKey(put)) { s.nextPut = inquiryKey(put); return [spoken(put.role, inquiryWords(put, world))]; }
     const step = rest[0] === undefined ? stepForNext(world) : null;
     if (step) return [spoken("first-lieutenant", step)];
     // Among the French fleet by night he waits for what is seen, not for a course to be steadied on or a sail set (the-false-lights.md).
@@ -2125,6 +2156,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
     if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || shuttles(soldiersOf(world)?.ferried).length || anchorInHand(world) || (world.service && !world.service.ended)) return rest[0] !== undefined ? compress(s, Number(rest[0]) * 60, true) : runOn(s);
     s.askedNext = true;
+    s.askedNextAt = world.t;
     // Typed again from habit, it is no answer (the rule of 2026-12-03), and he says what is (T187, 8).
     // The night's work done, there is nothing to wait for but the run out to sea (T226).
     // But in the pilot's channel she has still to be got out: the jolly boat waited for, or the next step told.
