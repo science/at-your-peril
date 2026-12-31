@@ -64,15 +64,16 @@ if WHICH == "council-chart":
 
 if WHICH == "battery-lantern":
     p = read("battery-lantern.b.tone"); x0, y0 = 1050, 400; q = p[y0:y0 + 420, x0:x0 + 760].copy(); Y, X = np.mgrid[0:420, 0:760].astype(float); lamp = q[216:253, 341:375].copy()
-    pole = grow(np.maximum(poly([(327, 70), (382, 70), (382, 257), (327, 257)], X, Y), 0), 6) * (Y < 259); glow = np.clip(1.25 - np.hypot((X - 352) / 105, (Y - 165) / 118), 0, 1) * np.clip((258 - Y) / 5, 0, 1); m = np.maximum(pole, np.clip(glow * 2, 0, 1))
-    q = np.where((Y < 259)[..., None], healed(q, m, (0, -190), 40), q); top = 262; wall = (Y > top - 2).astype(float); lit = np.zeros((420, 760, 1)); K = 1.15; h, w = lamp.shape[:2]
-    for cx in (330, 392):
-        d = np.hypot(X - cx, (Y - 244) * 1.05); air = .20 * np.exp(-(d / 15) ** 2) + .085 * np.exp(-(d / 46) ** 2); stone = (.25 * np.exp(-(((X - cx) / 40) ** 2 + ((Y - top) / 20) ** 2))) * wall; lit += (air * (1 - wall) + stone)[..., None]
-    q = q + lit * np.array([1.0, .60, .22]) * (.55 + .45 * np.clip(q / np.maximum(blur(q, 12), 1e-3), .5, 1.8))
-    for cx in (330, 392):                                                          # each lantern from the painter's own, out of its bracket: the frame, the roof, the light
-        for (bx, by, bw, bh) in ((cx, top - 1, 24, 40),):
-            u, v = (X - bx) / (bw / 2), (by - Y) / bh; body = (abs(u) < 1) & (v > 0) & (v < .66); pane = (abs(u) < .70) & (v > .10) & (v < .60) ; roof = (v >= .66) & (v < .92) & (abs(u) < 1.18 * (1 - (v - .66) / .30)); knob = (v >= .90) & (v < 1.0) & (abs(u) < .22); dark = (body | roof | knob).astype(float)
-            dark = fit.box(dark, 1)[..., None]; q = q * (1 - dark) + np.array([.055, .040, .028]) * dark; f = np.exp(-((u / .34) ** 2 + ((v - .30) / .15) ** 2))[..., None]; g = fit.box(pane.astype(float), 1)[..., None]; q = q * (1 - g) + (np.array([.86, .52, .17]) * .78 + f * np.array([.30, .42, .50])) * g; bar = fit.box(((abs(u) < .06) & (v > .08) & (v < .62)).astype(float), 1)[..., None] * .35; q = q * (1 - bar) + np.array([.20, .11, .04]) * bar
+    pole = grow(np.maximum(poly([(327, 70), (382, 70), (382, 257), (327, 257)], X, Y), 0), 6) * (Y < 259); glow = np.clip(1.25 - np.hypot((X - 352) / 118, (Y - 165) / 128), 0, 1) * np.clip((258 - Y) / 5, 0, 1); m = np.maximum(pole, np.clip(glow * 2, 0, 1))
+    t = q[24:204, 450:740]; t = t / np.maximum(blur(t, 14), 1e-3); t = np.concatenate([t, t[:, ::-1]], 1); t = np.concatenate([t, t[::-1]], 0); t = np.tile(t, (2, 2, 1))[:420, 90:850]                # clean sky for the brushwork, and the light of the sky alone: the lit wall below must not shine up into it
+    low = within(q, np.maximum(np.clip(m * 1.5, 0, 1), (Y > 246)), 60); k = np.clip(blur(m, 5), 0, 1)[..., None] * (Y < 259)[..., None]; q = q * (1 - k) + low * np.clip(t, .6, 1.6) * k; top = 262; wall = (Y > top - 2).astype(float); lit = np.zeros((420, 760, 1)); TALL, WIDE, AT = 14.5, 8.8, (344, 374)      # a third of what they first were (the user, 2026-12-30: "much too big")
+    for cx in AT:
+        d = np.hypot(X - cx, (Y - top + 6) * 1.05); air = .26 * np.exp(-(d / 7) ** 2) + .075 * np.exp(-(d / 24) ** 2); stone = (.20 * np.exp(-(((X - cx) / 26) ** 2 + ((Y - top) / 13) ** 2))) * wall; lit += (air * (1 - wall) + stone)[..., None]
+    q = q + lit * np.array([1.0, .60, .22]) * (.55 + .45 * np.clip(q / np.maximum(blur(q, 12), 1e-3), .5, 1.8)); N = 6; sy, sx = np.mgrid[0:420 * N, 0:760 * N].astype(np.float32); sx, sy = (sx + .5) / N - .5, (sy + .5) / N - .5
+    fine = lambda z: z.astype(np.float32).reshape(420, N, 760, N).mean((1, 3))[..., None]                                                   # drawn six times as fine, and brought down
+    for cx in AT:
+        u, v = (sx - cx) / (WIDE / 2), (top - 1 - sy) / TALL; dark = fine(((abs(u) < 1) & (v > 0) & (v < .66)) | ((v >= .66) & (v < .92) & (abs(u) < 1.18 * (1 - (v - .66) / .30))) | ((v >= .90) & (v < 1.0) & (abs(u) < .22)))
+        pane = fine((abs(u) < .72) & (v > .10) & (v < .60)); q = q * (1 - dark) + np.array([.055, .040, .028]) * dark; f = fine(np.exp(-((u / .45) ** 2 + ((v - .32) / .18) ** 2))); q = q * (1 - pane) + np.clip(np.array([.93, .60, .22]) + f * np.array([.12, .30, .40]), 0, 1) * pane
     p[y0:y0 + 420, x0:x0 + 760] = q; write(p)
 
 if WHICH == "cutting-away":
