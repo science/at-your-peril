@@ -1,11 +1,12 @@
 /**
  * The royalist soldiers brought off the beach on the landing night, as the week has them (docs/design/the-royalists.md, R2 and R3; the user, 2026-12-28: "the more royalists you have the easier the fort-raid missions should be ... and
- * less likely to result in marines or sailors injured and killed"; and, of what they are worth, the same day: fifty of them do all for a raid that any number can, and a raid costs as much with them as without, but it is they who pay for it). How many there are, how a landing party is made up with them, who is lost, and what is said of them. Their number is a fact of the ship, counted by people: nobody calls it a score.
+ * less likely to result in marines or sailors injured and killed"; and, of what they are worth, the same day: fifty of them, and since 2026-12-30 the forty-seven that her three boats hold with ten of ours, do all for a raid that any number can, and a raid costs as much with them as without, but it is they who pay for it). How many there are, how a landing party is made up with them, who is lost, and what is said of them. Their number is a fact of the ship, counted by people: nobody calls it a score.
  * Their officer is M. de Kergoat, who is invented: a Breton gentleman, once an officer in the King's regiment of his province. A week that has none is in every way as it was before there were any.
  */
 import { countWords } from "../core/words.ts";
 import type { Fates, LostMen } from "./lost-men.ts";
 import type { Week } from "./week.ts";
+import { marinesAmong, MOST_ROYALISTS, OURS_WITH_THEM } from "../orders/raid.ts";
 
 /** How many came aboard, how they stand now, and how many were left on the beach: `came` is the sum of the four after it. */
 export interface Royalists { came: number; fit: number; wounded: number; dead: number; missing: number; left: number }
@@ -14,18 +15,24 @@ export const THEIR_OFFICER = "M. de Kergoat";
 export const ON_THE_BEACH = 120;
 export const royalistsOf = (came: number, left = Math.max(0, ON_THE_BEACH - came)): Royalists => ({ came, fit: came, wounded: 0, dead: 0, missing: 0, left });
 
-/** How the officers think of their number: with fewer than twenty of them our own people fall as often as they do; and fifty do all for a raid that can be done (the user, 2026-12-28), so that a place may be thought of which nobody would try without them. */
+/** How the officers think of their number: with fewer than twenty of them our own people fall as often as they do; and fifty brought off the beach is many (the user, 2026-12-28). */
 export const FEW = 20, MANY = 50;
+/** A full party has so many of them in it, and does all for a raid that can be done, so that a place may be thought of which nobody would try without them: as many as one trip of her boats holds with ten of ours (src/orders/raid.ts). */
+export const FULL = MOST_ROYALISTS;
 
-/** Those landed when there are none of them; and of ours with them, the officer, the marines and those who lay the powder. If that does not come to fifty in all, our own make up the number. */
-export const LANDED = 50, OURS_WITH_THEM = 20;
-/** The party that lands: how many of ours, and how many of theirs. Her boats take seventy, the twenty and fifty of them; any more stay in the ship for another night. */
+/** Those landed when there are none of them. With them ten of ours go, the officer and those who lay the powder; if that does not come to fifty in all, our own make up the number, and the marines are of those. */
+export const LANDED = 50;
+/** The most who land: what the launch, the cutter and the jolly boat hold in one trip. */
+export const PARTY_FULL = OURS_WITH_THEM + FULL;
+/** The party that lands: how many of ours, and how many of theirs. Any more stay in the ship for another night. */
 export function partyOf(fit: number): { ours: number; theirs: number; all: number } {
-  const theirs = Math.min(fit, MANY), ours = Math.max(OURS_WITH_THEM, LANDED - theirs);
+  const theirs = Math.min(fit, FULL), ours = Math.max(OURS_WITH_THEM, LANDED - theirs);
   return { ours, theirs, all: ours + theirs };
 }
-/** What they do for a raid, from nothing to one: their numbers, that they know the ground, and that a sentry is answered in French. All of it with fifty, and no more with more (the user, 2026-12-28). */
-export const helpOf = (fit: number): number => partyOf(fit).theirs / MANY;
+/** How many of the lent marines land with a party: the others stay in the ship. */
+export const marinesLanded = (lent: number, party: { ours: number }): number => marinesAmong(lent, party.ours);
+/** What they do for a raid, from nothing to one: their numbers, that they know the ground, and that a sentry is answered in French. All of it with a full party, which does what fifty of them did with twenty of ours (the user, 2026-12-28 and 30), and no more with more. */
+export const helpOf = (fit: number): number => partyOf(fit).theirs / FULL;
 
 /** Her company (the Albatross class's complement); and so many of them must be left in the ship to work her, when a party is on shore (ESTIMATE). */
 export const COMPANY = 121;

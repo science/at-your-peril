@@ -24,6 +24,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Left:** WP4, what a look at the landing is worth; WP5, the council by the plan.
 
 ## Three boats, and what a boat holds (T289, 2026-12-30; being built)
+## Three boats, and what a boat holds (T289, 2026-12-30)
 
 - **Built:** the Albatross class has a launch, a cutter (id `first-cutter`) and a jolly boat. `src/ship/boat-holds.ts` (`boatHolds`, `boatCrew`, `boatKeepers`) is the one rule for the seats of a boat; its sources are in `ships-boats.md`, "What a boat holds".
 - **Built, all of them in tow** (`test/cli/three-boats-towed.test.ts`): the boats waiting for the tackles are a list (`waiting`, `waitsFor`, `strikeOff` in `src/crew/boats.ts`; never read `boats.next` alone), and so are
@@ -32,8 +33,8 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Built, all of them in the pool** (`test/orders/launch-at-work.test.ts`, `launch-offer.test.ts`): `Ferried.launch` beside `jolly`, both `Shuttle`s; ask by `shuttleOf(f, id)`, `shuttles(f)` and `atFerry(f)` (`ferry.ts`), never by `f.jolly` alone. `workAt(world, id)`,
   `workDoing` and `atWork` (`boat-errand.ts`) say what a boat is about. An order kept for a boat that is away is `laterOf(boats, id)`. `byHerself` says whether an order for her goes to the shuttle or to the boat rope. The first lieutenant's offer of the launch is
   `launch-offer.ts` (finding `launch-offered`), and how long till she could be away is `awayIn` (`trips.ts`). `wouldSend` keeps her name out of his own proposals while she lies on the booms. `early-for-men` may now hold any number of boats (`also` is a list).
-- **Not yet on the rule:** `boatCarries` and `tripCarries` (`raid-ashore.ts`). The raid keeps the places of the boat that is gone by a stand-in, `BOAT_SHE_HAD`, till the user has settled how many land.
-- The plan, with what a raid of thirty-seven royalists is worth beside one of fifty: `all-her-boats.md`.
+- **The raid** (the user: "57 in one trip, but more royalists make up the total group and fewer sailors"): `soundBoats`, `landsOf`, `boatCarries` and `tripCarries` (`raid-ashore.ts`) go by the rule. A full party is ten of ours and forty-seven royalists (`OURS_WITH_THEM`, `MOST_ROYALISTS` in `raid.ts`; `FULL`, `PARTY_FULL` and `partyOf` in `royalists.ts`), and the lent marines stay in the ship unless ours must make up the number (`marinesAmong`, `marinesLanded`; `oursWith` in `raid-council.ts`). A royalist is worth 1.3 seamen in the assault (`ROYALIST`), so that the fifty-seven are worth what seventy were. `MANY` (fifty) is now only what the captain is thanked for bringing off.
+- The plan, with every figure before and after: `all-her-boats.md`.
 
 ## The copy of the raiding week revised (2026-12-30)
 

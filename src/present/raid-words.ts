@@ -9,7 +9,8 @@ import { planSituation, councilFlaws, councilItems, councilOptions, councilTrips
 import { partySize, type FlawId, type RaidLeader, type RaidPlan } from "../orders/raid.ts";
 import { placeOf } from "../orders/landing.ts";
 import { guardAdded } from "../orders/raid-warned.ts";
-import { loadsOf, marchFor, raidResult, tripCarries } from "../orders/raid-ashore.ts";
+import { loadsOf, marchFor, raidResult, soundBoats, tripCarries } from "../orders/raid-ashore.ts";
+import { boatName } from "../orders/boats.ts";
 import { PER_HEAD, PULL_RECKONED } from "../orders/landing.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { NEAR_ENOUGH, pullWords, shortName } from "../orders/raid-aims.ts";
@@ -30,7 +31,7 @@ function placeWords(world: World, id: string): string {
 function optionWords(world: World, item: CouncilItem, value: string | number, plan: RaidPlan): string {
   switch (item) {
     case "leader": return LEADER_NAMES[value as RaidLeader];
-    case "men": return `${countWords(Number(value))} men${plan.marines ? ` and the ${countWords(plan.marines)} marine${plan.marines === 1 ? "" : "s"}` : ""}`;
+    case "men": return `${countWords(Number(value))} men${marinesGo(world, plan)}`;
     case "royalists": {
       const n = Number(value), trips = councilTrips(world, { ...plan, royalists: n }), all = n === world.raidGround?.royalists;
       return n ? `${all ? `all ${countWords(n)}` : `${countWords(n)} of them`}, under M. de Kergoat, in ${trips === 1 ? "one trip" : `${countWords(trips)} trips`} of the boats` : "none of them";
@@ -40,6 +41,14 @@ function optionWords(world: World, item: CouncilItem, value: string | number, pl
     // The dark to come when the plan does not yet name it (T90: the list said "after dark, about 13:00").
     case "when": return value === "now" ? "now" : `after dark, about ${clockTime(world.raidDue?.at ?? planAt(world) ?? nextDark(world) ?? world.t)}`;
   }
+}
+
+/** The marines who go with our seamen: all who were lent, or some of them, or the sergeant by himself if he is to lead royalists. */
+function marinesGo(world: World, { marines, leader }: RaidPlan): string {
+  const lent = world.raidGround?.marines ?? 0;
+  if (!marines) return "";
+  if (marines === lent) return ` and the ${countWords(marines)} marine${marines === 1 ? "" : "s"}`;
+  return leader === "sergeant" && marines === 1 ? " and the sergeant" : ` and ${countWords(marines)} of the marines`;
 }
 
 function planAt(world: World): number | undefined {
@@ -73,10 +82,12 @@ function flawWords(world: World, flaw: FlawId, plan: RaidPlan): string {
   }
 }
 
+const FIVE = 5 * 60;
 /** How long the first of the party would lie on the beach for the rest (s), from where the master has her. */
 function beachWait(world: World, plan: RaidPlan): number {
   const place = placeOf(world, plan.place)!, me = reckonedOf(world);
-  return loadsOf(world, plan, plan.boats[0]!).slice(1).reduce((s, l) => s + (2 * Math.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + 2 * l.count * PER_HEAD.armed, 0);
+  const s = loadsOf(world, plan).slice(1).reduce((n, l) => n + (2 * Math.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + 2 * l.count * PER_HEAD.armed, 0);
+  return Math.max(FIVE, Math.round(s / FIVE) * FIVE); // nobody knows it to the minute
 }
 
 /** On a coast that was warned, or that is sitting up for her, what they have made ready, and what it means for the party (raid-warned.ts): said of duty, whatever he thinks of his captain. */
@@ -112,19 +123,19 @@ function longPull(world: World, plan: RaidPlan): string[] {
   return [spoken("first-lieutenant", `It's a pull of ${pullWords(far)} from here, sir, and as long back again. I'd stand in nearer before I sent them. (belay; then make for the ${shortName(place!)})`)];
 }
 
-/** The first lieutenant on those he would leave aboard, when he sends one boatload of more: the boats full with fifty, or what a second trip would cost. */
+/** The first lieutenant on those he would leave aboard, when he sends one trip of the boats of more: what they hold, and why he would not go back (the user, 2026-12-30: one trip). */
 function leftAboard(world: World, plan: RaidPlan): string[] {
-  const go = plan.royalists ?? 0, rest = (world.raidGround?.royalists ?? 0) - go, most = royalistsToGo(world), boat = plan.boats[0]!;
-  if (!go || rest <= 0 || go !== inOneTrip(world, boat) || councilTrips(world, plan) > 1) return [];
+  const go = plan.royalists ?? 0, all = world.raidGround?.royalists ?? 0, rest = all - go, most = royalistsToGo(world);
+  if (!go || rest <= 0 || go !== inOneTrip(world) || councilTrips(world, plan) > 1) return [];
   const others = rest === 1 ? "the other man" : `the other ${countWords(rest).replace(/^a /, "")}`;
-  return [spoken("first-lieutenant", go === most ? `I'd leave ${others} aboard, sir: the boats carry ${countWords(tripCarries(world, boat))}, and that fills them.`
-    : `I'd leave ${others} aboard, sir. To go back for ${countWords(most - go)} more would keep the first of the party ${aboutWords(beachWait(world, { ...plan, royalists: most }))} upon that beach.`)];
+  const boats = soundBoats(world).map((b) => `the ${boatName(ours(world).cls, b.id)}`), named = boats.length > 1 ? `${boats.slice(0, -1).join(", ")} and ${boats.at(-1)} hold` : `${boats[0]} holds`;
+  return [spoken("first-lieutenant", `I'd leave ${others} aboard, sir. ${capital(named)} ${countWords(tripCarries(world))}, and to go back for ${go === most ? "" : `${countWords(most - go)} `}more would keep the first of the party ${aboutWords(beachWait(world, { ...plan, royalists: go === most ? Math.min(all, go + tripCarries(world)) : most }))} upon that beach.`)];
 }
 
 /** More than one trip of the boats: how long the first of them must wait on the beach for the rest, from where he has her. */
 function tripsWords(world: World, plan: RaidPlan): string {
-  const boat = plan.boats[0]!, loads = loadsOf(world, plan, boat), waits = beachWait(world, plan);
-  return `The boats carry ${countWords(tripCarries(world, boat))}, sir, so it's ${countWords(loads.length)} trips. From here the first of them must lie on that beach ${aboutWords(waits)} for the rest, and they'll be as long coming off.`;
+  const loads = loadsOf(world, plan), waits = beachWait(world, plan);
+  return `The boats carry ${countWords(tripCarries(world))}, sir, so it's ${countWords(loads.length)} trips. From here the first of them must lie on that beach ${aboutWords(waits)} for the rest, and they'll be as long coming off.`;
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -133,7 +144,7 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function councilLines(world: World): string[] {
   const c = world.council!, plan = c.plan;
   const b = (world.batteries ?? []).find((x) => x.id === plan.battery);
-  const items = councilItems(world).map((item, i) => `  ${i + 1}. ${ITEM_NAMES[item]}: ${optionWords(world, item, valueOf(plan, item), plan)}`);
+  const items = councilItems(world).map((item, i) => `  ${i + 1}. ${ITEM_NAMES[item]}: ${optionWords(world, item, valueOf(plan, item), plan)}${item === "men" && world.raidGround?.marines && !plan.marines ? "; the marines stay in the ship" : ""}`);
   const head = `To take ${b?.name ?? "the battery"} from the land side, sir: ${LEADERS[plan.leader]}, as it stands.`;
   const flaws = councilFlaws(world).map((f) => spoken(FLAW_SPEAKER[f.who] ?? "first-lieutenant", flawWords(world, f.flaw, plan)));
   return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...placeAdvice(world, plan), ...longPull(world, plan), ...leftAboard(world, plan), ...warnedWords(world, plan), ...flaws];

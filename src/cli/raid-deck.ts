@@ -6,7 +6,7 @@
  */
 import { belayCouncil, carryOn, councilItems, councilOptions, councilPick, openCouncil, royalistsGo } from "../orders/raid-council.ts";
 import { recallRaid } from "../orders/raid-ashore.ts";
-import { MOST_ROYALISTS } from "../orders/raid.ts";
+import { MOST_ROYALISTS, OURS_WITH_THEM } from "../orders/raid.ts";
 import { royalistsAtCouncil, type RoyalistsSaid } from "../command/royalist-words.ts";
 import { normalise } from "../command/normalise.ts";
 import { countWords } from "../core/words.ts";
@@ -29,7 +29,7 @@ export function stormAnswer(world: World, order: { battery?: string; work?: "spi
 function tooMany(world: World, said: RoyalistsSaid): string[] {
   const aboard = world.raidGround?.royalists ?? 0;
   if (!aboard) return said === 0 ? [] : [spoken("first-lieutenant", "We've no royalists aboard, sir.")];
-  if (typeof said === "number" && said > MOST_ROYALISTS && aboard > MOST_ROYALISTS) return [spoken("first-lieutenant", `${countWords(MOST_ROYALISTS).replace(/^./, (c) => c.toUpperCase())} of them is the most I can use, sir: that and twenty of ours fill the boats.`)];
+  if (typeof said === "number" && said > MOST_ROYALISTS && aboard > MOST_ROYALISTS) return [spoken("first-lieutenant", `${countWords(MOST_ROYALISTS).replace(/^./, (c) => c.toUpperCase())} of them is the most I can use, sir: they fill the boats, with ${countWords(OURS_WITH_THEM)} of ours.`)];
   return typeof said === "number" && said > aboard ? [spoken("first-lieutenant", `There are but ${countWords(aboard)} of them fit to go, sir.`)] : [];
 }
 

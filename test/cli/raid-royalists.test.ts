@@ -60,25 +60,28 @@ function atCouncil(royalists: number, { stove = [], ...opts }: { marines?: numbe
 const plan = (s: Session) => s.clock.world.council!.plan;
 
 describe("the council, with royalists aboard (R4)", () => {
-  it("the first lieutenant sends fifty at the most, with twenty of ours, and says that the boats are full", () => {
+  it("the first lieutenant sends forty-seven at the most, with ten of ours, names the boats that they fill, and says why there is no second trip", () => {
     const { s, say } = atCouncil(60, { marines: 12 }), said = say("storm the battery");
-    expect(plan(s)).toMatchObject({ men: 8, marines: 12, royalists: 50 });
-    expect(said).toMatch(/2\. How many: eight men and the twelve marines/);
-    expect(said).toMatch(/6\. The royalists: fifty of them, under M\. de Kergoat, in one trip of the boats/);
-    expect(said).toMatch(/First lieutenant: I'd leave the other ten aboard, sir: the boats carry seventy, and that fills them\./);
+    expect(plan(s)).toMatchObject({ men: 10, marines: 0, royalists: 47 });
+    expect(said).toMatch(/2\. How many: ten men; the marines stay in the ship$/m);
+    expect(said).toMatch(/6\. The royalists: forty-seven of them, under M\. de Kergoat, in one trip of the boats/);
+    expect(said).toMatch(/First lieutenant: I'd leave the other thirteen aboard, sir\. The launch, the cutter and the jolly boat hold fifty-seven, and to go back for more would keep the first of the party about (?:an hour|[a-z-]*(?:five|ten|fifteen|twenty|thirty|forty|fifty) minutes) upon that beach\./);
     expect(said).not.toMatch(/trips/);
     say("all the royalists");
-    expect(plan(s).royalists).toBe(50);
+    expect(plan(s).royalists).toBe(47);
+    expect(say("thirty of them")).toMatch(/2\. How many: ten men and two of the marines$/m);
+    say("all of them"); say("1");
+    expect(say("3")).toMatch(/2\. How many: nine men and the sergeant$/m);
   });
 
   it("a boat stove, he sends what goes in one trip, and says how long a second would keep the first of them on the beach", () => {
     const { s, say } = atCouncil(60, { stove: ["jolly-boat"] }), said = say("storm the battery");
-    expect(plan(s)).toMatchObject({ men: 20, royalists: 39 });
-    expect(said).toMatch(/First lieutenant: I'd leave the other twenty-one aboard, sir\. To go back for eleven more would keep the first of the party about .* upon that beach\./);
+    expect(plan(s)).toMatchObject({ men: 10, royalists: 35 });
+    expect(said).toMatch(/First lieutenant: I'd leave the other twenty-five aboard, sir\. The launch and the cutter hold forty-five, and to go back for twelve more would keep the first of the party about .* upon that beach\./);
     const all = say("all the royalists");
-    expect(plan(s).royalists).toBe(50);
-    expect(all).toMatch(/6\. The royalists: fifty of them, under M\. de Kergoat, in two trips of the boats/);
-    expect(all).toMatch(/Master: The boats carry fifty-nine, sir, so it's two trips/);
+    expect(plan(s).royalists).toBe(47);
+    expect(all).toMatch(/6\. The royalists: forty-seven of them, under M\. de Kergoat, in two trips of the boats/);
+    expect(all).toMatch(/Master: The boats carry forty-five, sir, so it's two trips/);
     expect(all).not.toMatch(/I'd leave the other/);
   });
 
@@ -96,38 +99,38 @@ describe("the council, with royalists aboard (R4)", () => {
     expect(say("sixty royalists")).toMatch(/Beg pardon/);
   });
 
-  it("changed by number: fifty, half of that, or none; and with a boat stove, one trip or two", () => {
+  it("changed by number: forty-seven, half of that, or none; and with a boat stove, one trip or two", () => {
     const { s, say } = atCouncil(120);
     say("storm the battery");
     expect(councilOpen(s.clock.world)!.answers).toContain("6");
     const asked = say("6");
-    expect(asked).toMatch(/1\. fifty of them, under M\. de Kergoat, in one trip of the boats/);
-    expect(asked).toMatch(/2\. twenty-five of them/);
+    expect(asked).toMatch(/1\. forty-seven of them, under M\. de Kergoat, in one trip of the boats/);
+    expect(asked).toMatch(/2\. twenty-four of them/);
     expect(asked).toMatch(/3\. none of them/);
     say("2");
-    expect(plan(s).royalists).toBe(25);
+    expect(plan(s).royalists).toBe(24);
     const short = atCouncil(40, { stove: ["jolly-boat"] });
     short.say("storm the battery");
-    expect(short.say("6")).toMatch(/1\. all forty, under M\. de Kergoat, in two trips of the boats[\s\S]*2\. thirty-nine of them, under M\. de Kergoat, in one trip/);
+    expect(short.say("6")).toMatch(/1\. all forty, under M\. de Kergoat, in two trips of the boats[\s\S]*2\. thirty-five of them, under M\. de Kergoat, in one trip/);
   });
 
   it("said in plain words, at the council", () => {
     const { s, say } = atCouncil(100);
     say("storm the battery");
     const at = (line: string) => { say(line); return plan(s).royalists ?? 0; };
-    for (const [line, n] of [["sixty royalists", 50], ["send forty of the royalists", 40], ["take fifty of them", 50], ["half the royalists", 50], ["all of them", 50], ["leave the royalists aboard", 0],
-      ["take the royalists", 50], ["no royalists", 0], ["send M. de Kergoat's men", 50], ["thirty of M. de Kergoat's men", 30], ["none of them", 0], ["two hundred royalists", 50]] as const) expect(at(line), line).toBe(n);
+    for (const [line, n] of [["sixty royalists", 47], ["send forty of the royalists", 40], ["take fifty of them", 47], ["half the royalists", 47], ["all of them", 47], ["leave the royalists aboard", 0],
+      ["take the royalists", 47], ["no royalists", 0], ["send M. de Kergoat's men", 47], ["thirty of M. de Kergoat's men", 30], ["none of them", 0], ["two hundred royalists", 47]] as const) expect(at(line), line).toBe(n);
     // Left aboard, our own make up the party again.
     say("no royalists");
     expect(plan(s).men).toBe(30);
     say("6");
     expect(at("40")).toBe(40);
-    expect(say("sixty royalists")).toMatch(/First lieutenant: Fifty of them is the most I can use, sir/);
+    expect(say("sixty royalists")).toMatch(/First lieutenant: Forty-seven of them is the most I can use, sir: they fill the boats, with ten of ours\./);
   });
 
   it("said in the order itself", () => {
-    for (const [line, n] of [["storm the battery with thirty royalists", 30], ["storm the battery with sixty royalists", 50], ["storm the battery with all the royalists", 50], ["land the party to destroy the battery with forty of the royalists", 40],
-      ["send forty royalists to take the battery", 40], ["land the royalists to destroy the battery", 50], ["storm the battery without the royalists", 0], ["send the royalists in", 50], ["land forty royalists at the cove", 40],
+    for (const [line, n] of [["storm the battery with thirty royalists", 30], ["storm the battery with sixty royalists", 47], ["storm the battery with all the royalists", 47], ["land the party to destroy the battery with forty of the royalists", 40],
+      ["send forty royalists to take the battery", 40], ["land the royalists to destroy the battery", 47], ["storm the battery without the royalists", 0], ["send the royalists in", 47], ["land forty royalists at the cove", 40],
       ["send twenty seamen and forty royalists to take the battery", 40]] as const) {
       const { s, say } = atCouncil(100);
       say(line);
@@ -143,11 +146,11 @@ describe("the council, with royalists aboard (R4)", () => {
   it("how many there are is told when he asks, before the council and after they have gone", () => {
     const fresh = (n?: number) => createSession(raidLevel(3, n ? { royalists: n } : {}), { scenario: "raid", seed: 3, autoPause: "off" });
     const asks = ["how many royalists have we aboard?", "how many soldiers are aboard?", "how many royalists are there?", "have we any royalists aboard?", "where are the royalists?"];
-    for (const line of asks) expect(execute(fresh(60), line).join("\n"), line).toMatch(/Sixty, sir, under M\. de Kergoat.*fifty/);
+    for (const line of asks) expect(execute(fresh(60), line).join("\n"), line).toMatch(/Sixty, sir, under M\. de Kergoat.*forty-seven/);
     expect(execute(fresh(40), asks[0]!).join("\n")).toMatch(/Forty, sir.*all of them/);
     expect(execute(fresh(), asks[0]!).join("\n")).toMatch(/We've no royalists aboard, sir/);
-    const s = fresh(60); s.clock.world.raid = { stage: "climb", plan: { royalists: 50 } } as never;
-    expect(execute(s, asks[0]!).join("\n")).toMatch(/Ten, sir.*fifty.*with the party/);
+    const s = fresh(60); s.clock.world.raid = { stage: "climb", plan: { royalists: 47 } } as never;
+    expect(execute(s, asks[0]!).join("\n")).toMatch(/Thirteen, sir.*forty-seven.*with the party/);
   });
 
   it("the captain is told of them as the level begins, and the written orders do not name them", () => {
@@ -159,7 +162,7 @@ describe("the council, with royalists aboard (R4)", () => {
 
   it("the trips and what the boats hold are told when he asks", () => {
     const { say } = atCouncil(60);
-    expect(say("how many can the boats carry?")).toMatch(/seventy/i);
+    expect(say("how many can the boats carry?")).toMatch(/fifty-seven/i);
     expect(say("how many trips will it take?")).toMatch(/^First lieutenant: One, sir/);
   });
 
@@ -169,7 +172,7 @@ describe("the council, with royalists aboard (R4)", () => {
     expect(say("carry on")).toMatch(/going down into the boats\. M\. de Kergoat/);
     const said = say("wait 100");
     expect(said).toMatch(/The first of the party are ashore at the/);
-    expect(said + say("wait 60")).toMatch(/The boats are back, sir\. Fifty-nine are ashore, and the last eleven are going down into them\./);
+    expect(said + say("wait 60")).toMatch(/The boats are back, sir\. Forty-five are ashore, and the last twelve are going down into them\./);
     expect(s.clock.world.raid!.loads).toHaveLength(2);
   });
 });
@@ -187,7 +190,7 @@ describe("the raid played through with royalists, as it is typed", () => {
     expect(told).toMatch(/First lieutenant: We (?:carried|were beaten back)[\s\S]*(?:royalists|without loss)[\s\S]*M\. de Kergoat/);
     const letter = told.slice(told.indexOf("Your letter to")).replace(/\s+/g, " ");
     expect(letter).toMatch(/^Your letter to the admiral/);
-    expect(letter).toMatch(/I sent my first lieutenant with twenty seamen/);
+    expect(letter).toMatch(/I sent my first lieutenant with ten seamen/);
     expect(letter).not.toMatch(/royalist|Kergoat/i);
   });
 });
@@ -224,10 +227,10 @@ describe("the report, with royalists in the party", () => {
     const w = s.clock.world, r = w.raid!;
     r.loads!.forEach((l) => { l.landed = true; });
     Object.assign(r, { stage: "over", taken: true, done: true, lost: 4, fallen: [{ who: "royalist", u: 0.1, off: "raiders" }, { who: "royalist", u: 0.2, off: "raiders" }, { who: "royalist", u: 0.3, off: "raiders" }, { who: "seaman", u: 0.9, off: "raiders" }] });
-    for (const l of r.loads!) l.off = l === r.loads![0] ? { officer: 1, marine: 0, seaman: 18, royalist: 41 } : { officer: 0, marine: 0, seaman: 0, royalist: 16 };
+    for (const l of r.loads!) l.off = l === r.loads![0] ? { officer: 1, marine: 0, seaman: 8, royalist: 44 } : { officer: 0, marine: 0, seaman: 0, royalist: 16 };
     const letter = raidLetter(w).join(" ");
     expect(letter).not.toMatch(/royalist|Kergoat|French gentlem/i);
-    expect(letter).toMatch(/with twenty seamen/);
+    expect(letter).toMatch(/with ten seamen/);
     expect(letter).toMatch(/Our loss is no(?:ne)? killed and one wounded|one wounded/);
     // The officer who led them, if he fell, is named in it, as an officer always was.
     r.fallen!.push({ who: "officer", u: 0.01, off: "raiders" }); r.lost = 5; w.people = [{ role: "first-lieutenant", name: "Mr Henry Lisle", short: "Mr Lisle" }];

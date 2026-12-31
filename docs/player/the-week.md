@@ -14,10 +14,11 @@ its weather, and what lies in the harbours. Without `--seed` a new one is drawn 
 a beach: any number up to 120, which is as many as were waiting there. This is a trial of the rules, and your career has none of
 it yet. Their officer is M. de Kergoat, a Breton gentleman, who sits at your council.
 
-- **They go in with your landing parties.** The boats hold seventy: twenty of your own, and as many as fifty of them. If they are few, more
-  of your own go, to make fifty in all. Any more than fifty stay in the ship, and are there for the next raid.
-- **Up to fifty, the more of them there are, the likelier a raid is to succeed.** They are more men at the wall, they know the lanes in the
-  dark, and they can answer a sentry in French. With fifty or more, your officers may even propose Fort-la-Latte.
+- **They go in with your landing parties.** The launch, the cutter and the jolly boat hold fifty-seven in one trip: ten of your own, who
+  lead and lay the powder, and as many as forty-seven of them. If they are few, more of your own go, to make fifty in all. There is no second trip, for the first ashore would
+  wait an hour under the cliff. Any more stay in the ship, and are there for the next raid. Marines who were lent to you go only when there are not royalists enough.
+- **Up to forty-seven, the more of them there are, the likelier a raid is to succeed.** They are more men at the wall, they know the lanes in the
+  dark, and they can answer a sentry in French. With forty-seven or more, your officers may even propose Fort-la-Latte.
 - **A raid costs about as many men with them as without them,** five killed and fifteen wounded, more or less: a quiet one costs fewer, and a party
   that is beaten off loses more. But it is they who pay for it. While there are twenty of them in the party, nine in ten of those hit are theirs. With
   fewer than twenty it is half and half, and when they are gone every loss is your own.
@@ -147,7 +148,7 @@ settled, that they are sitting up for you. The evening's report says whether the
 On a coast that was warned already (`--alarmed`) every battery sits up all the week. A second raid is no harder there than the first, and a showing does not help.
 
 **The raid on the Cap d'Erquy, if you play it yourself,** is harder too when it is the second. You find half as many men again in the battery, thirty-three where there were twenty-two, and their sentries awake, so that the party is likelier
-to be seen on the climb and to be beaten off. The first lieutenant tells you so with the plan, and that he won't fight it out under the bank. By the cove it succeeds about a quarter less often, or a tenth less often with fifty royalist soldiers in the party. The place for
+to be seen on the climb and to be beaten off. The first lieutenant tells you so with the plan, and that he won't fight it out under the bank. By the cove it succeeds about a quarter less often, or a tenth less often with forty-seven royalist soldiers in the party. The place for
 the landing and the time that the village's soldiers take are what they were.
 
 ## Cutting out a vessel: settle how it is done
@@ -195,7 +196,7 @@ For Bréhat, Saint-Quay, the Pointe du Roselier and Fort-la-Latte you may have t
 - **Who stays with the boats.** Ten men and an officer on the beach keep the boats afloat and cover the party as it comes down, and are missed at the wall.
 - **What is done to the guns.** Spikes take five minutes, and the guns fire again in a day or so. To burst them and blow up the magazine takes forty minutes, in which soldiers may come; and it finishes the battery.
 
-You do not go with them. From the deck you will see something that may mean one thing or another, and must decide: let them alone, call them back with rockets, or send in the twenty men who are waiting in the last boat. If there is
+You do not go with them. From the deck you will see something that may mean one thing or another, and must decide: let them alone, call them back with rockets, or send in the twenty men who are waiting in the cutter, which has come back for them. If there is
 nothing to be seen at all, you may show a light for them to steer by, which others will see too. When they are back, you are told what came of what you did, even if it was nothing.
 
 If you were lent marines by the flagship, they go in with the party. They are counted among its men, and do not change the odds. You are told if any of the men lost were marines, and only those who are left go in the next time; the admiral will want to know how many come back.

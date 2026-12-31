@@ -9,7 +9,7 @@ import { channelStage, barWater, outsideTheBar, guideAway } from "./channel.ts";
 import { boatName, boatVessel, FIRST_CUTTER, shoreBoat } from "./boats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { ferryLeft, flatDries, GETTING_OUT, holdsOf, JOLLY, LAUNCH, loadWithFour, MANNED_IN, shuttleOf, soldiersGone, soldiersOf, tripsTillGone, tripTakes, wantedForAnchor } from "./ferry.ts";
-import { boatCarries } from "./raid-ashore.ts";
+import { landsOf } from "./raid-ashore.ts";
 import { ours, type World } from "./world.ts";
 import type { Pt } from "../core/shapes.ts";
 
@@ -32,10 +32,10 @@ export const knownAt = (world: World): Pt => (world.channel && channelStage(worl
 
 const sound = (world: World, id: string): boolean => ours(world).boats.boats[id] !== undefined && ours(world).boats.boats[id]!.stage !== "stove";
 
-/** The boats there are to send, and how many men each carries beside her own: not the launch, kept for the anchors, unless it is she that goes, or there are soldiers to bring off a beach. */
+/** The boats there are to send, and how many men each carries beside her own: not the launch, kept for the anchors, unless it is she that goes, or there are soldiers to bring off a beach, or a party goes in with the cutter to take a battery. */
 export function boatsHold(world: World): { id: string; name: string; holds: number }[] {
   const cls = ours(world).cls, goes = shoreBoat(world), raid = !!world.raidGround && !world.service, all = !!world.channel && !!soldiersOf(world);
-  return (cls.boats ?? []).filter((b) => b.vessel && sound(world, b.id) && (!b.heavy || all || b.id === goes)).map((b) => ({ id: b.id, name: boatName(cls, b.id), holds: raid ? boatCarries(world, b.id) : holdsOf(cls, b.id) }));
+  return (cls.boats ?? []).filter((b) => b.vessel && sound(world, b.id) && (!b.heavy || all || raid || b.id === goes)).map((b) => ({ id: b.id, name: boatName(cls, b.id), holds: raid ? landsOf(b) : holdsOf(cls, b.id) }));
 }
 
 /** From the order to her pulling away with the four in her: the boat manned, and the passengers got down into her (s; twelve minutes, by scripted evenings). ESTIMATE. */

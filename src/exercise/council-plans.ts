@@ -7,7 +7,7 @@ import { councilFacts, type Company, type CouncilFact, type Seat, type Sitter } 
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { DISTRICTS, passageHours, reachable, type DistrictId } from "./week-bay.ts";
 import { DUSK, homeward, LATEST, morningChoices, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
-import { MANY, onList, shortOfHands } from "./royalists.ts";
+import { FULL, onList, shortOfHands } from "./royalists.ts";
 import { drawnTo, heardOn, seenOff, sitUpFor, wouldDraw } from "./week-feint.ts";
 import { choicesLeft, lastDeed, whenDone } from "./week-three.ts";
 import { isLeeShore, weekDays, type DayLog, type Outcome, type Week } from "./week.ts";
@@ -118,7 +118,7 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
     if (s && good.length && !out.some((p) => p.by === seat || same(p.aims[0]!, good[0]!))) out.push({ by: seat, name: s.name, ...(s.role ? { role: s.role } : {}), aims: good, day: week.day });
   };
   // On a coast that has been warned of her they are proposed as ever, and spoken against (`awake`, below). A castle is only for a party that has many royalists in it, where there are royalists at all (the-royalists.md).
-  const many = (week.royalists?.fit ?? 0) >= MANY, all = nearest(week, shortOfHands(week) ? [] : standing(week)).filter((r) => r.battery !== CASTLE || !week.royalists || many), far = all.filter((r) => isFar(r.district)), near = all.filter((r) => !isFar(r.district)), broken = Object.values(week.targets).filter((t) => t === "destroyed").length;
+  const many = (week.royalists?.fit ?? 0) >= FULL, all = nearest(week, shortOfHands(week) ? [] : standing(week)).filter((r) => r.battery !== CASTLE || !week.royalists || many), far = all.filter((r) => isFar(r.district)), near = all.filter((r) => !isFar(r.district)), broken = Object.values(week.targets).filter((t) => t === "destroyed").length;
   const enough = broken >= 2 || (broken >= 1 && week.prizes.length > 0), days = daysLeft(week), can = (d: DistrictId) => !!whenDone(week, { kind: "show", district: d });
   // In a week of three choices a wind onto the land, or a place too far, may be waited out until tomorrow.
   const nowhere = week.three ? !DISTRICTS.some((d) => can(d.id)) : !reachable(week.station, w).some((s) => s !== "offing"), foul = isLeeShore(w.from) && (!week.three || nowhere), rest = shelters(w) || foul, last = week.three ? choicesLeft(week) <= 1 : days <= 1;

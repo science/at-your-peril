@@ -1,4 +1,4 @@
-/** The royalists of the landing night in the week's raids (docs/design/the-royalists.md, R2 and R3): up to fifty of them, the oftener a battery is destroyed; and
+/** The royalists of the landing night in the week's raids (docs/design/the-royalists.md, R2 and R3): up to forty-seven of them, the oftener a battery is destroyed; and
  * while there are twenty, nine in ten of those who fall are theirs (the user, 2026-12-28). A week that was never told of any is as it was. */
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { objections, planStands, proposals, settled } from "../../src/exercise/c
 import { counselJudged } from "../../src/exercise/council-regard.ts";
 import { begin, faultsOf, frameOf, say, sayingsOf, type Book } from "../../src/exercise/lightbox.ts";
 import { goneOf, marinesWords, shareLost } from "../../src/exercise/lost-men.ts";
-import { oursOf, partyOf, royalistsOf, type Royalists } from "../../src/exercise/royalists.ts";
+import { marinesLanded, oursOf, partyOf, royalistsOf, type Royalists } from "../../src/exercise/royalists.ts";
 import { ashore, comesOf, hisRaid, lostAshoreBy, plansOf, raidNightOf, SITES, strays, type RaidNight, type RaidPlan } from "../../src/exercise/storming.ts";
 import { actsOf, planOf, storming } from "../../src/exercise/storming-words.ts";
 import { DISTRICTS, type DistrictId } from "../../src/exercise/week-bay.ts";
@@ -28,18 +28,18 @@ function measured(royalists: number, o: Partial<Given> = {}, N = 1500): { destro
 }
 
 describe("a party with royalists in it", () => {
-  it("has twenty of ours and as many as fifty of theirs, which is what the boats hold; or more of ours to make up fifty", () => {
+  it("has ten of ours and as many as forty-seven of theirs, which is what the boats hold; or more of ours to make up fifty", () => {
     expect(partyOf(0)).toEqual({ ours: 50, theirs: 0, all: 50 }); expect(partyOf(16)).toEqual({ ours: 34, theirs: 16, all: 50 });
-    expect(partyOf(44)).toEqual({ ours: 20, theirs: 44, all: 64 }); expect(partyOf(100)).toEqual({ ours: 20, theirs: 50, all: 70 });
+    expect(partyOf(44)).toEqual({ ours: 10, theirs: 44, all: 54 }); expect(partyOf(100)).toEqual({ ours: 10, theirs: 47, all: 57 });
   });
-  it("destroys a battery the oftener the more there are, up to fifty, and no oftener past that", () => {
+  it("destroys a battery the oftener the more there are, up to forty-seven, and no oftener past that", () => {
     for (const battery of BATTERIES) {
-      const [none, few, fifty, all] = [0, 16, 50, 120].map((r) => measured(r, { battery }).destroyed) as [number, number, number, number];
-      expect(few).toBeGreaterThan(none); expect(fifty).toBeGreaterThan(none + 14); expect(all).toBe(fifty); expect(fifty).toBeLessThan(90);
+      const [none, few, full, all] = [0, 16, 47, 120].map((r) => measured(r, { battery }).destroyed) as [number, number, number, number];
+      expect(few).toBeGreaterThan(none); expect(full).toBeGreaterThan(none + 14); expect(all).toBe(full); expect(full).toBeLessThan(90);
     }
   });
   it("costs about five killed and fifteen wounded, whoever is in it", () => {
-    for (const r of [0, 16, 50, 120]) {
+    for (const r of [0, 16, 47, 120]) {
       const all = BATTERIES.map((battery) => measured(r, { battery })), mean = (k: "killed" | "wounded") => all.reduce((t, x) => t + x[k], 0) / all.length;
       expect(mean("killed"), String(r)).toBeGreaterThan(4.3); expect(mean("killed"), String(r)).toBeLessThan(6); expect(mean("wounded"), String(r)).toBeGreaterThan(13); expect(mean("wounded"), String(r)).toBeLessThan(18);
     }
@@ -49,6 +49,13 @@ describe("a party with royalists in it", () => {
     expect(share(50, 20)).toBeGreaterThan(0.87); expect(share(50, 20)).toBeLessThan(0.93); expect(share(19, 10)).toBeGreaterThan(0.46); expect(share(19, 10)).toBeLessThan(0.54);
     const gone = shareLost({ killed: 30, wounded: 0 }, 12, 50, Array.from({ length: 60 }, (_, i) => (i * 37) % 100 + 1), 4); expect(gone.royalists!.killed).toBe(4); expect(gone.marines.killed + gone.seamen.killed).toBe(26);
     const m = measured(50); expect(m.theirs / (m.ours + m.theirs)).toBeGreaterThan(0.8);
+  });
+  it("leaves the lent marines in the ship when it has royalists enough, and takes them as far as ours are wanted to make it up", () => {
+    expect([0, 16, 28, 35, 40, 100].map((fit) => marinesLanded(12, partyOf(fit)))).toEqual([12, 12, 12, 5, 0, 0]);
+    for (const [came, said] of [[100, /marines stay aboard/], [38, /Two of Sir Edmund's marines go with them/], [16, /Sir Edmund's marines go down in step/]] as const) {
+      const c = { ...companyOf(null, createWeek(1)), lent: { marines: 12 } }, all = JSON.stringify(storming(night(3, { royalists: came }), c, DATE, { again: 0 }).book); expect(all, String(came)).toMatch(said); expect(all).not.toMatch(/undefined/);
+    }
+    for (let s = 1; s <= 60; s++) { const n = night(s, { royalists: 100 }), l = lostAshoreBy(n, PLAN, comesOf(n, PLAN), 12); expect(goneOf(l.marines) + l.marines.wounded).toBe(0); }
   });
   it("does not lose its way, for they are of the country", () => { const p: RaidPlan = { ...PLAN, beach: "far" }; for (let s = 1; s <= 400; s++) expect(strays(night(s, { royalists: 16 }), p)).toBe(false); });
   it("tells theirs apart from the marines and the seamen", () => {
@@ -80,13 +87,13 @@ describe("the scene of a raid with royalists in it", () => {
       const n = night(i * 7 + royalists, { battery, royalists, roused: 0.4 }), { book } = storming(n, company(royalists), DATE, { again }); expect(faultsOf(book, PAINTINGS)).toEqual([]);
       for (const plan of plansOf(n)) {
         const { end, told } = through(book, actsOf(plan)), l = lostAshoreBy(n, plan, comesOf(n, plan), 0), theirs = l.royalists ?? { killed: 0, wounded: 0, missing: 0 };
-        expect(end).toEqual(plan); expect(told).not.toMatch(/undefined|null|NaN|\{\w+\}|  |forty of us|all seventy|my fifty|the fifty|\b1\d\d\b/); if (royalists === 44) expect(told).not.toMatch(/\bfifty\b(?!-)/i); expect(told).toMatch(/Kergoat/);
+        expect(end).toEqual(plan); expect(told).not.toMatch(/undefined|null|NaN|\{\w+\}|  |forty of us|all seventy|my fifty|the fifty|seventy names|\b1\d\d\b/); if (royalists === 44) expect(told).not.toMatch(/\bfifty\b(?!-)/i); expect(told).toMatch(/Kergoat/);
         if (theirs.killed + theirs.wounded) expect(told, told).toMatch(/of M\. de Kergoat's, [a-z-]+ (killed|wounded|hurt|missing)|M\. de Kergoat has [a-z-]+ (killed|wounded|hurt|missing)/);
       }
     }
   });
-  it("lands no more than fifty of them, however many there are", () => {
-    for (const again of [0, 1]) { const all = JSON.stringify(storming(night(3, { royalists: 100 }), company(100), DATE, { again }).book); expect(all).toMatch(/[Ff]ifty of M\. de Kergoat's/); expect(all).not.toMatch(/a hundred of|two lots|two trips/i); }
+  it("lands no more than forty-seven of them, with ten of ours, however many there are", () => {
+    for (const again of [0, 1]) { const all = JSON.stringify(storming(night(3, { royalists: 100 }), company(100), DATE, { again }).book); expect(all).toMatch(/[Tt]en of ours to (?:land|go).*forty-seven of M\. de Kergoat's/); expect(all).not.toMatch(/a hundred of|two lots|two trips|\b(?:fifty|seventy)\b(?!-)/i); }
   });
   it("says a second raid in other words than the first", () => {
     const said = (battery: string, again: number) => { const all = new Set<string>(); for (const s of [1, 2, 3, 5, 8, 13]) { const { book: b } = storming(night(s, { battery, royalists: 90, roused: 0.4 }), company(90), DATE, { again });
@@ -128,7 +135,7 @@ describe("the week with royalists aboard", () => {
   });
   it("destroys Erquy's battery the oftener with many of them, when it is left to chance", () => {
     const broken = (r: number) => { let k = 0; for (let s = 1; s <= 500; s++) { const w = weekWith(s, r); w.station = "erquy"; reportDay(w, raidOf("erquy", "erquy"), undefined, null, 12); if (w.targets.erquy === "destroyed") k++; } return k / 5; };
-    expect(broken(50)).toBeGreaterThan(broken(0) + 12); expect(broken(110)).toBe(broken(50));
+    expect(broken(47)).toBeGreaterThan(broken(0) + 12); expect(broken(110)).toBe(broken(47));
   });
   it("takes them off a raid that was played, whose count has them in it", () => {
     const w = weekWith(1, 60); raidPlayed(w, raidOf("erquy", "erquy"), { ended: "back", state: "destroyed", killed: 3, wounded: 5, missing: 1, lost: { officers: [], marines: { killed: 1, wounded: 0, taken: 0 }, seamen: { killed: 0, wounded: 1, taken: 0 }, royalists: { killed: 2, wounded: 4, taken: 1 } } });
@@ -141,7 +148,7 @@ describe("the week with royalists aboard", () => {
     for (let s = 1; s <= 200; s++) {
       const w = weekWith(s, 90); w.station = "brehat"; reportDay(w, raidOf("brehat", "brehat")); const l = w.log[0]!, said = morningReport(w).join("\n"), n = l.lost ? oursOf(l.lost).killed + l.lost.royalists!.killed : 0;
       if (!n) { expect(l.dead).toBeUndefined(); expect(said).not.toMatch(/over the side/); continue; }
-      expect(l.dead).toBe(l.outcome === "beaten-off" || n > 70 * 0.15 ? "left" : "brought");
+      expect(l.dead).toBe(l.outcome === "beaten-off" || n > 57 * 0.15 ? "left" : "brought");
       if (l.dead === "brought") { brought++; expect(said).toMatch(/over the side/); expect(said).not.toMatch(/undefined|  /); } else { left++; expect(said).not.toMatch(/over the side/); expect(l.words).toMatch(/left where/); }
       reportDay(w, { kind: "offing" }); expect(morningReport(w).join("\n")).not.toMatch(/over the side/);
     }
@@ -184,12 +191,12 @@ describe("the officers' council with royalists aboard", () => {
     for (const [came, alarmed] of [[1, false], [45, true], [110, false], [0, false]] as const) mornings(came, (w, what) => { const { book } = held(w), all = JSON.stringify(book); expect(faultsOf(book, PICTURES), what).toEqual([]); expect(all, what).not.toMatch(/undefined|null|NaN|\{\w+\}|  /); }, alarmed, 2);
   }, 120_000);
   it("has M. de Kergoat at the table, who proposes Fort-la-Latte when he has many, and nobody does when he has few", () => {
-    let his = 0; mornings(110, (w) => { for (const p of plans(w)) if (p.aims.some((a) => JSON.stringify(a) === JSON.stringify(LATTE))) { expect(w.royalists!.fit).toBeGreaterThanOrEqual(50); if (p.by === "royalist") his++; } }); expect(his).toBeGreaterThan(8);
+    let his = 0; mornings(110, (w) => { for (const p of plans(w)) if (p.aims.some((a) => JSON.stringify(a) === JSON.stringify(LATTE))) { expect(w.royalists!.fit).toBeGreaterThanOrEqual(47); if (p.by === "royalist") his++; } }); expect(his).toBeGreaterThan(8);
     mornings(16, (w, what) => { for (const p of plans(w)) expect(p.aims, what).not.toContainEqual(LATTE); if (w.day === 1 && w.seed < 4) expect(says(w), what).toMatch(/M\. de Kergoat/); });
   });
   it("hears from the first lieutenant how many there are, once, and otherwise by the number", () => {
     const said = [16, 44, 110].map((n) => { const w = weekWith(1, n), one = frameOf(begin(held(w).book)).lines.map((l) => l.words).join("\n"); councilClosed(w, held(w), say(begin(held(w).book), sayingsOf(begin(held(w).book)).length)); return one; });
-    expect(said[0]).toMatch(/[Ss]ixteen/); expect(said[1]).toMatch(/twenty of ours/); expect(said[2]).toMatch(/anywhere on this chart/); expect(new Set(said).size).toBe(3);
+    expect(said[0]).toMatch(/[Ss]ixteen/); expect(said[1]).toMatch(/only ten of ours/); expect(said[2]).toMatch(/anywhere on this chart/); expect(said[2]).toMatch(/launch, the cutter and the jolly boat/); expect(new Set(said).size).toBe(3);
   });
   it("still proposes raids on a coast that has been warned, and somebody speaks against each", () => {
     for (const came of [0, 110]) { let raids = 0; mornings(came, (w, what) => {

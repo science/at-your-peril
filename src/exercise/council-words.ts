@@ -14,7 +14,7 @@ import { coveOf, districtOf, passage, type DistrictId } from "./week-bay.ts";
 import { hoursWords, type ChartPlace, type WeekChart } from "./week-chart.ts";
 import { BATTERY_NAMES, dayName, DUSK, EARLIEST, homeward, LATEST, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
 import { patrolWords } from "./week-patrols.ts";
-import { FEW, LANDED, MANY, onList, partyOf, THEIR_OFFICER } from "./royalists.ts";
+import { FEW, FULL, LANDED, onList, partyOf, THEIR_OFFICER } from "./royalists.ts";
 import { choicesLeft, daysOfChoice, newsDeed, newsFrom } from "./week-three.ts";
 import { drawnTo, heardOn, sitUpFor } from "./week-feint.ts";
 import { isLeeShore, weekDays, type Week } from "./week.ts";
@@ -283,7 +283,7 @@ function royalistMatter(x: Ctx): Line[] {
   if (dead) out.push(...line(x.pick("theirs-dead", [`"I have written to the ${dead === 1 ? "mother of one of them" : `mothers of ${countWords(dead)} of them`} this morning, Captain," says ${k}. "I do not know yet how the ${dead === 1 ? "letter is" : "letters are"} to go."`, `${k} has a paper before him with the names of his people upon it, and has drawn a line through ${dead === 1 ? "another" : `${countWords(dead)} more`}.`]), k));
   if (week.alarmed) out.push(...line(x.pick("warned", [`"There'll be a double guard at every battery since that horseman, sir," says ${o}. "We may take one yet, but we're likelier to be thrown off, and there will be twice as many for the surgeon whichever way it goes."`]), o, "troubled"));
   else if (!n) out.push(...line(x.pick("theirs-none", [`"${k} has nobody left whom he can land, sir," says ${o}. "It must be fifty of our own again."`]), o, "troubled"));
-  else if (n >= MANY) out.push(...line(x.pick("theirs-many", [`"We've ${countWords(n)} soldiers to land with our own people, sir," says ${o}. "${n > MANY ? "Fifty of them is as many as the boats will hold with twenty of ours, and I'd take those seventy anywhere on this chart. The rest may have the next one" : "With twenty of ours that fills the boats, and I'd take that party anywhere on this chart"}."`]), o, "counting"));
+  else if (n >= FULL) out.push(...line(x.pick("theirs-many", [`"We've ${countWords(n)} soldiers to land with our own people, sir," says ${o}. "${n > FULL ? "I'd take forty-seven of them with ten of ours, anywhere on this chart: that fills the launch, the cutter and the jolly boat. I shan't go back for the rest, for the first of us would be an hour under a cliff, waiting for them. They may have the next one" : "With ten of ours that fills the launch, the cutter and the jolly boat, and I'd take that party anywhere on this chart"}."`]), o, "counting"));
   else if (n >= FEW) out.push(...line(x.pick("theirs-some", [`"With ${countWords(n)} of ${k}'s people to go on shore, sir, I need land only ${countWords(partyOf(n).ours)} of ours," says ${o}. "That's ${countWords(LANDED - partyOf(n).ours)} who may stay in the ship."`]), o, "counting"));
   else out.push(...line(x.pick("theirs-few", [`"${cap(countWords(n))} ${n === 1 ? "soldier is one" : `soldiers are ${countWords(n)}`} of our own who needn't land, sir," says ${o}. "I can't make more of ${n === 1 ? "him" : "them"} than that."`]), o, "counting"));
   if (n && doneNothing(week)) out.push(...line(x.pick("theirs-ask-again", [`"They have asked me again this morning, Captain," says ${k}, "and I have no more ways of telling them to wait."`]), k));

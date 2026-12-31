@@ -66,7 +66,7 @@ The plan as it stands is laid out in numbered items:
 
 1. **Who leads:** the first lieutenant, the second lieutenant, or the sergeant of marines if marines were lent. The
    first lieutenant is the best in an assault, but the ship is short at the guns while he is away.
-2. **How many:** twenty, thirty or forty men, or as many as the boat has room for beside the marines. Fewer climb more quietly; more carry the assault.
+2. **How many:** twenty, thirty or forty men, or as many as the boats have room for beside the marines. The cutter stands for the cutter and the launch, which land forty-five together; the jolly boat lands twelve. Fewer climb more quietly; more carry the assault.
 3. **Where:** the landing places, each with the length of its climb. Unless you named one, a place out of every
    battery's arc is offered first, and the shortest climb of those.
 4. **The work:** spike the guns (five minutes; the French will have them served again in hours), or destroy them
@@ -110,15 +110,16 @@ nearer. The first lieutenant says so with the plan. How to draw them away first 
 
 `npm start raid -- --royalists 60` (or `raid-night`; 0 to 120) begins with so many royalist soldiers in the ship. They go
 ashore with the party under M. de Kergoat, their officer, who was in the King's regiment of his province before the war,
-and the first lieutenant then sends fewer of our own: twenty, marines and seamen together, if there are royalists enough.
-Fifty of them go at the most, and the rest stay aboard.
+and the first lieutenant then sends fewer of our own: ten, if there are royalists enough, to lead, to lay the powder and to spike the
+guns. Marines who were lent to you go only when more of ours are wanted. Forty-seven royalists go at the most, and the rest stay aboard.
 
 - **What they are worth.** They are more men in the assault; they know the paths, and nobody stumbles on the climb; and in the dark
   they answer a sentry in French. The battery is carried more often with them.
 - **What it costs.** No fewer are hit, but while twenty of them are on their feet it is nearly always one of theirs, and when they are
   fewer, as often ours as theirs.
-- **The boats.** With soldiers to land every boat goes, and together they carry seventy, which is fifty of them and twenty of ours. If a
-  boat is stove the party may want two trips. The first ashore then wait under the cliff until the last are in, and all go up
+- **The boats.** With soldiers to land every boat goes: the launch, the cutter and the jolly boat. Together they land fifty-seven, which is
+  forty-seven of them and ten of ours, and they pull themselves in. The first lieutenant plans for one trip, and says how long a second would keep the first of
+  them on the beach. If a boat is stove, or you send more of ours, the party may want two trips. The first ashore then wait under the cliff until the last are in, and all go up
   together; coming off, the boats fill and leave, and the rest wait on the beach for them to come back.
 - **The plan has a sixth item, the royalists:** as many as can go, half of that, or none, and with a boat stove as many as go in one trip,
   which is what the first lieutenant then proposes.

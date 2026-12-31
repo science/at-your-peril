@@ -537,6 +537,7 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
 - **Royalists in the raid (`the-royalists.md`, R4, 2026-12-28):** `RaidLevelOptions.royalists` (`npm start raid -- --royalists 60`,
   kept in the game's header; from the week, `Week.royalists.fit`) puts them on the raid's ground, and `RaidPlan.royalists` is
   how many go. With none, no die is drawn otherwise and golden is unchanged.
+  - **Changed 2026-12-30** (T289; `all-her-boats.md`, "The raid"): forty-seven go at the most, with ten of ours and no marines, in the launch, the cutter and the jolly boat, which land fifty-seven in one trip. They are worth what the seventy were. What follows is as it was built and measured before that.
   - **Fifty at the most go, with twenty of ours** (the user, 2026-12-28; `MOST_ROYALISTS`). The rest stay aboard.
   - **What they bring.** Numbers: one is worth a seaman in the assault (ESTIMATE). The ground: they lead the way up, and there is no
     stumble or dropped musket on the climb (`noiseChance`). Their French: in the dark a sentry who challenges them is answered in his own

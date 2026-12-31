@@ -156,14 +156,13 @@ describe("the raid's level (BA9b)", () => {
   });
 });
 
-// The launch is a real boat now (T75 A8b). Until the party goes in two boats, the raid's own boat stands for the
-// cutter and the launch together: naming the launch must not leave the party the launch's own 22 places.
+// The raid's own boat stands for the cutter and the launch together: naming the launch must not leave the party the launch's own places alone.
 describe("the raid's boats, with the launch a real boat", () => {
-  it("the first cutter or the launch: forty places, the two boats together; a smaller boat by her length", () => {
+  it("the first cutter or the launch: forty-five places, the two boats together; the jolly boat her own (all-her-boats.md)", () => {
     const w = raidLevel(1);
-    expect(boatCarries(w, "first-cutter")).toBe(40);
-    expect(boatCarries(w, "launch")).toBe(40);
-    expect(boatCarries(w, "jolly-boat")).toBeLessThan(20);
+    expect(boatCarries(w, "first-cutter")).toBe(45);
+    expect(boatCarries(w, "launch")).toBe(45);
+    expect(boatCarries(w, "jolly-boat")).toBe(12);
   });
 });
 

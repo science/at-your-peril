@@ -14,9 +14,9 @@ export interface RaidPlan {
   battery: string;
   leader: RaidLeader;
   men: number;
-  /** The marines lent, who go with them (0 if none). */
+  /** The marines lent who go with them (0 if none). */
   marines: number;
-  /** Royalist soldiers who go with them (the-royalists.md, R4); absent or 0, none. One is worth a seaman ashore: an ESTIMATE, and the weakest thing in the sum. */
+  /** Royalist soldiers who go with them (the-royalists.md, R4); absent or 0, none. One is worth `ROYALIST` seamen ashore. */
   royalists?: number;
   boats: string[];
   /** The ShorePlace landed at. */
@@ -83,6 +83,11 @@ const SEEN = { quiet: 0.3, alarmed: 0.6, dark: 0.4, moon: 1.6, drawing: 0.5, noi
 const SPIKE_S = 5 * 60, DESTROY_S = 35 * 60, DESTROY_DEATH = 0.1;
 const LEADS: Record<RaidLeader, number> = { "first-lieutenant": 1.2, "second-lieutenant": 1, sergeant: 1.1 };
 const MARINE = 1.3;
+/**
+ * A royalist soldier in the assault, in seamen. One was reckoned as a seaman while seventy went in, fifty of them; three boats hold fifty-seven, and the user would have those worth as much
+ * (2026-12-30: "The raids are scaled to make them about the same difficulty as now when faced with 57 soldiers"). Ten of ours and forty-seven of theirs come to it at 1.3, which is a marine's worth.
+ */
+export const ROYALIST = 1.3;
 /** The guard's strength for each man: ready, or surprised; less when driven from its guns. */
 const GUARD = { ready: 1.5, surprised: 0.7, slackened: 0.6 };
 /** Losses in the assault: a share of the guard's strength, won or lost. */
@@ -126,10 +131,15 @@ export const partySize = (plan: Pick<RaidPlan, "men" | "marines" | "royalists">)
 /** Near enough to a landing place to send the party from (m): a boat's pull of under an hour (ESTIMATE). */
 export const PULL_MOST = 3 * 1852;
 /**
- * The most royalists who go in (the user, 2026-12-28: "Getting 50 men off the beach would basically max out the raid success"): with twenty of ours, as
- * many as the boats carry.
+ * Of ours who go with royalists enough (ESTIMATE: the officer who leads, and nine to carry the powder and the tools, lay it, and spike the guns: a gunner's mate and
+ * eight). The marines stay in the ship then: they are for the fighting, and the royalists are soldiers. With the ten who stay in the boats these are twenty of the twenty-five whom the oars and the
+ * tillers want, and five of the royalists pull (all-her-boats.md, "The raid").
  */
-export const MOST_ROYALISTS = 50;
+export const OURS_WITH_THEM = 10;
+/** The most royalists who go in: with those ten, as many as the launch, the cutter and the jolly boat hold in one trip (the user, 2026-12-30: "57 in one trip, but more royalists make up the total group and fewer sailors"). */
+export const MOST_ROYALISTS = 47;
+/** How many of the lent marines go, where so many of ours do: those there is room for beside the ten. */
+export const marinesAmong = (lent: number, ours: number): number => Math.max(0, Math.min(lent, ours - OURS_WITH_THEM));
 
 /** A noise on the climb. Royalists are of the country and lead the way up by paths they know: with them nobody falls. */
 export const noiseChance = (plan: RaidPlan, dark: boolean): number => (plan.royalists ? 0 : dark ? NOISE.night : NOISE.day);
@@ -146,7 +156,7 @@ export function discoveryChance(plan: RaidPlan, sit: RaidSituation, noise: boole
 
 /** The chance the party carries the battery. */
 export function assaultChance(plan: RaidPlan, sit: RaidSituation, ready: boolean): number {
-  const ours = (plan.men + (plan.royalists ?? 0)) * LEADS[plan.leader] + plan.marines * MARINE;
+  const ours = (plan.men + (plan.royalists ?? 0) * ROYALIST) * LEADS[plan.leader] + plan.marines * MARINE;
   return 1 / (1 + (guardStrength(sit, ready) / ours) ** 2);
 }
 

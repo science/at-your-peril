@@ -10,7 +10,7 @@ import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { channelStage, marksSeen } from "../orders/channel.ts";
 import { ferryLeft, inTheWood, oneLoad, soldiersGone, soldiersOf } from "../orders/ferry.ts";
 import { dueBack, errandBoat, placeOf, PULL_RECKONED } from "../orders/landing.ts";
-import { partySize, type RaidPlan } from "../orders/raid.ts";
+import { OURS_WITH_THEM, partySize, type RaidPlan } from "../orders/raid.ts";
 import { royalistsToGo } from "../orders/raid-council.ts";
 import { loadsOf, tripCarries } from "../orders/raid-ashore.ts";
 import { boatsHold, knownAt, tripsFor, type BoatTrips } from "../orders/trips.ts";
@@ -57,7 +57,7 @@ export function tripsAnswer(world: World): string {
 function oneTrip(world: World): string {
   const sv = world.service, cls = ours(world).cls, id = shoreBoat(world);
   const plan = world.council?.plan ?? world.raidDue?.plan ?? world.raid?.plan, royalists = world.raidGround?.royalists;
-  if (royalists && !sv) return raidTrips(world, plan ?? { battery: "", leader: "first-lieutenant", men: 20 - Math.min(20, world.raidGround!.marines ?? 0), marines: world.raidGround!.marines ?? 0, royalists: royalistsToGo(world), boats: [id], place: "", work: "spike" });
+  if (royalists && !sv) return raidTrips(world, plan ?? { battery: "", leader: "first-lieutenant", men: OURS_WITH_THEM, marines: 0, royalists: royalistsToGo(world), boats: [id], place: "", work: "spike" });
   if (world.raidGround && !sv) return "One, sir: the party goes in and comes off together, and the boat lies off the beach for it.";
   const p = world.shoreParties?.find((x) => x.id === sv?.party);
   if (!sv || sv.ended || !p) return "We've nobody to land or to fetch, sir.";
@@ -85,9 +85,9 @@ export function tripAnswer(world: World): string {
 
 /** The trips a party with royalists in it takes (the-royalists.md, R4). */
 function raidTrips(world: World, plan: RaidPlan): string {
-  const id = plan.boats[0]!, n = loadsOf(world, plan, id).length;
+  const n = loadsOf(world, plan).length;
   return n === 1 ? "One, sir, with every boat we have: the party goes in and comes off together."
-    : `${numberWords(n).replace(/^./, (c) => c.toUpperCase())}, sir, with every boat we have: they carry ${numberWords(tripCarries(world, id))} at a time, and there are ${countWords(partySize(plan))} to go.`;
+    : `${numberWords(n).replace(/^./, (c) => c.toUpperCase())}, sir, with every boat we have: they carry ${numberWords(tripCarries(world))} at a time, and there are ${countWords(partySize(plan))} to go.`;
 }
 
 /** The raid's boat: the pull in, and she waits there for the party. */
@@ -103,7 +103,7 @@ export function holdsAnswer(world: World): string {
   const boats = boatsHold(world);
   if (!boats.length) return "We've no boat left that would carry anybody, sir.";
   // With royalists to land every boat goes, and they are filled together (the-royalists.md, R4).
-  if (world.raidGround?.royalists && !world.service) return `They carry ${numberWords(tripCarries(world, shoreBoat(world)))} between them, sir, beside their own people, if I send every boat we have.`;
-  const said = boats.map((b, i) => (i ? `the ${b.name} ${numberWords(b.holds)}` : `The ${b.name} ${numberWords(b.holds)}, sir, beside her own people`));
+  if (world.raidGround?.royalists && !world.service) return `They carry ${numberWords(tripCarries(world))} between them, sir, beside those who stay to keep them, if I send every boat we have.`;
+  const said = boats.map((b, i) => (i ? `the ${b.name} ${numberWords(b.holds)}` : `The ${b.name} ${numberWords(b.holds)}, sir, beside ${world.raidGround && !world.service ? "those who stay to keep her" : "her own people"}`));
   return `${said.length > 1 ? `${said.slice(0, -1).join(", ")}, and ${said.at(-1)}` : said[0]}.`;
 }

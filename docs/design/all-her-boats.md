@@ -75,18 +75,42 @@ ordered, and that boats in tow cost her way.
 
 The rule of the boats before the light (T287) does not change: a boat with none of the four in her may be sent in before it, and nobody proposes it.
 
-## 3. The raid (waiting on the user)
+## 3. The raid
 
-Three boats land 57 men in one trip: 67 seats, less four keepers in the launch, four in the cutter and two in the jolly boat. That is twenty of ours and thirty-seven royalists, where the user's figure is
-seventy. Till the user answers, the seventy stands (`BOAT_SHE_HAD` in `raid-ashore.ts`, a stand-in).
+The user, 2026-12-30, shown that three boats land fifty-seven: "57 in one trip, but more royalists make up the total group and fewer sailors. The raids are scaled to make them about the same difficulty as
+now when faced with 57 soldiers."
 
-Measured 2026-12-30, four hundred raids on Erquy of each kind and fifteen hundred weeks:
+**Who goes.** The boats have 67 seats. Four men stay with the launch, four with the cutter and two with the jolly boat: ten, who are not of the party. The other 57 land.
 
-- With no royalists the guns are left standing in 21 to 26 raids in a hundred; with 37 in one trip, in 7 to 14; with fifty in one trip, in 5 to 13.
-- Fifty in two trips of three boats: left standing in 5 to 18, and five to ten men taken on the beach in a raid. It wins nothing over 37 in one trip.
-- A week on an ordinary coast, with 120 aboard: 1.40 batteries destroyed with fifty landed at a time, 1.27 with thirty-seven. On a warned coast, 0.90 and 0.81.
+- **Ten of ours** (`OURS_WITH_THEM`, ESTIMATE): the officer who leads, and nine to carry the powder and the tools, lay it, and spike the guns.
+- **Forty-seven royalists** (`MOST_ROYALISTS`).
+- **The marines who were lent stay in the ship.** They are for the fighting, and the royalists are soldiers. If the sergeant leads, he goes himself, as one of the ten.
+- **The oars.** The three boats want twenty-two men at the oars and three to steer. The ten keepers and our ten are twenty of those, so five of the royalists pull (ESTIMATE that there are five who can: they are of
+  a coast of fishermen).
+- **With fewer royalists** ours make up the number as they did, to fifty in the week and to thirty seamen and the marines at Erquy. The marines go first, as far as there is room beside the ten.
+- **With none**, a party of our own goes in the cutter and the launch, which land 45 (it was forty). So with twelve marines lent, thirty seamen go with them at Erquy and not twenty-eight.
 
-Then the council names the boats, and the first lieutenant says why one trip.
+**One trip.** The first lieutenant names the boats and gives his reason: "The launch, the cutter and the jolly boat hold fifty-seven, and to go back for more would keep the first of the party about an hour upon that
+beach." In the week he says it at the council. The second trip that there was already is left: it is wanted when a boat is stove, or when the captain sends more of ours.
+
+**As hard as before.** Two things carry the user's scaling, and nothing else was touched.
+
+- At Erquy, played: a royalist is worth 1.3 seamen in the assault (`ROYALIST` in `raid.ts`), which is what a marine is worth. Ten and forty-seven then come to what eight seamen, twelve marines and fifty
+  royalists came to. The leader who asks himself whether there are too many against them reckons by the same figure.
+- In the week: a full party of 47 does all that 50 did (`helpOf`), and is as much more likely to be hit as seventy were (`tollOf`).
+
+Measured 2026-12-30 and 31, four hundred raids on Erquy of each kind, to destroy the guns. The guns left standing in a hundred raids, before and now, with as many royalists as go:
+
+- An ordinary coast: the strand by day, 13 and 12; the cove by day, 6 and 6; the strand by night, 8 and 6; the cove by night, 5 and 5.
+- Sitting up for her: 26 and 23; 15 and 14; 17 and 14; 13 and 10.
+- A coast that was warned: 78 and 77; 24 and 22; 38 and 35; 20 and 17.
+- The killed are fewer by about one in ten, for there are fewer to be hit: at the cove by night, 3.2 and 2.9 in all, ours 0.3 and 0.2.
+- With sixteen royalists nothing moves by more than two in a hundred, and with none nothing moves at all, where no marines are lent.
+
+A week, fifteen hundred of each, with 120 aboard: 1.40 batteries destroyed on an ordinary coast, before and now, with ours 0.7 killed and 2.7 or 2.8 wounded; on a warned coast 0.90 before and now, ours 2.0 killed before
+and 1.8 now. By whatever number are aboard the difference is less than the chance of the dice.
+
+**The party in the night scene.** The twenty who may be sent after them wait in the cutter, which comes back for them when she has landed hers. No boat is left over for them to wait in.
 
 ## Not to be built
 
@@ -103,4 +127,4 @@ By `scripts/channel-as-told.ts` and `scripts/channel-all-boats.ts`, seeds 1 to 3
   booms, 5.26 to 5.28 with them cleared away, 5.26 to 5.31 from in tow.
 - **From outside the sands:** twenty-two, as before.
 
-The raid is measured by `scripts/raid-royalists.ts`, below its own heading.
+The raid is measured by `scripts/raid-royalists.ts` and `scripts/royalist-weeks.ts`, under its own heading above.

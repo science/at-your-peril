@@ -57,7 +57,7 @@ describe("the batteries in the god view's frame (BA9j)", () => {
     w.raidGround!.royalists = 50;
     ours(w).boats.boats["jolly-boat"] = { stage: "stove" } as never; // two trips of the boats
     beginRaid(w, { battery: "battery", leader: "first-lieutenant", men: 20, marines: 0, royalists: 50, boats: ["first-cutter"], place: RAID_COVE.id, work: "spike" });
-    expect(snapshot(w).raid!.men).toBe(70);
+    expect(snapshot(w).raid!.men).toBe(67);
   });
 
   it("gives the raid: its battery, stage, the party's men and losses, and the troops' clock", () => {

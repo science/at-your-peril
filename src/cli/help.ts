@@ -1450,16 +1450,16 @@ npm start the-week -- --royalists 16 --alarmed    and every battery warned befor
 
 A trial of the rules, by name only: there is nothing of it in your career yet.
 
-  As many as fifty of them go in with a landing party, with twenty of your own: the boats hold
-  seventy. If they are few, more of your own make up fifty. Any others wait for the next raid.
-  Up to fifty, the more there are the likelier a raid is to succeed: they are more men, they know
-  the lanes, and they can answer a sentry in French. More than fifty add nothing to one raid.
+  As many as forty-seven go in with a landing party, with ten of your own: the three boats hold
+  fifty-seven. If they are few, more of your own make up fifty. Any others wait for the next raid.
+  Up to that, the more there are the likelier a raid is to succeed: they are more men, they know
+  the lanes, and they can answer a sentry in French. More of them add nothing to one raid.
   A raid costs about as many men with them as without: five killed and fifteen wounded, more or
   less. While there are twenty of them in the party, nine in ten of those hit are theirs. With
   fewer it is half and half; and with none left, all of them are yours.
   Nobody comes in place of those lost. The wounded mend in the offing, after yours.
   With too few left to land a party and work the ship, there are no raids to be had.
-  With fifty or more, your officers may propose Fort-la-Latte.
+  With forty-seven or more, your officers may propose Fort-la-Latte.
   The coast is warned if she was on the sand of the pilot's channel when the day broke.
   On a coast that has been warned a raid is two fifths less likely to succeed, and costs twice
   the killed and wounded. At Erquy, played (npm start raid -- --alarmed), the guard is doubled, a
@@ -1468,7 +1468,7 @@ A trial of the rules, by name only: there is nothing of it in your career yet.
 
 npm start raid -- --royalists 60                  Erquy's raid, played (or raid-night), 0 to 120
 
-  Fifty go at the most, with twenty of ours: every boat goes, and seventy fill them. With them the
+  Forty-seven go at the most, with ten of ours: they fill all three boats. With them the
   battery is carried oftener. No fewer men are hit, but they are mostly theirs, not ours, while
   twenty of them are on their feet. The plan has a sixth item, how many go; or say it:
     storm the battery with thirty royalists       with all the royalists, without the royalists
@@ -1814,9 +1814,9 @@ Taking it from the land side ("take us in closer" is to the landing place; hoist
   land the party to destroy the battery    the same, the guns destroyed and not only spiked
 ("Attack the battery" and "send the men in" do too.) The plan's items, changed by their numbers:
   1 who leads   2 how many   3 where   4 the work (spike or destroy)   5 when (now or after dark)
-The officers say the flaws they see. "carry on" sends them, in whatever boat is on the boat rope
-and as many as she carries (the cutter, standing for the cutter and the launch, forty; the jolly
-boat ten); with none alongside they go as soon as one is. "belay" gives it up. Its buttons: Alerts.
+The officers say the flaws they see. "carry on" sends them, in whatever boat is on the boat rope,
+as many as she lands: the cutter forty-five, with the launch in company; the jolly boat twelve.
+With none alongside they go as soon as one is. "belay" gives it up. Its buttons: Alerts.
 Near enough, he says whether to heave to for her or to anchor; run on without her, and he tells you.
   recall the party           (or fall back, bring them off): ashore, they fall back to the boat;
                              still in the boat, she comes back

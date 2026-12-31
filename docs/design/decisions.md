@@ -22,7 +22,7 @@ The user: "I think we should limit this ship to 3 boats. Launch, cutter, jolly b
 - **The launch brings off soldiers in the pool, and the first lieutenant offers her once,** as the cutter casts off with the four. The user: "as soon as the cutter casts off with to land, he can suggest that he could put the launch in the water to move soliders faster. It takes a while to put in the water especially if it wasn't readied in advance".
   He does not name her in his own orders before that. By the rule the boats bring off nineteen, thirteen and nine; it was sixteen and six.
 - **From outside the sands no more come down than before,** twenty-two, what the cutter and the jolly boat hold. Whether three boats should bring down more is a question for the user.
-- **The raid's seventy stands for the present,** though three boats land fifty-seven by the rule. The figures are with the user.
+- **Fifty-seven land in one trip, more of them royalists and fewer of them seamen, and as hard as the raids were** (the user). Decided here: ten of ours and forty-seven royalists; the lent marines stay in the ship when there are royalists enough; a royalist is worth 1.3 seamen in the assault, as a marine is, and that is the whole of the scaling at Erquy. No second trip is planned, and the first lieutenant says why.
 
 ## 2026-12-30: the captain had been at Erquy, and commands that raid from the deck
 

@@ -18,7 +18,7 @@ import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 import { choiceMornings, daysOfChoice, isChoice, STAND_HOURS, whenDone } from "./week-three.ts";
 import type { PilotsWord } from "./council-facts.ts";
 import { goneOf, marinesWords, shareLost, type LostMen } from "./lost-men.ts";
-import { alarmWords, burialWords, COMPANY, costApart, deadOf, deadWords, homeWords, helpOf, leftWords, musterWords, oursOf, partyOf, shortOfHands, takeOff, THEIR_OFFICER } from "./royalists.ts";
+import { alarmWords, burialWords, COMPANY, costApart, deadOf, deadWords, homeWords, helpOf, leftWords, marinesLanded, musterWords, oursOf, partyOf, shortOfHands, takeOff, THEIR_OFFICER } from "./royalists.ts";
 import { alongsideAt, comes, didBoats, hisPlan, HOURS, lostInBoats, nightOf, type BoatsDid, type Came, type Leader, type Night, type NightPlan } from "./cutting-out.ts";
 import { drawnTo, noiseCounted, sitUpFor } from "./week-feint.ts";
 import { clockOf, dayOf, daylight, endOf, nightOn, timeWords } from "./week-hours.ts";
@@ -256,7 +256,7 @@ const PATROL_GUARDS = 0.25;
 
 /** What a raid costs: so many chances of a man wounded and of a man killed, each likelier where the coast is roused (ESTIMATES). */
 const WOUND_ROLLS = 4, KILL_ROLLS = 2;
-/** What the royalists add to the chance at Erquy, with fifty of them; and what a coast that has been warned leaves of it (the user, 2026-12-28: two fifths less likely; the first an ESTIMATE, by storming.ts). */
+/** What the royalists add to the chance at Erquy, with a full party of them; and what a coast that has been warned leaves of it (the user, 2026-12-28: two fifths less likely; the first an ESTIMATE, by storming.ts). */
 const THEY_CARRY = 0.2, WARNED_LEAVES = 0.6;
 /** What it leaves of the chance when they are sitting up for her after another raid (the user, 2026-12-29: one fifth less likely). */
 const SITTING_LEAVES = 0.8;
@@ -449,7 +449,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       // Drawn last, and only if there are any with them, so that no other die is moved. In a week that has been told of any, it costs what a raid does by the user's rule (storming.ts).
       const die = () => 1 + Math.floor(rng.next() * 100);
       if (week.royalists || week.alarmed || day) ({ wounded, killed } = tollOf((carried ? DANGER_CARRIED : DANGER_BEATEN) + DANGER_ROUSED * r + 4 * armed + DAYLIGHT.danger * day, { killed: die(), wounded: die(), ...(week.alarmed ? { warned: { stoodOff: !carried } } : sitting ? { sitting: true as const } : {}) }, p.theirs ? p.all : SEAMEN_LANDED + marines));
-      const lost = shareLost({ wounded, killed }, marines, p.theirs ? p.all : SEAMEN_LANDED + marines, marines || p.theirs ? Array.from({ length: p.theirs ? 100 : WOUND_ROLLS + KILL_ROLLS }, die) : [], p.theirs), ours = oursOf(lost), both = lostTogether(week, lost, !carried, p.all), alone = ownDead(week, lost, !carried, p.all);
+      const lost = shareLost({ wounded, killed }, p.theirs ? marinesLanded(marines, p) : marines, p.theirs ? p.all : SEAMEN_LANDED + marines, marines || p.theirs ? Array.from({ length: p.theirs ? 100 : WOUND_ROLLS + KILL_ROLLS }, die) : [], p.theirs), ours = oursOf(lost), both = lostTogether(week, lost, !carried, p.all), alone = ownDead(week, lost, !carried, p.all);
       const party = p.theirs ? `${numberWords(p.ours)} of our own people and ${countWords(p.theirs)} of ${THEIR_OFFICER}'s` : marines ? `${numberWords(SEAMEN_LANDED)} seamen and ${numberWords(marines)} marine${marines === 1 ? "" : "s"}` : "the party";
       week.wounded += ours.wounded;
       week.killed += ours.killed;

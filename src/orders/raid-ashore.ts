@@ -15,7 +15,7 @@
  *   landing place again only when the whole party is down). While they are ashore with the troops up, the troops' fire
  *   costs men, a quarter as many with the ship's grape on the beach (at quarters, her guns run out on the side
  *   bearing on it, within 600 m).
- * - **Royalists with them** (the-royalists.md, R4): more than the boats hold at once, they go in and come off by loads, each a
+ * - **Royalists with them** (the-royalists.md, R4): one trip of all her boats takes as many as are sent; with a boat stove, or more sent than there is room for, they go in and come off by loads, each a
  *   party of its own (`Raid.loads`). The first wait under the cliff for the rest, and all go up together; the alarm given meanwhile,
  *   those ashore go up at once, and the rest stay in the ship.
  * - **Recalled** (`recallRaid`), they give up what they are about and go down to the beach.
@@ -31,13 +31,15 @@ import { boatLost } from "./boat-lost.ts";
 import { awaited, guardAdded, picketSees, tooMany, type SittingUp, type Warned } from "./raid-warned.ts";
 import { Rng, poisson } from "../core/rng.ts";
 import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
+import { boatHolds, boatKeepers } from "../ship/boat-holds.ts";
+import type { BoatSpec } from "../ship/types.ts";
 import { batteryOf, type Battery } from "./battery.ts";
 import { batterySees, raiseAlarm, REACH } from "./battery-commander.ts";
 import { lightNow, momentOf } from "./clarity.ts";
 import { gunsOf } from "./guns.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { atQuarters } from "./quarters.ts";
-import { assaultChance, assaultHeardChance, discoveryChance, guardStrength, MOST_ROYALISTS, noiseChance, partySize, RAID, PULL_MOST, type RaidBeat, type RaidPlan, type RaidSituation } from "./raid.ts";
+import { assaultChance, assaultHeardChance, discoveryChance, guardStrength, MOST_ROYALISTS, noiseChance, partySize, RAID, ROYALIST, PULL_MOST, type RaidBeat, type RaidPlan, type RaidSituation } from "./raid.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { sideBearing } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
@@ -189,6 +191,9 @@ function standing(r: Raid): Kinds {
 
 /** How many of them are ashore and on their feet. */
 const ashoreNow = (r: Raid, party: { count: number }): number => (r.loads ? total(standing(r)) : party.count - r.lost);
+
+/** What those are worth in a fight, in seamen: the leader who asks himself whether there are too many for them reckons as the assault does. */
+export const inSeamen = (r: Raid, party: { count: number }): number => ashoreNow(r, party) + (r.loads ? (ROYALIST - 1) * standing(r).royalist : 0);
 
 /**
  * A load leaves the beach: the hurt and the dead first, then the rest by share of those there, the officer in the last boat. (By share, and
@@ -356,43 +361,34 @@ export function watchRaidLevel(world: World): GameEvent[] {
 export const RAIDERS = "raiders";
 export const RAIDERS_NAME = "the raiding party";
 
-/** The raid's own boat: the first cutter, standing for the cutter and the launch together (batteries.md, "Which boats"). */
+/** The raid's own boat: the first cutter, which stands for all the boats that go in with her (batteries.md, "Which boats"). */
 export const RAID_BOAT = "first-cutter";
 
+/** The boats she has that would swim, the biggest first. */
+export function soundBoats(world: World): BoatSpec[] {
+  const me = ours(world);
+  return (me.cls.boats ?? []).filter((b) => me.boats.boats[b.id]?.stage !== "stove" && !boatLost(world, b.id)).sort((p, q) => boatHolds(q) - boatHolds(p));
+}
+
+/** The armed men whom a boat lands: all that she holds but those of her crew who stay with her at the beach (boat-holds.ts), for the party pull her in themselves. The launch 26, the cutter 19, the jolly boat 12. */
+export const landsOf = (b: BoatSpec): number => Math.max(0, boatHolds(b) - boatKeepers(b));
+const placesIn = (boats: readonly BoatSpec[]): number => boats.reduce((n, b) => n + landsOf(b), 0);
+
 /**
- * The armed men a boat carries besides her crew. The raid's own boat, the cutter with the launch in company, forty
- * (batteries.md, "Which boats"). The launch is a real boat now (T75 A8b), but the party still goes in one: the cutter
- * or the launch, whichever is sent, carries for both (Decided here 14) until the landing in two boats is built. Any
- * other boat by her length (ESTIMATE: two for each foot over eleven, the design's twenty for a 21-ft cutter alone):
- * the brig-sloop's 16-ft jolly boat 10.
+ * What a party of our own goes in by: the cutter and the launch together, one vessel here standing for the two (batteries.md, Decided here 14), or either alone when the other is stove; the jolly boat
+ * alone, when it is she that is sent.
  */
 export function boatCarries(world: World, boatId: string): number {
-  const spec = ours(world).cls.boats?.find((x) => x.id === boatId);
-  if (boatId === RAID_BOAT || spec?.heavy) return 40;
-  return spec ? Math.max(0, Math.round(2 * (spec.lengthFt - 11))) : 40;
+  const all = ours(world).cls.boats ?? [], spec = all.find((x) => x.id === boatId), two = (b: BoatSpec) => b.id === RAID_BOAT || !!b.heavy;
+  return !spec ? placesIn(all.filter(two)) : placesIn([spec, ...(two(spec) ? soundBoats(world).filter((b) => two(b) && b !== spec) : [])]);
 }
 
-/** Men sitting close, for so short a pull: a tenth more to each boat, which makes seventy of them, the figure the user goes by (2026-12-28). */
-const CLOSE = 1.1;
-
-/**
- * The places of the second cutter that the sloop no longer has (the user, 2026-12-30: three boats). The user's seventy stands till the user has seen what three boats hold,
- * which is fifty-seven (all-her-boats.md, "The raid"): a stand-in, to go with that answer.
- */
-const BOAT_SHE_HAD = 15;
-
-/**
- * With royalists to land, every boat she has goes in with the raid's own: the jolly boat too, if she is sound (as the cutter
- * stands for the launch beside her, she is no vessel of her own here). What they carry among them in one trip.
- */
-export function tripCarries(world: World, boatId: string): number {
-  const me = ours(world), small = (me.cls.boats ?? []).filter((b) => b.id !== boatId && b.id !== RAID_BOAT && !b.heavy && me.boats.boats[b.id]?.stage !== "stove" && !boatLost(world, b.id));
-  return [boatId, ...small.map((b) => b.id)].reduce((n, id) => n + Math.round(boatCarries(world, id) * CLOSE), BOAT_SHE_HAD);
-}
+/** What all her boats land in one trip: with royalists to go, every boat goes. */
+export const tripCarries = (world: World): number => placesIn(soundBoats(world));
 
 /** The loads that a party with royalists goes in by: ours in the first, and as many royalists as there is room for; then royalists alone. */
-export function loadsOf(world: World, plan: RaidPlan, boatId: string): { count: number; royalists: number }[] {
-  const most = tripCarries(world, boatId), own = plan.men + plan.marines;
+export function loadsOf(world: World, plan: RaidPlan): { count: number; royalists: number }[] {
+  const most = tripCarries(world), own = plan.men + plan.marines;
   let left = plan.royalists ?? 0;
   const loads = [{ count: 0, royalists: Math.min(left, Math.max(0, most - own)) }];
   loads[0]!.count = own + loads[0]!.royalists;
@@ -437,7 +433,7 @@ export function beginRaid(world: World, plan: RaidPlan): Raid | null {
   // The boat on the boat rope, whichever she is (the T90 UAT: the cutter stove, the jolly boat alongside).
   const boat = ours(world).boatRope?.vessel ?? plan.boats[0];
   if (!boat || !world.raidGround?.climbS[plan.place]) return null;
-  const royalists = Math.min(plan.royalists ?? 0, world.raidGround.royalists ?? 0, MOST_ROYALISTS), carries = royalists ? tripCarries(world, boat) : boatCarries(world, boat);
+  const royalists = Math.min(plan.royalists ?? 0, world.raidGround.royalists ?? 0, MOST_ROYALISTS), carries = royalists ? tripCarries(world) : boatCarries(world, boat);
   const { royalists: _asked, ...own } = plan;
   plan = { ...own, boats: [boat], men: Math.max(0, Math.min(plan.men, carries - plan.marines)), ...(royalists ? { royalists } : {}) };
   if (royalists) return beginByLoads(world, plan, boat);
@@ -451,7 +447,7 @@ export function beginRaid(world: World, plan: RaidPlan): Raid | null {
 
 /** A party with royalists in it: a boatload at a time, the last of which the boat waits for. */
 function beginByLoads(world: World, plan: RaidPlan, boat: string): Raid | null {
-  const loads: RaidLoad[] = loadsOf(world, plan, boat).map((l, i) => ({ party: i ? `${RAIDERS}-${i + 1}` : RAIDERS, ...l }));
+  const loads: RaidLoad[] = loadsOf(world, plan).map((l, i) => ({ party: i ? `${RAIDERS}-${i + 1}` : RAIDERS, ...l }));
   const before = world.shoreParties ?? [];
   world.shoreParties = [...before, ...loads.map((l) => ({ id: l.party, name: RAIDERS_NAME, count: l.count, kind: "armed" as const, where: "ship" as const }))];
   if (!sendToLand(world, "land", boat, RAIDERS, plan.place, { wait: loads.length === 1 }).ok) { world.shoreParties = before; return null; }
@@ -475,7 +471,7 @@ function sendNoMore(world: World, r: Raid): void {
 
 /** Down on the beach, they tell themselves off afresh: the boats are filled each time, and the odd few wait for the last trip. */
 function fillBoats(world: World, r: Raid): void {
-  const landed = r.loads!.filter((l) => l.landed && !l.off), most = tripCarries(world, r.boat);
+  const landed = r.loads!.filter((l) => l.landed && !l.off), most = tripCarries(world);
   let left = landed.reduce((n, l) => n + l.count, 0);
   // The last of them is the first off (the boat may be lying off for it already).
   for (const l of [...landed].reverse()) { l.count = partyOf(world, l.party)!.count = Math.min(most, left); left -= l.count; }
@@ -713,7 +709,7 @@ export function stepRaid(world: World): GameEvent[] {
     say("RaidDiscovered", 2);
   }
   // The soldiers of the village at the battery before them: a party that was told of them goes no farther (raid-warned.ts).
-  if (r.stage === "climbing" && awaited(g) && troopsUp && tooMany(situation(world, r, b).guard, ashoreNow(r, party))) {
+  if (r.stage === "climbing" && awaited(g) && troopsUp && tooMany(situation(world, r, b).guard, inSeamen(r, party))) {
     r.turnedBack = true;
     goDown(world, r, (t - (r.until - r.climbS!)) / r.climbS!);
     say("RaidTurnedBack", 2);

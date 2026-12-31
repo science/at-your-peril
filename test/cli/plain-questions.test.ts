@@ -65,7 +65,7 @@ describe("how long will the boats take, and how many can they carry?", () => {
     const w = bay(), cls = ours(w).cls;
     expect([holdsOf(cls, "first-cutter"), holdsOf(cls, "jolly-boat")]).toEqual([13, 9]);
     expect(say(session(w, "pilots-channel"), "how many can the boats carry?")).toMatch(/The launch nineteen, sir, beside her own people, the cutter thirteen, and the jolly boat nine\./);
-    expect(say(session(erquy(), "raid"), "how many can the boats carry?")).toMatch(/The cutter forty, sir/);
+    expect(say(session(erquy(), "raid"), "how many can the boats carry?")).toMatch(/The launch twenty-six, sir, beside those who stay to keep her, the cutter nineteen, and the jolly boat twelve/);
   });
 });
 

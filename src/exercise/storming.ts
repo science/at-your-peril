@@ -13,7 +13,7 @@ import type { Rng } from "../core/rng.ts";
 import { place } from "../coast/places.ts";
 import { between, costOf, highWater, waterAt, type Leader, type Water } from "./cutting-out.ts";
 import { shareLost, type LostMen } from "./lost-men.ts";
-import { helpOf, LANDED, MANY, OURS_WITH_THEM, partyOf } from "./royalists.ts";
+import { helpOf, LANDED, marinesLanded, PARTY_FULL, partyOf } from "./royalists.ts";
 import { BATTERY_PLACES } from "./week-bay.ts";
 import { dayEpoch, type DayWeather } from "./week.ts";
 
@@ -91,13 +91,13 @@ const SAT_UP = 20;
 export const SITTING_COSTS = 1.35;
 /** What a raid costs on the average, whoever is in it (the user, 2026-12-28), at the danger that the first lieutenant's plans come to on the average (measured): a quiet one costs much less, and a party that is beaten off much more. */
 const TOLL = { killed: 5, wounded: 15 }, USUAL_DANGER = 44;
-/** Seventy on shore are more to be hit than fifty, though they are the likelier to win (ESTIMATE): by so much, with all of the royalists that the boats hold. */
+/** A full party on shore is more to be hit than fifty of our own, though it is the likelier to win (ESTIMATE): by so much, with all of the royalists that the boats hold. It was reckoned for seventy, and is kept for the fifty-seven who are worth as much (the user, 2026-12-30). */
 const MORE_ON_SHORE = 0.3;
 /** The most of a party who can be hit, some being left to bring off the others. */
 const MOST = 0.8;
 /** The killed and wounded of a raid by the user's rule, at so much danger, in a party of so many. The officer who led is among them, if he fell. */
 export function tollOf(danger: number, toll: NonNullable<RaidNight["toll"]>, party: number, leader?: number): { wounded: number; killed: number; leader?: "wounded" | "killed" } {
-  const by = (danger / USUAL_DANGER) * (toll.warned ? WARNED_COSTS : toll.sitting ? SITTING_COSTS : 1) * (1 + (MORE_ON_SHORE * Math.max(0, Math.min(party, OURS_WITH_THEM + MANY) - LANDED)) / (OURS_WITH_THEM + MANY - LANDED)), most = Math.floor(party * MOST), him = leader === undefined ? undefined : leader < danger / 20 ? "killed" as const : leader < danger / 5 ? "wounded" as const : undefined;
+  const by = (danger / USUAL_DANGER) * (toll.warned ? WARNED_COSTS : toll.sitting ? SITTING_COSTS : 1) * (1 + (MORE_ON_SHORE * Math.max(0, Math.min(party, PARTY_FULL) - LANDED)) / (PARTY_FULL - LANDED)), most = Math.floor(party * MOST), him = leader === undefined ? undefined : leader < danger / 20 ? "killed" as const : leader < danger / 5 ? "wounded" as const : undefined;
   const killed = Math.max(him === "killed" ? 1 : 0, Math.min(Math.round(most / 4), Math.round(TOLL.killed * by * (0.5 + toll.killed / 100)))), wounded = Math.max(him === "wounded" ? 1 : 0, Math.min(most - killed, Math.round(TOLL.wounded * by * (0.5 + toll.wounded / 100))));
   return { killed, wounded, ...(him ? { leader: him } : {}) };
 }
@@ -158,8 +158,8 @@ export interface RaidCame {
 export const SENT = 20;
 /** All who were on shore: those landed, and any whom he sent after them. */
 export const landedIn = (n: RaidNight, p: Pick<RaidPlan, "then">): number => partyOf(n.royalists ?? 0).all + (p.then === "more" ? SENT : 0);
-/** Who fell, if so many marines were landed. */
-export const lostAshoreBy = (n: RaidNight, p: RaidPlan, c: RaidCame, marines: number): LostMen => shareLost(c, marines, landedIn(n, p), n.dice.fell, partyOf(n.royalists ?? 0).theirs);
+/** Who fell, if she has so many marines lent to her: those of them who landed. */
+export const lostAshoreBy = (n: RaidNight, p: RaidPlan, c: RaidCame, marines: number): LostMen => shareLost(c, marinesLanded(marines, partyOf(n.royalists ?? 0)), landedIn(n, p), n.dice.fell, partyOf(n.royalists ?? 0).theirs);
 
 /** What twenty more to be hit add to the danger, for a party that is fighting or followed. */
 const MORE_TO_HIT = 12;

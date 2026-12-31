@@ -141,12 +141,12 @@ describe("the raid after the T90 UAT (BA9e)", () => {
     const w = offTheCove(2, "jolly-boat");
     openCouncil(w, {});
     expect(w.council!.plan.boats).toEqual(["jolly-boat"]);
-    expect(councilOptions(w, "men")).toEqual([10]);
-    expect(w.council!.plan.men).toBe(10);
+    expect(councilOptions(w, "men")).toEqual([12]);
+    expect(w.council!.plan.men).toBe(12);
     w.council!.plan.place = "cove";
     expect(carryOn(w).ok).toBe(true);
     expect(w.raid!.boat).toBe("jolly-boat");
-    expect(partyOf(w, RAIDERS)!.count).toBe(10);
+    expect(partyOf(w, RAIDERS)!.count).toBe(12);
   });
 
   it("with no boat alongside, carry on waits for one, and the party goes when she is (faults 4 and 10)", () => {

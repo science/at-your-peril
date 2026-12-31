@@ -25,7 +25,7 @@ A hundred was the first figure for the men on the beach. It was cut to sixty bec
 As the user settled it on 2026-12-28, after seeing the first figures. It takes the place of the first rule, by which the losses fell as the number rose.
 
 1. **The number aboard is the score, and nobody calls it one.** The first lieutenant counts them up the side. From then on it is a fact of the ship: so many aboard, so many fit. No points and no par are shown.
-2. **Fifty of them do all for a raid that can be done.** "Getting 50 men off the beach would basically max out the raid success." So at most fifty land, with twenty of ours, which is the seventy that the boats hold. The others are there for the next raid. They help by "superior numbers, local knowledge, french language, etc.": in the rules, at the wall, on the way to it, and coming off (`HELP` in `storming.ts`, ESTIMATES).
+2. **Fifty of them do all for a raid that can be done.** "Getting 50 men off the beach would basically max out the raid success." So at most fifty land, with twenty of ours, which is the seventy that the boats hold. (Since 2026-12-30 it is forty-seven, with ten of ours, in one trip of three boats, and they are worth what those were: `all-her-boats.md`, "The raid".) The others are there for the next raid. They help by "superior numbers, local knowledge, french language, etc.": in the rules, at the wall, on the way to it, and coming off (`HELP` in `storming.ts`, ESTIMATES).
 3. **A raid costs about as much whoever is in it:** "the casualities should be about the same either way, and maybe higher: 5 dead and 15 wounded per raid on average". That is the average of all raids. A quiet one costs less, and a party that is beaten off loses more (`tollOf`).
 4. **It is they who pay for it.** "90% of those losses go to Royalists until the count of royalists goes below 20, when it splits evenly between ship's crew and french soliders (until the french soliders are gone)." With none, "the injuries fall on the ship's crew entirely" (`shareLost`).
 5. **Those lost are not there for the next raid.** So a hundred are worth more than fifty over a week, though not in any one raid.
@@ -128,7 +128,7 @@ R1 to R4 change nothing in the career. R5 does, and waits for the user's word th
 `npm start the-week -- --royalists 100 [--alarmed]`; the handoff's entry has the files. With no royalists aboard nothing in the week changes.
 
 - **The dead** are brought off and buried at sea, unless the party was driven off or more than fifteen in a hundred of it were killed. Then they are left.
-- **The council.** M. de Kergoat has a seat. Fort-la-Latte is proposed only with fifty or more fit.
+- **The council.** M. de Kergoat has a seat. Fort-la-Latte is proposed only with a full party of them fit: fifty, and since 2026-12-30 forty-seven.
 - **A coast that saw her on the sand.** Every battery keeps a double guard all the week: rule 6 above. The coast's general alarm wears off as it does in any week, so that the pickup is not spoiled by it.
 - **d'Auvergne** speaks of them in private, last of all. Nothing is said of them in the admiral's letter, the papers or the career's log. His regard goes three parts in four by how many were brought off, and one by the raids (T279, "The two esteems" in `the-night-joined.md`). At a hundred he says that he will speak of it to three gentlemen in London.
 

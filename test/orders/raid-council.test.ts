@@ -11,26 +11,44 @@ import { raidLevel } from "../../src/cli/raid-level.ts";
 import { councilLines } from "../../src/present/raid-words.ts";
 
 describe("the raid's council (BA8b)", () => {
-  it("with marines aboard, offers no more seamen than the boat has room for beside them: thirty were offered, and twenty-eight went (the newcomer's mission 2)", () => {
+  it("with marines aboard, offers no more seamen than the boats have room for beside them: more were offered once than went (the newcomer's mission 2)", () => {
     const w = raidLevel(1);
     w.raidGround!.marines = 12;
     openCouncil(w);
-    expect(w.council!.plan).toMatchObject({ men: 28, marines: 12 });
+    expect(w.council!.plan).toMatchObject({ men: 30, marines: 12 });
     councilPick(w, 2);
-    expect(councilOptions(w, "men")).toEqual([20, 28]);
+    expect(councilOptions(w, "men")).toEqual([20, 30, 33]);
   });
 
-  it("with royalists going, the party has every boat, and our seamen may be forty beside the marines; without them again, no more than the one boat holds", () => {
+  it("with royalists enough the marines stay in the ship, and ten of ours go; more of ours if he will; without them again, the marines and no more than the cutter and the launch hold", () => {
     const w = raidLevel(1);
     Object.assign(w.raidGround!, { marines: 12, royalists: 50 });
     openCouncil(w);
+    expect(w.council!.plan).toMatchObject({ men: 10, marines: 0, royalists: 47 });
     councilPick(w, 2);
-    expect(councilOptions(w, "men")).toEqual([8, 20, 30, 40]);
+    expect(councilOptions(w, "men")).toEqual([10, 20, 30, 40]);
     councilPick(w, 4);
-    expect(w.council!.plan).toMatchObject({ men: 40, royalists: 50 });
+    expect(w.council!.plan).toMatchObject({ men: 40, royalists: 47 });
     royalistsGo(w, 0);
-    expect(w.council!.plan).toMatchObject({ men: 28, marines: 12 });
+    expect(w.council!.plan).toMatchObject({ men: 33, marines: 12 });
     expect(w.council!.plan.royalists).toBeUndefined();
+  });
+
+  it("the marines go as far as ours are wanted to make up the party; and the sergeant goes himself, if it is he who leads them", () => {
+    const w = raidLevel(1);
+    Object.assign(w.raidGround!, { marines: 12, royalists: 47 });
+    openCouncil(w);
+    royalistsGo(w, 16);
+    expect(w.council!.plan).toMatchObject({ men: 14, marines: 12, royalists: 16 });
+    royalistsGo(w, 25);
+    expect(w.council!.plan).toMatchObject({ men: 10, marines: 7, royalists: 25 });
+    royalistsGo(w, 47);
+    councilPick(w, 1);
+    councilPick(w, councilOptions(w, "leader").indexOf("sergeant") + 1);
+    expect(w.council!.plan).toMatchObject({ leader: "sergeant", men: 9, marines: 1, royalists: 47 });
+    councilPick(w, 1);
+    councilPick(w, 1);
+    expect(w.council!.plan).toMatchObject({ leader: "first-lieutenant", men: 10, marines: 0 });
   });
 
   it("lies among the Alerts with a button for each thing in it, the royalists the sixth when there are any", () => {

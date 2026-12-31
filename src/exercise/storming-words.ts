@@ -12,7 +12,7 @@ import type { Act, Book, Change, Line, Moment, Play, When } from "./lightbox.ts"
 import { cap, clock, leadersOf } from "./cutting-words.ts";
 import { goneOf, marinesWords } from "./lost-men.ts";
 import { MARINES_LENT } from "./promises.ts";
-import { costApart, deadOf, partyOf, THEIR_OFFICER } from "./royalists.ts";
+import { costApart, deadOf, marinesLanded, partyOf, THEIR_OFFICER } from "./royalists.ts";
 import { is, only, pruned, toldOf, type Numbers } from "./night-book.ts";
 import { ashore, byDaylight, comesOf, didOf, hoursOf, landedIn, lostAshoreBy, moonUp, plansOf, signOf, strays, waterOff, type LandingHour, type RaidCame, type RaidNight, type RaidPlan, type RaidSign } from "./storming.ts";
 import { BATTERY_PLACES } from "./week-bay.ts";
@@ -78,8 +78,8 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     (on) => t(`"They had thirty men standing to the guns when we looked in on ${on}, sir," says ${one}. "I should think that they've been told to stay there."`, `"I counted thirty of them on ${on}, sir," says ${one}, "and I'd not swear that I had them all."`),
     (on) => t(`"There was a whole company drawn up there to look at us on ${on}, sir," says ${one}, "and I don't suppose that they've been sent home."`, `"They had a company out for us on ${on}, sir," says ${one}, "with a drummer."`),
   ];
-  /** The marines that he was lent for this service (interlude.ts): seen as they go, and heard of when they are back. They are told off among the seventy, and alter nothing in the table; but those of them who fall are Sir Edmund's, and are named (lost-men.ts), and only those who are left go in again. */
-  const { marines = 0, corporal } = company.lent ?? {}, sergeant = corporal ? "corporal" : "sergeant", redcoats = marines < MARINES_LENT ? `marines, ${numberWords(marines)} of them now,` : "marines";
+  /** The marines that he was lent for this service (interlude.ts): seen as they go, and heard of when they are back. They are told off among our own who land, or stay in the ship when there are royalists enough (royalists.ts), and alter nothing in the table; but those of them who fall are Sir Edmund's, and are named (lost-men.ts), and only those who are left go in again. */
+  const { marines: lent = 0, corporal } = company.lent ?? {}, marines = marinesLanded(lent, party), sergeant = corporal ? "corporal" : "sergeant", redcoats = lent < MARINES_LENT ? `marines, ${numberWords(lent)} of them now,` : "marines";
   /** In a week by hours (T290) the hour is settled when they sit down to it, and the ship lies off the place in the dark. */
   const set = n.at !== undefined, laid = set ? "under the lamp, with the stern windows covered, for the ship is close in with the land" : "by three in the afternoon, while there is still daylight to read it by";
   // Where they land, and so how far they walk.
@@ -90,9 +90,10 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
         `${One} brings his list again, written out afresh, with ${K} behind him, and ${M} unrolls the chart of ${where} and stands the inkwell on the corner that will not lie flat.`)
         : t(`You have the chart of ${where} spread out ${laid}, and ${one} has brought a list of seventy names with a line ruled under the fiftieth.`,
         `${One} brings his list of seventy names again, written out afresh, and ${M} unrolls the chart of ${where} and stands the inkwell on the corner that will not lie flat.`)),
-      line(theirs ? t(`"${cap(numberWords(party.ours))} of ours to land, sir, and ${countWords(theirs)} of ${K}'s," he says, "and another twenty of our own to sit in the last boat alongside with their muskets, in case you should want them sent."`, `"The same rule, sir: ${numberWords(party.ours)} of ours to go, with ${countWords(theirs)} of ${K}'s, and twenty to be ready," says ${one}.`)
-        : t(`"Fifty to land, sir," he says, "and the other twenty to sit in the last boat alongside with their muskets, in case you should want them sent."`, `"The same rule, sir: fifty to go, and twenty to be ready," says ${one}.`)),
+      line(theirs ? t(`"${cap(numberWords(party.ours))} of ours to land, sir, and ${countWords(theirs)} of ${K}'s," he says, "and another twenty of our own for the cutter, with their muskets, when she has landed hers and come back, in case you should want them sent."`, `"The same rule, sir: ${numberWords(party.ours)} of ours to go, with ${countWords(theirs)} of ${K}'s, and twenty to be ready," says ${one}.`)
+        : t(`"Fifty to land, sir," he says, "and the other twenty for the cutter, with their muskets, when she has landed hers and come back, in case you should want them sent."`, `"The same rule, sir: fifty to go, and twenty to be ready," says ${one}.`)),
       line(been ? `"You know the two landing places, sir," says ${M}, "and so do they, by now."` : ground.places), line(ground.enemy), ...(looked ? [line(SEEN_BY_DAY[Math.min(2, looked.saw)]!(looked.date))] : []), ...(pilot && ground.pilot ? [line(ground.pilot)] : []),
+      ...(theirs && lent && !marines ? [line(t(`"The marines stay aboard, sir," says ${one}. "It's hands for the powder that I want, and ${K} has soldiers enough."`, `"And I'll leave the marines in the ship again, sir," says ${one}.`))] : []),
       ...(theirs ? [line(t(`"Half of my people have gone home by those lanes from a wedding, Captain," says ${K}, "and in no state to read a signpost. They will not lose the way."`, `"I have a man whose aunt lives within sight of it, Captain," says ${K}. "He will take us there, and he asks only that she should not see him."`))] : []),
       ...(n.force >= 5 ? [line(t(`"There's a sea running on every beach in the bay today, sir," says ${M}. "They'd be wet through before they landed. I'd not blame anybody who put it off."`, `"It's blowing fresh for boats again, sir," says ${M}. "I'd think twice about it."`))] : []),
     ],
@@ -178,7 +179,8 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     lines: [
       ...HOURS.map((h) => line(t(`At ${leaves(h)} the ${company.ship} lies to a mile off ${where}, with her boats in the water on the side away from the land, and ${theirs ? `${countWords(party.all)} men go down into them one at a time` : "fifty men go down into them one at a time"}. Each has a strip of white canvas tied round his left arm, so that they may know one another on shore.`,
         theirs ? `The boats are away by ${leaves(h)}, with the same white rag on every arm, and ${K} goes down the side when he has counted the last of his people into them.` : `The boats are away by ${leaves(h)}, with the same white rag on every arm, and nobody has had to be told anything twice.`), is("hour", NUMBER.hour[h]))),
-      ...(marines === 1 ? [line(t(`The one marine who is left of Sir Edmund's twelve goes down after the rest, and has a thwart to himself.`, `Sir Edmund's one marine had found his place before anybody else had found his hat.`))]
+      ...(marines && marines < lent ? [line(t(`${cap(numberWords(marines))} of Sir Edmund's marines ${marines === 1 ? "goes" : "go"} with them, and the others stand at the gangway to see them off.`, `Of the marines from the flagship ${numberWords(marines)} ${marines === 1 ? "goes" : "go"}, and the ${sergeant} has had to choose.`))]
+        : marines === 1 ? [line(t(`The one marine who is left of Sir Edmund's twelve goes down after the rest, and has a thwart to himself.`, `Sir Edmund's one marine had found his place before anybody else had found his hat.`))]
         : marines ? [line(t(`Sir Edmund's ${redcoats} go down in step, and have to be told that a ladder does not need it.`, `The ${sergeant} from the flagship had his ${redcoats} down the side before anybody else had found his hat.`))]
         : []),
       line(t(`"Two lanterns on the wall, one above the other, when we have it, sir," says ${one}. "And two rockets from you, if you want us back before we've done."`, `"Lanterns from us, sir, and rockets from you, as it was last time," says ${one}, with one leg over the side.`)),
@@ -212,14 +214,14 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
       shows: SIGNS[s].shows,
       lines: [...SIGNS[s].lines.map((w) => line(w)), line(s === "nothing"
         ? t(`"I could show a light for them to steer by, sir," he says, "but everybody on that shore would see it too. Or there are the rockets, and they'll give it up and come back to the boats, if they know where the boats are."`, `"A light would show them the way, sir, and a good many other people," he says. "Or you may call them in."`)
-        : t(`"The twenty are in the last boat, sir, and want only the word," he says. "They'd be half an hour in getting there. Or there are the rockets, and ${one} will come down to them, whatever he is in the middle of."`, `"There are twenty men in the boat, sir, and two rockets in the rack," he says. "Or you may let him alone."`))],
+        : t(`"The cutter's back, sir, with the twenty in her, and they want only the word," he says. "They'd be half an hour in getting there. Or there are the rockets, and ${one} will come down to them, whatever he is in the middle of."`, `"There are twenty men in the boat, sir, and two rockets in the rack," he says. "Or you may let him alone."`))],
       says: [{ act: "let-alone", words: t("Let him alone. He knows what he's about.", "We'll wait.") }, ...(s === "nothing" ? [{ act: "show-light", words: t("Show them a light.", "Hoist something for them to steer by.") }] : [{ act: "twenty", words: t("Send in the twenty.", "The twenty, and quickly.") }]), { act: "rockets", words: t("Send up the rockets. I want them down.", "The rockets, now.") }],
       next: decks.flatMap((d) => { const mine = of.filter((p) => deckOf(p, came.get(p)!) === d), when = only(NUMBER, mine, of); return mine.length ? [{ to: d, ...(when ? { when } : {}) }] : []; }),
     };
   }
   act("let-alone", [line(t(`Nobody says anything for some time after that, and you find that you have wound your watch twice.`, `You walk from the wheel to the taffrail and back again, and ${M} has the goodness not to count how often.`))], sets("then", "wait"));
   act("rockets", [line(t(`The two rockets go up one after the other, and by the light of them everybody on deck is seen to be looking up with his mouth open.`, `The rockets go up, and the whole bay has a look at you.`))], sets("then", "signal"));
-  act("twenty", [line(t(`The last boat is away before you have finished saying it, for the twenty have been sitting in her for an hour with their hands under their arms to keep them warm.`, `They are gone in a moment, twenty men and the boatswain, and pull a good deal faster than they were told to.`))], sets("then", "more"));
+  act("twenty", [line(t(`The cutter is away before you have finished saying it, for the twenty have been sitting in her for an hour with their hands under their arms to keep them warm.`, `They are gone in a moment, twenty men and the boatswain, and pull a good deal faster than they were told to.`))], sets("then", "more"));
   act("show-light", [line(t(`A lantern is run up to the main-topgallant masthead, and after it another, so that nobody can mistake it for a star.`, `You have lanterns hoisted in the main rigging, and there is light enough on deck to read by.`))], sets("then", "light"));
 
   // What is seen of the end of it.
