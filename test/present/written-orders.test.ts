@@ -5,7 +5,7 @@ import { createSession, execute } from "../../src/cli/session.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
 import { writtenOrders } from "../../src/present/written-orders.ts";
 
-const LEVELS = ["landing", "pickup", "landing-patrol", "pilots-channel", "cliff-path", "pickup-watched", "false-lights", "called-on-deck", "anchorage", "raid", "raid-night"];
+const LEVELS = ["landing", "pickup", "landing-patrol", "pilots-channel", "cliff-path", "pickup-watched", "false-lights", "called-on-deck", "boarders", "anchorage", "raid", "raid-night"];
 
 describe("the written orders on the page", () => {
   it.each(LEVELS)("%s: every paragraph has its heading, no two alike, and nothing that `orders` prints is left out", (name) => {

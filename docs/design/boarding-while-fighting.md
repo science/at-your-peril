@@ -274,6 +274,19 @@ Each is begun with the men, the losses and the officers that its account gives a
 - A beaten rush costs the boarders' ship about three men for one.
 - The *Antelope* is carried in the end 85 times in 100. In truth 24 men beat off 61, three times. That is the kind of fight that gets into a history, and is left as it is too.
 
+## The level's own figures
+
+These belong to the level and not to the model of the fight. They were written after the first measure of the model, and before the level's plans were measured. All are estimates.
+
+- **A party is ready a minute after it is called** (`MUSTER_S`). Men who are told off for it beforehand have to put down a rammer, take a cutlass and cross a deck.
+- **Mr Lisle's party is 36:** two men from each of nine guns in play, and eighteen from the braces. **The boatswain's is 28.** A brig of this size sent 40 to 60 of 121, all told.
+- **Her captain calls his people from their guns 40 s after he sees ours formed,** if he is a careful man (six in ten are), and sends them back a minute after there is nothing to see.
+- **A gun with half its hands is served at half the rate** (`DeckGun.full`). Two men can work a 6-pounder, slowly.
+- **Men cutting under our told muskets do three tenths as much** (`PART.covered`). In the *Ambuscade* musketry kept men from the work altogether.
+- **Our own axes cut a lashing in about three seconds** once the word is given (`PART.axes`, 20 to the minute; her people, fired at and in a crowd, take ten minutes, `PART.cut`). Nobody hinders ours.
+- **News from her forecastle is a quarter of a minute old** (`RUNNER_S`).
+- **With nothing told for two minutes** the first lieutenant says how it stands (`LULL_S`), so that waiting is never silence.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.

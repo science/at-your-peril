@@ -1455,7 +1455,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
         const told = s.aimsTold !== undefined && world.t - s.aimsTold < AIMS_KEPT, task = taskAnswer(world, told);
         if (!told) s.aimsTold = world.t;
         if (task !== null) toldStep(world, task);
-        return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken("master", advice(s))];
+        return [...deckSaid, task !== null || s.clock.world.handToHand ? spoken("first-lieutenant", task ?? advice(s)) : spoken("master", advice(s))];
       }
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
       if (compiled.ask === "party" && compiled.of === "way-off") return [...deckSaid, spoken("first-lieutenant", wayOffAnswer(world))];

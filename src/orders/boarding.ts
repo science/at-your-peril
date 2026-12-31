@@ -50,6 +50,8 @@ export interface HandToHand {
   /** Told once. */
   told: Record<string, number>;
   /** News on its way to the quarterdeck. */
+  /** What he last advised in a lull, so that he does not say it all again. */
+  mind?: Counsel;
   news: { at: number; data: Record<string, unknown>; significance: 1 | 2 | 3 }[];
   /** How far off his guess of her numbers is: one draw for the fight. */
   guess: number;
@@ -267,12 +269,26 @@ export function assess(b: HandToHand): { seen: number; aft: number; formed: bool
   return { seen, aft, formed: !!b.called, soon: aft >= 14 && down * b.guess < 0.35 };
 }
 
+/** What the first lieutenant would have the captain do now, by what he can see: `present/boarding-words.ts` says it. */
+export type Counsel = "apart" | "lash" | "back-up" | "fight-on" | "no-more" | "soon" | "second" | "go";
+export function counsel(b: HandToHand): Counsel {
+  const f = b.fight, first = bandState(b, "first"), second = bandState(b, "second"), may = (x: string) => x !== "gone" && x !== "over";
+  if (f.apart) return "apart";
+  if (overThere(f)) return f.lashings.length < 2 && !f.lashing ? "lash" : may(second) ? "back-up" : "fight-on";
+  const men = (x: Band, called: string, told: number) => (called === "stations" || called === "coming" ? told : called === "gone" ? 0 : partyBy(f, x)?.men ?? 0);
+  const one = men("first", first, FROM_THE_GUNS + TRIMMERS_FIRST), two = men("second", second, SECOND), a = assess(b);
+  // Two and a half to one is more than he would send anybody against.
+  if (one + two < 10 || a.seen > 2.5 * (one + two)) return "no-more";
+  if (a.soon) return "soon";
+  return one < 24 && second === "stations" ? "second" : "go";
+}
+
 /** One step of it, and what is told. */
 export function stepBoarding(world: World, dt: number): GameEvent[] {
   const b = world.handToHand;
   if (!b) return [];
   const f = b.fight, t = world.t, out: GameEvent[] = [];
-  const tell = (data: Record<string, unknown>, significance: 1 | 2 | 3 = 1, stop = false, who = "first-lieutenant"): void => { if (stop || significance > 1) b.told.last = t; out.push({ t, type: "DeckFight", significance, data: { who, ...data, ...(stop ? { stop } : {}) } }); };
+  const tell = (data: Record<string, unknown>, significance: 1 | 2 | 3 = 1, stop = false, who = "first-lieutenant"): void => { if (stop || significance > 1) { b.told.last = t; if (data.what !== "lull") delete b.told.lulls; } out.push({ t, type: "DeckFight", significance, data: { who, ...data, ...(stop ? { stop } : {}) } }); };
   lieAlongside(world, b, dt);
   if (b.ended) return out;
   if (b.told.began === undefined) { b.told.began = t; tell({ what: "opening" }, 2, true); }
@@ -292,7 +308,11 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   const r = ours(world).rulings, c = boardingCost(b); // the surgeon's count is of all her people
   if (r) { const before = Math.round(c.before / 3); r.killed = before + c.killed; r.wounded = c.before - before + c.wounded; }
   // Nothing new these two minutes: how it stands, and what he would do.
-  if (!f.over && t - (b.told.last ?? t) >= LULL_S) tell({ what: "lull" }, 2, true);
+  if (!f.over && t - (b.told.last ?? t) >= LULL_S * Math.min(3, 1 + (b.told.lulls ?? 0))) {
+    const mind = counsel(b), again = b.mind === mind;
+    b.mind = mind; b.told.lulls = (b.told.lulls ?? 0) + 1;
+    tell({ what: "lull", ...(again ? { again } : {}) }, 2, true);
+  }
   if (f.over && !b.ended) finish(world, b, tell);
   return out;
 }
@@ -335,7 +355,7 @@ function said(b: HandToHand, t: number, e: FightEvent, tell: Tell): void {
   switch (e.type) {
     case "over-first": if (mine) tell({ what: "over-first", band, way: e.way, at: e.to.place }, 2); return;
     case "over-all": if (mine) tell({ what: "over-all", band, men: p!.men }, 1); return;
-    case "hang-back": if (mine) tell({ what: "hang-back", band, over: across(p!), leader: !!p!.leader?.up }, 2, true); return;
+    case "hang-back": if (mine) tell({ what: "hang-back", band, over: across(p!), leader: !!p!.leader?.up, bows: p!.at.place === "forecastle" || (p!.task.kind !== "home" && "to" in p!.task && p!.task.to.place === "forecastle") }, 2, true); return;
     case "contact": return;
     case "taken-place": {
       if (e.at.deck !== "hers") return;
@@ -356,7 +376,7 @@ function said(b: HandToHand, t: number, e: FightEvent, tell: Tell): void {
     case "captain-down": if (e.side === "hers") tell({ what: "captain-down" }, 2); return;
     case "grape":
       if (e.side === "ours") tell({ what: "grape-ours", at: e.at.place, struck: Math.round(e.struck * b.guess), left: seenIn(b, e.at) }, 2);
-      else { const n = (b.told.hit ?? 0) + 1; b.told.hit = n; tell({ what: "grape-hers", at: e.at.place, struck: e.struck, formed: ["first", "second"].some((id) => { const q = partyBy(f, id); return !!q && !q.gone && !q.lying && menIn(q, e.at) > 0; }) }, e.struck >= 4 ? 2 : 1); }
+      else { const n = (b.told.hit ?? 0) + 1; b.told.hit = n; tell({ what: "grape-hers", at: e.at.place, struck: e.struck, formed: ["first", "second"].some((id) => { const q = partyBy(f, id); return !!q && !q.gone && !q.lying && !q.crossing && menIn(q, e.at) > 0; }) }, e.struck >= 4 ? 2 : 1); }
       return;
     case "colours-down": if (e.side === "hers") tell({ what: "colours" }, 2); return;
     case "lashing-parted": tell({ what: "lashing", left: e.left, over: overThere(f), aft: e.lashing === "after" }, 2, e.left === 0); return;

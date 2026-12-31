@@ -472,14 +472,15 @@ function fire(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
 /** One round of grape into a place: whoever stands there. */
 export function grape(f: DeckFight, by: Side, s: Spot, rng: Rng, ev: FightEvent[]): number {
   let struck = 0;
+  const came: FightEvent[] = []; // what it did is told after it
   for (const p of f.parties) {
     const here = menIn(p, s);
     if (!here) continue;
     const share = p.lying ? GRAPE.lying : p.guns ? GRAPE.spread : GRAPE.crowded, n = Math.min(GRAPE_MOST - struck, about(here * share * (0.5 + rng.next()), rng));
-    strike(f, p, s, n, rng, ev);
+    strike(f, p, s, n, rng, came);
     struck += n;
   }
-  ev.push({ type: "grape", side: by, at: s, struck });
+  ev.push({ type: "grape", side: by, at: s, struck }, ...came);
   shock(f, other(by), "raked", rng, ev, (p) => menIn(p, s) > 0);
   return struck;
 }

@@ -40,6 +40,10 @@ to draw soldiers off. The lexicon reads "draw them off (to the westward)", "make
 **The false lights (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if the false lights join mission 3. Intent `{ kind: "night-signal"; what: "make" | "add" | "cask" | "slate" | "who" | "between"; target?: string; call?: "rocket" | "lanterns"; guns?: number; means?: "hold" | "starboard" | "larboard" | "bring-to" }`:
 a French night signal made back to them. The lexicon reads "send up a rocket and fire three guns", "two lanterns and one gun", "make their signal to turn to starboard (with a rocket)", "fire another gun", "put a cask over with a lantern", "what does the slate say", "who would take us for the admiral", "put us between them and their admiral" (fixture groups `night-*`). Jev: one verb `night_signal` ("counterfeit the enemy fleet's night signal with rockets, lanterns and guns, or ask what is known of it"), the rest read from the words. Listed in `WAITING_FOR_RERECORD` until the run.
 
+**Boarding a ship that still fights (2026-12-30), a prototype level, not in the career.** To be taught to Jev only if the deck fight joins a mission. Intent `{ kind: "deck-fight"; what; who?; at? }`, read by the lexicon
+only while an enemy is fast alongside (`src/command/boarding-orders.ts`; `ParseContext.fast`). `what` is one of stand-by, lie-down, stand-up, away, hold, recall, grape, cease, muskets, how, keep-fast, cut-clear and lead; `who` is the first party, the second
+or the marines; `at` is the part of her deck. Jev: one verb for each `what`, and asked only with an enemy fast, so that "fire" and "cast off" keep their meaning at sea. Fixture groups `fast-*`, with no Jev lines until then.
+
 ## Done
 
 **The run of 2026-12-30** (Jev alone, within the user's budget). Six new verbs: `embark`, `ask_boat`, `boat_gun`, `sound_men_first`, `rock_light`, `ask_heading`; the older verbs' descriptions widened for all that
