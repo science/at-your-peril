@@ -264,6 +264,8 @@ export interface SeenThing {
    * it; it is not a thing to be made out. She is in the frame however little of her shows over the rail.
    */
   alongside?: "larboard" | "starboard";
+  /** A boat of ours in tow astern of us (T289): her people know it, and she is in the frame by night as by day. */
+  towed?: true;
   /** Who are in her or getting in, as she lies there: "the four getting in" (seats.ts). */
   doing?: string;
   /**
@@ -466,7 +468,8 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     // Our boat on her boat rope (T122): marked where she lies and on which side, seen or not over the rail.
     const rope = me.boatRope?.vessel === v.id ? me.boatRope : heldAtSide(v) ? boatOfficerOf(v)!.work!.side! : null;
     const target = vesselTarget(v), s0 = seeing(world, me, "deck", target);
-    const s = rope && s0.clarity <= 0 ? { ...s0, clarity: 1, air: Math.max(s0.air, 1), hidden: 0 } : s0;
+    const o = boatOfficerOf(v), towed = o?.duty === "in-tow" && o.towedBy === me.id;
+    const s = (rope || towed) && s0.clarity <= 0 ? { ...s0, clarity: 1, air: Math.max(s0.air, 1), hidden: 0 } : s0;
     if (s.clarity <= 0) continue;
     const named = knownByName(world, me, v.id);
     const k = me.known?.list[v.id];
@@ -501,6 +504,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
       const fired = herFireShort(world, v);
       if (fired && me === ours(world)) base.study.fired = fired;
     }
+    if (towed) base.towed = true;
     if (rope) { base.alongside = rope.y > 0 ? "starboard" : "larboard"; const doing = sideWords(world, v.id); if (doing) base.doing = doing; }
     things.push(base);
   }

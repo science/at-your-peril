@@ -997,6 +997,14 @@ function drawWrecks(s: Scene, c: Camera, v: ShipFrame, frame: Frame): void {
  * its strength, red past four fifths; dashed while it is being passed. The tension in the label.
  */
 function drawTows(s: Scene, c: Camera, frame: Frame): void {
+  // Our boats astern, each on her painter from our stern to her bow (T289).
+  const ends = (x: ShipFrame, sign: 1 | -1) => { const a = (x.pose.heading * Math.PI) / 180, half = (sign * x.dims.lwl) / 2; return { x: x.pose.x + Math.sin(a) * half, y: x.pose.y + Math.cos(a) * half }; };
+  for (const own of frame.ships) for (const b of own.boats ?? []) {
+    const boat = b.towed && frame.ships.find((x) => x.id === b.id);
+    if (!boat) continue;
+    const a = worldToScreen(c, ends(own, -1)), z = worldToScreen(c, ends(boat, 1));
+    s.world.moveTo(a.x, a.y).lineTo(z.x, z.y).stroke({ width: 1, color: 0xd9c7a0, alpha: 0.8 });
+  }
   for (const t of frame.tows ?? []) {
     const a = worldToScreen(c, t.from), b = worldToScreen(c, t.to), share = t.tension / t.strength;
     const color = t.passing ? 0xadb5bd : share > 0.8 ? 0xff6b6b : share > 0.5 ? 0xffa94d : 0x8ce99a;

@@ -743,7 +743,7 @@ function drawFrame(f: PovFrame, wall: number): void {
 
   drawThings(f, wall);
   nightShow.update(f, onDeck ? f.night : undefined, flashShow.at(wall), camera, window.innerHeight, (x, z) => sea.heightAt(x, z));
-  anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z));
+  anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z), (id) => shapeDrawn(id)?.hull.lwl ?? 7);
   landView.place(f.land);
   woodsView.place(landView.sent, f.land);
   // The light gone, they are drawn still, and that is all: no names, and nothing for the glass (the user, 2026-12-28). The light that falls on the rock is for his own eye (2026-12-29).
@@ -1222,7 +1222,7 @@ function drawLabels(f: PovFrame): void {
     for (const t of f.things) {
       // The range as the deck judges it, never the true one; none when she is hull down.
       // Our boat alongside (T122): which side of us she lies, plain at a glance, not a range.
-      const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}${t.doing ? `, ${t.doing}` : ""}` : t.range === null ? "hull down" : rangeWords(t.range);
+      const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}${t.doing ? `, ${t.doing}` : ""}` : t.towed ? "in tow" : t.range === null ? "hull down" : rangeWords(t.range);
       const top = markHeight(t);
       // Every thing the ship knows, vessel or mark, is marked at the edge when out of the picture or the glass.
       const did = f.night?.did[t.id], inLine = !!f.night?.inLine.includes(t.id);

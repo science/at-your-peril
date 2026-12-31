@@ -460,6 +460,8 @@ export interface BoatFrame {
   stage: BoatStage;
   /** Afloat and lying alongside on her boat rope. Afloat, she is also a vessel in `ships` under the same id. */
   alongside?: true;
+  /** In tow astern of the ship on her painter (added 2026-12-30). */
+  towed?: true;
   /** She has the ship's line and is being hauled in to her place alongside (added 2026-12-06). */
   hauling?: true;
   /** The hoisting in hand: its stage and the seconds it has still to run as things are. */
@@ -1170,11 +1172,12 @@ function boatFrames(world: World, v: Vessel): BoatFrame[] {
   const work = boatWorkInHand(v.boats);
   // A boat being cleared away (T37) is still stowed, and shown for her work.
   return Object.entries(v.boats.boats).filter(([id, b]) => b.stage !== "stowed" || work?.boat === id).map(([id, b]): BoatFrame => {
-    const duty = boatOfficerOf(world.ships.find((x) => x.id === id))?.duty;
+    const o = boatOfficerOf(world.ships.find((x) => x.id === id)), duty = o?.duty;
     return {
       id, name: boatName(v.cls, id), stage: b.stage,
       ...(v.boatRope?.vessel === id && !v.boatRope.to ? { alongside: true as const } : {}),
       ...(v.boatRope?.vessel === id && v.boatRope.to ? { hauling: true as const } : {}),
+      ...(o?.duty === "in-tow" && o.towedBy === v.id ? { towed: true as const } : {}),
       ...(work?.boat === id ? { work: { kind: work.kind, stage: work.stage, left: work.left } } : {}),
       ...(duty ? { duty } : {}),
     };

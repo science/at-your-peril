@@ -3,7 +3,7 @@
  * hawse and lying flat on the bottom at the anchor; a hawser to the launch laying one out sags into the water.
  */
 import { describe, expect, it } from "vitest";
-import { cablePoints, hawserPoints } from "../../tools/deck/src/anchors3d.ts";
+import { cablePoints, hawserPoints, painterPoints } from "../../tools/deck/src/anchors3d.ts";
 
 describe("the cable drawn (A11)", () => {
   it("leaves the hawse at its height, and ends on the bottom at the anchor's distance along the bearing", () => {
@@ -47,5 +47,15 @@ describe("the cable drawn (A11)", () => {
     expect(p[0]).toEqual({ x: 0, y: 3, z: 0 });
     expect(p.at(-1)).toEqual({ x: 0, y: 0.5, z: -100 });
     expect(Math.min(...p.map((q) => q.y))).toBeLessThan(0);
+  });
+});
+
+describe("a boat's painter (T289)", () => {
+  it("runs from our taffrail to her stem, sagging between, and never under the water", () => {
+    const p = painterPoints({ x: 0, y: 2.6, z: 0 }, { x: 0, y: 0.6, z: 15 });
+    expect(p[0]).toEqual({ x: 0, y: 2.6, z: 0 });
+    expect(p.at(-1)!.z).toBe(15);
+    expect(p[12]!.y).toBeLessThan(1.6);
+    expect(Math.min(...p.map((q) => q.y))).toBeGreaterThan(-0.05);
   });
 });

@@ -8,6 +8,8 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { toKnots } from "../../src/core/units.ts";
 import { waiting } from "../../src/crew/boats.ts";
 import { officerOf } from "../../src/orders/boat-officer.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
+import { captainFrame } from "../../src/present/captain-frame.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
 import { createWorld, ours, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
@@ -97,6 +99,16 @@ describe("three in tow", () => {
       for (const b of ["cutter", "jolly boat", "launch"]) expect(said.toLowerCase()).toContain(`the ${b}`);
       expect(said).not.toMatch(/launch[^.]*aboard/);
     }
+  }, 60_000);
+
+  it("each is in the captain's frame, in tow, by day and in the dark, and in the god view's", () => {
+    const s = towed(), w = world(s);
+    const seen = () => captainFrame(w).things.filter((t) => t.towed).map((t) => [t.id, t.clarity > 0]);
+    expect(seen()).toEqual([[CUTTER, true], [JOLLY, true], [LAUNCH, true]]);
+    const c = channel(), n = world(c); n.t = 11.5 * 3600; // half past seven in the evening, in November
+    say(c, "heave to"); say(c, "tow all three boats"); until(c, (x) => inTow(x).length === 3, 2400);
+    expect(captainFrame(n).things.filter((t) => t.towed).map((t) => t.name)).toEqual(["the cutter", "the jolly boat", "the launch"]);
+    expect(snapshot(w).ships[0]!.boats!.filter((b) => b.towed).map((b) => b.id).sort()).toEqual([CUTTER, JOLLY, LAUNCH]);
   }, 60_000);
 
   it("each has her own drag, and three cost her more way than one", () => {

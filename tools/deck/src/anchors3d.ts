@@ -42,7 +42,19 @@ export function hawserPoints(from: V3, to: V3): V3[] {
   });
 }
 
+/** A boat's painter, from our taffrail to her stem: slack between the two, and just touching the water at the most (T289). */
+export function painterPoints(from: V3, to: V3): V3[] {
+  const sag = Math.max(0, Math.min(1.2, (from.y + to.y) / 2 - 0.05));
+  return Array.from({ length: SEGMENTS + 1 }, (_, i) => {
+    const u = i / SEGMENTS;
+    return { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - sag * 4 * u * (1 - u), z: from.z + (to.z - from.z) * u };
+  });
+}
+
 interface Rope { mesh: THREE.Mesh; key: string }
+
+/** The painters' ends stand this high above the water (m): our taffrail, and a boat's stem. */
+const TAFFRAIL_UP = 2.6, STEM_UP = 0.6;
 
 /** The gear in the scene, kept from frame to frame and rebuilt only when it moves. */
 export class AnchorGear {
@@ -58,7 +70,7 @@ export class AnchorGear {
    * Draw the gear as the frame gives it: `lwl` her length on the waterline (m), `heading` hers, `things` what is in
    * sight (for the launch), `heightAt` the sea's height under a point of the scene.
    */
-  update(gear: readonly AnchorSeen[], things: readonly SeenThing[], lwl: number, heading: number, heightAt: (x: number, z: number) => number): void {
+  update(gear: readonly AnchorSeen[], things: readonly SeenThing[], lwl: number, heading: number, heightAt: (x: number, z: number) => number, lengthOf: (shape: string) => number = () => 7): void {
     const yaw = yawOf(heading), ropes = new Set<string>(), buoys = new Set<string>(), rings = new Set<string>();
     const end = (lead: "bow" | "stern" | undefined): V3 => {
       const [x, y, z] = bodyToScene(((lead === "stern" ? -1 : 1) * lwl) / 2, 0, HAWSE_UP, yaw);
@@ -92,6 +104,14 @@ export class AnchorGear {
         }
       }
     }
+    // Our boats astern, each on a painter of her own: led side by side from the taffrail, so that one is told from another.
+    const towed = things.filter((t) => t.towed);
+    towed.forEach((t, i) => {
+      const [fx, fy, fz] = bodyToScene(-lwl / 2, (i - (towed.length - 1) / 2) * 0.8, TAFFRAIL_UP, yaw), [bx, by, bz] = bodyToScene(lengthOf(t.shape) / 2, 0, STEM_UP, yawOf(t.heading)), key = `painter-${t.id}`;
+      const from = { x: fx, y: fy, z: fz }, to = { x: t.dx + bx, y: by + heightAt(t.dx, -t.dy), z: -t.dy + bz };
+      this.rope(key, [from.x, from.z, to.x, to.y, to.z].map((n) => n.toFixed(1)).join(","), () => painterPoints(from, to), 0.035);
+      ropes.add(key);
+    });
     for (const [k, r] of this.ropes) if (!ropes.has(k)) { this.scene.remove(r.mesh); r.mesh.geometry.dispose(); this.ropes.delete(k); }
     for (const [k, b] of this.buoys) if (!buoys.has(k)) { this.scene.remove(b.root); b.dispose(); this.buoys.delete(k); }
     for (const [k, r] of this.rings) if (!rings.has(k)) { this.scene.remove(r); r.geometry.dispose(); this.rings.delete(k); }
