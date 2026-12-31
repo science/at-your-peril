@@ -61,6 +61,7 @@ The rules are `the-wounded-first.md`. Jersey and the week after are another work
 - **What is told** (`beach-seen.ts`; the words in `present/wounded-words.ts`): the event `FerryStory`. `kergoat` stops the clock at every rate (significance 3); the others are told in passing, each once (`Ferried.seenDone`). Where he is stands in `Ferried.leader`. The counts have the hurt in `FerryCount`'s `hurt`.
 - **"Send the sound men first"** is the intent `sound-first` (`src/command/hurt-words.ts`, `soundFirst`): answered, and nothing changes. It waits for its Jev verb in `rerecord-queue.md`.
 - **The night's result:** `ChannelNight.hurt` beside `brought` (`src/cli/channel-night.ts`).
+- **The last load in the launch** (`src/orders/launch-full.ts`): `Ferried.towed` is how many of those counted in `aboard` are in her astern; `inLaunch(world)` asks it. `staysInHer` is when she is not emptied, and `haveThemUp` has them out of her, by the same stage `emptying` as any load. The deck draws those who are up the side only (`brought` in `captain-frame.ts`), and draws the others in her.
 - **The god view** has the beach as it is, before the captain knows it (`FerryFrame.hurt`).
 - **To measure a night:** `scripts/channel-all-boats.ts` (from the booms, cleared away, or in tow) and `scripts/channel-as-told.ts`.
 

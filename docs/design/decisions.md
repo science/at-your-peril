@@ -27,7 +27,9 @@ The user's rules are in `the-wounded-first.md`: a hundred and eighty men, a hund
 - **The ship does not know it till the first load is alongside.** Until then every officer reckons with the hundred and twenty sound men of whom Captain d'Auvergne spoke, and the counts say so. The boats at the beach find it as it is.
 - **The doctor and the three sisters take up no seat and no time,** and are in no count. They come off with M. de Kergoat in the first boat that brings anybody.
 - **M. de Kergoat goes back in the next boat in,** and is told of as aboard again when the last load is up. From outside the sands there may be no other boat, and he says that he will go if there is.
-- **He is asked for nothing by the captain.** The sound men ordered first is answered by whoever is there: M. de Kergoat himself, or the first lieutenant when he is ashore.
+- **The captain cannot persuade him.** The sound men ordered first is answered by whoever is there: M. de Kergoat himself, or the first lieutenant when he is ashore.
+- **The last load may stay in the launch** (`src/orders/launch-full.ts`): when she comes up with the ship outside the bar, with sound men in her, and there is nobody more that she could fetch. The first lieutenant drops her astern with them in her and says so then, and not before. They are counted as brought off.
+  With any of the hurt in her she is emptied, for they are not to lie a night in an open boat. Any other order for her has them up the side first.
 
 ## 2026-12-30: the raiding week goes by hours, on a plan laid off on the chart (T290)
 
