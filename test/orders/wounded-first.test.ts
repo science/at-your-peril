@@ -92,3 +92,11 @@ describe("the night's result", () => {
     expect(channelNight(s)).not.toHaveProperty("hurt");
   });
 });
+
+describe("what the career hears of a night that brought nobody", () => {
+  it("none of them hurt, and not that nothing is known of it: a missing number is a game kept from before", () => {
+    const { s, w } = down(); w.service!.ended = "landed"; s.dayEnded = true;
+    expect(channelNight(s)).toMatchObject({ landed: true, brought: 0, hurt: 0 });
+    delete ferried(w).unknown; expect(channelNight(s)).not.toHaveProperty("hurt");
+  });
+});
