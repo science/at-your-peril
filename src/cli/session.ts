@@ -53,7 +53,7 @@ import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } f
 import { gunRangeAnswer, type GunsAsked } from "../orders/gun-range.ts";
 import { gunsBearAnswer, gunsReadyAnswer } from "../present/gun-answers.ts";
 import { quartersAnswer, struckAnswer } from "../present/state-answers.ts";
-import { plainStep } from "../present/plain-step.ts";
+import { escortInHand, plainStep } from "../present/plain-step.ts";
 import { trialAdvice } from "../present/trial-advice.ts";
 import { firstAnswer, nextStepAdvice, weatherlyAdvice } from "../present/advice.ts";
 import { raidCloseAnswer, royalistsAnswer } from "../present/raid-answers.ts";
@@ -3187,6 +3187,8 @@ function hisAdvice(s: Session): string | null {
   if (ground) return ground;
   const aim = underWayAim(world);
   if (aim) return `I'm getting her under way, sir: I'll ${aim}.`;
+  // One of them within reach of our guns already: what to do about her, and no more of whom to begin with (docs/review/mission-1-newcomer.md).
+  if (escortInHand(world) && plainStep(world)) return null;
   // Both escorts to fight: which he would not leave till last (T171), before what he is about.
   const foes = weatherlyAdvice(world);
   if (foes) return foes;

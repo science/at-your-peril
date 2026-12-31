@@ -49,6 +49,19 @@ describe("the convoy lost to sight", () => {
   it.each([10, 150])("last seen %i degrees off the wind, he is told yes and does not ask again within the half hour", (off) => {
     expect(yesTo(createSession(lost(off), { autoPause: "off" }), "convoy-lost", 1800)).toBe(1);
   });
+  // The stranger's first play (docs/review/mission-1-newcomer.md): asked at 12:44, told yes, and asked again at 12:45 while the hands were wearing her to it.
+  it.each([-90, 100, 150])("nor while the ship is wearing round to the course he was told (%i degrees off the wind)", (off) => {
+    const w = lost(off), us = ours(w), away = norm360(w.wind.meanDir - Math.sign(off) * 70);
+    us.ship.heading = away;
+    issueOrder(w, { kind: "steer", heading: away });
+    expect(yesTo(createSession(w, { autoPause: "off" }), "convoy-lost", 1800)).toBe(1);
+  });
+  it("and asks for no course that she is steering already", () => {
+    const w = lost(150), us = ours(w), there = norm360(w.wind.meanDir + 150);
+    us.ship.heading = there;
+    issueOrder(w, { kind: "steer", heading: there });
+    expect(yesTo(createSession(w, { autoPause: "off" }), "convoy-lost", 1800)).toBe(0);
+  });
 });
 
 describe("an enemy under our stern", () => {

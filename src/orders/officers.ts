@@ -209,7 +209,11 @@ export const REASK_GAP = 60;
 /** Whether our ship is doing yet what an officer proposed and the captain agreed to: steering the course, lying hove to, or under the very order. */
 function underItYet(world: World, did: OrderSpec): boolean {
   const { crew, order } = ours(world), helm = crew.helm.order;
-  if (did.kind === "steer") return helm.kind === "course" && Math.abs(norm180(helm.heading - did.heading)) < 1 && !(crew.manoeuvre && !crew.manoeuvre.done);
+  if (did.kind === "steer") {
+    // The hands wearing or tacking her to that very course are at it (mission-1-newcomer.md: asked again a minute after the yes, in the middle of the wear).
+    if (order?.status === "active" && order.spec.kind === "steer" && order.spec.heading === did.heading) return true;
+    return helm.kind === "course" && Math.abs(norm180(helm.heading - did.heading)) < 1 && !(crew.manoeuvre && !crew.manoeuvre.done);
+  }
   if (did.kind === "heave-to") return crew.manoeuvre?.kind === "heave-to";
   return order?.status === "active" && order.spec.kind === did.kind && JSON.stringify(order.spec) === JSON.stringify(did);
 }

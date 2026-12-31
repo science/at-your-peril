@@ -1844,7 +1844,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     }
     case "convoy-lost": {
       const h = Number(f.hours);
-      return end(`Nothing has been seen of the convoy ${h <= 1 ? "this hour" : `these ${countWords(h)} hours`}, sir${f.bearing ? `: they were last seen ${compassWords(Number(f.bearing))} of us, and she can't lie that` : ""}.`);
+      return end(`Nothing has been seen of the convoy ${h <= 1 ? "this hour" : `these ${countWords(h)} hours`}, sir${f.bearing ? `: they were last seen ${compassWords(Number(f.bearing))} of us${f.beat ? ", and she can't lie that" : ""}` : ""}.${f.there ? " We're steering for it now." : ""}`);
     }
     case "close-to-hail":
       return `We're ${f.cables === "1" ? "a cable" : `${countWords(Number(f.cables))} cables`} from her, sir. Shall I close her?`;

@@ -10,7 +10,9 @@ import { execute, type Session } from "../../src/cli/session.ts";
 import { askTold, type CareerStore } from "../../src/cli/saves.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
-import { ours } from "../../src/orders/world.ts";
+import { ours, stepWorld } from "../../src/orders/world.ts";
+import { keepKnown } from "../../src/orders/known.ts";
+import { knowTheFrench } from "../support/briefed.ts";
 import { CABLE } from "../../src/core/units.ts";
 
 const ASKED = ["what do I do now?", "I'd welcome your advice on our situation"];
@@ -74,7 +76,7 @@ describe("the first command: a plain first step", () => {
   it("at the start: close with the warships, and sink or capture them; not yet made out", () => {
     for (const q of ASKED) {
       const said = say(start("first-command").session, q);
-      expect(said, q).toContain("We could close with the warships, sir, and sink or capture them. We must stand nearer first, to make out which of these sails they are. (what vessels are in sight?)");
+      expect(said, q).toContain("We could close with the warships, sir, and sink or capture them. We must stand nearer first, to make out which of these sails they are. (steer NE)");
       expect(said, q).not.toMatch(/merchant|chasse|prize|first command|Leave her till last/i);
     }
   });
@@ -100,6 +102,74 @@ describe("the first command: a plain first step", () => {
     expect(say(s, ASKED[0]!)).toMatch(/We're closing the Vigilante now, sir\. We should have the people at quarters before we're in shot\. \(beat to quarters\)/);
     say(s, "beat to quarters");
     expect(say(s, ASKED[0]!)).toMatch(/We're closing the Vigilante now, sir, to sink or capture her\./);
+  });
+});
+
+/** The stranger's three plays of the first mission (docs/review/mission-1-newcomer.md): the advice was stale, or led nowhere. */
+describe("the first command: a plain step in the fight, and after it", () => {
+  /** The Vigilante so far off, our people at quarters, both French known by name. */
+  function at(cables: number): { s: Session; put: (id: string, x: number, y: number) => void } {
+    const s = knowTheFrench(start("first-command").session), w = s.clock.world, us = ours(w).ship;
+    const put = (id: string, x: number, y: number) => { Object.assign(w.ships.find((v) => v.id === id)!.ship, { x: us.x + x * CABLE, y: us.y + y * CABLE }); };
+    put("vigilante", cables, 0); put("furet", 20, 8);
+    say(s, "hoist our colours");
+    say(s, "beat to quarters");
+    say(s, "wait 1");
+    w.officers.inquiry = null;
+    return { s, put };
+  }
+  const now = (s: Session) => say(s, ASKED[0]!);
+
+  it("she's within our reach and the guns have no orders for her: engage her, whether or not we were told to close", () => {
+    const { s } = at(2);
+    expect(now(s)).toMatch(/The Vigilante is within reach of our guns, sir\. We should engage her\. \(engage the Vigilante\)/);
+    say(s, "close the Vigilante");
+    expect(now(s)).toContain("(engage the Vigilante)");
+    say(s, "engage the Vigilante");
+    expect(now(s)).toMatch(/clearing for action, sir: \S+ minutes more, and we'll engage the Vigilante\./);
+    for (const v of [ours(s.clock.world)]) v.quarters!.readyAt = s.clock.world.t;
+    stepWorld(s.clock.world);
+    say(s, "engage the Vigilante");
+    expect(now(s)).toMatch(/We're engaging the Vigilante now, sir/);
+  });
+
+  it("told to close her, and she draws away: he says so", () => {
+    const { s } = at(8), w = s.clock.world, her = w.ships.find((v) => v.id === "vigilante")!;
+    say(s, "close the Vigilante");
+    Object.assign(her.ship, { heading: 90, u: 4, v: 0 }); Object.assign(ours(w).ship, { heading: 270, u: 2 });
+    stepWorld(w); keepKnown(w, ours(w));
+    expect(now(s)).toMatch(/standing after the Vigilante, sir, but she's drawing away from us/);
+  });
+
+  it("lost to sight: where she was last seen, and the course for it; steered, he says so and proposes nothing", () => {
+    const { s, put } = at(8);
+    put("vigilante", 900, 0); put("furet", 920, 0);
+    for (const v of s.clock.world.ships.slice(1)) if (!["vigilante", "furet"].includes(v.id)) v.ship.y += 900 * CABLE;
+    keepKnown(s.clock.world, ours(s.clock.world)); say(s, "wait 5"); s.clock.world.officers.inquiry = null;
+    const said = now(s), order = /\((steer [NESWby ]+)\)/.exec(said);
+    expect(said).toMatch(/was last seen [a-z -]+, about [a-z -]+ from here\. \(steer/);
+    say(s, order![1]!); say(s, "wait 1"); s.clock.world.officers.inquiry = null;
+    expect(now(s)).toMatch(/from here, and we're steering for it\./);
+  });
+
+  it("his own question of where to look for them still open: that again, and no other plan beside it", () => {
+    const { s, put } = at(8), w = s.clock.world;
+    keepKnown(w, ours(w));
+    for (const v of w.ships.slice(1)) put(v.id, 900, 0);
+    w.t += 3700; keepKnown(w, ours(w));
+    for (let i = 0; i < 600 && w.officers.inquiry?.kind !== "convoy-lost"; i++) { w.officers.inquiry = null; stepWorld(w); }
+    expect(now(s)).toMatch(/Nothing has been seen of the convoy .+ Shall we steer/);
+    expect(say(s, "yes")).toMatch(/Aye aye, sir/);
+  });
+
+  it("one that has struck and has none of our people in her, with no enemy by: a boat to her, or closed first", () => {
+    const { s, put } = at(3), w = s.clock.world;
+    rulingsOf(w.ships.find((v) => v.id === "vigilante")!).beaten = { t: w.t, why: "men" };
+    Object.assign(w.convoy!.vessels.find((x) => x.id === "vigilante")!, { state: "struck", struckAt: w.t });
+    put("furet", 25, 8); keepKnown(w, ours(w));
+    expect(now(s)).toContain("The Vigilante has struck, sir, and is not ours until we've people in her. (send the cutter to take possession of the Vigilante)");
+    put("vigilante", 9, 0); keepKnown(w, ours(w));
+    expect(now(s)).toMatch(/The Vigilante has struck, sir, and has none of our people in her yet\. She bears .+\(close the Vigilante\)/);
   });
 });
 

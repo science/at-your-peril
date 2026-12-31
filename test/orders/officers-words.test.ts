@@ -134,7 +134,7 @@ describe("T83 (d). the first lieutenant reminds the captain of the day's object"
     expect(f).toBeDefined();
     expect(f!.level).toBe(1);
     expect(f!.proposal).toMatchObject({ kind: "steer" });
-    expect(inquiryWords({ kind: "convoy-lost", facts: f!.facts, proposal: f!.proposal ?? null }, w)).toMatch(/^Nothing has been seen of the convoy this hour, sir\. Shall we steer [NESW by]+, sir\?$/);
+    expect(inquiryWords({ kind: "convoy-lost", facts: f!.facts, proposal: f!.proposal ?? null }, w)).toMatch(/^Nothing has been seen of the convoy this hour, sir: they were last seen [a-z ]+ of us\. Shall we steer [NESW by]+, sir\?$/);
     expect(us).toBeDefined();
   });
 });

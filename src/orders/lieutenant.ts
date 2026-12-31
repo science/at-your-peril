@@ -952,14 +952,20 @@ function convoyChecks(world: World): Seen[] {
     if (gone >= CONVOY_LOST_S) {
       const base = { due: world.t, matter: "convoy", level: Math.floor(gone / 3600), facts: { hours: String(Math.floor(gone / 3600)) } };
       const bearing = seen ? bearingTo(me.ship, seen.last) : 0, heading = Math.round(seen ? layToward(world, bearing) : 0), beat = Math.abs(norm180(heading - bearing)) >= 1;
-      out.push(noticed("convoy-lost", { ...base, facts: { ...base.facts, ...(seen && beat ? { bearing: String(Math.round(norm360(bearing))) } : {}) }, proposal: seen ? { kind: "steer", heading } : null }));
+      // Steering there already, there is nothing to ask (mission-1-newcomer.md): he says how long it is, and that is all.
+      const helm = me.crew.helm.order, there = !!seen && helm.kind === "course" && Math.abs(norm180(helm.heading - heading)) <= THERE_ALREADY && !(me.crew.manoeuvre && !me.crew.manoeuvre.done);
+      const facts = { ...base.facts, ...(seen ? { bearing: String(Math.round(norm360(bearing))), ...(beat ? { beat: "yes" } : {}), ...(there ? { there: "yes" } : {}) } : {}) };
+      out.push(noticed("convoy-lost", { ...base, facts, proposal: seen && !there ? { kind: "steer", heading } : null }));
     }
   }
   return out;
 }
 
+/** Her course within this of the one he would ask for (degrees, half a point): she is steering it. */
+const THERE_ALREADY = 5.625;
+
 /** The course for a point on this bearing: straight for it, or on the wind on the tack that points nearer, where she can't lie it. */
-function layToward(world: World, bearing: number): number {
+export function layToward(world: World, bearing: number): number {
   const wind = windDirOf(world), close = ours(world).crew.weatherliness.closeHauledTwa, off = norm180(bearing - wind);
   return norm360(Math.abs(off) >= close ? bearing : wind + (off >= 0 ? close : -close));
 }

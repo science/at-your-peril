@@ -8,6 +8,7 @@ import { knownLevel } from "../support/briefed.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
+import { keepKnown } from "../../src/orders/known.ts";
 import { ours } from "../../src/orders/world.ts";
 import { CABLE } from "../../src/core/units.ts";
 
@@ -48,6 +49,21 @@ describe("which to go for first", () => {
     ours(v).known!.list.furet!.deck = false;
     ours(v).known!.list.furet!.masthead = false;
     expect(say(t, "which should we go for first?")).toContain("I don't see two of them to choose between, sir.");
+  });
+
+  it("none of the sails made out yet, he says that, and not that he sees no two of them", () => {
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    if ("error" in r) throw new Error(r.error);
+    expect(say(r.session, "which should we go for first?")).toContain("I can't tell yet which of these sails are the warships, sir. We must stand nearer to them first.");
+    say(r.session, "wait 1"); r.session.clock.world.officers.inquiry = null;
+    expect(say(r.session, "which should we go for first?")).toContain("I can't tell yet which");
+  });
+
+  it("one of them within reach of our guns, it is what to do about her that he is asked", () => {
+    const s = play(), w = s.clock.world, us = ours(w).ship;
+    Object.assign(w.ships.find((v) => v.id === "vigilante")!.ship, { x: us.x + CABLE, y: us.y + CABLE });
+    keepKnown(w, ours(w));
+    expect(say(s, "what would you advise?")).toMatch(/The Vigilante is within reach of our guns, sir, and we're not at quarters\. \(beat to quarters\)/);
   });
 
   it("she crippled, he sees nothing to choose between them", () => {

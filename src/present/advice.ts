@@ -169,9 +169,15 @@ export function weatherlyAdvice(world: World): string | null {
   return `The ${rigWord(closer[0]!.cls)}'s the weatherly one, sir. Leave her till last and she'll be off to windward, and we'll not see her again.`;
 }
 
+/** Neither escort made out yet among the sails in sight (docs/review/mission-1-newcomer.md: asked at the first sight of five sails, he saw no two to choose between). */
+function escortsUnmade(world: World): boolean {
+  const list = Object.values(ours(world).known?.list ?? {}), ids = (world.convoy?.vessels ?? []).filter((x) => x.role === "escort").map((x) => x.id);
+  return !!world.briefing?.escorts?.length && !list.some((k) => ids.includes(k.id) && (k.named || k.supposed)) && (!list.length || list.some((k) => k.kind === "vessel" && !k.named && k.lostAt === undefined));
+}
+
 /** "Which should we go for first?" */
 export const firstAnswer = (world: World): string => weatherlyAdvice(world)
-  ?? (escortsToFight(world).length < 2 ? "I don't see two of them to choose between, sir." : "There's little to choose between them, sir, that I can see.");
+  ?? (escortsUnmade(world) ? "I can't tell yet which of these sails are the warships, sir. We must stand nearer to them first." : escortsToFight(world).length < 2 ? "I don't see two of them to choose between, sir." : "There's little to choose between them, sir, that I can see.");
 
 /** What the master advises with an aim in hand or aground, or null for the advice as before. */
 export function nextStepAdvice(world: World): string | null {
