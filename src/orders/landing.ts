@@ -677,7 +677,7 @@ export function watchLandings(world: World): Said[] {
     }
     said.push(landingReport(world, due.boat, due.landing));
     if (due.landing.load) said.push(...ferryBack(world, due.landing)); // soldiers with him, from the trip that landed the four
-    // Told while she was away to go for the soldiers when she was back, and none with her: she goes now (a newcomer's two nights, 2026-12-30: "as soon as she's back", and she lay there).
+    // Told while she was away to go for the soldiers when she was back, and none with her: she goes now (a newcomer's second night, 2026-12-30: "as soon as she's back", and she lay there).
     else if (due.landing.how === "land" && due.landing.done) againForMen(world, due.boat, due.landing.place);
   }
   return said;

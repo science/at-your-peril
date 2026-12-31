@@ -16,6 +16,7 @@
  * ESTIMATES: the margin of a fathom under her keel; the look ahead of five minutes (at least three cables);
  * the hour's look at the tide; the hour's look along her drift, and the twenty minutes' warning of it.
  */
+import { shutIn } from "./channel-sand.ts";
 import { doubtMargin, doubtOf, reckonedOf, UNSURE_DOUBT, widenDoubt } from "./dead-reckoning.ts";
 import { feelsIn } from "./feel-in.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -457,6 +458,8 @@ function losingWater(world: World, v: Vessel): Seen | null {
   if (Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
   // Lifting and touching on the pilot's sand: what the tide will do for her there is told already (channel-sand.ts).
   if (v === ours(world) && world.channel?.sand && world.t - world.channel.sand.last < 600) return null;
+  // Shut in at her anchor, the first lieutenant has said that she will sit down there, and what is to be done for it: not told by the pilot in so many minutes besides (2026-12-30).
+  if (v === ours(world) && v.crew.moored && shutIn(world)) return null;
   const at = { x: v.ship.x, y: v.ship.y }, draught = draughtOf(v);
   // In his own pool the pilot has the ground as it is, and not as the chart has it: "in about thirty minutes", and she sat down in eleven (T284).
   const stage = v === ours(world) ? channelStage(world) : null, water = (t: number) => (stage && stage !== "offing" ? depthAt(world, at, t) : believedDepth(world, v, at, t).depth);

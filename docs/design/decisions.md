@@ -3,6 +3,10 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: whose question a yes answers
+
+Decided in mending what three newcomers met in the pilot's channel (`mission-2-newcomer-3.md`). A plain yes goes to the officer who spoke last. When two are waiting, the page's buttons have a name in them, and the captain may answer either by name. A question of whether to run time on is void as soon as an officer has asked something: two officers' questions had been taken for it, and a ship was lost to the tide by it. In the pilot's channel `next` puts a question asked in that moment once more before the night runs on, for the tide does not wait; everywhere else it is as it was.
+
 ## 2026-12-30: boarding a ship that still fights is on the immediate roadmap (the user)
 
 The user, before going to bed: "I think you can put on your immediate roadmap building the "boarding while fighting" system, even if we don't use it in the larger mission 3 context - it's inevitably needed. I think the first step in that is historical research about boarding - when it happened (how it started), how it worked, what advantaged one side or the other, and how it typically ended. In particular, I believe it was a very messy act - not a smooth touching of sides as often depicted in the movies, but sometimes t-boning the other ship, ideally towards the front, and trying to lash them together and letting the way on them pull them together, while crossing over to the other side from any available means. Having marines in the tops trying to pick off enemies on the decks. Using both main cannon and swivel guns to give advantages -- but I only know from reading some histories that are fuzzy even in my memory. So, please try to research. I own a book that might be useful to add to our records [...] hopefully have insight on many things including boarding ships in combat."

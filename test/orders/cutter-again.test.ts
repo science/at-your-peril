@@ -1,5 +1,5 @@
 /**
- * The cutter told, with the four in her on their way in, to go for the soldiers as soon as she is back (a newcomer's two nights, 2026-12-30): "She'll go in again for the
+ * The cutter told, with the four in her on their way in, to go for the soldiers as soon as she is back (a newcomer's second night, 2026-12-30): "She'll go in again for the
  * soldiers as soon as she's back", and she lay alongside three quarters of an hour with no orders, while the first lieutenant said that she was at it.
  */
 import { describe, expect, it } from "vitest";

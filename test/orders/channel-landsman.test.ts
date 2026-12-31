@@ -8,6 +8,8 @@ import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { channelStage } from "../../src/orders/channel.ts";
 import { outOrders } from "../../src/orders/channel-aims.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
+import { shutIn } from "../../src/orders/channel-sand.ts";
+import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { seatedIn } from "../../src/orders/seats.ts";
 import { at, inPool, lightAnswered, say, until } from "../support/pool.ts";
@@ -130,5 +132,16 @@ describe("the last page of the night", () => {
       expect(s.dayEnded).toBe(true);
       expect(s.readings!.at(-1)!.buttons!.map((b) => b.words)).toEqual([words]);
     }
+  });
+});
+
+describe("shut in at her anchor, and told that she will sit down there", () => {
+  it("the pilot does not go on telling him in how many minutes", () => {
+    const { s, w } = inPool(at(17, 0)), me = ours(w), losing = () => pilotageChecks(w).some((f) => f.kind === "losing-water");
+    ashore(w); say(s, "wait 15"); me.ship.u = me.ship.v = 0;
+    expect(me.crew.moored).toBeTruthy();
+    let before = 0, after = 0;
+    for (let t = at(17, 30); t < at(21, 0); t += 300) { w.t = t; delete me.pilotSeen; if (losing()) shutIn(w) ? after++ : before++; }
+    expect(before).toBeGreaterThan(0); expect(after).toBe(0);
   });
 });
