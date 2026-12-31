@@ -6,6 +6,7 @@
  * see (`seenIn`, with its error of the day), only roughly from a distance or through the smoke of a round just fired, and not at all in thick smoke at her far end, in
  * fog, or in the dark beyond the nearest of it. A place he cannot see is named in `unseen`, so that nobody takes it for an empty one.
  */
+import * as Maths from "../core/maths.ts";
 import type { HandToHand } from "../orders/boarding.ts";
 import { contested, PLACES, same, SERVE_S, sideIn, type DeckFight, type Party, type Place, type Side, type Spot } from "../orders/deck-fight.ts";
 import { clarity, lightNow, vesselTarget } from "../orders/clarity.ts";
@@ -87,7 +88,7 @@ function sightOf(world: World, b: HandToHand, me: Vessel, v: Vessel, guns: DeckS
     const smoky = guns.some((g) => same(g.bears, s) || (g.side === s.deck && g.at === s.place));
     if (s.deck === "ours") return smoky || (dark && s.place !== "quarterdeck") ? "rough" : "plain";
     if (clear <= 0) return "none";
-    const p = bodyToWorld(v.ship, middleOf(v, s.place), 0), d = Math.hypot(p.x - eye.x, p.y - eye.y);
+    const p = bodyToWorld(v.ship, middleOf(v, s.place), 0), d = Maths.hypot(p.x - eye.x, p.y - eye.y);
     if (d > MADE_OUT || (dark && d > BY_NIGHT)) return "none";
     const worse = (d > COUNTED || clear < 0.3 ? 1 : 0) + (dark ? 1 : 0) + (smoky ? 1 : 0);
     return worse > 1 ? "none" : worse ? "rough" : "plain";
