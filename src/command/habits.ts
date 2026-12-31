@@ -107,10 +107,11 @@ export const HABITS: readonly HabitRow[] = [
   [/^(?:fire|open fire|shoot)(?: (?:our|all|guns?))* (?:at|on|upon) (?:any|all|every)(?: of)? (?:enemy|enemies|targets?|warships?|ships?|frenchm[ae]n)(?: with (?:our |all )?guns?)?(?: (?:as (?:they|guns|our guns) bear|when they bear))$|^(?:fire|open fire|shoot)(?: (?:our|all|guns?))* as (?:they|guns) bear (?:at|on|upon) (?:any|all|every)(?: of)? (?:enemy|enemies|targets?|warships?|ships?|frenchm[ae]n)$/, "fire on any enemy as they bear"],
   [/^(?:give boatswain|send|put|set|use)(?: (?:up|our))* idlers(?: up)? (?:to|on) (?:mend|repair|fix|mending|repairing) (sails|rigging)$/, "mend $1 with idlers"],
   // The lessons by a stranger who had never sailed (docs/review/lessons-stranger.md).
-  [/^(?:take|get|bring|haul)(?: in| down)? (?:(?:some|even|a bit|a little|still) )?more sails?(?: in| down)?$|^take in (?:some|a few|a bit of|a little)(?: (?:of the|more))? sails?$/, "take in sail"],
-  [/^(?:turn|swing|bring|take|put|go|come)(?: (?:her|us|ship))? (?:through|across) wind(?: and (?:set off|go|sail|head)(?: (?:on|the))* other way)?$/, "tack"],
+  [/^(?:take|get|bring|haul)(?: in| down)? (?:(?:some|even|a bit|a little|still) )?more sails?(?: in| down)?$|^(?:take|haul|pull|bring) in (?:some|a few|a bit of|a little)(?: (?:of(?: the| our| her)?|more))? sails?$/, "take in sail"],
+  [/^(?:turn|swing|bring|take|put|go|come)(?: (?:her|us|ship))?(?: (?:bows?|head))?(?: (?:round|right))? (?:through|across) wind(?: and (?:set off|go|sail|head)(?: (?:on|the))* other way)?$/, "tack"],
   [/^(?:go|head|sail|steer|move)(?: (?:up|over|across))? (?:towards?|to) (.+)$/, "make for $1"],
   [/^(?:chase|catch|catch up with|catch up|go after|get|go alongside(?: of)?|come alongside(?: of)?|get alongside(?: of)?|pull alongside) (.+?) and (?:then )?(?:board|take|capture|seize)(?: (?:her|it|him))?$/, "lay aboard $1", 1],
+  [/^catch (?:that |this )?(.+) up$/, "chase $1", 1],
   [/^catch(?: up)?(?: (?:with|to))? (.+)$/, "chase $1", 1],
   [/^(?:stay|keep|remain|stick)(?: (?:right|close))? (?:next to|beside|near|by|with|close to|alongside(?: of)?) (.+)$/, "keep station on $1", 1],
   [/^(?:turn|come|steer|swing|go)(?: (?:her|us|round|around|left|right|larboard|starboard|port|to))* (?:until|till|so|so that) (?:our |all )*(?:guns|broadside) (?:bear|bears|can bear|will bear|point|points)(?: (?:on|at|to))? (.+)$/, "yaw to bring the guns to bear on $1"],

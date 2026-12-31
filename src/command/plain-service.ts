@@ -182,7 +182,7 @@ const ANYWHERE: readonly Row[] = [
   [/^return (?:their |friends' |our friends' |that )?(?:light|lantern|flash|flashes)$|^return (?:their|friends'|our friends'|shore|shore's|shore party's) signal$|^return signal (?:from|to|of) (?:shore|friends|our friends|beach|cove)$/, "answer the light"],
   // Weighing.
   [/^(?:pull|haul|hoist|get|bring|take|raise|lift|draw|heave|winch)(?: (?:up|in))? (?:our )?anchor(?: (?:up|in|back|aboard))?(?: and (?:go|leave|get out|make sail|get under way|be off))$|^(?:weigh|up)(?: anchor)? and (?:go|leave|make sail|be off)$/, "get under way"],
-  [/^(?:pull|haul|hoist|get|bring|take|draw|heave|winch) (?:up|in) (?:our )?anchor$|^(?:pull|haul|hoist|get|bring|take|draw|heave|winch) (?:our )?anchor (?:up|in|back|aboard)$|^(?:raise|lift|hoist) (?:our )?anchor$|^anchors? (?:up|aweigh)$/, "weigh anchor"],
+  [/^(?:pull|haul|hoist|get|bring|take|draw|heave|winch) (?:up|in) (?:our )?(?:anchor|hook)$|^(?:pull|haul|hoist|get|bring|take|draw|heave|winch) (?:our )?(?:anchor|hook) (?:up|in|back|aboard)$|^(?:raise|lift|hoist) (?:our )?(?:anchor|hook)$|^anchors? (?:up|aweigh)$/, "weigh anchor"],
   [/^set sail$/, "get under way"],
   // Anchoring.
   [new RegExp(`^${PUT_DOWN}(?: (?:down|out|over))? (?:an |our )?(?:anchor|hook)(?: (?:down|go|over|overboard|over side|here|now))*$`), (all) => (/^(?:get|take) /.test(all!) ? null : "let go the anchor")],

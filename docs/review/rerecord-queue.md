@@ -23,17 +23,7 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
-**Six plain lines (2026-12-31; `test/cli/unread-in-play.test.ts`).** No new verb. Read by the lexicon now. To try on Jev, in words the lexicon does not have: "hold her here till she's lost her way" (`wait_for`, a new thing: "way: the ship's own movement through the water has stopped");
-"give me a shout as the two marks line up" (`ask_marks`, or `wait_for_angle` with no angle); "speak that stranger for me" (`hail_for_boat` has it wrong: a new flag of the intent, `only`, hailed with nothing said of what for);
-"get that ship to show us who she is" (`make-of` with `flag` and `asked`); "what's to be said back to them?" (`ask` about the signal, `of: "answer"`).
-
-**Her berth shifted (2026-12-31), in the pilot's channel.** No new verb: a new `what` of `anchor`, `"shift"`: weighed, pulled farther from the bank by the sweeps, and let go again. The lexicon reads "shift her berth", "move her farther from the bank" (group `anchor-shift`). Jev:
-in the `anchor` verb's list, "shift: she is at anchor too near a bank, and is to be moved to a better berth and anchored again"; to try on it, "find her a better berth than this", "she's too close to the sand, anchor her somewhere better".
-
-**Two newcomers' words in the pilot's channel (2026-12-30; `mission-2-newcomer-3.md`).** No new verb. Fifteen lines are read by the lexicon now (`test/command/landsman-channel.test.ts` has them as they were typed). These are not, and should be tried on Jev at the
-next run, whose verbs may have them already: "tell him to wait for Mademoiselle Corlay's hand", "tell the surgeon to get ready", "make for the beach" (off the bay by day: "I see no beach hereabouts, sir").
-
-Only the three prototypes, whose verbs wait until the user joins them to a mission.
+Only the prototypes, whose verbs wait until the user joins them to a mission.
 
 **The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
 
@@ -58,6 +48,25 @@ only while an enemy is fast alongside (`src/command/boarding-orders.ts`; `ParseC
 or the marines; `at` is the part of her deck. Jev: one verb for each `what`, and asked only with an enemy fast, so that "fire" and "cast off" keep their meaning at sea. When it is she who boards us (`ParseContext.repels`) "to the waist" is ours and not hers. `keep-fast` also covers "haul her in again" and "get the grapnels into her again". Fixture groups `fast-*` and `repel-*`, with no Jev lines until then.
 
 ## Done
+
+**The run of 2026-12-31** (Jev alone, within the user's budget; one run of the commands fixture, 869 answers, about $0.37 reckoned from the length of the requests). One new verb, `shift_berth`; older verbs' descriptions widened for
+the three items below and for what the strangers of `mission-1-newcomer.md` and `lessons-stranger.md` typed: `tack`, `make_sail`, `fire_as_they_bear`, `engage`, `take_possession`, `ask_signal`, `make_of`, `hail_for_boat`, `yaw_to_fire`, `wait_for`, `wait_for_angle`.
+Of the fixture's 730 lines for Jev, by Jev alone, 621 are read right, 82 asked back rightly, 8 asked back wrongly, 19 not made out, and none carried out wrongly. As recorded, one was wrong: "have a word across the water with the hoy" called for her boat; mended in `decide.ts`.
+Of the 41 new lines 36 are right, 4 asked back with the right order among those offered, and one not made out ("heave to and lower the cutter when we are within two cables of the hoy": an order that waits on a distance, which the game has not).
+Only the commands were asked again: the letter, the captain's own words and the replies to officers do not read the verbs' descriptions, and their answers stand. Tests: `test/command/taught-plain.test.ts`.
+- **No such order in the game, and asked back:** "tell him to wait for Mademoiselle Corlay's hand" ("Wait for what, sir: the light, the dark, the boat, the tide, or an hour?"); "tell the surgeon to get ready" ("beat to quarters, or see to the repairs?").
+- **Asked, though Jev is sure:** "ram the hoy" (shall I lay her aboard?), "turn to starboard and give her a broadside" (shall I turn whichever way brings the guns to bear?), and a vessel told apart by where she lies or her size with several in sight (which vessel?).
+- **By the lexicon now:** "make for the beach", "get the hook up", "swing her bows through the wind", "haul in some of the sails", "catch that hoy up".
+
+**Six plain lines (2026-12-31; `test/cli/unread-in-play.test.ts`).** No new verb. Read by the lexicon now. To try on Jev, in words the lexicon does not have: "hold her here till she's lost her way" (`wait_for`, a new thing: "way: the ship's own movement through the water has stopped");
+"give me a shout as the two marks line up" (`ask_marks`, or `wait_for_angle` with no angle); "speak that stranger for me" (`hail_for_boat` has it wrong: a new flag of the intent, `only`, hailed with nothing said of what for);
+"get that ship to show us who she is" (`make-of` with `flag` and `asked`); "what's to be said back to them?" (`ask` about the signal, `of: "answer"`).
+
+**Her berth shifted (2026-12-31), in the pilot's channel.** No new verb: a new `what` of `anchor`, `"shift"`: weighed, pulled farther from the bank by the sweeps, and let go again. The lexicon reads "shift her berth", "move her farther from the bank" (group `anchor-shift`). Jev:
+in the `anchor` verb's list, "shift: she is at anchor too near a bank, and is to be moved to a better berth and anchored again"; to try on it, "find her a better berth than this", "she's too close to the sand, anchor her somewhere better".
+
+**Two newcomers' words in the pilot's channel (2026-12-30; `mission-2-newcomer-3.md`).** No new verb. Fifteen lines are read by the lexicon now (`test/command/landsman-channel.test.ts` has them as they were typed). These are not, and should be tried on Jev at the
+next run, whose verbs may have them already: "tell him to wait for Mademoiselle Corlay's hand", "tell the surgeon to get ready", "make for the beach" (off the bay by day: "I see no beach hereabouts, sir").
 
 **The run of 2026-12-30** (Jev alone, within the user's budget). Six new verbs: `embark`, `ask_boat`, `boat_gun`, `sound_men_first`, `rock_light`, `ask_heading`; the older verbs' descriptions widened for all that
 stands below, down to "A third newcomer's words". Of the fixture's lines for Jev 575 were read right, 84 asked back rightly, 7 asked back wrongly, and 3 read wrong, which were mended in the reading of the words

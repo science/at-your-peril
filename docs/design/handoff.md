@@ -16,6 +16,14 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## Jev's re-record before mission 2's playtest (2026-12-31)
+
+`docs/review/rerecord-queue.md`, "The run of 2026-12-31": what was taught, the scorecard and the cost. Tests: `test/command/taught-plain.test.ts`.
+- **`decide.ts`:** `settledOf` (Jev torn between two orders, and a word in the line says which), `askedInstead` (ram, and a turn to a named side with a broadside: offered, not done), `whichOfThem` (a vessel told apart by place or size is asked for, and Jev's guess at her not taken).
+- **Fire held sounds like a refusal** (`holdsFire`): let past the check on negations only for an order whose reading keeps the holding. `fire_broadside`, `fire_chasers` and `engage` do not keep "till we're close", so there he is asked; else she would fire at once.
+- **Found and mended:** "weigh anchor, then give me a shout as the two marks line up" weighed and dropped the rest in silence, the shout being taken for a word to the officer (`ASIDE`, `free-words.ts`). To be told of marks in line or of a bearing is an order (`OF_THE_MARKS`).
+- **One part of a line joined by "then"** that the lexicon reads whole by itself is not asked of Jev (`interpret.ts`).
+
 ## Each part of an order in its turn, and six plain lines (2026-12-31)
 
 - **Found:** "weigh, then pull her ahead, then let go the anchor", in one line, let go an anchor that was still down, and lost that part. The cause was general: the ship's own orders have a queue, but every order

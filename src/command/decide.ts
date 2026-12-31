@@ -184,8 +184,8 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   const sureOfIt = askingOf && a.question >= T.plainQuestion && ranked[0]![1] >= T.sure;
   if (a.offTopic >= T.offTopic && !sureOfIt) return { status: "escalate", reason: `not about sailing (${a.offTopic.toFixed(2)})` };
   // What the words settle against Jev's first choice takes its place, with the share of both.
-  const first = saidPlainly(ranked[0]![0], clause, ctx);
-  const top: [Verb, number] = first === ranked[0]![0] ? ranked[0]! : [first, Math.min(1, ranked[0]![1] + (ranked.find(([v]) => v === first)?.[1] ?? 0))];
+  const first = settledOf(ranked, clause) ?? saidPlainly(ranked[0]![0], clause, ctx);
+  const top: [Verb, number] = first === ranked[0]![0] ? [first, ranked[0]![1] + (settledOf(ranked, clause) ? ranked[1]![1] : 0)] : [first, Math.min(1, ranked[0]![1] + (ranked.find(([v]) => v === first)?.[1] ?? 0))];
   const second = ranked.slice(1).find(([v]) => v !== first);
   // No order there is, or two in one with a side named: he is asked, whatever order Jev puts it under (the re-record of 2026-12-31).
   const instead = a.question < T.question && top[1] >= T.asking ? askedInstead(top[0], clause, a, ctx) : null;
@@ -193,7 +193,7 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   // A negation, or several orders, with Jev sure of one order: asked whether it is meant, never carried out unasked,
   // for "don't fire" may find Jev as sure of firing (T148, d).
   const doubt = NEGATION.test(clause) ? "a negation word"
-    : a.negated >= T.negated && !SOUNDS_NEGATED.has(a.verb.choice) ? `negated (${a.negated.toFixed(2)})`
+    : a.negated >= T.negated && !SOUNDS_NEGATED.has(a.verb.choice) && !holdsFire(top[0], clause) ? `negated (${a.negated.toFixed(2)})`
     : opts.single && a.multi >= T.multi ? `several orders (${a.multi.toFixed(2)})` : null;
   if (doubt) return top[1] >= T.sure ? confirmed(top[0], clause, a, ctx, doubt) : { status: "escalate", reason: doubt };
   if (askingOf && a.question >= T.plainQuestion) return unusedMeasure(clause, values(top[0], clause, a, ctx), ctx);
@@ -296,6 +296,19 @@ function confirmed(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext,
 /** Following in our wake, said of a boat or a prize. */
 const FOLLOW_US = /\b(?:follow|tag along|come (?:along|on|after)|keep up)\b/;
 
+/** Jev's first two orders, where a word in the line says which of them is meant: that one, with the share of both (the re-record of 2026-12-31); else null. */
+function settledOf(ranked: readonly [Verb, number][], clause: string): Verb | null {
+  const [one, two] = ranked;
+  if (!one || !two || one[1] + two[1] < THRESHOLDS.pair) return null;
+  const between = (verb: Verb, ...others: Verb[]) => (one[0] === verb && others.includes(two[0])) || (two[0] === verb && others.includes(one[0]));
+  // Turned till the guns bear, with no amount given: it is to fire.
+  if (between("yaw_to_fire", "wear", "tack", "alter_course", "luff", "bear_away") && /\b(?:till|until|so)\b.*\b(?:guns|cannons?|broadside)\b/.test(clause) && findAmount(clause) === null) return "yaw_to_fire";
+  if (between("fire_as_they_bear", "cease_fire", "fire_broadside") && TILL_CLOSE.test(clause)) return "fire_as_they_bear";
+  // Clear of the banks is outside them, unless what is wrong is that she lies too near one.
+  if (between("come_to_anchor", "shift_berth") && CLEAR_OF_SANDS.test(clause) && !/\btoo (?:close|near)\b/.test(clause)) return "come_to_anchor";
+  return null;
+}
+
 /**
  * Lines Jev was sure of and had wrong at the re-record of 2026-12-25, where a word in them settles it: the verb meant, or
  * the one he gave.
@@ -318,7 +331,7 @@ function saidPlainly(verb: Verb, clause: string, ctx: ParseContext): Verb {
   if (verb === "let_go_anchor" && has(CLEAR_OF_SANDS)) return "come_to_anchor";
   if ((verb === "alter_course" || verb === "tack") && has(/\b(?:mark|note|pencil|put|write)\b.*\bchart\b/)) return "mark_waypoint";
   if ((verb === "mark_waypoint" || verb === "take_departure") && has(/\b(?:make|put|mark) (?:the )?entry\b/) && !has(/\bwaypoint\b/)) return "lay_off_entry";
-  if (verb === "handle_sail" && has(/\b(?:bear down on|(?:get|go|carry on|run) after|stand after)\b/)) return "make_for";
+  if (verb === "handle_sail" && has(/\b(?:bear down on|(?:get|go|carry on|run) after|stand after)\b|^(?:chase|pursue|follow) /)) return "make_for";
   if (verb === "ask_task" && has(/\b(?:will|do|are|would) you\b/)) return "ask_intentions";
   if ((verb === "ask_work" || verb === "ask_weather") && has(/\b(?:surf|breakers)\b/)) return "ask_surf";
   if (verb === "ask_party" && has(/\bthemselves (?:known|seen)\b|\b(?:lantern|light|signal)\b/)) return "ask_light";
@@ -347,6 +360,9 @@ const TOLD_APART = /\b(?:weathermost|leewardmost|headmost|sternmost|nearest|clos
 const whichOfThem = (clause: string, ctx: ParseContext) => (ctx.vessels?.length ?? 0) > 1 && TOLD_APART.test(clause) && !findVessel(clause, ctx, findMark);
 /** Fire held till we are close to her. */
 const TILL_CLOSE = /\b(?:till|until|unless)\b.*\b(?:close|closer|near|on top of|alongside|in range|within range)\b/;
+/** Fire held for his word or till we are close, which sounds like a refusal and is an order: only where the order's reading keeps the holding, and no "don't" turns it about. */
+const holdsFire = (verb: Verb, clause: string) => !/\b(?:don't|do not|never|no need)\b/.test(clause)
+  && (HELD_SAID.test(clause) ? VERB_KIND[verb] === "fire" || verb === "cease_fire" : TILL_CLOSE.test(clause) && (verb === "fire_as_they_bear" || verb === "cease_fire"));
 /** Turned to a side that is named, and the guns fired. */
 const TURN_AND_FIRE = /\b(?:turn|swing|come|bring (?:her|us)|haul)\b.*\b(?:starboard|larboard|port|left|right)\b.*\band\b.*\b(?:broadside|fire|guns)\b/;
 
@@ -847,7 +863,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       // "Hail her and order her to strike" (T155): a summons, not a call for her boat.
       const strike = /\b(?:strike|surrender|yield|haul down)\b/.test(clause) && !/\b(?:boat|send|papers)\b/.test(clause) ? { strike: true as const } : {};
       // Hailed, and nothing said of what for (2026-12-31): one of our boats named is ours, and no stranger; else the vessel in hand.
-      if (!("strike" in strike) && !/\b(?:boats?|papers|captain|master|skipper|send|across|over)\b/.test(clause.replace(/\bjolly boat\b/, "jolly"))) {
+      if (!("strike" in strike) && !/\b(?:boats?|papers|captain|master|skipper|send)\b|\b(?:come|get|bring)\b.*\b(?:across|over)\b/.test(clause.replace(/\bjolly boat\b/, "jolly"))) {
         const ours = target ? undefined : findBoat(clause);
         if (ours) return ok({ kind: "hail-boat", only: true, boat: ours });
         const her = target ?? askedHer(ctx) ?? ctx.sighted;
