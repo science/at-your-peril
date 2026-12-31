@@ -16,6 +16,16 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## The user's play of mission 2, first notes (T303 to T306, 2026-12-31)
+
+- **How the ship is commanded** (`src/exercise/guidance.ts`) lies on a sheet of its own as the first lesson begins (`Lesson.paper`; a `Reading` with `shut`, the words of its button). No prompt in play names Jev or a key. Left: a setup phase for keys (T303).
+- **A level is announced before anything said in it** (`logAll` in `viz-server.ts`): the page puts away its papers at `hello`, and the first paper of a new level went with them.
+- **The picture in a scene** is chosen in one place, `tools/scene/src/lightbox/pictures.ts`: a line's own, else whoever answered in the same moment. Before, the second line of an answer went back to the first person there.
+- **A scene goes on by a click** (`Stage.read`); the tick at Autoplay is kept in the browser (`kept.ts`).
+- **A mark on the shore** is found by two seconds of the glass (`MarkInGlass`; the page says `study <id> found`; `Sights.found`) and only then named, and measured by Alt+B. The same key is the book's in a lesson.
+- **Boats on the booms** are drawn apart from the ship and only while aboard (`OwnShip.boatsOut`, `showStowed`). Those at the davits are not drawn at all.
+- **The tests' Chromium** asked the desktop for a group of processes of its own, and so left whatever share of the machine the tests were held to; without the session's bus it stays (`HELD`, `test/support/browser.ts`). The tools' own browsers (`tools/**/shoot*.ts`) still do it.
+
 ## Jev's re-record before mission 2's playtest (2026-12-31)
 
 `docs/review/rerecord-queue.md`, "The run of 2026-12-31": what was taught, the scorecard and the cost. Tests: `test/command/taught-plain.test.ts`.
