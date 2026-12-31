@@ -83,6 +83,9 @@ were deliberately left out.
   pointing, hoisting out and in from the booms and from davits with stage times and sea-state
   limits, and boats sent ahead to sound; for C3 and C4 of `docs/design/working-up.md`
   (researched 2026-12-05)
+- `boat-guns.md`: the guns of a ship's boats, 1793 to 1805, and of a sloop's launch above all: the order of August 1795
+  that gave her a 12-pounder carronade, its weight, reach and slide, swivels and musketoons, real cases (the *Pylades*,
+  1799; the launches at Quiberon, 1795), and what it cost in seats (researched 2026-12-30)
 - `officers-named.md`: how an officer's post was written after his name in the 1790s (the
   Gazette's lists of killed and wounded, the logs of the great sea fights): "Lieut." and "1st
   Lieut." short, the master, surgeon and boatswain in full; for T49, the officers named in their
