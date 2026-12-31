@@ -11,6 +11,11 @@ This builds on two earlier notes. `boarding-under-way.md` found no record of the
 by hand, contact energies and fenders. Neither is repeated here. This note is about boarding in
 real fights.
 
+**Added 2026-12-30:** `boarding-cases.md` lists 86 cases from 1793 to 1815, small ships above all,
+with the counts that this note could not give, and answers the user's questions on how it was done.
+Where the two differ, the later one has the larger sample. In particular, boarding was more often
+*chosen* than section 1 suggests (62 of 86).
+
 Some period terms used throughout:
 
 - **To fall on board** (or **to run foul of**) another ship: to collide with her and become
@@ -568,7 +573,7 @@ not a rare exploit.
 
 ## 5. How often boarding decided an engagement
 
-**I found no tally in any source I could read** of how many single-ship actions were decided by
+**I found no tally in any source I could read** (one was made since, in `boarding-cases.md`) of how many single-ship actions were decided by
 boarding rather than by gunfire. The modern books named in the brief (Lavery's *Nelson's Navy*,
 Rodger's *Command of the Ocean*, Willis's *Fighting at Sea in the Eighteenth Century*,
 Gardiner's frigate volumes) were not readable online, so I cannot say whether they contain one.

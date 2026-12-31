@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: boarding a ship that still fights is on the immediate roadmap (the user)
+
+The user, before going to bed: "I think you can put on your immediate roadmap building the "boarding while fighting" system, even if we don't use it in the larger mission 3 context - it's inevitably needed. I think the first step in that is historical research about boarding - when it happened (how it started), how it worked, what advantaged one side or the other, and how it typically ended. In particular, I believe it was a very messy act - not a smooth touching of sides as often depicted in the movies, but sometimes t-boning the other ship, ideally towards the front, and trying to lash them together and letting the way on them pull them together, while crossing over to the other side from any available means. Having marines in the tops trying to pick off enemies on the decks. Using both main cannon and swivel guns to give advantages -- but I only know from reading some histories that are fuzzy even in my memory. So, please try to research. I own a book that might be useful to add to our records [...] hopefully have insight on many things including boarding ships in combat."
+
+- **This replaces** the roadmap's leaving boarding out of milestone 2, to be adjudicated by a game master in milestone 4.
+- **The history** is `docs/references/boarding-cases.md`: 86 cases from 1793 to 1815, and where the user's picture is right, half right or wrong. 45 of 72 first rushes were beaten.
+- **The plan** is `boarding-while-fighting.md`: a fight on deck that moves from place to place, before any physics of the ships. It waits on the user's six questions, none of which stops its steps B1 to B5.
+- **Decided in the writing of it:** realism first. Every estimate is written down before it is measured. Half the small-ship cases are held back as a check, and nothing is moved to make boarding quicker for mission 3.
 
 ## 2026-12-30: what mission 2 is worth, in levels (T295, the user)
 

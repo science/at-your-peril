@@ -33,6 +33,9 @@ were deliberately left out.
   another vessel's speed when ranging up alongside (shortening sail, backing the mizzen topsail),
   grapnel limits against a light vessel, and the finding that the Royal Navy did not practise
   boarding against another vessel while working up; for `docs/design/the-hoy.md`.
+- `boarding-cases.md`: 86 boardings of ships still fighting, 1793 to 1815, one by one with their losses, and
+  what they add up to: how it began, how they lay, how long, what decided it (45 of 72 first rushes
+  were beaten); for `docs/design/boarding-while-fighting.md`.
 - `boarding-in-action.md`: how ships really boarded each other in action, 1756 to 1815 (after
   fouling, by running aboard, by boats cutting out), how often boarding decided an action (no
   tally exists; Falconer: "rarely attempted in the royal navy"), and the drill; for the boarding

@@ -225,6 +225,7 @@ entry there, and here change only the line it changes.
   today's view is the default until the user says otherwise. `stepMan` in `figures.ts` is shared by both views.
 - **Built 2026-12-26, the officers' council** (`the-council.md`, T227): on a morning of mission 2's week the officers put forward plans that differ, and one is settled (`src/exercise/council*.ts`), and a vessel is cut out by night by a plan the captain settles, seen from the deck (`cutting-out.ts`), and so is a raid on any battery but Erquy's (`storming.ts`); its 39 pictures are
   cards with words, to be painted. **The Jersey pilot at sea** (T219, `src/orders/pilot-aboard.ts`). What was done that night and every question for the user: `docs/review/overnight-2026-12-25.md`.
+- **Planned 2026-12-30, boarding a ship that still fights** (`boarding-while-fighting.md`; the user: "it's inevitably needed"): nothing built. The history is `docs/references/boarding-cases.md`. First B1, `npm start boarders`, the fight on deck alone.
 - **A plan, waiting on the user's word: mission 3** (`mission-3-plan.md`, 2026-12-30: the picket, the fleet and the news), in place of the shape of `mission-3-sketch.md` (storyboard in `mission-3/`) and `the-fleet-is-out.md`.
 - **A prototype, 2026-12-25, waiting on the user's play: the cutter game** (`the-cutter-game.md`): the boat taken in through the surf in the first person, a page by itself (`npm run cutter`,
   port 5190; rules in `src/exercise/cutter/`, scripted officers `npx tsx scripts/cutter.ts`). Nothing in the main game knows of it.

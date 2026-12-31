@@ -25,6 +25,12 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The picture:** `Reading.shows`, and `Beat.shows` for a page of the career (`pictureNow` in `career-flow.ts`), drawn by `pictureOf` in `tools/deck/src/paper.ts`. A name with no file shows nothing. M. de Kergoat's news in the pool is the one reading that comes in the middle of a night and unasked (`FerryStory`, `onEvent` in `session.ts`).
 - **Tests:** `test/exercise/from-the-beach.test.ts`, `test/deck/paper.test.ts`; on the pages, `./scripts/test.sh deck test/deck/e2e-gorey.test.ts` and `test/deck/e2e-paper.test.ts`.
 
+## Boarding a ship that still fights: the history and the plan (`boarding-while-fighting.md`, 2026-12-30): paper only
+
+- **Written, not built:** `docs/references/boarding-cases.md` (86 cases, tagged and counted) and the plan, steps B1 to B10. Next is B1, `npm start boarders`: the deck fight with the ships already fast, and no physics.
+- **Found in the code:** a ship heavier than ours is not pushed clear at a touch, and we sail through her (`separate` in `src/orders/world.ts`). Contact is never tested between two other ships. Nobody loses way by it. B3 mends these.
+- **Not checked:** what a gun does with its muzzle touching the other's side. B5 begins with that.
+
 ## Mission 3's plan (`mission-3-plan.md`, 2026-12-30): paper only
 
 - **Written, not built:** the picket, the fleet, the run and the news. It waits on the user's answers to its eight questions. It replaces the shape of `mission-3-sketch.md` and `the-fleet-is-out.md`.

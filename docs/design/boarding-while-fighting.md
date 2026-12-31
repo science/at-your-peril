@@ -1,0 +1,224 @@
+# Boarding a Ship That Still Fights: the Plan
+
+**Status (2026-12-30): a plan, and nothing built.** The user asked for it that night: "it's
+inevitably needed ... even if we don't use it in the larger mission 3 context" (`decisions.md`).
+The history is `docs/references/boarding-cases.md`, 86 cases counted, and `boarding-in-action.md`.
+Mission 3's first step (`mission-3-plan.md`, "By boarding") is one use of it.
+
+## For the user: what it will be like
+
+### You board her
+
+**Half past eight in the morning. You have been fighting a French brig of your own size for
+twenty-five minutes.** Your guns are the quicker. But there is a sail to the south, and you have not the time to win slowly.
+
+- **"Mr Ashby, I mean to board her."** The first lieutenant says what he thinks, once. "Her people are at their guns
+  yet, sir, and there are a good many on her forecastle. I'd give her grape for ten minutes first." He is telling you
+  the thing that matters most: *a crew that still stands will throw the first rush back.* You may take his advice or not.
+- **You give her grape,** and tell the marines to fire at her quarterdeck. After some minutes the midshipman says: "There's no
+  officer by her wheel, sir. Her after guns have stopped."
+- **You choose where.** "Run her aboard on the larboard quarter." The master wants the wind to do it with, and a
+  knot or two of way and no more. You call the boarders. *Four of your guns fall silent, because those are the men.* You tell them to
+  lie down behind the bulwark. If you forget, her grape finds them standing.
+- **She sees it too.** Her captain puts his helm over. If she can still steer you may go past her and be raked. Or your own bowsprit goes
+  into *her* rigging, before her mainmast, and then it is you who are held, and she fires along your deck.
+- **She strikes, bow into her quarter.** Everybody staggers. Your jib-boom goes. The ships grind and begin to swing apart. "Grapnels!" Two
+  hold and one drags. The boatswain is out on the bowsprit with a hawser, passing a lashing, and they are shooting at him.
+- **"Boarders away!"** Who leads? Send the lieutenant, and you keep the ship. Go yourself, and more men will follow, and you will not know
+  what your ship is doing. The first dozen cross by the bowsprit in a minute. A man falls between.
+- **Then you mostly hear it.** From your quarterdeck you see her taffrail, smoke and backs. There is a cheer. A boy comes back: "We have her quarterdeck, sir! They're
+  thick in the waist and Mr Lisle can't get forward." You have twenty men yet. Send them after him? Send them by *her forecastle*, to take her from
+  both ends? Turn a gun inward along her waist, if you dare, with your own people there?
+- **The lashing parts.** Forty of yours are over there. You can haul her in again, or call them back and lose some, or leave them to it.
+- **It is over in ten minutes,** one way or the other. They throw down their arms, or go below, or somebody hauls the flag down. Or the lieutenant comes back over the bowsprit with half
+  the men he took, and she is still fighting, and four of your guns have nobody to serve them.
+
+### She boards you
+
+- **You are asked to notice it.** Men go forward in her, and lie down. Her fire slackens. Her head comes round at your quarter. The
+  first lieutenant may say so: "She means to board, sir."
+- **You have two or three minutes.** Bear up, and she may go past. Load with grape and hold it. "Repel boarders": pikes to the side, the marines
+  behind them. The guns those men left are silent now.
+- **The best answer is the one the *Curieux* found.** Turn so that *her* bowsprit comes in over your waist, lash it there yourself, and fire along her deck.
+- **When she is alongside** you say where men go. The quarterdeck is where they come, and you are standing on it. If the first rush breaks, there is a moment when *she* is the
+  one with no stomach for it. "Boarders away" then has won ships.
+- **If it goes badly,** they have your quarterdeck and you have the forecastle. You can hold on, hit back, or strike.
+
+**What makes it a game** and not a throw of the dice: when to stop shooting and go; where; how many guns to silence for
+it; who leads; when to send the second party; and when to give it up. What makes it honest is that the first rush, sent too soon, mostly fails, as it did.
+
+## What is there, and what is missing
+
+**There, and to be used:**
+
+- **Two ships that sail, shoot and are hurt**, with men killed at their places on deck (`rulings.ts`, `shot.ts`). Grape is already followed along a deck. Whether it is right with the muzzle
+  touching her side has not been checked.
+- **The company in groups with nerve,** that flag and break and go below (`company.ts`, `nerve.ts`). It has shocks for "boarded" and
+  for "ordered to board", and a crew that will not stir. Officers, a cheer, a guard on the hatches (`remedies.ts`).
+- **Taking men from their stations with the guns silenced as the price** (`parties.ts`). It is exactly the cost wanted.
+- **The captain struck down,** and the first lieutenant fighting her in his place (`wounded.ts`). The user has settled that he is never killed.
+- **Pulls between ships.** A tow is a damped spring between two hulls that parts when overstrained (`tow.ts`, `pulls.ts`). A lashing is a short one.
+- **A French captain who strikes for reasons** (`strike.ts`), and coded captains who choose plans (`captain.ts`, `captain-rules.ts`).
+- **"Repel boarders", "lay her aboard", "boarders away", "grapple", "cast off"** in the parser.
+
+**Missing, or false today:**
+
+- **It is refused.** `BOARD_ARMED` in `src/orders/compile.ts`: "She's fighting yet, and the boarders' work is for another day: make her strike first."
+- **Ships are not solid.** Contact (`contact.ts`, `separate` in `world.ts`) is tested only between our ship and others, never between two others. A lighter vessel is
+  pushed aside. **A heavier one we sail through.** Nobody loses way or is turned or hurt by it, and there is no bowsprit in it.
+- **Grapnels** (`grapnels.ts`) are the hoy's: side by side, under a knot, then pinned rigidly. "Boarders away" takes her after sixty seconds with nobody resisting.
+- **Being boarded** is a clock. A Frenchman within a cable of a beaten sloop for a minute has her (`press.ts`); "repel boarders" makes the minute two or three (`repel.ts`).
+- **No boarders in the quarter bill.** Its comment leaves them for "a later step".
+- **No musketry between ships,** from deck or tops, and no swivels or grenades. Swivels exist only in boats, against soldiers.
+- **No captain wants it or fears it.** Boarding is out of scope in `the-opposing-captain.md`.
+- **Storming a battery** (`storming.ts`) settles a whole raid by dice drawn beforehand and one table. It is not a model for this, by the user's direction that the fight should move.
+
+## The design
+
+Everything stands behind one option, `--boarding`, off by default and kept in the game's header. It turns on `--nerve` with it. With it off nothing in the game changes, and the golden hashes prove that.
+
+### 1. The fight on deck
+
+This is the heart, and it needs no ships' physics, so it comes first. One module, `src/orders/deck-fight.ts`, that knows two decks, the ways between them, and parties of men.
+
+- **Places.** Each ship has a forecastle, a waist with two gangways, and a quarterdeck, in a line, with the tops above and the lower deck below. A brig's deck is flush, and the places are parts of it.
+- **Parties.** So many men, from known groups. What they carry: cutlass and pistol, pike, musket and bayonet. Their nerve, which is their group's own. Who leads them. What they are told: go for a place, hold, fall back, come home.
+- **The front.** Only so many can fight at once: about as many as stand abreast in that place, by its width less its guns. The rest press behind, or fire. So forty men against a hundred on one gangway is not forty against a hundred.
+- **What happens each few seconds.** Men in the front are struck down at a rate that depends on arms, on whether a bulwark is between, and on skill. Musketry strikes from behind and above. Loss, noise and shock wear nerve. When a party's nerve breaks it gives up the place and goes back to the next, or below. A place taken is a shock to those who lost it.
+- **Nobody rolls for the ship.** She is lost when no party of hers holds a place on deck, or by her captain's own decision to strike (`strike.ts`), or when somebody gets at the colours.
+- **The dice are its own,** seeded from the world's, as nerve's are. So no other chance is moved.
+
+**The ways across.** Each is a place on our deck, a place on hers, a rate and a danger. All ESTIMATES, to be written down before anything is measured:
+
+- **bowsprit:** one or two abreast, about ten or twelve a minute, onto her quarterdeck or waist, wherever it lies;
+- **gangway to gangway,** side by side: twenty to thirty a minute at each, less as the gap widens and as she stands higher;
+- **chains and ports:** about ten a minute;
+- **yards:** a few topmen, never more than six.
+
+A gap that opens and shuts with the swell slows them all, and drops men between.
+
+**How many go.** The first party is who has been told off: the marines, and two from each gun's crew, as Smyth and Douglas have it. In the *Pelican*, of 121 at quarters, 37 are at the guns, 18 are marines and 52 trim sails. Two from each of nine crews and all the marines make 36. It halves the crews at one stroke. Sail trimmers can be the second party, while she is fast and has no sails to trim.
+
+### 2. The ships as bodies
+
+- **Every pair of ships** near each other is tested by their true outlines, not capsules. A blow gives both a shove and a turn, by their masses, and most of the energy is lost (the restitution of about 0.15 in `hulk-drift-and-boarding.md`). This mends the ship we sail through.
+- **The bowsprit is a body of its own,** higher than the rail. It passes over a low deck, and brings up in shrouds. Where it lies says who is bridged and who is raked.
+- **The blow does harm by its energy.** Two brigs of 400 tonnes meeting at one knot lose about 26 thousand joules, at two knots 106, at four knots 420. So four knots is sixteen times as bad as one. Jib-boom first, then bowsprit, bulwark, chains and shrouds, then a mast that the shrouds held. Hulls are hardly ever stove.
+- **What catches.** At a touch an anchor, a yard or a bowsprit may hook. It is drawn by chance, more likely where rigging is in the way, and is a hold like the others.
+
+### 3. Holding and parting
+
+A **hold** is a short spring that parts, on the pattern of `tow.ts`. Several may hold at once.
+
+- **Grapnels** hold about 30 kN each, are thrown in fifteen to thirty seconds, and six in ten hold.
+- **Lashings,** of several turns of hawser, hold many times that. They take a minute or so, and men stand exposed to pass them.
+- **Fouled gear** holds according to what it is.
+
+By the energy above a single grapnel stops two brigs parting at half a knot, and not at two. That is an ESTIMATE from `hulk-drift-and-boarding.md`'s figures, and it agrees with the record, in which grapnels seldom held a ship alone.
+
+Wind, sea and way pull at the holds because the ships go on being sailed. Backed topsails, a filled jib and the helm all matter. Either side may cut: men with axes, under fire. Parted, the men across are cut off, and fight on by what they are.
+
+### 4. Guns, tops, marines, swivels
+
+- **Guns fire while fast** if they have crews and bear. Muzzle to side, the ball goes in; high or low laying decides through which deck. Grape along her deck strikes whoever stands there, *ours too*.
+- **Loading touching her side is slow.** In French ships with stiff rammers it is hardly possible. This is told by two French captains, and will be put in as a fact about their gear and not as a favour to us.
+- **Musketry** is new, and is wanted from pistol shot in any fight. Marines and soldiers by ranks from the deck; a few men in each top. They fire at what they are told to: her officers, her guns, her boarders, whoever is cutting the lashing. Told nothing, they fire at the nearest.
+- **Men lying down** behind a bulwark are mostly safe from grape and muskets, and take some seconds to rise.
+- **Swivels and grenades.** Two or four swivels on the rail and in the tops, small in effect, because the record gives them little. Grenades for the French and for privateers, with their danger of fire to both. Neither at first.
+
+### 5. What the captain does
+
+All by orders in ordinary words, through the parser, each with an `Intent`, lexicon lines and help. Jev's paid re-record waits for the next one.
+
+- **Before:** "stand by to board", "board her on the quarter", "boarders lie down", "marines, fire at her quarterdeck", "Mr Lisle to lead", "I shall lead them myself".
+- **While it lasts:** "boarders away", "second party after him", "take her forecastle", "hold what you have", "lash her bowsprit to the mainmast", "clear her waist with grape", "how does Mr Lisle do?"
+- **To end it:** "recall the boarders", "cut her clear", "keep her fast".
+- **Repelling:** "repel boarders", "pikes to the larboard quarter", "hold your fire till she touches", "now, over the side after them".
+
+**Who leads.** Mr Lisle, the second lieutenant, unless told otherwise. An officer makes more men follow and hold on. He is in front, and is likely to be hit. When he falls it is a shock to those behind him. If the captain leads, still more follow. The first lieutenant has the ship while he is away, by the machinery that serves when the captain is wounded. He may be badly hurt, and is not killed.
+
+**What he knows.** What is on his own deck he sees. Of hers he sees what stands above the smoke and nearest him. The rest is heard: cheers, whose drum, a runner, a wrong report now and then *said as a guess*. The model's numbers are never told. The first lieutenant says beforehand what he makes of her crew, by what has been seen (`seen.ts`), and may be wrong.
+
+### 6. The captains who choose it
+
+**What a man of 1796 would weigh,** each from what he has seen and not from the truth. For it:
+
+- he has clearly more men, or soldiers aboard;
+- he is losing at the guns and she can still be caught;
+- her fire has slackened, her officers are down, or she cannot steer;
+- there is no time: friends of hers are coming up.
+
+Against it:
+
+- many muskets on her deck, or red coats; a crew of his own that is shaken;
+- too much sea; way that he cannot take off;
+- he is winning as he is; or he must get home, and needs his bowsprit.
+
+An eager captain asks less of the first list, and a careful one more. French captains and privateers think of it sooner, by doctrine and because their crews were larger. A British captain finishes with it. **His crew may refuse him.** It becomes one plan more, `board`, among his plans, and one reflex more: *she means to board me*, answered by helm, grape and pikes. The fear also shows from a distance: a Frenchman who sees sixty muskets keeps off and uses his guns.
+
+### 7. How it ends
+
+- **She is carried.** The colours come down. Quarter is asked and given. Prisoners are counted, and disarmed, and put below under a guard, which is men again. Her captain's sword. The surgeon has both ships' wounded.
+- **We are carried.** The day ends as `press.ts` ends it now, but having been fought.
+- **Thrown back.** The survivors come home by the way they went, some do not, and those left are prisoners or dead. Our people's nerve is the worse and hers the better.
+- **Parted,** with or without men across.
+- **Fire,** which stops both sides, by the fire model that is there.
+
+Each has its words from the officer who would say them, by the style guides, with the names of those who were lost or did well.
+
+### 8. Soldiers aboard
+
+Mission 3's sixty royalists are one more group in the company, armed with musket and bayonet, who cannot work the ship or the guns. They count by number and training, and have no bonus. Their nerve will not break, for the reason that the mission gives: they expect no quarter. *That is a strong thing in this model, and the measure must say how strong.* The same group serves for a French ship carrying troops, which is the commoner case in the record.
+
+### 9. On the page
+
+- **First,** the figures that are there (`crew.ts`, `figures.ts`): men mustering at the rail, lying down, crossing one after another, struggling at a front, falling, going below; both ships' decks; smoke; sounds of musketry, cheering, the shock. The god view shows the parties, the places, nerve, holds and their strain.
+- **The view stays on his own quarterdeck** at first. Going across with the boarders is a later step of its own (question 2).
+
+## Checked by the record
+
+**No figure is moved to make boarding better or worse for the player, or quicker for mission 3.** Two rules keep it honest:
+
+1. **Every figure is written down with its reason before the first measure.** The rate at which men are struck in front, and the wear of nerve, have no source; they are ESTIMATES.
+2. **The list is cut in two.** The odd-numbered small-ship cases may be used to correct those estimates. The even-numbered are held back, and only looked at when a step is said to be done. If the held-back half disagrees, a cause is looked for, and it is written in "As built" whether or not one is found.
+
+**What the record says a right model should show,** in seeded fights by the hundred (the deck fight alone is cheap; whole fights go through the gate):
+
+- **First rush on a crew that stands and is ready:** mostly beaten, even with more men. In the record 45 of 72 first rushes failed, and in truth more.
+- **First rush on a crew broken by grape or without officers:** mostly succeeds.
+- **When she is carried, about ten minutes on deck,** and seldom under four or over thirty.
+- **A beaten rush costs the attacker** several men for one. The record's four for one flatters the British.
+- **Outcomes one by one,** set up as they were: *Reindeer*, *Dominica*, *Windsor Castle*, *Pasley*, *Carnation*, *Phosphorus*, *Speedy*. Not "does it come out the same", but "is what happened among the likely things?" The *Speedy* should be rare.
+- **Way:** at four knots they seldom stay together; at one or two they often do.
+- **A ship that can steer** with sea room mostly avoids it.
+
+The list leaves out failures, so the model ought to fail *somewhat more often* than the list. If it fails less, it is wrong.
+
+## Steps
+
+Each can be played or measured, and none touches the career.
+
+- **B1. The deck fight, already alongside.** `npm start boarders`, by name only. The ships are fast, bow in quarter, after twenty minutes' firing. You have the orders of who, where, when, second party, recall. Told in words, with the god view's parties. `npx tsx scripts/boarding.ts` measures it by itself, by hundreds. No physics, no musketry from tops, no page work. **This is the cheapest proof of the fun:** ten minutes' play. If it is dull here, the rest will not save it.
+- **B2. She boards you.** The same, the other way round: `npm start boarders -- --repel`. The coded captain's side of the deck fight.
+- **B3. Solid ships.** Contact between every pair, by outline, with shoves, turns and harm; the bowsprit. Measured by the energy table and by ships run together at one to four knots. Useful to the whole game.
+- **B4. Holds.** Grapnels, lashings, fouled gear, cutting, parting. `press.ts` and the hoy are left as they are.
+- **B5. Musketry, and guns while fast.** Marines, tops, lying down, grape along a deck with our own people on it, loading against her side. Check first what guns do now at no range.
+- **B6. The whole of it.** `npm start hand-to-hand`: an open-sea fight against a brig of your own size, with the refusal lifted behind the option. "Board her on the quarter"; the master's approach; the warning of the officers. Played from the page alone.
+- **B7. The captains.** `board` as a plan and as a fear. Twenty seeded coded fights with and without. The demo to par.
+- **B8. Soldiers,** none to sixty, ours or theirs. This gives mission 3 what it needs for `npm start picket`, and the honest measure of both ways of winning.
+- **B9. The page in full:** figures fighting, sounds, a wounded officer brought back; then the captain's own eye going across, if the user wants it.
+- **B10. Swivels, grenades, nettings, fire.** Only what the play shows to be missed.
+- **Then the user's word** on where it is on by default: the first command, and what replaces `press.ts`.
+
+B1, B2 and B3 do not wait on each other, except that B2 follows B1. B3 can go to another worker at once.
+
+## Questions for the user
+
+None stops B1 to B5.
+
+1. **May the captain lead the boarders himself?** *Recommended: yes.* More men follow, you lose the ship's direction while you are gone, and you may be badly wounded. You are not killed, as you settled on 18 December. (Needed for the end of B1; it is built with the lieutenant leading until then.)
+2. **When he goes across, does your view go with him?** *Recommended: not at first.* The view stays on your own quarterdeck and you hear what happens; decide after playing B6. It is the dearest piece of page work here. (Needed for B9.)
+3. **How plainly is the killing shown?** *Recommended: as in the raids.* Men fall and lie still; nothing closer. The words are plain and short. (Needed for B9.)
+4. **Should the first lieutenant tell you when it is too soon to board?** *Recommended: once, as his opinion, before the boarders are called,* and never afterwards. He goes by what can be seen, and may be wrong. (Needed for B6.)
+5. **When it is good, does it go into the first command?** *Recommended: yes, after you have played B6 and B7,* taking the place of the rule by which a Frenchman within a cable for a minute has you. Old saves and par would then be measured again. (Needed only after B7.)
+6. **If soldiers turn out not to make boarding quicker than the guns in mission 3, is mission 3 to change?** *Recommended: yes, the mission, and not the model.* (Needed after B8.)

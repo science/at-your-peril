@@ -185,8 +185,8 @@ Work breakdown, in build order:
 Clearing for action puts the boats in tow astern or casts them adrift (period practice: boats
 on the booms were a splinter hazard). This reuses the boat lifecycle built in working up.
 
-Boarding is left out (recommended; to be confirmed). In milestone 4 it becomes a game-master
-adjudication with a coded table as the fallback.
+Boarding was left out here, for a game master to adjudicate in milestone 4. **No longer** (the user,
+2026-12-30): it is on the immediate roadmap as a coded fight on deck, `boarding-while-fighting.md`.
 
 **Gunnery in working up takes most of this milestone's fighting** (`gunnery.md`, proposed
 2026-12-06). The sham fight with a lesser British frigate builds steps 2 (a second frigate
@@ -531,7 +531,7 @@ to hand out between UATs, with what is underway in each session. T1 to T3 were b
 | Decision | Recommendation | Needed by |
 |---|---|---|
 | The enemy's class and nation | A French 18-pounder frigate of a documented class, chosen from sourced plans | Milestone 2 |
-| Boarding in milestone 2 | Leave out; adjudicate it in milestone 4 with a coded table as the fallback | Milestone 2 |
+| Boarding in milestone 2 | Settled 2026-12-30: built as a coded fight on deck (`boarding-while-fighting.md`) | Now |
 | Access to Jev (a TypeSafe API key) | Start the gated spike alongside milestone 2. The key lives in an environment variable or secret store, never in chat or the repo | Milestone 3 |
 | Starting rank and ship for a career | Open in `game-concept.md` | Milestone 5 |
 | Whether judgement against orders is visible | Open in `game-concept.md`; revealed through letters and courts rather than a score | Milestone 5 |
