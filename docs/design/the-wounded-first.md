@@ -57,3 +57,38 @@ So what sets the difficulty is how many are hurt and how long they take. With 13
 7. **To stay there** is one choice. The four are still to be fetched on the 6th.
 
 What it takes away: a hundred and twenty men living on her deck for a week, and what is said of it. The week by hours (T290) stays as it is, begun from Jersey and later. A save made before keeps its hundred and twenty.
+
+## As built: Jersey and the week (2026-12-30)
+
+The beach and the pool are another worker's, and are told in a section of their own.
+
+**The day at Jersey** (`src/exercise/books/gorey.ts`). She comes up to Gorey a little before daylight on the 29th. The hurt go ashore. Captain d'Auvergne receives the captain at the castle, and says what he sees: nobody, the hurt only, some sound men, or all of them. He had been told of a hundred and twenty who could march, and blames nobody for it. The sound men are the captain's until the 6th, under M. de Kergoat. If there are none, the raids are for her own people, with the marines if the admiral lent them, and he wants those back. If the ship lay on the sand and the coast was warned, that is spoken of too.
+
+**The choice.** To sail before light, or to lie at Gorey until the four are to be fetched. The second is asked about once more, because it passes over the week. It costs one step with each of these: Captain d'Auvergne, Sir Edmund, every officer, her people, and his name as a seaman (`LAY` in `src/exercise/service.ts`, ESTIMATES). Then the week is told in a few lines, and the pickup is next. M. de Kergoat's people stay on shore.
+
+**The week** begins at eight on the 30th, to the south of Jersey (`outOfGorey` in `src/exercise/week-bay.ts`), and every passage is reckoned from there. She is always round that corner by eight: with a foul wind she weighed the earlier. The council can be called at once, and sits crowded in the cabin.
+
+**What each number means.** `ChannelNight.brought` is everybody, and `hurt` how many of them were hurt. Captain d'Auvergne's esteem goes by everybody, and the Admiralty's by the raids. The report at the end of the mission says that the hurt went ashore on the 29th, and brings home on the 6th only those who fought. A night with no `hurt` in it is an older one, and its week and its end are as they were.
+
+**What differs from what was asked.**
+
+- A landing that is skipped counts as a hundred and fifty brought, thirty of them sound (ESTIMATE).
+- The scene has listed answers only. The captain cannot speak in his own words there.
+- It shows pictures that the game has already. Those of the deck at evening and of the castle are still cards with words on them.
+
+**Whole weeks, measured** (`npx tsx scripts/royalist-weeks.ts --seeds 600 --came 0,30,50,70 --by-hours`; `--offing` begins them where they began before). An ordinary coast. Each has raids, batteries destroyed, and ours killed and wounded, for one week. Before is from the offing, and after is from Gorey.
+
+- The officers' first plan:
+  - no sound men: before 2.11, 0.90, 10.1 and 30.2; after 2.06, 0.89, 9.3 and 27.7
+  - thirty: before 1.98, 1.23, 1.9 and 10.5; after 2.00, 1.22, 1.7 and 9.0
+  - fifty: before 2.13, 1.44, 1.3 and 6.5; after 2.07, 1.35, 1.2 and 5.3
+  - seventy: before 2.13, 1.48, 1.0 and 4.6; after 2.06, 1.41, 1.0 and 3.9
+- The patient captain, who looks at each landing by day and lands late in the night:
+  - no sound men: before 3.25, 1.30, 16.8 and 51.2; after 3.07, 1.12, 16.1 and 48.9
+  - thirty: before 3.38, 1.71, 7.6 and 32.4; after 3.31, 1.50, 8.3 and 34.5
+  - fifty: before 3.41, 1.92, 5.1 and 22.7; after 3.40, 1.72, 5.8 and 25.5
+  - seventy: before 3.44, 2.00, 3.9 and 17.9; after 3.42, 1.83, 4.2 and 19.5
+
+To begin from Gorey costs the patient captain about a fifth of a battery, and the officers' first plan less than a tenth.
+
+**Found.** A hundred or more brought to Jersey is enough for the Admiralty to approve the mission, even if nothing is done in the week (`AS_HE_ASKED`). The hurt alone are a hundred and twenty. It was left as it is, for the user to say.
