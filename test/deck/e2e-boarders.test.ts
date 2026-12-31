@@ -78,6 +78,23 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
     await end("called-back");
   }, 400_000);
 
+  // B5: the marines in the tops, and her officers looked for, before anybody goes over.
+  it("with the marines in the tops", async () => {
+    await begin(2);
+    await p.say("marines into the tops");
+    await p.say("clear her quarterdeck with grape");
+    await p.say("stand by to board");
+    await p.say("boarders lie down");
+    await p.say("fire at her officers");
+    await p.until(/marines are in the tops/, 10, keepFast);
+    await p.lookAt(/Hermine/);
+    await p.shot("tops");
+    await p.until(/hardly a man standing there|dozen down|their captain/, 20, keepFast);
+    await p.say("boarders away");
+    await p.until(/over her rail/, 10, keepFast);
+    await end("tops");
+  }, 400_000);
+
   // After a beaten rush: the two roads ("After a beaten rush" in the plan).
   it("thrown back, rallied, and over again", async () => {
     await begin(1);

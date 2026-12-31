@@ -596,6 +596,8 @@ None of this touches the fight on deck of B1, which has its own guns. It matters
 - **Men at a rope or an axe** are not yet struck by it: that waits for B4's holds.
 - **The first lieutenant** names the tops once, in the first lull. He says at the beginning when her tops are manned.
 
+**Played from the page with the marines aloft** (seed 2). Better than the plays before B5, though it is one play. There are more things to do in the first minute, and they pull against each other: men in the tops are not on the quarterdeck, and boarders formed are not at the guns. The first round of grape brought her captain down. Mr Lisle fell on her quarterdeck, his people held it for a minute and broke, and the next round of grape made her strike, after six minutes, with four killed and seven wounded. What is still wanting is to *see* it: the page shows no marines in the tops and nobody on her deck (B9).
+
 ## B1's lashings joined to B4's holds, written down before it is built (2026-12-31)
 
 B1 pretends. Two lashings part by dice, and the *Hermine* is put back in her place against us at every step. B4 has real ropes between ships that are free to move. The two `boarders` levels are to use them.

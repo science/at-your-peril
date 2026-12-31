@@ -87,7 +87,7 @@ export function boardingWords(d: Record<string, unknown>, world: World): string 
 /** As the officers have it when it begins. */
 function opening(b: HandToHand): string {
   const aft = seenIn(b, { deck: "hers", place: "quarterdeck" }), waist = seenIn(b, { deck: "hers", place: "waist" });
-  return `She's fast, sir, fore and aft. Our gangway is against her quarterdeck, and our bowsprit's over her forecastle. There's ${byEye(aft)} on her quarterdeck, with some soldiers among them, and ${byEye(waist)} at her guns in the waist.${b.fight.tops?.hers ? " He has put men with muskets in his tops." : ""} Mr Lisle asks if he's to call his people. (stand by to board; or clear her quarterdeck with grape; or marines, fire at her quarterdeck)`;
+  return `She's fast, sir, fore and aft. Our gangway is against her quarterdeck, and our bowsprit's over her forecastle. There's ${byEye(aft)} on her quarterdeck, with some soldiers among them, and ${byEye(waist)} at her guns in the waist.${b.fight.tops?.hers ? " There's men with muskets in her tops, too." : ""} Mr Lisle asks if he's to call his people. (stand by to board; or clear her quarterdeck with grape; or marines, fire at her quarterdeck)`;
 }
 
 function formedWords(b: HandToHand, d: Record<string, unknown>): string {
