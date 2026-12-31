@@ -39,7 +39,7 @@ const SHEET_PAD = 68;
 const REGION_AFTER = 120;
 
 /** What the page needs from the deck page: to send a command, and to put a line in the order line. */
-export interface ChartHooks { send(line: string): void; fill(line: string): void; /** His own lines have changed: for the game to keep (viz-server.ts). */ ruled(legs: readonly RuledLeg[]): void; /** A button of the list of what he is to work out before she sails. */ plan(what: "read" | "help" | "sail"): void }
+export interface ChartHooks { send(line: string): void; /** The name is written, or left as it was: the keyboard is the order line's again. */ named(): void; fill(line: string): void; /** His own lines have changed: for the game to keep (viz-server.ts). */ ruled(legs: readonly RuledLeg[]): void; /** A button of the list of what he is to work out before she sails. */ plan(what: "read" | "help" | "sail"): void }
 
 /** A box on the canvas (px): the words written beside a mark. */
 interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -302,9 +302,9 @@ export class ChartPage {
   /** The little box for a waypoint's name: Enter, or leaving it, keeps what he wrote; Escape leaves the name as it was. */
   private wireNaming(): void {
     const f = this.nameEl, input = f.querySelector("input")!;
-    f.addEventListener("submit", (e) => { e.preventDefault(); this.keepName(input.value); });
+    f.addEventListener("submit", (e) => { e.preventDefault(); this.keepName(input.value); this.hooks.named(); });
     // The page's own keys are not for him while he writes.
-    f.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); this.closeNaming(); } });
+    f.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); this.closeNaming(); this.hooks.named(); } });
     f.addEventListener("focusout", (e) => { if (!f.contains(e.relatedTarget as Node | null)) this.keepName(input.value); });
   }
 
@@ -312,7 +312,7 @@ export class ChartPage {
     const input = this.nameEl.querySelector("input")!, offers = this.nameEl.querySelector("span")!;
     this.naming = w; this.readoutEl.hidden = true; this.offered = null;
     // What the pilot gives and he has not yet marked: a button for each.
-    offers.replaceChildren(...(this.chart?.toMark ?? []).map((name) => { const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.addEventListener("click", () => this.keepName(name)); return b; }));
+    offers.replaceChildren(...(this.chart?.toMark ?? []).map((name) => { const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.addEventListener("click", () => { this.keepName(name); this.hooks.named(); }); return b; }));
     this.nameEl.hidden = false;
     input.value = w.name;
     this.placeNaming();

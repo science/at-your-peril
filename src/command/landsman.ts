@@ -98,10 +98,17 @@ export const LANDSMAN_WORDS: readonly LandsmanWord[] = [
   },
   {
     id: "sails-up",
-    said: /^(?:put up|raise|hoist|hoist up|pull up|unfurl|open|let out|put out) (?:the |more |all (?:the )?|every )?sails?$/,
+    said: /^(?:put up|raise|hoist|hoist up|pull up|unfurl|open|let out|put out) (?:the |more )?sails?$/,
     sea: "make more sail",
     word: "make sail",
     note: "We make sail, sir: the sails are set and the yards hoisted.",
+  },
+  {
+    id: "all-sails-up",
+    said: /^(?:put up|raise|hoist|hoist up|pull up|unfurl|open|let out|put out) (?:all (?:the |our )?|every )sails?$/,
+    sea: "set all sail",
+    word: "set",
+    note: "We set sail, sir: the sails are set and the yards hoisted.",
   },
   {
     id: "sails-down",
@@ -196,7 +203,7 @@ export const LANDSMAN_ASKS: readonly LandsmanAsk[] = [
   {
     // Turning her round: through the wind or away from it (Smyth, TACK and VEER).
     id: "turn-round",
-    said: /^(?:(?:turn|swing|spin) (?:her |us |the ship )?(?:round|around)|turn back|go back|u turn|about turn|about face|reverse course|go the other way|head back)$/,
+    said: /^(?:(?:turn|swing|spin) (?:her |us |the ship )?(?:round|around)|turn back|go back|u turn|about turn|about face|reverse course|(?:go|turn|sail) the other way|head back)$/,
     question: "Turn her round, sir? Tack or wear?",
     word: "tack or wear",
     options: ["tack", "wear"],

@@ -38,12 +38,14 @@ export const helmOrder = (w: World) => (ours(w).order?.status === "active" ? our
 export const ordered = (e: Eye): boolean => e.heard.some((h) => h.read && !h.asked && !CLOCK.test(h.line));
 const CLOCK = /^\s*(?:next|n|wait|resume|go|go on|pause|status|st|help|\?|x ?\d+)\b/i;
 /** He has made the time run, or run on. */
-export const ranOn = (e: Eye): boolean => e.rate > 1 || e.heard.some((h) => /^\s*(?:next|n|wait|x ?\d+|faster|speed up time)\b/i.test(h.line));
+export const ranOn = (e: Eye): boolean => e.rate > 1 || e.heard.some((h) => /^\s*(?:next|n|wait|x ?\d+)\b/i.test(h.line));
 
 /** Wait for what they are about: the clock made to run, or let run. */
 export function waitFor(e: Eye, say: string, more?: string): Page {
   if (!e.paused && e.rate >= 5) return { say: `${say} Nothing more is wanted of you till it is done.`, ...(more ? { more } : {}) };
-  return { say, line: "x20", more: more ?? "Time runs at the pace of a watch on deck unless you say otherwise. x20 is twenty seconds to the second, and the clock stops of itself when you are wanted; next runs straight on until something is done, or somebody wants you.", topic: "time" };
+  // The first time, what it is: he has not been told, and it looks like nothing that one says to an officer.
+  const told = ranOn(e) || e.heard.some((h) => /^\s*x ?\d+/i.test(h.line));
+  return { say: told ? say : `${say} x20 makes twenty seconds of hers go by in one of yours.`, line: "x20", more: more ?? "Time runs at the pace of a watch on deck unless you say otherwise. x20 is twenty seconds to the second, and the clock stops of itself when you are wanted; next runs straight on until something is done, or somebody wants you.", topic: "time" };
 }
 
 /** She is being taken to the thing `id`, or will be when what is in hand is done. */

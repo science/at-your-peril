@@ -1728,6 +1728,7 @@ const MAKE_OF_FRAMES = ["how is * firing", "what is * firing", "what is * firing
 /** What sail she carries (T27): the master's answer with what she is under. */
 const SAIL_OF_FRAMES = ["what sail is * carrying", "what sails is * carrying", "what sail is * under", "what sail has * set", "what sails has * set",
   "what sail has * got set", "what canvas is * carrying", "what canvas has * set", "what sail does * carry", "what sail is * showing"];
+const FLAG_OF_FRAMES = ["flag", "colours", "colors", "ensign"].flatMap((w) => [`what ${w} is * flying`, `what ${w} is * showing`, `what ${w} is * wearing`, `what ${w} does * fly`, `what ${w} does * show`, `what is * 's ${w}`.replace("* 's", "*'s"), `what ${w} has * up`]);
 /** "Her", when one vessel is the matter in hand. */
 const HER_WORDS = ["her", "she", "that vessel", "vessel", "that sail", "the sail", "that ship", "that", "the stranger"];
 
@@ -1923,6 +1924,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   // "What sail is she carrying?" is hers only with a vessel in hand (T82: it was answered of our cutter, the last sighted); else our own.
   const sail = readMakeOf(text, ctx, SAIL_OF_FRAMES, false);
   if (sail) return { kind: "make-of", vessel: sail, sail: true };
+  const herFlag = readMakeOf(text, ctx, FLAG_OF_FRAMES);
+  if (herFlag) return { kind: "make-of", vessel: herFlag, flag: true };
   const words = wordsOf(text), said = theFrench(plainBoat(words.join(" "), ctx), ctx);
   const home = readMakePort(said, ctx) ?? readGlassAloft(said);
   if (home) return home;

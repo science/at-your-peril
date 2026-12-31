@@ -11,6 +11,8 @@ export interface BookWays {
   send: (line: string) => void;
   /** Turns his eye to a thing in sight. */
   look: (id: string) => void;
+  /** The keyboard back to the order line: a page turned has taken away the button that had it, and what he types next is an order. */
+  back: () => void;
 }
 
 const el = (tag: string, text = "", cls = ""): HTMLElement => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -45,7 +47,7 @@ export class Book {
     tab.type = "button"; tab.id = "book-tab"; tab.title = this.open ? "Shut the book (Alt+B)" : "Open the book: what is best done now (Alt+B)";
     tab.setAttribute("aria-expanded", String(this.open));
     tab.append(el("b", "By the book"), el("span", this.open ? f.title : f.todo));
-    tab.onclick = () => this.turn();
+    tab.onclick = () => { this.turn(); this.ways.back(); };
     this.box.replaceChildren(tab, ...(this.open ? [this.page(f)] : []));
   }
 
@@ -67,11 +69,11 @@ export class Book {
     if (f.key) { const k = f.key; const b = button(k.words, () => this.ways.fill(k.line), "line"); b.title = `Or write: ${k.line}`; page.append(b, el("p", `Or write “${k.line}”.`, "how")); }
     const foot = el("div", "", "foot");
     if (this.more && f.more) page.append(el("p", f.more, "more"));
-    if (f.look) { const { id, name } = f.look; foot.append(button(`Look at ${name}`, () => this.ways.look(id))); }
-    if (f.more && !this.more) foot.append(button("Why?", () => { this.more = true; this.draw(); }));
+    if (f.look) { const { id, name } = f.look; foot.append(button(`Look at ${name}`, () => { this.ways.look(id); this.ways.back(); })); }
+    if (f.more && !this.more) foot.append(button("Why?", () => { this.more = true; this.draw(); this.ways.back(); }));
     if (this.more && f.topic) { const t = f.topic; foot.append(button("Read about it", () => this.ways.send(`help ${t}`))); }
     if (f.over && f.lesson) foot.append(button("Next lesson", () => this.ways.send("next lesson")));
-    else if (f.lesson) foot.append(button("I know this", () => this.ways.send("I know this")));
+    else if (f.lesson) foot.append(button("I know this lesson", () => this.ways.send("I know this")));
     foot.append(button(f.lesson ? "Another lesson" : "Back to the beginning", () => this.ways.send(f.lesson ? "another lesson" : "back to the beginning")));
     page.append(foot);
     return page;

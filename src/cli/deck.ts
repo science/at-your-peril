@@ -110,6 +110,7 @@ import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, compassWords, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { knownOf, nameOf, spokenName } from "../orders/known.ts";
+import { canMakeOut } from "../orders/stages.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { harmWords, bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, describeEvent, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
@@ -189,6 +190,13 @@ function sailOf(world: World, id: string): string {
   if (!seen || seen.rangeCables === null || !v) return "I can't make out her sail from here, sir.";
   const plan = presetSet(v.ship, v.cls);
   return plan ? `She is under ${plan}, sir.` : "Her sails are being worked, sir: she is between one plan and another.";
+}
+
+/** What colours she shows, as our people have read them, or can from the deck when they know her already. */
+function flagOf(world: World, id: string): string {
+  const me = ours(world), v = world.ships.find((x) => x.id === id), read = knownOf(me, id)?.made?.colours;
+  const nation = read ? read.nation : v && canMakeOut(world, me, "deck", v, "colours") ? colours(v) : null;
+  return nation ? `She shows ${NATION_NAMES[nation]} colours.` : read ? "She has hauled down her colours, and shows none." : "I see no colours on her.";
 }
 
 /** A vessel lost sight of longer than this (s): he no longer reckons where she would be. */
@@ -376,7 +384,7 @@ function ropesAnswer(world: World, order: Extract<DeckIntent, { kind: "grapple" 
 }
 const NO_ROPES = "We've no gear ready for that, sir.";
 const BOARD_SAYS: Record<string, string> = {
-  "not fast": "She's not fast yet, sir.",
+  "not fast": "She's not fast alongside us yet, sir: we must lay her aboard first, and grapple.",
   "not at quarters": "We're not at quarters, sir: the boarders aren't called.",
   boarding: "The boarders are crossing now, sir.",
   taken: "She's ours already, sir.",
@@ -1044,7 +1052,9 @@ function freshAnswer(world: World, side?: GunSide, shot?: ShotKind): string[] {
  * one the guns are laid on. Under false colours the first lieutenant asks to hoist our own first.
  */
 function warningAnswer(world: World, target?: string): string[] {
-  const id = target ?? gunsOf(ours(world)).warnedLast ?? gunsOf(ours(world)).target;
+  // The only vessel in sight wants no naming.
+  const about = Object.values(vesselNames(world)), sight = about.filter((x) => { const k = knownOf(ours(world), x); return !!k && k.lostAt === undefined; });
+  const id = target ?? gunsOf(ours(world)).warnedLast ?? gunsOf(ours(world)).target ?? (sight.length === 1 ? sight[0] : undefined);
   const her = id ? world.ships.find((x) => x.id === id) : undefined;
   if (!her || her === ours(world)) return ["At which vessel, sir? Name her, and I'll put a shot across her bows."];
   const us = ours(world), flying = colours(us);
@@ -1459,7 +1469,7 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "make-port") return [makePortAnswer(world)];
   if (order.kind === "another-night") return [anotherNightAnswer(world)];
   if (order.kind === "glass-aloft") return [aloftAnswer(world, !!order.down)];
-  if (order.kind === "make-of") return [order.sail ? `${makeOf(world, order.vessel)} ${sailOf(world, order.vessel)}` : makeOf(world, order.vessel)];
+  if (order.kind === "make-of") return [order.sail ? `${makeOf(world, order.vessel)} ${sailOf(world, order.vessel)}` : order.flag && world.ships.some((v) => v.id === order.vessel) ? `${makeOf(world, order.vessel)} ${flagOf(world, order.vessel)}` : makeOf(world, order.vessel)];
   // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
   if (order.kind === "grapple" && order.boat) return [offerRecall(world, order.boat, "own-boat") ? lieutenantAsks(world) : OWN_BOAT];
   if (order.kind === "cut-clear" && world.grapple) return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
@@ -1615,6 +1625,8 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "hail-boat") return order.strike ? summonAnswer(world, order.vessel) : hailBoatAnswer(world, order.vessel);
   if (order.kind === "repel-boarders") return [repelAnswer(world)];
+  // "Send the people to the guns", and they are not at quarters: it is the drum he wants.
+  if (order.kind === "man-guns" && order.from === "work" && !order.side && !atQuarters(world) && ours(world).cls.armament?.length) return quartersAnswer(world, beatToQuarters(world));
   if (order.kind === "man-guns") return [order.from === "work" ? menBackAnswer(world, order.side) : order.from === "crews" ? crewsAnswer(world, order.side) : manGunsAnswer(world, order.from)];
   if (order.kind === "storm") return stormAnswer(world, order);
   if (order.kind === "boat-gun") return [boatGunAnswer(world, order)];

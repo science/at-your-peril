@@ -114,7 +114,7 @@ describe("grapple, boarders away, cast off", () => {
   it("off the hoy, there is nothing to grapple; nothing fast to cast off; no boarders to send", () => {
     const s = game();
     expect(say(s, "grapple her")).toBe("First lieutenant: There's nothing to grapple, sir.");
-    expect(say(s, "boarders away")).toBe("First lieutenant: She's not fast yet, sir.");
+    expect(say(s, "boarders away")).toBe("First lieutenant: She's not fast alongside us yet, sir: we must lay her aboard first, and grapple.");
     expect(say(s, "cast off")).toBe("First lieutenant: We've no lines on her, sir.");
   });
 

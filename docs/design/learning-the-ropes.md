@@ -117,6 +117,6 @@ What came out differently, and what was found:
 - *One who has sailed:* the strange sail found and answered in about six minutes. "Where away?", "can you make her out" and "set a course to intercept her" were not read, and are now. And "chase her" was answered with the lugger's name, which nobody aboard could have known. That was a fault in every level, the career's too, and is mended (`called` in `src/orders/compile.ts`).
 - *One who plays simulations:* *Out and back* by the book in under four minutes; then his commission, from the menu to the deck of the first command in half a minute of pressing through its questions and four pages.
 
-These are plays by the agent that built it, who knew what to look for. No newcomer has played it.
+These are plays by the agent that built it, who knew what to look for. **Played since by an agent as a stranger,** from the pages alone (2026-12-31, `docs/review/lessons-stranger.md`): stuck for good in the strange sail, which is mended, and with three proposals for the user.
 
 **Left:** "hail her" of a stranger, and "look at the buoy" typed and not pressed, are not read. The book in *Out and back* gives the whole of it to the master in three words ("sail the course"), which gets the player round and teaches him little.

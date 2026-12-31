@@ -82,12 +82,32 @@ describe("said with no Jev to read it", () => {
   it.each(["what?", "huh?", "what can I say?", "what are my options?", "I don't understand"])("at a loss (%s), the book is read out", (line) => expect(execute(begin("learn-buoy").s, line).join(" ")).toContain("Write: make for the red buoy"));
   it.each([["hello", /Good morning, sir/], ["who are you?", /sailing master/], ["well done", /: Sir\.$/], ["unpause", /Carry on/], ["ok", /: Sir\.$/], ["thanks", /: Sir\.$/], ["how does she lie?", /Her head/], ["lay her on the other tack", /Ready about/]])("%s", (line, said) => expect(execute(begin("learn-tack").s, line)[0]).toMatch(said));
   it.each([["restart", "learn-buoy"], ["skip", "learn-sail"], ["I give up", ""]])("%s: where it takes him", (line, to) => { const { s } = begin("learn-buoy"); execute(s, line); expect(s.goOn).toBe(to); });
-  it("a line that nobody follows sends him to the book", () => expect(execute(begin("learn-buoy").s, "wibble the grockle").join(" ")).toContain("The book has words"));
+  it("a line that nobody follows sends him to the book", () => expect(execute(begin("learn-buoy").s, "wibble the grockle").join(" ")).toContain("The book says what is best done now"));
   it("\"the waypoint\" is the one marked last", () => {
     const { s } = begin("learn-chart");
     execute(s, "mark a waypoint a mile south of the mark boat");
+    expect(execute(s, "take her there").join(" ")).toContain("Make for waypoint P");
     expect(execute(s, "steer for the waypoint").join(" ")).toContain("Make for waypoint P");
   });
+});
+
+describe("the steps' own words, typed as they stand (docs/review/lessons-stranger.md)", () => {
+  it("\"make the time go by\" has the clock's controls named to him, and \"faster\", which is the ship's, does not pass for it", () => {
+    const { s } = begin("learn-buoy");
+    expect(execute(s, "make the time go by").join()).toContain("x20 hurries the clock");
+    execute(s, "make for the red buoy"); execute(s, "faster"); tick(s, 1);
+    expect(s.learn!.met.has("clock")).toBe(false);
+    execute(s, "x20"); tick(s, 1);
+    expect(s.learn!.met.has("clock")).toBe(true);
+  });
+  it.each(["send the people to their guns", "send the men to the guns"])("\"%s\" beats to quarters", (line) => {
+    const { s } = begin("learn-guns");
+    expect(execute(s, line).join()).toMatch(/Beat to quarters, aye aye/);
+    tick(s, 1);
+    expect(s.learn!.met.has("quarters")).toBe(true);
+  });
+  it("\"put up all the sails\" is all of them", () => expect(execute(begin("learn-sail").s, "put up all the sails").join()).toContain("all sail"));
+  it("\"turn the other way\" asks tack or wear", () => expect(execute(begin("learn-tack").s, "turn the other way").join()).toContain("Tack or wear?"));
 });
 
 describe("an officer's question, answered as people answer", () => {
@@ -111,6 +131,9 @@ describe("a strange sail, spoken of", () => {
     expect(a).not.toMatch(/Hirondelle|don't understand|what, sir/);
     expect(a).toMatch(/strange sail/i);
   });
+  it("with one vessel in sight, a warning shot is for her", () => expect(execute(raised().s, "fire a warning shot").join(" ")).not.toContain("At which vessel"));
+  it.each(["go towards her", "go up to her"])("\"%s\": he goes", (line) => expect(execute(raised().s, line).join(" ")).toContain("Make for the strange sail"));
+  it("asked what flag she flies, he says that he sees none", () => expect(execute(raised().s, "what flag is she flying?").join(" ")).toMatch(/no colours|her colours/));
   it.each(["where away?", "is she French?", "what flag is she flying?", "can you make her out?", "friend or foe?", "how many guns has she?"])("\"%s\" is answered with what they know", (line) => {
     expect(execute(raised().s, line).join(" ")).toMatch(/strange sail/i);
   });

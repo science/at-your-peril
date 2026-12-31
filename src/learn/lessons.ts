@@ -15,6 +15,7 @@ import { colours as shown, showColours } from "../orders/colours.ts";
 import { gunsOf } from "../orders/guns.ts";
 import { knownOf } from "../orders/known.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
+import { canMakeOut } from "../orders/stages.ts";
 import { addVessel, type Vessel, type World } from "../orders/world.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { LUGGER } from "../ship/classes/lugger.ts";
@@ -42,7 +43,7 @@ const UNDER_WAY: Page = {
 const TALK: Lesson = {
   id: "talk", title: "A word to your officers", about: "You write, they answer. Begin here.",
   opening: [
-    "You have come on deck in HMS Pelican, a sloop of eighteen guns, with Plymouth ten miles behind her and a fresh northerly breeze going by. She lies stopped, and the master stands by the wheel with his hat pulled down, waiting to hear what you mean to do with her.",
+    "You have come on deck in HMS Pelican, a sloop of eighteen guns, with Plymouth ten miles behind her and a good northerly breeze going by. She lies stopped, and the master stands by the wheel with his hat pulled down, waiting to hear what you mean to do with her.",
     "Write to him in the line at the foot of the page, in plain English. Nothing happens while you think: her clock stands still until you give an order.",
   ],
   create: (seed) => seaOf({ seed, heading: 65, wind: 0, kn: 13, hove: true }),
@@ -88,7 +89,7 @@ const BUOY: Lesson = {
   aims: [
     { id: "course", words: "Send her to the red buoy", met: (e) => making(e.w, "buoy") || pointedAt(e.w, mark(e.w, "buoy")) },
     { id: "clock", words: "Make the time go by", met: (e) => ordered(e) && ranOn(e) },
-    { id: "there", words: "Bring her within two cables of it", met: (e) => away(e.w, mark(e.w, "buoy")) <= 2 * CABLE },
+    { id: "there", words: "Bring her within two cables of it (a cable is two hundred yards)", met: (e) => away(e.w, mark(e.w, "buoy")) <= 2 * CABLE },
   ],
   book: (e) => {
     const buoy = mark(e.w, "buoy");
@@ -103,7 +104,7 @@ const BUOY: Lesson = {
     };
   },
   ending: [
-    "The buoy goes by, red and streaming, bowing to each sea as it comes. The master has taken two bearings of it and compared them with his chart, and says that it is where it should be, which seems to disappoint him.",
+    "There it is, two cables off, red and streaming, bowing to each sea as it comes. The master has taken two bearings of it and compared them with his chart, and says that it is where it should be, which seems to disappoint him.",
     "You can send her to anything you see, and you need not wait for her.",
   ],
 };
@@ -157,7 +158,7 @@ const SAIL: Lesson = {
     if (canvas(e) < presetArea(me(e.w).cls, "plain sail") * 0.95) {
       if (sailWork(e.w)) return waitFor(e, "The topmen are aloft, casting off the gaskets. It takes them some minutes, and you will feel her begin to go.");
       return {
-        say: "She has three small sails set, in a breeze that would carry a dozen. Tell the master to make sail. Plain sail is everything she has for an ordinary day.", line: "set plain sail",
+        say: `${e.met.has("more") ? "She goes the better for it, and would carry more yet." : "She has three small sails set, in a breeze that would carry a dozen. Tell the master to make sail."} Plain sail is everything she has for an ordinary day.`, line: "set plain sail",
         more: "You need not know the sails by name. More sail, less sail, and faster will all be understood. The names, when you want them, go up each mast from the deck: the course, the topsail, the topgallant and the royal.", topic: "sails",
         officer: { who: "master", words: "She'd carry plain sail in this, sir, and be the better for it. I don't care to be passed by a beer barge." },
       };
@@ -167,7 +168,7 @@ const SAIL: Lesson = {
     return { ...waitFor(e, `The hoy is ${far(e.w, hoy)} off. You are the faster now. Let her find it out.`), look: { id: "hoy", name: "the hoy" } };
   },
   ending: [
-    "She has shaken herself, and goes along upright again with the sea hissing past. Somewhere astern the hoy's master is reefing too, and thinking his own thoughts about the Navy.",
+    "The sail is in. She leans to the wind still, but no longer as if she had a mind to lie down in it, and the sea goes hissing past. Somewhere astern the hoy's master is reefing too, and thinking his own thoughts about the Navy.",
     "More sail is more speed, up to the day when it is no mast. The master will tell you which day it is.",
   ],
 };
@@ -180,7 +181,7 @@ const UP: Lesson = {
   id: "tack", title: "Up the wind", about: "The place no ship can point at, and the zigzag that gets you there.",
   opening: [
     "The mark boat has your letters. She lies most of a mile off, and the wind is blowing straight from her to you.",
-    "No ship can sail into the wind: the sails would only shake. The Pelican can point six parts of the compass's thirty-two away from it, and no nearer. So she goes up it crabwise, first with the wind on one cheek and then on the other.",
+    "No ship can sail into the wind: the sails would only shake. The Pelican can point some seventy degrees away from it, and no nearer. So she goes up it crabwise, first with the wind on one cheek and then on the other.",
   ],
   create: (seed) => seaOf({ seed, heading: 90, wind: 0, kn: 13, objects: [createObject("mark-boat", { id: "boat", name: "the mark boat", ...at(355, 7), heading: 0, aliases: ["boat"] })] }),
   aims: [
@@ -207,7 +208,7 @@ const UP: Lesson = {
     };
     if (!close) return waitFor(e, "She is coming up toward the wind.");
     if (fetches) return {
-      say: "Look for the boat over her side: she is now a little behind the square of it. If you turn her through the wind here, she will point up to the boat on the other side. That is to tack.", line: "tack",
+      say: "The boat is square off her side now, or a little behind it. If you turn her through the wind here, she will point up to the boat on the other side. That is to tack.", line: "tack",
       more: "She must be going well before she tries it, or she will stop half way with her head to the wind, which is called being in irons. The other way round is to wear: she turns her back to the wind, which never fails, and loses ground.", topic: "tacking",
       officer: { who: "master", words: "She'll fetch the boat on the other tack, sir. I'd put her about." },
     };
@@ -216,7 +217,7 @@ const UP: Lesson = {
   },
   ending: [
     "The mark boat's skiff pulls across with a boy in her bows holding a canvas bag above his head, and there are your letters, hardly wet.",
-    "Anywhere up the wind is reached like that. And there lies the whole of the matter in a fight: a ship to windward of another may come down when she likes, and the other cannot come up.",
+    "Anywhere up the wind is reached like that. And there lies the whole of the matter in a fight: a ship to windward of another may come down when she likes, and the other must zigzag up to her, two or three miles for every one, and be shot at all the way.",
   ],
 };
 
@@ -225,7 +226,7 @@ const UP: Lesson = {
 const STOP: Lesson = {
   id: "stop", title: "Stop her there", about: "She has no brake. This is what she has.",
   opening: [
-    "The mark boat has a man in her who fell off the hoy last night, and would be glad to be rid of him. She lies three quarters of a mile ahead. You are to stop by her for as long as it takes to hand a wet man up the side.",
+    "The mark boat has a man in her who fell off the hoy last night, and would be glad to be rid of him. She lies the better part of a mile ahead. You are to stop by her for as long as it takes to hand a wet man up the side.",
     "A ship has no brake and no reverse. She is stopped by laying one of her sails against the others, so that they push against each other and she lies between them, going nowhere: that is to heave to. Try it here first, where there is nothing to hit.",
   ],
   create: (seed) => seaOf({ seed, heading: 90, wind: 0, kn: 12, objects: [createObject("mark-boat", { id: "boat", name: "the mark boat", ...at(96, 9), heading: 0, aliases: ["boat"] })] }),
@@ -327,6 +328,11 @@ const herOff = (e: Eye): number => away(e.w, her(e).ship);
 /** What they call her, as they know her. */
 const byName = (e: Eye): string => (known(e)?.made?.rig === undefined ? "the strange sail" : "the lugger");
 const HAIL = 4 * CABLE;
+/**
+ * Hers are up and he can see them: read by the watch, or plain to the eye. Once her name has been read on her stern the watch looks no longer for what she is,
+ * and says nothing of her flag, though it flies before them all (a stranger waited three quarters of an hour for it, docs/review/lessons-stranger.md).
+ */
+const hersSeen = (e: Eye): boolean => { const k = known(e); return !!k && (k.made?.colours?.nation === "british" || (k.named && shown(her(e)) === "british" && canMakeOut(e.w, me(e.w), "deck", her(e), "colours"))); };
 
 const goingBy = (v: Vessel, w: World): Pt => { const g = groundVelocity(v.ship, w.current); return { x: g.east, y: g.north }; };
 /** Whether the man at the masthead will see her within the half hour: she going on as she is, and we on the course that the helmsman has been given. */
@@ -362,9 +368,9 @@ const STRANGE: Lesson = {
   // She answers his with hers, in no hurry.
   then: { ours: (w) => { showColours(w.ships.find((v) => v.id === HER)!, "british"); } },
   aims: [
-    { id: "ask", words: "When she is seen, ask what they make of her", met: (e) => !!known(e) && e.heard.some((h) => h.read && /\b(?:make of|make (?:her|out)|what|who|where|which|how|is she|friend|study|sight|identify)\b/i.test(h.line)) },
+    { id: "ask", words: "When she is seen, ask what they make of her", met: (e) => !!known(e) && e.heard.some((h) => h.read && h.t >= known(e)!.first.t && /\b(?:make of|make (?:her|out)|what|who|where|which|how|is she|friend|study|sight|identify)\b/i.test(h.line)) },
     { id: "ours", words: "Come within half a mile of her, and show her your colours", met: (e) => !!known(e) && herOff(e) <= 5 * CABLE && shown(me(e.w)) === "british" && e.heard.some((h) => h.read && /\b(?:colours?|colors?|flag|ensign|jack)\b/i.test(h.line)) },
-    { id: "hers", words: "See what she shows you", met: (e) => known(e)?.made?.colours?.nation === "british" },
+    { id: "hers", words: "See what she shows you", met: hersSeen },
   ],
   book: (e) => {
     const k = known(e), chasing = making(e.w, HER) || (inHand(e.w) && helmOrder(e.w)?.kind === "chase");
@@ -378,6 +384,10 @@ const STRANGE: Lesson = {
       say: "There she is, or something is. Ask what they make of her, and ask again as she comes nearer: they will know more each time.", line: `what do you make of ${byName(e)}?`, look: { id: HER, name: "her" },
       more: "First she is a sail and nothing else. Then her masts can be counted, and that says what kind of vessel she is. Her colours come next, and her guns last. Hold down Tab for the glass, and you may study her yourself.", topic: "sight",
       officer: { who: "master", words: "A sail, sir, and that's all I can swear to yet. Ask me again when she's nearer." },
+    };
+    if (e.met.has("ours") && !chasing && herOff(e) > HAIL) return {
+      say: `Yours are up, but she is ${far(e.w, her(e).ship)} off, and a flag is a small thing at that distance. Go up to her.`, line: `make for ${byName(e)}`, look: { id: HER, name: "her" },
+      more: "An ensign is read with a glass at half a mile or so, and only when it blows out where you can see the flat of it. From dead astern it is a line.", topic: "colours",
     };
     if (e.met.has("ours")) return { ...waitFor(e, "Yours are up, and she has seen them. Watch for hers.", "Colours may be false. It was thought fair to come up to an enemy under his own flag, and shameful to fire a gun before you had put up the right one."), look: { id: HER, name: "her" } };
     if (herOff(e) <= HAIL || (herOff(e) <= 5 * CABLE && !chasing)) return {
@@ -459,7 +469,7 @@ const GUNS: Lesson = {
   },
   rest: 12,
   ending: [
-    "The guns go together with a noise that is felt more than heard, and the smoke rolls away to leeward with the cask somewhere behind it, or part of a cask. A dog is barking below. The gun crews are already swabbing out, and every man of them is grinning.",
+    "The guns go with a noise that is felt more than heard, and the smoke rolls away to leeward with the cask somewhere behind it, or part of a cask. A dog is barking below. The gun crews are already swabbing out, and every man of them is grinning.",
     "You have the whole of it now: where she is to go, how fast, and what she does when she is there. What remains is that other people have captains too.",
   ],
 };

@@ -88,6 +88,7 @@ The paper is `docs/review/mission-2-newcomer-3.md`. What was built, and where:
 - **The book in the sham fight** (`fight.ts`) puts the coded captain in command of a copy of the world for one look and turns the orders he gives into words. It won ten fights of ten.
 - **To add a lesson:** an entry in `LESSONS`, a row in `docs/player/lessons.md` and in the help's `lessons`, and its spoilt positions in `test/learn/lessons.test.ts`, which sails it by the book's words alone.
 - **The words of people who know the thing and not our words for it** (a yachtsman's "gybe", a gamer's "battle stations", "come left to 090") are rows in `src/command/habits.ts` and `landsman.ts`; `test/command/plain-going.test.ts` holds them.
+- **Played by a stranger 2026-12-31** (`docs/review/lessons-stranger.md`: what he met, what was mended, what is proposed). Things worth knowing: the watch reads a ship's stages no further once her name is read (`known.ts`), so whatever waits for her colours must look for itself (`hersSeen` in `lessons.ts`); "bring to by" a ship is where she lies if she is stopped, and closes her if she sails (`compile.ts`); a row whose "and" is part of one order goes in `JOINED` (`habits.ts`), read before the line is taken for two; `{ kind: "make-of", flag: true }` is a question of her colours.
 - **Tests:** `test/learn`, `test/cli/lessons.test.ts`, and in a browser `./scripts/test.sh deck e2e-lessons`.
 ## The week by hours after a bold newcomer (2026-12-31)
 

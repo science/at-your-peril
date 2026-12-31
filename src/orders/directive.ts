@@ -196,8 +196,8 @@ export type DeckIntent =
   /** Our signals to a boat away: answer hers, or ask her to repeat it. */
   | { kind: "signal"; what: "answer" | "repeat" | "stall"; ruse?: "wrong" | "foul" | "muddle" }
   /** A question to the watch about a vessel ("what do you make of the hoy?"): answered at once, and no order. */
-  /** `sail`: what sail she carries is asked too (T27). */
-  | { kind: "make-of"; vessel: string; sail?: true }
+  /** `sail`: what sail she carries is asked too (T27). `flag`: what colours she shows. */
+  | { kind: "make-of"; vessel: string; sail?: true; flag?: true }
   /**
    * Shiver, fill or back sails by hand, spill them all, or stop her ("lay all aback": the after yards
    * aback and the rest spilled until the way is off her; laying-aback.md, L4). No `groups`: every sail

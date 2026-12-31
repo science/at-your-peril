@@ -5,7 +5,7 @@
  */
 
 /** A button at the foot of the sheet: its words, and the line it sends, as if typed. */
-export interface PaperButton { words: string; line: string }
+export interface PaperButton { words: string; line: string; /** The paper is put away as it is pressed: nothing comes in its place. */ shuts?: true }
 
 export interface Reading {
   title: string;

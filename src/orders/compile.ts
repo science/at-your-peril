@@ -65,6 +65,8 @@ export function compileDirective(world: World, d: Directive): Compiled {
 
 /** Under this way (kn) she cannot be turned across an enemy's end to rake her: she would lose it in the turn. */
 export const RAKE_WAY_KN = 2.5;
+/** With no more way than this (kn) a ship lies stopped, or drifts as one that has struck does: she may be brought to beside. */
+const STOPPED_KN = 1.5;
 
 const BELAY_IN_SEQUENCE = "Belay what, sir? Give me the orders without it.";
 export const OWN_BOAT = "We don't lay our own boat aboard, sir: she comes to us.";
@@ -99,6 +101,8 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
   // "Make for" a ship under way is a chase: steering for her as she moves (make-for-and-intercept.md).
   const ship = target ? world.ships.find((v) => v.id === target && v !== ours(world)) : undefined;
   if (ship && i.kind === "make-for") return { kind: "chase", target: ship.id, name: called(ship.id) ?? ship.ship.name, how: "pursue" };
+  // Nor is there a place to stop beside her while she sails on: she is closed.
+  if (ship && i.kind === "bring-to" && toKnots(Math.hypot(ship.ship.u, ship.ship.v)) > STOPPED_KN) return { kind: "keep-station", target: ship.id, name: called(ship.id) ?? ship.ship.name, mode: "close" };
   switch (i.kind) {
     case "steer": {
       const heading = resolveCourse(world, i.course);
@@ -141,7 +145,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "make-for":
     case "bring-to": {
       if (i.target === ENTRY && entryUnlaid(world)) return ENTRY_NOWHERE;
-      const name = named(i.target);
+      const name = ship ? called(ship.id) ?? ship.ship.name : named(i.target);
       if (!name) return unseen(i.target);
       // Making for a vessel under way is closing on her: steering for where she is now would never fetch her.
       const o = world.objects.find((x) => x.id === i.target);

@@ -836,7 +836,8 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
       if (ex?.kind === "station" && ex.station.object === spec.target) return routeFor(ex, world.objects, windDir);
       // The mark's own firing station: hove to with the cask on her lee beam.
       if (ex?.kind === "mark" && ex.mark.target === spec.target) return routeFor(ex, world.objects, windDir, v.ship);
-      return [stationLeg({ object: spec.target, within: CABLE, hold: 0, maxSpeed: 1, upwind: 90 }, world.objects, windDir)];
+      // Or beside a ship that lies stopped, a prize that has struck: where she lies now.
+      return [stationLeg({ object: spec.target, within: CABLE, hold: 0, maxSpeed: 1, upwind: 90 }, [...world.objects, ...world.ships.filter((x) => x.id === spec.target).map((x) => ({ id: x.id, x: x.ship.x, y: x.ship.y }))], windDir)];
     case "round": {
       const mark = objectAt(world, spec.mark);
       const i = ex?.kind === "course" ? ex.course.legs.findIndex((l) => l.kind === "mark" && l.mark === spec.mark) : -1;

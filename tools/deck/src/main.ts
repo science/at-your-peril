@@ -399,7 +399,7 @@ function connect(): void {
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
     else if (msg.type === "go") follow(msg.to as string, msg.read as Reading | undefined);
-    else if (msg.type === "hello") { setAshore(!!msg.ashore); scenario = msg.scenario as string | undefined; sheet.clear(); ordersDue = !!msg.fresh; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); chartPage.setLegs([]); landView.set(null); chartedCoast = null; chartedKey = ""; hiddenMarks = new HiddenMarks(); landSeen = null; }
+    else if (msg.type === "hello") { setAshore(!!msg.ashore); scenario = msg.scenario as string | undefined; sheet.clear(); ordersDue = !!msg.fresh; clearWorld(); if (msg.fresh) { look.yaw = 0; if (!look.glass) look.pitch = -2; } briefed = inCabin = false; chartPage.setCoast(null); chartPage.setLegs([]); landView.set(null); chartedCoast = null; chartedKey = ""; hiddenMarks = new HiddenMarks(); landSeen = null; }
   };
 }
 
@@ -440,15 +440,21 @@ let aboardHint = "", heardBefore: boolean | null = null;
 /** Whatever is to be read and is not said aboard, on paper over the deck (paper.ts; all-on-the-page.md, P2). */
 const sheet = new Sheet($("paper"), { send, closed: () => $<HTMLInputElement>("cmd-input").focus() });
 /** The book beside a lesson or a trial (book.ts). */
-const book = new Book($("book"), { send: (line) => { send(line); $<HTMLInputElement>("cmd-input").focus(); }, fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); }, look: (id) => {
+const book = new Book($("book"), { back: () => $<HTMLInputElement>("cmd-input").focus(), send: (line) => { send(line); $<HTMLInputElement>("cmd-input").focus(); }, fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); }, look: (id) => {
   const f = feed.latest(), t = f?.things.find((x) => x.id === id);
   if (t && f) { look.yaw = relativeBearing(t.dx, t.dy, f.own.heading); if (!look.glass) look.pitch = -2; }
 } });
+/** The book stays where it is till then (ms): the pointer has just moved over it. */
+let bookHeldTo = 0;
+$("book").addEventListener("pointermove", () => { bookHeldTo = performance.now() + 4000; });
+$("book").addEventListener("pointerleave", () => { bookHeldTo = 0; });
 /** Under the slate; at the chart, at its foot. */
 function placeBook(f: PovFrame): void {
   const el = $("book"), below = f.captain?.at === "below", top = below ? "" : `${Math.max($("slate").getBoundingClientRect().bottom, $("signals").hidden ? 0 : $("signals").getBoundingClientRect().bottom) + 6}px`;
   if (el.hidden) return;
   el.classList.toggle("at-chart", below);
+  // Not from under his hand: the slate grows and shrinks as she sails, and the button he was about to press went with it.
+  if (!below && el.style.top && performance.now() < bookHeldTo) return;
   if (el.style.top !== top) { el.style.top = top; el.style.setProperty("--book-top", top || "50vh"); }
 }
 /** The level has just begun, and his orders are still to be laid before him (P1). */
@@ -2191,6 +2197,7 @@ const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders")
     else if (what === "help") send("ask the master for help");
     else send("resume");
   },
+  named: () => $<HTMLInputElement>("cmd-input").focus(),
   ruled: (legs) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "legs", legs })); },
 });
 

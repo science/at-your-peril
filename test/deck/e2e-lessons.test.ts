@@ -54,30 +54,70 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
     for (const words of ["Learn the ropes", LESSONS[0]!.title, "Sail a trial", "Read your commission"]) expect(await text("#paper")).toContain(words);
     await shot("1-menu");
   }, 60000);
+  /** Pressed with the mouse, which takes the keyboard from wherever it was, as his does. */
+  const click = async (sel: string, words: string) => { const at = await page.evaluate(([q, w]) => { const b = [...document.querySelectorAll(`${q} button`)].find((x) => (x as HTMLElement).innerText.includes(w!)); const r = b?.getBoundingClientRect(); return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; }, [sel, words]); if (at) { await page.mouse.move(at.x, at.y); await page.mouse.down(); await page.mouse.up(); } return !!at; };
+  const typing = () => page.evaluate(() => document.activeElement?.id);
   it("the first lesson: the book lies open, and its own words carry him to the end", async () => {
     expect(await press("#paper", LESSONS[0]!.title)).toBe(true);
     await until("the book, open", async () => (await text("#book")).includes(LESSONS[0]!.opening[0]!.slice(0, 40)));
     await shot("2-first");
+    // Asked why, the book leaves the keyboard where it was: what he types next is an order (docs/review/lessons-stranger.md).
+    expect(await click("#book", "Why?")).toBe(true);
+    expect(await typing()).toBe("cmd-input");
+    await page.keyboard.press("ArrowRight"); await page.mouse.move(700, 400); await page.mouse.down(); await page.mouse.move(500, 400); await page.mouse.move(300, 400); await page.mouse.up();
     await byTheBook(150);
     expect(await text("#paper")).toContain(LESSONS[0]!.ending[0]!.slice(0, 40));
     await shot("3-ended");
   }, 200000);
+  it("to stay and sail on is to have the paper off the deck, and the order line again", async () => {
+    expect(await click("#paper", "Stay and sail on")).toBe(true);
+    await until("the paper put away", async () => (await text("#paper")) === "");
+    expect(await typing()).toBe("cmd-input");
+    await page.keyboard.type("next lesson"); await page.keyboard.press("Enter");
+  }, 60000);
   it("the next: the book is a tab till he opens it, and shut again it keeps out of the way", async () => {
-    expect(await press("#paper", "Next")).toBe(true);
     await until("the second lesson", async () => (await text("#book")).includes(LESSONS[1]!.aims[0]!.words));
+    expect(await page.evaluate(() => (window as unknown as { __deck: { look: { yaw: number } } }).__deck.look.yaw), "he looks ahead, and not where he looked in the last").toBe(0);
     expect(await text("#book .say")).toBe("");
     await page.keyboard.press("Alt+KeyB");
     await until("its page", async () => (await text("#book .line")) === "make for the red buoy");
     await shot("4-second");
-    expect(await press("#book", "Look at")).toBe(true);
+    expect(await click("#book", "Look at")).toBe(true);
+    // It does not move from under his hand as the slate above it grows (docs/review/lessons-stranger.md).
+    const box = await page.evaluate(() => { const b = document.querySelector("#book .line")!.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+    await page.mouse.move(box.x, box.y);
+    const top = () => page.evaluate(() => document.querySelector("#book")!.getBoundingClientRect().top), was = await top();
+    await page.evaluate(() => { (document.querySelector("#slate") as HTMLElement).style.paddingBottom = "60px"; });
+    await page.waitForTimeout(500);
+    expect(await top()).toBe(was);
+    await page.mouse.move(900, 300);
+    await page.waitForTimeout(500);
+    expect(await top()).toBeGreaterThan(was + 30);
+    await page.evaluate(() => { (document.querySelector("#slate") as HTMLElement).style.paddingBottom = ""; });
     await page.click("#book-tab");
     expect(await text("#book .say")).toBe("");
+    expect(await typing()).toBe("cmd-input");
   }, 60000);
   it("and back to the three ways, with what he has done ticked", async () => {
     await page.fill("#cmd-input", "another lesson"); await page.press("#cmd-input", "Enter");
     await until("the menu again", async () => (await text("#paper")).includes("Take command"));
     expect(await page.evaluate(() => document.querySelector("#book")!.hasAttribute("hidden"))).toBe(true);
     await shot("5-menu-again");
+    expect(errors).toEqual([]);
+  }, 60000);
+  it("a place marked by hand on the chart and named, what he types next is an order", async () => {
+    expect(await press("#paper", LESSONS.find((l) => l.id === "chart")!.title)).toBe(true);
+    await until("the chart lesson", async () => (await text("#book")).includes("Go below to the chart"));
+    const say = async (line: string) => { await page.fill("#cmd-input", line); await page.press("#cmd-input", "Enter"); };
+    await say("resume"); await page.waitForTimeout(500); await say("go below");
+    await until("the chart", () => page.evaluate(() => !(document.querySelector("#chart-tools") as HTMLElement).hidden));
+    await page.click('#chart-tools button[data-tool="mark"]');
+    await page.mouse.move(700, 520); await page.mouse.down(); await page.mouse.up();
+    await until("the box for its name", () => page.evaluate(() => !(document.querySelector("#chart-name") as HTMLElement).hidden));
+    await page.keyboard.type("rock"); await page.keyboard.press("Enter");
+    expect(await typing()).toBe("cmd-input");
+    await page.keyboard.type("make for rock"); await page.keyboard.press("Enter");
+    await until("the order", async () => /make for rock/i.test(await text("#words")));
     expect(errors).toEqual([]);
   }, 60000);
 });

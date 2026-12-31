@@ -785,7 +785,7 @@ function learnt(s: Session, line: string, t: number): string[] {
 function lessonDone(s: Session): string[] {
   const l = s.learn!.lesson!, next = after(l);
   return ["", ...reading(s, { title: l.title, lines: l.ending.flatMap((x, i) => (i ? ["", x] : [x])), unasked: true,
-    buttons: [next ? { words: `Next: ${next.title}`, line: "next lesson" } : { words: "Take command", line: "take command" }, { words: "Stay and sail on", line: "sail on" }, { words: "All the lessons", line: "another lesson" }] })];
+    buttons: [next ? { words: `Next: ${next.title}`, line: "next lesson" } : { words: "Take command", line: "take command" }, { words: "Stay and sail on", line: "sail on", shuts: true }, { words: "All the lessons", line: "another lesson" }] })];
 }
 /** A line that is said of the lesson, and not to the ship; null if it is none. */
 function ofTheLesson(s: Session, line: string): string[] | null {
@@ -2046,7 +2046,7 @@ function notUnderstood(s: Session, text: string, verbs?: string[]): string {
   if (verbs?.length === 1 && verbs[0] === "steer" && STEER_LEAD.test(text)) return `Steer what course, sir? (${text.replace(/^\S+\s*/, "")})`;
   if (verbs?.length === 1 && verbs[0] === "make-sail" && SAIL_WORD.test(text)) return `No such sail plan, sir. Try: ${presets.join("; ")}`;
   // In a lesson the words that will be understood are beside him (learning-the-ropes.md).
-  if (s.learn?.lesson && !s.learn.over) return "I don't understand, sir. (The book has words that I shall: press it, or Alt+B.)";
+  if (s.learn?.lesson && !s.learn.over) return "I don't understand, sir. (The book says what is best done now, with the words for it: press it, or Alt+B.)";
   return "I don't understand, sir. (help lists the orders)";
 }
 
@@ -2268,7 +2268,7 @@ const AUTO_PAUSE_WORDS: Record<AutoPause, string> = {
 /** The clock to be hurried, or the day begun again, in a player's own words: neither is an order, and the control is named for him (mission-1-newcomer.md). */
 function gameAsked(said: string): string[] | null {
   const words = said.replace(/[^a-z' ]/gi, "").trim().toLowerCase();
-  if (/^(?:can (?:i|we) |please |let's |how do i |make )?(?:speed|hurry|fast forward|skip|jump|advance|run)(?: up)?(?: the)?(?: (?:time|clock|game|things|ahead|forward|on))+(?: (?:up|ahead|faster|forward))?$|^(?:make )?(?:time|the clock|the game) (?:go |run |pass )?(?:faster|quicker)$|^fast forward$|^faster time$/.test(words))
+  if (/^(?:can (?:i|we) |please |let's |how do i |make )?(?:speed|hurry|fast forward|skip|jump|advance|run)(?: up)?(?: the)?(?: (?:time|clock|game|things|ahead|forward|on))+(?: (?:up|ahead|faster|forward))?$|^(?:make )?(?:time|the clock|the game) (?:go |run |pass )?(?:faster|quicker)$|^fast forward$|^faster time$|^(?:make|let|have) (?:the )?(?:time|hours?|clock) (?:go by|pass|run|run on|go on|move|go)$|^pass (?:the )?time$/.test(words))
     return ["(x20 hurries the clock, any number to x100, and x1 is a second for a second. next runs on until something happens, and wait 10 for ten minutes.)"];
   if (/^(?:can (?:i|we) |please |i want to |let me |how do i )?(?:start|begin|try|do|play|restart)(?: (?:this|it|that|the (?:mission|day|level|game|fight|battle)))?(?: (?:over|again|afresh|from the (?:beginning|start)))(?: again)?$|^(?:can (?:i|we) |please |i want to |how do i )?(?:restart|reset)(?: (?:this|it|the (?:mission|day|level|game)))?$/.test(words))
     return ["(quit leaves this unfinished. Choose it again at the menu, or go on with your career there, and it begins again from the first.)"];

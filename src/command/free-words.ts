@@ -8,7 +8,7 @@
  * no order is ever dropped here without a word.
  */
 import type { ParseContext } from "./context.ts";
-import { HABITS, NAMED, type Row } from "./habits.ts";
+import { HABITS, JOINED, LOOKING, NAMED, type Row } from "./habits.ts";
 import { normalise } from "./normalise.ts";
 
 /** Words said before or after an order that add nothing to it. */
@@ -174,8 +174,8 @@ function rowOf(said: string, ctx: ParseContext): string | null {
 }
 
 /** A habit of speech put right (habits.ts): the first that the lexicon then reads whole, and of a ship he can speak of where the row names one. */
-function habitOf(said: string, reads: (line: string) => boolean): string | null {
-  for (const [re, order, ship] of HABITS) {
+function habitOf(said: string, reads: (line: string) => boolean, rows = HABITS): string | null {
+  for (const [re, order, ship] of rows) {
     const m = re.exec(said);
     if (!m || (ship && !reads(`what do you make of ${m[ship]}`))) continue;
     const put = said.replace(re, order);
@@ -198,7 +198,7 @@ function pieceRead(text: string, ctx: ParseContext, reads: (line: string) => boo
     if (course) return course;
     const row = rowOf(t, ctx);
     if (row && reads(row)) return row;
-    const habit = habitOf(t, reads);
+    const habit = habitOf(t, reads) ?? (ctx.service ? null : habitOf(t, reads, LOOKING));
     if (habit) return habit;
     if (t !== said && reads(t)) return t;
   }
@@ -237,7 +237,7 @@ export function freeWords(line: string, ctx: ParseContext, reads: (line: string)
     return null;
   };
   // But a course with talk after it is first of all a course ("south then, and hold her there"), and two orders joined are read as two before the line is read as one, or the second would be lost in the talk after the first.
-  const one = (p: string): string | null => courseSaid(bareOf(normalise(p).text), reads) ?? byAnd(p) ?? pieceRead(p, ctx, reads);
-  const sentences = line.split(/(?<=[.?!;:])\s+/).filter((x) => /[a-z]/i.test(x) && !/^[\w ]+ (?:miles?|cables?|fathoms?|feet|minutes?|hours?)!+$/i.test(x)); // "Six miles!": what he was told, said over
+  const one = (p: string): string | null => habitOf(bareOf(normalise(p).text), reads, JOINED) ?? courseSaid(bareOf(normalise(p).text), reads) ?? byAnd(p) ?? pieceRead(p, ctx, reads);
+  const sentences = line.split(/(?<=[.?!;:])(?<!\bno\.)\s+/i).filter((x) => /[a-z]/i.test(x) && !/^[\w ]+ (?:miles?|cables?|fathoms?|feet|minutes?|hours?)!+$/i.test(x)); // "Six miles!": what he was told, said over
   return sentences.length > 1 ? piecesRead(sentences, ctx, reads, one) : one(line);
 }

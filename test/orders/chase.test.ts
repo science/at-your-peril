@@ -65,6 +65,22 @@ describe("making for a ship, and intercepting her: compiled", () => {
   });
 });
 
+describe("stopping beside a ship (docs/review/lessons-stranger.md: the order for a struck vessel printed a fault of the program)", () => {
+  const compiled = (w: World) => compileDirective(w, { intent: { kind: "bring-to", target: "chase" } });
+  it("one that lies stopped: brought to a little to windward of her", () => {
+    const { w, her } = quarry({ south: 1500, east: 1500, preset: "bare poles", speedKn: 0 });
+    her.ship.u = 0; her.ship.v = 0;
+    const c = compiled(w);
+    expect(c).toEqual({ specs: [{ kind: "bring-to", target: "chase", name: "Chase" }] });
+    issueOrder(w, (c as { specs: OrderSpec[] }).specs[0]!);
+    const leg = ours(w).crew.route!.legs[0]!;
+    expect(leg.kind === "heave-to" && rangeTo(her.ship, leg.point)).toBeLessThan(CABLE);
+  });
+  it("one that is sailing has no place to stop beside: she is closed to a cable", () => {
+    expect(compiled(quarry().w)).toEqual({ specs: [{ kind: "keep-station", target: "chase", name: "Chase", mode: "close" }] });
+  });
+});
+
 describe("making for a ship, and intercepting her: sailed", () => {
   it("making for her, he comes up with her and says so", () => {
     const { w, her } = quarry();

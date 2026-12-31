@@ -176,7 +176,7 @@ export class Sheet {
     const button = (words: string, press: () => void, cls?: string) => { const b = el("button", words, cls); b.type = "button"; b.addEventListener("click", press); foot.append(b); };
     const back = this.under.at(-1);
     if (back) button("Back", () => { this.under.pop(); this.lay(back); }, "back");
-    for (const b of p.buttons ?? []) button(b.words, () => this.o.send(b.line));
+    for (const b of p.buttons ?? []) button(b.words, () => { this.o.send(b.line); if (b.shuts) this.close(); });
     if (p.also) button(p.also.words, p.also.act);
     foot.append(el("span", undefined, "clock"));
     if (!waits(p)) button(p.on?.words ?? "Close", () => this.close(), p.on ? undefined : "close");

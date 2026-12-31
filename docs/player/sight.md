@@ -164,6 +164,7 @@ never a reason: in 1796 it told nothing of a man-of-war.
 He looks at her again as she comes within four miles, two miles and one, and speaks when he
 changes his mind: "The brig is no brig-sloop, sir, I think: a gun-brig, rather, by her pendant."
 
+Ask "what flag is she flying?" and he tells you what colours she shows, if they can be seen.
 Ask the master "what do you make of her?" and, until her ports are counted, he gives the same
 supposition. Study her through your own glass on the deck (`study the brig`, or hold the glass on
 her in the captain's view) and your own look is added under her course and sails: "a man-of-war,

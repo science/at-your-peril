@@ -43,7 +43,9 @@ export function trialAdvice(world: World): string | null {
       if (drum) return drum;
       if (world.grapple?.phase === "fast") return "She's fast alongside, sir. (boarders away)";
       if (task?.reported && !world.grapple) return "We're alongside her, sir. (grapple)";
-      if (busy || task || world.grapple) return null;
+      // Closed as near as he was told, he keeps her there till he is told more, and the half hour goes by (lessons-stranger.md).
+      const near = me.crew.station?.vessel === ex.boarding.vessel && me.crew.station.reported;
+      if ((busy && !near) || task || world.grapple) return null;
       return !ex.progress.started ? line : her ? `${The(her.name)} bears ${bears(her)}, sir, and we're to lay her aboard. (lay ${her.name} aboard)` : null;
     }
     case "mark": {

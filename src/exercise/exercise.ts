@@ -653,7 +653,7 @@ function judgeLead(l: Leading, p: LeadingProgress, ship: Pt, dt: number, t: numb
 }
 
 const mid = (a: Pt, b: Pt): Pt => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-const pos = (objects: readonly SeaObject[], id: string): Pt => {
+const pos = (objects: readonly (Pt & { id: string })[], id: string): Pt => {
   const o = objects.find((x) => x.id === id)!;
   return { x: o.x, y: o.y };
 };
@@ -726,7 +726,7 @@ export function markApproach(m: Mark, objects: readonly SeaObject[], windDir: nu
 }
 
 /** Heave to a little to windward of the station, so she drifts down onto it. */
-export function stationLeg(s: Station, objects: readonly SeaObject[], windDir: number): RouteLeg {
+export function stationLeg(s: Station, objects: readonly (Pt & { id: string })[], windDir: number): RouteLeg {
   const o = pos(objects, s.object);
   const r = (windDir * Math.PI) / 180;
   return { kind: "heave-to", point: { x: o.x + s.upwind * Maths.sin(r), y: o.y + s.upwind * Maths.cos(r) }, within: s.within / 3 };

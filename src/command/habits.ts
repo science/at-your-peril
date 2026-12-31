@@ -19,6 +19,14 @@ const ROUND = "(?:round ?shot|ball ?shot|ball|solid shot|cannon ?balls?|roundsho
 const GUNS = "(?:(?:our |all |great )*(?:guns?|cannons?|broadside))";
 const PEOPLE = "(?:her|their|his) (?:captain|master|commander)";
 
+/** One order with an "and" in it, read whole before it is taken for two: to go to a thing and stop there is to bring to by it. */
+export const JOINED: readonly HabitRow[] = [
+  [/^(?:go|sail|make|head|steer|take (?:her|us|ship))(?: (?:to|for|over|up|towards?))+ (.+?) and (?:then )?(?:stop|halt|heave to|lie to|wait)(?: (?:her|us|ship))?(?: (?:next to|beside|by|near|alongside|at|close to)(?: (?:it|her|him))?| there| here)?$/, "bring to by $1"],
+];
+/** A sail told of and not yet in sight. Not on a night's service, where the one to be looked for is our own boat. */
+export const LOOKING: readonly HabitRow[] = [
+  [/^(?:look|search|keep a look ?out|keep watch|keep an eye|keep a sharp look ?out|watch)(?: out)? for (?:her|(?:a |any |strange |1 )*(?:sail|sails|ship|ships|vessel|lugger|stranger))$/, "what vessels are in sight"],
+];
 /** Said at any time, in any level. */
 export const HABITS: readonly HabitRow[] = [
   // Sail.
@@ -92,6 +100,21 @@ export const HABITS: readonly HabitRow[] = [
   [/^(?:put|fire|send|place) (?:a |1 )?shot (?:over|across|ahead of|past|in front of)(?: bows? of)? (.+?)(?:'s?)?(?: bows?)?$|^give (.+?) (?:a |1 )?(?:warning shot|shot across (?:her|its) bows?)$/, "fire a warning shot at $1$2"],
   [/^(?:fire|open fire|shoot)(?: (?:our|all|guns?))* (?:at|on|upon) (?:any|all|every)(?: of)? (?:enemy|enemies|targets?|warships?|ships?|frenchm[ae]n)(?: with (?:our |all )?guns?)?(?: (?:as (?:they|guns|our guns) bear|when they bear))$|^(?:fire|open fire|shoot)(?: (?:our|all|guns?))* as (?:they|guns) bear (?:at|on|upon) (?:any|all|every)(?: of)? (?:enemy|enemies|targets?|warships?|ships?|frenchm[ae]n)$/, "fire on any enemy as they bear"],
   [/^(?:give boatswain|send|put|set|use)(?: (?:up|our))* idlers(?: up)? (?:to|on) (?:mend|repair|fix|mending|repairing) (sails|rigging)$/, "mend $1 with idlers"],
+  // The lessons by a stranger who had never sailed (docs/review/lessons-stranger.md).
+  [/^(?:take|get|bring|haul)(?: in| down)? (?:(?:some|even|a bit|a little|still) )?more sails?(?: in| down)?$|^take in (?:some|a few|a bit of|a little)(?: (?:of the|more))? sails?$/, "take in sail"],
+  [/^(?:turn|swing|bring|take|put|go|come)(?: (?:her|us|ship))? (?:through|across) wind(?: and (?:set off|go|sail|head)(?: (?:on|the))* other way)?$/, "tack"],
+  [/^(?:go|head|sail|steer|move)(?: (?:up|over|across))? (?:towards?|to) (.+)$/, "make for $1"],
+  [/^(?:chase|catch|catch up with|catch up|go after|get|go alongside(?: of)?|come alongside(?: of)?|get alongside(?: of)?|pull alongside) (.+?) and (?:then )?(?:board|take|capture|seize)(?: (?:her|it|him))?$/, "lay aboard $1", 1],
+  [/^catch(?: up)?(?: (?:with|to))? (.+)$/, "chase $1", 1],
+  [/^(?:stay|keep|remain|stick)(?: (?:right|close))? (?:next to|beside|near|by|with|close to|alongside(?: of)?) (.+)$/, "keep station on $1", 1],
+  [/^(?:turn|come|steer|swing|go)(?: (?:her|us|round|around|left|right|larboard|starboard|port|to))* (?:until|till|so|so that) (?:our |all )*(?:guns|broadside) (?:bear|bears|can bear|will bear|point|points)(?: (?:on|at|to))? (.+)$/, "yaw to bring the guns to bear on $1"],
+  [/^(?:turn|come|steer|swing|go)(?: (?:her|us|round|around|left|right|larboard|starboard|port|to))* (?:until|till|so|so that) (?:our |all )*(?:guns|broadside) (?:bear|bears|can bear|will bear)$/, "yaw to bring the guns to bear"],
+  [/^(?:take|bring|send|sail)(?: (?:her|us|ship))? there$|^go there$/, "make for the waypoint"],
+  [/^(?:fight|do battle with|give battle to) (.+)$/, "engage $1", 1],
+  [new RegExp("^(?:run|push|roll|get|put)(?: out)?(?: (?:our|all|great))* (?:guns|cannons?)(?: out)? (?:on|to|at) (left|right|larboard|starboard|port)(?: (?:side|hand|hand side))?$"), "run out $1 guns"],
+  [/^(?:fire|shoot|open fire)(?: (?:our|all|guns))* (?:at|on|upon) (.+?) (?:as|when|while|whilst) (?:we|you|she|it|they)(?: (?:go|goes|pass|passes|sail|sails|come|comes|are|is))+(?: (?:by|past|passing))?(?: (?:it|her|him|us))?$/, "fire on $1 as they bear"],
+  [/^(?:round|go round|sail round|turn round|pass|go around|sail around) (.+?) (?:and )?(?:keeping|keep|leaving|leave|with) (?:it|her|him) (?:on|to) (left|right|larboard|starboard|port)(?: (?:hand|side|hand side))?$/, "round $1 to $2"],
+  [/^(?:go|sail|steer|head|pass|make|get|run|cross)(?: (?:to|for|over|across|through|towards?))* (?:start|starting|finish|finishing) line$|^(?:sail|go|pass|steer|run|cross)(?: in)? between (?:mark boat and pin(?: buoy)?|pin(?: buoy)? and mark boat)$/, "sail course"],
   // Another ship.
   [/^(?:bring|lay|put|get|take)(?: (?:us|her|ship))? (?:alongside|aboard)(?: of)? (.+?)(?: (?:for boarding|to board(?: her)?|ready to board|so we can board(?: her)?))?$/, "lay aboard $1"],
   [/^make (?:us |her )?fast (?:to|alongside) (.+)$/, "lay aboard $1"],
@@ -145,7 +168,7 @@ export const HABITS: readonly HabitRow[] = [
   [/^(?:fire|shoot|fire away|open fire)(?: as (?:they|guns) bear)? (?:at|on) (?:both|both of them|2 of them|all|all of them|them all|everything|anything|everybody|anyone|every 1 of them|whoever bears|whatever bears)(?: as (?:they|guns) bear)?$|^shoot (?:both|all)(?: of)?(?: them)?$/, "fire on any enemy as they bear"],
   [/^(?:keep|go on|carry on|continue|keep on)(?: (?:on|up))? (?:attacking|firing|fighting|shooting|attack|fight|with attack|with fight|engaging|hitting her|at (?:her|it))$|^fight on$|^(?:give|let) (?:her|them) (?:have )?(?:everything|all|it|it hot|what for)(?: (?:we've got|we have|we have got|you've got|you have|in both barrels))?$|^(?:press|continue) attack$/, "engage her"],
   // To lay her for it, and to be out of it.
-  [/^(?:turn|bring|swing|come round|put|get|lay|steer)(?: (?:her|us|ship|round|around|about))*(?: so)?(?: that)?(?: (?:our|the))? ?(?:guns|broadside|cannons?)(?: (?:can|will|may|do))? (?:hit|bear on|reach|point at|fire at|face|shoot at) (.+)$/, "yaw to bring the guns to bear on $1"],
+  [/^(?:turn|bring|swing|come round|put|get|lay|steer)(?: (?:her|us|ship|round|around|about))*(?: so)?(?: that)?(?: (?:our|the))? ?(?:guns|broadside|cannons?)(?: (?:can|will|may|do|to))? (?:hit|bear on|reach|point at|fire at|face|shoot at) (.+)$/, "yaw to bring the guns to bear on $1"],
   [/^(?:get|go|come|move|sail|draw|take us|bring us|bring her)(?: (?:us|her|in|much|a bit|a little|even))* (?:closer|nearer) (?:to|with) (.+)$/, "close $1", 1],
   [/^(?:retreat|withdraw|flee|disengage|run|run away|run for it|run for our lives|sail away|escape|get away|get clear|get out|get out of (?:here|it|this|range|their range|her range)|get (?:us|her) (?:out|away|clear)(?: of (?:here|this|it|range|their range|her range))?|get away from (?:her|them|here)|break (?:off|away)|break off(?: (?:the )?(?:action|fight|attack|engagement|battle))?|leave off (?:the )?(?:action|fight|attack)|call off (?:the )?(?:attack|fight)|pull back|back off|fall back|draw back|stand away from (?:her|them))$/, "haul off"],
   [/^(?:retreat|withdraw|flee|run|run away|escape|get away|sail away|make off)(?: (?:to|towards?|for|due))+ (north|south|east|west|north-?east|north-?west|south-?east|south-?west)$/, "steer $1"],
