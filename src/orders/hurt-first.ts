@@ -8,10 +8,11 @@
 import { boatOfficerOf } from "./boat-officer.ts";
 import { shuttleOf, shuttles, soldiersOf, type Ferried } from "./ferry.ts";
 import { PER_HEAD } from "./landing.ts";
+import { HURT, SOUND } from "./on-the-beach.ts";
 import type { World } from "./world.ts";
 
-/** Who is truly there. More of the hurt is the easy way to make the night longer (the user, 2026-12-30). ESTIMATE, by nights measured. */
-export const FOUND = { count: 180, hurt: 120 } as const;
+/** Who is truly there. */
+export const FOUND = { count: HURT + SOUND, hurt: HURT } as const;
 /** A hurt man handed into a boat over the bows, and got out of her and up the ship's side (s). ESTIMATES. */
 export const HURT_IN = 20, HURT_OUT = 30;
 

@@ -6,6 +6,7 @@
 import { countWords } from "../core/words.ts";
 import type { Fates, LostMen } from "./lost-men.ts";
 import type { Week } from "./week.ts";
+import { HURT, SOUND } from "../orders/on-the-beach.ts";
 import { marinesAmong, MOST_ROYALISTS, OURS_WITH_THEM } from "../orders/raid.ts";
 
 /** How many came aboard, how they stand now, and how many were left on the beach: `came` is the sum of the four after it. `hurt`: so many besides, who were hurt when they were brought off, and were landed at Jersey on the 29th (docs/design/the-wounded-first.md); absent in a week from before there were any, in which `came` is everybody. */
@@ -15,8 +16,8 @@ export const THEIR_OFFICER = "M. de Kergoat";
 export const ON_THE_BEACH = 120;
 export const royalistsOf = (came: number, left = Math.max(0, ON_THE_BEACH - came)): Royalists => ({ came, fit: came, wounded: 0, dead: 0, missing: 0, left });
 
-/** So many are on the beach since the hurt of the other bands were carried down to it: the hurt, who go first, and the sound men, who will not go before them (the-wounded-first.md; ESTIMATES). */
-export const HURT = 120, SOUND = 60;
+/** Those on the beach on the night of the 28th, the hurt and the sound (orders/on-the-beach.ts). */
+export { HURT, SOUND };
 /** The week's people of a night in which the hurt were told apart: the sound men alone are in the ship. */
 export const soundOf = (brought: number, hurt: number): Royalists => ({ ...royalistsOf(brought - hurt, Math.max(0, HURT + SOUND - brought)), hurt });
 /** Everybody who was brought off that beach, the hurt among them. */

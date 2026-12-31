@@ -93,7 +93,12 @@ describe("the night's result", () => {
   });
 });
 
-describe("what the career hears of a night that brought nobody", () => {
+describe("what the career hears of the night", () => {
+  it("who had the cutter, and how many of them lie in the launch astern", () => {
+    const { s, w } = down(); known(w, 139); w.service!.ended = "landed"; s.dayEnded = true;
+    expect(channelNight(s)).toMatchObject({ brought: 139, hurt: 120, cutter: "Mr Lisle" }); expect(channelNight(s)).not.toHaveProperty("launch");
+    ferried(w).towed = 19; expect(channelNight(s)).toMatchObject({ brought: 139, launch: 19 });
+  });
   it("none of them hurt, and not that nothing is known of it: a missing number is a game kept from before", () => {
     const { s, w } = down(); w.service!.ended = "landed"; s.dayEnded = true;
     expect(channelNight(s)).toMatchObject({ landed: true, brought: 0, hurt: 0 });

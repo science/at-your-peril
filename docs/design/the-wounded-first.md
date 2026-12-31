@@ -58,6 +58,31 @@ So what sets the difficulty is how many are hurt and how long they take. With 13
 
 What it takes away: a hundred and twenty men living on her deck for a week, and what is said of it. The week by hours (T290) stays as it is, begun from Jersey and later. A save made before keeps its hundred and twenty.
 
+## As built: the pool (2026-12-30)
+
+From the beach to the ship. The code is told in `handoff.md`, "The wounded first: the beach and the pool".
+
+**The numbers** are `HURT` and `SOUND` in `src/orders/on-the-beach.ts` (120 and 60), which the night and the week both read. To have more wounded, change `HURT`. The times are `HURT_IN` and `HURT_OUT` in `src/orders/hurt-first.ts` (twenty and thirty seconds). The ship goes by the hundred and twenty sound men of the orders until the first load is alongside, and then by the truth.
+
+**Measured** (`scripts/channel-all-boats.ts` and `scripts/channel-as-told.ts`), three evenings of each, with the cutter, the launch and the jolly boat. She got out every time, and never touched the ground.
+
+- At anchor at a quarter past four, all the boats sent at once: all 180, the last at 18:17 to 18:20. With the boats in tow beforehand: all 180, the last at 18:13 to 18:17.
+- At anchor at a quarter past four, as the first lieutenant proposes: 123, three of them sound, the last at about 18:23.
+- At anchor at five, all the boats sent at once: 91, all hurt.
+- From the offing, as he proposes: 82, 114 and 114, all hurt.
+- From outside the sands: 22, all hurt.
+
+**What is told.** M. de Kergoat's own account stops the clock, once. The rest is told in passing, each thing once in the night: the officer of the watch with the glass while it is light, the boats' officers, and one of the sick men. The first lieutenant says once that it is slow work, and his counts have the hurt and the sound apart. "Send the sound men first" is answered, and changes nothing.
+
+**The last load in the launch.** She comes up with the ship outside the bar with sound men in her, and there is nobody more that she could fetch. The first lieutenant then drops her astern with them in her, and they are counted as brought off. With any of the hurt in her she is emptied. Any other order for her has them up the side first. Nobody speaks of it beforehand.
+
+**What differs from what was asked.**
+
+- The doctor and the three sisters take no seat and no time.
+- The hurt are never left in the launch. A night in an open boat would be hard on them.
+- With men in her the launch is not at risk of being swamped in tow (ESTIMATE: they bail her). The night's wind is force 3.
+- The men brought off are drawn on the deck as they were, as armed countrymen. No picture of the hurt was made.
+
 ## As built: Jersey and the week (2026-12-30)
 
 The beach and the pool are another worker's, and are told in a section of their own.

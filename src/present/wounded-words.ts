@@ -33,7 +33,7 @@ export function beachTold(d: Record<string, unknown>): string {
 
 /** Their officer, up the side before any of them. */
 function kergoatWords(count: number, hurt: number, last: boolean): string {
-  return "M. de Kergoat comes up the side before any of his men are out of the boat, in a countryman's coat that is wet to the pockets, and asks which of you is the captain. Behind him come an old man with a leather case, and three women in plain grey gowns. "
+  return "M. de Kergoat comes up the side before any of his men are out of the boat, in a countryman's coat that is wet to the pockets, and asks which of you is the captain. Behind him come a big man with a red beard and a leather case, and three women in plain grey gowns. "
     + `"I beg your pardon, Captain. You were promised ${countWords(SOLDIERS)} sound men, and that was true when Captain d'Auvergne had it from me. A column found us ten days ago, and since then other bands have carried their hurt to this beach, because they had heard that a ship would come. We are ${countWords(count)} now, and ${countWords(hurt)} of us are hurt or sick. The other ${countWords(count - hurt)} are as good men as I told him. But the hurt will come to you first. My men have settled it so among themselves, and I will not order it otherwise. `
     + `I have brought an army surgeon and three sisters from a hospital which was closed in '92, and they ask to be taken to your own surgeon. ${last ? "If you have another boat to send in, I shall go back to my men in her" : "I shall go back to my men in your next boat"}. At midnight those who are left must scatter and hide, for the French walk the sands at low water."`;
 }

@@ -67,7 +67,7 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
  * How the channel's night ended: the four landed, how many of the soldiers are aboard; and of a ship shut in over
  * low water, whether she was lost there, or else whether the day found her there, aground or afloat, whether she was fired into, and what that cost her people (shut-in.ts).
  */
-export interface ChannelNight { landed: boolean; brought: number; /** So many of those brought were hurt (docs/design/the-wounded-first.md). Absent on a night that did not tell them apart, from which the week begins at once, in the offing. */ hurt?: number; seen?: boolean; afloat?: boolean; shelled?: boolean; lost?: boolean; killed?: number; wounded?: number }
+export interface ChannelNight { landed: boolean; brought: number; /** So many of those brought were hurt (docs/design/the-wounded-first.md). Absent on a night that did not tell them apart, from which the week begins at once, in the offing. */ hurt?: number; /** So many of those brought are in the launch, astern (orders/launch-full.ts). */ launch?: number; /** Who had the cutter at the beach. */ cutter?: string; seen?: boolean; afloat?: boolean; shelled?: boolean; lost?: boolean; killed?: number; wounded?: number }
 
 /**
  * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the people whom the

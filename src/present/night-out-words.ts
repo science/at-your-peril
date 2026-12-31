@@ -39,7 +39,7 @@ const launchAstern = (n = 0): string => (n ? ` ${n === 1 ? "One more is" : `${ca
 /** Those aboard when some of them are hurt (hurt-first.ts), and what their officer has to say of those who are not. */
 function hurtBelow(men: ShoreParty): string {
   const f = men.ferried!, n = f.aboard, h = f.hurtAboard ?? 0, left = men.count - n, sound = n - h - (f.towed ?? 0), off = f.towed ? "have been brought off" : "are aboard";
-  const close = "lie between decks so close together that the surgeon has to step over one man to come to the next. The old doctor and the three sisters have been among them since the first boat";
+  const close = "lie between decks so close together that the surgeon has to step over one man to come to the next. The royalists' doctor and the three sisters have been among them since the first boat";
   const who = sound || f.towed ? `${left ? `${capital(countWords(n))} of ${theCount(men.count)} ${off}` : `All ${theCount(men.count)} ${off}`}. ${capital(theCount(h))} who are hurt or sick ${close}${!sound ? "" : `, and ${sound === 1 ? "the one sound man has" : `${theCount(sound)} sound men have`} gone up into the waist to leave them the room, where the cook has taken ${sound === 1 ? "him" : "them"} something hot`}.${launchAstern(f.towed)}`
     : `${capital(countWords(n))} of ${theCount(men.count)} are aboard, all of them hurt or sick, and they ${close}.`;
   return left

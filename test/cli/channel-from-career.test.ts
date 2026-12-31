@@ -68,6 +68,11 @@ describe("the night over", () => {
       if (choice === "1") expect(on.then).toEqual({ level: "pilots-channel", service: true }); else expect(c.load().service).toMatchObject({ part: "week", jersey: "due", week: { royalists: { came: ORDINARY_NIGHT - HURT, hurt: HURT } } });
     }
   });
+  it("the four landed and nobody brought off, she still goes to Gorey, and it is told there that none came (the-wounded-first.md)", () => {
+    const c = career(), r = night(c.dir), w = r.session.clock.world; w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; w.service!.ended = "landed"; r.session.dayEnded = true;
+    expect(channelNight(r.session)).toMatchObject({ landed: true, brought: 0, hurt: 0 }); expect(r.career!.quit()).toBe("written");
+    expect(c.load().service).toMatchObject({ part: "week", jersey: "due", week: { gorey: true, royalists: { came: 0, hurt: 0, left: 180 } } });
+  });
   it("her bottom stove in on that shore, she is lost, whether or not he plays the night out", () => {
     const c = career(), r = night(c.dir), v = ours(r.session.clock.world); landed(r.session, 54); expect(channelNight(r.session)).toMatchObject({ landed: true });
     v.bilged = 1; expect(channelNight(r.session)).toMatchObject({ lost: true }); r.career!.quit(); expect(c.load().ended).toMatch(/dismissed/);
