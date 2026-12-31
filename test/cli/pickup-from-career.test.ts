@@ -36,7 +36,7 @@ describe("the pickup from a career with the channel", () => {
     expect(night(other.dir).session.clock.world.wind.meanDir).toBeCloseTo(90, 0);
   });
   it("the four taken off, it is written as the pickup's end; not taken off, she comes back the next night", () => {
-    const c = career(), s = night(c.dir).session; s.clock.world.service!.ended = "taken-off"; execute(s, "wait 1"); expect(c.load().missions["a-particular-service"]).toMatchObject({ outcome: "empty" }); // fifty men and no battery (T279)
+    const c = career(), s = night(c.dir).session; s.clock.world.service!.ended = "taken-off"; execute(s, "wait 1"); expect(c.load().missions["a-particular-service"]).toMatchObject({ outcome: "adequate" }); // fifty men and no battery (T295)
     const d = career(), t = night(d.dir).session; t.clock.world.service!.ended = "refused"; execute(t, "wait 1"); expect(d.load().missions["a-particular-service"]).toBeUndefined(); expect(d.load().service).toMatchObject({ part: "pickup", pickupNight: 7 });
   });
 });
