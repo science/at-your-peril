@@ -21,6 +21,8 @@ export function writeFileSync(p: string, data: string): void { files.set(p, data
 export function appendFileSync(p: string, data: string): void { writeFileSync(p, `${(files.get(p) as string | undefined) ?? ""}${data}`); }
 export const mkdirSync = (): void => {};
 export const rmSync = (p: string): void => { if (files.delete(p)) told(p, null); };
+/** Told as the new one and then the old one gone, in one breath, so that both are kept in the one transaction (src/keep.ts). */
+export function renameSync(from: string, to: string): void { const f = files.get(from); if (f === undefined) throw enoent(from); writeFileSync(to, f as string); rmSync(from); }
 /** The names of the files that are in the folder itself, as the careers put by are looked for (saves.ts). */
 export const readdirSync = (p: string): string[] => [...files.keys()].filter((k) => k.startsWith(`${p}/`) && !k.slice(p.length + 1).includes("/")).map((k) => k.slice(p.length + 1)).sort();
 export const statSync = () => ({ mtimeMs: 1, isFile: () => true, isDirectory: () => false });

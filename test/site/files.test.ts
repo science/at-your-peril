@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { argsFor, deckQuery, FOR_PLAYERS, LEVELS } from "../../tools/site/src/asked.ts";
 import { readSaveFile, recordOf, saveFile } from "../../tools/site/src/files.ts";
+import { existsSync, onWrite, readFileSync, renameSync, rmSync, writeFileSync } from "../../tools/site/shims/fs.ts";
 import { PLAYERS_LEVELS } from "../../src/cli/players.ts";
 
 describe("the address", () => {
@@ -33,4 +34,15 @@ describe("a save in a file", () => {
 it("the record of a game says which, when, and how many lines were typed in it", () => {
   const row = '{"v":1,"wall":"2026-12-30T22:00:01.000Z","t":0,"line":"make sail"}';
   expect(recordOf("/game/journal/2026-12-30T22-00-00-first-command.jsonl", `{"rec":"start"}\n${row}\n${row}\n`)).toEqual({ path: "/game/journal/2026-12-30T22-00-00-first-command.jsonl", level: "first-command", when: "2026-12-30 22:00", typed: 2 });
+});
+
+it("a save is written beside and put in its place here too, and nothing beside it is left to be kept", () => {
+  const at = "/game/saves/hale.career.json", due = new Map<string, string | null>();
+  writeFileSync(at, "old"); onWrite((p, text) => void due.set(p, text));
+  try {
+    writeFileSync(`${at}.0.new`, "new"); expect(readFileSync(at, "utf8")).toBe("old");
+    renameSync(`${at}.0.new`, at); expect(readFileSync(at, "utf8")).toBe("new"); expect(existsSync(`${at}.0.new`)).toBe(false);
+    expect([...due]).toEqual([[`${at}.0.new`, null], [at, "new"]]);
+    expect(() => renameSync("/game/saves/none", at)).toThrow(/ENOENT/); expect(readFileSync(at, "utf8")).toBe("new");
+  } finally { onWrite(() => {}); rmSync(at); }
 });

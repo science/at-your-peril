@@ -16,6 +16,14 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## A save is written whole or not at all (2026-12-31)
+
+- **Found:** every save was written straight over the old one, so its file was empty for a moment. A browser test read a career's file just then ("Unexpected end of JSON input"); a crash or a full disk at that moment would have lost the career.
+- **Built:** `writeWhole` (`src/cli/write-whole.ts`): written beside itself (`<file>.<pid>.new`) and renamed into its place; if the writing fails, what is beside it is taken away and the old file stands. The progress, the levels, the career, the shelf of careers put by, the day kept, the saves put back (`saves.ts`, `kept-day.ts`), a game played by moves and its snapshot, and the agent's career flow (`play.ts`, `play-career.ts`) all go by it, and `test/cli/write-whole.test.ts` fails if one of those modules writes in any other way.
+- **On the public site** the file system is in memory and has a `renameSync` of its own (`tools/site/shims/fs.ts`). What is kept in the browser (`tools/site/src/keep.ts`) needed nothing: each round of writing is one IndexedDB transaction, which happens whole or not at all.
+- **Not changed:** the journal, and `record`, which are added to line by line, and the pictures.
+
+
 ## The same sums in every browser (T296, 2026-12-31)
 
 - **Built:** `src/core/maths.ts` (`sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `hypot`, `exp`, `log`, `log2`, `log10`, `cbrt`, `tanh`, `cosh`, `pow`), its tables in `maths-tables.ts`, its licences in `maths-notices.txt`, which the site's credits show. Used as `import * as Maths from "../core/maths.ts"`; `hypot` takes two numbers or three. The rule is `checkMaths` in `test/support/shared.ts`. In a new file, write `Maths.sin` where you would write `Math.sin`.

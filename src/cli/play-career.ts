@@ -20,7 +20,7 @@
  *   `beginCareerDay`, `writeCareerDay`, `countCareerAttempt`): when the convoy's day ends, or when `quit` is given,
  *   an honest attempt after half an hour. Then the career's next step is shown.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { drawSeed, gameSeed, seedLine } from "./args.ts";
 import { flowLine, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
@@ -39,6 +39,7 @@ import { isPickup, pickupOptionsFor, royalistsAboard } from "./career-day.ts";
 import { OWN_LETTER } from "./session.ts";
 import { askNobody } from "../core/questions.ts";
 import { papers } from "../exercise/papers.ts";
+import { writeWhole } from "./write-whole.ts";
 
 /** Where the career stands between calls. */
 interface CareerState {
@@ -71,7 +72,7 @@ function readState(dir: string): CareerState {
 }
 
 function writeState(dir: string, st: CareerState): void {
-  writeFileSync(join(dir, "flow.json"), JSON.stringify(st, null, 1) + "\n");
+  writeWhole(join(dir, "flow.json"), JSON.stringify(st, null, 1) + "\n");
 }
 
 /** The career flow as it stands: opened from the career as it was, and the lines since typed again. Its last output too. */

@@ -20,7 +20,7 @@ export function raidPlayedOf(w: World, ended: RaidPlayed["ended"]): RaidPlayed |
   const seen = (r as { seen?: boolean }).seen;
   return { ended, state: r.state, killed: r.killed, wounded: r.wounded, missing: r.missing, ...(seen === undefined ? {} : { seen }), lost: r.lost };
 }
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { migrateProgress, type Progress } from "../exercise/progress.ts";
 import { progressNow } from "../exercise/board.ts";
@@ -36,6 +36,7 @@ import { eveningKept, startEvening, theDay } from "../exercise/evening.ts";
 import { firstCommandLetter, firstCommandOutcome, firstCommandTreatment, heavyLoss, recordFirstCommand, sloopFought } from "../exercise/first-command.ts";
 import { recordAttempt, recordOutcome } from "../exercise/standing.ts";
 import { withDay } from "../exercise/day-log.ts";
+import { writeWhole } from "./write-whole.ts";
 
 /** `saves/` in the project; AYP_SAVES names another, so that a test which starts the game itself writes none of the player's. */
 export const SAVES_DIR = process.env.AYP_SAVES || join(import.meta.dirname, "..", "..", "saves");
@@ -63,7 +64,7 @@ function jsonFile<T>(name: string, suffix: string, dir: string, migrate: (raw: u
     },
     save(v) {
       mkdirSync(dirname(where), { recursive: true });
-      writeFileSync(where, JSON.stringify(v, null, 2) + "\n");
+      writeWhole(where, JSON.stringify(v, null, 2) + "\n");
     },
   };
 }
@@ -130,7 +131,7 @@ function careerShelf(name: string, dir: string, own: CareerStore): CareerShelf {
     const captain = whose.normalize("NFKD").toLowerCase().replace(/[^a-z0-9 -]/g, "").trim().replace(/[ -]+/g, "-").slice(0, 40) || "captain";
     let save = `${lead}${day}-${captain}`;
     for (let n = 2; existsSync(file(save)); n++) save = `${lead}${day}-${captain}-${n}`;
-    writeFileSync(file(save), text);
+    writeWhole(file(save), text);
   };
   return {
     putBy,
@@ -141,7 +142,7 @@ function careerShelf(name: string, dir: string, own: CareerStore): CareerShelf {
     takeUp(save, now) {
       const text = readFileSync(file(save), "utf8");
       putBy(now);
-      writeFileSync(own.where, text);
+      writeWhole(own.where, text);
       rmSync(file(save)); // it is where the career stands now, whole
     },
   };

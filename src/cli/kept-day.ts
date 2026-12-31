@@ -4,13 +4,14 @@
  * (`<save>.day.json`), and the next start begins the same day and gives the same orders at the same moments, as a replay does (record.ts). It is not a replay: the career
  * and the journal are written as they were the first time, and he goes on from there. With --keep-day only: at a terminal the game outlives its pages.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { runTo } from "../time/controller.ts";
 import { giveAgain, type CommandEntry } from "./record.ts";
 import { SAVES_DIR } from "./saves.ts";
 import { execute, tick, type Session } from "./session.ts";
 import type { RuledLeg } from "./viz-server.ts";
+import { writeWhole } from "./write-whole.ts";
 
 /** How the level was begun: what `begin` in main.ts was asked for, and the seed it drew. */
 export interface DayBegun { level: string; seed: number; service: boolean; fromCareer: boolean; journal: string | null }
@@ -54,7 +55,7 @@ export function dayKeeper(save: string, begun: DayBegun, build: string | null, d
       if (s.history.length === orders && Math.abs(now - t) < EVERY_S && legs === lines) return;
       orders = s.history.length; t = now; lines = legs;
       mkdirSync(dir, { recursive: true });
-      writeFileSync(dayFile(save, dir), JSON.stringify({ v: 1, build, ...begun, saves, entries: s.history, t, ...(legs.length ? { legs: [...legs] } : {}) } satisfies KeptDay) + "\n");
+      writeWhole(dayFile(save, dir), JSON.stringify({ v: 1, build, ...begun, saves, entries: s.history, t, ...(legs.length ? { legs: [...legs] } : {}) } satisfies KeptDay) + "\n");
     },
     done: () => dropDay(save, dir),
   };
@@ -66,7 +67,7 @@ export const savesNow = (save: string, dir = SAVES_DIR): KeptDay["saves"] => Obj
 export function putBack(save: string, saves: KeptDay["saves"], dir = SAVES_DIR): void {
   for (const x of SAVED) {
     const text = saves[x] ?? null, file = join(dir, save + x);
-    if (text !== null) writeFileSync(file, text); else rmSync(file, { force: true });
+    if (text !== null) writeWhole(file, text); else rmSync(file, { force: true });
   }
 }
 

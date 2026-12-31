@@ -33,7 +33,7 @@ import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import { roundsFor, type CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { drawSeed, gameSeed, parseAttention, repelled, parseNight, parseRoyalists, seedLine } from "./args.ts";
 import { startLevel } from "./game.ts";
@@ -44,6 +44,7 @@ import { atTheChart, capture, captureDeck, DECK_DIR, keepFrames, keepFramesTo, p
 import { keepKey, keepSession, restoreSession } from "./keep.ts";
 import { deserialize, serialize } from "node:v8";
 import type { Frame } from "../inspect/frame.ts";
+import { writeWhole } from "./write-whole.ts";
 
 /** Where games are kept unless named (gitignored). */
 export const GAMES_DIR = "games";
@@ -194,7 +195,7 @@ function flag(args: string[], name: string): string | null {
 
 export function save(file: string, log: CommandLog): void {
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, writeGame(log));
+  writeWhole(file, writeGame(log));
 }
 
 /** "08:23" for a game time, as a file name allows. */
@@ -269,7 +270,7 @@ export async function moveFile(file: string, orders: string[], m0: { minutes?: n
   const from = kept && (noPicture || (kept.frames && existsSync(framesFile))) ? kept.session : undefined;
   const m = moveGame(log, orders, { ...o, ...(m0.minutes != null ? { minutes: m0.minutes } : {}), ...(noPicture ? {} : { frames: framesFile }), keep: true, ...(from ? { from } : {}) });
   save(file, m.log);
-  if (m.snapshot) writeFileSync(snap, serialize({ key: keepKey(writeGame(m.log)), session: m.snapshot, frames: !noPicture } satisfies KeptGame)); // a move with no picture writes no frames (the agent's UAT, 2026-12-19)
+  if (m.snapshot) writeWhole(snap, serialize({ key: keepKey(writeGame(m.log)), session: m.snapshot, frames: !noPicture } satisfies KeptGame)); // a move with no picture writes no frames (the agent's UAT, 2026-12-19)
   else rmSync(snap, { force: true });
   if (noPicture) return { lines: m.lines, session: m.session };
   const recording = pictureRecording(framesFile);
