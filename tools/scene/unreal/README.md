@@ -2,6 +2,8 @@
 
 **How a picture is made from first to last, the user's rules for it, and what goes wrong, is in `docs/design/how-a-picture-is-made.md`; `../night/night.py` runs the stages by itself. This page explains the scripts.**
 
+**Before a scene of more than two people is rendered, and again before it is shown (T286):** no two people have the same posture, the same step or the same expression; each has his own task; nobody is cut through by a rail, a rope or a chair; and nobody appears whose body cannot be accounted for.
+
 A trial, 2026-12-23. Unreal Engine 5.9 (Epic's ready-built Linux zip, unpacked in `~/.local/opt/unreal/5.9.0` on the host) is used as a studio
 for still pictures. The game does not use Unreal, and nothing of Epic's is in this repository: only our scripts.
 

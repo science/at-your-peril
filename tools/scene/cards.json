@@ -367,7 +367,7 @@
    "who": [
     "penhallow"
    ],
-   "seen": "Head and shoulders, across the table, leaning in, the low sun of the stern windows on his face from the left. Here alone he is jolly, and looks right at us: open-faced and guileless, with a wide warm smile.",
+   "seen": "Head and shoulders, across the table, leaning in, the low sun of the stern windows on his face from the left. Here alone he is jolly, and looks right at us: open-faced and guileless, with a wide warm smile. Behind him the plain cream-painted boards of the cabin, and nothing on them; his shadow is soft upon them at the right.",
    "size": "2048x1152"
   },
   "breakfast-penhallow-dividers": {
@@ -376,7 +376,7 @@
    "who": [
     "penhallow"
    ],
-   "seen": "From a little above and to one side: his grey head bent over the chart, his face three-quarters in the warm window light, lips moving over a sum; the points of the dividers stand on the paper in front of him. Absorbed. His hands are below the picture.",
+   "seen": "From a little above and to one side: his grey head bent over the chart, his face three-quarters in the warm window light, lips moving over a sum; the points of the dividers stand on the paper in front of him. Absorbed. His hands are below the picture. Behind him the plain cream-painted boards of the cabin, and nothing on them; his shadow is soft upon them at the right.",
    "size": "2048x1152"
   },
   "breakfast-penhallow-doubtful": {
@@ -385,7 +385,7 @@
    "who": [
     "penhallow"
    ],
-   "seen": "Head and shoulders, seated a little back from the table with his chin down, the stern light raking across the creases of his face from the left. Pensive but not afraid: head tilted, one eye narrower than the other, the mouth drawn down at one side. He is thinking of how she would get out again.",
+   "seen": "Head and shoulders, seated a little back from the table with his chin down, the stern light raking across the creases of his face from the left. Pensive but not afraid: head tilted, one eye narrower than the other, the mouth drawn down at one side. He is thinking of how she would get out again. Behind him the plain cream-painted boards of the cabin, and nothing on them; his shadow is soft upon them at the right.",
    "size": "2048x1152"
   },
   "breakfast-penhallow-weather": {
@@ -394,7 +394,16 @@
    "who": [
     "penhallow"
    ],
-   "seen": "Profile, close: he has turned his head to the stern windows to look at the sky, spray still bright on his shoulders and in his whiskers, grey light full on the face. Grim and quite easy: it is only weather.",
+   "seen": "Profile, close: he has turned his head to the stern windows to look at the sky, spray still bright on his shoulders and in his whiskers, grey light full on the face. Grim and quite easy: it is only weather. Behind him the plain cream-painted boards of the cabin, and nothing on them; his shadow is soft upon them at the right.",
+   "size": "2048x1152"
+  },
+  "breakfast-kergoat-plain": {
+   "title": "M. de Kergoat at the table",
+   "place": "breakfast",
+   "who": [
+    "kergoat"
+   ],
+   "seen": "M. de Kergoat seen to the waist across the breakfast table, squeezed between two others of whom a blue sleeve is seen at each edge. Forty-six years old, big-boned and gone thin, his nose once broken, newly shaved, which nobody else has had time for, his jaw paler than the rest of his face; his dark hair, going grey, is damp, combed back over the tops of his ears and tied behind. A plain brown coat, brushed and still creased, a clean neckcloth. Both his hands are round a pewter mug for the warmth of it, the fingers laced in front of it and the thumbs together at its rim. A folded list of names lies under his wrist. He has asked something for his men that he has asked before, and does not much expect it: his eyes are a little down, and his shoulders have fallen. He has slept a little, and it has not left him. Grey morning light from the stern windows; behind him the cream-painted boards of the cabin and the cold black stove; on the table the chart, two mugs and a pewter coffee pot.",
    "size": "2048x1152"
   },
   "breakfast-lisle-eager": {
@@ -403,7 +412,7 @@
    "who": [
     "lisle"
    ],
-   "seen": "Seen to the waist across the table, leaning towards us, the light of the stern windows full on his fair hair. Twenty-two years old and eager: his chin up, his lips parted, his eyes bright, on the point of offering himself. His two hands are on the edge of the table, the left just over the right, as if he were about to stand up. A pewter coffee pot and two pewter mugs stand on the chart before him. His hands are a young man's, clean and whole, with no cut, thread or scratch on them, four fingers and a thumb on each. His fair hair is tied behind. Behind him the cream-painted boards of the cabin and the cold black stove.",
+   "seen": "Head and shoulders, close, the light of the stern windows full on his fair hair. Twenty-two years old and eager: he looks right at us, his lips parted, his eyes wide and bright, on the point of offering himself. He is at the right of the picture; at the left are only the cream-painted boards of the cabin, warm in the light. His hands are below the picture. His fair hair is tied behind.",
    "size": "2048x1152"
   },
   "breakfast-lisle-telling": {
@@ -412,7 +421,7 @@
    "who": [
     "lisle"
    ],
-   "seen": "Seen to the waist across the table, telling something carefully and exactly, his eyes a little to one side of us as he remembers the words he was given; older for the moment than twenty-two. The first finger of his right hand is laid down upon a point, and his left hand is held out low over the table, open, the palm down, to show how the thing lay. A pewter coffee pot and a mug stand on the chart by him. His hands are a young man's, clean and whole, with no cut, thread or scratch on them, four fingers and a thumb on each. His fair hair is tied behind. Behind him the cream-painted boards of the cabin and the cold black stove.",
+   "seen": "Head and shoulders, close, telling something carefully and exactly, his eyes a little to one side of us as he remembers the words he was given; older for the moment than twenty-two. He is at the right of the picture; at the left are only the cream-painted boards of the cabin, warm in the light. His hands are below the picture. His fair hair is tied behind. A dark corner of the stove's recess is behind his shoulder.",
    "size": "2048x1152"
   },
   "breakfast-lisle-stubborn": {
@@ -421,7 +430,7 @@
    "who": [
     "lisle"
    ],
-   "seen": "Seen to the waist, sat back on his chair for once, chin down, the lower lip out, looking at us from under light brows. Twenty-two years old, polite and entirely unconvinced. In his right hand he has a crust of brown bread, rough and broken, which he has forgotten to eat; his left hand lies open before him. His hands are a young man's, clean and whole, with no cut, thread or scratch on them, four fingers and a thumb on each. His fair hair is tied behind. Behind him the cream-painted boards of the cabin and the cold black stove.",
+   "seen": "Head and shoulders, close: chin down, the lower lip out, looking at us from under light brows. Twenty-two years old, polite and entirely unconvinced. He is at the right of the picture; at the left are only the cream-painted boards of the cabin, warm in the light. His hands are below the picture. His fair hair is tied behind.",
    "size": "2048x1152"
   },
   "breakfast-lisle-crestfallen": {
@@ -430,7 +439,7 @@
    "who": [
     "lisle"
    ],
-   "seen": "Seen to the waist, his head bent, looking down into the pewter mug that he holds before him between both hands, the fingers round the outside of it and the thumbs along its rim, not in it. His cheeks and his ears are red. Twenty-two years old, ashamed, and meaning to do better. His hands are a young man's, clean and whole, with no cut, thread or scratch on them, four fingers and a thumb on each. His fair hair is tied behind. Behind him the cream-painted boards of the cabin and the cold black stove.",
+   "seen": "Head and shoulders, close, his head bent and his eyes cast down, his cheeks and his ears red. Twenty-two years old, ashamed, and meaning to do better. He is at the right of the picture; at the left are only the cream-painted boards of the cabin, warm in the light. His hands are below the picture. His fair hair is tied behind.",
    "size": "2048x1152"
   },
   "breakfast-renouf-plain": {
@@ -439,7 +448,7 @@
    "who": [
     "renouf"
    ],
-   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the lamp warm on his red-brown cheek and the pale window behind his ear. Placid, chewing, eyes half shut; he is watching the captain and not the chart.",
+   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the light warm on his red-brown cheek from the left. Placid, chewing, eyes half shut; he is watching the captain and not the chart. Behind him the plain cream-painted boards of the cabin, and nothing on them; his shadow is soft upon them at the right.",
    "size": "2048x1152"
   },
   "breakfast-renouf-remembering": {
@@ -448,7 +457,7 @@
    "who": [
     "renouf"
    ],
-   "seen": "Three-quarters, his head turned to the lamp and tipped back, eyes on the beams overhead: he is seeing a harbour as it looks from inside, at night, twenty years ago. Slow, private, not unhappy.",
+   "seen": "Three-quarters, his head turned to the lamp and tipped back, eyes on the beams overhead: he is seeing a harbour as it looks from inside, at night, twenty years ago. Slow, private, not unhappy. Behind him the plain cream-painted boards of the cabin, and nothing on them; his shadow is soft upon them at the right.",
    "size": "2048x1152"
   },
   "breakfast-renouf-amused": {
@@ -457,7 +466,7 @@
    "who": [
     "renouf"
    ],
-   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the lamp warm on his red-brown cheek and the pale window behind his ear. The small eyes have nearly disappeared and one cheek is creased: these gentlemen have said something that every child in Gorey knows.",
+   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the light warm on his red-brown cheek from the left. The small eyes have nearly disappeared and one cheek is creased: these gentlemen have said something that every child in Gorey knows. Behind him the plain cream-painted boards of the cabin, and nothing on them; his shadow is soft upon them at the right.",
    "size": "2048x1152"
   },
   "breakfast-rennie-plain": {
@@ -510,7 +519,7 @@
    "title": "A window is lit",
    "place": "nightdeck",
    "who": [],
-   "seen": "Through the captain's night glass: a round view with soft dark edges and a touch of an old lens, black all about it, the words on the black at the right. One stone house above a quay, a shutter pushed open, and a man at the window: a shadow, with one weak lantern behind him in the room. Everything else is dark.",
+   "seen": "Through the captain's night glass: a round view with soft dark edges, black all about it, the words on the black at the right. A small town asleep behind its quay, grey on grey: low houses along the water, others behind them up a slope, and a church tower. One tall stone house stands up in the town, well back from the quay, at the head of a lane between two walls, and one window of its upper floor is lit. A man is at that window, a shadow, very small; the lamp in the room behind him is out of sight. Everything else is dark.",
    "size": "3840x2160"
   },
   "cutting-dark": {
@@ -647,6 +656,20 @@
    "seen": "From the bow of the boat as she comes in, low over the water: the black wall of the wood and one lantern at the foot of it. It lights the legs and the hems of a great many men, standing close, many more than it can reach, and some of them held up by others. Its light comes down the wet sand to us in a long broken line. The stem of the boat and a bowman's back are at the bottom, dark.",
    "size": "3840x2160"
   },
+  "kergoat-down": {
+   "title": "He goes back",
+   "place": "nightgangway",
+   "who": [],
+   "seen": "From above, over the rail, at night: a tall gaunt man in a worn brown coat, with a black felt hat and dark hair going grey to his collar, goes slowly down the ship's side by the man-ropes, bent, his shoulders fallen and his head down between his arms, both fists on the ropes, his feet on the wooden steps of her side; his face is not seen. He is the one whom the picture is about, and the lantern's light is on his back. Beside him the ship's boat is about to shove off, and her six men are busy, each with something else: the nearest at the right looks up at him, a hand raised to steady him; two at the left put their oars out over the side; one stands and bears her off from the ship with an oar; one in the bow tidies the canvas over the gear there; one coils a rope. In the stern stands the lantern, and it lights the bare wet boards where the hurt men lay, with two dark blankets left behind there. The boat's bow is whole and tight. All round them black water.",
+   "size": "3840x2160"
+  },
+  "gorey-weighing": {
+   "title": "She sails before it is light",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "On the ship's deck before dawn, by one lantern that stands on the planks out of our sight: ten men heave the capstan round, seamen in blue jackets and Bretons in brown and grey with broad hats next to one another. Each has his chest to his bar and both his hands flat upon it or gripped round it, his arms bent, his back foot thrust against the deck, his head down, all pushing the same way round; one feels the weight of the anchor in their backs. A midshipman of thirteen, in a short blue coat with a white patch on each side of the collar, a round hat and a dirk, stands beyond the capstan against the ship's side and oversees the men, a little ashamed of it. Nobody sits on the capstan. The square hatch in the deck by them is closed: its wooden grating lies in it, level with the deck, and nobody can fall there. Behind them over the red side and the white rolled hammocks, across still water, the old castle stands on its crag, a rough black ruin of a place against a sky hardly lighter, its battlements broken here and there, with one small yellow window high in it and its light in the water, and a few lights in the houses at its foot.",
+   "size": "3840x2160"
+  },
   "doctor-sisters": {
    "title": "The doctor and the three sisters",
    "place": "nightgangway",
@@ -707,12 +730,12 @@
    "size": "3840x2160"
   },
   "beach-last": {
-   "title": "From the last boat",
+   "title": "Those who were left, in the night glass",
    "place": "beach",
    "who": [
     "royalists"
    ],
-   "seen": "From the last boat, going: a strip of sand under the black wood, one lantern set down at the edge of the water, and about it the men for whom there was no more time, some twenty, very small. Some sit, some hold one another up, one lies, one has taken off his hat, one has turned to the wood already. Between them and us black water, with the lantern's light in one long line upon it. Nobody waves.",
+   "seen": "Through the captain's night glass, from the ship as she goes, a round view with soft dark edges, black all about it: a strip of sand under the black wood, one lantern set down at the edge of the water, and about it the men for whom there was no more time, some twenty, very small. Some sit, some hold one another up, one lies, one has taken off his hat, one has turned to the wood already. Between them and us black water, with the lantern's light in one long line upon it. Nobody waves.",
    "size": "3840x2160"
   },
   "kergoat-news": {
@@ -726,27 +749,11 @@
   }
  },
  "planned": {
-  "breakfast-kergoat-plain": {
-   "title": "M. de Kergoat at the table",
-   "place": "breakfast",
-   "who": [
-    "kergoat"
-   ],
-   "seen": "M. de Kergoat seen to the waist across the breakfast table, squeezed between two others of whom a blue sleeve is seen at each edge. Forty-six years old, big-boned and gone thin, his nose once broken, newly shaved, which nobody else has had time for, his jaw paler than the rest of his face; his dark hair, going grey, is damp, combed back over the tops of his ears and tied behind. A plain brown coat, brushed and still creased, a clean neckcloth. Both his hands are round a pewter mug for the warmth of it, the fingers laced in front of it and the thumbs together at its rim. A folded list of names lies under his wrist. He has asked something for his men that he has asked before, and does not much expect it: his eyes are a little down, and his shoulders have fallen. He has slept a little, and it has not left him. Grey morning light from the stern windows; behind him the cream-painted boards of the cabin and the cold black stove; on the table the chart, two mugs and a pewter coffee pot.",
-   "size": "2048x1152"
-  },
   "wounded-side": {
    "title": "Up the side",
    "place": "nightgangway",
    "who": [],
    "seen": "From the deck, close to the gangway: a man coming in at it, sitting in a plain wooden chair slung by four ropes from a tackle, one hand tight on the rope beside him, his head bent, hair to his collar and a beard of some weeks, his leg bound to a stick and held straight before him, his other foot bare. A seaman at each side bends to him, one with both hands on the chair and the other with a hand under the hurt man's arm, and they draw him in over the edge of the deck; a third, his broad back to us, is on one knee and waits for the leg. A lantern on the planks behind us lights the wet wood, the legs and the undersides of their arms. The heads of those who wait below in the boat are just to be seen. The two guns at the edges of the picture stand lashed for sea.",
-   "size": "3840x2160"
-  },
-  "kergoat-down": {
-   "title": "He goes back",
-   "place": "nightgangway",
-   "who": [],
-   "seen": "From above, over the rail, at night: a tall gaunt man in a worn brown coat, with a black felt hat and dark hair going grey to his collar, goes slowly down the ship's side by the man-ropes, bent, his shoulders fallen and his head down between his arms, both fists on the ropes, his feet on the wooden steps of her side; his face is not seen. He is the one whom the picture is about, and the lantern's light is on his back. Beside him the ship's boat lies empty but for her six oarsmen, sitting on their thwarts with bent knees and their bare feet on the bottom boards, one long oar laid in along the side by each. The three nearest have turned their heads and look up at him, and the nearest of them holds up a hand to steady him. In the stern stands the lantern, and it lights the bare wet boards where the hurt men lay, with two dark blankets left behind there. The boat's bow is whole and tight. All round them black water.",
    "size": "3840x2160"
   },
   "gorey-captain": {
@@ -766,13 +773,6 @@
     "royalists"
    ],
    "seen": "In the lee of the castle's lower wall, the sun on it: sixty men sitting in a row along the foot of the wall with bread in their hands, trying on shoes out of an open cask. One stamps to see if his fit, one holds up a pair of different sizes, one has fallen asleep with a shoe on. M. de Kergoat goes along them from the left, three-quarters from behind, his hat pushed back and a list in his hand, and has stooped to feel with his thumb where a boy's toes come to.",
-   "size": "3840x2160"
-  },
-  "gorey-weighing": {
-   "title": "She sails before it is light",
-   "place": "nightdeck",
-   "who": [],
-   "seen": "On the ship's deck before dawn, by one lantern that stands on the planks out of our sight: ten men heave the capstan round, seamen in blue jackets and Bretons in brown and grey with broad hats next to one another. Each has his chest to his bar and both his hands flat upon it or gripped round it, his arms bent, his back foot thrust against the deck, his head down, all pushing the same way round; one feels the weight of the anchor in their backs. A ship's boy of twelve, thin, barefoot, in a shirt too large for him, sits on the top of the capstan out of the way, his arms about his knees, half asleep. The square hatch in the deck by them is closed: its wooden grating lies in it, level with the deck, and nobody can fall there. Behind them over the red side and the white rolled hammocks, across still water, the old castle stands on its crag, a rough black ruin of a place against a sky hardly lighter, its battlements broken here and there, with one small yellow window high in it and its light in the water, and a few lights in the houses at its foot.",
    "size": "3840x2160"
   },
   "fetched-four": {

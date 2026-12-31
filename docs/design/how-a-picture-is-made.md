@@ -13,6 +13,7 @@ From an idea to a judged painting, for an agent who knows nothing else. The stag
 7. **1796.** No crowned button, no crown or anchor on an epaulette, no tricolour, the British flag of before 1801 (no red diagonals). The slides of the carronades keep their small wheels: "a remarkable historical detail that is good to retain".
 8. **The right-hand third is quiet and dark,** because the words lie over it. Each person looks as in his approved portrait.
 9. **Money:** $35 in all (2026-12-30: "Your budget can increase by $5 for the ongoing paint work if you need it"). `paint.ts` counts it, and stops there.
+10. **With more than two people,** no two people have the same posture, the same step or the same expression; each has his own task; nobody is cut through by a rail, a rope or a chair; and nobody appears whose body cannot be accounted for. "The big thing is to change the positions of all the different people in the image so they aren't in lockstep." Go through them one by one at full size before you show it. The words that parted seven men who all stepped alike number them and give each his own weight, feet, look and work (`wounded-sand.d` in `jersey-paintings.py`).
 
 ## The way of a picture
 

@@ -82,7 +82,7 @@ The pool is played on the deck page, which has no paintings. Two things are want
 - **The end of the mission.** `serviceClose` and what follows it are told on the same paper. Each of its pages takes one picture: `fetched-four` or `castle-window` at Gorey roads, `dauvergne-weighing` with the log, `castle-stair`, `sands-drill`. No new scene is written for them.
 - **Tests:** a reading keeps its picture through `withoutPapers`; a picture that a reading names is in the stills; the clock stands while M. de Kergoat's paper lies there.
 
-**2. One short scene in paintings, between the level and the week.** *Built 2026-12-30 (`the-wounded-first.md`, "The passage there"), shorter than this: it shows `wounded-boat`, `-deck`, `-wood`, `-gunwale`, `-sand`, `-back`, `beach-last`, `surgeon-below`, `sister-cup` and `sister-asleep`, and Gorey shows `gorey-landing`. `doctor-sisters` has had its place on her deck since 2026-12-31 (T298), by night when the hurt lie between the guns. `wounded-side`, `kergoat-down`, `gorey-captain`, `-shoes` and `-weighing` are shown nowhere yet.* A book, `src/exercise/books/hurt.ts`, called "From the beach to Jersey". The career opens it as it opens the passengers' (`jersey.ts`: a beat with `book: "hurt"`). Five moments:
+**2. One short scene in paintings, between the level and the week.** *Built 2026-12-30 (`the-wounded-first.md`, "The passage there"), shorter than this: it shows `wounded-boat`, `-deck`, `-wood`, `-gunwale`, `-sand`, `-back`, `beach-last`, `surgeon-below`, `sister-cup` and `sister-asleep`, and Gorey shows `gorey-landing`. `doctor-sisters` has had its place on her deck since 2026-12-31 (T298), by night when the hurt lie between the guns. `kergoat-down` (on her deck by night, where more than one boat went in for them) and `gorey-weighing` (as she sails, with sound men aboard) have had theirs since the same day. `wounded-side`, `gorey-captain` and `gorey-shoes` are shown nowhere yet.* A book, `src/exercise/books/hurt.ts`, called "From the beach to Jersey". The career opens it as it opens the passengers' (`jersey.ts`: a beat with `book: "hurt"`). Five moments:
 
 - **"What Mr Lisle saw"** (`wounded-wood`, `-sand`, `-gunwale`, `-back`, and `beach-last` if any were left). The captain was in his ship and saw none of the beach. That night, when the land is out of sight, the officer who had the cutter tells him of it, in plain words. So the pictures are what he saw. The book takes the name from the game, for it may be another officer.
 - **"The deck"** (`wounded-boat`, `-side`, `-deck`, `doctor-sisters`). The captain goes forward along his own deck, and it takes him some time.
@@ -192,7 +192,7 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 - *Hands and eyes:* two fingers of one hand mark a place on the chart while he remembers; his eyes are aside.
 - *Pose:* `measuring`, without the dividers. *Look:* `heeds` or `patient`. *Hard?* Easy.
 
-**`breakfast-kergoat-plain`** (planned). *Story:* he asks again, for his men, when they may go ashore.
+**`breakfast-kergoat-plain`** (in the game since 2026-12-31: his face at the council, whenever he speaks there). *Story:* he asks again, for his men, when they may go ashore.
 - *Camera:* 23 degrees, so that there is a blue sleeve at each edge: the cabin is full.
 - *Hands and eyes:* both hands about a tin cup, for the warmth; a list of names under his wrist; he looks up.
 - *Right for 1796:* a cockade is worn on a hat, so there is none at the table. No cross of Saint-Louis: nothing has said that he has one.
