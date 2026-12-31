@@ -69,6 +69,8 @@ export interface CommandLogHeader {
   calm?: true;
   /** Played with the ship's company's nerve (--nerve; T111). A log without it plays without. */
   nerve?: true;
+  /** Played with boarding under fire and solid ships (--boarding; boarding-while-fighting.md). A log without it plays without. */
+  boarding?: true;
   /** Our officers' choices were put to a judge (--officers-by-jev; T247, A7): his answers are among the entries. */
   judged?: true;
   /** Our officers' skills by role (K6a; World.skills). Absent, every officer at par. */

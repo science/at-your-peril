@@ -44,7 +44,7 @@ export interface VesselRecord {
 }
 
 export type JournalRecord =
-  | { rec: "start"; t: number; scenario: string | null; seed: number | null; damage?: string; escorts?: string; calm?: true; nerve?: true;
+  | { rec: "start"; t: number; scenario: string | null; seed: number | null; damage?: string; escorts?: string; calm?: true; nerve?: true; boarding?: true;
       /** All the game was begun with, as a command log keeps it (record.ts; T223): the career's night and hour, the day's wind, the company. Absent from journals before 2026-12-25. */
       game?: CommandLogHeader; ships: VesselRecord[] }
   | { rec: "event"; t: number; type: string; sig: number; by?: string; text?: string; data?: Record<string, unknown> }
@@ -77,7 +77,7 @@ export function vesselRecord(world: World, v: Vessel): VesselRecord {
 }
 
 export function startRecord(world: World, scenario: string | null, seed: number | null, calm?: true, game?: CommandLogHeader): JournalRecord {
-  return { rec: "start", t: world.t, scenario, seed, ...(world.damage ? { damage: world.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(world.nerve ? { nerve: true as const } : {}), ...(game ? { game } : {}), ships: world.ships.map((v) => vesselRecord(world, v)) };
+  return { rec: "start", t: world.t, scenario, seed, ...(world.damage ? { damage: world.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(world.nerve ? { nerve: true as const } : {}), ...(world.boarding ? { boarding: true as const } : {}), ...(game ? { game } : {}), ships: world.ships.map((v) => vesselRecord(world, v)) };
 }
 
 export function stateRecord(world: World): JournalRecord {

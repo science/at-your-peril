@@ -205,6 +205,11 @@ export interface World {
    * remedies and the captain struck down. Off (absent) by default, so nothing the user plays changes until it is on.
    */
   nerve?: true;
+  /**
+   * Boarding a ship that still fights (--boarding; boarding-while-fighting.md): the fight on deck, ships that are solid,
+   * holds between them. Off (absent) by default, and nothing in the game changes; on, `nerve` is on with it.
+   */
+  boarding?: true;
   /** Our captain wounded and carried below (--nerve; wounded.ts): out of the fight for the rest of the mission. */
   wounded?: Wound;
   /**

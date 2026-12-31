@@ -40,6 +40,8 @@ export interface Args {
   nerve: boolean;
   /** The edition for players (--players; docs/design/learning-the-ropes.md): its own opening menu, and nothing of the terminal, of files or of what is there for testing. */
   players?: true;
+  /** Boarding a ship that still fights, and ships that are solid (--boarding; boarding-while-fighting.md): off by default; it turns `nerve` on in the game. */
+  boarding: boolean;
   /** Our company's quality and belief for UAT (--company q,b; T111); absent unless given. */
   company?: { quality: number; belief: number };
   /** Our officers' skills by role for UAT (--skills surgeon=1,second-lieutenant=-1; K6a); absent unless given. */
@@ -90,7 +92,7 @@ export function parseSkills(s: string): Record<string, number> {
 }
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false, boarding: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {
@@ -121,6 +123,7 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "--calm") args.calm = true;
     else if (a === "--nerve") args.nerve = true;
     else if (a === "--players") args.players = true;
+    else if (a === "--boarding") args.boarding = true;
     else if (a === "--attention") args.attention = parseAttention(argv[++i]);
     else if (a === "--royalists") args.royalists = parseRoyalists(argv[++i]);
     else if (a === "--alarmed") args.alarmed = true;

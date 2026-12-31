@@ -2105,6 +2105,7 @@ function gameHeader(s: Session): CommandLogHeader {
     ...(s.meta.escorts ? { escorts: s.meta.escorts } : {}),
     ...(s.meta.calm ? { calm: true as const } : {}),
     ...(s.clock.world.nerve ? { nerve: true as const } : {}),
+    ...(s.clock.world.boarding ? { boarding: true as const } : {}),
     ...(s.clock.world.judging ? { judged: true as const } : {}),
     ...(s.clock.world.temper ? { company: { ...s.clock.world.temper } } : {}),
     ...(s.clock.world.spirits ? { spirits: s.clock.world.spirits } : {}),

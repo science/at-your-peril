@@ -67,6 +67,8 @@ export interface LevelOptions {
   calm?: true;
   /** The ship's company in action (--nerve; T111): world.nerve set. A replay plays under its own. */
   nerve?: true;
+  /** Boarding a ship that still fights (--boarding; boarding-while-fighting.md): world.boarding set, and world.nerve with it. A replay plays under its own. */
+  boarding?: true;
   /** Our company's quality and belief, for UAT (--company q,b; T111): over the career's spirits. A replay plays its own. */
   company?: { quality: number; belief: number };
   /** Our officers' skills for UAT (--skills; K6a), over the career's. A replay plays its own. */
@@ -181,6 +183,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (calm) flatCalm(world);
   // The ship's company in action (--nerve; T111), off unless given.
   if (replay ? replay.header.nerve : o.nerve) world.nerve = true;
+  // Boarding a ship that still fights, and ships that are solid (--boarding): off unless given; the company's nerve goes with it.
+  if (replay ? replay.header.boarding : o.boarding) world.boarding = world.nerve = true;
   // The career's company spirits as our people's belief in the captain (the-ships-company-plan.md, K1); a replay its own.
   const saved = replay ? null : scenario.kind === "career" && o.save !== null && o.save !== undefined
     ? careerStore(o.save, dir).load() : serviceStore?.load();

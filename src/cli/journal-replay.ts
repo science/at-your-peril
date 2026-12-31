@@ -49,6 +49,8 @@ export interface ReplayOptions {
   calm?: true;
   /** Played with the ship's company's nerve (--nerve; T111). */
   nerve?: true;
+  /** Played with boarding under fire and solid ships (--boarding). */
+  boarding?: true;
   /** All the game was begun with (the start record's `game`, T223): the level is laid from it, the career's night and the rest. Older journals have none, and are laid from the four above. */
   game?: CommandLogHeader;
 }
@@ -66,6 +68,7 @@ function layGame(name: string, seed: number, opts: ReplayOptions): Session {
   if (opts.escorts) setEscorts(world, opts.escorts);
   if (opts.calm) flatCalm(world);
   if (opts.nerve) world.nerve = true;
+  if (opts.boarding) world.boarding = world.nerve = true;
   return createSession(world, {
     autoPause: "off", scenario: name, seed, ...(opts.damage ? { damage: opts.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}),
   });
@@ -92,7 +95,7 @@ export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Rep
   const s = layGame(first.scenario!, first.seed ?? 1, opts);
   const w = s.clock.world;
   const lines: string[] = [], stops: Replay["stops"] = [];
-  const under = [opts.damage ? `${opts.damage} damage` : null, opts.escorts ? (opts.escorts === "coordinated" ? "the escorts together" : "each escort alone") : null, opts.calm ? "a flat calm" : null, opts.nerve ? "the ship's company's nerve" : null, opts.game?.night ? `the night of the ${opts.game.night}th` : null].filter(Boolean);
+  const under = [opts.damage ? `${opts.damage} damage` : null, opts.escorts ? (opts.escorts === "coordinated" ? "the escorts together" : "each escort alone") : null, opts.calm ? "a flat calm" : null, opts.nerve ? "the ship's company's nerve" : null, opts.boarding ? "boarding under fire" : null, opts.game?.night ? `the night of the ${opts.game.night}th` : null].filter(Boolean);
   if (under.length) lines.push(`(Played under ${under.join(", ")}, as the journal's game was.)`);
   const say = (text: string) => { if (w.t >= from - 1e-9) lines.push(text); };
   let next = Math.ceil(from / every) * every;
