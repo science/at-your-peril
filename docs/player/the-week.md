@@ -52,6 +52,7 @@ The chart has six places on it, numbered from west to east: Bréhat, Saint-Quay,
 - **Stand off and wait,** out of sight: until the light goes, until it is dark, until daylight, until the moon is down, until the tide serves for the boats, or until an hour.
 - **Land the party** against a battery. The first lieutenant says how long he would want. The hours that you allow are for your plan only: ashore it takes as long as it takes.
 - **Send in the boats** for a vessel that you have found by looking into her harbour.
+- **Put a man ashore at Le Portrieux,** with money for the fisherman who keeps the jetty there. It is offered once you have been told of the jetty: see [below](#the-fishermens-jetty-at-saint-quay).
 - **Back to the cove,** to keep out of sight until she is wanted. She is late if she has not raised the cape by six in the evening, and the first of the nights is then lost.
 
 Each leg begins when the one before it ends. If you lay off something at a place where she would not be, the passage to it is put in before it.
@@ -76,6 +77,7 @@ Everything can be typed, in the terminal or in the line on the page:
 - `look at the landing`, `look at the landing from close in`, `look into binic`, `show her off fréhel`
 - `wait till dark`, `wait till the light goes`, `wait till daylight`, `wait till the moon is down`, `wait till the tide serves`, `wait till 9 pm`, `wait for 3 hours`
 - `land for 4 hours`, `raid bréhat at midnight`, `cut out the lugger`
+- `put a man ashore with 25 louis for the fishermen`, once you have been told of the jetty
 - `home`
 - `wait till dark before 3` puts it before the third leg. `2 till 9 pm` puts the end of the second to another hour. `allow 3 hours for 4` alters what you allow for the fourth.
 - `rub out`, `rub out 3`, `rub out all`; `plan` reads it over; `chart` shows the whole bay; `4` or `erquy` shows what is known of a place
@@ -220,6 +222,19 @@ Fort-la-Latte is a castle, and is far harder than the rest. A district that you 
 
 If you change your mind in the cabin, or `leave` before the party has gone, nobody is landed, and the landing stands in the plan. If both of your lieutenants are hurt or lost there is nobody to settle it with, and the master's
 mate leads the party in his own way.
+
+### The fishermen's jetty at Saint-Quay
+
+At a council, once in the week, M. de Kergoat speaks of a stone jetty at Le Portrieux, ten minutes by the road from the battery of Saint-Quay. If he is not aboard, it is Renouf who knows of it. Hear the council out: it is on the chart after that.
+
+- **It must be arranged first.** Put a man ashore there after dark, to speak with the fisherman who keeps it. It takes three hours. He carries five louis or twenty-five, which come out of your own pocket, and a louis is most of a month's money to a fisherman. Your men do not land for this, and are no more tired by it.
+- **It serves from the next night,** for the man asks for a day.
+- **It wants water.** The harbour dries, and a boat can lie at the jetty for three hours on each side of high water. The chart gives the hours for the night. When you lay off a landing at Saint-Quay, the master says whether there would be water there at that hour.
+- **It is one of the places where they may land,** when you settle the raid. The party gets out dry, all together, on a road, and gets off again the same way if the water still serves. If you leave the raid to the first lieutenant, he uses the jetty, and has it looked at first.
+- **A man who takes your money may take theirs.** An officer says so once. If he has, there are soldiers waiting at the jetty, and it goes badly, though not always. Nobody aboard can tell you beforehand.
+- **You may have it looked at.** The second lieutenant goes in ahead with the jolly boat, lies off the end of it for five minutes, and comes back to tell you what he saw. It takes half an hour more, and is one more boat for somebody to hear. Then you may send them in, land them on the strand, or call them all back. He may see nothing where there is something to be seen.
+
+It can be used once. If you call the boats back before anybody has landed, and nothing was seen to be wrong, it may still be used on another night.
 
 ## Getting back to the cove
 

@@ -145,9 +145,9 @@ The user: "yes, you can build the 12 pdr carronade at the bow of the launch and 
 
 `the-wounded-first.md` has the user's words, what is settled and what was measured. In the pool: 180 men, the 120 hurt before the 60 sound, a doctor and three nurses, M. de Kergoat's news. Then a night at Jersey, and the raiding week begun from there. The launch's gun waits on `docs/references/boat-guns.md`.
 
-### T290. The week planned on the chart (the user, 2026-12-30) *WP1 to WP4 and WP6 built 2026-12-30 (`the-weeks-plan-as-built.md`); WP5 being built.*
+### T290. The week planned on the chart (the user, 2026-12-30) *Built 2026-12-30, WP1 to WP7 (`the-weeks-plan-as-built.md`).*
 
-`the-weeks-plan.md` has the user's words, the answers and the steps. The week goes by hours and not by three choices. The captain lays off legs on the chart: sail, look at the landing, wait for the dark, land, take them off, sail on. The passages and the waits are reckoned for him, and a strip shows the days, the nights and what is left. WP6 (he was at Erquy as a volunteer) is small and is done by the lead. WP7 (the fishing jetty) comes last.
+`the-weeks-plan.md` has the user's words, the answers and the steps. The week goes by hours and not by three choices. The captain lays off legs on the chart: sail, look at the landing, wait for the dark, land, take them off, sail on. The passages and the waits are reckoned for him, and a strip shows the days, the nights and what is left. WP6 (he was at Erquy as a volunteer) is small and is done by the lead. WP7 (the fishing jetty at Saint-Quay) came last. For the user to judge: for five louis the jetty is worth no more than the strand, and for twenty-five it is worth a good deal more.
 
 ### T289. All her boats, in the pool and in a raid, by one rule (the user, 2026-12-30) *Built 2026-12-30; as built and measured, `all-her-boats.md`.*
 

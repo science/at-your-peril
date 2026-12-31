@@ -24,6 +24,7 @@ A week by hours has `three: {}` as well. That is the mark by which the newer rul
 - **`wait`** until sunset, until it is dark, until the moon is down, until the tide serves, or until an hour.
 - **`land`** the party against a battery, with the hours that he allows for it.
 - **`boats`** sent in for a vessel.
+- **`speak`**, a man put ashore with money at Le Portrieux (see "The jetty").
 - **`home`**, back to the cove, and out of sight until she is wanted there. It is always the last.
 
 A leg that is done at a place has that place in it. If the plan does not end there, the passage is laid off before it. If a passage is rubbed out, what was to be done at the end of it is rubbed out too.
@@ -69,7 +70,7 @@ An older week asks for one of the three hours, and its odds and its words are wh
 3. The chart's page: the list, the line and the strip.
 4. Every new week in a career goes by hours, and so does the week begun by its name.
 
-## As built (2026-12-30, WP1 to WP5)
+## As built (2026-12-30, WP1 to WP5, and WP7)
 
 - **Where it is:** the clock in `src/exercise/week-hours.ts`; the legs, and what does not fit, in `week-legs.ts`; carrying out in `week-carry.ts`; what is said of a plan in `week-plan-words.ts`; the strip's blocks in `week-strip.ts`. The typed orders are read by `src/cli/plan-said.ts` and answered by `plan-flow.ts`. The page is `tools/scene/src/week/`: `plan.ts` (the list), `strip.ts` (the hours) and `sheet.ts` (the line on the chart).
 - **The men sleep.** This was not in the plan. Without it, a captain who asked nobody could land the same men at the same battery four times in one night, and made from six to twelve raids in a week. A party, or the boats' crews, want twelve hours of being back aboard before they are sent again (`RESTED`). It is said beside the leg when it is laid off.
@@ -93,6 +94,46 @@ An older week asks for one of the three hours, and its odds and its words are wh
 - **Tomorrow's sea is nobody's to know.** A landing laid off for a later day is no longer marked for today's sea.
 - **Jev has two more meanings to choose from by hours:** asking for the plans on the chart, and speaking of his own. The recorded lines are all from weeks without hours, and none of them changed. New lines for these two wait for a paid run.
 - **ESTIMATES:** half an hour in the boats each way; a look, half an hour from well out and an hour and a half from close in; a look into a harbour, an hour and a half; showing her off, two hours; boats sent in for a vessel, an hour and a half to three hours; a party that loses its way, four hours; how likely a landing by daylight is to be beaten off.
+
+### The jetty (2026-12-30, WP7)
+
+The user: "Maybe for one of the raids, the french royalist leader should have knowledge of a fishing dock that could be used to land troops near the fort, if the right fishermen's palms are greased? That would make it more feasible to raid that location first?"
+
+**Where it is:** the arrangement, its hours and its dice in `src/exercise/week-jetty.ts` (`Week.jetty`); what a landing there is worth in `storming.ts` (`JETTY`, `SOLD`, `landsBy`, `seenAtJetty`), and its words in `storming-words.ts`; the leg `speak` in the same modules as the other legs. Tests: `test/exercise/week-jetty.test.ts`, and one played through in `test/cli/plan-flow.test.ts`.
+
+- **One place.** The stone causeway of Le Portrieux, by the battery of Saint-Quay (`the-weeks-plan.md` has the sources). It is the best part of a mile from the guns, by a made road.
+- **Who knows of it.** M. de Kergoat, if he is aboard; if not, Renouf. If neither is, nobody does. It is said once, at the first council that the captain hears to its end while the battery stands and there are two nights left. He says it as a thing that he knows. It is on the chart after that. Without a council it is never heard of.
+- **Arranged on one night, used on a later.** A man is put ashore after dark: three hours (`SPEAK`). He asks for a day. The boats' crew who took him are not counted as having been ashore, so the twelve hours' rest is not begun again. By daylight, or in too much sea, he is not put ashore, and the captain is told why.
+- **Three hours on each side of high water** (`SITES["saint-quay"].jetty.afloat`). By night in this week that is from dark until half past nine on the first night, and half an hour or so later on each night after it, until midnight on the last. On the first three nights there is water again towards morning.
+- **The money is the captain's own,** five louis or twenty-five, taken once from what the career says that he has (`weekKept`, `Service.jettyPaid`). In the week played by itself it is a choice and nothing more.
+- **Whether he has sold them is thrown for when he is paid.** The captain is told that a man who takes our money may take theirs, once, when the leg is first laid off. Nothing that he is told afterwards differs, whichever it is: a test holds that.
+- **The sign that may be had** is from a boat sent in first, when the raid is settled: half an hour, and one boat more to be heard. If the man has sold them, she sees or hears it seven times in ten. What she reports is what is there. Seeing nobody is reported as that, and not as safe.
+- **Sold is not ruin.** A guard fires at a few yards from behind the nets, and some parties win through it. If they land elsewhere on that night the battery is awake all the same, for it was told too.
+- **Called back before anybody has landed,** the men are fit to go again, and the jetty may be used on another night unless soldiers were seen there.
+- **Left to the first lieutenant,** he uses it if it has water, has it looked at, and brings them all back if there is anything wrong.
+- **An older week** has no hours, and no jetty.
+
+**ESTIMATES,** each with its reason beside it in the code: the hours; three hours for the errand; that he sells them thirty times in a hundred for five louis and ten for twenty-five, and up to twenty-five more on a roused coast; seven in ten that it is seen; and what the jetty is worth to a party, and costs it when it has been sold. None was changed after it was measured.
+
+**What it is worth.** `npx tsx scripts/jetty.ts`, fifteen seconds: Saint-Quay, 4,000 nights, an ordinary coast, landing at seven in the evening, the guns to be burst, ten men with the boats. For each: destroyed in a hundred, then killed or left behind, and wounded. First with none but our own people, then with fifty sound royalists.
+
+- **The strand:** 38, 5.2, 15.6; with fifty 67, 5.4, 16.4.
+- **The northern cove:** 42, 4.1, 12.3; with fifty 72, 4.3, 13.0.
+- **The jetty, if he keeps his word:** 51, 4.5, 13.7; with fifty 82, 4.4, 13.3.
+- **The jetty, if he has sold them:** 13, 7.2, 22.0; with fifty 32, 8.9, 27.5.
+- **For five louis, straight in:** 40, 5.3, 16.1; with fifty 67, 5.7, 17.5. Looked at, and called back if there is anything wrong: 37, 4.0, 11.9; with fifty 60, 4.1, 12.4.
+- **For twenty-five louis, straight in:** 48, 4.8, 14.4; with fifty 77, 4.8, 14.7. Looked at, and called back: 46, 4.4, 13.3; with fifty 74, 4.4, 13.5.
+
+So for five louis the jetty is worth no more than the strand, and less than the northern cove. For twenty-five it is the best way in. To look first saves men and not batteries.
+
+**Found, and mended: the tide of a landing.** The plan reckoned the water at a landing about fifty minutes wrong for each day of the week that had gone, so that by the fifth night it was some three hours out. The raid itself had the right tide. `water` in `week-legs.ts` gave `waterAt` the hour of the day with a high water counted from the week's beginning. The officers now also prefer an hour at which the boats can land to one at which they can't, before anything else. The same 600 weeks by hours, before and after (`scripts/royalist-weeks.ts --came 0,50,120 --by-hours`), with 120 soldiers, raids and batteries destroyed:
+
+- **The officers' first plan:** 2.06 and 1.41 before, 2.07 and 1.37 after.
+- **Looked at from well out, and landed at late:** 3.49 and 1.97, then 3.49 and 1.86.
+- **No look, and landed at late:** 3.60 and 2.12, then 3.73 and 1.99.
+- **Looked at from close in, and landed at late:** 3.04 and 1.60, then 2.32 and 1.16. By the right tide they go in about midnight and not at three, the days fall otherwise, and the corvette that comes to where she was seen is met oftener.
+
+About half as many men, or fewer, are left behind on the beach for want of a boat. The later hours are the quieter ones, so the raids themselves succeed a little less often.
 
 ### Whole weeks, before and after
 

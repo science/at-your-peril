@@ -56,6 +56,7 @@ The user: "Maybe for one of the raids, the french royalist leader should have kn
 - The risk is the fisherman. What he was paid, and who else has paid him, is not known until the boats are alongside.
 - **There was one** (looked up 2026-12-30, from search extracts of the regional heritage inventory and a local society's page). The old causeway of Le Portrieux, in the parish of Saint-Quay, was built in 1726, or 1724 by another account, with money from the shipowners and the Estates of Brittany. It is called the first masonry jetty of the bay of Saint-Brieuc. It stood until about 1824. The harbour dries, and sent ships to the Newfoundland fishery. So it lies by the battery of Saint-Quay, as proposed. Sources: [inventory of Brittany's heritage](https://patrimoine.bzh/gertrude-diffusion/dossier/IA22009114), [casqp.fr](https://casqp.fr/port-construction/).
 - **Since the harbour dries, the jetty serves only about high water.** That gives the raid its hour.
+- **Built 2026-12-30.** What was settled in the building of it, and what it was measured to be worth, are in `the-weeks-plan-as-built.md`, "The jetty".
 
 ## A carronade
 
@@ -71,7 +72,7 @@ The user: "Maybe for one of the raids, the french royalist leader should have kn
 - **WP3. The chart's page:** the list, the line and the strip of hours.
 - **WP4. The look at the landing,** and what it does for the night.
 - **WP5. The councils by the plan:** the officers propose plans in legs, and object to the captain's.
-- **WP6. Erquy and the captain. WP7. The jetty.**
+- **WP6. Erquy and the captain. WP7. The jetty** (built 2026-12-30: `the-weeks-plan-as-built.md`, "The jetty").
 
 WP1 to WP3 answer what the user met. The others can follow one at a time.
 

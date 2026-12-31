@@ -38,6 +38,15 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Found:** the tide leaves up to 200 m of sand under some landing places, so a gun's range is to the soldiers and not to the landing place (`soldiersOff`). The browser test of the raid's plan still asked for fifty royalists, and was mended.
 - **Left:** the launch as a vessel of her own on the way in to a raid, so that her gun is seen there.
 
+## The fishermen's jetty at Saint-Quay (T290, WP7, 2026-12-30)
+
+- **Built:** in a week by hours somebody aboard speaks once, at a council, of the stone jetty at Le Portrieux. A man put ashore after dark with five louis or twenty-five arranges it, and from the next night a raid on Saint-Quay may land there about high water. The fisherman may have sold them. The rules, the ESTIMATES and the figures are in `the-weeks-plan-as-built.md`, "The jetty".
+- **Where it lives:** `src/exercise/week-jetty.ts` (`Week.jetty`, `jettyAt`, `bargain`); `RaidPlan.beach` "jetty" and `RaidPlan.look` in `storming.ts`; the leg and choice `speak`; `RaidWent` "turned", a party called back before it landed, which does not count as a landing (`lastBack`, `landingSeen`).
+- **A new landing place, or a new kind of leg,** is found missing by the type check nearly everywhere. It does not find `aimsLaid` (`council-legs.ts`) and `gist` (`plan-flow.ts`), where a leg that is no aim must be left out, nor `turnDay`'s list of where she was seen.
+- **Found:** the plan had the tide of a landing fifty minutes wrong for each day gone. `highOn` counts from the week's beginning, so `waterAt` wants the week's hour beside it and never `clockOf`.
+- **Measure it:** `npx tsx scripts/jetty.ts`.
+- **For the user:** for five louis it is worth no more than the strand.
+
 ## The raiding week by hours (T290, 2026-12-30; WP1 to WP5 built)
 
 ## The pictures' night runner (2026-12-30)
@@ -54,7 +63,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The look at the landing (WP4):** `landingSeen` in `week-legs.ts` says how well a landing is known, by the log; `RaidNight.known` carries it to the odds (`lostIn` in `storming.ts`), and only in a week by hours. A look from close in is a sight of her by day, as showing her off is (`seenOff`), and may bring the corvette there.
 - **Names on the chart of the bay:** the six places are written first, close to their numbers, and nothing is ever written over anything else. What has no room is shown under the pointer (`Sheet.leftOut`, `labelRoom`).
 - **The council by the plan (WP5):** the officers' plans in legs are `council-legs.ts` (`legsOf`, `whole`, `aimsLaid`); what was put to him, until she is under way, is `Week.put`; `theirs`, `pencil` and `settledOnChart` in `plan-flow.ts` show them, lay one off, and settle it by carrying it out. In `council-words.ts` a line that speaks of two days is behind `byThree` or `twoDays`, and one that speaks of hours behind `week.hours`: a new line for the council wants the same care. `test/exercise/council-hours.test.ts` reads forty weeks for words that are false by hours.
-- **Left:** two lines or more for Jev's record of the council by hours ("put them on the chart", "what of my own plan?"), at the next paid run; WP7, the jetty.
+- **Left:** two lines or more for Jev's record of the council by hours ("put them on the chart", "what of my own plan?"), at the next paid run.
 
 ## The wounded first: the beach and the pool (2026-12-30)
 

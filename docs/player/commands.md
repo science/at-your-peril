@@ -51,6 +51,7 @@ Type help <topic> for any of these:
   pickup-watched a prototype: fetching your people off a beach that the week has roused
   patrol     a prototype: the landing with an armed lugger beating along the shore by night
   week       six days between the landing and the pickup, planned by hours on the chart
+  jetty      in the week: a landing place by the battery that has to be arranged and paid for
   royalists  the week or Erquy's raid with up to 120 aboard, who go in with your parties
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   cove       the landing level: finding the cove, and your officers' counsel on the surf
@@ -1456,7 +1457,7 @@ Also found by: the-week, morning, offing, temptations, council, breakfast. The g
 ```text
 THE WEEK BEFORE THE PICKUP
 
-npm start the-week   the days between, by hours (soldiers aboard: help royalists).
+npm start the-week   the days between, by hours (soldiers: help royalists; and help jetty).
 
 You lay off on the chart of the bay what she is to do, leg after leg, and it is carried out as far
 as the next thing that wants you. The hours are reckoned in the wind that blows now. The page has
@@ -1499,6 +1500,30 @@ The master says how many hours the plan leaves over. Off the cove after six on t
 is late, and loses a night. What the French know of you is never a number: it shows in fishermen's
 news (which may be wrong), smoke and patrol craft. A corvette comes out when the coast is roused.
 At the cove: the week's report, and the word on Erquy. quit leaves it. See docs/player/the-week.md
+```
+
+## help jetty: The fishermen's jetty at Saint-Quay
+
+Also found by: fisherman, fishermen, portrieux, louis. The guide's page: [The fishermen's jetty at Saint-Quay](the-week.md).
+
+```text
+THE FISHERMEN'S JETTY AT SAINT-QUAY
+
+At a council in the week before the pickup, somebody aboard may speak of a stone jetty at
+Le Portrieux, by the battery of Saint-Quay. It is on the chart after that.
+
+First arrange it. Lay off, at Saint-Quay and after dark:
+  put a man ashore with 5 louis for the fishermen       or: with 25 louis
+It takes three hours, and the money is your own. The man who keeps the jetty asks for a day.
+
+From the next night your party may land there, dry and close to the guns, and come off the same way.
+The harbour dries: there is water at it for three hours on each side of high water, and the chart
+gives the hours of the night. The master says, beside a landing, whether there would be any.
+You choose it when you settle the raid, as you choose any landing place.
+
+Whether the man keeps his word nobody can tell you. You may have the jetty looked at from the jolly
+boat before the others come in, and then send them in, land them elsewhere, or call them back.
+It can be used once. See docs/player/the-week.md
 ```
 
 ## help royalists: Royalist soldiers in the raids

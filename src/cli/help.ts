@@ -1394,7 +1394,7 @@ ${more("patrol.md")}`,
     guide: "the-week.md",
     body: `THE WEEK BEFORE THE PICKUP
 
-npm start the-week   the days between, by hours (soldiers aboard: help royalists).
+npm start the-week   the days between, by hours (soldiers: help royalists; and help jetty).
 
 You lay off on the chart of the bay what she is to do, leg after leg, and it is carried out as far
 as the next thing that wants you. The hours are reckoned in the wind that blows now. The page has
@@ -1437,6 +1437,29 @@ The master says how many hours the plan leaves over. Off the cove after six on t
 is late, and loses a night. What the French know of you is never a number: it shows in fishermen's
 news (which may be wrong), smoke and patrol craft. A corvette comes out when the coast is roused.
 At the cove: the week's report, and the word on Erquy. quit leaves it. See docs/player/the-week.md`,
+    examples: {},
+  },
+  {
+    id: "jetty", title: "The fishermen's jetty at Saint-Quay", aliases: ["fisherman", "fishermen", "portrieux", "louis"],
+    summary: "in the week: a landing place by the battery that has to be arranged and paid for",
+    guide: "the-week.md",
+    body: `THE FISHERMEN'S JETTY AT SAINT-QUAY
+
+At a council in the week before the pickup, somebody aboard may speak of a stone jetty at
+Le Portrieux, by the battery of Saint-Quay. It is on the chart after that.
+
+First arrange it. Lay off, at Saint-Quay and after dark:
+  put a man ashore with 5 louis for the fishermen       or: with 25 louis
+It takes three hours, and the money is your own. The man who keeps the jetty asks for a day.
+
+From the next night your party may land there, dry and close to the guns, and come off the same way.
+The harbour dries: there is water at it for three hours on each side of high water, and the chart
+gives the hours of the night. The master says, beside a landing, whether there would be any.
+You choose it when you settle the raid, as you choose any landing place.
+
+Whether the man keeps his word nobody can tell you. You may have the jetty looked at from the jolly
+boat before the others come in, and then send them in, land them elsewhere, or call them back.
+It can be used once. See docs/player/the-week.md`,
     examples: {},
   },
   {

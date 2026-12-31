@@ -7,6 +7,16 @@ settled questions.
 ## 2026-12-30: what mission 2 is worth, in levels (T295, the user)
 
 Each of the two things that the mission asks for comes to nothing, enough, what was asked, or more than anybody hoped: the men off the beach by the hurt (80, 120) and by everybody (180), and the raids by one tried without loss and the ship shown, one battery, two batteries. Captain d'Auvergne and Sir Edmund Carrow weigh them three to one for the men, and the rest of the service three to one for the raids. So Sir Edmund, who until now went by the raids, goes with d'Auvergne. The result of the mission is his. No level is ever shown. `the-night-joined.md`, "The two esteems".
+## 2026-12-30: the fishermen's jetty at Saint-Quay (T290, WP7)
+
+The user's words are in `the-weeks-plan.md`, "The fishing jetty". Decided in the building of it (`the-weeks-plan-as-built.md`, "The jetty"):
+
+- **Saint-Quay only,** and only about high water, for its harbour dries.
+- **M. de Kergoat knows of it, or else Renouf the pilot.** It is said once, as a thing known and not as advice.
+- **It costs a night and the captain's own money,** five louis or twenty-five. There is no purse to keep: it comes off what the career says that he has.
+- **What he was paid bears on whether he sells them.** An officer says beforehand, once, that he may. That he has is never told the captain as a thing that somebody ought to have known, and nothing false is told him.
+- **A boat may look first,** and may miss what is there. To be sold is costly and not certain ruin.
+- **The figures were not changed after they were measured,** though five louis turn out to buy nothing.
 
 ## 2026-12-30: she goes to Jersey between the landing and the week
 
