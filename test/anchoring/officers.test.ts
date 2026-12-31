@@ -14,7 +14,7 @@ import { stepWorld } from "../../src/orders/world.ts";
 import { depthAt } from "../../src/coast/coast.ts";
 import { CHASSE_MAREE } from "../../src/ship/classes/chasse-maree.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
-import { describeEvent } from "../../src/present/text.ts";
+import { describeEvent, inquiryQuestion } from "../../src/present/text.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { addVessel, type Vessel, type World } from "../../src/orders/world.ts";
 import { placeBattery } from "../../src/orders/battery.ts";
@@ -122,6 +122,8 @@ describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
     expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "bend" } });
     expect(describeEvent(q, w)).toBe("Master: We're in soundings, sir, and the cables are not bent. Shall I have them bent?");
     const s = createSession(w, { autoPause: "off" });
+    // The short form, read by itself a quarter of an hour later, says what is to be bent (a newcomer's play, 2026-12-30).
+    expect(inquiryQuestion(w.officers.inquiry!, w)).toBe("Shall I have the cables bent?");
     execute(s, "no");
     expect(asked(rideFor(w, 30), "cables-unbent")).toBeUndefined();
   });

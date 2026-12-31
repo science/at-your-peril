@@ -1445,7 +1445,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
         : d.what === "bend" ? (d.anchor ? "Shall I have its cable bent, to carry it out?" : f.unbent === "yes" ? "Shall I have the cables bent, to let go while there's room?" : "Shall I have them bent?")
         : d.what === "come-to" && f.fathoms && f.ground !== "land" && f.ground !== "shoal" ? "Shall I let go the anchor?" : d.what === "come-to" ? "Shall I bring her to an anchor while there's room?" : d.what === "buoy" ? "Shall I buoy the cable, so we can slip it if she drags?" : d.what === "slip" ? (f.buoyed ? "The cable's buoyed: shall I slip it?" : "Shall I slip the cable and buoy it?") : d.what === "spring" ? "Shall I put a spring on the cable?"
         : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.toward !== undefined ? `${f.way}, across the channel?` : `${d.ahead ? "ahead" : "astern"}, the way she came on?`}` : "Shall I see to the anchors?";
-      return [ask, ask];
+      return [ask, ask === "Shall I have them bent?" ? "Shall I have the cables bent?" : ask];
     }
     case "repel-boarders": { const ask = "Shall I call away the boarders and pikemen to repel them?"; return [ask, ask]; }
     case "draw": { const ask = `Shall I draw it and load ${f.all === "no" ? "them " : ""}with ${SHOT_NAMES[p.shot]}${f.clearing === "yes" ? " as she clears for action" : ""}?`; return [ask, ask]; }
