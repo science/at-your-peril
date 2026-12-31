@@ -36,6 +36,14 @@ To see it first at home: `npm run site:build`, then `npx tsx test/site/serve.ts`
 
 `pages/credits/index.html` has the attributions in words, and the build puts every notice in whole below them: those of the deck and the scenes (`public/NOTICES.txt` of each), the harbour's sources, the fonts' licence, and that of each package in the program, found as it is built. A new package's licence therefore comes in by itself. A new source of data or pictures does not, and must be written there.
 
+## Tried, 2026-12-30, from the live address
+
+- **`test/site/e2e.test.ts` in Chromium 160, Firefox 162 and WebKit 27.2** (Playwright's, and WebKit is Safari's engine and not Safari): all six tests pass in each. Nothing is written to the browser's console as an error, and nothing is asked of any other host.
+- **As a stranger, in each:** the way in, a trial begun, the career's first pages, and the first mission sailed by what the officers advise. It then goes on past the letters to the castle in Jersey. On the same build at home, a career put in from a file went from the flagship to the end of the channel's night and the first morning of the week.
+- **How long:** on a fast line the menu is there a second after Play. Through a line held to 5 megabits with a sixth of a second each way it is there in 6.6 seconds, with a bar and the words "Fetching the game" meanwhile. The first trial begins a second or two after it is chosen.
+- **How much:** the way in is 0.6 MB, the game and the deck 3 MB more. Mission 2's scenes fetch their pictures as they come, about 20 MB in all. The whole site is 125 MB, and nobody fetches it whole.
+- **With no graphics card** the deck opens in its older view and says so. The inn at Plymouth, which is drawn in depth, then moves too slowly to be borne, though it has "In words" at its head. The new view was seen to draw on the site. How fast it is on a player's own card was not tried here.
+
 ## Left
 
 See the end of the handoff entry, and T296 (the mathematics that differ between browsers).
