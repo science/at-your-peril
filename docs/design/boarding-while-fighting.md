@@ -536,6 +536,55 @@ It is still dull for the captain who does nothing: grape is exchanged, a man or 
 
 Two faults of words were found and mended: when Mr Lisle came home unhurt the rally was not named to the captain, and Mr Coombe's men were still called Mr Lisle's.
 
+## B5: what the guns do now at no range (measured 2026-12-31, before anything is changed)
+
+`npx tsx scripts/guns-close.ts`: one starboard broadside of the *Pelican*, nine guns, into a brig like herself, 20 seeds. Men are those put out of action.
+
+- **Side by side, round shot.** At 185 metres, 5 balls of 9 strike and 4 men fall. At 90 metres, 9 and 8. At 30 metres, 9 and 8. At 5 metres, 8 and 12. **At half a metre, none strikes and nobody falls.**
+- **Side by side, grape.** At 90 and 30 metres, 5 to 6 men. **At 5 metres, nobody.** At half a metre, 2.
+- **She lies level with us but a third of her length ahead,** which is how she lies in `boarders`. At 30 metres and beyond it is the same as side by side. **At 5 metres and at half a metre no gun fires at all.**
+
+So with the sides touching the guns are of no use, and there are three faults, none of them meant:
+
+1. **The ball begins past her side.** It is started 1.6 metres out from our port, where the muzzle is. When the sides touch that is inside her already, and the ball flies out of her far side having crossed nothing.
+2. **A gun bears by the direction of her middle.** Close to, her middle may be far round while her side is right before the port.
+3. **Grape at five metres goes into her side below the men.** It is laid down along the line of sight, and grape does not go through oak. This one is right as far as it goes: two ships of one height cannot fire down on each other's decks. Nothing is changed for it.
+
+None of this touches the fight on deck of B1, which has its own guns. It matters where ships touch before anybody boards, and in B7.
+
+## B5's figures, written down before anything is built or measured (2026-12-31)
+
+**The great guns with the sides touching** (with `--boarding` only, so that no level there is now is changed):
+
+- A ball starts from the port, inside our own side, and so meets hers.
+- Within 60 metres (`CLOSE`) a gun is laid on the part of her that lies nearest to square before its port, and bears if that is within its training.
+- With less than two metres between them (`TOUCHING_LOAD`) a gun takes longer to load, for the rammer has no room outboard: **a quarter longer in a British ship, twice as long in a French one.** Two French captains say of their stiff wooden rammers that loading was hardly possible, and that the British had rope ones. ESTIMATES both, and a fact about the gear.
+
+**Round shot in the deck fight: not built.** A ball puts down 1.2 men, by the measure above. Grape among men crowded together puts down six, and among a gun's crew two or three. In a brig, whose guns stand on the one open deck, no captain would choose round shot. It is another matter in a ship with a gun deck below, whose guns go on while the upper deck is fought for (*Defiance* and *Aigle*). It belongs with the larger ships.
+
+**Grape with our own people there.** The deck fight refuses it now. It becomes his to order: it is asked once, and at the second word they fire. It strikes whoever stands there, ours at the crowded rate like theirs, and it is a shock to ours as it is to them (`shockOdds("raked")`).
+
+**Men in the tops (`TOPS`).** From there one looks down behind the bulwark, and officers are easy to know (*Ambuscade*, *Cleopatra*, *Victory*).
+
+- **Five men to a top,** two tops in a brig: ten at the most. They come from the marines, never more than half of them, for there are no others with muskets. A minute to go up, and a minute to come down.
+- **One round a minute,** against one and a half on deck: loading is awkward up there, and they choose their man.
+- **They hit six in the hundred** of anybody on her deck, bulwark or no bulwark: the figure for a man in the open. Three of a man lying down.
+- **They fire into any place of her deck** where none of ours stands, and may be told which.
+- **They are fired at.** A fifth of her loose musketry goes at them, and hits 2 in the hundred. A man struck there is lost. Nobody can come at them with a cutlass.
+- **They do not break.** There is nowhere to run to. When the ships part they come down.
+- The *Hermine* has soldiers aboard. Her captain, if he is a careful one, has six of them in his tops from the first.
+
+**"Fire at her officers" (`PICKED`).** They wait for a clear mark, so three balls hit where ten did before. But one hit in three is an officer, if there is one in that place: her captain on the quarterdeck, or whoever leads the party there. Now it is one in all who stand there.
+
+**Musketry between ships that are not yet fast (`src/orders/musketry.ts`; `--boarding` only).** The marines of each fire on the other from the quarterdeck and gangways when she is within half a musket shot, 90 metres (`station-keeping.md`).
+
+- Two rounds a minute.
+- Hits in the hundred rounds: 3 at 10 metres, 1.5 at 45, 0.5 at 90, and even between. The deck fight's own figure behind a bulwark is 3 at the rail. Battle figures at fifty yards and more are 1 to 5 against men in the open, and a ship moves.
+- So eighteen marines at pistol shot put down one man in two minutes. It is little beside a broadside, and it falls on those on the open deck: the marines, the officers and the sail trimmers, and in a brig the guns' crews.
+- Men at a rope or an axe (`world.holds.work`) stand up to do it. A quarter of the hits are among them while they are at it, and each one costs them ten seconds of the work.
+
+**What is expected, and will not be corrected to.** In the *Ambuscade* and the *Cleopatra* musketry cleared the quarterdeck in half an hour or so, by thirty to eighty soldiers. Ten men in the tops at one round a minute put down one man in a minute and three quarters. A quarterdeck of thirty would take most of an hour to empty that way, and its officers a good deal less.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
