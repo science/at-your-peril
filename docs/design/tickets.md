@@ -18,9 +18,9 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 ## Underway (handed out 2026-12-19, during the UAT)
 
 
-### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *Ten of 24 good, eight of them in the game (two are portraits only); four cropped and ten to be painted again.*
+### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *Ten of 24 good: six in the game, two on their way, two portraits only; four cropped and ten to be painted again.*
 
-Good, and in the game: `wounded-back`, `kergoat-news`, `doctor-sisters`, `wounded-deck`, `surgeon-below`, `gorey-landing`, `breakfast-rennie-plain`, `breakfast-kergoat-plain`. Good as portraits: the doctor, the eldest sister. The user's words on the rest:
+Good, and in the game: `wounded-back`, `kergoat-news`, `wounded-deck`, `surgeon-below`, `gorey-landing`, `breakfast-rennie-plain`. Good, and to be given a place: `doctor-sisters`, `breakfast-kergoat-plain`. Good as portraits: the doctor, the eldest sister. The user's words on the rest:
 
 1. **Mr Rennie is young** (`face-rennie`): "Let's make Mr Rennie young - says 28 - and so he's not long established in the Navy as a surgeon. I believe a Naval surgeon who is old would have been fairly incompetent or drunk or both." So he is painted anew in every picture he is in, the two that were good with the rest, and what the game says of him goes by it.
 2. `breakfast-rennie-grave`: "He should be more tired and his cuffs, neckerchief, and coat will have dark brown stains of blood. His fingertips and his fingernails would show dark dirt of bloodstains too - be careful not to overdo it making him look like his fingers were in a pot of ink - just flecks and slight stains."

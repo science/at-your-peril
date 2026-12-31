@@ -702,6 +702,15 @@
    ],
    "seen": "From the last boat, going: a strip of sand under the black wood, one lantern set down at the edge of the water, and about it the men for whom there was no more time, some twenty, very small. Some sit, some hold one another up, one lies, one has taken off his hat, one has turned to the wood already. Between them and us black water, with the lantern's light in one long line upon it. Nobody waves.",
    "size": "3840x2160"
+  },
+  "kergoat-news": {
+   "title": "M. de Kergoat has something to tell",
+   "place": "nightgangway",
+   "who": [
+    "kergoat"
+   ],
+   "seen": "M. de Kergoat, seen to the waist, has just come over the side with the first boat: forty-six years old, big-boned and gone thin, his nose once broken, a short beard with grey in it, dark hair going grey, uncut, wet and hanging to his collar. His plain brown coat is open, creased and wet to the ribs. He holds his black hat low before him by its brim, a hand at each side of it, the fingers under the brim and the thumbs above. He must correct what somebody else has promised, and has not the strength to do it well. His shoulders have fallen, his head is a little down, and he looks not quite at us from under heavy lids. There are no tears, and there is nothing of the soldier in how he stands. A lantern on the deck before him lights him from below. At the right, dark and not sharp, a seaman in a blue jacket with his back to us holds a hurt man round the body, whose bandaged head has fallen on his shoulder, and a second seaman bends to take the legs: they are lifting him in over the side. Behind them is only the night sea and the dark sky. At the left edge the ship's red side ends at the opening in one square upright wooden post with a smooth straight edge, and the white hammocks lie along the top of it in a smooth roll.",
+   "size": "2048x1152"
   }
  },
  "planned": {
@@ -712,15 +721,6 @@
     "kergoat"
    ],
    "seen": "M. de Kergoat seen to the waist across the breakfast table, squeezed between two others of whom a blue sleeve is seen at each edge. Forty-six years old, big-boned and gone thin, his nose once broken, newly shaved, which nobody else has had time for, his jaw paler than the rest of his face; his dark hair, going grey, is damp, combed back over the tops of his ears and tied behind. A plain brown coat, brushed and still creased, a clean neckcloth. Both his hands are round a pewter mug for the warmth of it, the fingers laced in front of it and the thumbs together at its rim. A folded list of names lies under his wrist. He has asked something for his men that he has asked before, and does not much expect it: his eyes are a little down, and his shoulders have fallen. He has slept a little, and it has not left him. Grey morning light from the stern windows; behind him the cream-painted boards of the cabin and the cold black stove; on the table the chart, two mugs and a pewter coffee pot.",
-   "size": "2048x1152"
-  },
-  "kergoat-news": {
-   "title": "M. de Kergoat has something to tell",
-   "place": "nightgangway",
-   "who": [
-    "kergoat"
-   ],
-   "seen": "M. de Kergoat, seen to the waist, has just come over the side with the first boat: forty-six years old, big-boned and gone thin, his nose once broken, a short beard with grey in it, dark hair going grey, uncut, wet and hanging to his collar. His plain brown coat is open, creased and wet to the ribs. He holds his black hat low before him by its brim, a hand at each side of it, the fingers under the brim and the thumbs above. He must correct what somebody else has promised, and has not the strength to do it well. His shoulders have fallen, his head is a little down, and he looks not quite at us from under heavy lids. There are no tears, and there is nothing of the soldier in how he stands. A lantern on the deck before him lights him from below. At the right, dark and not sharp, a seaman in a blue jacket with his back to us holds a hurt man round the body, whose bandaged head has fallen on his shoulder, and a second seaman bends to take the legs: they are lifting him in over the side. Behind them is only the night sea and the dark sky. At the left edge the ship's red side ends at the opening in one square upright wooden post with a smooth straight edge, and the white hammocks lie along the top of it in a smooth roll.",
    "size": "2048x1152"
   },
   "wounded-side": {

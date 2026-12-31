@@ -30,12 +30,15 @@ function byNight(): string[] {
   return [...out];
 }
 
+/** What is laid over the deck in a sheet of paper, while the clock stands still: M. de Kergoat with his news (T291). */
+const onDeck = [...readFileSync("src/cli/session.ts", "utf8").matchAll(/shows: "([a-z-]+)"/g)].map((m) => m[1]!);
+
 describe("the pictures of mission 2's opening, and of the officers' council", () => {
   it("are each in the list, with people and a place that are described, and each has its card or its painting", () => {
     for (const [name, p] of Object.entries(cards.pictures)) { expect(there.has(`${name}.webp`), name).toBe(true); expect(cards.places[p.place], name).toBeTruthy(); for (const w of p.who) expect(cards.people[w], `${name}: ${w}`).toBeTruthy(); }
   });
   it("are all that the scenes of mission 2, the council and the boats show, and none that nothing shows", () => {
-    const shown = new Set([...["castle", "passengers", "council", "hurt", "gorey"].flatMap((b) => picturesOf(BOOKS[b]!)), ...atBreakfast(), ...byNight()]);
+    const shown = new Set([...["castle", "passengers", "council", "hurt", "gorey"].flatMap((b) => picturesOf(BOOKS[b]!)), ...atBreakfast(), ...byNight(), ...onDeck]);
     expect([...shown].sort()).toEqual(Object.keys(cards.pictures).sort());
   });
   it("and those that are planned are described in the same way, stand in the plan, and are nowhere in the game yet", () => {
