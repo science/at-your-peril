@@ -5,6 +5,7 @@
  * the side, aimed at the last light seen, and the party ashore sees it if it is within range and the arc of the aim.
  * The signal of the period: Biville, 1803 (docs/references/particular-service.md, section 3).
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { placeByBearing } from "./dead-reckoning.ts";
 import { LANTERN_RANGE, lightClarity, lightNow, POSTS, eyeOf } from "./clarity.ts";
@@ -102,7 +103,7 @@ function seenFromUs(world: World, l: Lantern): number {
 /** Where a point bears from our ship (deg true). */
 function bearingFromUs(world: World, p: { x: number; y: number }): number {
   const me = ours(world).ship;
-  return (Math.atan2(p.x - me.x, p.y - me.y) * 180) / Math.PI;
+  return (Maths.atan2(p.x - me.x, p.y - me.y) * 180) / Math.PI;
 }
 
 /** The same light seen again is told of this often (s). */
@@ -185,7 +186,7 @@ export function showLight(world: World, count: number): { shown: false } | { sho
 function unseenWhy(world: World, l: Lantern, aim: number, eye: number): Unseen {
   if (Math.abs(norm180(bearingFromUs(world, l) - aim)) > AIM_ARC) return "aim";
   if (!lightsShow(lightNow(world))) return "light";
-  const me = ours(world).ship, d = Math.hypot(l.x - me.x, l.y - me.y);
+  const me = ours(world).ship, d = Maths.hypot(l.x - me.x, l.y - me.y);
   if (d >= LANTERN_RANGE || hiddenHeight(d, SHORE_EYE) >= eye) return "far";
   return "air";
 }

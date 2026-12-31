@@ -8,6 +8,7 @@
  * the wind's eye. Far off, intercepting, he steers for where the two would meet; the leg cannot be
  * reached there, only when he is within a cable of her.
  */
+import * as Maths from "../core/maths.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, interceptTime, rangeTo, type Pt } from "../core/relative.ts";
@@ -63,7 +64,7 @@ function reckoned(q: Quarry, now: number): Pt {
 function ourSpeed(world: World, toward: number): number {
   const v = ours(world);
   const table = bestMadeGoodKn(world, toward);
-  return Math.max(Math.hypot(v.ship.u, v.ship.v), (table ?? 0) * KNOT);
+  return Math.max(Maths.hypot(v.ship.u, v.ship.v), (table ?? 0) * KNOT);
 }
 
 /** The meeting point for our ship, or null if she cannot be caught at our best speed. Unfigured, she is steered for as she lies. */
@@ -84,7 +85,7 @@ const RAKE_OUT = 3 * CABLE;
 function herFrame(world: World, q: Quarry, id: string): { u: Pt; p: Pt; stern: number } {
   const her = world.ships.find((s) => s.id === id);
   const h = ((her?.ship.heading ?? 0) * Math.PI) / 180; // her heading as the watch sees her
-  return { u: { x: Math.sin(h), y: Math.cos(h) }, p: { x: Math.cos(h), y: -Math.sin(h) }, stern: (her?.cls.hull.lwl ?? 30) / 2 };
+  return { u: { x: Maths.sin(h), y: Maths.cos(h) }, p: { x: Maths.cos(h), y: -Maths.sin(h) }, stern: (her?.cls.hull.lwl ?? 30) / 2 };
 }
 
 /** Where we lie from her: abaft her centre (m, + astern) and out on her side (m, + starboard). */
@@ -193,7 +194,7 @@ export function watchLosing(world: World): GameEvent[] {
   if (range < l.least) { l.least = range; l.at = world.t; }
   if (!q.figured || range < l.least + OPENED || world.t - l.at < OPENING_FOR) return [];
   l.told = range;
-  const course = (Math.atan2(q.east, q.north) * 180) / Math.PI;
+  const course = (Maths.atan2(q.east, q.north) * 180) / Math.PI;
   const closer = Math.abs(norm180(course - world.wind.meanDir)) <= me.crew.weatherliness.closeHauledTwa - CLOSER_BY;
   return [{ t: world.t, type: "ChaseHopeless", significance: 2, data: { vessel: chase.target, name: chase.name, ...(closer ? { closer } : {}) } }];
 }

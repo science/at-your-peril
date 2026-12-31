@@ -23,6 +23,7 @@
  * chance is drawn, so nothing here touches the world's random stream. How good a master is at
  * this becomes a skill later (`ships-company.md`): the constants below are its hooks.
  */
+import * as Maths from "../core/maths.ts";
 import { norm360, toDeg, toRad } from "../core/angles.ts";
 import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
 
@@ -91,7 +92,7 @@ export function observe(est: VesselEstimate, t: number, us: Pt, her: Pt): void {
   const b = toRad(round(bearingTo(us, her), BEARING_TO));
   const r0 = rangeTo(us, her);
   const r = round(r0, Math.max(RANGE_LEAST, RANGE_SHARE * r0));
-  est.sightings.push({ t, x: us.x + r * Math.sin(b), y: us.y + r * Math.cos(b) });
+  est.sightings.push({ t, x: us.x + r * Maths.sin(b), y: us.y + r * Maths.cos(b) });
   est.range = r0;
   const keep = Math.max(SIGHT_WINDOW, fixSpan(r0));
   while (est.sightings.length && est.sightings[0]!.t < t - keep - 1e-9) est.sightings.shift();
@@ -107,8 +108,8 @@ function fit(est: VesselEstimate): void {
   for (const p of s) { stt += (p.t - mt) ** 2; stx += (p.t - mt) * (p.x - mx); sty += (p.t - mt) * (p.y - my); }
   est.east = stx / stt;
   est.north = sty / stt;
-  est.speed = Math.hypot(est.east, est.north);
-  est.course = norm360(toDeg(Math.atan2(est.east, est.north)));
+  est.speed = Maths.hypot(est.east, est.north);
+  est.course = norm360(toDeg(Maths.atan2(est.east, est.north)));
   const now = s[n - 1]!.t;
   est.x = mx + est.east * (now - mt);
   est.y = my + est.north * (now - mt);

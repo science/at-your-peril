@@ -10,6 +10,7 @@
  * This is the "string rule" of yacht racing (a string following her track, drawn tight, must
  * pass each mark on the required side) in a form that can be checked step by step.
  */
+import * as Maths from "./maths.ts";
 import { norm360 } from "./angles.ts";
 import { segmentCrossing, sideOf, type Pt } from "./shapes.ts";
 import { bearingTo as bearing } from "./relative.ts";
@@ -32,7 +33,7 @@ const sideStrict = (a: Pt, b: Pt, p: Pt) => sideOf(a, b, p) || -1;
 
 /** +1 if p0→p1 crosses the rounding ray the right way round, −1 the wrong way, 0 if it does not cross it. */
 export function rayCrossing(mark: Pt, rayBearing: number, side: Hand, p0: Pt, p1: Pt): -1 | 0 | 1 {
-  const end = { x: mark.x + RAY_LENGTH * Math.sin(rayBearing * RAD), y: mark.y + RAY_LENGTH * Math.cos(rayBearing * RAD) };
+  const end = { x: mark.x + RAY_LENGTH * Maths.sin(rayBearing * RAD), y: mark.y + RAY_LENGTH * Maths.cos(rayBearing * RAD) };
   const s0 = sideStrict(mark, end, p0), s1 = sideStrict(mark, end, p1);
   if (s0 === s1 || !segmentCrossing(p0, p1, mark, end)) return 0;
   // Anticlockwise round the mark is from the ray's right to its left.

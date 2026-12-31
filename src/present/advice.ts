@@ -6,6 +6,7 @@
  * - The anchorage, not yet brought up, by its written orders (T93): "Bring her to in about nine fathoms on the sand, sir:
  *   the anchorage bears south, about a mile." Without them, the nearest ground of five or six fathoms by the chart.
  */
+import * as Maths from "../core/maths.ts";
 import { fighting } from "../orders/boarding.ts";
 import { cliffStep } from "../orders/cliff-aims.ts";
 import { boatInAdvice } from "./cliff-words.ts";
@@ -65,7 +66,7 @@ function berthBottom(world: World): string | null {
   let best: { d: number; bottom: string } | null = null;
   for (let dx = -BERTH_REACH; dx <= BERTH_REACH; dx += BERTH_STEP) {
     for (let dy = -BERTH_REACH; dy <= BERTH_REACH; dy += BERTH_STEP) {
-      const d = Math.hypot(dx, dy);
+      const d = Maths.hypot(dx, dy);
       if (d > BERTH_REACH || (best && d >= best.d)) continue;
       const pt = { x: me.x + dx, y: me.y + dy }, fm = chartedDepth(world, pt) / FATHOM;
       if (fm < BERTH_FM.from || fm > BERTH_FM.to) continue;
@@ -102,7 +103,7 @@ function coveAdvice(world: World): string | null {
   if (lantern.answered !== undefined || errandBoat(world)) return null;
   // Their light seen: there is nothing to stand in for.
   if (lastSeenLantern(world)) return answerReminder(world);
-  const v = ours(world), r = reckonedOf(world), off = Math.hypot(cove.x - r.x, cove.y - r.y);
+  const v = ours(world), r = reckonedOf(world), off = Maths.hypot(cove.x - r.x, cove.y - r.y);
   const where = `the cove bears ${bearingWords(world, r, cove)} by my reckoning`;
   const hour = eveningHour(lantern.from).hour, making = lantern.from > world.t ? makingAt(world, lantern.from) : null; // an hour gone by is no use to him
   const surf = surfNow(world), beach = !surf ? "" : surf === "too far" ? " I can't tell the surf from here." : surf.rough ? "" : " There's some surf on the beach, but the boat can be run in.";

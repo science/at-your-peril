@@ -2,6 +2,7 @@
  * Sea state as a single probable wave height, approaching the Beaufort table's value for the
  * current wind with a lag (seas build over hours and take longer to go down).
  */
+import * as Maths from "../core/maths.ts";
 import { hours } from "../core/units.ts";
 import { probableWaveHeight } from "./beaufort.ts";
 
@@ -21,7 +22,7 @@ export interface FetchSector { from: number; to: number; nm: number }
 export function waveOverFetch(windKn: number, nm: number): number {
   const u = windKn * 0.514444, g = 9.81;
   if (u <= 0) return 0;
-  return Math.min(probableWaveHeight(windKn), 0.283 * (u * u / g) * Math.tanh(0.0125 * (g * nm * 1852 / (u * u)) ** 0.42));
+  return Math.min(probableWaveHeight(windKn), 0.283 * (u * u / g) * Maths.tanh(0.0125 * Maths.pow(g * nm * 1852 / (u * u), 0.42)));
 }
 
 /** The sea a wind from here would raise, by the open water it blows over. */
@@ -39,7 +40,7 @@ export const createSea = (waveHeight = 0): SeaState => ({ waveHeight });
 export function stepSea(sea: SeaState, windKn: number, dt: number, windFrom = 0): void {
   const target = sea.fetch ? windSea(windKn, windFrom, sea.fetch) : probableWaveHeight(windKn);
   const tau = target > sea.waveHeight ? RISE_TAU : FALL_TAU;
-  sea.waveHeight += (target - sea.waveHeight) * (1 - Math.exp(-dt / tau));
+  sea.waveHeight += (target - sea.waveHeight) * (1 - Maths.exp(-dt / tau));
 }
 
 /** WMO sea-state descriptions by wave height (m). */

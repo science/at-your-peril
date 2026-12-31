@@ -3,6 +3,7 @@
  * that she makes good full and by, the speed the master looks for from her there, the tack she is on, and the set as his pilot gives it.
  * Nothing he could not be told: on deck the wind is what he feels, to half a point; below, as he last had it.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import { tableSpeed } from "../orders/objectives.ts";
@@ -33,8 +34,8 @@ const HALF_POINT = 5.625;
 const SAY_KN = 4;
 
 const setFrom = (s: { east: number; north: number }): ChartSet | null => {
-  const kn = Math.round(toKnots(Math.hypot(s.east, s.north)) * 4) / 4;
-  return kn > 0 ? { toward: norm360(Math.round((Math.atan2(s.east, s.north) * 180) / Math.PI / HALF_POINT) * HALF_POINT), kn } : null;
+  const kn = Math.round(toKnots(Maths.hypot(s.east, s.north)) * 4) / 4;
+  return kn > 0 ? { toward: norm360(Math.round((Maths.atan2(s.east, s.north) * 180) / Math.PI / HALF_POINT) * HALF_POINT), kn } : null;
 };
 
 /** The set where he reckons her, as the master allows for it in his own reckoning: the pilot's, the sailing directions', or what he has found. */

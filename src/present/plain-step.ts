@@ -5,6 +5,7 @@
  * there is a better way is the captain's to find, so nothing here speaks of the merchants, of a ruse or of whom to take first.
  * It is told by what our own people know of each vessel, and only when it is asked.
  */
+import * as Maths from "../core/maths.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { bearingTo, closingRate, rangeTo, relativeBearing } from "../core/relative.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -43,7 +44,7 @@ const reach = (world: World) => { const r = reachOf(ours(world).cls); return r.c
 function closes(world: World, k: Known): number {
   const me = ours(world).ship, h = (me.heading * Math.PI) / 180, s = k.seen;
   if (!s) return 0;
-  const east = me.u * Math.sin(h) + me.v * Math.cos(h), north = me.u * Math.cos(h) - me.v * Math.sin(h);
+  const east = me.u * Maths.sin(h) + me.v * Maths.cos(h), north = me.u * Maths.cos(h) - me.v * Maths.sin(h);
   return closingRate({ x: me.x, y: me.y, east, north }, { x: k.last.x, y: k.last.y, east: s.east, north: s.north });
 }
 
@@ -136,7 +137,7 @@ function lookingAbout(world: World): string | null {
   if (sail) return `There's ${nameOf(world, sail).replace(/^the /i, "a ")} to the ${bearingWords(world, reckonedOf(world), sail.last)} off, sir. We could close with her, and see what she is. (close ${the(nameOf(world, sail))})`;
   if (me.order?.status === "active" && me.order.spec.kind === "make-for") return `We're standing for ${the(me.order.spec.name)} now, sir, and keeping a sharp lookout.`.replace(/the (No\.)/, "$1");
   // The next of them that lies ahead: one passed, or close aboard, is done with.
-  const buoy = world.objects.find((o) => /buoy/i.test(o.name) && Math.hypot(o.x - me.ship.x, o.y - me.ship.y) > 3 * CABLE && Math.abs(relativeBearing(me.ship, o)) < 90);
+  const buoy = world.objects.find((o) => /buoy/i.test(o.name) && Maths.hypot(o.x - me.ship.x, o.y - me.ship.y) > 3 * CABLE && Math.abs(relativeBearing(me.ship, o)) < 90);
   return buoy ? `We could stand on for the buoys, sir, and keep a sharp lookout. (make for ${buoy.name})` : null;
 }
 

@@ -2,6 +2,7 @@
  * The ships cut apart, and the great guns again (docs/design/boarding-while-fighting.md, "After a beaten rush"): when there is water enough between them the fight
  * goes back to the ordinary gunnery of the game, with the people each has left and a captain in her. It is over when one of them strikes, or when she has got away.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import type { HandToHand } from "./boarding.ts";
@@ -41,5 +42,5 @@ export function gunsEnd(world: World, b: HandToHand): NonNullable<HandToHand["en
   const v = world.ships.find((x) => x.id === b.enemy)!, me = ours(world);
   if (v.rulings?.beaten) return "struck";
   if (me.rulings?.beaten) return "lost";
-  return Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > AWAY || world.t - b.guns! > LONG_S || !captainOf(v) ? "parted" : null;
+  return Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > AWAY || world.t - b.guns! > LONG_S || !captainOf(v) ? "parted" : null;
 }

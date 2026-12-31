@@ -5,6 +5,7 @@
  * (raking-fire.md, "Decided here"): chain and bar seldom pierce a side; grape cuts rigging but not masts, and close in
  * it clears the tops; round shot at the rigging is the French way.
  */
+import * as Maths from "../core/maths.ts";
 import type { Aim } from "../crew/laying.ts";
 import { reachWords, shotRange } from "../orders/gun-range.ts";
 import { aimFor, gunTarget } from "../orders/firing.ts";
@@ -32,7 +33,7 @@ const BOLD: Record<ShotKind, string> = { round: "Round shot", double: "Double sh
 export function shotAimWords(world: World, shot: ShotKind, v: Vessel = ours(world)): string {
   const target = gunTarget(world, v);
   const reach = SHORT.has(shot) ? reachOf(v, shot) : Infinity;
-  if (target && Math.hypot(target.x - v.ship.x, target.y - v.ship.y) > reach) {
+  if (target && Maths.hypot(target.x - v.ship.x, target.y - v.ship.y) > reach) {
     return shot === "double" ? `Double shot won't carry true beyond ${reachWords(reach)}, sir.` : `Too far for ${SHOT_NAMES[shot]}, sir.`;
   }
   const st = gunsOf(v);

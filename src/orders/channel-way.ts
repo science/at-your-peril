@@ -2,6 +2,7 @@
  * The way in by the pilot's channel, asked of the master ("what would you advise?") or left to him ("take us in"): the entry first, and from there the line by the marks.
  * A newcomer who asked on the way to it was told to keep the offing until dark, and "take us in" was answered of the landing by boat (2026-12-27, `docs/review/pilots-channel-newcomer.md`).
  */
+import * as Maths from "../core/maths.ts";
 import { barLeft, barWater, channelStage, marksSeen, nearPool, standsOut, tooEarly } from "./channel.ts";
 import { setToLeeward } from "./channel-set.ts";
 import { ENTRY, ENTRY_ANGLE, ENTRY_NOWHERE, entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
@@ -62,7 +63,7 @@ export function wayIn(world: World): { go: "entry" } | { words: string } | null 
   const early = tooEarly(world);
   if (early?.off) return { words: `There's no water on the bar yet, sir, nor will be till ${aboutTimeWords(early.from)}. I'd stand on as we go, off the land, till the pilot says it's time to turn back.` };
   if (early) return { words: noWater(world, early.from) };
-  if (Math.hypot(to.x - at.x, to.y - at.y) > AT_IT) return { go: "entry" };
+  if (Maths.hypot(to.x - at.x, to.y - at.y) > AT_IT) return { go: "entry" };
   if (left) return { words: `We should be near the entry, sir, by my reckoning, which is no better than a cable or two. The sextant will find it: ${ENTRY_ANGLE} degrees from the spire to the tree, and the rock and the mill in one. There's water on the bar for ${left} yet, and I'd stand in by ${by}` };
   if (bar && world.t < bar.from) return { words: noWater(world, bar.from) };
   return null;

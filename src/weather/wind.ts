@@ -3,6 +3,7 @@
  * veering/backing as seeded mean-reverting (Ornstein–Uhlenbeck) processes.
  * Directions are where the wind blows FROM, degrees true. Speeds in m/s at 10 m height.
  */
+import * as Maths from "../core/maths.ts";
 import { norm360, angleDiff, toRad } from "../core/angles.ts";
 import type { Rng } from "../core/rng.ts";
 
@@ -70,7 +71,7 @@ export function scheduleWindChange(wind: WindState, change: WindChange): void {
 
 function ou(x: number, dt: number, tau: number, sd: number, rng: Rng): number {
   if (sd === 0) return 0;
-  const a = Math.exp(-dt / tau);
+  const a = Maths.exp(-dt / tau);
   return x * a + sd * Math.sqrt(1 - a * a) * rng.normal();
 }
 
@@ -120,5 +121,5 @@ export function currentWind(wind: WindState): { dir: number; speed: number } {
 /** Velocity of the air (m/s, east/north components) for a wind from `dirFrom` at `speed`. */
 export function windVelocity(dirFrom: number, speed: number): { east: number; north: number } {
   const a = toRad(dirFrom);
-  return { east: -speed * Math.sin(a), north: -speed * Math.cos(a) };
+  return { east: -speed * Maths.sin(a), north: -speed * Maths.cos(a) };
 }

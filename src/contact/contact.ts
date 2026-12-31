@@ -10,6 +10,7 @@
  * Another ship is measured against as a body of the same kind: a capsule along her centre line, as
  * wide as her beam, moving with her way.
  */
+import * as Maths from "../core/maths.ts";
 import { KNOT } from "../core/units.ts";
 import { capsuleToPolygon, nearestOnPolygon, nearestOnSegment, pointToSegment, type Pt } from "../core/shapes.ts";
 import { footprintSegment, type SeaObject } from "../objects/objects.ts";
@@ -57,7 +58,7 @@ export function detectContacts(
   const ends = [[hull.lwl / 2, 0], [-hull.lwl / 2, hull.beam / 2], [-hull.lwl / 2, -hull.beam / 2]] as const;
   const move = Math.max(...ends.map(([bx, by]) => {
     const a = bodyToWorld(prev, bx, by), b = bodyToWorld(now, bx, by);
-    return Math.hypot(b.x - a.x, b.y - a.y);
+    return Maths.hypot(b.x - a.x, b.y - a.y);
   }));
   const started: Contact[] = [], ended: string[] = [];
   const polys = new Map<number, Pt[]>();
@@ -67,7 +68,7 @@ export function detectContacts(
     return p;
   };
   // No point of the hull is further from midships than this, at any pose between the two.
-  const hullReach = Math.hypot(hull.lwl / 2, hull.beam / 2);
+  const hullReach = Maths.hypot(hull.lwl / 2, hull.beam / 2);
   for (const o of objects) {
     // Too far off to touch at any pose on the way (midships moves in a straight line from prev to
     // now): the outlines need not be laid down at all. A metre to spare for rounding.
@@ -107,8 +108,8 @@ function contactAt(hull: { lwl: number; beam: number }, prev: Pose, now: Pose, d
   const p0 = bodyToWorld(prev, body.x, body.y), p1 = bodyToWorld(now, body.x, body.y);
   const v = velocityOf(o);
   const rel = { x: (p1.x - p0.x) / dt - v.east, y: (p1.y - p0.y) / dt - v.north };
-  const speedKn = Math.hypot(rel.x, rel.y) / KNOT;
-  const n = { x: centre.x - at.x, y: centre.y - at.y }, len = Math.hypot(n.x, n.y);
+  const speedKn = Maths.hypot(rel.x, rel.y) / KNOT;
+  const n = { x: centre.x - at.x, y: centre.y - at.y }, len = Maths.hypot(n.x, n.y);
   const closingKn = len > 1e-6 ? Math.max(0, (rel.x * n.x + rel.y * n.y) / len) / KNOT : speedKn;
   return { object: o.id, part, side, speedKn, closingKn, at };
 }
@@ -128,10 +129,10 @@ export function separate(hull: { lwl: number; beam: number }, pose: Pose, o: Bod
     if (d >= o.footprint.radius - 0.02) return; // just touching: she lies against the side, the contact unbroken
     const c = nearestOnSegment(nearestOnPolygon({ x: o.x, y: o.y }, poly), a, b);
     const h = nearestOnPolygon(c, poly);
-    let nx = c.x - h.x, ny = c.y - h.y, len = Math.hypot(nx, ny);
+    let nx = c.x - h.x, ny = c.y - h.y, len = Maths.hypot(nx, ny);
     if (d === 0 || len < 1e-6) {
       // Her centre line is inside the hull: push her out abeam, on the side she lies.
-      const r = (pose.heading * Math.PI) / 180, ax = Math.cos(r), ay = -Math.sin(r); // starboard abeam
+      const r = (pose.heading * Math.PI) / 180, ax = Maths.cos(r), ay = -Maths.sin(r); // starboard abeam
       const side = (o.x - pose.x) * ax + (o.y - pose.y) * ay >= 0 ? 1 : -1;
       nx = ax * side; ny = ay * side; len = 1;
     }

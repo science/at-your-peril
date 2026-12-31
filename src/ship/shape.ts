@@ -22,6 +22,7 @@
  * brace 90°) by the brace angle less 90°, and a fore-and-aft sail about its luff (its points are given
  * in the centreline plane, brace 0°) by the brace angle, as the god view draws them.
  */
+import * as Maths from "../core/maths.ts";
 import { mastStation } from "./ship.ts";
 import { heightsOf } from "./heights.ts";
 import { hullOutline, type BodyPt } from "./outline.ts";
@@ -207,7 +208,7 @@ function gunsOf(cls: ShipClass, hull: HullShape): GunShape[] {
     const kind = GUN_KINDS[g.kind]!;
     const deck = g.deck !== "upper" && hull.raised ? hull.raised.deck : hull.deck;
     const length = kind.carronade ? 0.75 + 0.015 * kind.shotLb : 1.6 + 0.065 * kind.shotLb;
-    const bore = 0.0498 * Math.cbrt(kind.shotLb);
+    const bore = 0.0498 * Maths.cbrt(kind.shotLb);
     const half = halfBreadthAt(hull.outline, g.x);
     const inboard = Math.min(0.55 * length + 0.25, 0.8 * half);
     const y = (g.side === "starboard" ? 1 : -1) * (half - inboard);
@@ -346,7 +347,7 @@ function bowspritOf(cls: ShipClass, hull: HullShape, rig: Partial<Record<MastId,
   const main = rig?.main?.tops[0] ?? Math.max(...masts.map((m) => m.tops.at(-1)!));
   const length = rig ? STEEL.bowsprit * (main + 0.85 * cls.hull.draught) * (1 + STEEL.jibBoom * 0.6) : 0.35 * cls.hull.lwl;
   const steeve = ((rig ? 20 : 6) * Math.PI) / 180; // a ship's steeved up, as in the reference models (ship-shapes.md)
-  return { from: [stem - 2, z0], to: [stem - 2 + length * Math.cos(steeve), z0 + length * Math.sin(steeve)] };
+  return { from: [stem - 2, z0], to: [stem - 2 + length * Maths.cos(steeve), z0 + length * Maths.sin(steeve)] };
 }
 
 /** A headsail, staysail or gaff sail on a square-rigged ship, or a headsail on any. */
@@ -371,7 +372,7 @@ function foreAftSail(s: SailSpec, cls: ShipClass, hull: HullShape, masts: MastSh
   if (s.trim === "spanker") {
     // A gaff sail abaft the mast: its luff on the mast, its foot on the boom, its head on the gaff peaked up.
     const boomZ = hull.rail + 1.5, gaffZ = own.tops[0]! - 1.5;
-    const shape = (b: number): [number, number, number][] => [[own.x, 0, boomZ], [own.x, 0, gaffZ], [own.x - 0.63 * b * Math.cos(0.5), 0, gaffZ + 0.63 * b * Math.sin(0.5)], [own.x - b, 0, boomZ]];
+    const shape = (b: number): [number, number, number][] => [[own.x, 0, boomZ], [own.x, 0, gaffZ], [own.x - 0.63 * b * Maths.cos(0.5), 0, gaffZ + 0.63 * b * Maths.sin(0.5)], [own.x - b, 0, boomZ]];
     return { id: s.id, mast: s.mast, group: s.trim, kind: "fore-aft", points: fitBy(shape, s.area), area: s.area };
   }
   // A staysail: on the stay from this mast's head (lower or top) down to the mast ahead, or to the deck before it.
@@ -454,6 +455,6 @@ export const BROAD_BY = 0.29, DEEP_BY = 0.38;
 
 /** A ship's boat drawn at `k` of a larger one's length (T288): a jolly boat is not a cutter seen small, but nearly as broad and as deep. */
 export function smallerBoat(shape: ShipShape, k: number, id: string): ShipShape {
-  const s = scaledShape(shape, k, id), broad = k ** BROAD_BY, deep = k ** DEEP_BY, h = shape.hull;
+  const s = scaledShape(shape, k, id), broad = Maths.pow(k, BROAD_BY), deep = Maths.pow(k, DEEP_BY), h = shape.hull;
   return { ...s, hull: { ...s.hull, beam: h.beam * broad, draught: h.draught * deep, deck: h.deck * deep, rail: h.rail * deep, outline: s.hull.outline.map(([x], i) => [x, h.outline[i]![1] * broad] as const) as typeof s.hull.outline } };
 }

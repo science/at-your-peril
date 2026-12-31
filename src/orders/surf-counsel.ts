@@ -6,6 +6,7 @@
  * tomorrow, and asks again if she is ordered away before he has his answer. On any other they say it can be done. So too at
  * the pickup (T218): in a strong breeze, or with more surf than any boat can land in, on every night but the last.
  */
+import * as Maths from "../core/maths.ts";
 import { compassWords } from "../core/angles.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -67,7 +68,7 @@ function counselFacts(world: World, sv: Service): Record<string, string> {
 function surfKnown(world: World, sv: Service): "seen" | "heard" | "felt" | null {
   const place = world.shorePlaces?.find((p) => p.id === sv.place), me = ours(world).ship;
   if (!place) return null;
-  const off = Math.hypot(place.x - me.x, place.y - me.y);
+  const off = Maths.hypot(place.x - me.x, place.y - me.y);
   if (!world.sky?.dark && off <= SURF_SEEN) return "seen";
   if (world.sky?.dark && off <= SURF_HEARD) return "heard";
   return lastSeenLantern(world) ? "felt" : null;

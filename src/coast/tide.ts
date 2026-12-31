@@ -11,6 +11,8 @@
  * conventions need only agree with each other.
  */
 
+import * as Maths from "../core/maths.ts";
+
 const RAD = Math.PI / 180;
 const norm = (deg: number): number => ((deg % 360) + 360) % 360;
 
@@ -36,11 +38,11 @@ export function astro(ms: number): Astro {
 
 interface Constituent { name: string; doodson: readonly [number, number, number, number, number]; phase: number; nodal: (N: number) => { f: number; u: number } }
 
-const m2Nodal = (N: number) => ({ f: 1.0004 - 0.0373 * Math.cos(N * RAD) + 0.0002 * Math.cos(2 * N * RAD), u: -2.14 * Math.sin(N * RAD) });
-const m2Power = (N: number, k: number) => { const m = m2Nodal(N); return { f: m.f ** k, u: k * m.u }; };
+const m2Nodal = (N: number) => ({ f: 1.0004 - 0.0373 * Maths.cos(N * RAD) + 0.0002 * Maths.cos(2 * N * RAD), u: -2.14 * Maths.sin(N * RAD) });
+const m2Power = (N: number, k: number) => { const m = m2Nodal(N); return { f: Maths.pow(m.f, k), u: k * m.u }; };
 const o1Nodal = (N: number) => ({
-  f: 1.0089 + 0.1871 * Math.cos(N * RAD) - 0.0147 * Math.cos(2 * N * RAD) + 0.0014 * Math.cos(3 * N * RAD),
-  u: 10.8 * Math.sin(N * RAD) - 1.34 * Math.sin(2 * N * RAD) + 0.19 * Math.sin(3 * N * RAD) });
+  f: 1.0089 + 0.1871 * Maths.cos(N * RAD) - 0.0147 * Maths.cos(2 * N * RAD) + 0.0014 * Maths.cos(3 * N * RAD),
+  u: 10.8 * Maths.sin(N * RAD) - 1.34 * Maths.sin(2 * N * RAD) + 0.19 * Maths.sin(3 * N * RAD) });
 
 /** The constituents: the eight main ones, then the long-period, the lesser and the shallow-water waves this macrotidal coast needs (eight leave 0.33 m of error over a year at Saint-Quay, these 0.19). Doodson's multiples of (τ, s, h, p, p1), the τ being the mean moon's hour angle. */
 export const CONSTITUENTS: readonly Constituent[] = [
@@ -48,14 +50,14 @@ export const CONSTITUENTS: readonly Constituent[] = [
   { name: "S2", doodson: [2, 2, -2, 0, 0], phase: 0, nodal: () => ({ f: 1, u: 0 }) },
   { name: "N2", doodson: [2, -1, 0, 1, 0], phase: 0, nodal: m2Nodal },
   { name: "K2", doodson: [2, 2, 0, 0, 0], phase: 0, nodal: (N) => ({
-    f: 1.0241 + 0.2863 * Math.cos(N * RAD) + 0.0083 * Math.cos(2 * N * RAD) - 0.0015 * Math.cos(3 * N * RAD),
-    u: -17.74 * Math.sin(N * RAD) + 0.68 * Math.sin(2 * N * RAD) - 0.04 * Math.sin(3 * N * RAD) }) },
+    f: 1.0241 + 0.2863 * Maths.cos(N * RAD) + 0.0083 * Maths.cos(2 * N * RAD) - 0.0015 * Maths.cos(3 * N * RAD),
+    u: -17.74 * Maths.sin(N * RAD) + 0.68 * Maths.sin(2 * N * RAD) - 0.04 * Maths.sin(3 * N * RAD) }) },
   { name: "K1", doodson: [1, 1, 0, 0, 0], phase: 90, nodal: (N) => ({
-    f: 1.006 + 0.115 * Math.cos(N * RAD) - 0.0088 * Math.cos(2 * N * RAD) + 0.0006 * Math.cos(3 * N * RAD),
-    u: -8.86 * Math.sin(N * RAD) + 0.68 * Math.sin(2 * N * RAD) - 0.07 * Math.sin(3 * N * RAD) }) },
+    f: 1.006 + 0.115 * Maths.cos(N * RAD) - 0.0088 * Maths.cos(2 * N * RAD) + 0.0006 * Maths.cos(3 * N * RAD),
+    u: -8.86 * Maths.sin(N * RAD) + 0.68 * Maths.sin(2 * N * RAD) - 0.07 * Maths.sin(3 * N * RAD) }) },
   { name: "O1", doodson: [1, -1, 0, 0, 0], phase: -90, nodal: (N) => ({
-    f: 1.0089 + 0.1871 * Math.cos(N * RAD) - 0.0147 * Math.cos(2 * N * RAD) + 0.0014 * Math.cos(3 * N * RAD),
-    u: 10.8 * Math.sin(N * RAD) - 1.34 * Math.sin(2 * N * RAD) + 0.19 * Math.sin(3 * N * RAD) }) },
+    f: 1.0089 + 0.1871 * Maths.cos(N * RAD) - 0.0147 * Maths.cos(2 * N * RAD) + 0.0014 * Maths.cos(3 * N * RAD),
+    u: 10.8 * Maths.sin(N * RAD) - 1.34 * Maths.sin(2 * N * RAD) + 0.19 * Maths.sin(3 * N * RAD) }) },
   { name: "M4", doodson: [4, 0, 0, 0, 0], phase: 0, nodal: (N) => m2Power(N, 2) },
   { name: "MS4", doodson: [4, 2, -2, 0, 0], phase: 0, nodal: m2Nodal },
   { name: "Sa", doodson: [0, 0, 1, 0, 0], phase: 0, nodal: () => ({ f: 1, u: 0 }) },
@@ -140,7 +142,7 @@ function heightNow(k: TideConstants, ms: number): number {
     const term = k.terms[c.name];
     if (!term) continue;
     const { arg, f } = argument(c, a);
-    z += f * term.H * Math.cos((arg - term.g) * RAD);
+    z += f * term.H * Maths.cos((arg - term.g) * RAD);
   }
   return z;
 }
@@ -160,8 +162,8 @@ export function fitTide(obs: readonly { ms: number; z: number }[]): TideConstant
     row[0] = 1;
     CONSTITUENTS.forEach((c, i) => {
       const { arg, f } = argument(c, a);
-      row[1 + 2 * i] = f * Math.cos(arg * RAD);
-      row[2 + 2 * i] = f * Math.sin(arg * RAD);
+      row[1 + 2 * i] = f * Maths.cos(arg * RAD);
+      row[2 + 2 * i] = f * Maths.sin(arg * RAD);
     });
     for (let r = 0; r < n; r++) {
       atb[r]! += row[r]! * z;
@@ -172,7 +174,7 @@ export function fitTide(obs: readonly { ms: number; z: number }[]): TideConstant
   const terms: TideConstants["terms"] = {};
   CONSTITUENTS.forEach((c, i) => {
     const cos = x[1 + 2 * i]!, sin = x[2 + 2 * i]!;
-    terms[c.name] = { H: Math.hypot(cos, sin), g: norm(Math.atan2(sin, cos) / RAD) };
+    terms[c.name] = { H: Maths.hypot(cos, sin), g: norm(Maths.atan2(sin, cos) / RAD) };
   });
   return { z0: x[0]!, terms };
 }
@@ -214,9 +216,9 @@ export function coefficient(k: TideConstants, ms: number): number {
     const term = k.terms[c.name];
     if (!term || !SEMIDIURNAL.includes(c.name)) continue;
     const { arg, f } = argument(c, a);
-    re += f * term.H * Math.cos((arg - term.g) * RAD);
-    im += f * term.H * Math.sin((arg - term.g) * RAD);
+    re += f * term.H * Maths.cos((arg - term.g) * RAD);
+    im += f * term.H * Maths.sin((arg - term.g) * RAD);
   }
   const springs = (k.terms.M2?.H ?? 0) + (k.terms.S2?.H ?? 0);
-  return springs > 0 ? (95 * Math.hypot(re, im)) / springs : 0;
+  return springs > 0 ? (95 * Maths.hypot(re, im)) / springs : 0;
 }

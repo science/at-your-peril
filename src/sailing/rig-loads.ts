@@ -1,4 +1,5 @@
 /** Spar section strengths and the stress the sails put on them. */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { RHO_AIR, knots } from "../core/units.ts";
 import type { Rng } from "../core/rng.ts";
@@ -110,7 +111,7 @@ function bearing(cls: ShipClass): Bearing[] {
  * the limit; ~10 minutes of grace at 10% over, ~1 minute at 30% over, ~20 s at 50% over.
  */
 export function carryAwayRate(stress: number): number {
-  return stress <= 1 ? 0 : 0.21 * Math.pow(stress - 1, 2.1);
+  return stress <= 1 ? 0 : 0.21 * Maths.pow(stress - 1, 2.1);
 }
 
 export interface CarriedAway {
@@ -126,7 +127,7 @@ export function rigCheck(ship: ShipState, cls: ShipClass, stress: Record<string,
     const s = stress[sec.id];
     if (s === undefined || ship.sectionsLost[sec.id]) continue;
     const rate = carryAwayRate(s);
-    if (rate > 0 && rng.chance(1 - Math.exp(-rate * dt), `rig.carryAway.${sec.id}`)) {
+    if (rate > 0 && rng.chance(1 - Maths.exp(-rate * dt), `rig.carryAway.${sec.id}`)) {
       const before = new Set(Object.entries(ship.sails).filter(([, v]) => v.lost).map(([k]) => k));
       const sections = carryAway(ship, cls, sec.id);
       const sails = Object.entries(ship.sails).filter(([k, v]) => v.lost && !before.has(k)).map(([k]) => k);
@@ -158,7 +159,7 @@ export function abackStress(
     if (cls.sections.find((x) => x.id === spec.section)!.level === 0) continue;
     const area = effectiveSailArea(spec, ship.sails[spec.id]!);
     if (area <= 0) continue;
-    const height = Math.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7);
+    const height = Maths.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7);
     let most = 0;
     for (const heading of headings) {
       const aw = apparentWind({ ...ship, heading }, env.wind, env.current, height);

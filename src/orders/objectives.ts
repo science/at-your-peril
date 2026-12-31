@@ -10,6 +10,7 @@
  * makes good toward it, the best she could make good (from the master's sail table), and from those
  * an estimate of the finishing time.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, POINT } from "../core/angles.ts";
 import type { Hand } from "../core/marks.ts";
 import { KNOT, toKnots } from "../core/units.ts";
@@ -123,8 +124,8 @@ function groundVelocity(world: World): { vx: number; vy: number } {
   const { ship } = ours(world), { current } = world;
   const h = (ship.heading * Math.PI) / 180;
   return {
-    vx: ship.u * Math.sin(h) + ship.v * Math.cos(h) + current.east,
-    vy: ship.u * Math.cos(h) - ship.v * Math.sin(h) + current.north,
+    vx: ship.u * Maths.sin(h) + ship.v * Maths.cos(h) + current.east,
+    vy: ship.u * Maths.cos(h) - ship.v * Maths.sin(h) + current.north,
   };
 }
 
@@ -132,7 +133,7 @@ function groundVelocity(world: World): { vx: number; vy: number } {
 export function madeGoodKn(world: World, bearing: number): number {
   const { vx, vy } = groundVelocity(world);
   const b = (bearing * Math.PI) / 180;
-  return toKnots(vx * Math.sin(b) + vy * Math.cos(b));
+  return toKnots(vx * Maths.sin(b) + vy * Maths.cos(b));
 }
 
 /**
@@ -158,8 +159,8 @@ export function bestMadeGoodKn(world: World, bearing: number): number | null {
     polar.push({ made: twa + leeway, speed });
   }
   if (!polar.length) return null;
-  const toward = (a: number) => Math.max(...polar.map((p) => p.speed * Math.cos(((p.made - a) * Math.PI) / 180)));
-  const cos = (deg: number) => Math.cos((deg * Math.PI) / 180);
+  const toward = (a: number) => Math.max(...polar.map((p) => p.speed * Maths.cos(((p.made - a) * Math.PI) / 180)));
+  const cos = (deg: number) => Maths.cos((deg * Math.PI) / 180);
   // The angle that makes most good dead downwind: past it, she gybes downwind as she tacks up.
   const down = polar.reduce((b, p) => (-p.speed * cos(p.made) > -b.speed * cos(b.made) ? p : b)).made;
   let best: number;
@@ -171,7 +172,7 @@ export function bestMadeGoodKn(world: World, bearing: number): number | null {
   else best = toward(off);
   const b = (bearing * Math.PI) / 180;
   const stream = streamAt(world, ours(world).ship);
-  return best + toKnots(stream.east * Math.sin(b) + stream.north * Math.cos(b));
+  return best + toKnots(stream.east * Maths.sin(b) + stream.north * Maths.cos(b));
 }
 
 /**
@@ -237,7 +238,7 @@ export function estimateFinish(world: World): number | null {
   let from = { x: ours(world).ship.x, y: ours(world).ship.y };
   let rest = 0;
   const go = (to: { x: number; y: number }) => {
-    const d = Math.hypot(to.x - from.x, to.y - from.y);
+    const d = Maths.hypot(to.x - from.x, to.y - from.y);
     if (d > 1) {
       const v = bestMadeGoodKn(world, bearingTo(from, to));
       if (v === null || v <= 0.1) return false;

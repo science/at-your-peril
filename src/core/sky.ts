@@ -8,12 +8,13 @@
  * hundredths of a degree in longitude, enough to place her rising within a minute or two). Dynamical time is
  * taken as universal time: in 1796 they differed by some seventeen seconds.
  */
+import * as Maths from "./maths.ts";
 import type { LatLon } from "./geo.ts";
 
 const RAD = Math.PI / 180;
 const norm = (deg: number): number => ((deg % 360) + 360) % 360;
-const sin = (deg: number): number => Math.sin(deg * RAD);
-const cos = (deg: number): number => Math.cos(deg * RAD);
+const sin = (deg: number): number => Maths.sin(deg * RAD);
+const cos = (deg: number): number => Maths.cos(deg * RAD);
 
 export type Body = "sun" | "moon";
 
@@ -101,8 +102,8 @@ function obliquity(ms: number): number {
 /** A body's right ascension and declination (degrees). */
 export function equatorial(e: Ecliptic, ms: number): { ra: number; dec: number } {
   const eps = obliquity(ms);
-  const ra = Math.atan2(sin(e.lon) * cos(eps) - Math.tan(e.lat * RAD) * sin(eps), cos(e.lon)) / RAD;
-  const dec = Math.asin(sin(e.lat) * cos(eps) + cos(e.lat) * sin(eps) * sin(e.lon)) / RAD;
+  const ra = Maths.atan2(sin(e.lon) * cos(eps) - Maths.tan(e.lat * RAD) * sin(eps), cos(e.lon)) / RAD;
+  const dec = Maths.asin(sin(e.lat) * cos(eps) + cos(e.lat) * sin(eps) * sin(e.lon)) / RAD;
   return { ra: norm(ra), dec };
 }
 
@@ -131,10 +132,10 @@ export function seenFrom(ecl: Ecliptic, ms: number, place: LatLon): { altitude: 
   const { ra, dec } = equatorial(ecl, ms);
   const H = siderealTime(ms) + place.lon - ra;
   const phi = place.lat;
-  const geo = Math.asin(sin(phi) * sin(dec) + cos(phi) * cos(dec) * cos(H)) / RAD;
-  const parallax = Math.asin(EARTH_KM / ecl.km) / RAD;
+  const geo = Maths.asin(sin(phi) * sin(dec) + cos(phi) * cos(dec) * cos(H)) / RAD;
+  const parallax = Maths.asin(EARTH_KM / ecl.km) / RAD;
   const altitude = geo - parallax * cos(geo);
-  const bearing = norm(Math.atan2(sin(H), cos(H) * sin(phi) - Math.tan(dec * RAD) * cos(phi)) / RAD + 180);
+  const bearing = norm(Maths.atan2(sin(H), cos(H) * sin(phi) - Maths.tan(dec * RAD) * cos(phi)) / RAD + 180);
   return { altitude, bearing };
 }
 
@@ -150,7 +151,7 @@ export function altitude(body: Body, ms: number, place: LatLon): number {
 export function horizonAltitude(body: Body, ms: number): number {
   if (body === "sun") return -0.8333;
   const km = moonEcliptic(ms).km;
-  return -0.5667 - (Math.asin(1737.4 / km) / RAD);
+  return -0.5667 - (Maths.asin(1737.4 / km) / RAD);
 }
 
 /** Whether a body is above the horizon (its upper edge risen). */
@@ -166,8 +167,8 @@ export function moonPhase(ms: number): { fraction: number; waxing: boolean; age:
 /** As moonPhase, the moon's and the sun's places on the ecliptic known already. */
 export function phaseOf(m: Ecliptic, s: Ecliptic): { fraction: number; waxing: boolean; age: number } {
   const elong = norm(m.lon - s.lon);
-  const psi = Math.acos(cos(m.lat) * cos(m.lon - s.lon)) / RAD;
-  const i = Math.atan2(s.km * sin(psi), m.km - s.km * cos(psi)) / RAD;
+  const psi = Maths.acos(cos(m.lat) * cos(m.lon - s.lon)) / RAD;
+  const i = Maths.atan2(s.km * sin(psi), m.km - s.km * cos(psi)) / RAD;
   return { fraction: (1 + cos(i)) / 2, waxing: elong < 180, age: (elong / 360) * 29.530588 };
 }
 

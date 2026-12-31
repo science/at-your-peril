@@ -3,6 +3,7 @@
  * and the first lieutenant's reminder of the next step when the captain has given no order for a while
  * (level-orders.ts gives it). Pure: reads the world, changes nothing.
  */
+import * as Maths from "../core/maths.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { colours } from "./colours.ts";
@@ -67,22 +68,22 @@ export function raidStep(world: World): LevelStep | null {
   }
   const cove = world.shorePlaces?.find((p) => p.id === (world.raidLevel?.toward ?? "cove")), short = cove ? shortName(cove) : "cove", at = reckonedOf(world);
   // Hove to or anchored within a boat's pull of the cove by his reckoning: the cutter is the next thing.
-  if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH && (Math.abs(me.ship.u) < LYING_TO || lyingFast(me))) {
+  if (cove && Maths.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH && (Math.abs(me.ship.u) < LYING_TO || lyingFast(me))) {
     return { aim: "Hoist out the cutter.", remind: `The ${short} bears ${bearingWords(world, at, cove)}, sir: near enough to send the party in. (hoist out the cutter)` };
   }
   const where = cove ? `${upperFirst(cove.name)} bears ${bearingWords(world, at, cove)}, sir. ` : "", aim = "Close the cape, outside their guns, and hoist out the cutter.";
   // Standing out of the bay with nobody sent, she will soon have left it, and the raid with it: said at once, whatever else is asked.
   if (world.raidLevel?.out !== undefined) return { aim: "Stand in again for the cape, or give the raid up.", atOnce: true, remind: `We're standing out of the bay, sir, and we've landed nobody. ${where.replace(", sir.", ".")}Shall we stand in again, or are we to leave the battery be? (make for the ${short}; or stand out to sea)` };
-  if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH) {
+  if (cove && Maths.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH) {
     if (world.raidLevel?.long) {
-      const how = lieFor(world), d = Math.hypot(cove.x - at.x, cove.y - at.y);
+      const how = lieFor(world), d = Maths.hypot(cove.x - at.x, cove.y - at.y);
       return { aim: OR_FROM_HERE, atOnce: true, ...(how.endsWith(")") ? { remind: `${where}We've been ${aboutWords(world.t - (world.raidLevel.near ?? world.t))} beating in, and it's a pull of ${pullWords(d)} for the boats from here. ${how}` } : {}) };
     }
     return { aim, remind: `${where}${lieFor(world)}` };
   }
   if (makingFor(world)) return { aim, remind: `${where}We're standing in for it: we'll want the cutter in the water once we're within three miles.` };
   // Stood off by the lead (shoal-stop.ts), he is not to be sent in again by another officer: he says himself when he can try for it, once; and turned back again, the boat goes from here.
-  if (cove && noCloser(world, cove.id)) return { aim, remind: `${where}The master has been turned back twice by the lead, and won't take her closer. We might send the party in from here: it's a pull of ${pullWords(Math.hypot(cove.x - at.x, cove.y - at.y))}. (heave to; then hoist out the cutter)` };
+  if (cove && noCloser(world, cove.id)) return { aim, remind: `${where}The master has been turned back twice by the lead, and won't take her closer. We might send the party in from here: it's a pull of ${pullWords(Maths.hypot(cove.x - at.x, cove.y - at.y))}. (heave to; then hoist out the cutter)` };
   if (world.turnedOff?.why === "stands-off" && world.turnedOff.offer !== null) return { aim, remind: `${where}The master has stood off for want of water, and he'll tell you when he can try for it again.` };
   // The order that takes her there, and not the one for when she is come (T242, P7: hove to four miles off, he was told to heave to). By day a ship of war under her own colours is an alarm to the whole coast.
   if (world.levelOrders?.id === "raid" && colours(me) !== "french") return { aim, remind: `${where}They'll know us from the battery by our colours: under French ones they'd let us stand in. (hoist french colours; then make for the ${short})` };
@@ -97,7 +98,7 @@ function waitsFor(world: World, boat: "hoisting" | "away"): Pick<LevelStep, "rem
   const me = ours(world), to = world.raid?.plan.place ?? "cove", place = world.shorePlaces?.find((p) => p.id === to), at = reckonedOf(world);
   if (!place || Math.abs(me.ship.u) < LYING_TO || lyingFast(me)) return {};
   const making = makingFor(world);
-  if (Math.hypot(place.x - at.x, place.y - at.y) > NEAR_ENOUGH) {
+  if (Maths.hypot(place.x - at.x, place.y - at.y) > NEAR_ENOUGH) {
     if (noCloser(world, to)) return { remind: boat === "away" ? "The master has been turned back twice by the lead, sir, and won't take her closer. We might heave to here, and let the boat come out to us. (heave to)" : "The master won't take her closer, sir, and the cutter can't be lowered while we have this way on. (heave to)" };
     const why = boat === "away" ? "We're leaving the boat a long pull after us, sir" : "The cutter's swayed out, sir, and we're standing away";
     return making ? {} : { remind: `${why}: ${to === "cove" ? "the cove under the cape" : place.name} bears ${bearingWords(world, at, place)}. We might stand in again. (make for the ${shortName(place)})` };

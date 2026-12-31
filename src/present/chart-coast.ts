@@ -9,6 +9,7 @@
  * sheet's own error is in its graticule alone (Decided here 14): `graticule` says how far its printed lines of
  * latitude and longitude lie from the true ones, and the page draws them so.
  */
+import * as Maths from "../core/maths.ts";
 import { toLatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { bottomNotation, bottomsAt, chartedDepth, type Coast, type Coastal } from "../coast/coast.ts";
@@ -78,10 +79,10 @@ export function soundingPoints(coast: Coast): { x: number; y: number }[] {
   // The lattice's points inside a closer area give way to the closer one's, so the area is not crowded twice.
   const spec = (coast.chart as PeriodChart | undefined)?.soundings;
   const areas = spec?.closer ?? [];
-  const inArea = (x: number, y: number) => areas.some((a) => Math.hypot(x - a.x, y - a.y) < a.radius);
+  const inArea = (x: number, y: number) => areas.some((a) => Maths.hypot(x - a.x, y - a.y) < a.radius);
   const lattices: { every: number; x0: number; y0: number; x1: number; y1: number; keep: (x: number, y: number) => boolean }[] = [
     { every: spec?.every ?? SOUNDING_EVERY, x0: chart.x0, y0: chart.y0, x1, y1, keep: (x, y) => !inArea(x, y) },
-    ...areas.map((a) => ({ every: a.every, x0: a.x - a.radius, y0: a.y - a.radius, x1: a.x + a.radius, y1: a.y + a.radius, keep: (x: number, y: number) => Math.hypot(x - a.x, y - a.y) < a.radius })),
+    ...areas.map((a) => ({ every: a.every, x0: a.x - a.radius, y0: a.y - a.radius, x1: a.x + a.radius, y1: a.y + a.radius, keep: (x: number, y: number) => Maths.hypot(x - a.x, y - a.y) < a.radius })),
   ];
   const points: { x: number; y: number }[] = [];
   for (const l of lattices) {
@@ -115,7 +116,7 @@ function hillStrokes(c: Coast, high: number, title: { x: number; y: number } | u
   for (let j = 1; j < c.rows - 1; j++) for (let i = 1; i < c.cols - 1; i++) {
     const h = at(i, j);
     if (h < high) continue;
-    const gx = (at(i + 1, j) - at(i - 1, j)) / (2 * c.cell), gy = (at(i, j + 1) - at(i, j - 1)) / (2 * c.cell), steep = Math.hypot(gx, gy);
+    const gx = (at(i + 1, j) - at(i - 1, j)) / (2 * c.cell), gy = (at(i, j + 1) - at(i, j - 1)) / (2 * c.cell), steep = Maths.hypot(gx, gy);
     if (steep < 0.012) continue;
     const n = steep > 0.05 ? 3 : 1, long = c.cell * (steep > 0.05 ? 0.95 : 0.7);
     for (let k = 0; k < n; k++) {

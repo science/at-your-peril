@@ -12,6 +12,8 @@
  * have flashes and voices to fire at.
  */
 
+import * as Maths from "../core/maths.ts";
+
 /** The men's room that the carronade takes up in the launch. */
 export const GUN_SEATS = 8;
 /** `rigS`: getting her up, on her slide and secured in the bow (s). `reach`: her grape, two hundred yards (m). `roundS`: between one round and the next. `keepsDown`: the share of their fire that she stops. */
@@ -25,5 +27,5 @@ export interface BoatFire { carronade: boolean; swivels: number }
 /** The share of the soldiers' fire that is left (`day`: 1 by day, 0 in the dark). */
 export function fireLeft(f: BoatFire, day: number): number {
   const kept = (g: { day: number; night: number }) => g.night + (g.day - g.night) * day;
-  return (f.carronade ? 1 - kept(CARRONADE.keepsDown) : 1) * (1 - kept(SWIVEL.keepsDown)) ** f.swivels;
+  return (f.carronade ? 1 - kept(CARRONADE.keepsDown) : 1) * Maths.pow(1 - kept(SWIVEL.keepsDown), f.swivels);
 }

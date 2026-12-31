@@ -13,6 +13,7 @@
  *
  * The figures marked ESTIMATE were measured on the brig-sloop, the gun-brig and the lugger weighing in 5 to 20 knots (anchoring.md).
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import type { Pt } from "../core/relative.ts";
 import { CABLE, toKnots } from "../core/units.ts";
@@ -76,8 +77,8 @@ export function noRoom(world: World, v: Vessel, a: AnchorState): { what: "rocks"
   const s = streamAt(world, v.ship), set = { x: s.east * PAYING_OFF_S, y: s.north * PAYING_OFF_S }, down = windFrom(world) + 180;
   let best: { p: Pt; d: number } | null = null;
   for (let off = -90; off <= 90; off += 10) {
-    const b = ((down + off) * Math.PI) / 180, c = (off * Math.PI) / 180, reach = 1 / Math.hypot(Math.cos(c) / lee, Math.sin(c) / side);
-    const end = { x: reach * Math.sin(b) + set.x, y: reach * Math.cos(b) + set.y }, far = Math.hypot(end.x, end.y), n = Math.ceil(far / STEP);
+    const b = ((down + off) * Math.PI) / 180, c = (off * Math.PI) / 180, reach = 1 / Maths.hypot(Maths.cos(c) / lee, Maths.sin(c) / side);
+    const end = { x: reach * Maths.sin(b) + set.x, y: reach * Maths.cos(b) + set.y }, far = Maths.hypot(end.x, end.y), n = Math.ceil(far / STEP);
     for (let i = 1; i <= n; i++) {
       const d = (far * i) / n, p = { x: g.from.x + (end.x * i) / n, y: g.from.y + (end.y * i) / n };
       if (best && d >= best.d) break;
@@ -86,14 +87,14 @@ export function noRoom(world: World, v: Vessel, a: AnchorState): { what: "rocks"
   }
   if (!best) return null;
   const { p, d } = best, on = coastPoint(world, p);
-  const what = chartDangers(world).some((r) => Math.hypot(r.x - on.x, r.y - on.y) <= r.radius + STEP) ? "rocks" : chartSays(world, p) + g.tide <= 0 ? "drying" : "shoal";
-  return { what, bearing: norm360((Math.atan2(p.x - g.from.x, p.y - g.from.y) * 180) / Math.PI), distance: d };
+  const what = chartDangers(world).some((r) => Maths.hypot(r.x - on.x, r.y - on.y) <= r.radius + STEP) ? "rocks" : chartSays(world, p) + g.tide <= 0 ? "drying" : "shoal";
+  return { what, bearing: norm360((Maths.atan2(p.x - g.from.x, p.y - g.from.y) * 180) / Math.PI), distance: d };
 }
 
 /** How far she could stand on a course from her anchor with water enough (m), to `CLEAR_RUN`. */
 function clearRun(world: World, g: Ground, heading: number): number {
   const b = (heading * Math.PI) / 180;
-  for (let d = STEP; d <= CLEAR_RUN; d += STEP) if (foul(world, g, { x: g.from.x + d * Math.sin(b), y: g.from.y + d * Math.cos(b) })) return d - STEP;
+  for (let d = STEP; d <= CLEAR_RUN; d += STEP) if (foul(world, g, { x: g.from.x + d * Maths.sin(b), y: g.from.y + d * Maths.cos(b) })) return d - STEP;
   return CLEAR_RUN;
 }
 

@@ -11,6 +11,7 @@
  *
  * Any order of the captain's for the helm ends it (orders.ts). In the pilot's channel the pilot has his own rule (channel.ts), and this has no part.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { closestApproach } from "../core/relative.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -93,7 +94,7 @@ function boundFor(world: World, was: OrderSpec): TurnedOff["bound"] {
   const near = ids.flatMap((id) => {
     const p = orderedPlace(world, id);
     if (!p) return [];
-    const far = Math.hypot(p.x - r.x, p.y - r.y), off = course === null ? 0 : Math.abs(norm180((Math.atan2(p.x - r.x, p.y - r.y) * 180) / Math.PI - course));
+    const far = Maths.hypot(p.x - r.x, p.y - r.y), off = course === null ? 0 : Math.abs(norm180((Maths.atan2(p.x - r.x, p.y - r.y) * 180) / Math.PI - course));
     return far <= (lying ? LAY_OFF : BOUND_FAR) && off <= BOUND_WITHIN ? [{ target: id, name: p.name, key: lying ? far : off }] : [];
   }).sort((a, b) => a.key - b.key)[0];
   return near && { target: near.target, name: near.name };
@@ -148,7 +149,7 @@ function courseClear(world: World, k: TurnedOff, course: number): boolean {
   const o = k.object === undefined ? undefined : world.objects.find((x) => x.id === k.object!.id);
   if (!o) return true;
   // As she would go on the old course, and the thing as it lies.
-  const pass = closestApproach({ x: me.ship.x, y: me.ship.y, east: way * Math.sin(rad), north: way * Math.cos(rad) }, { x: o.x, y: o.y, east: 0, north: 0 });
+  const pass = closestApproach({ x: me.ship.x, y: me.ship.y, east: way * Maths.sin(rad), north: way * Maths.cos(rad) }, { x: o.x, y: o.y, east: 0, north: 0 });
   return pass.distance >= PASSED || pass.t <= 0;
 }
 
@@ -157,7 +158,7 @@ const lyingTo = (world: World): boolean => { const m = ours(world).crew.manoeuvr
 
 /** What he would do with her now: null while she is not clear yet; `null` in `offer`, to say how she stands and propose nothing. */
 function whatServes(world: World, k: TurnedOff): { offer: OrderSpec } | null {
-  const me = ours(world), r = reckonedOf(world), lying = lyingTo(world), run = lying ? FAR_OFF : Math.hypot(r.x - k.from.x, r.y - k.from.y), course = courseOf(world, k.was);
+  const me = ours(world), r = reckonedOf(world), lying = lyingTo(world), run = lying ? FAR_OFF : Maths.hypot(r.x - k.from.x, r.y - k.from.y), course = courseOf(world, k.was);
   if (course !== null && k.why !== "shoaling-fast" && courseClear(world, k, course)) return { offer: k.was };
   if (course === null && k.was.kind !== "heave-to" && k.was.kind !== "make-for") return run >= OFF_AGAIN && (k.object === undefined || courseClear(world, k, me.ship.heading)) ? { offer: k.was } : null;
   // To a place again with a few cables' more room; but a course that may yet come clear is waited for a little longer.
@@ -169,7 +170,7 @@ function whatServes(world: World, k: TurnedOff): { offer: OrderSpec } | null {
   if (run < FAR_OFF || lying) return null;
   // Nowhere to take her: hove to where she has room to leeward, and in any case before she has run far.
   const lie = world.coast ? leeRoomPoint(world, me, me.ship) : me.ship;
-  return run >= TOO_FAR || Math.hypot(lie.x - me.ship.x, lie.y - me.ship.y) < CABLE ? { offer: { kind: "heave-to" } } : null;
+  return run >= TOO_FAR || Maths.hypot(lie.x - me.ship.x, lie.y - me.ship.y) < CABLE ? { offer: { kind: "heave-to" } } : null;
 }
 
 /** Clear of what she was turned from, and standing on: shall she go back to what the captain had ordered? */

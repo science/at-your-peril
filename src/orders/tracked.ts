@@ -7,6 +7,7 @@
  * This is the truth. The master works from his own estimate of her (`src/crew/estimate.ts`),
  * which he builds from sightings of where she is.
  */
+import * as Maths from "../core/maths.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { velocityOf } from "../objects/motion.ts";
 import { isSet } from "../ship/ship.ts";
@@ -90,7 +91,7 @@ export function watchFigure(world: World, id: string): WatchFigure | null {
   const about = me.crew.station?.vessel === id || me.crew.herCourse?.vessel === id;
   if (!about && !watch.on[id] && !vesselsInSight(world, me).some((s) => s.id === id)) return null;
   const est = reckoningOf(watch, id).est;
-  if (!est.ready) return { wait: fixIn(est, Math.hypot(her.x - me.ship.x, her.y - me.ship.y)) };
+  if (!est.ready) return { wait: fixIn(est, Maths.hypot(her.x - me.ship.x, her.y - me.ship.y)) };
   return { speedKn: Math.round(toKnots(est.speed!) * 4) / 4, course: Math.round(est.course!) };
 }
 

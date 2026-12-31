@@ -16,6 +16,7 @@
  * - **What a spar will bear.** A pair may say how much energy it takes before it breaks (`bears`). Then the impulse is cut
  *   short where that much has been lost, and the ships go on with the rest of their way.
  */
+import * as Maths from "../core/maths.ts";
 import { toDeg, toRad } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
 import { bodyToWorld, type BodyPt, type Pose } from "../ship/outline.ts";
@@ -86,7 +87,7 @@ function between(a: Pose, b: Pose, f: number): Pose {
 function face(P: Poly, Q: Poly): { gap: number; i: number; nx: number; ny: number } {
   let best = { gap: -Infinity, i: 0, nx: 0, ny: 0 };
   for (let i = 0; i < P.length; i++) {
-    const a = P[i]!, b = P[(i + 1) % P.length]!, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    const a = P[i]!, b = P[(i + 1) % P.length]!, dx = b.x - a.x, dy = b.y - a.y, len = Maths.hypot(dx, dy);
     if (len < 1e-9) continue;
     const nx = -dy / len, ny = dx / len; // the outline goes round clockwise seen from above, so outward is to its left
     let gap = Infinity;
@@ -109,18 +110,18 @@ function manifold(P: Poly, Q: Poly, within = TOUCH): Manifold | null {
   // The other's face most nearly set against this one, cut to the length of this.
   let k = 0, least = Infinity;
   for (let i = 0; i < inc.length; i++) {
-    const c = inc[i]!, d = inc[(i + 1) % inc.length]!, len = Math.hypot(d.x - c.x, d.y - c.y) || 1;
+    const c = inc[i]!, d = inc[(i + 1) % inc.length]!, len = Maths.hypot(d.x - c.x, d.y - c.y) || 1;
     const dot = (-(d.y - c.y) * f.nx + (d.x - c.x) * f.ny) / len;
     if (dot < least) { least = dot; k = i; }
   }
-  const len = Math.hypot(b.x - a.x, b.y - a.y), tx = (b.x - a.x) / len, ty = (b.y - a.y) / len;
+  const len = Maths.hypot(b.x - a.x, b.y - a.y), tx = (b.x - a.x) / len, ty = (b.y - a.y) / len;
   const c = inc[k]!, d = inc[(k + 1) % inc.length]!;
   const sc = (c.x - a.x) * tx + (c.y - a.y) * ty, sd = (d.x - a.x) * tx + (d.y - a.y) * ty;
   const points: Pt[] = [];
   const gap = Math.max(p.gap, q.gap), n = own ? { x: f.nx, y: f.ny } : { x: -f.nx, y: -f.ny };
   const take = (x: number, y: number) => {
     const deep = (x - a.x) * f.nx + (y - a.y) * f.ny;
-    if (deep <= within && !points.some((o) => Math.hypot(o.x - x, o.y - y) < 0.05)) points.push({ x: x - f.nx * deep / 2, y: y - f.ny * deep / 2 });
+    if (deep <= within && !points.some((o) => Maths.hypot(o.x - x, o.y - y) < 0.05)) points.push({ x: x - f.nx * deep / 2, y: y - f.ny * deep / 2 });
   };
   const lo = Math.max(0, Math.min(sc, sd)), hi = Math.min(len, Math.max(sc, sd));
   if (hi >= lo && Math.abs(sd - sc) > 1e-9) for (const s of [lo, hi]) { const g = (s - sc) / (sd - sc); take(c.x + (d.x - c.x) * g, c.y + (d.y - c.y) * g); }
@@ -136,14 +137,14 @@ function manifold(P: Poly, Q: Poly, within = TOUCH): Manifold | null {
 /** How a ship's speed is changed by an impulse of (px, py) at a place `rx`, `ry` from her centre, on the heading she has at it. */
 export function change(m: Moving, h: number, rx: number, ry: number, px: number, py: number): [number, number, number] {
   if (m.fixed) return [0, 0, 0];
-  const s = Math.sin(h), c = Math.cos(h);
+  const s = Maths.sin(h), c = Maths.cos(h);
   const ahead = (px * s + py * c) / m.mx, across = (px * c - py * s) / m.my;
   return [ahead * s + across * c, ahead * c - across * s, (ry * px - rx * py) / m.iz];
 }
 
 /** Her energy of motion (J), over the ground. */
 export function kineticEnergy(m: Moving): number {
-  const h = toRad(m.heading), u = m.east * Math.sin(h) + m.north * Math.cos(h), v = m.east * Math.cos(h) - m.north * Math.sin(h);
+  const h = toRad(m.heading), u = m.east * Maths.sin(h) + m.north * Maths.cos(h), v = m.east * Maths.cos(h) - m.north * Maths.sin(h);
   return (m.mx * u * u + m.my * v * v + m.iz * m.r * m.r) / 2;
 }
 
@@ -151,7 +152,7 @@ export function kineticEnergy(m: Moving): number {
 export function momentum(...ships: Moving[]): { east: number; north: number } {
   let east = 0, north = 0;
   for (const m of ships) {
-    const h = toRad(m.heading), s = Math.sin(h), c = Math.cos(h);
+    const h = toRad(m.heading), s = Maths.sin(h), c = Maths.cos(h);
     const u = m.mx * (m.east * s + m.north * c), v = m.my * (m.east * c - m.north * s);
     east += u * s + v * c; north += u * c - v * s;
   }
@@ -242,9 +243,9 @@ function strike(a: Moving, b: Moving, poseA: Pose, poseB: Pose, m: Manifold, bea
 export function collide(a0: Pose, a1: Moving, b0: Pose, b1: Moving, dt: number, pairs: readonly Bodies[]): Blow[] {
   const out: Blow[] = [];
   let reach = 0;
-  for (const p of pairs) for (const s of [p.a, p.b]) for (const [x, y] of s.body) reach = Math.max(reach, Math.hypot(x, y));
+  for (const p of pairs) for (const s of [p.a, p.b]) for (const [x, y] of s.body) reach = Math.max(reach, Maths.hypot(x, y));
   const turn = (p: Pose, q: Pose) => Math.abs(toRad(((q.heading - p.heading + 540) % 360 + 360) % 360 - 180)) * reach;
-  const far = Math.hypot(a1.x - a0.x - (b1.x - b0.x), a1.y - a0.y - (b1.y - b0.y)) + turn(a0, a1) + turn(b0, b1);
+  const far = Maths.hypot(a1.x - a0.x - (b1.x - b0.x), a1.y - a0.y - (b1.y - b0.y)) + turn(a0, a1) + turn(b0, b1);
   const n = Math.min(MOST_TRIES, Math.max(1, Math.ceil(far / TRY_EVERY)));
   const gone = new Set<number>();
   // Where they began is moved with every blow, so that the way between passes through the place of the blow.

@@ -4,6 +4,7 @@
  * asked once what he means by it. He is told once what he gives up, and taken at his word: nobody has him stand off, weigh or go in after that, unless he makes for the
  * entry himself. She is brought up where she floats at low water, or he is asked. ESTIMATES are decided here.
  */
+import * as Maths from "../core/maths.ts";
 import { soldiersOf } from "./ferry.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
@@ -155,7 +156,7 @@ export function nearEnough(world: World): boolean {
   const s = ours(world).ship, to = orderedPlace(world, ENTRY);
   if (!world.channel || !to || !outsideTheBar(world) || s.u < 1 || Math.abs(norm180(s.heading - world.channel.line)) > 90) return false;
   const at = reckonedOf(world);
-  return Math.hypot(to.x - at.x, to.y - at.y) < RUNS_ON;
+  return Maths.hypot(to.x - at.x, to.y - at.y) < RUNS_ON;
 }
 
 export type LiesOut = { how: "none" | "inside" | "aground" | "there" } | { how: "dries"; at: number } | { how: "here" | "bound"; fathoms: number };
@@ -163,7 +164,7 @@ export type LiesOut = { how: "none" | "inside" | "aground" | "there" } | { how: 
 /** Farther than this from the entry (m), she is too far off for the boats to do anything from. ESTIMATE: an hour's pull. */
 const BOATS_REACH = 3 * NAUTICAL_MILE;
 /** How far off the entry he reckons her (m). */
-export const offTheEntry = (world: World): number => { const at = reckonedOf(world); return Math.hypot(PILOTS_ENTRY.x - at.x, PILOTS_ENTRY.y - at.y); };
+export const offTheEntry = (world: World): number => { const at = reckonedOf(world); return Maths.hypot(PILOTS_ENTRY.x - at.x, PILOTS_ENTRY.y - at.y); };
 export const tooFarForBoats = (world: World): boolean => offTheEntry(world) > BOATS_REACH;
 
 /** "Anchor outside the sands": the master takes her to the entry, if she is not off it, and brings her up where she floats at low water. In the dark she is taken no nearer than she is. */
@@ -177,7 +178,7 @@ export function lieOutside(world: World): LiesOut {
   if (v.comingTo) return { how: "there" };
   if (entryUnlaid(world)) layOffEntry(world);
   const at = reckonedOf(world), to = orderedPlace(world, ENTRY)!, fathoms = lieIn(world);
-  if (Math.hypot(to.x - at.x, to.y - at.y) < NEAR) { comeTo(world, v, berthDepth(world)); return { how: "here", fathoms }; }
+  if (Maths.hypot(to.x - at.x, to.y - at.y) < NEAR) { comeTo(world, v, berthDepth(world)); return { how: "here", fathoms }; }
   // Too far for the boats, he takes her back toward it first, and brings her up when he is near it by his reckoning.
   if (!marksSeen(world) && !tooFarForBoats(world)) { comeTo(world, v, {}); return { how: "here", fathoms: Math.round(depthAt(world, v.ship) / FATHOM) }; }
   issueOrder(world, { kind: "make-for", target: ENTRY, name: to.name });

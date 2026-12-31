@@ -14,6 +14,7 @@
  *
  * Labels ("raise" or "leave") and notes are kept on situations.jsonl; regenerating keeps them.
  */
+import * as Maths from "../core/maths.ts";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { hashOf, Recording } from "../command/recorded.ts";
@@ -70,7 +71,7 @@ export const SCENARIOS: CorpusScenario[] = [
   { id: "bring-to-drift", describe: "hove to to leeward of the mark boat, drifting out of the station", trial: "bring-to", seed: 1,
     setup: (w) => {
       const boat = w.objects.find((o) => o.id === "boat")!;
-      Object.assign(ours(w).ship, { x: boat.x - 320 * Math.sin(Math.PI / 4), y: boat.y - 320 * Math.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
+      Object.assign(ours(w).ship, { x: boat.x - 320 * Maths.sin(Math.PI / 4), y: boat.y - 320 * Maths.cos(Math.PI / 4), u: 0.5, v: 0, heading: 343 });
       Object.assign(w.exercise!.progress, { started: true, startT: 0 }); // put past the start line, the clock running
     },
     orders: [{ at: 0, spec: { kind: "heave-to" } }], seconds: 1200 },

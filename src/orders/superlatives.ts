@@ -10,6 +10,7 @@
  *
  * A pick needs two or more to choose from, and the first clear of the second by `CLEAR`, else there is none.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { isOurBoat } from "./boats.ts";
 import type { Known } from "./known.ts";
@@ -37,13 +38,13 @@ export function pickBy(world: World, me: Vessel, word: Superlative, among: Known
   if (word === "headmost" || word === "sternmost") {
     const figured = among.filter((k) => k.figure);
     if (figured.length < among.length) return null;
-    const e = figured.reduce((a, k) => a + Math.sin((k.figure!.course * Math.PI) / 180), 0), n = figured.reduce((a, k) => a + Math.cos((k.figure!.course * Math.PI) / 180), 0);
-    const len = Math.hypot(e, n);
+    const e = figured.reduce((a, k) => a + Maths.sin((k.figure!.course * Math.PI) / 180), 0), n = figured.reduce((a, k) => a + Maths.cos((k.figure!.course * Math.PI) / 180), 0);
+    const len = Maths.hypot(e, n);
     if (len < 1e-6) return null;
     measure = (k) => (k.last.x * e + k.last.y * n) / len;
   } else if (word === "weathermost" || word === "leewardmost") {
     const from = (envOf(world).wind.dir * Math.PI) / 180;
-    measure = (k) => k.last.x * Math.sin(from) + k.last.y * Math.cos(from);
+    measure = (k) => k.last.x * Maths.sin(from) + k.last.y * Maths.cos(from);
   } else {
     measure = (k) => world.ships.find((v) => v.id === k.id)!.cls.hull.lwl * NAUTICAL_MILE;
   }

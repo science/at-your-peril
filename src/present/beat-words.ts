@@ -1,4 +1,5 @@
 /** The master, asked how to beat up to a place (docs/design/the-chart-instruments.md, T243): the boards that the Tacks tool lays, in words. */
+import * as Maths from "../core/maths.ts";
 import { compassWords } from "../core/angles.ts";
 import { beatTo, type Board, type Boards } from "../core/beating.ts";
 import { numberWords } from "../core/words.ts";
@@ -20,7 +21,7 @@ export function beatAnswer(world: World, of: string): string {
   if (!to) return "Beat up to what place, sir? I've nothing of that name on the chart.";
   if (!by) return "I must know the wind first, sir.";
   const d = { x: to.x - at.x, y: to.y - at.y }, name = to.name;
-  if (Math.hypot(d.x, d.y) < THERE) return "We're there, sir, by my reckoning.";
+  if (Maths.hypot(d.x, d.y) < THERE) return "We're there, sir, by my reckoning.";
   return beatWords(world, beatTo(by, d), name);
 }
 
@@ -37,7 +38,7 @@ export function clearWay(world: World, r: Boards): Board[] | null {
   const at = reckonedOf(world), v = ours(world), need = draughtOf(v) + UNDER_KEEL;
   const enough = (x: number, y: number) => believedDepth(world, v, { x: at.x + x, y: at.y + y }).depth >= need;
   return r.ways.find((way) => way.every((b, i) => {
-    const from = i ? way[i - 1]!.to : { x: 0, y: 0 }, n = Math.max(1, Math.ceil(Math.hypot(b.to.x - from.x, b.to.y - from.y) / LOOK));
+    const from = i ? way[i - 1]!.to : { x: 0, y: 0 }, n = Math.max(1, Math.ceil(Maths.hypot(b.to.x - from.x, b.to.y - from.y) / LOOK));
     for (let k = 0; k <= n; k++) if (!enough(from.x + ((b.to.x - from.x) * k) / n, from.y + ((b.to.y - from.y) * k) / n)) return false;
     return true;
   })) ?? null;

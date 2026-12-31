@@ -4,6 +4,7 @@
  * for till then the fix is as good; after a place that was itself only reckoned, as soon as she is clear of the mark. The chart frame is paper
  * and changes only when something is written on it, so this goes beside the captain's frame, which holds no place on the earth.
  */
+import * as Maths from "../core/maths.ts";
 import { CABLE } from "../core/units.ts";
 import { chartOf } from "../orders/chart.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
@@ -20,6 +21,6 @@ const CLEAR = CABLE / 2;
 export function byAccount(world: World): ByAccount | null {
   if (!world.reckoned) return null;
   const me = ours(world).id, p = reckonedOf(world), last = chartOf(world).marks.filter((m) => m.of === me && m.kind === "position").at(-1);
-  if (last?.kind === "position" && Math.hypot(p.x - last.x, p.y - last.y) <= (last.fixed ? Math.max(CABLE, last.doubt ?? 0) : CLEAR)) return null;
+  if (last?.kind === "position" && Maths.hypot(p.x - last.x, p.y - last.y) <= (last.fixed ? Math.max(CABLE, last.doubt ?? 0) : CLEAR)) return null;
   return { ...at(world, p), doubt: Math.round(doubtOf(world) / 10) * 10 };
 }

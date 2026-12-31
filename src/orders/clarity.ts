@@ -14,6 +14,7 @@
  * Two observers stand on each ship: her deck and her masthead lookout (`src/ship/heights.ts`). The
  * ship knows what either sees; the captain sees what the deck sees.
  */
+import * as Maths from "../core/maths.ts";
 import { byEye } from "../core/distance.ts";
 import { hiddenHeight } from "../core/horizon.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
@@ -114,7 +115,7 @@ export function judgedRange(world: World, from: Vessel, id: string): number | nu
   const v = world.ships.find((x) => x.id === id);
   const hull = v ? heightsOf(v.cls).eye : Math.min(target.height, HULL_OF_A_SMALL_THING);
   if (s.clarity <= 0 || s.hidden >= hull) return null;
-  const m = Math.hypot(target.x - from.ship.x, target.y - from.ship.y), guess = id === world.patrol?.id && from === world.ships[0] ? world.patrol.watch?.sight?.guess : undefined;
+  const m = Maths.hypot(target.x - from.ship.x, target.y - from.ship.y), guess = id === world.patrol?.id && from === world.ships[0] ? world.patrol.watch?.sight?.guess : undefined;
   return guess !== undefined ? byGuess(m * guess) : byEye(m / NAUTICAL_MILE);
 }
 
@@ -138,7 +139,7 @@ export function seeing(world: World, from: Vessel, post: Post, target: Target, d
 
 /** What an eye at (`x`, `y`), `eye` metres above the water, makes of `target`: a ship's post, or a battery's lookout ashore. */
 export function seeingFrom(world: World, at: { x: number; y: number; eye: number }, target: Target, dark = true): Seeing {
-  const d = Math.hypot(target.x - at.x, target.y - at.y);
+  const d = Maths.hypot(target.x - at.x, target.y - at.y);
   const v = veils(world, at, target, dark);
   const air = Math.min(veilClarity(Math.max(v.air, v.dark)), target.height < SMALL ? sizeClarity(d) : 1);
   const horizon = hiddenHeight(d, at.eye);
@@ -157,7 +158,7 @@ export function seeingFrom(world: World, at: { x: number; y: number; eye: number
  */
 export function lightClarity(world: World, at: { x: number; y: number; eye: number }, light: { x: number; y: number; range: number; height: number }): number {
   if (!lightsShow(lightNow(world))) return 0;
-  const d = Math.hypot(light.x - at.x, light.y - at.y);
+  const d = Maths.hypot(light.x - at.x, light.y - at.y);
   if (hiddenHeight(d, at.eye) >= light.height) return 0;
   if (world.closeSight && landShuts(world, at, light)) return 0;
   const air = veil(world.visibility, world.t, at.x, at.y, light.x, light.y);
@@ -189,7 +190,7 @@ function veils(world: World, from: { x: number; y: number; eye?: number }, targe
   if (!dark) return { air, dark: 0 };
   const range = nightRange(lightNow(world));
   if (range === Infinity) return { air, dark: 0 };
-  const d = Math.hypot(target.x - from.x, target.y - from.y);
+  const d = Maths.hypot(target.x - from.x, target.y - from.y);
   if (world.closeSight) return { air, dark: (LOST * d) / (range * nightShare(world, { x: from.x, y: from.y, eye: from.eye ?? 0 }, target)) };
   return { air, dark: (LOST * d) / (target.height < SMALL ? range * SMALL_AT_NIGHT : range) };
 }
@@ -220,7 +221,7 @@ export function lightNow(world: World): number {
  * and the usual weather leaves them as they were.
  */
 export function clearEquivalent(world: World, from: Vessel, target: Target, dark = true): number {
-  const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
+  const d = Maths.hypot(target.x - from.ship.x, target.y - from.ship.y);
   return Math.max(d, (veilTo(world, from, target, dark) * USUAL_VISIBILITY) / LOST);
 }
 

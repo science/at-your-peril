@@ -11,6 +11,7 @@
  * The master's own work (coming to, `v.comingTo`) and an anchor laid out or being worked are not watched: they
  * drag by design. The thresholds are ESTIMATES, measured on the frigate riding in sand (anchoring.md, "Decided here").
  */
+import * as Maths from "../core/maths.ts";
 import { onSand } from "./channel-sand.ts";
 import { PRESSING_FIRST, pressChecks, windOnBank } from "./on-the-ground.ts";
 import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
@@ -169,7 +170,7 @@ const SLIP_LEE_KN = 22, LEE_LAND = 2 * NAUTICAL_MILE;
 function landUnderLee(world: World): boolean {
   if (!world.coast) return false;
   const a = ((world.wind.meanDir + 180) * Math.PI) / 180, r = reckonedOf(world);
-  for (let d = CABLE; d <= LEE_LAND; d += CABLE) if (chartSays(world, { x: r.x + d * Math.sin(a), y: r.y + d * Math.cos(a) }) <= 0) return true;
+  for (let d = CABLE; d <= LEE_LAND; d += CABLE) if (chartSays(world, { x: r.x + d * Maths.sin(a), y: r.y + d * Maths.cos(a) }) <= 0) return true;
   return false;
 }
 
@@ -185,16 +186,16 @@ function threatChecks(world: World, v: Vessel): Seen[] {
   // With the land under her lee he waits for it to go down below force 6 (scripts/yes-man.ts, 2026-12-28: offered the moment
   // it fell from force 7, for an unarmed coaster, she was on the sand twenty-six minutes after the yes).
   // One lying at anchor herself within gun-shot is going nowhere, and the guns and the boats can come at her from here: a spring, below, and no slipping.
-  const kn = toKnots(world.wind.meanSpeed), near = kn < SLIP_WIND_KN ? enemiesInSight(world, v, { madeOut: true }).find((x) => !(x.crew.moored && Math.hypot(x.ship.x - v.ship.x, x.ship.y - v.ship.y) <= VESSEL_REACH)) : undefined;
+  const kn = toKnots(world.wind.meanSpeed), near = kn < SLIP_WIND_KN ? enemiesInSight(world, v, { madeOut: true }).find((x) => !(x.crew.moored && Maths.hypot(x.ship.x - v.ship.x, x.ship.y - v.ship.y) <= VESSEL_REACH)) : undefined;
   const enemy = near && kn >= SLIP_LEE_KN && landUnderLee(world) ? undefined : near;
   if (enemy) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: enemy.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", ...(tackleOf(v).filter((a) => a.where === "down" && !a.lead && !a.work).length > 1 ? {} : { anchor: down.id }) } } }));
-  const b = down.spring || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
+  const b = down.spring || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Maths.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
   // Not for a field-piece brought down to her among the sands: on the ground no spring will turn her, and afloat she is to be got away.
   if (b && !b.field) out.push(noticed("spring-offered", { due: world.t, facts: { name: b.name }, matter: b.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
   // An enemy made out, herself at anchor within gun-shot, and no gun of ours bearing on her (Decided here 21).
   const guns = v.cls.armament ?? [];
   const foe = b || down.spring || !guns.length || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined
-    : enemiesInSight(world, v, { madeOut: true }).find((x) => x.crew.moored && Math.hypot(x.ship.x - v.ship.x, x.ship.y - v.ship.y) <= VESSEL_REACH
+    : enemiesInSight(world, v, { madeOut: true }).find((x) => x.crew.moored && Maths.hypot(x.ship.x - v.ship.x, x.ship.y - v.ship.y) <= VESSEL_REACH
       && !guns.some((g) => bears(v, g, x.ship)));
   if (foe) out.push(noticed("spring-offered", { due: world.t, facts: { name: spokenName(world, foe.id) ?? foe.ship.name, vessel: "yes" }, matter: foe.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
   return out;
@@ -260,7 +261,7 @@ function waitChecks(world: World, v: Vessel): Seen[] {
 /** Whether his chart shows land within NEAR_COAST of her. */
 function coastNear(world: World, v: Vessel): boolean {
   for (let deg = 0; deg < 360; deg += 15) {
-    const ex = Math.sin((deg * Math.PI) / 180), ny = Math.cos((deg * Math.PI) / 180);
+    const ex = Maths.sin((deg * Math.PI) / 180), ny = Maths.cos((deg * Math.PI) / 180);
     for (let d = CABLE; d <= NEAR_COAST; d += CABLE) if (chartSays(world, { x: v.ship.x + d * ex, y: v.ship.y + d * ny }) <= 0) return true;
   }
   return false;

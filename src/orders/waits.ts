@@ -6,6 +6,7 @@
  * - A thing is **not to be had** when it does not come within `LONGEST` (for the bar, `BAR_SOON`: a shut bar is shut for the rest of the tide), or, for the
  *   surf and the moon, not before day breaks. Then nothing is run on.
  */
+import * as Maths from "../core/maths.ts";
 import { tideTurns } from "../coast/coast.ts";
 import { isUp, moonPhase, risings } from "../core/sky.ts";
 import { FALL_TAU, windSea } from "../weather/sea-state.ts";
@@ -77,7 +78,7 @@ function surf(world: World): WaitLook {
   if (!now.rough) return { is: "here" };
   const own = windSea(toKnots(world.wind.meanSpeed), world.wind.meanDir, world.sea.fetch), h = world.sea.waveHeight;
   if (!now.shut || own >= SURF_MOST) return { is: "not", why: "wind" };
-  const told = world.t + FALL_TAU * Math.log((h - own) / (SURF_MOST - own));
+  const told = world.t + FALL_TAU * Maths.log((h - own) / (SURF_MOST - own));
   return told > (world.sky?.dark ? nextDay(world) ?? Infinity : world.t + 2 * LONGEST) ? { is: "not", why: "day", told } : { is: "coming", told };
 }
 

@@ -15,6 +15,7 @@
  * the beach. What our own people know of them is another file's (cliff-watch.ts). All the figures are ESTIMATES: no source was
  * found for the hours, the pace or the numbers of a night round on that coast. They were set before anything was played.
  */
+import * as Maths from "../core/maths.ts";
 import { chartedDepth, tideHeight } from "../coast/coast.ts";
 import { shoreLine } from "../coast/fixture-bay.ts";
 import { bearingTo, type Pt } from "../core/relative.ts";
@@ -139,7 +140,7 @@ const TAKEN = 1 / 2;
 const VOLLEY_S = 20, HITS: readonly (readonly [number, number])[] = [[50, 0.5], [100, 0.2], [200, 0.05]];
 
 const dice = (world: World, key: string) => new Rng(seedFor(world.rng, `cliff:${key}`));
-const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+const dist = (a: Pt, b: Pt) => Maths.hypot(a.x - b.x, a.y - b.y);
 
 /** The night's people, drawn as it begins: `lightFrom` is when the friends' light first shows. */
 export function drawCliff(world: World, lightFrom: number): CliffParty[] {

@@ -3,6 +3,7 @@
  * the commodore's orders, given before the action as a commodore gave his consort written orders before sailing
  * (docs/references/escorts-together.md). The game since T72; `--escorts as-now` runs none of it.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { closingRate, rangeTo, relativeBearing } from "../core/relative.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -100,7 +101,7 @@ const WEATHER_LEAD = 0.35;
  * With neither quarter to windward of the other, as below. Otherwise the beam of hers the raker keeps: her quarter away from the holder as the raker sees him; else the one she has, or the side she is on. */
 export function quarterBeam(l: Look, held: number | undefined): number {
   if (weatherlier(l)) {
-    const wind = Math.sin((norm180(l.f.wind.from - l.her.heading) * Math.PI) / 180);
+    const wind = Maths.sin((norm180(l.f.wind.from - l.her.heading) * Math.PI) / 180);
     if (Math.abs(wind) >= WEATHER_LEAD) return wind > 0 ? QUARTER : -QUARTER;
     if (held !== undefined) return held;
   }

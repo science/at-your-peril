@@ -11,6 +11,7 @@
  * night begins (`RoundsExpected`): lie near in, with the cutter in the water, and send her as soon as their light shows, for they show it when a round has just gone by.
  * Nothing of a round can be seen from the ship: the men carry no light. On a quiet coast there is none of this, and no die is drawn.
  */
+import * as Maths from "../core/maths.ts";
 import { Rng } from "../core/rng.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { momentOf } from "./clarity.ts";
@@ -113,7 +114,7 @@ function lieClose(world: World, until: number): void {
 function atTheBoat(world: World, r: CoveRounds): GameEvent[] {
   const boat = errandBoat(world), l = boatOfficerOf(boat)?.landing, place = l && placeOf(world, l.place);
   if (!boat || !l || !place || l.how !== "take-off" || l.party !== world.service!.party) return [];
-  const m = (l.round ??= {}), off = Math.hypot(boat.ship.x - place.x, boat.ship.y - place.y);
+  const m = (l.round ??= {}), off = Maths.hypot(boat.ship.x - place.x, boat.ship.y - place.y);
   if (m.holds && l.stage !== "lying-off") delete m.holds;
   if (m.holds && tideGoing(world, l, off)) return without(world, l, m, "tide");
   if (!roundBy(world)) return [];

@@ -1,4 +1,5 @@
 /** What is said of the jolly boat in the pilot's channel, and of the two lights (channel-lead.ts; the-pilots-channel.md, PC7). By docs/references/period-language.md. Invented. */
+import * as Maths from "../core/maths.ts";
 import { tripsFor } from "../orders/trips.ts";
 import { countWords, numberWords } from "../core/words.ts";
 import { compassWords, norm360, POINT } from "../core/angles.ts";
@@ -245,7 +246,7 @@ export function channelAdvice(world: World): string | null {
   if (!c || v.ship.aground || (channelStage(world) ?? "offing") === "offing" || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return null;
   if (v.crew.moored) return levelStep(world)?.remind ?? null;
   const out = c.line + 180, l = lightsLie(world), under = sweepsServe(world) && sailsSet(v);
-  const off = l && Math.abs(l.off) >= l.near ? l : null, up = off && Math.sin(((world.wind.meanDir - out) * Math.PI) / 180) * (off.toward === "west" ? -1 : 1) > 0;
+  const off = l && Math.abs(l.off) >= l.near ? l : null, up = off && Maths.sin(((world.wind.meanDir - out) * Math.PI) / 180) * (off.toward === "west" ? -1 : 1) > 0;
   const steer = compassWords(outCourse(world));
   if (off && under && up) return `She wants to go to the ${off.toward}, sir, and she'll lie no higher under sail. I'd have the sail off her, and bring her up to it with the sweeps. (take in all sail; out sweeps; steer ${steer})`;
   if (aimAbout(world, LINE)) return `I'm pulling her up to the line now, sir, under the sweeps. I'd have no sail on her till she's there.`;

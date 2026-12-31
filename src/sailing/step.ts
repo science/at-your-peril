@@ -2,6 +2,7 @@
  * One fixed step of the sailing model for one ship: a rigid body in the horizontal plane with
  * three degrees of freedom (surge u, sway v, yaw r). See docs/design/milestone-1-a-ship-that-sails.md.
  */
+import * as Maths from "../core/maths.ts";
 import { pitchDriveLoss } from "./pitch.ts";
 import { norm360, toDeg, toRad } from "../core/angles.ts";
 import type { Rng } from "../core/rng.ts";
@@ -101,7 +102,7 @@ export function rudderDrag(cls: ShipClass, u: number, deg: number): number {
   if (deg === 0 || u === 0) return 0;
   const a = Math.abs(deg);
   const lift = (cls.rudder.coeff * u * u * Math.abs(rudderLift(deg))) / (cls.hull.lwl / 2);
-  return lift * (a <= STALL ? INDUCED * toRad(a) : Math.tan(toRad(Math.min(a, 60))));
+  return lift * (a <= STALL ? INDUCED * toRad(a) : Maths.tan(toRad(Math.min(a, 60))));
 }
 /** The rudder's induced drag over its lift, for each radian of helm: 2/(AR+2), AR about 6 for a narrow, deep rudder (5.5 by 1.5 m) with the hull above it as an end plate (an ESTIMATE). */
 const INDUCED = 0.25;
@@ -125,7 +126,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const frame = windFrame(ship, env.wind, env.current);
   const ref = apparentIn(frame);
   const handling = mods.handling;
-  const leadCos = Math.cos(toRad(mods.forceLead)), leadSin = Math.sin(toRad(mods.forceLead));
+  const leadCos = Maths.cos(toRad(mods.forceLead)), leadSin = Maths.sin(toRad(mods.forceLead));
   const lifted = {} as Record<TrimGroupId, boolean>;
   const bests: Record<string, number> = {};
   for (const g of TRIM_GROUPS) {
@@ -165,7 +166,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   let anyAback = false;
   const canvas: Record<string, CanvasStrain> = {};
   let X = 0, Y = 0, N = 0, heelMoment = 0, drawingDrive = 0;
-  const cosHeel = Math.cos(toRad(ship.heel));
+  const cosHeel = Maths.cos(toRad(ship.heel));
   // Each sail's canvas spread, reckoned once: for its own force, and for the area set on each mast (the blanketing).
   // That is kept in two layers. Studding sails stand outboard of the yardarms: the plain sail neither takes their
   // wind nor has its own taken by them, but the main's studding sails, on longer yards, reach out behind the fore's
@@ -222,7 +223,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     if (loose <= 0 && !lifted[spec.trim]) drawingDrive += fx;
     N += (spec.ceX + (spec.reefCeX?.[ship.sails[spec.id]!.reef] ?? 0)) * fy;
     heelMoment += fy * (spec.ceZ + hull.draught / 2);
-    sailForce[i] = Math.hypot(fx, fy);
+    sailForce[i] = Maths.hypot(fx, fy);
     sailForces[spec.id] = { x: fx, y: fy };
     // Canvas flogging: near its limit it may split, and above it, it jerks at its spar.
     const how = floggingOf(st, lifted[spec.trim] ? "luff" : "auto");
@@ -241,7 +242,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const windage: Force = { x: 0, y: 0, n: 0 };
   // Windage of hull, spars and rigging: drag along the apparent wind.
   {
-    const aw = apparentIn(frame, Math.pow(rig.windageHeight / 10, 1 / 7));
+    const aw = apparentIn(frame, Maths.pow(rig.windageHeight / 10, 1 / 7));
     if (aw.aws > 1e-9) {
       const d = 0.5 * RHO_AIR * aw.aws * rig.windageArea;
       X += d * aw.bodyX;
@@ -256,12 +257,12 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   // Hull resistance (surge), lateral resistance (sway) and the moments they make.
   const u = ship.u, v = ship.v;
   const fn = Math.abs(u) / Math.sqrt(G * hull.lwl);
-  const headSea = 0.3 + 0.7 * Math.max(0, Math.cos(toRad(ref.twa)));
+  const headSea = 0.3 + 0.7 * Math.max(0, Maths.cos(toRad(ref.twa)));
   const heelRad = toRad(ship.heel);
   // Water in her hold (real damage) adds to her weight, and she floats deeper: more hull in the water.
   const water = ship.water ?? 0;
   const m = hull.displacement + water;
-  const deeper = water ? (m / hull.displacement) ** (2 / 3) : 1;
+  const deeper = water ? Maths.pow(m / hull.displacement, 2 / 3) : 1;
   const mx = m * (1 + hull.addedMassSurge);
   const my = m * (1 + hull.addedMassSway);
   const resistance = toRest(
@@ -269,7 +270,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     (1 + hull.waveCoeff * Math.max(0, fn - 0.25) ** 2) *
     (1 + (hull.foulFactor - 1) * ship.fouling) *
     addedResistanceFactor(env.waveHeight, hull.lwl, headSea, hull.seawayCoeff) *
-    (1 + 1.5 * Math.sin(heelRad) ** 2) *
+    (1 + 1.5 * Maths.sin(heelRad) ** 2) *
     (u < 0 ? STERN_RESISTANCE * (1 + (u / STERN_KNEE) ** 2) : 1),
     mx, u, dt);
   X -= Math.sign(u) * resistance;
@@ -277,7 +278,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   // The hull as a (very) low-aspect wing: lift ≈ k·u·v at small leeway, falling away to nothing
   // when the hull moves broadside (where cross-flow drag takes over).
   const flow2 = u * u + v * v;
-  const beta = Math.atan2(v, Math.abs(u) + 1e-9);
+  const beta = Maths.atan2(v, Math.abs(u) + 1e-9);
   const yLift = -hull.lateralCoeff * flow2 * hullLiftShape(beta);
   const yCross = -Math.sign(v) * toRest(hull.crossflowCoeff * v * v, my, v, dt);
   Y += yLift + yCross;
@@ -287,12 +288,12 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   N += (u < 0 ? -hull.clrX : hull.clrX) * yLift;
   const hullLift: Force = { x: 0, y: yLift, n: (u < 0 ? -hull.clrX : hull.clrX) * yLift };
   // That lift acts square to the flow, which meets the hull at the leeway angle: induced drag.
-  const induced: Force = { x: -Math.sign(u) * hull.inducedDrag * Math.abs(yLift) * Math.sin(Math.min(Math.abs(beta), HULL_STALL)), y: 0, n: 0 };
+  const induced: Force = { x: -Math.sign(u) * hull.inducedDrag * Math.abs(yLift) * Maths.sin(Math.min(Math.abs(beta), HULL_STALL)), y: 0, n: 0 };
   X += induced.x;
   // Things dragging over the side (the wreck of a fallen mast): each against the water's flow past
   // its point of her hull, and the moment that makes about her centre. Counted with her resistance.
   for (const d of ship.dragging ?? []) {
-    const wx = u - ship.r * d.y, wy = d.keel ? 0 : v + ship.r * d.x, w = Math.hypot(wx, wy);
+    const wx = u - ship.r * d.y, wy = d.keel ? 0 : v + ship.r * d.x, w = Maths.hypot(wx, wy);
     if (w < 1e-9) continue;
     const f = toRest(0.5 * RHO_SEA * d.cdA * w * w, Math.min(mx, my), w, dt);
     const fx = -f * wx / w, fy = -f * wy / w;
@@ -301,7 +302,7 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   }
   // The pulls from outside her (a tow line, a cable), each turned into her own frame, with its moment about her centre.
   if (ship.pulls?.length) {
-    const h = toRad(ship.heading), sh = Math.sin(h), ch = Math.cos(h);
+    const h = toRad(ship.heading), sh = Maths.sin(h), ch = Maths.cos(h);
     for (const p of ship.pulls) {
       const fx = p.fx * sh + p.fy * ch, fy = p.fx * ch - p.fy * sh;
       X += fx; Y += fy; N += p.x * fy - p.y * fx;
@@ -327,10 +328,10 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     const { headingSd, period } = seaYawSpectrum(env.waveHeight);
     const w = (2 * Math.PI) / period;
     const meanAmp = Math.SQRT2 * toRad(headingSd) * w; // yaw-rate amplitude, rad/s
-    const a = Math.exp(-dt / (SEA_YAW_AMP_PERIODS * period));
+    const a = Maths.exp(-dt / (SEA_YAW_AMP_PERIODS * period));
     ship.seaYawAmp = Math.max(0, meanAmp + (ship.seaYawAmp - meanAmp) * a + 0.5 * meanAmp * Math.sqrt(1 - a * a) * rng.normal());
     ship.seaYawPhase = (ship.seaYawPhase + w * dt) % (2 * Math.PI);
-    seaYawRate = ship.seaYawAmp * Math.cos(ship.seaYawPhase);
+    seaYawRate = ship.seaYawAmp * Maths.cos(ship.seaYawPhase);
   }
 
   // Integrate (semi-implicit Euler).
@@ -347,8 +348,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
 
   // Heel: static balance of heeling and righting moments, with a short lag.
   const ratio = heelMoment / (m * G * hull.gm);
-  const heelTarget = toDeg(Math.asin(Math.max(-1, Math.min(1, ratio))));
-  ship.heel += (heelTarget - ship.heel) * (1 - Math.exp(-dt / HEEL_TAU));
+  const heelTarget = toDeg(Maths.asin(Math.max(-1, Math.min(1, ratio))));
+  ship.heel += (heelTarget - ship.heel) * (1 - Maths.exp(-dt / HEEL_TAU));
 
   // Drawing canvas: rated at its spar section, it splits when the section is overpressed. The canvas
   // is judged against the spar whole: a wounded mast, or one with a stay cut, or one pressed from
@@ -367,9 +368,9 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   const leeSign = ref.twa >= 0 ? -1 : 1; // wind from starboard: leeward is larboard (−y)
   return {
     speedKn: toKnots(ship.u),
-    sogKn: toKnots(Math.hypot(gv.east, gv.north)),
-    cogDeg: norm360(toDeg(Math.atan2(gv.east, gv.north))),
-    leewayDeg: toDeg(Math.atan2(leeSign * ship.v, Math.max(Math.abs(ship.u), 0.05))),
+    sogKn: toKnots(Maths.hypot(gv.east, gv.north)),
+    cogDeg: norm360(toDeg(Maths.atan2(gv.east, gv.north))),
+    leewayDeg: toDeg(Maths.atan2(leeSign * ship.v, Math.max(Math.abs(ship.u), 0.05))),
     heelDeg: ship.heel,
     awa: ref.awa,
     aws: ref.aws,
@@ -409,8 +410,8 @@ const HULL_LIFT_ZERO = toRad(40); // no lift left at this angle (broadside)
 function hullLiftShape(beta: number): number {
   const b = Math.abs(beta);
   const f = b <= HULL_STALL
-    ? Math.sin(b) * Math.cos(b)
-    : Math.sin(HULL_STALL) * Math.cos(HULL_STALL) * Math.max(0, (HULL_LIFT_ZERO - b) / (HULL_LIFT_ZERO - HULL_STALL));
+    ? Maths.sin(b) * Maths.cos(b)
+    : Maths.sin(HULL_STALL) * Maths.cos(HULL_STALL) * Math.max(0, (HULL_LIFT_ZERO - b) / (HULL_LIFT_ZERO - HULL_STALL));
   return Math.sign(beta) * f;
 }
 
@@ -433,7 +434,7 @@ const MAST_ORDER = ["bowsprit", "fore", "main", "mizzen"] as const;
  */
 function windHeights(cls: ShipClass): Float64Array {
   let out = heightsOf.get(cls);
-  if (!out) heightsOf.set(cls, out = Float64Array.from(cls.sails, (spec) => Math.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7)));
+  if (!out) heightsOf.set(cls, out = Float64Array.from(cls.sails, (spec) => Maths.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7)));
   return out;
 }
 const heightsOf = new WeakMap<ShipClass, Float64Array>();

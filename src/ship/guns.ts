@@ -11,6 +11,8 @@
  * Figures marked ESTIMATE are not from a period source.
  */
 
+import * as Maths from "../core/maths.ts";
+
 export type GunSide = "larboard" | "starboard";
 export type GunDeck = "upper" | "quarterdeck" | "forecastle";
 
@@ -155,7 +157,7 @@ export function gunMass(g: GunSpec): number {
  */
 export function portSillAt(gun: GunSpec, list: number, beam: number): number {
   const toward = (gun.side === "starboard" ? list : -list) * (Math.PI / 180);
-  return gun.sill * Math.cos(toward) - (beam / 2) * Math.sin(toward);
+  return gun.sill * Maths.cos(toward) - (beam / 2) * Maths.sin(toward);
 }
 
 /**
@@ -220,7 +222,7 @@ function tableOf(kind: GunKind, shot: ShotKind): { points: readonly [number, num
 export function printedGraze(kind: GunKind, shot: ShotKind, elevation: number, height: number): number {
   const { points, scale } = tableOf(kind, shot);
   const level = points[0]![1] * scale;
-  if (elevation <= 0) return elevation < 0 ? Math.min(level, height / Math.tan(-elevation * RAD)) : level;
+  if (elevation <= 0) return elevation < 0 ? Math.min(level, height / Maths.tan(-elevation * RAD)) : level;
   for (let i = 1; i < points.length; i++) {
     const [e0, r0] = points[i - 1]!, [e1, r1] = points[i]!;
     if (elevation <= e1 || i === points.length - 1) return (r0 + ((r1 - r0) * (elevation - e0)) / (e1 - e0)) * scale;
@@ -231,7 +233,7 @@ export function printedGraze(kind: GunKind, shot: ShotKind, elevation: number, h
 /** The elevation to the horizon (deg) that grazes at `range` m: the table read backwards. */
 export function printedElevation(kind: GunKind, shot: ShotKind, range: number, height: number): number {
   const { points, scale } = tableOf(kind, shot);
-  if (range <= points[0]![1] * scale) return -Math.atan(height / range) / RAD;
+  if (range <= points[0]![1] * scale) return -Maths.atan(height / range) / RAD;
   for (let i = 1; i < points.length; i++) {
     const [e0, r0] = points[i - 1]!, [e1, r1] = points[i]!;
     if (range <= r1 * scale || i === points.length - 1) return e0 + ((e1 - e0) * (range / scale - r0)) / (r1 - r0);

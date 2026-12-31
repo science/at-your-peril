@@ -28,6 +28,7 @@
  *
  * The strengths vary by a quarter either way, on dice of their own (`world.solids.dice`), so no other chance is moved.
  */
+import * as Maths from "../core/maths.ts";
 import { Rng } from "../core/rng.ts";
 import { pointInPolygon, pointToSegment } from "../core/shapes.ts";
 import { KNOT } from "../core/units.ts";
@@ -174,7 +175,7 @@ const reaches = new WeakMap<ShipClass, number>();
 /** No part of her, her jib-boom's end included, is further from midships than this (m). */
 function reachOf(cls: ShipClass): number {
   let r = reaches.get(cls);
-  if (r === undefined) reaches.set(cls, (r = Math.max(Math.hypot(cls.hull.lwl / 2, cls.hull.beam / 2), sparsOf(cls, {})?.end ?? 0)));
+  if (r === undefined) reaches.set(cls, (r = Math.max(Maths.hypot(cls.hull.lwl / 2, cls.hull.beam / 2), sparsOf(cls, {})?.end ?? 0)));
   return r;
 }
 export const near = (a: Vessel, b: Vessel, spare: number): boolean => {
@@ -203,7 +204,7 @@ function settle(world: World, v: Vessel, m: Moving): void {
   if (m.fixed) return;
   const s = v.ship, stream = streamAt(world, s), h = (m.heading * Math.PI) / 180, e = m.east - stream.east, n = m.north - stream.north;
   s.x = m.x; s.y = m.y; s.heading = m.heading;
-  s.u = e * Math.sin(h) + n * Math.cos(h); s.v = e * Math.cos(h) - n * Math.sin(h); s.r = m.r;
+  s.u = e * Maths.sin(h) + n * Maths.cos(h); s.v = e * Maths.cos(h) - n * Maths.sin(h); s.r = m.r;
 }
 
 /** What a step of ships meeting has to tell. */
@@ -270,7 +271,7 @@ export function stepSolids(world: World, ships: readonly { v: Vessel; was: Pose 
 
 const speeds = (blows: readonly Blow[]): { closingKn: number; speedKn: number } => {
   const b = blows[0];
-  return b ? { closingKn: b.closing / KNOT, speedKn: Math.hypot(b.closing, b.sliding) / KNOT } : { closingKn: 0, speedKn: 0 };
+  return b ? { closingKn: b.closing / KNOT, speedKn: Maths.hypot(b.closing, b.sliding) / KNOT } : { closingKn: 0, speedKn: 0 };
 };
 
 /** A place in the world as a place on her. */
@@ -322,7 +323,7 @@ export function mastBears(cls: ShipClass, mast: MastId): number {
   return s && m ? WORK * wood(m.tops[0]! - shapeOf(cls).hull.deck, s.diameter) : Infinity;
 }
 /** A brig's figure for another ship: timbers go by the cube of her size. */
-export const bySize = (cls: ShipClass, brig: number): number => brig * (cls.hull.beam / BRIG_BEAM) ** 3;
+export const bySize = (cls: ShipClass, brig: number): number => brig * Maths.pow(cls.hull.beam / BRIG_BEAM, 3);
 
 /** The spar that stands outermost, by its section. */
 const outermost = (v: Vessel): { spar: "bowsprit" | "jib-boom"; section: string } | null => {
@@ -372,7 +373,7 @@ function works(world: World, v: Vessel, on: TouchOn, energy: number): HarmItem[]
   const r = rulingsOf(v);
   // The timbers of her side.
   const oak = scantlingsOf(cls).side / (0.42 * (BRIG_BEAM / 11.68));
-  if (energy * (1 - UPPER) > STOVE * oak ** 3) {
+  if (energy * (1 - UPPER) > STOVE * Maths.pow(oak, 3)) {
     (r.holes ??= []).push({ z: -0.2, side, d: 0.3, at: world.t });
     r.real = true;
     out.push({ ship: v.id, what: "hull", on: where });

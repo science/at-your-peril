@@ -14,6 +14,7 @@
  * three quarters of her length by her beam, and its inertia; the friction by bottom; the hole's size by
  * her speed.
  */
+import * as Maths from "../core/maths.ts";
 import { keelOnGround, type KeelPoint } from "../sailing/ground.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import { rocky, type Bottom } from "../coast/coast.ts";
@@ -64,7 +65,7 @@ const worksYet = (world: World, v: Vessel): boolean => !!v.bumped?.times && worl
 const BUMPING = 900, FLOAT_TOLD_MOST = 180;
 /** Our ship on the pilot's sand, and he has said that this tide won't take her off it: lifted for a moment she is not afloat, or two of them say two things in a minute (T284). */
 const STAYS_TOLD = 120;
-const floatTold = (world: World, v: Vessel): number => Math.max(v === world.ships[0] && world.channel?.sand?.says === "stays" ? STAYS_TOLD : 0, Math.min(FLOAT_TOLD_MOST, FLOAT_TOLD * 2 ** (v.bumped?.times ?? 0)));
+const floatTold = (world: World, v: Vessel): number => Math.max(v === world.ships[0] && world.channel?.sand?.says === "stays" ? STAYS_TOLD : 0, Math.min(FLOAT_TOLD_MOST, FLOAT_TOLD * Maths.pow(2, v.bumped?.times ?? 0)));
 /** Held on rock bearing more than this share of her weight, she bilges: a hole of this size (ESTIMATE). */
 const BILGE_SHARE = 0.5, BILGE_HOLE = 0.4;
 /**
@@ -87,7 +88,7 @@ export function borneOf(cls: ShipClass, lacking: number, at: KeelPoint = "midshi
 
 /** Her way through the water turned into her way over the ground (`by` 1), or back again (-1). */
 function byTheStream(ship: ShipState, c: { east: number; north: number }, by: 1 | -1): void {
-  const h = (ship.heading * Math.PI) / 180, sin = Math.sin(h), cos = Math.cos(h);
+  const h = (ship.heading * Math.PI) / 180, sin = Maths.sin(h), cos = Maths.cos(h);
   ship.u += by * (c.north * cos + c.east * sin);
   ship.v += by * (c.east * cos - c.north * sin);
 }
@@ -119,7 +120,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   const events: GameEvent[] = [];
   if (!ship.aground) byTheStream(ship, stream, 1);
   const borne = borneOf(cls, g.lacking, g.at);
-  const speed = Math.hypot(ship.u, ship.v);
+  const speed = Maths.hypot(ship.u, ship.v);
   if (!ship.aground) {
     // On again before she was told afloat: the same grounding, nothing new to tell.
     if (v.clearSince !== undefined) delete v.clearSince;
@@ -160,11 +161,11 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
 
 /** The force (N) her sails, her windage and her pulls put on her along the ground: what the friction must hold. */
 function driveOn(ship: ShipState, tel: Telemetry): number {
-  const f = tel.forces, h = (ship.heading * Math.PI) / 180, sh = Math.sin(h), ch = Math.cos(h);
+  const f = tel.forces, h = (ship.heading * Math.PI) / 180, sh = Maths.sin(h), ch = Maths.cos(h);
   // Her sails and windage from her own frame into the world's, with the pulls (a kedge's cable, a tow) beside them.
   const x = f.sails.x + f.windage.x, y = f.sails.y + f.windage.y;
   const pull = pullSum(ship);
-  return Math.hypot(x * sh + y * ch + pull.fx, x * ch - y * sh + pull.fy);
+  return Maths.hypot(x * sh + y * ch + pull.fx, x * ch - y * sh + pull.fy);
 }
 
 /** A hole in her bottom, low on the side she lies over to. */

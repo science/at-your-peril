@@ -12,6 +12,7 @@
  * reach its stream is blended with its neighbours'; beyond every zone the open bay's holds. In shoal water
  * the stream slackens, and on dry ground there is none.
  */
+import * as Maths from "../core/maths.ts";
 import type { Current } from "../sea/effects.ts";
 import { type Coastal, coastPoint, depthAt, tideHeight } from "./coast.ts";
 import { coefficient, harmonicHeight, type TideConstants } from "./tide.ts";
@@ -56,7 +57,7 @@ const HALF = 60;
 
 /** How far a point lies from a zone's centre, or from its belt's line (m); null, the open bay's, which has no place. */
 function awayFrom(zone: StreamZone, p: Pt): number | null {
-  return zone.y === undefined || !zone.reach ? null : zone.x === undefined ? Math.abs(p.y - zone.y) : Math.hypot(p.x - zone.x, p.y - zone.y);
+  return zone.y === undefined || !zone.reach ? null : zone.x === undefined ? Math.abs(p.y - zone.y) : Maths.hypot(p.x - zone.x, p.y - zone.y);
 }
 
 const springsRises = new WeakMap<TideConstants, number>();
@@ -128,8 +129,8 @@ export function streamAt(world: Streamed, pt: Pt, t: number = world.t): Current 
     const along = zone.springsKn * KNOT * (rise / unit);
     const across = zone.turn * zone.springsKn * KNOT * ((tideHeight(world, at, pt) - tide.z0) / (tide.ratio * range));
     const f = zone.flood * RAD, r = (zone.flood + 90) * RAD;
-    east += (w / weights) * (along * Math.sin(f) + across * Math.sin(r));
-    north += (w / weights) * (along * Math.cos(f) + across * Math.cos(r));
+    east += (w / weights) * (along * Maths.sin(f) + across * Maths.sin(r));
+    north += (w / weights) * (along * Maths.cos(f) + across * Maths.cos(r));
   }
   return { east: shoal * east + world.current.east, north: shoal * north + world.current.north };
 }
@@ -154,5 +155,5 @@ export function streamByDirections(world: Streamed, pt: Pt, t: number = world.t)
   if (!zone) return { east: 0, north: 0 };
   const flood = Math.round(zone.flood / 11.25) * 11.25 * RAD, kn = Math.round(zone.springsKn * 2) / 2;
   const along = kn * KNOT * tideRun(world, pt, t);
-  return { east: along * Math.sin(flood), north: along * Math.cos(flood) };
+  return { east: along * Maths.sin(flood), north: along * Maths.cos(flood) };
 }

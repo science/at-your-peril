@@ -11,6 +11,7 @@
  * The morning tide rises no higher than the evening's (she is neaped, if she went on at the top of it), so what it costs to get her off is
  * worked from the water she wants at the top of it. The figures marked ESTIMATE are decided here.
  */
+import * as Maths from "../core/maths.ts";
 import { byTheLine, onTheLine } from "../coast/pilots-bay.ts";
 import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { norm180, norm360 } from "../core/angles.ts";
@@ -111,14 +112,14 @@ export function onSand(world: World): OnSand | null {
   const c = world.channel, v = ours(world), a = v.ship.aground;
   if (!c || !a) return null;
   const side = byTheLine(v.ship).off >= 0 ? "east" as const : "west" as const, clear = norm360(c.line + (side === "east" ? 90 : -90));
-  const lee = Math.cos(((world.wind.meanDir - clear) * Math.PI) / 180) > ALONG;
+  const lee = Maths.cos(((world.wind.meanDir - clear) * Math.PI) / 180) > ALONG;
   const high = tideTurns(world, world.t, A_TIDE).find((x) => x.kind === "high"), low = tideTurns(world, world.t, A_TIDE).find((x) => x.kind === "low");
   const now = tideHeight(world, world.t, v.ship);
   // The tide is making if its top comes before its bottom.
   const making = !!high && !(low && low.t < high.t), says = verdict(world, making ? high.height - now - a.lacking + hoveUpon(world) : null);
   if (!high || says === "stays") return { side, clear, lee, lifts: false };
   if (says === "near") return { side, clear, lee, lifts: true, near: true, at: high.t };
-  if (Math.hypot(v.ship.u, v.ship.v) > STOPPED) return { side, clear, lee, lifts: true };
+  if (Maths.hypot(v.ship.u, v.ship.v) > STOPPED) return { side, clear, lee, lifts: true };
   let t = world.t;
   while (t < high.t && tideHeight(world, t, v.ship) - now < a.lacking + SPARE) t += 60;
   return { side, clear, lee, lifts: true, at: t };
@@ -129,7 +130,7 @@ const GOING_OUT = 60, HAS_WAY = 0.5, SCRAPES_BY = 0.05;
 /** How long (s) she will be in getting down to the bar at the way she has, helped or hindered by the set as the pilot has it; and so much way (m/s) through the water she would want to be there in `left` (s). */
 function downToBar(world: World, left: number): { secs: number; wants: number } {
   const c = world.channel!, v = ours(world).ship, out = ((c.line + 180) * Math.PI) / 180, far = Math.max(0, byTheLine(v).along - c.bar.along), s = pilotSet(world, v);
-  const set = s.east * Math.sin(out) + s.north * Math.cos(out), way = v.u * Math.cos((v.heading * Math.PI) / 180 - out) + set;
+  const set = s.east * Maths.sin(out) + s.north * Maths.cos(out), way = v.u * Maths.cos((v.heading * Math.PI) / 180 - out) + set;
   return { secs: far / Math.max(0.05, way), wants: far / Math.max(1, left) - set };
 }
 /** Water enough at the bar at an hour to float her over, though not what he would start with. */
@@ -253,7 +254,7 @@ const fourTooLate = (world: World): boolean => { const four = world.shoreParties
 /** What the pilot says of the sand she is on, and the first lieutenant's question when the tide is lost. */
 export function sandChecks(world: World): Seen[] {
   const sand = onSand(world), out: Seen[] = [...timeToWeigh(world), ...boatsToCome(world)];
-  if (sand && (!sand.lifts || sand.at !== undefined) && Math.hypot(ours(world).ship.u, ours(world).ship.v) <= STOPPED) {
+  if (sand && (!sand.lifts || sand.at !== undefined) && Maths.hypot(ours(world).ship.u, ours(world).ship.v) <= STOPPED) {
     keepVerdict(world, sand);
     out.push(noticed("on-the-sand", {
       // Each time she takes the ground is a new matter: on it a second time, he said nothing of it (a newcomer's play, 2026-12-28); but not each time that the flood lifts her and lets her down again upon the same bank.

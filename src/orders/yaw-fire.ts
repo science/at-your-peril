@@ -10,6 +10,7 @@
  * at this range, and a yes holds until the range changes band. Beyond the gun captains' range nothing would fire, and
  * nothing is asked. Fire as they bear, or cease fire, ends the order.
  */
+import * as Maths from "../core/maths.ts";
 import { courseName, norm180 } from "../core/angles.ts";
 import { GUN_KINDS, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { noticed } from "./findings.ts";
@@ -52,14 +53,14 @@ function heldShot(v: Vessel): ShotKind {
 }
 
 /** Her bearing from us, relative to our head (deg, + to starboard). */
-const relOf = (us: Vessel, her: { x: number; y: number }) => norm180((Math.atan2(her.x - us.ship.x, her.y - us.ship.y) * 180) / Math.PI - us.ship.heading);
+const relOf = (us: Vessel, her: { x: number; y: number }) => norm180((Maths.atan2(her.x - us.ship.x, her.y - us.ship.y) * 180) / Math.PI - us.ship.heading);
 
 /** The range of the vessel the order names, and its band: the guns' best work (`good`) and the gun captains' reach (`will`), in m. */
 export function yawBand(world: World, v: Vessel = ours(world)): { band: YawBand; range: number; good: number; will: number; name: string } | null {
   const yf = gunsOf(v).yawFire, id = yf?.target ?? gunsOf(v).target;
   const her = id ? trackedVessel(world, id, v) : null;
   if (!her) return null;
-  const range = Math.hypot(her.x - v.ship.x, her.y - v.ship.y), st = gunsOf(v);
+  const range = Maths.hypot(her.x - v.ship.x, her.y - v.ship.y), st = gunsOf(v);
   const good = goodWork(v, heldShot(v)).m;
   // The held broadside fires once BROADSIDE_SHARE of it bears within the gun captains' range (firing.ts): the reach that
   // share of the guns has, not the longest gun's (the agent's UAT, 2026-12-19: the long six's, where no broadside fired).

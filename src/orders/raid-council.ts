@@ -7,6 +7,7 @@
  * Differs from the plan: the boats are not an item; the party goes in the cutter, which stands for all the boats that go, and is landed
  * in one trip of them (T77's errand lands any count).
  */
+import * as Maths from "../core/maths.ts";
 import { REACH } from "./battery-commander.ts";
 import { DAYLIGHT_LUX, luxAt, skyLight } from "../weather/light.ts";
 import { batteryBears, type Battery } from "./battery.ts";
@@ -110,7 +111,7 @@ function batteryFor(world: World, words?: string): Battery | null {
   const ordered = world.raidLevel && all.find((b) => b.id === world.raidLevel!.battery);
   if (ordered) return ordered;
   const me = ours(world).ship;
-  return all.slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] ?? null;
+  return all.slice().sort((a, b) => Maths.hypot(a.x - me.x, a.y - me.y) - Maths.hypot(b.x - me.x, b.y - me.y))[0] ?? null;
 }
 
 /**
@@ -222,7 +223,7 @@ export function councilPick(world: World, n: number): { asking: CouncilItem } | 
 
 /** Whether a place lies in any battery's arc within its reach: the boats under its guns. */
 export function underTheGuns(world: World, place: { x: number; y: number }): boolean {
-  return (world.batteries ?? []).some((x) => batteryBears(x, place) && Math.hypot(place.x - x.x, place.y - x.y) <= REACH);
+  return (world.batteries ?? []).some((x) => batteryBears(x, place) && Maths.hypot(place.x - x.x, place.y - x.y) <= REACH);
 }
 
 /** What the beats would read of the world at the plan's hour, as the officers judge it at the council. */

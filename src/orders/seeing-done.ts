@@ -14,6 +14,7 @@
  *
  * Nothing here is drawn by lot, and nothing is done in a copy of the world sailed for par, or in a forecast.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { launchNow, layOut, letGoHere, tackleOf } from "./anchors.ts";
 import { boatOfficerOf, carryOutSignal, goToTake, HAIL, obeyRecall, recallBoat, seesLantern, whereSeen } from "./boat-officer.ts";
@@ -56,7 +57,7 @@ export function unansweredTo(world: World, boat: string): Hoist | undefined {
 export function gunServes(world: World, boat: Vessel, h: Hoist): boolean {
   const me = ours(world), g = me.guns;
   if (h.gun !== undefined || !me.cls.armament?.length || g?.signalGun || (g?.powder && g.powder.left <= 0)) return false;
-  return Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= GUN_CARRIES && (inSight(world, me, boat) || boatSeesUs(world, boat));
+  return Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= GUN_CARRIES && (inSight(world, me, boat) || boatSeesUs(world, boat));
 }
 
 const aboutHoist = (boat: Vessel, h: Hoist): string => `${boat.id}#${h.serial}`;
@@ -73,7 +74,7 @@ function nextMeans(world: World, boat: Vessel, h: Hoist): GameEvent[] {
   const say = (means: string, data: Record<string, unknown> = {}): GameEvent[] =>
     [{ t, type: "NextMeans", significance: 1, data: { means, boat: boat.id, name: boatName(me.cls, boat.id), recall: h.kind === "recall", ...data } }];
   if (flown < HAIL_AFTER) return [];
-  if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL) {
+  if (Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL) {
     haulDown(world, h);
     if (h.kind === "recall") obeyRecall(world, boat, o, null);
     else if (h.kind === "possess") goToTake(world, boat, o, h);
@@ -113,7 +114,7 @@ export function seeDone(world: World): GameEvent[] {
     if (over) { dropAim(world, a.about); continue; }
     if (!o) continue; // on the line, being hauled in to us
     if (h) { out.push(...nextMeans(world, boat, h)); a.moved = world.t; continue; }
-    const r = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y);
+    const r = Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y);
     // Among the pilot's sands it is we who leave her, on purpose: how she gains on us is counted from when we are clear ("no nearer these eleven minutes", 2026-12-28).
     if (a.best === undefined || r < a.best - GAINED || noRoomToLieTo(world)) { a.best = r; a.moved = world.t; }
   }

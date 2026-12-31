@@ -10,6 +10,7 @@
  * clear of the ship does (T39: she passes astern of a ship under way), so it is the ship that gives way to one that
  * cannot. The officer of the watch's cry at close quarters (world.ts) is the floor, and is as it was.
  */
+import * as Maths from "../core/maths.ts";
 import { besideHer } from "./boat-at-work.ts";
 import { norm180 } from "../core/angles.ts";
 import { setHelmOrder } from "../crew/helmsman.ts";
@@ -43,9 +44,9 @@ function room(me: Vessel, boat: Vessel): number {
 
 /** Where a boat of ours will pass the ship on `heading` at her present speed: the time and distance of closest approach. */
 function passing(world: World, me: Vessel, boat: Vessel, heading: number) {
-  const g = overGround(me.ship, streamAt(world, me.ship)), speed = Math.max(Math.hypot(g.east, g.north), 0.5), h = (heading * Math.PI) / 180;
+  const g = overGround(me.ship, streamAt(world, me.ship)), speed = Math.max(Maths.hypot(g.east, g.north), 0.5), h = (heading * Math.PI) / 180;
   const b = overGround(boat.ship, streamAt(world, boat.ship));
-  return closestApproach({ x: me.ship.x, y: me.ship.y, east: speed * Math.sin(h), north: speed * Math.cos(h) }, { x: boat.ship.x, y: boat.ship.y, east: b.east, north: b.north });
+  return closestApproach({ x: me.ship.x, y: me.ship.y, east: speed * Maths.sin(h), north: speed * Maths.cos(h) }, { x: boat.ship.x, y: boat.ship.y, east: b.east, north: b.north });
 }
 
 /** A boat of ours that his present course runs down, within the look ahead; and whether she cannot keep clear of us. */
@@ -70,7 +71,7 @@ function inTheWay(world: World, me: Vessel, heading: number): Vessel | null {
 function cannotKeepClear(world: World, me: Vessel, boat: Vessel): boolean {
   const o = boatOfficerOf(boat)!;
   if (o.duty === "lying-to" || o.duty === "lying-by" || o.oars || o.irons || o.signalled || Math.abs(boat.ship.u) < HELPLESS_WAY) return true;
-  const dx = boat.ship.x - me.ship.x, dy = boat.ship.y - me.ship.y, d = Math.hypot(dx, dy) || 1;
+  const dx = boat.ship.x - me.ship.x, dy = boat.ship.y - me.ship.y, d = Maths.hypot(dx, dy) || 1;
   const ours = overGround(me.ship, streamAt(world, me.ship)), hers = overGround(boat.ship, streamAt(world, boat.ship));
   return (ours.east * dx + ours.north * dy) / d >= -(hers.east * dx + hers.north * dy) / d;
 }

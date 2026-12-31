@@ -3,6 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
+import * as Maths from "../core/maths.ts";
 import { keepTurning } from "./moor.ts";
 import { giveWayTogether, lieOnOars, lyingOnOars, setPace, turnsAtAnchor, turnSide, underSweeps } from "./sweeps.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
@@ -405,7 +406,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       const d = spec.distanceNm * NAUTICAL_MILE;
       const b = toRad(spec.bearing);
       crew.manoeuvre = null;
-      beatTo(crew, spec.at ? { ...spec.at } : { x: ship.x + d * Math.sin(b), y: ship.y + d * Math.cos(b) });
+      beatTo(crew, spec.at ? { ...spec.at } : { x: ship.x + d * Maths.sin(b), y: ship.y + d * Maths.cos(b) });
       break;
     }
   }
@@ -659,9 +660,9 @@ export function sideToLay(o: SeaObject, windFrom: number, from?: { x: number; y:
   const weather = weatherSide(o, windFrom);
   if (!from) return { side: weather };
   const C = toRad(course), dx = from.x - o.x, dy = from.y - o.y;
-  const ahead = dx * Math.sin(C) + dy * Math.cos(C), toStarboard = dx * Math.cos(C) - dy * Math.sin(C);
+  const ahead = dx * Maths.sin(C) + dy * Maths.cos(C), toStarboard = dx * Maths.cos(C) - dy * Maths.sin(C);
   const on: Hand = toStarboard > 0 ? "starboard" : "larboard";
-  return on !== weather && ahead > -CROSS_ASTERN && Math.hypot(dx, dy) <= TAKE_LEE_WITHIN ? { side: on, close: true } : { side: weather };
+  return on !== weather && ahead > -CROSS_ASTERN && Maths.hypot(dx, dy) <= TAKE_LEE_WITHIN ? { side: on, close: true } : { side: weather };
 }
 
 /**
@@ -800,7 +801,7 @@ const TURNING_POINT = 60;
 /** The point "make for" steers for: the place, or the point given from it by bearing and distance (place-offset). */
 export function madeForPoint(world: World, spec: { target: string; off?: { bearing: number; nm: number } }): { x: number; y: number } {
   const at = objectAt(world, spec.target), rad = ((spec.off?.bearing ?? 0) * Math.PI) / 180, off = (spec.off?.nm ?? 0) * NAUTICAL_MILE;
-  return { x: at.x + Math.sin(rad) * off, y: at.y + Math.cos(rad) * off };
+  return { x: at.x + Maths.sin(rad) * off, y: at.y + Maths.cos(rad) * off };
 }
 
 /** The master's route for a sea-trials order. */

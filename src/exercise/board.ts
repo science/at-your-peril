@@ -13,6 +13,7 @@
  * then boarding the hoy and following the cutter, then the great guns at a mark and the sham fight. Each day the board holds the first part with an
  * exercise still wanting; when every part is done, the last is laid again for practice.
  */
+import * as Maths from "../core/maths.ts";
 import { Rng } from "../core/rng.ts";
 import { norm360 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -82,12 +83,12 @@ export function dayWind(seed: number, day: number): number {
 /** A point given in a wind frame: `up` to windward of `wind`, `across` to the right looking upwind. */
 function inWind(wind: number, across: number, up: number): Pt {
   const u = (wind * Math.PI) / 180, a = ((wind + 90) * Math.PI) / 180;
-  return { x: up * Math.sin(u) + across * Math.sin(a), y: up * Math.cos(u) + across * Math.cos(a) };
+  return { x: up * Maths.sin(u) + across * Maths.sin(a), y: up * Maths.cos(u) + across * Maths.cos(a) };
 }
 
 /** Turn a point drawn for the north-east wind to `wind` (clockwise by the difference), then shift it. */
 function place(p: Pt, wind: number, at: Pt): Pt {
-  const d = ((wind - WIND_FROM) * Math.PI) / 180, c = Math.cos(d), s = Math.sin(d);
+  const d = ((wind - WIND_FROM) * Math.PI) / 180, c = Maths.cos(d), s = Maths.sin(d);
   return { x: at.x + p.x * c + p.y * s, y: at.y - p.x * s + p.y * c };
 }
 
@@ -266,7 +267,7 @@ export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[], hoist
   const b = world.board;
   if (!b || b.ended) return false;
   const o = ours(world).order?.spec;
-  if (o?.kind === "make-for" && o.target === "rendezvous" && Math.hypot(p1.x - b.rendezvous.x, p1.y - b.rendezvous.y) <= ARRIVED) {
+  if (o?.kind === "make-for" && o.target === "rendezvous" && Maths.hypot(p1.x - b.rendezvous.x, p1.y - b.rendezvous.y) <= ARRIVED) {
     endDay(world, "arrived");
     return true;
   }
@@ -288,7 +289,7 @@ export function stepBoard(world: World, p0: Pt, p1: Pt, touched: string[], hoist
 function liesBy(world: World, ex: Exercise, at: Pt): boolean {
   if (ex.kind !== "lead") return false;
   const mark = world.objects.find((o) => o.id === ex.leading.mark);
-  return !!mark && Math.hypot(mark.x - at.x, mark.y - at.y) <= ex.leading.within;
+  return !!mark && Maths.hypot(mark.x - at.x, mark.y - at.y) <= ex.leading.within;
 }
 
 /**

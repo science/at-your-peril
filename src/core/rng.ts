@@ -3,6 +3,8 @@
  * nothing calls Math.random(). State is four uint32s, so it can be saved with the world.
  */
 
+import * as Maths from "./maths.ts";
+
 export type RngState = readonly [number, number, number, number];
 
 export interface DrawRecord {
@@ -84,7 +86,7 @@ export class Rng {
     let u = this.next();
     while (u <= Number.EPSILON) u = this.next();
     const v = this.next();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    return Math.sqrt(-2 * Maths.log(u)) * Maths.cos(2 * Math.PI * v);
   }
 
   /** True with probability p. Labelled so replays can explain outcomes. */
@@ -109,7 +111,7 @@ export class Rng {
 
 /** A count drawn from the Poisson distribution of this mean, by one draw on the dice (at most 50). */
 export function poisson(rng: Rng, mean: number): number {
-  let k = 0, p = Math.exp(-mean), s = p;
+  let k = 0, p = Maths.exp(-mean), s = p;
   const u = rng.next();
   while (u > s && k < 50) { k++; p *= mean / k; s += p; }
   return k;

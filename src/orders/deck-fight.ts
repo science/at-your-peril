@@ -7,6 +7,7 @@
  * where the ships lie. Every figure is an ESTIMATE written down with its reason in the plan ("B1's figures") before the
  * first measure, and is not moved for the player's comfort. The history is docs/references/boarding-cases.md.
  */
+import * as Maths from "../core/maths.ts";
 import type { Rng } from "../core/rng.ts";
 import { BREAKING_S, breakShare, FLAGGING, type ShockKind, type Temper } from "../crew/company.ts";
 import { CONTAGION, JOLT_S, OWN_WEIGHT, SHIP_WEIGHT, shockOdds, wearCurve } from "./nerve.ts";
@@ -276,11 +277,11 @@ function strike(f: DeckFight, p: Party, s: Spot, n: number, rng: Rng, ev: FightE
   p.men -= k;
   if (s.deck !== p.side) p.fallen = (p.fallen ?? 0) + k;
   f.decks[p.side].down += k;
-  if (leads && rng.next() < 1 - Math.pow(1 - Math.min(1, (LEADER_FALLS * front) / Math.max(here, ABOUT_HIM)), k)) {
+  if (leads && rng.next() < 1 - Maths.pow(1 - Math.min(1, (LEADER_FALLS * front) / Math.max(here, ABOUT_HIM)), k)) {
     leaderFalls(p, ev);
   }
   const d = f.decks[p.side];
-  if (d.captain.up && s.deck === p.side && s.place === "quarterdeck" && rng.next() < 1 - Math.pow(1 - Math.min(1, LEADER_FALLS / (here + 1)), k)) {
+  if (d.captain.up && s.deck === p.side && s.place === "quarterdeck" && rng.next() < 1 - Maths.pow(1 - Math.min(1, LEADER_FALLS / (here + 1)), k)) {
     captainFalls(f, p.side, rng, ev);
   }
   if (p.men <= 0) { p.gone = "down"; delete p.crossing; delete p.moving; }
@@ -623,7 +624,7 @@ function melee(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
       const press = Math.min(PRESS.most, Math.max(PRESS.least, coming(f, other(p.side), s) / Math.max(1, coming(f, p.side, s))));
       // Fresh men stand for the length of a fight; flagging ones are gone in a minute, as at the guns (nerve.ts).
       const nerve = nerveOf(f, p), over = nerve < FLAGGING ? BREAKING_S : BOARDED_S;
-      if (rng.next() < 1 - Math.exp((-shockOdds("boarded", nerve, p.temper) * press * dt) / over)) breaks(f, p, ev);
+      if (rng.next() < 1 - Maths.exp((-shockOdds("boarded", nerve, p.temper) * press * dt) / over)) breaks(f, p, ev);
     }
     // The place is won: those who hold it are the better for it.
     if (contested(f, s)) continue;
@@ -666,7 +667,7 @@ function holdFast(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
   for (const id of [...f.lashings]) {
     const s: Spot = { deck: "hers", place: f.lashedAt?.[id] ?? (id === "fore" ? "waist" : "quarterdeck") }, cutting = f.cuts !== "not" && f.coded.includes("hers") && !boardsUs(f) && sideIn(f, "hers", s) >= PART.lashMen && sideIn(f, "ours", s) === 0;
     const covered = f.aim.ours?.muskets === s.place ? PART.covered : 1; // men cutting are what our muskets are told to fire at
-    if (rng.next() < 1 - Math.exp((-(PART.swell + (cutting ? (f.cuts === "hard" ? PART.leaves : PART.cut) * covered : 0)) * dt) / 60)) {
+    if (rng.next() < 1 - Maths.exp((-(PART.swell + (cutting ? (f.cuts === "hard" ? PART.leaves : PART.cut) * covered : 0)) * dt) / 60)) {
       f.lashings.splice(f.lashings.indexOf(id), 1);
       ev.push({ type: "lashing-parted", lashing: id, left: f.lashings.length });
       if (!f.lashings.length) f.parting = PART.apartS;

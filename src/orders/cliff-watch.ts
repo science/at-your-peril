@@ -5,6 +5,7 @@
  * round is due, and whether a lantern that went behind the land has come out again when it should.
  * Of the boat they know what her officer's flashes tell them, and the clock.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -116,7 +117,7 @@ function watchCliff(world: World): GameEvent[] {
   // Her officer's flashes: on the sand, and the last of them out.
   if (sand?.onSand !== undefined && !w.sandTold && t - sand.onSand < 5 && flashSeen(world)) { w.sandTold = true; noteFlash(w, t, 1, "One flash from the beach", b!.ship); tell("on-sand", false); }
   if (sand?.allOut !== undefined && !w.outTold && t - sand.allOut < 5 && flashSeen(world)) { w.outTold = true; noteFlash(w, t, 2, "Two flashes from the beach", b!.ship); tell("all-out", true); }
-  if (n.shots !== undefined && n.shots !== w.shotsTold && t - n.shots < 5 && (w.shotsTold === undefined || n.shots - w.shotsTold > SHOTS_AGAIN) && Math.hypot(ours(world).ship.x, ours(world).ship.y + 400) < SHOTS_HEARD) { w.shotsTold = n.shots; noteFlash(w, t, 5, "Musketry on the beach", b?.ship ?? world.shorePlaces![0]!); tell("shots", true, {}, "officer-of-the-watch", 3); }
+  if (n.shots !== undefined && n.shots !== w.shotsTold && t - n.shots < 5 && (w.shotsTold === undefined || n.shots - w.shotsTold > SHOTS_AGAIN) && Maths.hypot(ours(world).ship.x, ours(world).ship.y + 400) < SHOTS_HEARD) { w.shotsTold = n.shots; noteFlash(w, t, 5, "Musketry on the beach", b?.ship ?? world.shorePlaces![0]!); tell("shots", true, {}, "officer-of-the-watch", 3); }
   // By day nobody carries a lantern, and one put out for that says nothing.
   if (world.sky && !world.sky.dark) { w.follows = {}; return events; }
   for (const p of n.parties) {

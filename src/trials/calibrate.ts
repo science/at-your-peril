@@ -4,6 +4,7 @@
  * (the class is `apollo` unless named: any class in `CALIBRATIONS`). Then copy the printed values into the class
  * file (e.g. src/ship/classes/apollo.ts).
  */
+import * as Maths from "../core/maths.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { LUGGER } from "../ship/classes/lugger.ts";
@@ -173,14 +174,14 @@ export const CALIBRATIONS: Record<string, CalibrationSpec> = {
 };
 
 function applyVector(spec: CalibrationSpec, base: ShipClass, x: number[]): ShipClass {
-  return spec.params.reduce((c, p, i) => p.set(c, Math.min(p.max, Math.max(p.min, Math.exp(x[i]!)))), base);
+  return spec.params.reduce((c, p, i) => p.set(c, Math.min(p.max, Math.max(p.min, Maths.exp(x[i]!)))), base);
 }
 
 export function calibrate(base: ShipClass, iterations = 250, log = (s: string) => console.log(s), spec: CalibrationSpec = CALIBRATIONS.apollo!): ShipClass {
   const PARAMS = spec.params;
   const f = (x: number[]) => evaluate(applyVector(spec, base, x), spec.targets, spec.startKn).score;
   const n = PARAMS.length;
-  const x0 = PARAMS.map((p) => Math.log(p.get(base)));
+  const x0 = PARAMS.map((p) => Maths.log(p.get(base)));
   let simplex = [x0, ...PARAMS.map((_, i) => x0.map((v, j) => (j === i ? v + 0.3 : v)))];
   let values = simplex.map(f);
   for (let it = 0; it < iterations; it++) {

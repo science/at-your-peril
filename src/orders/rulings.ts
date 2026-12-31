@@ -15,6 +15,7 @@
  * thresholds, and lifted at the retreat. Milestone 2 keeps this model for real shot and drops only
  * the umpire's label (roadmap.md, step 7). Every figure marked ESTIMATE is a design figure.
  */
+import * as Maths from "../core/maths.ts";
 import { BELOW_HANDS } from "./disguise.ts";
 import { sweepStruck } from "./sweeps.ts";
 import { lookAtHer, type SeenOfHer } from "./seen.ts";
@@ -59,12 +60,12 @@ const LB = 0.4536;
 
 /** A ball's diameter (m) from its weight (lb). */
 export function ballDiameter(lb: number): number {
-  return Math.cbrt((6 * lb * LB) / (Math.PI * IRON));
+  return Maths.cbrt((6 * lb * LB) / (Math.PI * IRON));
 }
 
 /** How deep a ball goes into sound oak (m), by its diameter (m) and its speed at the strike (m/s). */
 export function penetration(diameter: number, speed: number): number {
-  return PENETRATION * diameter * Math.pow(Math.max(0, speed) / PEN_SPEED, PEN_POWER);
+  return PENETRATION * diameter * Maths.pow(Math.max(0, speed) / PEN_SPEED, PEN_POWER);
 }
 
 /**
@@ -119,7 +120,7 @@ export function menAloft(cls: ShipClass): number {
 /** The men aloft a strike puts out, by its shot, its share of the round, and the range it was fired from. */
 function topmenOut(rng: Rng, v: Vessel, r: Rulings, s: { shot: ShotKind; from: { x: number; y: number } }, gunLb: number, pellets: number): number {
   if (s.shot !== "grape" && s.shot !== "canister") return 0;
-  const range = Math.hypot(v.ship.x - s.from.x, v.ship.y - s.from.y);
+  const range = Maths.hypot(v.ship.x - s.from.x, v.ship.y - s.from.y);
   const reach = range <= TOPMEN_FULL_M ? 1 : Math.max(0, (TOPMEN_NONE_M - range) / (TOPMEN_NONE_M - TOPMEN_FULL_M));
   const left = menAloft(v.cls) - (r.aloft ?? 0);
   if (reach <= 0 || left <= 0) return 0;
@@ -336,7 +337,7 @@ function groupsNear(cls: ShipClass, deck: Deck, u0: number, u1: number): Record<
     const onDeck = deck === "spar" ? g.deck === "quarterdeck" || g.deck === "forecastle" : g.deck === "upper";
     if (!onDeck) continue;
     const id = `${g.deck}-${g.number}`, off = g.x < lo ? lo - g.x : g.x > hi ? g.x - hi : 0;
-    w[id] = Math.max(w[id] ?? 0, Math.exp(-off / 4));
+    w[id] = Math.max(w[id] ?? 0, Maths.exp(-off / 4));
   }
   if (deck === "low") for (const id of Object.keys(w)) w[id] = w[id]! * 0.3; // powder boys and the gun crews' reliefs below
   w["sail-trimmers"] = deck === "spar" ? 0.5 : 0.3;
@@ -412,7 +413,7 @@ function inSweep(cls: ShipClass, sw: ReturnType<typeof sweepOf>, d: number): ({ 
   const ax = sw.from.x, ay = sw.from.y, dx = sw.to.x - ax, dy = sw.to.y - ay, len2 = dx * dx + dy * dy;
   const near = (px: number, py: number) => {
     const t = len2 > 1e-9 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
-    return { t, off: Math.hypot(ax + dx * t - px, ay + dy * t - py) };
+    return { t, off: Maths.hypot(ax + dx * t - px, ay + dy * t - py) };
   };
   const found: { o: { kind: "gun"; gun: GunSpec } | { kind: "mast"; mast: string }; t: number }[] = [];
   if (sw.deck !== "low") for (const g of cls.armament ?? []) {
@@ -513,7 +514,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     // Outboard of her side, her sweeps if they are out: a ball may break one on its way (sweeps.md, S5).
     sweepStruck(v, rng, { face, z, multi });
     if (!stern && inc > 90 - GLANCE) { const x = { ...base, kind: "glanced" as const }; r.log.push(x); return x; }
-    const pen = penetration(d, s.speed), oak = stern ? thick : thick / Math.cos((inc * Math.PI) / 180);
+    const pen = penetration(d, s.speed), oak = stern ? thick : thick / Maths.cos((inc * Math.PI) / 180);
     const through = pen >= oak;
     // The share of its penetrating power a ball has left once through the planks: little after a
     // thick side at long range, nearly all after the thin stern.
@@ -570,7 +571,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const st = v.ship.sails[id];
     if (!spec || !st) return null;
     if (!r.touched.sails.includes(id)) r.touched.sails.push(id);
-    const hole = HOLE_M2[s.shot] * (gunLb / HOLE_GUN_LB) ** (2 / 3) * roundShare(s.shot, gunLb, pellets);
+    const hole = HOLE_M2[s.shot] * Maths.pow(gunLb / HOLE_GUN_LB, 2 / 3) * roundShare(s.shot, gunLb, pellets);
     st.holes = Math.min(1, (st.holes ?? 0) + hole / planSailArea(spec, { set: true, reef: 0 }));
     const ruling: Ruling = { ...base, kind: "sail", sail: id, men: topmenOut(rng, v, r, s, gunLb, pellets) };
     if (st.holes >= RAGS && !st.split) { st.split = true; st.letFly = true; ruling.away = true; }
@@ -581,7 +582,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     // Through a mast's shrouds and stays (raking-fire.md, R4): a brace or sheet of its sails cut, or one of its stays.
     const mast = String(s.mast) as MastId, work = SHOT_WORK[s.shot];
     const ruling: Ruling = { ...base, kind: "rigging", mast, men: topmenOut(rng, v, r, s, gunLb, pellets) };
-    if (rng.chance(1 - Math.pow(1 - work.cut, roundShare(s.shot, gunLb, pellets)), "umpire.cut")) {
+    if (rng.chance(1 - Maths.pow(1 - work.cut, roundShare(s.shot, gunLb, pellets)), "umpire.cut")) {
       if (rng.chance(STAY_SHARE, "umpire.stay")) {
         r.stays ??= [];
         if (!r.stays.some((x) => x.mast === mast)) { r.stays.push({ mast, done: 0, at: world.t }); ruling.stay = mast; }
@@ -913,7 +914,7 @@ export function engageSeen(world: World, enemy: string): EngageSeen | null {
   if (!her) return null;
   const p = me.guns?.powder;
   return {
-    range: Math.hypot(me.ship.x - her.ship.x, me.ship.y - her.ship.y),
+    range: Maths.hypot(me.ship.x - her.ship.x, me.ship.y - her.ship.y),
     enemyAt: { x: her.ship.x, y: her.ship.y },
     herBeaten: !!her.rulings?.beaten,
     usBeaten: !!me.rulings?.beaten,

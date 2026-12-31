@@ -11,6 +11,7 @@
  *
  * He lets her lie where the captain hove her to himself, at anchor, with our answer to their light seen or a boat away.
  */
+import * as Maths from "../core/maths.ts";
 import { angleDiff, norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { boatVessel } from "./boats.ts";
@@ -71,7 +72,7 @@ function works(world: World, k: KeepOff, spec: OrderSpec, board: "off" | "in"): 
   if (board === "in") delete world.keepOff.clear;
 }
 
-const bearing = (from: Pt, to: Pt): number => (Math.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI;
+const bearing = (from: Pt, to: Pt): number => (Maths.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI;
 
 /** Close-hauled on the tack that takes her farther off the land: `seaward` the way from the place out to where she lies for it. */
 function boardOff(world: World, seaward: number): OrderSpec {
@@ -91,15 +92,15 @@ export function keepHerOff(world: World): GameEvent[] {
   if (!k || me.deepSea) return [];
   // Any order of the captain's for the helm has ended it already (orders.ts); so does an anchor, or her filled and stood on.
   if (me.crew.moored || me.comingTo || (!k.board && m?.kind !== "heave-to")) { delete world.keepOff; return []; }
-  const r = reckonedOf(world), x = r.x - k.x, y = r.y - k.y, set = Math.hypot(x, y), place = orderedPlace(world, k.spec.target);
+  const r = reckonedOf(world), x = r.x - k.x, y = r.y - k.y, set = Maths.hypot(x, y), place = orderedPlace(world, k.spec.target);
   if (!place) return [];
-  const seaward = bearing(place, k), rad = (seaward * Math.PI) / 180, outside = x * Math.sin(rad) + y * Math.cos(rad);
+  const seaward = bearing(place, k), rad = (seaward * Math.PI) / 180, outside = x * Maths.sin(rad) + y * Maths.cos(rad);
   // Her place in the wind's eye: she can only beat up to it.
   const beats = Math.abs(norm180(bearing(r, k) - world.wind.meanDir)) < me.crew.weatherliness.madeGoodTwa;
   if (k.board) {
     if (m && !m.done) return [];
     if (k.board === "off") {
-      if (outside >= OUTSIDE && (!k.clear || Math.hypot(r.x - k.clear.x, r.y - k.clear.y) >= CLEAR)) works(world, k, k.spec, "in");
+      if (outside >= OUTSIDE && (!k.clear || Maths.hypot(r.x - k.clear.x, r.y - k.clear.y) >= CLEAR)) works(world, k, k.spec, "in");
     } else if (beats && outside < -INSIDE) works(world, k, boardOff(world, seaward), "off");
     return set >= LOST && !world.tideSet?.stemTold ? stemsUs(world, { keep: k.spec.name }) : [];
   }

@@ -6,6 +6,7 @@
  * enough of her through (`NAME_AIR`), so that fog, haze or failing light shorten the range. Close aboard
  * (`NAME_READ`) it is read from any side, as before, at night too if she is seen at all (lit).
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { characterOf } from "./character.ts";
@@ -31,9 +32,9 @@ export const NAME_AIR = 0.5;
 export function nameReadable(world: World, from: Vessel, her: Vessel): "stern" | "close" | null {
   const s = seeing(world, from, "deck", vesselTarget(her));
   if (s.clarity <= 0) return null;
-  const dx = from.ship.x - her.ship.x, dy = from.ship.y - her.ship.y, d = Math.hypot(dx, dy);
+  const dx = from.ship.x - her.ship.x, dy = from.ship.y - her.ship.y, d = Maths.hypot(dx, dy);
   if (d <= NAME_READ) return "close";
-  const toUs = (Math.atan2(dx, dy) * 180) / Math.PI;
+  const toUs = (Maths.atan2(dx, dy) * 180) / Math.PI;
   if (Math.abs(norm180(toUs - (her.ship.heading + 180))) > STERN_SHOWN) return null;
   const role = world.convoy?.vessels.find((c) => c.id === her.id)?.role;
   const range = characterOf(her.cls, role) === "man-of-war" ? STERN_READ.war : STERN_READ.merchant;

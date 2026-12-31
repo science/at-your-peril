@@ -9,6 +9,7 @@
  * to float a boat there is only mud, to a man's waist. The officer of the boat that finds it so reports it, once. Nor will the morning's flood serve: whoever is not
  * fetched by midnight has his officer's orders to disperse and hide.
  */
+import * as Maths from "../core/maths.ts";
 import { skyPlace } from "../core/sky.ts";
 import { barWater, BOAT_AHEAD, channelStage, outByLine, outsideTheBar } from "./channel.ts";
 import { gunSeats } from "./boat-guns.ts";
@@ -217,7 +218,7 @@ export function tripTakes(world: World, party: ShoreParty, boatId: string, from:
   const me = from, place = placeOf(world, party.place ?? "") ?? world.shorePlaces?.[0];
   if (!place) return 0;
   const load = loadFor(world, boatId), hurt = Math.min(load, hurtKnown(world));
-  return (2 * Math.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + intoHer(load, hurt) + upTheSide(load, hurt);
+  return (2 * Maths.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + intoHer(load, hurt) + upTheSide(load, hurt);
 }
 
 /** When a boat sent in from the ship as she stands out would be up with her again (game time), the ship going on as she does: a stern chase, but for as long as she is in the channel only. */
@@ -234,7 +235,7 @@ export function tooLateFor(world: World, party: ShoreParty, boatId: string): boo
 }
 
 /** How long a boat sent now is in getting to the beach (s), from where the ship lies. */
-const inThere = (world: World, party: ShoreParty, from: Pt): number => { const place = placeOf(world, party.place ?? "") ?? world.shorePlaces?.[0]; return place ? Math.hypot(place.x - from.x, place.y - from.y) / PULL_RECKONED : 0; };
+const inThere = (world: World, party: ShoreParty, from: Pt): number => { const place = placeOf(world, party.place ?? "") ?? world.shorePlaces?.[0]; return place ? Maths.hypot(place.x - from.x, place.y - from.y) / PULL_RECKONED : 0; };
 /** What a boat floats in with her men in her (m). */
 const floatsIn = (world: World, boatId: string): number => (boatId === JOLLY ? FLOATS_IN : (boatVessel(world, boatId)?.cls ?? CUTTER).hull.draught + LADEN);
 /** The launch wanted for an anchor: laying one out, or told to. That comes first (T289). */
@@ -407,7 +408,7 @@ function edgeAt(world: World, place: Pt, from: Pt, floats: number): Pt {
 const STRAIGHT_IN = 200;
 /** The first place on the straight way from one point to another with too little water to float her; the other, if there is none. */
 function shoalsOn(world: World, from: Pt, to: Pt, floats: number): Pt {
-  const d = Math.hypot(to.x - from.x, to.y - from.y) || 1, at = (m: number) => ({ x: from.x + ((to.x - from.x) * m) / d, y: from.y + ((to.y - from.y) * m) / d });
+  const d = Maths.hypot(to.x - from.x, to.y - from.y) || 1, at = (m: number) => ({ x: from.x + ((to.x - from.x) * m) / d, y: from.y + ((to.y - from.y) * m) / d });
   for (let m = 0; m < d; m += 2) if (depthAt(world, at(m)) < floats) return at(m);
   return to;
 }
@@ -417,7 +418,7 @@ const inward = (from: Pt, beach: Pt & { seaward?: number }): number => norm360(b
 /** Outside the place where she would touch. */
 function lyingOff(from: Pt, beach: Pt & { seaward?: number }, edge: Pt): Pt {
   const a = (inward(from, beach) * Math.PI) / 180;
-  return { x: edge.x - LIES_OFF * Math.sin(a), y: edge.y - LIES_OFF * Math.cos(a) };
+  return { x: edge.x - LIES_OFF * Maths.sin(a), y: edge.y - LIES_OFF * Maths.cos(a) };
 }
 
 /** She keeps to the pilot's line till she is up with the place where she leaves it for the cove. */
@@ -432,7 +433,7 @@ function beachOf(world: World, p: ShoreParty, id: string) {
   const at = placeOf(world, p.place ?? "") ?? world.shorePlaces?.[0];
   if (!at || id !== LAUNCH) return at;
   const along = ((at.seaward ?? 0) + 90) * (Math.PI / 180);
-  return { ...at, x: at.x + ABREAST * Math.sin(along), y: at.y + ABREAST * Math.cos(along) };
+  return { ...at, x: at.x + ABREAST * Maths.sin(along), y: at.y + ABREAST * Maths.cos(along) };
 }
 /** So far along the sand from the others (m). ESTIMATE: room for the oars of both. */
 const ABREAST = 14;

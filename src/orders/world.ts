@@ -6,6 +6,7 @@
  * Event detectors (after each step) and order completion live here; issuing orders lives in
  * orders.ts.
  */
+import * as Maths from "../core/maths.ts";
 import type { AnchorId } from "../ship/ground-tackle.ts";
 import { advancePitch } from "../sailing/pitch.ts";
 import { stepPrizes, type PrizeMaster } from "./prizes.ts";
@@ -890,7 +891,7 @@ export function stepWorld(world: World): GameEvent[] {
     const e = events[i]!;
     if (e.type !== "SpeedBeyond" || e.data?.why !== "heels" || typeof e.data.vessel !== "string") continue;
     const f = watchFigure(world, e.data.vessel);
-    if (f && !("wait" in f)) events[i] = { ...e, data: { ...e.data, herKn: f.speedKn, ourKn: toKnots(Math.hypot(me.ship.u, me.ship.v)) } };
+    if (f && !("wait" in f)) events[i] = { ...e, data: { ...e.data, herKn: f.speedKn, ourKn: toKnots(Maths.hypot(me.ship.u, me.ship.v)) } };
   }
   if (world.cabin) events.push(...stepCabin(world));
   if (me.aloft) events.push(...stepAloft(world));
@@ -1138,14 +1139,14 @@ function followStation(world: World, v: Vessel): GameEvent[] {
     const her = sightTarget(world, st.vessel), ship = world.ships.find((x) => x.id === st.vessel);
     const limit = readRange(ship ? flagHeight(ship) : FLAG_HEIGHT.ship, GLASS);
     if (her && clearEquivalent(world, v, her) >= limit) {
-      st.until = Math.hypot(seen.at.x - v.ship.x, seen.at.y - v.ship.y);
+      st.until = Maths.hypot(seen.at.x - v.ship.x, seen.at.y - v.ship.y);
       if (st.range !== undefined && st.range > st.until) st.range = st.until; // the station, run on ahead of her, comes back to the end
     }
   }
   // The weather gauge: directly to windward of her, as the wind blows now (the-masters-close-orders.md).
   if (st.weather && st.at && "bearing" in st.at) st.at = { bearing: Math.round(norm180(world.wind.meanDir + world.wind.veer - seen.at.heading)), range: st.at.range };
   // Engaging her (ticket T6): at gun range on her quarter, he turns to keep her on our beam, where the broadside bears.
-  if (st.engage && st.mode === "close" && st.until !== undefined && Math.hypot(seen.at.x - v.ship.x, seen.at.y - v.ship.y) <= st.until + CABLE / 2) {
+  if (st.engage && st.mode === "close" && st.until !== undefined && Maths.hypot(seen.at.x - v.ship.x, seen.at.y - v.ship.y) <= st.until + CABLE / 2) {
     const side = norm180(bearingTo(seen.at, v.ship) - seen.at.heading) >= 0 ? 1 : -1;
     st.mode = "station";
     st.at = { bearing: 90 * side, range: st.until };
@@ -1208,7 +1209,7 @@ function followQuarry(world: World, v: Vessel, env: Env): void {
     if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) task.limits = stationLimits(world, v, task.target.heading);
     // Her side, if the captain named none: chosen again while the frigate is still far off her (she may have slipped since).
     const spec = v.order?.spec;
-    if (spec?.kind === "lay-aboard" && !spec.side && Math.hypot(o.x - v.ship.x, o.y - v.ship.y) > 400) task.side = sideToLay(o, env.wind.dir).side;
+    if (spec?.kind === "lay-aboard" && !spec.side && Maths.hypot(o.x - v.ship.x, o.y - v.ship.y) > 400) task.side = sideToLay(o, env.wind.dir).side;
   }
   else { // lashed alongside, or lost: his work is done, and her sails are filled again
     v.crew.task = null;
@@ -1483,9 +1484,9 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       else if (course !== undefined) Object.assign(data, { through: course, steer: headingFor(world, course) });
       // Short of it for want of room to leeward: the route's end moved off the place by leeRoomPoint (cables), not her
       // slack in coming up to it.
-      const p = madeForPoint(world, place), stop = o.end, short = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) / CABLE : 0;
+      const p = madeForPoint(world, place), stop = o.end, short = stop ? Maths.hypot(stop.x - p.x, stop.y - p.y) / CABLE : 0;
       if (short >= 1) {
-        data.short = Math.max(1, Math.round(Math.hypot(v.ship.x - p.x, v.ship.y - p.y) / CABLE));
+        data.short = Math.max(1, Math.round(Maths.hypot(v.ship.x - p.x, v.ship.y - p.y) / CABLE));
         if (world.levelOrders) world.levelOrders.heldShort = { place: place.target, ...reckonedOf(world) };
       }
     }

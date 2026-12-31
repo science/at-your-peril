@@ -7,6 +7,7 @@
  * compass and eye, the berth they bring her to, and a level and a wind it can be sailed in. The route is the test's
  * reading of the text, not a thing the captain sees.
  */
+import * as Maths from "../core/maths.ts";
 import { CABLE } from "../core/units.ts";
 import { chartSays, type Bottom, type Coastal } from "./coast.ts";
 import { BAY_OF_SAINT_BRIEUC, placeAt } from "./places.ts";
@@ -173,7 +174,7 @@ export function masterOnDepths(world: Coastal & { origin: { lat: number; lon: nu
   const near = d.route.berth.near;
   if (near) {
     const m = placeAt(world, near.mark), b = (near.bears * Math.PI) / 180;
-    const lw = chartSays(world, { x: m.x - Math.sin(b) * near.metres, y: m.y - Math.cos(b) * near.metres }) / ENGLISH_FATHOM;
+    const lw = chartSays(world, { x: m.x - Maths.sin(b) * near.metres, y: m.y - Maths.cos(b) * near.metres }) / ENGLISH_FATHOM;
     if (Number.isFinite(lw)) said.push(lw <= 0 ? "At low water springs our chart gives his road dry." : `At low water springs our chart gives his road but ${halves(lw)} fathom${halves(lw) === "1" || halves(lw) === "½" ? "" : "s"}.`);
   }
   return said.join(" ");

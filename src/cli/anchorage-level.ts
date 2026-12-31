@@ -12,6 +12,7 @@
  *
  * The times and strengths are the level's choice, for the demo (test/cli/anchoring-demo.test.ts), not a forecast.
  */
+import * as Maths from "../core/maths.ts";
 import { shipPilot } from "../orders/pilot-aboard.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
@@ -141,7 +142,7 @@ export function anchorageResult(world: World): AnchorageResult {
   const cablesLost = tackle.filter((a) => a.where === "lost" || a.where === "slipped").length;
   const killed = me.rulings?.killed ?? 0;
   const bilged = !!me.rulings?.holes?.some((h) => h.unreachable);
-  const out = !tackle.some((a) => a.where === "down") && Math.hypot(me.ship.x - ANCHORAGE.x, me.ship.y - ANCHORAGE.y) > OUT_OF_THE_COVE;
+  const out = !tackle.some((a) => a.where === "down") && Maths.hypot(me.ship.x - ANCHORAGE.x, me.ship.y - ANCHORAGE.y) > OUT_OF_THE_COVE;
   const outcome: AnchorageResult["outcome"] = bilged || me.ship.aground ? "wrecked" : out ? "put-to-sea" : cablesLost ? "lost-anchor"
     : tackle.some((a) => (a.drags ?? 0) > 0) ? "dragged" : "rode-it-out";
   return { outcome, killed, cablesLost };

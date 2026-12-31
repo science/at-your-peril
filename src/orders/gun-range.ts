@@ -14,6 +14,7 @@
  *
  * The first lieutenant says them as an officer would, to the half cable, and in miles past ten cables.
  */
+import * as Maths from "../core/maths.ts";
 import { FLIGHT_STEP, advance, grazeOf, launch, meetWater } from "../ballistics/flight.ts";
 import { EFFECTIVE } from "../ballistics/strike.ts";
 import { CABLE } from "../core/units.ts";
@@ -50,11 +51,11 @@ export function shotRange(kind: GunKind, shot: ShotKind, height: number): ShotRa
   let effective = 0;
   for (let el = 0; el <= kind.elevation.up + 1e-9; el += ELEVATION_STEP) {
     const g = fall(kind, shot, el, height);
-    const danger = EFFECTIVE.top / Math.tan((Math.max(g.angle, 1e-3) * Math.PI) / 180);
+    const danger = EFFECTIVE.top / Maths.tan((Math.max(g.angle, 1e-3) * Math.PI) / 180);
     if (danger >= JUDGED_WITHIN * g.x) effective = Math.max(effective, g.x);
   }
   const spread = launch(kind, shot, { x: 0, y: 0, z: height }, 90, 0).spread;
-  if (spread > 0.01) effective = Math.min(effective, EFFECTIVE.top / Math.tan(spread));
+  if (spread > 0.01) effective = Math.min(effective, EFFECTIVE.top / Maths.tan(spread));
   const range = { pointBlank: grazeOf(kind, shot, 0, height), effective, extreme: grazeOf(kind, shot, kind.elevation.up, height) };
   if (!byKind) memo.set(kind, (byKind = new Map()));
   byKind.set(key, range);

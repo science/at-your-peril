@@ -23,6 +23,7 @@
  * The escorts are not touched (the user, 2026-12-19: merchants only): they keep SEEN_THROUGH and the private signal.
  * The figures are the coordinator's defaults (ESTIMATE).
  */
+import * as Maths from "../core/maths.ts";
 import { CABLE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { canMakeOut } from "./stages.ts";
@@ -110,7 +111,7 @@ export function cheerSeen(w: World, m: Master, range: number): number {
   const n = m.cheers ?? 0;
   m.cheered = wave.since;
   m.cheers = n + 1;
-  const nearer = CHEER_CLOSER[m.kind] * CHEER_AGAIN ** n;
+  const nearer = CHEER_CLOSER[m.kind] * Maths.pow(CHEER_AGAIN, n);
   m.closer = (m.closer ?? 0) + nearer;
   return nearer;
 }
@@ -175,7 +176,7 @@ function withinHail(w: World): Vessel[] {
   return (w.convoy?.vessels ?? [])
     .filter((x) => x.role === "merchant" && x.believes === "friend" && x.state !== "struck" && x.state !== "taken" && x.state !== "escaped")
     .map((x) => w.ships.find((v) => v.id === x.id)!)
-    .filter((v) => !!v && Math.hypot(v.ship.x - us.x, v.ship.y - us.y) <= PLAIN_RANGE);
+    .filter((v) => !!v && Maths.hypot(v.ship.x - us.x, v.ship.y - us.y) <= PLAIN_RANGE);
 }
 
 /** The officers aboard who could hail in French, best first: his short name and how well he speaks it. */

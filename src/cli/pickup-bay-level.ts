@@ -8,6 +8,7 @@
  * has water in the channel for six or seven hours each night, later by an hour and more from one night to the next, and the light is shown by that and
  * not at eight o'clock, which is the older pickup's hour (landing-level.ts).
  */
+import * as Maths from "../core/maths.ts";
 import { onTheLine, PILOTS_BAR, PILOTS_LINE, PILOTS_MARKS, PILOTS_ORIGIN, pilotsBay } from "../coast/pilots-bay.ts";
 import { tideHeight, tideTurns } from "../coast/coast.ts";
 import { compassWords, norm360 } from "../core/angles.ts";
@@ -93,7 +94,7 @@ const PICKUP_AT = 410;
 
 /** The night's swell, as the older pickup draws it (`landingSwell`), as it stands when the level begins; and at least what the day's wind raises. */
 function seaAt(seed: number, begin: number, day: CoveDay): number {
-  const kn = day.wind?.kn ?? WIND.kn, own = probableWaveHeight(WIND.kn), swell = own + (landingSwell(seed + 7919) - own) * Math.exp(-(begin - LANDING_START) / FALL_TAU);
+  const kn = day.wind?.kn ?? WIND.kn, own = probableWaveHeight(WIND.kn), swell = own + (landingSwell(seed + 7919) - own) * Maths.exp(-(begin - LANDING_START) / FALL_TAU);
   return day.wind ? Math.max(swell, windSea(kn, day.wind.from, COVE_FETCH)) : swell;
 }
 
@@ -102,7 +103,7 @@ function sinceDaylight(world: World, seed: number): void {
   const most = (OUT_AN_HOUR * (world.t - LAST_MARKS)) / 3600, rng = new Rng(seedFor(new Rng(seed), "pickup-bay:reckoning")), off = most * rng.next(), dir = 2 * Math.PI * rng.next();
   knownPoint(world, most, { kind: "daylight" });
   const r = world.reckoned!, s = ours(world).ship;
-  r.x = s.x + off * Math.sin(dir); r.y = s.y + off * Math.cos(dir);
+  r.x = s.x + off * Maths.sin(dir); r.y = s.y + off * Maths.cos(dir);
   r.departure = { t: world.t, x: r.x, y: r.y };
 }
 

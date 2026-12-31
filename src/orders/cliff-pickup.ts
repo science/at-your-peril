@@ -7,6 +7,7 @@
  * All the figures are ESTIMATES, each chosen for what the officer commanding the district would do with the men he has. They
  * were set before anything was played or measured, and none was changed for what the measuring showed.
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, type Pt } from "../core/relative.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -85,7 +86,7 @@ const SHOWN_AGAIN = 1200;
 const SHOVE_S = 45;
 
 const dice = (world: World, key: string) => new Rng(seedFor(world.rng, `pickup:${key}`));
-const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+const dist = (a: Pt, b: Pt) => Maths.hypot(a.x - b.x, a.y - b.y);
 const names = (world: World) => world.shoreParties!.find((p) => p.id === world.service!.party)!.names!;
 
 /** The night's people for so much alarm, drawn as it begins. */

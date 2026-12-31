@@ -12,6 +12,7 @@
  * the rock under the eastern cliffs covers at half tide, how far the beach dries, nor where the clear water is. In the real
  * bay it is the rocks near where the service works that the period chart left off, moved, doubted or printed twice.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import type { Coast, Danger } from "./coast.ts";
 import { EAST_ROCK, LEDGE } from "./fixture-bay.ts";
@@ -52,7 +53,7 @@ function coveNotes(): PilotNote[] {
 
 /** The rocks he would set right near where the service works, the nearest first. */
 function rockNotes(rocks: readonly ChartedRock[], works: readonly { x: number; y: number }[]): PilotNote[] {
-  const off = (p: { x: number; y: number }) => Math.min(...works.map((w) => Math.hypot(p.x - w.x, p.y - w.y)));
+  const off = (p: { x: number; y: number }) => Math.min(...works.map((w) => Maths.hypot(p.x - w.x, p.y - w.y)));
   return rocks
     .filter((r) => r.fate !== "kept" && r.least < NO_MATTER && off(r) <= WORKED)
     .sort((a, b) => off(a) - off(b)).slice(0, MOST_ROCKS)
@@ -85,9 +86,9 @@ export function pencilledChart(coast: Coast, notes: readonly PilotNote[]): Coast
   const put: Danger[] = notes.flatMap((n) => {
     if (n.least === undefined) return [];
     if (n.at.length === 1) return [{ ...n.at[0]!, least: n.least, radius: ROCK, bottom: "rock" as const }];
-    const [a, b] = n.at as [{ x: number; y: number }, { x: number; y: number }], length = Math.hypot(b.x - a.x, b.y - a.y), links = Math.max(1, Math.ceil(length / LINK));
+    const [a, b] = n.at as [{ x: number; y: number }, { x: number; y: number }], length = Maths.hypot(b.x - a.x, b.y - a.y), links = Math.max(1, Math.ceil(length / LINK));
     return Array.from({ length: links }, (_, k) => ({ x: a.x + ((b.x - a.x) * (k + 0.5)) / links, y: a.y + ((b.y - a.y) * (k + 0.5)) / links, least: n.least!, radius: LINK, bottom: "rock" as const }));
   });
   const { chart: _none, ...paper } = chart;
-  return { ...paper, dangers: [...chart.dangers.filter((d) => !gone.some((g) => Math.hypot(g.x - d.x, g.y - d.y) < 1)), ...put] };
+  return { ...paper, dangers: [...chart.dangers.filter((d) => !gone.some((g) => Maths.hypot(g.x - d.x, g.y - d.y) < 1)), ...put] };
 }

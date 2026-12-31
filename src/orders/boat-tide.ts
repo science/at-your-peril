@@ -3,6 +3,7 @@
  * channel there is water for the cutter for some hours either side of the top of the tide, and at neaps never enough on the sands about it. The hours are
  * the tide's for the night, and the officers go by them. A level that says nothing of it (`Service.water`) has none, and is as it was.
  */
+import * as Maths from "../core/maths.ts";
 import { tideHeight } from "../coast/coast.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { PER_HEAD, PULL_RECKONED, type Service } from "./landing.ts";
@@ -29,7 +30,7 @@ export function boatWater(world: World, bar: { x: number; y: number; dries: numb
 /** The longest a boat sent for the party now would be, from the ship's side till she is out over the bar again (s): her pull in, the party into her, and out so far. */
 function roundTo(world: World, place: ShorePlace, off: number): number {
   const s = reckonedOf(world), party = world.shoreParties?.find((p) => p.id === world.service?.party);
-  return (Math.hypot(place.x - s.x, place.y - s.y) + off) / PULL_RECKONED + (party ? party.count * PER_HEAD[party.kind] : 0);
+  return (Maths.hypot(place.x - s.x, place.y - s.y) + off) / PULL_RECKONED + (party ? party.count * PER_HEAD[party.kind] : 0);
 }
 
 /** A boat sent now would find no water on the bar as she came out: it is too late for tonight. False wherever the tide is no matter. */
@@ -47,7 +48,7 @@ const SENT_FROM = 2 * NAUTICAL_MILE, HOISTED = 600;
  */
 export function onlyTooFar(world: World): boolean {
   if (!tideTooLate(world)) return false;
-  const w = world.service!.water!, place = world.shorePlaces!.find((p) => p.id === world.service!.place)!, s = reckonedOf(world), far = Math.hypot(place.x - s.x, place.y - s.y);
+  const w = world.service!.water!, place = world.shorePlaces!.find((p) => p.id === world.service!.place)!, s = reckonedOf(world), far = Maths.hypot(place.x - s.x, place.y - s.y);
   if (far <= SENT_FROM) return false;
   return world.t + passageNow(world, place) + HOISTED + roundTo(world, place, w.off) - (far - SENT_FROM) / PULL_RECKONED <= w.until;
 }

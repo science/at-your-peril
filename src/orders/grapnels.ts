@@ -15,6 +15,7 @@
  * why, when she cannot be reached for two throws running: too far off, too much way between the
  * hulls, drawn ahead or dropped astern (docs/design/alongside-by-hand.md, A6).
  */
+import * as Maths from "../core/maths.ts";
 import { boardOrdered } from "./nerve.ts";
 import { capsuleToPolygon } from "../core/shapes.ts";
 import { KNOT } from "../core/units.ts";
@@ -80,7 +81,7 @@ export function alongsideOf(world: World, o: SeaObject): { gap: number; relKn: n
   const [a, b] = footprintSegment(o);
   const gap = Math.max(0, capsuleToPolygon(a, b, hullPolygon(ours(world).cls.hull.lwl, ours(world).cls.hull.beam, ours(world).ship)) - o.footprint.radius);
   const s = groundVelocity(ours(world).ship, NO_CURRENT), v = velocityOf(o);
-  const relKn = Math.hypot(s.east - v.east, s.north - v.north) / KNOT;
+  const relKn = Maths.hypot(s.east - v.east, s.north - v.north) / KNOT;
   const angle = Math.abs(((((o.heading - ours(world).ship.heading) % 360) + 540) % 360) - 180);
   const along = worldToBody(ours(world).ship, o).x;
   return { gap, relKn, angle: Math.min(angle, 180 - angle), fore: along >= 0, along, abreast: Math.abs(along) <= GRAPPLE.abreast * ours(world).cls.hull.lwl };

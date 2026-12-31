@@ -26,6 +26,7 @@
  *
  * Only our ship keeps a reckoning. Every other ship's belief still stands on the truth.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, POINT } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { chartBottom, chartSays, depthAt, tideHeight } from "../coast/coast.ts";
@@ -284,10 +285,10 @@ function heave(world: World): Reckoned["log"] {
   // Hove to or with little way, the line streams out on the weather beam: he reads her drift from it, its rate and its
   // angle off the keel, to a tenth of a knot and a quarter point (J7 4). Under way, the log and the wake as before.
   if (s.u < DRIFT_BELOW_KN * KNOT) {
-    const kn = Math.round(toKnots(Math.hypot(s.u, s.v)) * 10) / 10, angle = (Math.atan2(s.v, s.u) * 180) / Math.PI;
+    const kn = Math.round(toKnots(Maths.hypot(s.u, s.v)) * 10) / 10, angle = (Maths.atan2(s.v, s.u) * 180) / Math.PI;
     return { t: world.t, kn, leeway: Math.round(angle / quarter) * quarter, drift: true };
   }
-  const leeway = s.u > 0.2 ? (Math.atan2(s.v, s.u) * 180) / Math.PI : 0;
+  const leeway = s.u > 0.2 ? (Maths.atan2(s.v, s.u) * 180) / Math.PI : 0;
   return { t: world.t, kn: Math.round(toKnots(s.u) * 10) / 10, leeway: Math.round(leeway / quarter) * quarter };
 }
 
@@ -298,8 +299,8 @@ const plainChange = (kn: number): number => Math.min(SPEED_CHANGED_KN, Math.max(
 export function driftByLog(world: World): { east: number; north: number } {
   const log = world.reckoned?.log;
   if (!log?.drift) return { east: 0, north: 0 };
-  const side = log.kn * KNOT * Math.sin((log.leeway * Math.PI) / 180), h = (ours(world).ship.heading * Math.PI) / 180;
-  return { east: side * Math.cos(h), north: -side * Math.sin(h) };
+  const side = log.kn * KNOT * Maths.sin((log.leeway * Math.PI) / 180), h = (ours(world).ship.heading * Math.PI) / 180;
+  return { east: side * Maths.cos(h), north: -side * Maths.sin(h) };
 }
 
 /** Below this speed ahead (kn) the log line reads her drift, not her way. */
@@ -326,7 +327,7 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     const his = world.channel && marksSeen(world) ? world.channel.marks : [], fix = takeFix(world, his), was = doubtOf(world), dx = fix ? fix.x - r.x : 0, dy = fix ? fix.y - r.y : 0;
     if (fix) fixHer(world, fix);
     if (fix && his.length && was > FIX_TOLD && fix.doubt < was / 2) {
-      events.push({ t: world.t, type: "FixedByLand", significance: 1, data: { marks: fix.marks.map((m) => pointName(world, m)), doubt: fix.doubt, ...(Math.hypot(dx, dy) > CABLE ? { dx, dy } : {}) } });
+      events.push({ t: world.t, type: "FixedByLand", significance: 1, data: { marks: fix.marks.map((m) => pointName(world, m)), doubt: fix.doubt, ...(Maths.hypot(dx, dy) > CABLE ? { dx, dy } : {}) } });
     }
     r.log = { t: world.t, kn: 0, leeway: 0 };
   }
@@ -342,20 +343,20 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     // Drifting, she goes at the line's rate along its angle; under way, by the log ahead and the leeway across.
     const lw = (r.log.leeway * Math.PI) / 180;
     const out = r.out ?? { run: 0, course: 0 }, dist = dt * (1 + out.run);
-    const u = r.log.drift ? r.log.kn * KNOT * Math.cos(lw) : r.log.kn * KNOT, v = r.log.drift ? r.log.kn * KNOT * Math.sin(lw) : u * Math.tan(lw);
+    const u = r.log.drift ? r.log.kn * KNOT * Maths.cos(lw) : r.log.kn * KNOT, v = r.log.drift ? r.log.kn * KNOT * Maths.sin(lw) : u * Maths.tan(lw);
     const h = ((s.heading + out.course) * Math.PI) / 180;
-    r.x += (u * Math.sin(h) + v * Math.cos(h)) * dist;
-    r.y += (u * Math.cos(h) - v * Math.sin(h)) * dist;
-    if (r.doubt) r.doubt.run += Math.hypot(u, v) * dt;
+    r.x += (u * Maths.sin(h) + v * Maths.cos(h)) * dist;
+    r.y += (u * Maths.cos(h) - v * Maths.sin(h)) * dist;
+    if (r.doubt) r.doubt.run += Maths.hypot(u, v) * dt;
     // The stream as the sailing directions give it, where he reckons her (J7 4), or as he has found it himself on a coast
     // without them (T224): none till then.
     if (world.coast) { const c = setAllowed(world); r.x += c.east * dt; r.y += c.north * dt; }
   }
   const turned = events.some((e) => e.type === "ManoeuvreCompleted" && (e.data?.kind === "tack" || e.data?.kind === "wear"));
   const drifting = s.u < DRIFT_BELOW_KN * KNOT, every = drifting ? DRIFT_EVERY : LOG_EVERY;
-  if (turned || world.t - r.log.t >= every - 1e-9 || drifting !== !!r.log.drift || Math.abs(toKnots(drifting ? Math.hypot(s.u, s.v) : s.u) - r.log.kn) > plainChange(r.log.kn)
+  if (turned || world.t - r.log.t >= every - 1e-9 || drifting !== !!r.log.drift || Math.abs(toKnots(drifting ? Maths.hypot(s.u, s.v) : s.u) - r.log.kn) > plainChange(r.log.kn)
     // Drifting, the line's angle is watched: a point's change and it is read again.
-    || (drifting && Math.abs(norm180((Math.atan2(s.v, s.u) * 180) / Math.PI - r.log.leeway)) > POINT)) {
+    || (drifting && Math.abs(norm180((Maths.atan2(s.v, s.u) * 180) / Math.PI - r.log.leeway)) > POINT)) {
     r.log = heave(world);
     if (world.coast) r.out = logOut(world);
     r.unsung = true;
@@ -373,7 +374,7 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     if (off) {
       shiftReckoned(world, off.dx, off.dy);
       if (!off.nearest) r.doubt = { t: world.t, base: off.doubt, run: 0, by: { kind: "lead" } };
-      events.push({ t: world.t, type: "ReckonedByLead", significance: Math.hypot(off.dx, off.dy) >= FAR_OUT ? 2 : 1, data: { dx: off.dx, dy: off.dy, doubt: off.doubt, ...(off.nearest ? { nearest: true } : {}), ...(off.cast?.fathoms != null ? { castFm: off.cast.fathoms, chartFm: off.cast.chart } : {}) } });
+      events.push({ t: world.t, type: "ReckonedByLead", significance: Maths.hypot(off.dx, off.dy) >= FAR_OUT ? 2 : 1, data: { dx: off.dx, dy: off.dy, doubt: off.doubt, ...(off.nearest ? { nearest: true } : {}), ...(off.cast?.fathoms != null ? { castFm: off.cast.fathoms, chartFm: off.cast.chart } : {}) } });
     }
   }
   const turn = (every: number) => Math.floor(world.t / every) !== Math.floor((world.t - dt) / every);
@@ -385,13 +386,13 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
       fixHer(world, fix);
       if (world.coast && was > FIX_TOLD && fix.doubt < was / 2) {
         const dx = fix.x - from.x, dy = fix.y - from.y;
-        events.push({ t: world.t, type: "FixedByLand", significance: 1, data: { marks: fix.marks.map((m) => pointName(world, m)), doubt: fix.doubt, ...(Math.hypot(dx, dy) > CABLE ? { dx, dy } : {}), ...(world.pilot && lightsShow(lightNow(world)) ? { by: "pilot", how: "dark" } : {}) } });
+        events.push({ t: world.t, type: "FixedByLand", significance: 1, data: { marks: fix.marks.map((m) => pointName(world, m)), doubt: fix.doubt, ...(Maths.hypot(dx, dy) > CABLE ? { dx, dy } : {}), ...(world.pilot && lightsShow(lightNow(world)) ? { by: "pilot", how: "dark" } : {}) } });
       }
     } else if (world.coast) {
       const his = world.pilot ? fixByPilot(world) : []; // a pilot judges how far off it is as well (T219)
       events.push(...his);
       // One mark only, or two too nearly in line to cross: the nearest gives him a line to put her on (T226).
-      const near = (his.length ? [] : pointsMadeOut(world)).map((p) => ({ p, d: Math.hypot(p.x - s.x, p.y - s.y) })).sort((a, b) => a.d - b.d)[0];
+      const near = (his.length ? [] : pointsMadeOut(world)).map((p) => ({ p, d: Maths.hypot(p.x - s.x, p.y - s.y) })).sort((a, b) => a.d - b.d)[0];
       const placed = near && placeByBearing(world, near.p, "mark");
       if (placed) events.push(placed);
     }
@@ -418,11 +419,11 @@ function bearingAgrees(world: World, off: number): number {
 export function placeByBearing(world: World, mark: { id: string; x: number; y: number }, how: "light" | "mark", within = Infinity): GameEvent | null {
   const r = world.reckoned, s = ours(world).ship;
   if (!world.coast || !r?.doubt) return null;
-  const range = Math.hypot(mark.x - s.x, mark.y - s.y);
+  const range = Maths.hypot(mark.x - s.x, mark.y - s.y);
   if (range < BEARING_AGREES) return null;
-  const b = Math.round((Math.atan2(mark.x - s.x, mark.y - s.y) * 180) / Math.PI + BEARING_OUT * outBy(world, `bearing:${mark.id}`)), d = { x: Math.sin((b * Math.PI) / 180), y: Math.cos((b * Math.PI) / 180) };
+  const b = Math.round((Maths.atan2(mark.x - s.x, mark.y - s.y) * 180) / Math.PI + BEARING_OUT * outBy(world, `bearing:${mark.id}`)), d = { x: Maths.sin((b * Math.PI) / 180), y: Maths.cos((b * Math.PI) / 180) };
   const off = Math.max(BEARING_AGREES, Math.min(within, (mark.x - r.x) * d.x + (mark.y - r.y) * d.y)); // how far off it he has her, along the line
-  const dx = mark.x - off * d.x - r.x, dy = mark.y - off * d.y - r.y, moved = Math.hypot(dx, dy);
+  const dx = mark.x - off * d.x - r.x, dy = mark.y - off * d.y - r.y, moved = Maths.hypot(dx, dy);
   if (moved < bearingAgrees(world, off)) return null;
   widenDoubt(world, moved);
   shiftReckoned(world, dx, dy);
@@ -435,17 +436,17 @@ export function placeByBearing(world: World, mark: { id: string; x: number; y: n
  */
 function fixByPilot(world: World): GameEvent[] {
   const s = ours(world).ship, r = world.reckoned!, was = doubtOf(world);
-  const near = [...pointsMadeOut(world), ...rocksShowing(world)].map((p) => ({ p, d: Math.hypot(p.x - s.x, p.y - s.y) })).sort((a, b) => a.d - b.d)[0];
+  const near = [...pointsMadeOut(world), ...rocksShowing(world)].map((p) => ({ p, d: Maths.hypot(p.x - s.x, p.y - s.y) })).sort((a, b) => a.d - b.d)[0];
   if (!near || near.d < 1) return [];
   const { p, d } = near, range = d * (1 + JUDGED * outBy(world, `judged:${p.id}`));
   const doubt = Math.max(FIX_DOUBT, (range * JUDGED) / (1 - JUDGED)); // what he judged short may be so much the farther
   if (doubt >= was) return [];
-  const b = Math.round((Math.atan2(p.x - s.x, p.y - s.y) * 180) / Math.PI + BEARING_OUT * outBy(world, `bearing:${p.id}`)), a = (b * Math.PI) / 180;
-  const x = p.x - range * Math.sin(a), y = p.y - range * Math.cos(a), dx = x - r.x, dy = y - r.y;
+  const b = Math.round((Maths.atan2(p.x - s.x, p.y - s.y) * 180) / Math.PI + BEARING_OUT * outBy(world, `bearing:${p.id}`)), a = (b * Math.PI) / 180;
+  const x = p.x - range * Maths.sin(a), y = p.y - range * Maths.cos(a), dx = x - r.x, dy = y - r.y;
   fixHer(world, { t: world.t, x, y, marks: [p.id], doubt });
   if (was <= FIX_TOLD || doubt >= was / 2) return [];
   const how = "breaks" in p && p.breaks ? "breaks" : lightsShow(lightNow(world)) ? "dark" : "day";
-  return [{ t: world.t, type: "FixedByLand", significance: 1, data: { by: "pilot", how, marks: [pointName(world, p.id)], bearing: (b + 360) % 360, nm: range / NAUTICAL_MILE, doubt, ...(Math.hypot(dx, dy) > CABLE ? { dx, dy } : {}) } }];
+  return [{ t: world.t, type: "FixedByLand", significance: 1, data: { by: "pilot", how, marks: [pointName(world, p.id)], bearing: (b + 360) % 360, nm: range / NAUTICAL_MILE, doubt, ...(Maths.hypot(dx, dy) > CABLE ? { dx, dy } : {}) } }];
 }
 
 /** His reckoning starts again from a fix: she is where it puts her, what he keeps in its frame moved with her, his doubt the fix's. */
@@ -473,20 +474,20 @@ export function takeFix(world: World, more: readonly { id: string; x: number; y:
     ...world.objects.filter((o) => !o.motion && list[o.id]?.deck).map((o) => ({ id: o.id, x: o.x, y: o.y, cut: FIX_CUT })),
     ...[...pointsMadeOut(world), ...more].map((p) => ({ ...p, cut: COAST_CUT })),
   ];
-  const bearings = marks.map((o) => ({ o, b: Math.round((Math.atan2(o.x - s.x, o.y - s.y) * 180) / Math.PI + (world.coast ? BEARING_OUT * outBy(world, `bearing:${o.id}`) : 0)) }));
+  const bearings = marks.map((o) => ({ o, b: Math.round((Maths.atan2(o.x - s.x, o.y - s.y) * 180) / Math.PI + (world.coast ? BEARING_OUT * outBy(world, `bearing:${o.id}`) : 0)) }));
   let best: { a: (typeof bearings)[number]; b: (typeof bearings)[number]; square: number } | null = null;
   for (let i = 0; i < bearings.length; i++) {
     for (let j = i + 1; j < bearings.length; j++) {
       const cut = Math.abs(norm180(bearings[i]!.b - bearings[j]!.b));
       const least = Math.max(bearings[i]!.o.cut, bearings[j]!.o.cut);
       if (cut < least || cut > 180 - least) continue;
-      const square = Math.sin((cut * Math.PI) / 180);
+      const square = Maths.sin((cut * Math.PI) / 180);
       if (!best || square > best.square) best = { a: bearings[i]!, b: bearings[j]!, square };
     }
   }
   if (!best) return null;
   const at = crossing(best.a.o, best.a.b, best.b.o, best.b.b);
-  const far = Math.max(Math.hypot(best.a.o.x - s.x, best.a.o.y - s.y), Math.hypot(best.b.o.x - s.x, best.b.o.y - s.y));
+  const far = Math.max(Maths.hypot(best.a.o.x - s.x, best.a.o.y - s.y), Maths.hypot(best.b.o.x - s.x, best.b.o.y - s.y));
   return { t: world.t, x: at.x, y: at.y, marks: [best.a.o.id, best.b.o.id], doubt: Math.max(FIX_DOUBT, (far * BEARING_READ * (world.coast ? 0.5 + BEARING_OUT : 1)) / best.square) };
 }
 
@@ -499,7 +500,7 @@ function pointsMadeOut(world: World): { id: string; x: number; y: number }[] {
   if (!world.coast || (!world.pilot && lightsShow(lightNow(world)))) return [];
   const me = ours(world), eye = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") };
   // At a cove that is on no chart of towns and towers, the points of land that his orders name (T220), when near enough to be told.
-  if (world.coast.name !== BAY_OF_SAINT_BRIEUC) return coastPoints(world).filter((p) => Math.hypot(p.x - eye.x, p.y - eye.y) <= (world.pilot ? PILOT_KNOWS_IT : POINTS_TOLD) && seeingFrom(world, eye, { ...p, height: Math.max(0, -depthAt(world, p)) + POINT_STANDS }).hull > 0);
+  if (world.coast.name !== BAY_OF_SAINT_BRIEUC) return coastPoints(world).filter((p) => Maths.hypot(p.x - eye.x, p.y - eye.y) <= (world.pilot ? PILOT_KNOWS_IT : POINTS_TOLD) && seeingFrom(world, eye, { ...p, height: Math.max(0, -depthAt(world, p)) + POINT_STANDS }).hull > 0);
   return PLACES.map((p) => ({ id: p.id, ...placeAt(world, p.id) })).filter((p) =>
     seeingFrom(world, eye, { ...p, height: Math.max(0, -depthAt(world, p)) + POINT_STANDS }).hull > 0);
 }
@@ -511,8 +512,8 @@ export const pointName = (world: World, id: string) => coastPoints(world).find((
 
 /** Where the lines drawn back from two marks, each on the bearing it was seen at, meet. */
 function crossing(m1: { x: number; y: number }, b1: number, m2: { x: number; y: number }, b2: number): { x: number; y: number } {
-  const d1 = { x: Math.sin((b1 * Math.PI) / 180), y: Math.cos((b1 * Math.PI) / 180) };
-  const d2 = { x: Math.sin((b2 * Math.PI) / 180), y: Math.cos((b2 * Math.PI) / 180) };
+  const d1 = { x: Maths.sin((b1 * Math.PI) / 180), y: Maths.cos((b1 * Math.PI) / 180) };
+  const d2 = { x: Maths.sin((b2 * Math.PI) / 180), y: Maths.cos((b2 * Math.PI) / 180) };
   // She is at m1 − r1·d1 = m2 − r2·d2: solve r1·d1 − r2·d2 = m1 − m2.
   const ex = m1.x - m2.x, ey = m1.y - m2.y;
   const det = -d1.x * d2.y + d2.x * d1.y;
@@ -561,13 +562,13 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number;
   for (let k = all.length - 1; k >= 0 && casts.length < LINE_CASTS; k--) {
     const c = all[k]!, kept = casts.at(-1);
     if (kept && kept.t - c.t > LINE_WITHIN) break;
-    if (!kept || Math.hypot(c.reckoned!.x - kept.reckoned!.x, c.reckoned!.y - kept.reckoned!.y) >= LINE_APART) casts.push(c);
+    if (!kept || Maths.hypot(c.reckoned!.x - kept.reckoned!.x, c.reckoned!.y - kept.reckoned!.y) >= LINE_APART) casts.push(c);
   }
   casts.reverse();
   const first = casts[0]?.reckoned, last = casts.at(-1)?.reckoned;
   // A line of nothing but no bottom has no depths to fix her by: it is no line (21's pickup at seed 3, hove to for the
   // deep-sea lead after a run in that never found bottom).
-  const isLine = casts.length >= LINE_CASTS && casts.at(-1)!.t - casts[0]!.t <= LINE_WITHIN && Math.hypot(last!.x - first!.x, last!.y - first!.y) >= LINE_SPAN
+  const isLine = casts.length >= LINE_CASTS && casts.at(-1)!.t - casts[0]!.t <= LINE_WITHIN && Maths.hypot(last!.x - first!.x, last!.y - first!.y) >= LINE_SPAN
     && casts.some((c) => c.fathoms !== null);
   // No line: the last few casts, however close, can still tell him she is not where he has her, but cannot fix her.
   // A cast that found bottom in the last half hour, a cast of the deep-sea lead hove to among them, is kept beside the
@@ -604,7 +605,7 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number;
   for (let i = -n; i <= n; i++) {
     for (let j = -n; j <= n; j++) {
       const dx = i * LINE_STEP, dy = j * LINE_STEP;
-      if (Math.hypot(dx, dy) > reach) continue;
+      if (Maths.hypot(dx, dy) > reach) continue;
       const sc = score(dx, dy);
       if (sc < LINE_AGREE) agree.push({ dx, dy, s: sc });
     }
@@ -614,14 +615,14 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number;
   // places either side of a cove, or a line along a contour), he keeps his reckoning.
   if (!agree.length) return null;
   const mid = { dx: agree.reduce((a, o) => a + o.dx, 0) / agree.length, dy: agree.reduce((a, o) => a + o.dy, 0) / agree.length };
-  const spread = Math.max(...agree.map((o) => Math.hypot(o.dx - mid.dx, o.dy - mid.dy)));
+  const spread = Math.max(...agree.map((o) => Maths.hypot(o.dx - mid.dx, o.dy - mid.dy)));
   const doubt = spread + LINE_DOUBT;
   // A fix within three cables of his reckoning agrees with it: he leaves her where she is, the surer.
-  if (isLine && doubt < doubtOf(world) / 2) return Math.hypot(mid.dx, mid.dy) < LINE_DOUBT ? { dx: 0, dy: 0, doubt } : { dx: mid.dx, dy: mid.dy, doubt };
+  if (isLine && doubt < doubtOf(world) / 2) return Maths.hypot(mid.dx, mid.dy) < LINE_DOUBT ? { dx: 0, dy: 0, doubt } : { dx: mid.dx, dy: mid.dy, doubt };
   if (!out) return null;
   // Too many places agree to fix her by, and none is where he reckons her: he moves her to the nearest of them, and is
   // no surer of her place than he was ((c): no bottom where he had her at the cove's drying line).
-  const near = agree.reduce((a, o) => (Math.hypot(o.dx, o.dy) < Math.hypot(a.dx, a.dy) ? o : a));
+  const near = agree.reduce((a, o) => (Maths.hypot(o.dx, o.dy) < Maths.hypot(a.dx, a.dy) ? o : a));
   // The cast that disagreed most where he had her, for his words (21: the deep-sea lead's twenty-four fathoms where he
   // had her in fifteen was told as "no bottom"): its depth, or none for no bottom, and the chart's there with the tide.
   const missOf = (c: (typeof line)[number]) => { const ch = chartSays(world, c.at); return c.deeper ? Math.max(0, c.depth - ch) : Math.abs(ch - c.depth); };

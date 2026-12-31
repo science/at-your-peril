@@ -19,6 +19,7 @@
  * Not yet: a rig with spars carried away is judged as if whole; whole presets only, no single
  * sails.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, POINT } from "../core/angles.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { presetArea, presetNames, presetPlan } from "../ship/ship.ts";
@@ -246,7 +247,7 @@ export function stationLimits(world: World, v: Vessel = ours(world), course?: nu
 /** An armed enemy in sight within this (m), he keeps way on the ship: she would be in gunshot in the time it takes to get it on again. ESTIMATE. */
 const ENEMY_NEAR = NAUTICAL_MILE;
 const enemyNear = (world: World, v: Vessel): boolean =>
-  enemiesInSight(world, v).some((o) => armedEnemy(world, v, o) && Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) < ENEMY_NEAR);
+  enemiesInSight(world, v).some((o) => armedEnemy(world, v, o) && Maths.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) < ENEMY_NEAR);
 
 /**
  * Fighting sail (T80; the-opposing-captain.md, "Its sail"): topsails, jib and spanker, the courses hauled up. The

@@ -4,6 +4,7 @@
  * veering, the spring's broadside); the first lieutenant has the hands (bending, the capstan, slipping, cutting, the
  * boats). The work itself is `src/orders/anchors.ts`.
  */
+import * as Maths from "../core/maths.ts";
 import { setTowards } from "../orders/tide-set.ts";
 import { rocky, bottomAt, depthAt } from "../coast/coast.ts";
 import { courseWords, norm360 } from "../core/angles.ts";
@@ -354,7 +355,7 @@ function springAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   }
   const t = world.ships.find((x) => x.id === o.target)?.ship ?? world.objects.find((x) => x.id === o.target);
   if (!t) return `${MASTER}I cannot see her from here, sir.`;
-  const bearing = norm360((Math.atan2(t.x - v.ship.x, t.y - v.ship.y) * 180) / Math.PI);
+  const bearing = norm360((Maths.atan2(t.x - v.ship.x, t.y - v.ship.y) * 180) / Math.PI);
   const r = bearOn(world, v, a.id, bearing);
   if (r.ok) return `${MASTER}Aye aye, sir: I'll work the spring until the ${r.side} broadside bears.`;
   return r.why === "cannot bear"

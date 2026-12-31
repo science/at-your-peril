@@ -15,6 +15,7 @@
  * with her roll). It keeps no state and draws on no chance; the sailing forces do not feel it (the
  * hull's added resistance in a head sea stands for what pitching costs her).
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, toRad } from "../core/angles.ts";
 import { G } from "../core/units.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
@@ -49,7 +50,7 @@ export function pitchAmplitude(waveHeight: number, heading: number, seaFrom: num
   const length = (G * T * T) / (2 * Math.PI);
   const slope = (Math.PI * waveHeight / length) * (180 / Math.PI);
   const cut = Math.min(1, length / (SPAN * cls.hull.lwl));
-  const endOn = Math.abs(Math.cos(toRad(norm180(heading - seaFrom))));
+  const endOn = Math.abs(Maths.cos(toRad(norm180(heading - seaFrom))));
   return Math.min(MAX_PITCH, slope * cut * (ABEAM + (1 - ABEAM) * endOn));
 }
 
@@ -63,7 +64,7 @@ const MOST_ENCOUNTER = 4;
  */
 export function encounterPeriod(seaPeriod: number, speed: number, heading: number, seaFrom: number): number {
   const w = (2 * Math.PI) / seaPeriod;
-  const we = Math.abs(w + (w * w * speed * Math.cos(toRad(norm180(heading - seaFrom)))) / G);
+  const we = Math.abs(w + (w * w * speed * Maths.cos(toRad(norm180(heading - seaFrom)))) / G);
   return Math.min(MOST_ENCOUNTER * seaPeriod, (2 * Math.PI) / Math.max(we, 1e-9));
 }
 
@@ -91,9 +92,9 @@ export function pitchAt(t: number, cls: ShipClass, ship: ShipState, env: Env, id
   const period = (2 * Math.PI) / w;
   if (a0 === 0) return { angle: 0, rate: 0, amplitude: 0, period };
   const wm = (2 * Math.PI) / sea / WANDER_PITCHES;
-  const env1 = 1 - WANDER + WANDER * Math.sin(wm * t + p2);
-  const dEnv = WANDER * wm * Math.cos(wm * t + p2);
-  const s = Math.sin(phase), co = Math.cos(phase);
+  const env1 = 1 - WANDER + WANDER * Maths.sin(wm * t + p2);
+  const dEnv = WANDER * wm * Maths.cos(wm * t + p2);
+  const s = Maths.sin(phase), co = Maths.cos(phase);
   return { angle: a0 * env1 * s, rate: a0 * (dEnv * s + env1 * w * co), amplitude: a0 * env1, period };
 }
 
@@ -106,7 +107,7 @@ const MOST_DRIVE_LOST = 0.08;
  * swing fore and aft; nothing with the sea abeam or abaft.
  */
 export function pitchDriveLoss(cls: ShipClass, ship: ShipState, env: Env): number {
-  const head = Math.cos(toRad(norm180(ship.heading - env.wind.dir)));
+  const head = Maths.cos(toRad(norm180(ship.heading - env.wind.dir)));
   if (head <= 1e-9 || env.waveHeight <= 0) return 0;
   return Math.min(MOST_DRIVE_LOST, DRIVE_PER_DEGREE * pitchAmplitude(env.waveHeight, ship.heading, env.wind.dir, cls) * head);
 }

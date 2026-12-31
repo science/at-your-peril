@@ -1,4 +1,5 @@
 /** The sea that a lesson is played on: HMS Pelican, the brig-sloop of the first command, off Plymouth on a clear morning, with her own people aboard. */
+import * as Maths from "../core/maths.ts";
 import { knots } from "../core/units.ts";
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
 import { lieTo } from "../exercise/trials.ts";
@@ -30,6 +31,6 @@ export function seaOf(o: Sea): World {
   return w;
 }
 /** So many cables from where she begins, on such a bearing. */
-export const at = (deg: number, cables: number): { x: number; y: number } => ({ x: Math.round(Math.sin((deg * Math.PI) / 180) * cables * 185.2), y: Math.round(Math.cos((deg * Math.PI) / 180) * cables * 185.2) });
+export const at = (deg: number, cables: number): { x: number; y: number } => ({ x: Math.round(Maths.sin((deg * Math.PI) / 180) * cables * 185.2), y: Math.round(Maths.cos((deg * Math.PI) / 180) * cables * 185.2) });
 export const kn = knots;
 export const shipOf = ours;

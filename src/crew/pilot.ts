@@ -9,6 +9,7 @@
  * wrong side. The mark is rounded when she crosses its rounding ray the right way round
  * (src/core/marks.ts), the same test the sea-trials judge uses.
  */
+import * as Maths from "../core/maths.ts";
 import { BECALMED } from "../weather/beaufort.ts";
 import { norm180 } from "../core/angles.ts";
 import { lineCrossing, rayCrossing, type Hand } from "../core/marks.ts";
@@ -122,7 +123,7 @@ export function followRoute(crew: CrewState, legs: RouteLeg[], opts: { lane?: nu
 }
 
 const startNet = (leg: RouteLeg | undefined) => (leg?.kind === "round" ? leg.net ?? 0 : 0);
-const along = (p: Pt, bearing: number, d: number): Pt => ({ x: p.x + d * Math.sin((bearing * Math.PI) / 180), y: p.y + d * Math.cos((bearing * Math.PI) / 180) });
+const along = (p: Pt, bearing: number, d: number): Pt => ({ x: p.x + d * Maths.sin((bearing * Math.PI) / 180), y: p.y + d * Maths.cos((bearing * Math.PI) / 180) });
 
 /**
  * One step of the route, before the ship is stepped. Crossings are tracked every step; the
@@ -140,7 +141,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
       task.net += rayCrossing(leg.mark, leg.ray, leg.side, prev, pos);
       done = task.net >= 1;
     } else if (leg.kind === "line") done = lineCrossing(leg.a, leg.b, prev, pos) === leg.toward;
-    else if (leg.kind === "reach") done = Math.hypot(pos.x - leg.point.x, pos.y - leg.point.y) < leg.arrival || (!!leg.turning && !!leg.from && passed(leg.from, leg.point, pos));
+    else if (leg.kind === "reach") done = Maths.hypot(pos.x - leg.point.x, pos.y - leg.point.y) < leg.arrival || (!!leg.turning && !!leg.from && passed(leg.from, leg.point, pos));
     else if (steer && stopsAt(ship, leg, env)) {
       crew.manoeuvre = startHeaveTo(ship, env, crew.weatherliness.closeHauledTwa);
       done = true;
@@ -214,7 +215,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   // Working up to a line, keep within its ends rather than standing off across the wind. Beyond the channel's edge and
   // standing back into it, she stands on: the open water's lane would put her about again at once, on the spot.
   const back = now.kind === "reach" && now.channel !== undefined && now.from ? besideLeg(ship, now.from, now.point) : null;
-  const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : back && back.across * back.going < 0 ? Infinity : task.lane;
+  const lane = now.kind === "line" ? Math.max(LINE_LANE, Maths.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : back && back.across * back.going < 0 ? Infinity : task.lane;
   navigateTo(crew, ship, env, task.aim, lane, cls);
   return events;
 }
@@ -236,8 +237,8 @@ function outOfChannel(crew: CrewState, ship: ShipState, env: Env, from: Pt, to: 
 
 /** How far she lies to the left of the leg `from`–`to` (m), and how much of her heading takes her to the left of it (-1 to 1). */
 function besideLeg(ship: ShipState, from: Pt, to: Pt): { across: number; going: number } {
-  const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, h = (ship.heading * Math.PI) / 180;
-  return { across: (ship.x - from.x) * nx + (ship.y - from.y) * ny, going: Math.sin(h) * nx + Math.cos(h) * ny };
+  const dx = to.x - from.x, dy = to.y - from.y, len = Maths.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, h = (ship.heading * Math.PI) / 180;
+  return { across: (ship.x - from.x) * nx + (ship.y - from.y) * ny, going: Maths.sin(h) * nx + Maths.cos(h) * ny };
 }
 
 /**
@@ -248,7 +249,7 @@ function besideLeg(ship: ShipState, from: Pt, to: Pt): { across: number; going: 
 function stopsAt(ship: ShipState, leg: Extract<RouteLeg, { kind: "heave-to" }>, env: Env): boolean {
   const h = (ship.heading * Math.PI) / 180;
   const dx = leg.point.x - ship.x, dy = leg.point.y - ship.y;
-  const ahead = dx * Math.sin(h) + dy * Math.cos(h), abeam = dx * Math.cos(h) - dy * Math.sin(h);
+  const ahead = dx * Maths.sin(h) + dy * Maths.cos(h), abeam = dx * Maths.cos(h) - dy * Maths.sin(h);
   return Math.abs(abeam) <= leg.within && ahead <= heaveToCarry(ship, env) && ahead >= -leg.within;
 }
 
@@ -269,7 +270,7 @@ function stopsAt(ship: ShipState, leg: Extract<RouteLeg, { kind: "heave-to" }>, 
  * Returns false when this does not apply.
  */
 function beatRound(crew: CrewState, task: RouteTask, ship: ShipState, env: Env, leg: Extract<RouteLeg, { kind: "round" }>, pos: Pt, cls?: ShipClass): boolean {
-  const d = Math.hypot(pos.x - leg.mark.x, pos.y - leg.mark.y);
+  const d = Maths.hypot(pos.x - leg.mark.x, pos.y - leg.mark.y);
   const { closeHauledTwa, madeGoodTwa } = crew.weatherliness;
   const way = leg.side === "larboard" ? -1 : 1; // anticlockwise (bearings from the mark falling) or clockwise
   const want = bearingTo(leg.mark, pos) + way * 90;
@@ -278,10 +279,10 @@ function beatRound(crew: CrewState, task: RouteTask, ship: ShipState, env: Env, 
     return false;
   }
   const tack = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1; // +1: the wind on her starboard side
-  const goodness = (t: number) => Math.cos(((env.wind.dir - t * closeHauledTwa - want) * Math.PI) / 180);
+  const goodness = (t: number) => Maths.cos(((env.wind.dir - t * closeHauledTwa - want) * Math.PI) / 180);
   const stand = { kind: "wind" as const, twa: tack * closeHauledTwa };
   const j = task.judged;
-  if (!j || Math.hypot(pos.x - j.at.x, pos.y - j.at.y) >= JUDGE_EVERY) {
+  if (!j || Maths.hypot(pos.x - j.at.x, pos.y - j.at.y) >= JUDGE_EVERY) {
     task.judged = { at: pos, go: judgeTurn(crew, ship, env, leg, stand, goodness(-tack) > goodness(tack) + TACK_MARGIN, cls) };
   }
   if (task.judged!.go) {
@@ -321,8 +322,8 @@ function judgeTurn(crew: CrewState, ship: ShipState, env: Env, leg: Extract<Rout
 function passes(ship: ShipState, heading: number, point: Pt, length: number): number {
   const h = (heading * Math.PI) / 180;
   const dx = point.x - ship.x, dy = point.y - ship.y;
-  const along = Math.max(0, Math.min(length, dx * Math.sin(h) + dy * Math.cos(h)));
-  return Math.hypot(dx - along * Math.sin(h), dy - along * Math.cos(h));
+  const along = Math.max(0, Math.min(length, dx * Maths.sin(h) + dy * Maths.cos(h)));
+  return Maths.hypot(dx - along * Maths.sin(h), dy - along * Maths.cos(h));
 }
 
 /**
@@ -335,9 +336,9 @@ function beatTarget(leg: RouteLeg, pos: Pt, env: Env, madeGoodTwa: number, beati
   const up = (env.wind.dir * Math.PI) / 180;
   if (leg.kind === "line") {
     if (sideOf(leg.a, leg.b, pos) === leg.toward) return null;
-    const dx = leg.b.x - leg.a.x, dy = leg.b.y - leg.a.y, len = Math.hypot(dx, dy);
-    const facing = (leg.toward * (-dy * Math.sin(up) + dx * Math.cos(up))) / len; // the far side's normal toward the wind
-    if (facing < Math.cos((LINE_FACING * Math.PI) / 180)) return null;
+    const dx = leg.b.x - leg.a.x, dy = leg.b.y - leg.a.y, len = Maths.hypot(dx, dy);
+    const facing = (leg.toward * (-dy * Maths.sin(up) + dx * Maths.cos(up))) / len; // the far side's normal toward the wind
+    if (facing < Maths.cos((LINE_FACING * Math.PI) / 180)) return null;
     const middle = { x: (leg.a.x + leg.b.x) / 2, y: (leg.a.y + leg.b.y) / 2 };
     const short = Math.abs(((pos.x - leg.a.x) * dy - (pos.y - leg.a.y) * dx) / len);
     const back = { x: middle.x + (dy / len) * leg.toward * FALL_BACK, y: middle.y - (dx / len) * leg.toward * FALL_BACK };
@@ -354,8 +355,8 @@ function beatTarget(leg: RouteLeg, pos: Pt, env: Env, madeGoodTwa: number, beati
  * the narrows' buoys, is reached, not beaten to (with 10 degrees more, the narrows' par took 2 h 40 min).
  */
 function markBeat(mark: Pt, clearance: number, pos: Pt, env: Env, madeGoodTwa: number, beating = false): Beat | null {
-  const up = (env.wind.dir * Math.PI) / 180, square = { x: Math.cos(up), y: -Math.sin(up) };
-  if (Math.hypot(pos.x - mark.x, pos.y - mark.y) <= CLOSE_ABOARD * clearance) return null;
+  const up = (env.wind.dir * Math.PI) / 180, square = { x: Maths.cos(up), y: -Maths.sin(up) };
+  if (Maths.hypot(pos.x - mark.x, pos.y - mark.y) <= CLOSE_ABOARD * clearance) return null;
   const target = along(mark, env.wind.dir, clearance);
   // Already beating up to it, he judges the lay line himself (laid) until the point to windward of it is well out of
   // the dead angle: the mark comes out of it first, and at the table's lay line a puff took her to plain steering for
@@ -380,7 +381,7 @@ function laid(crew: CrewState, task: RouteTask, ship: ShipState, env: Env, beat:
   if (!fetches(pos, table, beat, env, -LAY_NEAR)) return false;
   if (!cls) return fetches(pos, table, beat, env);
   const j = task.laid;
-  if (j && Math.hypot(pos.x - j.at.x, pos.y - j.at.y) < JUDGE_EVERY) return j.go;
+  if (j && Maths.hypot(pos.x - j.at.x, pos.y - j.at.y) < JUDGE_EVERY) return j.go;
   const after = lookAhead(ship, crew.helm, cls, env, { kind: "manoeuvre", begin: (s, h) => goAbout(s, h, cls, env, closeHauledTwa, crew.boat) }, beat.ends ?? beat.target, TURN_AHEAD, SETTLE);
   const go = (after.turned === undefined ? fetches(pos, table, beat, env) : fetches(after.at, after.track, beat, env)) && (!beat.ends || after.nearest >= END_SAFE);
   task.laid = { at: pos, go };
@@ -395,11 +396,11 @@ function layShort(crew: CrewState, ship: ShipState, env: Env, beat: Beat): numbe
   if (!beat.ends) return Infinity;
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1, mg = crew.weatherliness.madeGoodTwa;
   const on = ((env.wind.dir - side * mg) * Math.PI) / 180, other = env.wind.dir + side * mg;
-  const [a, b] = beat.ends, len = Math.hypot(b.x - a.x, b.y - a.y);
+  const [a, b] = beat.ends, len = Maths.hypot(b.x - a.x, b.y - a.y);
   const shortOf = (p: Pt) => ((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / len;
   const here = Math.sign(shortOf(ship));
   for (let d = 0; d <= LAY_LOOK; d += LAY_STEP) {
-    const p = { x: ship.x + d * Math.sin(on), y: ship.y + d * Math.cos(on) };
+    const p = { x: ship.x + d * Maths.sin(on), y: ship.y + d * Maths.cos(on) };
     if (Math.sign(shortOf(p)) !== here) return Infinity;
     if (fetches(p, other, beat, env)) return Math.abs(shortOf(p));
   }
@@ -420,13 +421,13 @@ function fetchesOnThisBoard(crew: CrewState, ship: ShipState, env: Env, beat: Be
 function crossesBetween(ship: ShipState, env: Env, beat: Beat, clear = LINE_END_CLEAR, headed = 0): boolean {
   if (!beat.ends) return false;
   const g = groundVelocity(ship, env.current);
-  const speed = Math.hypot(g.east, g.north);
+  const speed = Maths.hypot(g.east, g.north);
   if (speed < 0.1) return false;
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
-  const turn = (-side * headed * Math.PI) / 180, c = Math.cos(turn), sn = Math.sin(turn);
+  const turn = (-side * headed * Math.PI) / 180, c = Maths.cos(turn), sn = Maths.sin(turn);
   // A compass turn of `turn` (clockwise positive) of the track (east, north).
   const [a, b] = beat.ends, d = { x: (g.east * c + g.north * sn) / speed, y: (g.north * c - g.east * sn) / speed };
-  const ex = b.x - a.x, ey = b.y - a.y, len = Math.hypot(ex, ey);
+  const ex = b.x - a.x, ey = b.y - a.y, len = Maths.hypot(ex, ey);
   const den = d.x * ey - d.y * ex;
   if (Math.abs(den) < 1e-6) return false;
   const rx = a.x - ship.x, ry = a.y - ship.y;
@@ -440,7 +441,7 @@ function crossesBetween(ship: ShipState, env: Env, beat: Beat, clear = LINE_END_
  * she is going) lies that much further off the wind than her track. A line already behind her is fetched.
  */
 function fetches(at: Pt, track: number, beat: Beat, env: Env, slack = 0): boolean {
-  const h = (track * Math.PI) / 180, d = { x: Math.sin(h), y: Math.cos(h) };
+  const h = (track * Math.PI) / 180, d = { x: Maths.sin(h), y: Maths.cos(h) };
   const a = d.x * beat.along.x + d.y * beat.along.y >= 0 ? beat.along : { x: -beat.along.x, y: -beat.along.y };
   const cross = (p: Pt, q: Pt) => p.x * q.y - p.y * q.x;
   const dxa = cross(d, a);
@@ -474,7 +475,7 @@ function aimFor(leg: RouteLeg, pos: Pt): Pt {
       // Through the nearest point of the middle of the line, clear of the boats at its ends,
       // to a point a cable beyond it. Already beyond it without having crossed between the
       // ends: back to a cable short of it first, to come at it again.
-      const dx = leg.b.x - leg.a.x, dy = leg.b.y - leg.a.y, len = Math.hypot(dx, dy);
+      const dx = leg.b.x - leg.a.x, dy = leg.b.y - leg.a.y, len = Maths.hypot(dx, dy);
       const m = Math.min(0.5, Math.max(LINE_MARGIN, LINE_END_CLEAR / len)); // a narrow gate: near its middle
       const f = Math.max(m, Math.min(1 - m, ((pos.x - leg.a.x) * dx + (pos.y - leg.a.y) * dy) / (len * len)));
       const p = { x: leg.a.x + f * dx, y: leg.a.y + f * dy };
@@ -485,7 +486,7 @@ function aimFor(leg: RouteLeg, pos: Pt): Pt {
       }
       // Through that point and a little on, along her line of approach: if she can lay it she
       // steers straight through; if not, she beats up to it.
-      const d = Math.hypot(p.x - pos.x, p.y - pos.y) || 1;
+      const d = Maths.hypot(p.x - pos.x, p.y - pos.y) || 1;
       return { x: p.x + ((p.x - pos.x) / d) * LINE_CARRY, y: p.y + ((p.y - pos.y) / d) * LINE_CARRY };
     }
     case "reach":
@@ -531,7 +532,7 @@ export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: P
 export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass, laid?: () => boolean): void {
   const { closeHauledTwa, madeGoodTwa } = crew.weatherliness;
   const bearing = bearingTo(ship, target);
-  const dist = Math.hypot(target.x - ship.x, target.y - ship.y);
+  const dist = Maths.hypot(target.x - ship.x, target.y - ship.y);
   const markTwa = norm180(env.wind.dir - bearing);
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   const fetchOn = Math.abs(markTwa) >= madeGoodTwa ? Math.sign(markTwa) : 0;
@@ -540,7 +541,7 @@ export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt,
     return;
   }
   const standingAway = markTwa * side < 0;
-  const outOfLane = standingAway && dist * Math.sin((Math.abs(markTwa) * Math.PI) / 180) > lane;
+  const outOfLane = standingAway && dist * Maths.sin((Math.abs(markTwa) * Math.PI) / 180) > lane;
   // Going onto the other tack from far off the wind, goAbout wears her: the shorter turn (T46). Within the lane she
   // luffs up on the tack she is on, which is shorter still: the point in the dead angle wants one tack either way.
   // Given his own judgement of the lay line (T64), he tacks by that and not by the table's angle.

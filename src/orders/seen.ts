@@ -10,6 +10,7 @@
  * glass to show men on her deck (HOLES_SEEN_RANGE): leaving her guns when a group of hers breaks, her deck emptying when
  * most of them have gone below (the share at which a captain of ordinary resolve strikes, strike.ts).
  */
+import * as Maths from "../core/maths.ts";
 import { gunsWait } from "./boarding.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { clarity, vesselTarget } from "./clarity.ts";
@@ -105,7 +106,7 @@ export function watchHerFires(world: World, burning: GameEvent[]): GameEvent[] {
 
 /** Whether she is near enough, and clear enough, for our officers to make out her harm. */
 function makesOut(world: World, us: Vessel, her: Vessel): boolean {
-  const d = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y);
+  const d = Maths.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y);
   return d <= DETAIL_RANGE && clarity(world, us, "deck", vesselTarget(her)) > 0;
 }
 
@@ -134,7 +135,7 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
     }
   }
   if (!s.low && wellFeet(her) >= LOW_FEET) { water.push({ what: "low" }); s.low = true; }
-  const d = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), people = d <= HOLES_SEEN_RANGE ? peopleStage(world, her) : 0;
+  const d = Maths.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), people = d <= HOLES_SEEN_RANGE ? peopleStage(world, her) : 0;
   if (people > (s.people ?? 0)) { fire.push({ what: "people", stage: people as 1 | 2 }); s.people = people as 1 | 2; }
   // Her captain carried below, as a glass shows her quarterdeck (T139 part 4).
   if (d <= HOLES_SEEN_RANGE && captainOf(her)?.down && !s.captain) { fire.push({ what: "captain" }); s.captain = true; }
@@ -232,7 +233,7 @@ const unhurt = (e: GameEvent): boolean => Object.entries(e.data ?? {}).every(([k
 
 /** The first lieutenant's report of how she looks: her sails shot away and split, masts gone, her fire, her trim, men falling. */
 function howSheLooks(world: World, us: Vessel, her: Vessel, s: SeenOfHer): GameEvent {
-  const d = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), r = her.rulings!;
+  const d = Maths.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), r = her.rulings!;
   const { away, split, masts, hulled, holed, wounded, rigging, scored } = herHarm(her, d);
   const down = (r.killed ?? 0) + (r.wounded ?? 0), close = d <= MEN_SEEN_RANGE;
   const men = close && down > (s.menSeen ?? 0);

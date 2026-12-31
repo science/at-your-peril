@@ -17,6 +17,7 @@
  * What is SOURCED is the habit: armed vessels came out of the ports by day to look at a cruiser and to protect the coasters,
  * and ran back under batteries or ashore when chased (docs/references/first-command-setting.md, particular-service.md).
  */
+import * as Maths from "../core/maths.ts";
 import { easySail } from "../ship/ship.ts";
 import { CHALLENGE_RANGE } from "./private-signal.ts";
 import { bearingTo, headingToMake, rangeTo, relativeBearing, type Pt } from "../core/relative.ts";
@@ -156,7 +157,7 @@ export function sailingTime(world: World, v: Vessel, from: Pt, to: Pt): number {
   if (d < 1) return 0;
   const off = Math.abs(norm180(bearingTo(from, to) - world.wind.meanDir)), good = v.crew.weatherliness.madeGoodTwa;
   if (off >= good) return d / bestSpeed(world, v, off);
-  return (d * Math.cos((off * Math.PI) / 180)) / (bestSpeed(world, v, 0) * Math.cos((good * Math.PI) / 180));
+  return (d * Maths.cos((off * Math.PI) / 180)) / (bestSpeed(world, v, 0) * Maths.cos((good * Math.PI) / 180));
 }
 
 /**
@@ -194,7 +195,7 @@ function carry(world: World, v: Vessel, x: SortieShip, plan: string): void {
 
 /** Whether a course runs her into water too shoal within two cables or so. */
 const shoalOn = (world: World, v: Vessel, heading: number, within = 400): boolean =>
-  [100, 200, 300, 400].some((m) => m <= within && depthAt(world, { x: v.ship.x + m * Math.sin((heading * Math.PI) / 180), y: v.ship.y + m * Math.cos((heading * Math.PI) / 180) }) < v.cls.hull.draught + UNDER_KEEL);
+  [100, 200, 300, 400].some((m) => m <= within && depthAt(world, { x: v.ship.x + m * Maths.sin((heading * Math.PI) / 180), y: v.ship.y + m * Maths.cos((heading * Math.PI) / 180) }) < v.cls.hull.draught + UNDER_KEEL);
 
 /** The course with the longest run of deep water ahead of it, up to six cables, and of those as good the nearest to hers: out from among rocks. */
 function clearest(world: World, v: Vessel): number {
@@ -203,7 +204,7 @@ function clearest(world: World, v: Vessel): number {
   for (let d = 0; d <= 180; d += 15) for (const h of [norm360(s.heading + d), norm360(s.heading - d)]) {
     if (Math.abs(norm180(h - world.wind.meanDir)) < close) continue;
     let run = 0;
-    while (run < 6 * CABLE && depthAt(world, { x: s.x + (run + 100) * Math.sin((h * Math.PI) / 180), y: s.y + (run + 100) * Math.cos((h * Math.PI) / 180) }) >= v.cls.hull.draught + UNDER_KEEL) run += 100;
+    while (run < 6 * CABLE && depthAt(world, { x: s.x + (run + 100) * Maths.sin((h * Math.PI) / 180), y: s.y + (run + 100) * Maths.cos((h * Math.PI) / 180) }) >= v.cls.hull.draught + UNDER_KEEL) run += 100;
     if (run - 2 * d > most) { most = run - 2 * d; best = Math.round(h); }
   }
   return best;
@@ -432,7 +433,7 @@ function sails(world: World, v: Vessel, x: SortieShip, lead: Vessel): void {
   if (s.mood === "following" && x.part !== "scout") { carry(world, v, x, all); steerFor(world, v, x, us.ship); firesAsTheyBear(world, v, x); return; }
   // Looking; and the chasse-marée whenever the others are at it: a little to windward of the leader and no nearer than he, out of the way of shot.
   if (x.part === "scout" && s.mood !== "looking") {
-    const w = (world.wind.meanDir * Math.PI) / 180, p = { x: lead.ship.x + 0.4 * NAUTICAL_MILE * Math.sin(w), y: lead.ship.y + 0.4 * NAUTICAL_MILE * Math.cos(w) };
+    const w = (world.wind.meanDir * Math.PI) / 180, p = { x: lead.ship.x + 0.4 * NAUTICAL_MILE * Maths.sin(w), y: lead.ship.y + 0.4 * NAUTICAL_MILE * Maths.cos(w) };
     carry(world, v, x, all);
     if (rangeTo(v.ship, p) > 500) steerFor(world, v, x, p); else lieBy(world, v, x);
     return;
@@ -449,7 +450,7 @@ function beachFor(world: World, v: Vessel): { heading: number; m: number } | nul
   for (let h = 0; h < 360; h += 15) {
     if (Math.abs(norm180(h - world.wind.meanDir)) < close) continue;
     for (let m = 100; m <= 2800; m += 100) {
-      const p = { x: v.ship.x + m * Math.sin((h * Math.PI) / 180), y: v.ship.y + m * Math.cos((h * Math.PI) / 180) };
+      const p = { x: v.ship.x + m * Maths.sin((h * Math.PI) / 180), y: v.ship.y + m * Maths.cos((h * Math.PI) / 180) };
       if (depthAt(world, p) < v.cls.hull.draught - 0.5) { if (!best || m < best.m) best = { heading: h, m }; break; }
     }
   }

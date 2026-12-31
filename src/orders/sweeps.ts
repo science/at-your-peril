@@ -29,6 +29,7 @@
  *
  * `v.sweeps` is absent until her sweeps are first ordered out, so a game with none is unchanged.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { desiredHeading } from "../crew/helmsman.ts";
 import { KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -171,13 +172,13 @@ function backing(world: World, v: Vessel): { push: number; drag: number } {
 /** How far she runs on (m) from the way she has (m/s) once the men back water: her own resistance, the blades and the push together. */
 export function carries(world: World, v: Vessel, u: number = v.ship.u): number {
   const b = backing(world, v), k = v.cls.hull.resistanceCoeff + b.drag, m = v.cls.hull.displacement * (1 + v.cls.hull.addedMassSurge);
-  return u <= 0 || b.push <= 0 ? 0 : (m / (2 * k)) * Math.log(1 + (k * u * u) / b.push);
+  return u <= 0 || b.push <= 0 ? 0 : (m / (2 * k)) * Maths.log(1 + (k * u * u) / b.push);
 }
 
 /** With this long (s) before the sweeps are out, how far she runs on by the way she has (m), and carries after they back water. */
 export function runsOn(world: World, v: Vessel): number {
   const wait = Math.max(0, v.sweeps!.ready - world.t), k = v.cls.hull.resistanceCoeff / (v.cls.hull.displacement * (1 + v.cls.hull.addedMassSurge)), u = Math.max(0, v.ship.u);
-  const by = Math.log(1 + k * u * wait) / k;
+  const by = Maths.log(1 + k * u * wait) / k;
   return by + carries(world, v, u / (1 + k * u * wait));
 }
 
@@ -467,7 +468,7 @@ function pull(world: World, v: Vessel): void {
   if (s.side && Math.abs(err) < 90) delete s.side;
   // Hove to, her head is let fall where it will: they only take the way off her.
   const turn = v.crew.manoeuvre?.kind === "heave-to" ? 0 : s.side ?? Math.max(-1, Math.min(1, err / TURN_FULL));
-  const h = (ship.heading * Math.PI) / 180, ahead = { x: Math.sin(h), y: Math.cos(h) }, starboard = { x: Math.cos(h), y: -Math.sin(h) };
+  const h = (ship.heading * Math.PI) / 180, ahead = { x: Maths.sin(h), y: Maths.cos(h) }, starboard = { x: Maths.cos(h), y: -Maths.sin(h) };
   // A speed ordered: they pull what holds her at it, harder while she is below it and not at all above.
   if (run !== null && !s.lying && s.backing === undefined && run - v.run <= carries(world, v)) s.backing = v.run + carries(world, v);
   const still = rowed && (lyingOnOars(v) || s.backing !== undefined);

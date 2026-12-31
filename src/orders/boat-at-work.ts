@@ -10,6 +10,7 @@
  *
  * The launch goes for the soldiers in the same way (T289), with a place of her own at the side, forward of the jolly boat's.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -147,7 +148,7 @@ function castOff(world: World, v: Vessel, w: AtWork): void {
 
 /** She is to pull for this point: how far she has to go yet (m). `how`, what she does as she comes to it. */
 export function pullFor(world: World, v: Vessel, to: Pt, how?: AtWork["how"]): number {
-  const w = workOf(v)!, off = Math.hypot(to.x - v.ship.x, to.y - v.ship.y);
+  const w = workOf(v)!, off = Maths.hypot(to.x - v.ship.x, to.y - v.ship.y);
   castOff(world, v, w);
   delete w.home; delete w.how; delete w.hand;
   w.aim = { x: to.x, y: to.y }; w.off = off;
@@ -183,7 +184,7 @@ export function commandAtWork(world: World, v: Vessel, o: BoatOfficer): void {
     o.clear = true;
   }
   if (w.backs) {
-    if (Math.hypot(v.ship.x - w.backs.x, v.ship.y - w.backs.y) < BACKS_OFF) { backWater(world, v); return; }
+    if (Maths.hypot(v.ship.x - w.backs.x, v.ship.y - w.backs.y) < BACKS_OFF) { backWater(world, v); return; }
     delete w.backs;
   }
   if (w.home) { comeHome(world, v, o, w); return; }
@@ -200,7 +201,7 @@ function backWater(world: World, v: Vessel): void {
 /** On her oars: the way she has dies off her. */
 function layOnOars(v: Vessel, w: AtWork): void {
   w.easy = true;
-  v.ship.u *= Math.exp(-DT / 3); v.ship.v *= Math.exp(-DT / 3); v.ship.r = 0;
+  v.ship.u *= Maths.exp(-DT / 3); v.ship.v *= Maths.exp(-DT / 3); v.ship.r = 0;
 }
 
 /** At her place: her head up what sets her off it, stream and wind, and a stroke ahead or astern as it is wanted. She pulls back to it when she is twice as far off as she lets herself lie. */
@@ -208,7 +209,7 @@ function keepPlace(world: World, v: Vessel, o: BoatOfficer, w: AtWork): void {
   const c = streamAt(world, v.ship), at = w.aim!, off = w.off!;
   if (off <= THERE / 2) w.on = true; else if (off > THERE * 1.5) delete w.on;
   if (!w.on) { pull(world, v, o, at, off, true); return; }
-  const a = ((world.wind.meanDir + 180) * Math.PI) / 180, blows = world.wind.meanSpeed * BLOWN, set = { x: c.east + blows * Math.sin(a), y: c.north + blows * Math.cos(a) }, runs = Math.hypot(set.x, set.y);
+  const a = ((world.wind.meanDir + 180) * Math.PI) / 180, blows = world.wind.meanSpeed * BLOWN, set = { x: c.east + blows * Maths.sin(a), y: c.north + blows * Maths.cos(a) }, runs = Maths.hypot(set.x, set.y);
   if (runs < SLACK) { layOnOars(v, w); return; }
   const up = { x: -set.x / runs, y: -set.y / runs }, behind = (at.x - v.ship.x) * up.x + (at.y - v.ship.y) * up.y;
   row(world, v, bearingTo(v.ship, { x: at.x + up.x * AHEAD_OF_HER, y: at.y + up.y * AHEAD_OF_HER }), Math.max(-BACKS_AT, -(c.east * up.x + c.north * up.y) + 2 * CLOSES * behind), w.load);
@@ -223,11 +224,11 @@ export const takesHerLine = (world: World): boolean => ridingToAnchor(ours(world
 /** Home to the ship: round her stern to her own side if she must, up along it, and a line is thrown her. */
 function comeHome(world: World, v: Vessel, o: BoatOfficer, w: AtWork): void {
   const me = ours(world), T = me.ship, half = me.cls.hull.lwl / 2, beam = me.cls.hull.beam / 2;
-  const b = worldToBody(T, v.ship), up = Math.hypot(b.x, b.y) < half + 2 * ROUND_STERN;
+  const b = worldToBody(T, v.ship), up = Maths.hypot(b.x, b.y) < half + 2 * ROUND_STERN;
   // Up with her she takes the side she is on already, if the cutter has not that one.
   if (up && w.hand === undefined && Math.abs(b.y) > beam) w.hand = b.y > 0 ? 1 : -1;
-  const place = berthOf(world, v, w.hand), hand = Math.sign(place.y), out = b.y * hand, off = Math.hypot(b.x - place.x, b.y - place.y);
-  const mine = groundVelocity(v.ship, streamAt(world, v.ship)), hers = groundVelocity(T, streamAt(world, T)), over = Math.hypot(mine.east - hers.east, mine.north - hers.north);
+  const place = berthOf(world, v, w.hand), hand = Math.sign(place.y), out = b.y * hand, off = Maths.hypot(b.x - place.x, b.y - place.y);
+  const mine = groundVelocity(v.ship, streamAt(world, v.ship)), hers = groundVelocity(T, streamAt(world, T)), over = Maths.hypot(mine.east - hers.east, mine.north - hers.north);
   const takes = takesHerLine(world);
   if (takes && off < HEAVE && out > beam && over < HEAVE_SPEED) {
     delete w.home; delete w.hand;
@@ -238,7 +239,7 @@ function comeHome(world: World, v: Vessel, o: BoatOfficer, w: AtWork): void {
   // Her place on the ship's other side, she is not steered for it with the hull between (a newcomer's play, 2026-12-30: pinned against the weather quarter for
   // twenty-six minutes, the ship hove to and making half a knot): round the stern first, or the bow, as to a ship that lies still, and only then up along the side.
   const beside = out > beam;
-  if (!ridingToAnchor(me) && T.u > FOLLOWS && Math.hypot(b.x, b.y) < half + 80 && (beside || b.x < -half)) {
+  if (!ridingToAnchor(me) && T.u > FOLLOWS && Maths.hypot(b.x, b.y) < half + 80 && (beside || b.x < -half)) {
     // Under way: she takes the ship's course on her quarter or her bow, and lets herself be come up with, or pulls up.
     const along = !beside ? -(half + 10) : takes ? place.x : -half, wide = hand * (beam + (takes ? COMES_UP_OUT : STANDS_BY));
     pullAt(world, v, o, to(b.x + AHEAD_OF_HER, Math.abs(b.y - wide) > AHEAD_OF_HER / 2 ? b.y + (Math.sign(wide - b.y) * AHEAD_OF_HER) / 2 : wide), T.u + CLOSES * (along - b.x));
@@ -263,7 +264,7 @@ function hold(world: World, v: Vessel, w: AtWork): void {
   if (w.side) {
     const side = w.side, goal = side.via ?? side.to;
     if (goal) {
-      const dx = goal.x - side.x, dy = goal.y - side.y, d = Math.hypot(dx, dy), step = HAUL_IN * DT;
+      const dx = goal.x - side.x, dy = goal.y - side.y, d = Maths.hypot(dx, dy), step = HAUL_IN * DT;
       if (d > step) { side.x += (dx / d) * step; side.y += (dy / d) * step; }
       else { side.x = goal.x; side.y = goal.y; if (side.via) delete side.via; else delete side.to; }
     }

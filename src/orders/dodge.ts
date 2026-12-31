@@ -11,6 +11,7 @@
  *
  * He turns her on to no shoal: of a rake and the ground, the ground is the worse.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { KNOT, toKnots } from "../core/units.ts";
@@ -59,8 +60,8 @@ export function closesAgain(v: Vessel): boolean {
 }
 /** Whether `seen` would rake `v` were she on this heading, now or within the minute. */
 export function rakedOn(world: World, v: Vessel, seen: ShipSeen, heading: number): boolean {
-  const me = sightOf(world, v, v)!, way = Math.hypot(me.east, me.north), a = (heading * Math.PI) / 180;
-  const f = factsOf({ ...me, heading, east: way * Math.sin(a), north: way * Math.cos(a) }, seen, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
+  const me = sightOf(world, v, v)!, way = Maths.hypot(me.east, me.north), a = (heading * Math.PI) / 180;
+  const f = factsOf({ ...me, heading, east: way * Maths.sin(a), north: way * Maths.cos(a) }, seen, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
   return !!(f.sheRakes ?? f.sheWillRake);
 }
 /** The heading she would go back to, where he would hold the turn for it. */

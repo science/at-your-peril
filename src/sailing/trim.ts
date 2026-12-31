@@ -7,6 +7,7 @@
  * through square, as on a real ship.
  * Fore-and-aft sails: brace is signed, −90..90, + = sheeted to larboard; |brace| ≥ foreAftLimit.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, toRad } from "../core/angles.ts";
 import type { CnTable, RigSpec, SailKind, ShipClass, ShipState, TrimGroupId } from "../ship/types.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
@@ -36,12 +37,12 @@ export function cn(table: CnTable, alpha: number): number {
 /** Unit normal of a sail with the given brace, in body axes (x forward, y starboard). */
 export function sailNormal(brace: number): { x: number; y: number } {
   const b = toRad(brace);
-  return { x: Math.sin(b), y: -Math.cos(b) };
+  return { x: Maths.sin(b), y: -Maths.cos(b) };
 }
 
 /** Forward drive per unit (q·A) for a brace and apparent wind angle. */
 export function driveFactor(table: CnTable, brace: number, awa: number): number {
-  return cn(table, awa - brace) * Math.sin(toRad(brace));
+  return cn(table, awa - brace) * Maths.sin(toRad(brace));
 }
 
 export function braceRange(rig: RigSpec, kind: SailKind): [number, number][] {
@@ -127,7 +128,7 @@ function coarseGrid(table: CnTable, lo: number, hi: number): Grid {
   if (!g) {
     const bs: number[] = [];
     for (let b = lo; b <= hi + 1e-9; b += 2) bs.push(b);
-    g = { b: Float64Array.from(bs), sin: Float64Array.from(bs, (b) => Math.sin(toRad(b))), steep: steepest(table), nearMost: [], nearLeast: [], fine: [] };
+    g = { b: Float64Array.from(bs), sin: Float64Array.from(bs, (b) => Maths.sin(toRad(b))), steep: steepest(table), nearMost: [], nearLeast: [], fine: [] };
     byHi.set(hi, g);
   }
   return g;
@@ -137,7 +138,7 @@ function coarseGrid(table: CnTable, lo: number, hi: number): Grid {
 function fineGrid(lo: number, hi: number, about: number): { b: Float64Array; sin: Float64Array } {
   const bs: number[] = [];
   for (let b = Math.max(lo, about - 2); b <= Math.min(hi, about + 2) + 1e-9; b += 0.25) bs.push(b);
-  return { b: Float64Array.from(bs), sin: Float64Array.from(bs, (b) => Math.sin(toRad(b))) };
+  return { b: Float64Array.from(bs), sin: Float64Array.from(bs, (b) => Maths.sin(toRad(b))) };
 }
 
 /**

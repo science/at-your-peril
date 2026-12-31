@@ -16,6 +16,7 @@
  *
  * The figures and their reasons are in the plan ("B4's figures"), written before the first measure. The dice are `solids.ts`'s own.
  */
+import * as Maths from "../core/maths.ts";
 import { KNOT } from "../core/units.ts";
 import { pointToSegment } from "../core/shapes.ts";
 import { bendingBears, bendingPart, NEW_ROPE_STRETCH, PART_TOGETHER, pressed, ROPE_DAMPING, ropeStrength, shroudsOf } from "../contact/shrouds.ts";
@@ -198,15 +199,15 @@ function seaSwings(world: World, hs: Holds): Map<string, Swing> {
   for (const [key, k] of stiff) {
     const [a, b] = key.split("|").map((id) => shipOf(world, id)!) as [Vessel, Vessel], phase = (hs.phase[key] ??= diceOf(world).next() * 2 * Math.PI);
     const inertia = common(moving(world, a), moving(world, b)) * w * w, share = inertia / (k + inertia);
-    const surge = ((Math.PI * H) / T) * FOLLOWS_SEA.steering * (1 + GROUP * Math.sin((w * world.t) / GROUP_WAVES + 2 * phase)) * share, at = w * world.t + phase;
-    out.set(key, { by: (surge / w) * Math.sin(at), rate: surge * Math.cos(at) });
+    const surge = ((Math.PI * H) / T) * FOLLOWS_SEA.steering * (1 + GROUP * Maths.sin((w * world.t) / GROUP_WAVES + 2 * phase)) * share, at = w * world.t + phase;
+    out.set(key, { by: (surge / w) * Maths.sin(at), rate: surge * Maths.cos(at) });
   }
   return out;
 }
 
 /** A rope, or gear that holds like one: the pull on `a` toward `b` (N east, north). */
 function drawing(world: World, h: Hold, vb: Vessel, A: Moving, B: Moving, p: { x: number; y: number }, q: { x: number; y: number }, sea: Swing, told: Told[], over: Set<Hold>): [number, number] | null {
-  const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1e-9, stretch = d - h.length + sea.by;
+  const dx = q.x - p.x, dy = q.y - p.y, d = Maths.hypot(dx, dy) || 1e-9, stretch = d - h.length + sea.by;
   if (stretch <= 0) return null;
   const pull = h.stiffness * stretch;
   if (pull > h.strength && hurts(world)) {
@@ -225,10 +226,10 @@ function drawing(world: World, h: Hold, vb: Vessel, A: Moving, B: Moving, p: { x
 function pressing(world: World, h: Hold, va: Vessel, vb: Vessel, A: Moving, B: Moving, p: { x: number; y: number }, q: { x: number; y: number }, sea: Swing, told: Told[], over: Set<Hold>): [number, number] | null {
   const pr = h.press!, spar = sparsOf(va.cls, va.ship.sectionsLost);
   if (!spar || spar.end < h.onA[0] - 0.3) { over.add(h); return null; }
-  const c = Math.cos((B.heading * Math.PI) / 180), s = Math.sin((B.heading * Math.PI) / 180);
+  const c = Maths.cos((B.heading * Math.PI) / 180), s = Maths.sin((B.heading * Math.PI) / 180);
   // The way in, in the world's frame: b's axes are ahead (s, c) and starboard (c, -s). The sea works the spar in and out along it.
   const ix = pr.into[0] * s + pr.into[1] * c, iy = pr.into[0] * c - pr.into[1] * s;
-  const dx = p.x - q.x + ix * sea.by, dy = p.y - q.y + iy * sea.by, d = Math.hypot(dx, dy), deep = dx * ix + dy * iy;
+  const dx = p.x - q.x + ix * sea.by, dy = p.y - q.y + iy * sea.by, d = Maths.hypot(dx, dy), deep = dx * ix + dy * iy;
   pr.aside = Math.max(0, deep);
   const u = speedAt(A, p), v = speedAt(B, p), rate = d > 1e-6 ? ((u[0] - v[0] + ix * sea.rate) * dx + (u[1] - v[1] + iy * sea.rate) * dy) / d : 0;
   if (deep <= 0) {
@@ -245,7 +246,7 @@ function pressing(world: World, h: Hold, va: Vessel, vb: Vessel, A: Moving, B: M
   if (hurts(world)) {
     // The spar, bent at the stem by all that stands out, and a jib-boom at the bowsprit's cap.
     const hd = (A.heading * Math.PI) / 180, fx = (-k.push * dx) / d, fy = (-k.push * dy) / d;
-    const bends = bendingPart(fx * Math.sin(hd) + fy * Math.cos(hd), fx * Math.cos(hd) - fy * Math.sin(hd), spar.heightAt(1) - spar.heightAt(0));
+    const bends = bendingPart(fx * Maths.sin(hd) + fy * Maths.cos(hd), fx * Maths.cos(hd) - fy * Maths.sin(hd), spar.heightAt(1) - spar.heightAt(0));
     const breaks = (section: string, lever: number, thick: number) =>
       lever > 0 && bends * lever > bendingBears(thick) * strengthOf(world, va, section) * (va.ship.wounded?.[section] ?? 1);
     const gone = spar.spar === "jib-boom" && breaks("jibboom", h.onA[0] - spar.bowspritEnd, jibBoomThick(va.cls)) ? "jib-boom"
@@ -311,7 +312,7 @@ export function stepCatches(world: World, met: Met): Told[] {
       const hd = (other.ship.heading * Math.PI) / 180, hs = holdsIn(world), first = !hs.met[key], { hooks: hooked } = (hs.met[key] ??= { hooks: hurts(world) && diceOf(world).next() < HOOKS.bowsprit });
       hs.list.push({
         id: hs.next++, kind: "bowsprit", a: own.id, b: other.id, onA: [Math.min(spar.end, on.x), 0], onB: [at.x, at.y], length: 0.5, strength: gearOf(own), stiffness: gearOf(own),
-        since: world.t, strain: 0, peak: 0, press: { mast: m.mast!, into: [n.x * Math.sin(hd) + n.y * Math.cos(hd), n.x * Math.cos(hd) - n.y * Math.sin(hd)], hooked, aside: 0 },
+        since: world.t, strain: 0, peak: 0, press: { mast: m.mast!, into: [n.x * Maths.sin(hd) + n.y * Maths.cos(hd), n.x * Maths.cos(hd) - n.y * Maths.sin(hd)], hooked, aside: 0 },
       });
       if (!first) continue;
       const o = liesOver(lying(own), lying(other)), lies = o ? o.enters : placeOn(other.cls, at.x, at.y);
@@ -436,7 +437,7 @@ function whereToLash(world: World, by: Vessel, other: Vessel, o: { what?: "bowsp
       if (o.mast && !masts.some((m) => m.id === o.mast)) return { why: "mast gone" };
       const near = masts.filter((m) => !o.mast || m.id === o.mast).map((m) => {
         const p = worldToBody(own.ship, bodyToWorld(under.ship, m.x, 0)), x = Math.max(spar.from, Math.min(spar.bowspritEnd, p.x));
-        return { m, x, far: Math.hypot(p.x - x, p.y) };
+        return { m, x, far: Maths.hypot(p.x - x, p.y) };
       }).sort((p, q) => p.far - q.far)[0];
       if (!near) return { why: "mast gone" };
       if (near.far > MOST_TO_MAST) return { why: "mast too far" };
@@ -520,7 +521,7 @@ function stepWork(world: World, hs: Holds): Told[] {
       }
       w.out = 0;
       for (const r of can.slice(0, Math.min(2, GRAPNEL.most - mine.length))) {
-        const p = bodyToWorld(by.ship, r.x, r.y), u = speedAt(A, p), v = speedAt(B, r.at), kn = Math.hypot(u[0] - v[0], u[1] - v[1]) / KNOT;
+        const p = bodyToWorld(by.ship, r.x, r.y), u = speedAt(A, p), v = speedAt(B, r.at), kn = Maths.hypot(u[0] - v[0], u[1] - v[1]) / KNOT;
         const close = Math.min(1, Math.max(0, (GRAPPLE.reach - r.far) / (GRAPPLE.reach / 2))), still = Math.min(1, Math.max(0, (GRAPPLE.maxRelKn - kn) / (GRAPPLE.maxRelKn / 2)));
         if (diceOf(world).next() >= GRAPPLE.hold * close * still) continue;
         const q = worldToBody(other.ship, r.at), first = !mine.length && !hs.list.some((h) => h.kind === "grapnel" && h.a === by.id && h.b === other.id);

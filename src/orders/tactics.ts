@@ -6,6 +6,7 @@
  *
  * Every fact is from the point of view of the first ship, "mine", against the second, "hers".
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { aspect, closestApproach, closingRate, rangeTo, relativeBearing, windwardOf, type Pt } from "../core/relative.ts";
 import { CABLE, KNOT } from "../core/units.ts";
@@ -188,8 +189,8 @@ export function factsOf(me: ShipSeen, her: ShipSeen, wind: { from: number; kn: n
     herBroadside: broadsideAt(her.cls, range),
     myHeel: heelAgainst(me.cls, me.heel, sideToward(me, her), range),
     herHeel: heelAgainst(her.cls, her.heel, sideToward(her, me), range),
-    mySpeedKn: Math.hypot(me.east, me.north) / KNOT,
-    herSpeedKn: Math.hypot(her.east, her.north) / KNOT,
+    mySpeedKn: Maths.hypot(me.east, me.north) / KNOT,
+    herSpeedKn: Maths.hypot(her.east, her.north) / KNOT,
     wind,
   };
 }

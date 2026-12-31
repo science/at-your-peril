@@ -10,6 +10,7 @@
  * - Not seen for two whole signals together: the first lieutenant says so, with where it bore, and what to do if she ought to
  *   see it still (`LightLost`). Told once, till it is seen again.
  */
+import * as Maths from "../core/maths.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { compassWords } from "../core/angles.ts";
 import { rangeWords } from "../core/distance.ts";
@@ -29,7 +30,7 @@ const lostAfter = (): number => 2 * GROUP_EVERY + 60;
 /** How far off the light he has her (m). */
 function reckonedOff(world: World, l: Lantern): number {
   const r = reckonedOf(world);
-  return Math.hypot(l.x - r.x, l.y - r.y);
+  return Maths.hypot(l.x - r.x, l.y - r.y);
 }
 
 /** Whether the air is clear enough for such a light to be seen nearly at its full reach. */

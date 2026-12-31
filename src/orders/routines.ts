@@ -5,6 +5,7 @@
  * steady gives few orders. Where no order fits (raking, bringing the broadside to bear, hauling off)
  * he steers for an aim point himself (decision 4).
  */
+import * as Maths from "../core/maths.ts";
 import { officerToTheRake } from "./remedies.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { bearingTo, relativeBearing, windwardOf } from "../core/relative.ts";
@@ -57,7 +58,7 @@ function issue(l: Look, key: string, specs: OrderSpec[], urgent = false): void {
   if (react && plan.issued !== undefined && !urgent) {
     if (plan.wanting === undefined) {
       const z = Math.max(-2.5, Math.min(2.5, captainDice(l.world, l.v).normal()));
-      plan.wanting = l.world.t + react * Math.exp(REACT_SPREAD * z - REACT_SPREAD ** 2 / 2);
+      plan.wanting = l.world.t + react * Maths.exp(REACT_SPREAD * z - REACT_SPREAD ** 2 / 2);
     }
     if (l.world.t + 1e-9 < plan.wanting) return;
   }
@@ -96,15 +97,15 @@ export const CLEAR_BY = 60, CLEAR_AHEAD = 240;
 export function clearHeading(l: Look): number | null {
   const plan = l.c.plan, { world, v } = l;
   let o = plan?.clear ? world.objects.find((x) => x.id === plan.clear) : undefined;
-  if (o && (Math.abs(relativeBearing(v.ship, o)) > 100 || Math.hypot(o.x - v.ship.x, o.y - v.ship.y) > 4 * CLEAR_BY + 300)) o = undefined;
+  if (o && (Math.abs(relativeBearing(v.ship, o)) > 100 || Maths.hypot(o.x - v.ship.x, o.y - v.ship.y) > 4 * CLEAR_BY + 300)) o = undefined;
   if (!o) {
     const near = closestApproaches(world, CLEAR_AHEAD, v).find((a) => a.distance < CLEAR_BY && world.objects.some((x) => x.id === a.object));
     o = near ? world.objects.find((x) => x.id === near.object) : undefined;
   }
   if (plan) { if (o) plan.clear = o.id; else delete plan.clear; }
   if (!o) return null;
-  const to = bearingTo(l.me, o), d = Math.max(1, Math.hypot(o.x - v.ship.x, o.y - v.ship.y));
-  const off = Math.min(90, (Math.asin(Math.min(1, CLEAR_BY / d)) * 180) / Math.PI + 10);
+  const to = bearingTo(l.me, o), d = Math.max(1, Maths.hypot(o.x - v.ship.x, o.y - v.ship.y));
+  const off = Math.min(90, (Maths.asin(Math.min(1, CLEAR_BY / d)) * 180) / Math.PI + 10);
   return norm360(to + (relativeBearing(v.ship, o) >= 0 ? -off : off));
 }
 
@@ -140,7 +141,7 @@ export function sailable(l: Look, want: number): number {
  */
 export function standsOnForWay(l: Look): boolean {
   const plan = l.c.plan;
-  if (!plan || toKnots(Math.hypot(l.me.east, l.me.north)) >= LIGHT_WAY_KN || l.f.range <= CLOSE) return false;
+  if (!plan || toKnots(Maths.hypot(l.me.east, l.me.north)) >= LIGHT_WAY_KN || l.f.range <= CLOSE) return false;
   plan.standingOn ??= l.world.t;
   return l.world.t - plan.standingOn < HOLD_ON_MOST;
 }
@@ -243,9 +244,9 @@ const age = (l: Look) => l.world.t - l.c.plan!.since;
  */
 function intercept(l: Look, beam: number, R: number): { x: number; y: number } {
   const h = ((l.her.heading + beam) * Math.PI) / 180;
-  const at = { x: l.her.x + R * Math.sin(h), y: l.her.y + R * Math.cos(h) };
-  const speed = Math.max(2, Math.hypot(l.me.east, l.me.north));
-  const s = Math.min(600, Math.hypot(at.x - l.me.x, at.y - l.me.y) / speed);
+  const at = { x: l.her.x + R * Maths.sin(h), y: l.her.y + R * Maths.cos(h) };
+  const speed = Math.max(2, Maths.hypot(l.me.east, l.me.north));
+  const s = Math.min(600, Maths.hypot(at.x - l.me.x, at.y - l.me.y) / speed);
   return { x: at.x + l.her.east * s, y: at.y + l.her.north * s };
 }
 
@@ -355,7 +356,7 @@ function chargesOf(l: Look): { x: number; y: number } | null {
   const ps = c.vessels
     .filter((x) => x.role === "merchant" && (x.state === "gathering" || x.state === "covering"))
     .map((x) => l.world.ships.find((s) => s.id === x.id)?.ship)
-    .filter((p): p is NonNullable<typeof p> => !!p && Math.hypot(p.x - l.me.x, p.y - l.me.y) <= IN_CARE);
+    .filter((p): p is NonNullable<typeof p> => !!p && Maths.hypot(p.x - l.me.x, p.y - l.me.y) <= IN_CARE);
   if (!ps.length) return null;
   return { x: ps.reduce((s, p) => s + p.x, 0) / ps.length, y: ps.reduce((s, p) => s + p.y, 0) / ps.length };
 }
@@ -371,13 +372,13 @@ export function coverGuard(l: Look): { x: number; y: number } | null {
   // Recalled by his signal, she closes the holder and keeps under his guns (T71, E5).
   if (recalled(l)) return leash(l, UNDER_LEE);
   const plan = l.c.plan, m = chargesOf(l);
-  const d = m ? Math.hypot(l.me.x - m.x, l.me.y - m.y) : 0;
+  const d = m ? Maths.hypot(l.me.x - m.x, l.me.y - m.y) : 0;
   if (!m || (plan?.guarding ? d < BACK_WITHIN * COVERING : d <= COVERING)) {
     if (plan) delete plan.guarding;
     return null;
   }
   if (plan) plan.guarding = true;
-  const toHer = Math.hypot(l.her.x - m.x, l.her.y - m.y), k = toHer > 0 ? Math.min(0.5 * COVERING, toHer / 2) / toHer : 0;
+  const toHer = Maths.hypot(l.her.x - m.x, l.her.y - m.y), k = toHer > 0 ? Math.min(0.5 * COVERING, toHer / 2) / toHer : 0;
   return { x: m.x + (l.her.x - m.x) * k, y: m.y + (l.her.y - m.y) * k };
 }
 
@@ -475,8 +476,8 @@ export function runRoutine(l: Look): RoutineStatus {
         const side = f.mySide ?? (f.herBearing >= 0 ? "starboard" : "larboard");
         steer(l, bearingTo(l.me, l.her) - (side === "starboard" ? 90 : -90), sailFor(l, plan));
       } else {
-        const h = (l.her.heading * Math.PI) / 180, lead = plan.rake === "stern" ? -1.2 * CABLE : 1.5 * CABLE + 60 * Math.hypot(l.her.east, l.her.north);
-        const aim = { x: l.her.x + lead * Math.sin(h), y: l.her.y + lead * Math.cos(h) };
+        const h = (l.her.heading * Math.PI) / 180, lead = plan.rake === "stern" ? -1.2 * CABLE : 1.5 * CABLE + 60 * Maths.hypot(l.her.east, l.her.north);
+        const aim = { x: l.her.x + lead * Maths.sin(h), y: l.her.y + lead * Maths.cos(h) };
         steer(l, bearingTo(l.me, aim), sailFor(l, plan));
       }
       if (held(l, !!f.iRake, 15)) return "succeeded";

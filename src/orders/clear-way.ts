@@ -7,6 +7,7 @@
  * (The opposing captain's `clearHeading` in `routines.ts` keeps clear of buoys and the hoy, which lie
  * still; this is for vessels, which move, and is reckoned by where she will be when he passes.)
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, closestApproach, rangeTo, type Pt } from "../core/relative.ts";
 import { CABLE } from "../core/units.ts";
 import { sightOf } from "./sight.ts";
@@ -37,7 +38,7 @@ export interface Clearing { clearing?: { vessel: string; side: 1 | -1; astern?: 
 export function roundVessels(world: World, v: Vessel, aim: Pt, skip: (string | undefined)[], memo: Clearing): Pt | null {
   const s = v.ship, speed = Math.max(Math.abs(s.u), 1.5);
   const far = rangeTo(s, aim), b = (bearingTo(s, aim) * Math.PI) / 180;
-  const me = { x: s.x, y: s.y, east: speed * Math.sin(b), north: speed * Math.cos(b) };
+  const me = { x: s.x, y: s.y, east: speed * Maths.sin(b), north: speed * Maths.cos(b) };
   let best: { id: string; o: Vessel; t: number; now: Pt; heading: number; at: Pt; miss: Pt; need: number; ahead: Pt | null } | null = null;
   for (const o of world.ships) {
     if (o === v || skip.includes(o.id)) continue;
@@ -49,7 +50,7 @@ export function roundVessels(world: World, v: Vessel, aim: Pt, skip: (string | u
     const at = { x: seen.x + seen.east * cpa.t, y: seen.y + seen.north * cpa.t };
     const miss = { x: me.x + me.east * cpa.t - at.x, y: me.y + me.north * cpa.t - at.y };
     // Her way, a unit vector, if she is making way: then crossing ahead of her wants a cable.
-    const way = Math.hypot(seen.east, seen.north);
+    const way = Maths.hypot(seen.east, seen.north);
     const ahead = way > MAKING_WAY && !joining(o, v) ? { x: seen.east / way, y: seen.north / way } : null;
     const clear = ahead && miss.x * ahead.x + miss.y * ahead.y > 0 ? Math.max(need, CROSS_AHEAD) : need;
     if (cpa.distance >= clear) continue;
@@ -59,7 +60,7 @@ export function roundVessels(world: World, v: Vessel, aim: Pt, skip: (string | u
   if (!best) { delete memo.clearing; return null; }
   if (best.ahead) return astern(v, best.o, best.now, best.heading, best.ahead, memo);
   // Starboard of his track is (cos b, -sin b) in east and north; the side he passes her on, kept once chosen.
-  const right = { x: Math.cos(b), y: -Math.sin(b) };
+  const right = { x: Maths.cos(b), y: -Maths.sin(b) };
   let side = memo.clearing?.vessel === best.id && !memo.clearing.astern ? memo.clearing.side : null;
   side ??= best.miss.x * right.x + best.miss.y * right.y >= 0 ? 1 : -1;
   memo.clearing = { vessel: best.id, side };
@@ -92,7 +93,7 @@ function astern(v: Vessel, o: Vessel, her: Pt, heading: number, f: Pt, memo: Cle
   const h = (heading * Math.PI) / 180;
   // A side kept from before she made way was his track's, not hers (T47), and is chosen again.
   let side = memo.clearing?.vessel === o.id && memo.clearing.astern ? memo.clearing.side : null;
-  side ??= dx * Math.cos(h) - dy * Math.sin(h) >= 0 ? 1 : -1;
+  side ??= dx * Maths.cos(h) - dy * Maths.sin(h) >= 0 ? 1 : -1;
   memo.clearing = { vessel: o.id, side, astern: true };
   const abeam = o.cls.hull.beam / 2 + v.cls.hull.beam / 2 + PASS_CLEAR, stern = -(o.cls.hull.lwl / 2 + PASS_CLEAR);
   const outside = lat * side >= abeam;

@@ -9,6 +9,7 @@
  * - **Looking for her** (`looksForHer`): long overdue and not in sight, he asks to stand in and look for her; while she stands in for that, nobody asks to heave to for a
  *   boat that nobody sees.
  */
+import * as Maths from "../core/maths.ts";
 import { compassWords, norm360 } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -59,13 +60,13 @@ export function leavingBoat(world: World): Seen | null {
   if (o.boatLeft?.boat !== boat.id) o.boatLeft = { boat: boat.id, x: s.x, y: s.y, ...(followsUs(world) ? { follows: true as const } : {}) };
   if (o.boatLeft.follows) return null;
   // Coming back, and close to us already: it is our way that keeps her off, and that is told (boat-officer.ts, comeAlongside).
-  if (boatOfficerOf(boat)?.duty === "returning" && Math.hypot(boat.ship.x - s.x, boat.ship.y - s.y) <= UP_WITH_US) return null;
+  if (boatOfficerOf(boat)?.duty === "returning" && Maths.hypot(boat.ship.x - s.x, boat.ship.y - s.y) <= UP_WITH_US) return null;
   if (me.crew.moored || s.aground || me.quarters || Math.abs(toKnots(s.u)) <= TOO_MUCH_WAY || me.crew.manoeuvre?.kind === "heave-to") return null;
   if (makingFor(world) || world.keepOff || world.service?.ended || world.raidLevel?.ended || noRoomToLieTo(world)) return null;
   if (me.crew.underWay && me.order?.spec.kind === "under-way" && me.order.spec.standOff) return null;
   // Put about a moment ago for want of water, she is to have time to get clear before he would stop her.
   if (world.turnedOff && world.t - world.turnedOff.at < CLEAR_FIRST) return null;
-  const dx = s.x - o.boatLeft.x, dy = s.y - o.boatLeft.y, far = Math.hypot(dx, dy), level = RUN_FROM.filter((m) => far >= m).length;
+  const dx = s.x - o.boatLeft.x, dy = s.y - o.boatLeft.y, far = Maths.hypot(dx, dy), level = RUN_FROM.filter((m) => far >= m).length;
   if (!level) return null;
   const g = groundVelocity(s, streamAt(world, s));
   if ((g.east * dx + g.north * dy) / far < OPENING) return null;

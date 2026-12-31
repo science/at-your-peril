@@ -16,6 +16,7 @@
  * sound way in without him. The figures marked ESTIMATE are decided here; docs/references/particular-service.md section 5
  * has what the period says of pilots ("local knowledge was the real chart"), and no figures.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { coastPoint, tideHeight, worldPoint } from "../coast/coast.ts";
@@ -98,7 +99,7 @@ export function rocksShowing(world: World): PilotMark[] {
   return p.notes.flatMap((n): PilotMark[] => {
     if (n.kind !== "rock" || n.at.length !== 1) return [];
     const at = worldPoint(world, n.at[0]!), above = -(n.least ?? 0) - tideHeight(world, world.t, at);
-    const off = Math.hypot(at.x - eye.x, at.y - eye.y);
+    const off = Maths.hypot(at.x - eye.x, at.y - eye.y);
     const breaks = Math.abs(above) < 2 * world.sea.waveHeight && world.sea.waveHeight >= BREAKS_SEA && off <= BREAKS_HEARD;
     const shows = above > 0 && seeingFrom(world, eye, { id: n.id, ...at, height: above }).hull > 0;
     return shows ? [{ id: n.id, ...at }] : breaks ? [{ id: n.id, ...at, breaks }] : [];

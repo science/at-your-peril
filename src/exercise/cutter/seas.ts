@@ -6,6 +6,7 @@
  * own, with the shape and speed of a solitary wave: it goes as the root of g times the water under it, grows by Green's law as the water shoals, breaks
  * where it stands 0.78 of the depth (`src/coast/beach.ts`), and is broken water from there in, losing height by the rule of Dally, Dean and Dalrymple (1985).
  */
+import * as Maths from "../../core/maths.ts";
 import { BREAKER_INDEX } from "../../coast/beach.ts";
 import type { Rng } from "../../core/rng.ts";
 import { G } from "../../core/units.ts";
@@ -63,7 +64,7 @@ export function startSeas(coming: readonly Drawn[]): Seas {
 function run(c: Crest, dx: number): void {
   const d0 = Math.max(0.05, depthOff(c.x)), d = Math.max(0.05, depthOff(c.x - dx));
   if (!c.broken) {
-    c.height *= (d0 / d) ** 0.25;
+    c.height *= Maths.pow(d0 / d, 0.25);
     if (c.height >= BREAKER_INDEX * d) { c.height = BREAKER_INDEX * d; c.broken = true; c.brokeAt = c.height; }
   } else {
     const rest = Math.max(0.42 * d, 0.2 * c.brokeAt);
@@ -98,7 +99,7 @@ export function breakLine(height: number): number {
 
 /** The crest's half width to seaward (m), by the solitary wave of its height in its depth; its face is steeper once it is about to break. */
 export function widths(c: Crest): { back: number; face: number } {
-  const d = Math.max(0.3, depthOff(c.x)), back = Math.min(13, Math.max(1.8, Math.sqrt((4 * d ** 3) / (3 * c.height))));
+  const d = Math.max(0.3, depthOff(c.x)), back = Math.min(13, Math.max(1.8, Math.sqrt((4 * Maths.pow(d, 3)) / (3 * c.height))));
   const toppling = c.broken ? 1 : Math.min(1, Math.max(0, (c.height / d - 0.5) / (BREAKER_INDEX - 0.5)));
   return { back: Math.max(back, 2.2), face: Math.max(1.6, back * (1 - 0.45 * toppling)) };
 }
@@ -106,7 +107,7 @@ export function widths(c: Crest): { back: number; face: number } {
 /** How far a point is to seaward of a crest (m), square to it: less than nothing in front of it. The crest swings square to the beach as the water shoals. */
 export function behind(c: Crest, x: number, y: number): number {
   const a = slant(c);
-  return (x - c.x) * Math.cos(a) - y * Math.sin(a);
+  return (x - c.x) * Maths.cos(a) - y * Maths.sin(a);
 }
 /** How far from square to the beach the crest runs now (rad). */
 export const slant = (c: Crest): number => c.angle * Math.min(1, Math.max(0.25, depthOff(c.x) / 3));
@@ -119,14 +120,14 @@ export function surfaceAt(s: Seas, x: number, y: number): Surface {
   for (const c of s.crests) {
     const from = behind(c, x, y), w = widths(c), width = from > 0 ? w.back : w.face;
     if (Math.abs(from) > 5 * width) continue;
-    const q = 1 / Math.cosh(from / width) ** 2, up = c.height * q, slope = (-2 * up * Math.tanh(from / width)) / width, a = slant(c);
+    const q = 1 / Maths.cosh(from / width) ** 2, up = c.height * q, slope = (-2 * up * Maths.tanh(from / width)) / width, a = slant(c);
     out.up += up;
-    out.slopeX += slope * Math.cos(a);
-    out.slopeY += -slope * Math.sin(a);
+    out.slopeX += slope * Maths.cos(a);
+    out.slopeY += -slope * Maths.sin(a);
     // Under the crest the water itself goes on by eta / (d + eta) of the crest's speed; the roller of a broken one, faster.
     const v = c.speed * Math.min(1, (up / (still + up)) * (c.broken ? 1.7 : 1));
-    out.vx -= v * Math.cos(a);
-    out.vy += v * Math.sin(a);
+    out.vx -= v * Maths.cos(a);
+    out.vy += v * Maths.sin(a);
     if (c.broken) out.broken = Math.max(out.broken, q);
   }
   return out;

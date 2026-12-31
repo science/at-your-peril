@@ -17,6 +17,7 @@
  * research's odds. A struck vessel is taken when the sloop's boat comes alongside her and puts a prize
  * crew aboard, under the sloop's own colours (the-convoy-and-the-summons.md, 5; boat-officer.ts, `possess`).
  */
+import * as Maths from "../core/maths.ts";
 import { knownOf, spokenName } from "./known.ts";
 import { slip, tackleOf } from "./anchors.ts";
 import { takePrize } from "./prizes.ts";
@@ -603,7 +604,7 @@ function coverAt(w: World, brig: Vessel): { bearing: number; range: number } {
 function nearestToWay(w: World, a: { x: number; y: number }, b: { x: number; y: number }): number {
   const p = ours(w).ship, dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
   const k = len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0;
-  return Math.hypot(p.x - (a.x + k * dx), p.y - (a.y + k * dy));
+  return Maths.hypot(p.x - (a.x + k * dx), p.y - (a.y + k * dy));
 }
 
 /**
@@ -817,7 +818,7 @@ function fogHeading(w: World, v: Vessel): number {
   const fog = w.convoy!.fog, us = ours(w).ship;
   const straight = bearingTo(v.ship, fog), range = rangeTo(v.ship, us);
   if (range >= rangeTo(v.ship, fog)) return Math.round(straight);
-  const toUs = bearingTo(v.ship, us), off = range > SHUN ? (Math.asin(SHUN / range) * 180) / Math.PI : 90;
+  const toUs = bearingTo(v.ship, us), off = range > SHUN ? (Maths.asin(SHUN / range) * 180) / Math.PI : 90;
   const d = norm180(straight - toUs);
   if (Math.abs(d) >= off) return Math.round(straight);
   return Math.round((((toUs + (d >= 0 ? 1 : -1) * off) % 360) + 360) % 360);
@@ -1064,7 +1065,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   // Shot of ours that fell close by a merchant, or struck her.
   const ourShot = (e: GameEvent) => (e.data?.by ?? us.id) === us.id;
   const hits = (v: Vessel) => events.filter((e) => e.type === "ShotStruck" && e.data?.target === v.id && ourShot(e)).length;
-  const misses = (v: Vessel) => events.filter((e) => e.type === "ShotFell" && ourShot(e) && Math.hypot(Number(e.data!.x) - v.ship.x, Number(e.data!.y) - v.ship.y) <= ACROSS_BOWS).length;
+  const misses = (v: Vessel) => events.filter((e) => e.type === "ShotFell" && ourShot(e) && Maths.hypot(Number(e.data!.x) - v.ship.x, Number(e.data!.y) - v.ship.y) <= ACROSS_BOWS).length;
   for (const cv of c.vessels) {
     const v = vesselOf(w, cv.id);
     if (!v) continue;

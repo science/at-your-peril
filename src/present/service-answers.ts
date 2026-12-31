@@ -2,6 +2,7 @@
  * The officers' answers about a night's service (T218), from what the ship knows: what is asked of us now, the friends'
  * light, the passengers, whether we are seen from the shore, how near the master will take her, and how long she will be.
  */
+import * as Maths from "../core/maths.ts";
 import { trialAdvice } from "./trial-advice.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { pilotsWord } from "../orders/pilots-word.ts";
@@ -164,7 +165,7 @@ export function partyAnswer(world: World): string {
   if (sv?.goldLost) return `They're below, sir, wet through: ${who}. The gold's at the bottom, and there's nothing now to land them for.`;
   if (friendsGone(world) && oneNight(world)) return `They're aboard yet, sir: ${who}${p.kind === "passengers" ? ", and their gold" : ""}. There's no water left to land them by, and no other night for it.`;
   const at = reckonedOf(world);
-  const pull = place ? `, about ${about(Math.hypot(place.x - at.x, place.y - at.y) / PULL_RECKONED)}' pull from here` : "";
+  const pull = place ? `, about ${about(Maths.hypot(place.x - at.x, place.y - at.y) / PULL_RECKONED)}' pull from here` : "";
   const order = place ? ` (land ${p.name} at ${place.name})` : "";
   const gold = p.kind === "passengers" ? " and their gold" : "";
   const lead = `They're aboard yet, sir, and ready to go: ${who}${gold ? `,${gold}` : ""}. ${officer} will take them in, in the ${boat}${pull}`;
@@ -187,7 +188,7 @@ export function hiddenAnswer(world: World): string {
   }
   if (me.lights !== "darkened") return "We're showing our lights, sir: they can be seen for miles. (darken ship)";
   const land = world.coast ? nearestLand(world, reckonedOf(world)) : null;
-  const far = land ? `${cap(bearingWords(world, { x: 0, y: 0 }, { x: Math.sin((land.deg * Math.PI) / 180) * land.m, y: Math.cos((land.deg * Math.PI) / 180) * land.m }))} is the nearest land. ` : "";
+  const far = land ? `${cap(bearingWords(world, { x: 0, y: 0 }, { x: Maths.sin((land.deg * Math.PI) / 180) * land.m, y: Maths.cos((land.deg * Math.PI) / 180) * land.m }))} is the nearest land. ` : "";
   if (world.sky?.moonUp) return `We're darkened, sir, but the moon's up. ${far}A sharp eye ashore might make out our sails within a mile or two.`;
   if (land && land.m < 4 * CABLE) return `We're darkened, sir, and there's no moon. ${far}They'll hardly see us, but we're near enough to be heard.`;
   const lugger = world.patrol && !world.service?.ended ? luggerSees(nightFacts(world)) : "";
@@ -198,10 +199,10 @@ export function hiddenAnswer(world: World): string {
 export function howCloseAnswer(world: World): string {
   const place = servicePlace(world);
   if (!place) return "As near as the lead allows, sir: give me a course, and I'll sing out when there's no more than a fathom to spare under her.";
-  const at = reckonedOf(world), p = standInPoint(world, place, 0), d = Math.hypot(p.x - place.x, p.y - place.y);
+  const at = reckonedOf(world), p = standInPoint(world, place, 0), d = Maths.hypot(p.x - place.x, p.y - place.y);
   const now = `We're ${bearingWords(world, place, at).replace(/^(.*), about (.*)$/, "about $2 $1")} of it now.`;
   const near = d < CABLE ? `I can lay her within a cable of ${place.name}, sir, as the wind is.` : `With the wind here I'd lie no nearer ${place.name} than about ${numberWords(Math.round(d / CABLE))} cables, sir: ${nearWhy(world)}.`;
-  const us = Math.hypot(at.x - place.x, at.y - place.y);
+  const us = Maths.hypot(at.x - place.x, at.y - place.y);
   if (us < d - CABLE) return `${near} ${now} We're closer than I like. (stand off the land)`;
   return us <= d + CABLE ? `${near} ${now} We're near enough, sir.` : `${near} ${now} (take us in closer)`;
 }
@@ -215,18 +216,18 @@ export function arrivalAnswer(world: World): string {
   const place = servicePlace(world), kn = toKnots(Math.abs(me.ship.u));
   if (making) {
     const to = making.kind === "make-for" ? madeForPoint(world, making) : madeForPoint(world, { target: making.target });
-    const d = Math.hypot(to.x - me.ship.x, to.y - me.ship.y), name = making.name;
+    const d = Maths.hypot(to.x - me.ship.x, to.y - me.ship.y), name = making.name;
     if (kn < NO_WAY) return `She's hardly moving yet, sir: I'll tell you when she has way on her. ${cap(name)} is ${bearingWords(world, me.ship, to).replace(/^.*, about /, "about ")} off.`;
-    const brg = (Math.atan2(to.x - me.ship.x, to.y - me.ship.y) * 180) / Math.PI;
+    const brg = (Maths.atan2(to.x - me.ship.x, to.y - me.ship.y) * 180) / Math.PI;
     const beat = Math.abs(norm180(world.wind.meanDir - brg)) < 60;
     const t = d / Math.abs(me.ship.u);
     return beat ? `An hour or more to ${name}, sir, by my guess: it lies to windward, and we must beat up to it.`.replace("An hour or more", cap(about(t * 1.7)))
       : `About ${about(t)} to ${name}, sir, at ${numberWords(Math.max(1, Math.round(kn)))} ${Math.round(kn) <= 1 ? "knot" : "knots"}, if the wind holds.`;
   }
   if (!place) return "We're not making for any place, sir: she holds her course until you alter it.";
-  const at = reckonedOf(world), nm = Math.hypot(place.x - at.x, place.y - at.y) / NAUTICAL_MILE;
+  const at = reckonedOf(world), nm = Maths.hypot(place.x - at.x, place.y - at.y) / NAUTICAL_MILE;
   // To windward it is a beat, reckoned as it is for one she is making: "an hour and a half to beat up there", and "45 minutes" the next minute (played on the page, 2026-12-29).
-  const upwind = Math.abs(norm180(world.wind.meanDir - (Math.atan2(place.x - at.x, place.y - at.y) * 180) / Math.PI)) < 60, time = (nm / 4) * 3600;
+  const upwind = Math.abs(norm180(world.wind.meanDir - (Maths.atan2(place.x - at.x, place.y - at.y) * 180) / Math.PI)) < 60, time = (nm / 4) * 3600;
   return `We're not making for ${place.name} yet, sir: it bears ${bearingWords(world, at, place)}.${nm > 0.3 ? upwind ? ` It lies to windward: ${about(time * 1.7)} to beat up to it, by my guess.` : ` At four knots it's ${about(time)}.` : ""} (make for ${place.name})`;
 }
 

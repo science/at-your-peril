@@ -4,6 +4,7 @@
  * between; a raid far from the cove draws troops away from it; quiet days let it drift back to the coast's ordinary
  * watch. Never shown to the player as a number.
  */
+import * as Maths from "../core/maths.ts";
 import { DISTRICTS, type DistrictId } from "./week-bay.ts";
 
 export type Attention = Record<DistrictId, number>;
@@ -47,7 +48,7 @@ export function raise(att: Attention, where: DistrictId, noise: Noise): void {
   const amount = NOISE[noise], at = indexOf(where);
   for (const d of DISTRICTS) {
     const apart = Math.abs(indexOf(d.id) - at);
-    if (apart <= 2) att[d.id] = clamp(att[d.id] + amount / 3 ** apart);
+    if (apart <= 2) att[d.id] = clamp(att[d.id] + amount / Maths.pow(3, apart));
   }
   if (Math.abs(indexOf(COVE_DISTRICT) - at) >= 2) att[COVE_DISTRICT] = clamp(att[COVE_DISTRICT] - amount / 10);
 }
@@ -60,7 +61,7 @@ export function quietDay(att: Attention, busy: readonly DistrictId[]): void {
 /** What is left at a place, after so many quiet days, of one noise made at another, with the alarm that ran along the coast from it. */
 export function leftOf(where: DistrictId, noise: Noise, at: DistrictId, days: number): number {
   const a = restingAttention(); raise(a, where, noise);
-  return (a[at] - REST + NOISE.alarm) / 2 ** days;
+  return (a[at] - REST + NOISE.alarm) / Maths.pow(2, days);
 }
 
 /** The attention summed over the bay: what sends the warship out (model 5). */

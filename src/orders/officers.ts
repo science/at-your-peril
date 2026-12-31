@@ -14,6 +14,7 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
+import * as Maths from "../core/maths.ts";
 import { sandChecks } from "./channel-sand.ts";
 import { struckLeftNear } from "./convoy.ts";
 import { lightNow } from "./clarity.ts";
@@ -200,7 +201,7 @@ export function reaskWait(r: Pick<Raised, "nature" | "raises" | "noted" | "silen
   // At quarters he says a thing once, unless it grows worse; only danger to the ship is said again (quarters.md).
   if (inAction && r.nature !== "danger") return Infinity;
   const p = (r.kind && specOf(r.kind).reask) || REASK[r.nature];
-  return Math.min(p.cap, p.after * p.factor ** Math.max(0, r.raises - 1)) * (r.noted ? NOTED_WAIT : 1);
+  return Math.min(p.cap, p.after * Maths.pow(p.factor, Math.max(0, r.raises - 1))) * (r.noted ? NOTED_WAIT : 1);
 }
 
 /** Never the same matter twice inside this (s), however fast it grows worse. */
@@ -1009,7 +1010,7 @@ export function offerCloseToHail(world: World, id: string): boolean {
   if (!o.enabled || !v) return false;
   const name = spokenName(world, id) ?? v.ship.name, me = ours(world);
   o.inquiry = {
-    ...ofKind("close-to-hail"), facts: { name, cables: String(Math.round(Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) / CABLE)) },
+    ...ofKind("close-to-hail"), facts: { name, cables: String(Math.round(Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) / CABLE)) },
     proposal: { kind: "keep-station", target: id, name, mode: "close", until: CABLE / 2 }, at: world.t, matter: `close ${id}`, offered: true,
   };
   return true;
@@ -1133,7 +1134,7 @@ function standingOffDanger(v: Vessel): boolean {
 const UP_WITH_HER = 2 * CABLE;
 /** Running down to a boat of ours that could not come to us, and not up with her yet. */
 function runsDownTo(me: Vessel, boat: Vessel): boolean {
-  return me.crew.station?.vessel === boat.id && Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) > UP_WITH_HER;
+  return me.crew.station?.vessel === boat.id && Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) > UP_WITH_HER;
 }
 
 /**
@@ -1154,7 +1155,7 @@ function boatChecks(world: World): Seen[] {
     const name = boatName(me.cls, boat.id);
     // Lying to because he told her to, or told to do another thing since, she is not waiting for the recall (T247).
     if (bo.duty === "lying-to" && bo.recalled === undefined && !bo.signalled && aimAbout(world, boat.id)?.want !== "told" && inSight(world, me, boat)) {
-      const hail = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
+      const hail = Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
       out.push(noticed("boat-waiting", { matter: `waiting ${boat.id}`, due: bo.since + BOAT_WAITING, facts: { name, hail }, proposal: { kind: "recall-boat", boat: boat.id } }));
     }
     // Coming back, or recalled where she can read the recall: one she cannot read brings her nowhere (playtest
@@ -1212,7 +1213,7 @@ export function noNearer(world: World, id: string): Seen | null {
   if (now.state !== "stuck" && !(unseen && world.t - now.since >= NO_NEARER)) return null;
   // Kept off by our way, she is the master's to speak of (boatChecks); at anchor, or with too little way for him to speak, she is told of here.
   if (bo.standingOff && (!wayNoMatter(world) || me.crew.manoeuvre?.kind === "heave-to")) return null;
-  const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = ridingToAnchor(me) || standingOffDanger(me), by = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= UP_WITH_HER;
+  const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = ridingToAnchor(me) || standingOffDanger(me), by = Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= UP_WITH_HER;
   // Told to a moment ago, she has way on her yet: he asked it again as the topsail was backed (a newcomer's play, 2026-12-30).
   if (way && lyingToForHer(world)) return null;
   const proposal: OrderSpec | null = fast || ((unseen || by) && !way) ? null : way ? { kind: "heave-to" }
@@ -1224,7 +1225,7 @@ export function noNearer(world: World, id: string): Seen | null {
 /** The stream where a boat is sets her away from us, half a knot of it or more: she must pull against it till it slackens. */
 function againstHer(world: World, boat: Vessel): boolean {
   const c = streamAt(world, boat.ship), me = ours(world).ship, dx = me.x - boat.ship.x, dy = me.y - boat.ship.y;
-  return toKnots((dx * c.east + dy * c.north) / (Math.hypot(dx, dy) || 1)) <= -0.5;
+  return toKnots((dx * c.east + dy * c.north) / (Maths.hypot(dx, dy) || 1)) <= -0.5;
 }
 
 /** A matter put to the captain now, at his order, whatever its clock (T247): the question stands as if it had come due. */
@@ -1242,7 +1243,7 @@ export function askNow(world: World, f: Seen): void {
 export function offerRecall(world: World, boat: string, why: "not-alongside" | "own-boat" | "no-men"): boolean {
   const me = ours(world), v = world.ships.find((x) => x.id === boat), bo = boatOfficerOf(v);
   if (!v || !bo || (bo.duty === "returning" && !bo.signalled) || bo.duty === "making-sail" || bo.recalled !== undefined) return false;
-  const hail = Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
+  const hail = Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
   world.officers.inquiry = {
     ...ofKind("boat-waiting"), facts: { name: boatName(me.cls, boat), hail, why }, proposal: { kind: "recall-boat", boat },
     at: world.t, matter: `offered ${boat}`, offered: true,
@@ -1454,7 +1455,7 @@ function reachReports(world: World): GameEvent[] {
   for (const o of world.ships) {
     const k = knownOf(v, o.id);
     if (!foeOf(world, v, o) || !k?.deck || told[o.id] === v.quarters.since) continue;
-    if (Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) > at) continue;
+    if (Maths.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) > at) continue;
     told[o.id] = v.quarters.since;
     out.push({ t: world.t, type: "WithinReach", significance: 1, data: { role: "deck-lieutenant", name: spokenName(world, o.id) ?? o.ship.name, guns: kind?.carronade ? "carronades" : "guns", poor: skill < 0 } });
   }
@@ -1565,7 +1566,7 @@ function refittingChecks(world: World, v: Vessel): Seen[] {
   const o = nearestFoe(world, v), order = v.order!;
   const k = o ? knownOf(v, o.id) : undefined;
   if (!o || !k || !(k.deck || k.masthead)) return [];
-  const range = Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y);
+  const range = Maths.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y);
   if (range > reachOf(o.cls).long) return [];
   const facts = { name: o.ship.name, range: String(Math.round(range)) };
   if (order.refit === "lying-to") return [noticed("refit-in-reach", { grace: 0, matter: "", facts, proposal: { kind: "refit" } })];
@@ -1684,7 +1685,7 @@ function sweepsChecks(world: World, stopped: boolean): Seen[] {
     // She has the range of us: her long guns reach us, and at that range her broadside outweighs ours (the Lougen's
     // long guns against the Seagull's carronades and her two sixes).
     const her = enemiesInSight(world).find((e) => {
-      const r = Math.hypot(e.ship.x - v.ship.x, e.ship.y - v.ship.y);
+      const r = Maths.hypot(e.ship.x - v.ship.x, e.ship.y - v.ship.y);
       return r <= reachOf(e.cls).long && broadsideAt(e.cls, r) > broadsideAt(v.cls, r);
     });
     if (her) return [noticed("out-ranged", { matter: her.id, facts: { name: her.ship.name }, proposal: { kind: "sweeps", work: "out" } })];

@@ -16,6 +16,7 @@
  * What he finds is the truth over the look, out by what such a judgement is out (`OUT`), in the quarter knots and points he
  * would say it in. Nothing is drawn from the world's own chances. The figures marked ESTIMATE are decided here.
  */
+import * as Maths from "../core/maths.ts";
 import { compassWords, norm180, norm360, POINT } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { headingToMake, type Pt } from "../core/relative.ts";
@@ -95,8 +96,8 @@ const HOLDS = 3600;
 const OVER_THE_LEAD = 1;
 
 const rad = (d: number) => (d * Math.PI) / 180;
-const toward = (c: Current) => norm360((Math.atan2(c.east, c.north) * 180) / Math.PI);
-const knots = (c: Current) => Math.hypot(c.east, c.north) / KNOT;
+const toward = (c: Current) => norm360((Maths.atan2(c.east, c.north) * 180) / Math.PI);
+const knots = (c: Current) => Maths.hypot(c.east, c.north) / KNOT;
 
 /** Whether the master must find this coast's streams for himself: not with a pilot aboard, who tells him of them. */
 export const findsTheSet = (world: World): boolean => !!world.coast?.streamsUncharted && !world.forecast && !world.pilot;
@@ -138,7 +139,7 @@ function meansNow(world: World): Means | null {
   if (seen !== undefined && world.t - seen <= LOOK_EVERY + 1) return "land";
   if ((world.lanterns ?? []).some((l) => l.watch?.at !== undefined && world.t - l.watch.at <= 660)) return "light";
   const cast = [...(me.casts ?? [])].reverse().find((c) => c.fathoms !== null);
-  if (cast && world.t - cast.t <= 600 && Math.hypot(me.ship.u, me.ship.v) < OVER_THE_LEAD * KNOT) return "lead";
+  if (cast && world.t - cast.t <= 600 && Maths.hypot(me.ship.u, me.ship.v) < OVER_THE_LEAD * KNOT) return "lead";
   return null;
 }
 
@@ -147,7 +148,7 @@ function judged(world: World, true_: Current, by: Means): Current {
   const rng = new Rng(seedFor(world.rng, `set:${by}:${Math.round(world.t)}`)), out = () => 2 * rng.next() - 1;
   const kn = Math.round(knots(true_) * (1 + OUT[by].rate * out()) * 4) / 4;
   const deg = Math.round((toward(true_) + OUT[by].deg * out()) / POINT) * POINT;
-  return { east: kn * KNOT * Math.sin(rad(deg)), north: kn * KNOT * Math.cos(rad(deg)) };
+  return { east: kn * KNOT * Maths.sin(rad(deg)), north: kn * KNOT * Maths.cos(rad(deg)) };
 }
 
 /** After each step: he looks for a set by what stands still, allows for what he finds, and tells the captain of it once. */
@@ -162,7 +163,7 @@ export function watchTheSet(world: World, dt: number): GameEvent[] {
   l.east += s.east * dt; l.north += s.north * dt;
   l.allowedEast += a.east * dt; l.allowedNorth += a.north * dt;
   const lasted = world.t - l.since;
-  if (lasted < LOOKS[by].s || (lasted < MOST_LOOK && Math.hypot(l.east - l.allowedEast, l.north - l.allowedNorth) < LOOKS[by].m)) return said;
+  if (lasted < LOOKS[by].s || (lasted < MOST_LOOK && Maths.hypot(l.east - l.allowedEast, l.north - l.allowedNorth) < LOOKS[by].m)) return said;
   const found = judged(world, { east: l.east / lasted, north: l.north / lasted }, by);
   // What it carried her while he looked goes into the reckoning now; at anchor it carried her nowhere.
   if (by !== "anchor") shiftReckoned(world, found.east * lasted - l.allowedEast, found.north * lasted - l.allowedNorth);
@@ -202,7 +203,7 @@ const MENDED = 100;
 function gainsNothing(world: World, w: SetWatch): GameEvent[] {
   const v = ours(world), o = v.order, spec = o?.status === "active" ? o.spec : null, place = spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;
   if (w.stemTold || !knowsTheSet(world) || !place || v.crew.moored) { delete w.beat; return []; }
-  const r = reckonedOf(world), a = setAllowed(world), to = { x: place.x - r.x, y: place.y - r.y }, far = Math.hypot(to.x, to.y);
+  const r = reckonedOf(world), a = setAllowed(world), to = { x: place.x - r.x, y: place.y - r.y }, far = Maths.hypot(to.x, to.y);
   const against = -(a.east * to.x + a.north * to.y) / Math.max(1, far) / KNOT > 0 && knots(a) >= CARRIES_HER;
   if (!against || w.beat?.order !== o!.id) { w.beat = { order: o!.id, least: far, at: world.t, last: far }; return []; }
   const b = w.beat;
@@ -221,12 +222,12 @@ const HOLDS_MARGIN = 0.25;
 export function streamAgainst(world: World): { stems: (kn: number) => boolean } | null {
   const v = ours(world), o = v.order, end = v.crew.route?.legs.at(-1);
   if (!((o?.status === "active" && o.spec.kind === "make-for") || world.keepOff?.board) || !end || !("point" in end) || !carriesHer(world)) return null;
-  const r = reckonedOf(world), a = setAllowed(world), dx = end.point.x - r.x, dy = end.point.y - r.y, far = Math.hypot(dx, dy);
+  const r = reckonedOf(world), a = setAllowed(world), dx = end.point.x - r.x, dy = end.point.y - r.y, far = Maths.hypot(dx, dy);
   const against = -(a.east * dx + a.north * dy) / far / KNOT;
   if (far <= FAR_TO_GO || against < AGAINST) return null;
   // What she makes toward it at a speed through the water: all of it on a course she can lie, on a beat what she makes good.
-  const off = Math.abs(norm180((Math.atan2(dx, dy) * 180) / Math.PI - world.wind.meanDir)), { madeGoodTwa } = v.crew.weatherliness;
-  const share = off < madeGoodTwa ? Math.cos(rad(madeGoodTwa)) / Math.cos(rad(off)) : 1;
+  const off = Math.abs(norm180((Maths.atan2(dx, dy) * 180) / Math.PI - world.wind.meanDir)), { madeGoodTwa } = v.crew.weatherliness;
+  const share = off < madeGoodTwa ? Maths.cos(rad(madeGoodTwa)) / Maths.cos(rad(off)) : 1;
   return { stems: (kn) => kn * share > against + HOLDS_MARGIN };
 }
 
@@ -242,7 +243,7 @@ export function stemsUs(world: World, data: { keep?: string } = {}): GameEvent[]
 function told(world: World, w: SetWatch, found: Current, by: Means): GameEvent[] {
   const kn = knots(found), deg = toward(found);
   if (kn < SET_WORTH_TELLING) return [];
-  const turned = !!w.told && Math.cos(rad(deg - w.told.toward)) < 0;
+  const turned = !!w.told && Maths.cos(rad(deg - w.told.toward)) < 0;
   if (w.told && !turned) return [];
   w.told = { t: world.t, toward: deg };
   return [{ t: world.t, type: "SetNoticed", significance: 1, data: { kn, toward: deg, by, ...(turned ? { turned: true } : {}) } }];

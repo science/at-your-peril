@@ -5,6 +5,7 @@
  * difference: a crest under her stern goes on at nearly the crest's own speed while her bow is held in the still water ahead of it. If she runs with the sea she is
  * a long time so, and her steering oar, which bites by the water that goes past it, has nothing to bite on. If she is stopped, the sea is gone in a second.
  */
+import * as Maths from "../../core/maths.ts";
 import { G } from "../../core/units.ts";
 import { depthOff, surfaceAt, type Seas, type Surface } from "./seas.ts";
 
@@ -72,12 +73,12 @@ export function order(b: Boat, stroke: Stroke): void {
 }
 
 /** Her speed over the ground the way she points (m/s). */
-export const speedAhead = (b: Boat): number => -b.vx * Math.cos(b.heading) + b.vy * Math.sin(b.heading);
+export const speedAhead = (b: Boat): number => -b.vx * Maths.cos(b.heading) + b.vy * Maths.sin(b.heading);
 
 /** The water at a place so far ahead of her middle, in her own terms. */
 interface Felt { s: Surface; ahead: number; right: number; downAhead: number; downRight: number }
 function feel(b: Boat, seas: Seas, ahead: number, along: number): Felt {
-  const c = Math.cos(b.heading), n = Math.sin(b.heading), x = b.x - ahead * c, y = b.y + ahead * n, s = surfaceAt(seas, x, y);
+  const c = Maths.cos(b.heading), n = Maths.sin(b.heading), x = b.x - ahead * c, y = b.y + ahead * n, s = surfaceAt(seas, x, y);
   // Inside the break the water that has been thrown in runs out again along the bottom and between the seas: ESTIMATE.
   const out = depthOff(x) < 2 ? 0.12 : 0, wx = s.vx + out, wy = s.vy + along * Math.min(1, Math.max(0.25, depthOff(x) / 6));
   return { s, ahead: -wx * c + wy * n, right: wx * n + wy * c, downAhead: s.slopeX * c - s.slopeY * n, downRight: -s.slopeX * n - s.slopeY * c };
@@ -95,7 +96,7 @@ export function stepBoat(b: Boat, seas: Seas, d: Drive, dt: number): void {
   const tire = b.stroke === "pull hard" ? -1 / 50 : b.stroke === "oars" ? 1 / 45 : 1 / 240;
   b.breath = Math.max(0, Math.min(1, b.breath + tire * dt));
 
-  const c = Math.cos(b.heading), n = Math.sin(b.heading);
+  const c = Maths.cos(b.heading), n = Maths.sin(b.heading);
   const bow = feel(b, seas, ARM, d.along), mid = feel(b, seas, 0, d.along), stern = feel(b, seas, -ARM, d.along);
   const mass = CUTTER_BOAT.mass + b.passengers * CUTTER_BOAT.person, light = 1788 / (mass + b.water);
   const ahead = speedAhead(b), right = b.vx * n + b.vy * c;
@@ -123,7 +124,7 @@ export function stepBoat(b: Boat, seas: Seas, d: Drive, dt: number): void {
   const under = depthOff(b.x) + mid.s.up - CUTTER_BOAT.draught - 0.0003 * b.water;
   b.aground = under < 0;
   if (b.aground || d.hands) {
-    const hold = (b.aground ? (d.shove ? 0.4 : 3) : 0) + (d.hands && !d.shove ? 1.3 : 0), sp = Math.hypot(ahead, right) || 1, stop = Math.min(hold, sp / dt);
+    const hold = (b.aground ? (d.shove ? 0.4 : 3) : 0) + (d.hands && !d.shove ? 1.3 : 0), sp = Maths.hypot(ahead, right) || 1, stop = Math.min(hold, sp / dt);
     aAhead -= (stop * ahead) / sp; aRight -= (stop * right) / sp;
     twist = twist * (b.aground ? 0.5 : 0.75) - b.turning * (b.aground ? 2.5 : 1.5) + (d.hands ? 0.75 * helm : 0);
   }
@@ -139,21 +140,21 @@ export function stepBoat(b: Boat, seas: Seas, d: Drive, dt: number): void {
   b.x += b.vx * dt; b.y += b.vy * dt; b.heading += b.turning * dt;
 
   // Carried: the sea has her when she goes at more than three quarters of its speed on its face.
-  const over = Math.hypot(b.vx, b.vy);
+  const over = Maths.hypot(b.vx, b.vy);
   const near = nearest(b, seas), has = near !== null && over > 0.72 * near && over > 2.4;
   b.carried = has ? b.carried + dt : 0;
   b.fastest = Math.max(b.fastest, over);
 
   // Up and down, and her pitch: a light boat goes up with the water under her, for what checks her motion is the water, which is itself rising.
   // Not so the front of a broken sea: it is half air, and is on her before it bears her up (ESTIMATE); her heel, which trips over her own keel when the sea drives her sideways.
-  const level = (bow.s.up + mid.s.up + stern.s.up) / 3, trim = Math.atan2(bow.s.up - stern.s.up, 2 * ARM);
+  const level = (bow.s.up + mid.s.up + stern.s.up) / 3, trim = Maths.atan2(bow.s.up - stern.s.up, 2 * ARM);
   const bears = b.level === null ? 0 : Math.max(0, 1 - 4 * Math.max(bow.s.broken, mid.s.broken, stern.s.broken)) / dt, lifts = bears * (level - (b.level ?? level)), tips = bears * (trim - b.trim);
   if (b.level === null) { b.up = level; b.pitch = trim; }
   b.level = level; b.trim = trim;
   b.rising += (30 * (level - b.up) + 8 * (lifts - b.rising)) * dt; b.up += b.rising * dt;
   b.pitching += (24 * (trim - b.pitch) + 7 * (tips - b.pitching)) * dt; b.pitch += b.pitching * dt;
   const slews = right - mid.right, trip = -0.38 * slews * Math.abs(slews) * (0.4 + 0.9 * mid.s.broken) * Math.min(1, Math.max(0.15, mid.s.up / 0.7));
-  const list = Math.atan(mid.downRight) + trip, free = b.water / 1500;
+  const list = Maths.atan(mid.downRight) + trip, free = b.water / 1500;
   const from = b.heel, righting = from * (1 - Math.min(1.4, (from / (VANISHES * (1 - 0.35 * Math.min(1, free)))) ** 2)) * (1 - 0.35 * Math.min(1, free));
   // In shoal water she lies over till her bilge is on the sand, and no further.
   const bilge = depthOff(b.x) + mid.s.up < 0.7 ? 5 * Math.sign(b.heel) * Math.max(0, Math.abs(b.heel) - 0.45) : 0;
@@ -162,11 +163,11 @@ export function stepBoat(b: Boat, seas: Seas, d: Drive, dt: number): void {
   // What comes aboard: over the end that faces the sea when it stands higher there than she has risen, and over the gunwale when she lies down to it.
   const low = 0.0002 * b.water;
   const end = (f: Felt, at: number, board: number): number => {
-    const height = f.s.up * (1 + 0.38 * f.s.broken) - (b.up + Math.sin(b.pitch) * at) - (board - low);
+    const height = f.s.up * (1 + 0.38 * f.s.broken) - (b.up + Maths.sin(b.pitch) * at) - (board - low);
     return height > 0 ? 600 * height * (0.6 + Math.abs(ahead - f.ahead)) * Math.max(0.25, Math.abs(c)) : 0;
   };
   const byEnd = end(bow, ARM + 0.8, CUTTER_BOAT.bow) + end(stern, -ARM - 0.8, CUTTER_BOAT.stern);
-  const leans = Math.abs(b.heel - Math.atan(mid.downRight)), dips = (CUTTER_BOAT.beam / 2) * Math.sin(leans) - (CUTTER_BOAT.side - low);
+  const leans = Math.abs(b.heel - Maths.atan(mid.downRight)), dips = (CUTTER_BOAT.beam / 2) * Maths.sin(leans) - (CUTTER_BOAT.side - low);
   const comes = Math.abs(n) * mid.s.broken * Math.max(0, mid.s.up * 1.3 - b.up - (CUTTER_BOAT.side - low) * 0.6);
   const bySide = 1500 * Math.max(0, dips) + 2600 * comes;
   b.overEnd += byEnd * dt; b.overSide += bySide * dt;
@@ -175,7 +176,7 @@ export function stepBoat(b: Boat, seas: Seas, d: Drive, dt: number): void {
   b.water = Math.max(0, b.water - Math.min(b.water, (b.passengers >= 2 ? 3.2 : 1.6) * dt));
 
   if (Math.abs(b.heel) > VANISHES + 0.25) b.over = "rolled over";
-  else if (b.carried > 0.6 && b.pitch < -0.42 && bow.s.up - (b.up + Math.sin(b.pitch) * (ARM + 0.8)) > 0.62) b.over = "end over end";
+  else if (b.carried > 0.6 && b.pitch < -0.42 && bow.s.up - (b.up + Maths.sin(b.pitch) * (ARM + 0.8)) > 0.62) b.over = "end over end";
   else if (b.water > CUTTER_BOAT.awash) b.over = "filled";
 }
 

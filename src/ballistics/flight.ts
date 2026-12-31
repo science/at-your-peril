@@ -24,6 +24,7 @@
  *
  * Positions are metres, x east, y north, z up from the sea; velocities m/s.
  */
+import * as Maths from "../core/maths.ts";
 import type { GunKind, ShotKind } from "../ship/guns.ts";
 
 const G = 9.80665;
@@ -107,12 +108,12 @@ function cd(mach: number): number {
  */
 export function launch(kind: GunKind, shot: ShotKind, at: P3, azimuth: number, elevation: number, carrier: { east: number; north: number } = { east: 0, north: 0 }, velocity = 1): Flight {
   const make = SHOT_MAKE[shot];
-  const mass = make.each(kind.shotLb) * LB, d = Math.cbrt((6 * mass) / (Math.PI * IRON));
+  const mass = make.each(kind.shotLb) * LB, d = Maths.cbrt((6 * mass) / (Math.PI * IRON));
   const v = (kind.muzzle ?? (kind.carronade ? MUZZLE_VELOCITY.carronade : MUZZLE_VELOCITY.long)) * make.velocity * velocity;
-  const h = v * Math.cos(elevation * RAD);
+  const h = v * Maths.cos(elevation * RAD);
   return {
     x: at.x, y: at.y, z: at.z,
-    vx: h * Math.sin(azimuth * RAD) + carrier.east, vy: h * Math.cos(azimuth * RAD) + carrier.north, vz: v * Math.sin(elevation * RAD),
+    vx: h * Maths.sin(azimuth * RAD) + carrier.east, vy: h * Maths.cos(azimuth * RAD) + carrier.north, vz: v * Maths.sin(elevation * RAD),
     mass, area: (Math.PI * d * d) / 4, drag: make.drag, pellets: make.pellets(kind.shotLb), spread: make.spread,
     travelled: 0, grazes: 0, alive: true,
   };
@@ -121,7 +122,7 @@ export function launch(kind: GunKind, shot: ShotKind, at: P3, azimuth: number, e
 /** Fly it on `dt` seconds; the straight piece it flew. */
 export function advance(f: Flight, dt: number): { from: P3; to: P3 } {
   const from = { x: f.x, y: f.y, z: f.z };
-  const v = Math.hypot(f.vx, f.vy, f.vz);
+  const v = Maths.hypot(f.vx, f.vy, f.vz);
   const k = (0.5 * RHO_AIR * cd(v / SOUND) * f.drag * f.area) / f.mass;
   f.vx -= k * v * f.vx * dt;
   f.vy -= k * v * f.vy * dt;
@@ -129,7 +130,7 @@ export function advance(f: Flight, dt: number): { from: P3; to: P3 } {
   f.x += f.vx * dt;
   f.y += f.vy * dt;
   f.z += f.vz * dt;
-  f.travelled += Math.hypot(f.x - from.x, f.y - from.y, f.z - from.z);
+  f.travelled += Maths.hypot(f.x - from.x, f.y - from.y, f.z - from.z);
   return { from, to: { x: f.x, y: f.y, z: f.z } };
 }
 
@@ -139,8 +140,8 @@ export function meetWater(f: Flight, seg: { from: P3; to: P3 }): Landing | null 
   // A piece that starts on the water (just after a flat graze) meets it again where it starts.
   const s = seg.from.z > 0 ? seg.from.z / (seg.from.z - seg.to.z) : 0;
   const x = seg.from.x + (seg.to.x - seg.from.x) * s, y = seg.from.y + (seg.to.y - seg.from.y) * s;
-  const horizontal = Math.hypot(f.vx, f.vy), speed = Math.hypot(horizontal, f.vz);
-  const angle = Math.atan2(-f.vz, horizontal) / RAD;
+  const horizontal = Maths.hypot(f.vx, f.vy), speed = Maths.hypot(horizontal, f.vz);
+  const angle = Maths.atan2(-f.vz, horizontal) / RAD;
   f.x = x;
   f.y = y;
   if (angle < 6 && speed > 60 && f.pellets <= 2) {

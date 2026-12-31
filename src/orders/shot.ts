@@ -18,6 +18,7 @@
  *
  * Nothing draws on chance here: the errors were drawn when the gun fired.
  */
+import * as Maths from "../core/maths.ts";
 import { advance, FLIGHT_STEP, launch, meetWater, type Flight, type P3 } from "../ballistics/flight.ts";
 import { bodyOf, effectiveCrossing, markStrikes, strikes, worksStrikes, type MarkStrike, type Strike, type WorksStrike } from "../ballistics/strike.ts";
 import { NEAR_M, worksOf } from "./battery.ts";
@@ -132,7 +133,7 @@ function targetAt(world: World, id: string): { x: number; y: number } | null {
 
 /** A height missed by, turned into range by the angle the shot is falling at (m, + over), no more than her range. */
 function heightToRange(f: Flight, dz: number, range: number): number {
-  const slope = Math.max(0.01, -f.vz / Math.max(1, Math.hypot(f.vx, f.vy)));
+  const slope = Math.max(0.01, -f.vz / Math.max(1, Maths.hypot(f.vx, f.vy)));
   return Math.max(-range, Math.min(range, dz / slope));
 }
 
@@ -168,24 +169,24 @@ export function stepShot(world: World, dt: number): GameEvent[] {
         if (b.id === s.by) continue;
         const found = strikes(b.body, seg.from, seg.to, cone);
         if (!found.length) continue;
-        const d = Math.hypot(b.body.x - seg.from.x, b.body.y - seg.from.y);
+        const d = Maths.hypot(b.body.x - seg.from.x, b.body.y - seg.from.y);
         if (!hit || d < hit.d) hit = { id: b.id, strikes: found, d };
       }
       for (const m of marks) {
         const found = markStrikes(m, seg.from, seg.to, cone);
         if (!found.length) continue;
-        const d = Math.hypot(m.x - seg.from.x, m.y - seg.from.y);
+        const d = Maths.hypot(m.x - seg.from.x, m.y - seg.from.y);
         if (!hit || d < hit.d) hit = { id: m.id, strikes: found, d };
       }
       for (const w of works) {
         if (w.id === s.by) continue;
         const found = worksStrikes(w.body, seg.from, seg.to, cone);
         if (!found.length) continue;
-        const d = Math.hypot(w.body.x - seg.from.x, w.body.y - seg.from.y);
+        const d = Maths.hypot(w.body.x - seg.from.x, w.body.y - seg.from.y);
         if (!hit || d < hit.d) hit = { id: w.id, strikes: found, d, works: true };
       }
       const tp = s.fell ? null : targetAt(world, s.target);
-      const range = tp ? Math.hypot(tp.x - s.origin.x, tp.y - s.origin.y) : 0;
+      const range = tp ? Maths.hypot(tp.x - s.origin.x, tp.y - s.origin.y) : 0;
       // The land (batteries.md, model 2): a ball that comes to the ground stops in it. Its first fall is told as
       // short of (or beyond) the target by the distance it came to, as a splash is. A ball landing close by a
       // battery is a strike on it for the gunners' nerves (model 3).
@@ -193,9 +194,9 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       if (earth) {
         f.x = earth.x; f.y = earth.y; f.z = earth.z; f.alive = false;
         g.effects.push({ kind: "earth", x: earth.x, y: earth.y, t, z: earth.z });
-        if (tp) events.push(fall(world, s, "splash", earth, Math.hypot(earth.x - s.origin.x, earth.y - s.origin.y) - range, range, tp));
+        if (tp) events.push(fall(world, s, "splash", earth, Maths.hypot(earth.x - s.origin.x, earth.y - s.origin.y) - range, range, tp));
         for (const b of world.batteries ?? []) {
-          if (b.id !== s.by && Math.hypot(b.x - earth.x, b.y - earth.y) <= NEAR_M) {
+          if (b.id !== s.by && Maths.hypot(b.x - earth.x, b.y - earth.y) <= NEAR_M) {
             events.push({ t, type: "BatteryStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: b.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: 0, part: "near", z: earth.z, pellets: f.pellets } });
           }
         }
@@ -204,10 +205,10 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       if (tp && hit) {
         const st = hit.strikes[0]!, at = { x: seg.to.x, y: seg.to.y };
         const onAim = hit.id === s.target && (hit.works || st.part === "canvas" || st.part === "cask" || (s.rigging ? st.part !== "hull" : st.part === "hull"));
-        const along = hit.id !== s.target ? Math.hypot(at.x - s.origin.x, at.y - s.origin.y) - range : onAim ? 0 : heightToRange(f, st.z - s.aimHeight, range);
+        const along = hit.id !== s.target ? Maths.hypot(at.x - s.origin.x, at.y - s.origin.y) - range : onAim ? 0 : heightToRange(f, st.z - s.aimHeight, range);
         events.push(fall(world, s, "strike", at, along, range, tp, { struck: hit.id, part: st.part, z: st.z }));
       } else if (tp) {
-        const d0 = Math.hypot(seg.from.x - s.origin.x, seg.from.y - s.origin.y), d1 = Math.hypot(seg.to.x - s.origin.x, seg.to.y - s.origin.y);
+        const d0 = Maths.hypot(seg.from.x - s.origin.x, seg.from.y - s.origin.y), d1 = Maths.hypot(seg.to.x - s.origin.x, seg.to.y - s.origin.y);
         if (d0 < range && d1 >= range) {
           const u = (range - d0) / (d1 - d0), z = seg.from.z + (seg.to.z - seg.from.z) * u;
           const at = { x: seg.from.x + (seg.to.x - seg.from.x) * u, y: seg.from.y + (seg.to.y - seg.from.y) * u };
@@ -226,7 +227,7 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       }
       for (const st of hit?.strikes ?? []) {
         // A strike on a battery's works is ruled by the battery (battery.ts), not by a ship's umpire.
-        events.push({ t, type: hit!.works ? "BatteryStruck" : "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...(s.heated ? { heated: true } : {}), ...st } });
+        events.push({ t, type: hit!.works ? "BatteryStruck" : "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Maths.hypot(f.vx, f.vy, f.vz), ...(s.heated ? { heated: true } : {}), ...st } });
         g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part, z: f.z, flight: s.id });
         if (st.part !== "sail" && st.part !== "canvas" && st.part !== "rigging" && st.part !== "men" && st.part !== "deck") f.alive = false;
       }
@@ -234,7 +235,7 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       const landing = meetWater(f, seg);
       if (landing) {
         g.effects.push({ kind: landing.kind === "graze" ? "graze" : "splash", x: landing.x, y: landing.y, t });
-        if (tp && !s.fell) events.push(fall(world, s, "splash", landing, Math.hypot(landing.x - s.origin.x, landing.y - s.origin.y) - range, range, tp));
+        if (tp && !s.fell) events.push(fall(world, s, "splash", landing, Maths.hypot(landing.x - s.origin.x, landing.y - s.origin.y) - range, range, tp));
       }
     }
   }

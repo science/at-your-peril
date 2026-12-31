@@ -15,6 +15,7 @@
  *   in a straight line against each object, and a vessel's own course and speed against hers.
  *   Nearly free, so it can run every few seconds.
  */
+import * as Maths from "../core/maths.ts";
 import { Rng } from "../core/rng.ts";
 import { nearestOnSegment } from "../core/shapes.ts";
 import { footprintSegment, type SeaObject } from "../objects/objects.ts";
@@ -79,7 +80,7 @@ function byTheWatch(world: World, w: World): void {
   w.watched = {};
   for (const v of w.ships.slice(1)) {
     const r = watch.on[v.id], k = knownOf(me, v.id);
-    const figure = k?.figure ? { east: Math.sin((k.figure.course * Math.PI) / 180) * k.figure.speedKn * KNOT, north: Math.cos((k.figure.course * Math.PI) / 180) * k.figure.speedKn * KNOT } : { east: 0, north: 0 };
+    const figure = k?.figure ? { east: Maths.sin((k.figure.course * Math.PI) / 180) * k.figure.speedKn * KNOT, north: Maths.cos((k.figure.course * Math.PI) / 180) * k.figure.speedKn * KNOT } : { east: 0, north: 0 };
     let at: { x: number; y: number }, go: { east: number; north: number };
     if (r?.est.ready) { at = reckonedPlace(r, watch.t); go = { east: r.est.east!, north: r.est.north! }; }
     else if (k && (k.deck || k.masthead)) { at = { x: v.ship.x, y: v.ship.y }; go = figure; }
@@ -87,9 +88,9 @@ function byTheWatch(world: World, w: World): void {
     else { at = { x: me.ship.x + UNSEEN_OFF, y: me.ship.y }; go = { east: 0, north: 0 }; }
     w.watched[v.id] = go;
     const through = { east: go.east - world.current.east, north: go.north - world.current.north };
-    const way = Math.hypot(through.east, through.north);
+    const way = Maths.hypot(through.east, through.north);
     Object.assign(v.ship, { x: at.x, y: at.y, u: way, v: 0, r: 0 });
-    if (way > 0.2) v.ship.heading = (Math.atan2(through.east, through.north) * 180 / Math.PI + 360) % 360;
+    if (way > 0.2) v.ship.heading = (Maths.atan2(through.east, through.north) * 180 / Math.PI + 360) % 360;
   }
 }
 
@@ -134,9 +135,9 @@ function closestAlong(world: World, track: TrackPoint[], where: Where): Forecast
       // The ship seen from the object: a straight line from ra to rb over the interval.
       const ra = { x: a.x - oa.x, y: a.y - oa.y }, rb = { x: b.x - ob.x, y: b.y - ob.y };
       const n = nearestOnSegment(origin, ra, rb);
-      const d = Math.hypot(n.x, n.y);
-      const len = Math.hypot(rb.x - ra.x, rb.y - ra.y);
-      const f = len > 0 ? Math.hypot(n.x - ra.x, n.y - ra.y) / len : 0;
+      const d = Maths.hypot(n.x, n.y);
+      const len = Maths.hypot(rb.x - ra.x, rb.y - ra.y);
+      const f = len > 0 ? Maths.hypot(n.x - ra.x, n.y - ra.y) / len : 0;
       if (d < best.distance) best = { distance: d, t: a.t + f * (b.t - a.t) };
       if (touch === null && d <= reach) touch = a.t + entering(ra, rb, reach) * (b.t - a.t);
     }
@@ -157,7 +158,7 @@ function entering(ra: { x: number; y: number }, rb: { x: number; y: number }, r:
 /** How far the footprint reaches from the object's position (m). */
 function reachOf(o: SeaObject): number {
   const [a, b] = footprintSegment(o);
-  return o.footprint.radius + Math.hypot(b.x - a.x, b.y - a.y) / 2;
+  return o.footprint.radius + Maths.hypot(b.x - a.x, b.y - a.y) / 2;
 }
 
 /** The officer's forecast: on his own random stream, not the world's. */
@@ -190,7 +191,7 @@ function closingAtTouch(rel: { dx: number; dy: number; rx: number; ry: number },
   const { dx, dy, rx, ry } = rel;
   const t = timeToRange(rel, r);
   // The ship seen from the object at that moment, and the rate she closes it.
-  const px = -dx + rx * t, py = -dy + ry * t, d = Math.hypot(px, py) || 1;
+  const px = -dx + rx * t, py = -dy + ry * t, d = Maths.hypot(px, py) || 1;
   return Math.max(0, -(px * rx + py * ry) / d) / KNOT;
 }
 
@@ -212,8 +213,8 @@ const TOUCH_MARGIN = 2; // m
 export function overGround(ship: ShipState, current: { east: number; north: number }): { east: number; north: number } {
   const h = (ship.heading * Math.PI) / 180;
   return {
-    east: ship.u * Math.sin(h) + ship.v * Math.cos(h) + current.east,
-    north: ship.u * Math.cos(h) - ship.v * Math.sin(h) + current.north,
+    east: ship.u * Maths.sin(h) + ship.v * Maths.cos(h) + current.east,
+    north: ship.u * Maths.cos(h) - ship.v * Maths.sin(h) + current.north,
   };
 }
 
@@ -252,7 +253,7 @@ export function closestApproaches(world: World, horizon = 600, from: Vessel = ou
     const dx = o.x - ship.x, dy = o.y - ship.y;
     const tcpa = (dx * rx + dy * ry) / speed2;
     if (tcpa <= 0 || tcpa > horizon) continue;
-    const miss = Math.hypot(dx - rx * tcpa, dy - ry * tcpa);
+    const miss = Maths.hypot(dx - rx * tcpa, dy - ry * tcpa);
     const distance = Math.max(0, miss - reachOf(o));
     const touches = distance < cls.hull.beam / 2 + TOUCH_MARGIN;
     out.push({ object: o.id, distance, inSeconds: tcpa, touches, ...(touches ? { closingKn: closingAtTouch({ dx, dy, rx, ry }, reachOf(o) + cls.hull.beam / 2 + TOUCH_MARGIN) } : {}) });

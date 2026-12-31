@@ -18,6 +18,7 @@
  * raking shot, here; a boarding, 4b's K4), and rolled by each ship's own dice, so the umpires' are not moved. With
  * nerve off nothing here runs, and nothing aboard has nerve.
  */
+import * as Maths from "../core/maths.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE } from "../core/units.ts";
 import {
@@ -264,7 +265,7 @@ export function stepNerve(world: World): GameEvent[] {
     for (const x of world.ships) {
       const fired = x.guns?.lastFired;
       if (fired === undefined || fired <= felt.at || world.t - fired > DISENGAGED_S) continue;
-      if (x === v || Math.hypot(x.ship.x - v.ship.x, x.ship.y - v.ship.y) <= DISENGAGED_RANGE) felt.at = fired;
+      if (x === v || Maths.hypot(x.ship.x - v.ship.x, x.ship.y - v.ship.y) <= DISENGAGED_RANGE) felt.at = fired;
     }
     if (!atQuarters(world, v)) { delete v.nerve; continue; }
     const n = (v.nerve ??= begin(world, v));

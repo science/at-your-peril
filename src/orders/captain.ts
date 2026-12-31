@@ -21,6 +21,7 @@
  * So history depends only on the game time, never on how fast an answer came: the clock waits for
  * a live provider (`awaitingAnswer`, read by src/time).
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo, windwardOf } from "../core/relative.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -280,7 +281,7 @@ export function lookOf(world: World, v: Vessel, c: Captain): Look | null {
   if (!her) return null; // his people have never seen her
   const f = factsOf(me, her, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t, foreseeOf(c, world.t));
   // A rake he must turn for, with too little way to come round in time, is no chance to him (`turnsToRake`).
-  if (f.iWillRake && !turnsToRake(f, toKnots(Math.hypot(me.east, me.north)))) f.iWillRake = null;
+  if (f.iWillRake && !turnsToRake(f, toKnots(Maths.hypot(me.east, me.north)))) f.iWillRake = null;
   return { world, v, c, enemy, me, her, f, skill: v.ship.crew };
 }
 
@@ -396,7 +397,7 @@ export function rangeJudgement(world: World, v: Vessel, c: Captain): number {
   const z = () => Math.max(-2.5, Math.min(2.5, captainDice(world, v).normal()));
   if (!c.judged) c.judged = { e: eye * z(), t: world.t };
   else if (world.t - c.judged.t >= JUDGE_EVERY - 1e-9) {
-    const rho = Math.exp(-(world.t - c.judged.t) / JUDGE_TAU);
+    const rho = Maths.exp(-(world.t - c.judged.t) / JUDGE_TAU);
     c.judged = { e: rho * c.judged.e + eye * Math.sqrt(1 - rho * rho) * z(), t: world.t };
   }
   return Math.max(0.5, 1 + c.judged.e);
@@ -678,7 +679,7 @@ function boardEnemy(world: World, v: Vessel, c: Captain): void {
   const her = world.ships.find((x) => x.id === c.enemy);
   if (!her) return;
   const o = v.order, active = o?.status === "active";
-  const far = Math.hypot(her.ship.x - v.ship.x, her.ship.y - v.ship.y) > BOARD_FROM;
+  const far = Maths.hypot(her.ship.x - v.ship.x, her.ship.y - v.ship.y) > BOARD_FROM;
   if (far) {
     if (active && o!.spec.kind === "chase" && o!.spec.target === her.id) return;
     issueOrder(world, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
@@ -801,9 +802,9 @@ function weighExchange(l: Look): void {
 /** She runs from him: her course within RUNNING_OFF of straight away from him, at a knot and more. */
 export const RUNNING_OFF = 60;
 function running(l: Look): boolean {
-  const { me, her } = l, speed = Math.hypot(her.east, her.north), d = Math.hypot(her.x - me.x, her.y - me.y);
+  const { me, her } = l, speed = Maths.hypot(her.east, her.north), d = Maths.hypot(her.x - me.x, her.y - me.y);
   if (speed < KNOT || d === 0) return false;
-  return (her.east * (her.x - me.x) + her.north * (her.y - me.y)) / (speed * d) >= Math.cos((RUNNING_OFF * Math.PI) / 180);
+  return (her.east * (her.x - me.x) + her.north * (her.y - me.y)) / (speed * d) >= Maths.cos((RUNNING_OFF * Math.PI) / 180);
 }
 
 /** Every sail of a plan on her ladder set, save those lost or split. */
@@ -862,7 +863,7 @@ function searchFor(l: Look): void {
   }
   if (s.sweep && world.t >= s.sweep.until) {
     // Across her last course, one side then the other, each leg a little longer: wider as he goes.
-    const her = l.her, course = Math.hypot(her.east, her.north) > 0.2 ? Math.atan2(her.east, her.north) * 180 / Math.PI : l.v.ship.heading;
+    const her = l.her, course = Maths.hypot(her.east, her.north) > 0.2 ? Maths.atan2(her.east, her.north) * 180 / Math.PI : l.v.ship.heading;
     s.sweep.leg++;
     steerFor(l, course + (s.sweep.leg % 2 ? SWEEP_ANGLE : -SWEEP_ANGLE));
     s.sweep.until = world.t + SWEEP_LEG * (1 + s.sweep.leg / 4);
@@ -925,7 +926,7 @@ function steerFor(l: Look, want: number): void {
 function beginSearch(l: Look): void {
   const { world, v, c, her } = l;
   // Where she would be by the time he could come up with her there, at his present speed: no more than ten minutes ahead.
-  const speed = Math.max(1, Math.hypot(l.me.east, l.me.north));
+  const speed = Math.max(1, Maths.hypot(l.me.east, l.me.north));
   const lead = (s: number) => { const dt = Math.min(world.t - her.lost! + s, world.t - her.lost! + SEARCH_AHEAD); return { x: her.x + her.east * dt, y: her.y + her.north * dt }; };
   const first = lead(0);
   const at = lead(rangeTo(l.me, lead(rangeTo(l.me, first) / speed)) / speed);

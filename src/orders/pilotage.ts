@@ -16,6 +16,7 @@
  * ESTIMATES: the margin of a fathom under her keel; the look ahead of five minutes (at least three cables);
  * the hour's look at the tide; the hour's look along her drift, and the twenty minutes' warning of it.
  */
+import * as Maths from "../core/maths.ts";
 import { shutIn } from "./channel-sand.ts";
 import { doubtMargin, doubtOf, reckonedOf, UNSURE_DOUBT, widenDoubt } from "./dead-reckoning.ts";
 import { feelsIn } from "./feel-in.ts";
@@ -75,7 +76,7 @@ function castNear(casts: readonly Cast[] | undefined, pt: { x: number; y: number
   if (casts) for (const c of casts) {
     const at = castAt(c, reckoned), dx = at.x - pt.x, dy = at.y - pt.y;
     if (Math.abs(dx) > bd || Math.abs(dy) > bd) continue; // further than the best: no need of the distance
-    const d = Math.hypot(dx, dy);
+    const d = Maths.hypot(dx, dy);
     if (d <= bd) { bd = d; best = c; }
   }
   return best;
@@ -121,7 +122,7 @@ const DEEPER_AHEAD = FATHOM / 4;
 function shoalAhead(world: World, v: Vessel, heading: number, speed: number, look: { reach?: number; beside?: number; from?: { x: number; y: number }; leadOnly?: boolean; off?: true } = {}): { distance: number; depth: number; by: "chart" | "lead" } | null {
   const need = draughtOf(v) + UNDER_KEEL;
   const reach = look.reach ?? Math.max(AHEAD_MIN, speed * AHEAD_S);
-  const rad = (heading * Math.PI) / 180, ex = Math.sin(rad), ny = Math.cos(rad);
+  const rad = (heading * Math.PI) / 180, ex = Maths.sin(rad), ny = Maths.cos(rad);
   // Our own ship's master reads the chart from where his reckoning puts her (J7 4): his warnings are as good as it is.
   // A point given (`from`, 75's lee room) is a point on the chart already.
   const mine = !look.from && v === world.ships[0] && !!world.reckoned, from = look.from ?? (mine ? reckonedOf(world) : v.ship);
@@ -216,7 +217,7 @@ export function waterTurning(world: World, v: Vessel, side: 1 | -1): number {
   let least = Infinity;
   for (const [deg, far] of [[30, TURNS_WITHIN / 2 + L], [60, TURNS_WITHIN + L], [90, TURNS_WITHIN + L], [120, TURNS_WITHIN + L]] as const) {
     const h = ((v.ship.heading + side * deg) * Math.PI) / 180;
-    least = Math.min(least, believedDepth(world, v, { x: v.ship.x + far * Math.sin(h), y: v.ship.y + far * Math.cos(h) }).depth - need);
+    least = Math.min(least, believedDepth(world, v, { x: v.ship.x + far * Maths.sin(h), y: v.ship.y + far * Maths.cos(h) }).depth - need);
   }
   return least;
 }
@@ -229,7 +230,7 @@ export function clearCourse(world: World, v: Vessel, heading: number, speed: num
 /** The shoal he has spoken of that this one is, or this one kept as new: its place names the matter. */
 function shoalKnown(v: Vessel, at: { x: number; y: number }): { x: number; y: number } {
   const kept = (v.shoals ??= []);
-  const known = kept.find((k) => Math.hypot(k.x - at.x, k.y - at.y) <= SAME_SHOAL);
+  const known = kept.find((k) => Maths.hypot(k.x - at.x, k.y - at.y) <= SAME_SHOAL);
   if (known) return known;
   const added = { x: Math.round(at.x), y: Math.round(at.y) };
   kept.push(added);
@@ -239,7 +240,7 @@ function shoalKnown(v: Vessel, at: { x: number; y: number }): { x: number; y: nu
 
 /** Shoal water on the bow, and the way he would take round it. */
 function shoalWater(world: World, v: Vessel): Seen | null {
-  const speed = Math.hypot(v.ship.u, v.ship.v);
+  const speed = Maths.hypot(v.ship.u, v.ship.v);
   if (speed < UNDER_WAY || v.crew.moored) return null; // at anchor in a stream she has a knot through the water, and goes nowhere (yes-man, 2026-12-29: told five times to come to larboard)
   // Her way coming off already, heaving to or coming to an anchor: he does not ask to heave her to (T87).
   if (v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to" || v.comingTo) return null;
@@ -253,7 +254,7 @@ function shoalWater(world: World, v: Vessel): Seen | null {
   const windDir = world.wind.meanDir + world.wind.veer;
   // The deeper side first, by what he believes two cables off on either bow.
   const mine = v === world.ships[0] && !!world.reckoned, from = mine ? reckonedOf(world) : v.ship;
-  const side = (s: number) => believedDepth(world, v, { x: from.x + Math.sin(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE, y: from.y + Math.cos(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE }, world.t, mine).depth;
+  const side = (s: number) => believedDepth(world, v, { x: from.x + Maths.sin(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE, y: from.y + Maths.cos(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE }, world.t, mine).depth;
   const first = side(1) >= side(-1) ? 1 : -1;
   let proposal: OrderSpec = { kind: "heave-to" };
   const facts: Record<string, string> = { metres: String(Math.round(shoal.distance)), fathoms: String(Math.round((shoal.depth / FATHOM) * 4) / 4), by: shoal.by };
@@ -273,7 +274,7 @@ function shoalWater(world: World, v: Vessel): Seen | null {
   const arrive = world.t + shoal.distance / speed;
   // One matter for each shoal, however her head goes: told no, he asks again only once she is within a cable of it.
   const rad = (v.ship.heading * Math.PI) / 180;
-  const known = shoalKnown(v, { x: v.ship.x + Math.sin(rad) * shoal.distance, y: v.ship.y + Math.cos(rad) * shoal.distance });
+  const known = shoalKnown(v, { x: v.ship.x + Maths.sin(rad) * shoal.distance, y: v.ship.y + Maths.cos(rad) * shoal.distance });
   return noticed("shoal-water", { due: Math.max(world.t, arrive - WARN_AHEAD), facts, matter: `${known.x},${known.y}`, level: shoal.distance <= CABLE ? 1 : 0, proposal });
 }
 
@@ -330,7 +331,7 @@ function nearestTooDeep(world: World): number {
   const from = reckonedOf(world), line = LINE_FATHOMS * FATHOM;
   for (let r = DEEP_STEP; r <= DEEP_SEARCH; r += DEEP_STEP) {
     for (let k = 0; k < DEEP_BEARINGS; k++) {
-      const a = (2 * Math.PI * k) / DEEP_BEARINGS, pt = { x: from.x + Math.sin(a) * r, y: from.y + Math.cos(a) * r };
+      const a = (2 * Math.PI * k) / DEEP_BEARINGS, pt = { x: from.x + Maths.sin(a) * r, y: from.y + Maths.cos(a) * r };
       if (chartDepth(world, pt) + tideHeight(world, world.t, pt) > line) return r;
     }
   }
@@ -409,7 +410,7 @@ export function standBackHeading(world: World, v: Vessel, way = v.ship.heading +
  * instead, found in the measure (the landing, seed 1), she lost the way to go about and set onto the rocks.
  */
 function shoalingFast(world: World, v: Vessel): Seen | null {
-  if (Math.hypot(v.ship.u, v.ship.v) < UNDER_WAY || v.crew.moored) return null;
+  if (Maths.hypot(v.ship.u, v.ship.v) < UNDER_WAY || v.crew.moored) return null;
   if (v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to" || v.comingTo || v.crew.underWay) return null;
   // By the pilot's marks, with the water there, the ground rises where he takes her in: it is his to speak of.
   if (v === world.ships[0] && (boundForEntry(world) || (pilotAnswers(world) && !tooEarly(world)))) return null;
@@ -427,7 +428,7 @@ function shoalingFast(world: World, v: Vessel): Seen | null {
   // The way the casts came, from the last back to the first where he reckoned them taken: standing that way already
   // (within two points), she is answering it, and he says nothing.
   const from = last.reckoned ?? last, to = run[0]!.reckoned ?? run[0]!;
-  const way = (Math.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI;
+  const way = (Maths.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI;
   if (Math.abs(norm180(v.ship.heading - way)) < 2 * POINT) return null;
   // Coming round to a course that takes her back, his own or the captain's, she is answering it too: the casts taken as
   // she turns are of the ground she is leaving (a playtest, 2026-12-26: the same question three times in two minutes).
@@ -447,7 +448,7 @@ const HARDLY = 0.6;
 /** Under way with less than a fathom under her by the last cast: he sets the cast beside what she draws, in feet, for a captain who has only heard fathoms called. */
 function littleUnder(world: World, v: Vessel): Seen | null {
   const last = (v.casts ?? []).at(-1);
-  if (!last || last.fathoms === null || world.t - last.t > SHOALING_GAP || Math.hypot(v.ship.u, v.ship.v) < UNDER_WAY) return null;
+  if (!last || last.fathoms === null || world.t - last.t > SHOALING_GAP || Maths.hypot(v.ship.u, v.ship.v) < UNDER_WAY) return null;
   const under = last.fathoms * FATHOM - draughtOf(v);
   if (under >= UNDER_KEEL) return null;
   return noticed("little-under", { grace: 0, facts: { fathoms: String(last.fathoms), draught: draughtOf(v).toFixed(2) }, matter: "the keel", level: under <= HARDLY ? 1 : 0, proposal: null });
@@ -455,7 +456,7 @@ function littleUnder(world: World, v: Vessel): Seen | null {
 
 /** Lying slow or at anchor, the tide will leave her short where she lies within the hour. */
 function losingWater(world: World, v: Vessel): Seen | null {
-  if (Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
+  if (Maths.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
   // Lifting and touching on the pilot's sand: what the tide will do for her there is told already (channel-sand.ts).
   if (v === ours(world) && world.channel?.sand && world.t - world.channel.sand.last < 600) return null;
   // Shut in at her anchor, the first lieutenant has said that she will sit down there, and what is to be done for it: not told by the pilot in so many minutes besides (2026-12-30).
@@ -490,7 +491,7 @@ const WEAR_SWEEP = 1.5 * CABLE;
 const STAND_OFF = 3 * KNOT;
 
 /** The point so far (m) from another on a true bearing. */
-const along = (p: { x: number; y: number }, deg: number, d: number) => ({ x: p.x + Math.sin((deg * Math.PI) / 180) * d, y: p.y + Math.cos((deg * Math.PI) / 180) * d });
+const along = (p: { x: number; y: number }, deg: number, d: number) => ({ x: p.x + Maths.sin((deg * Math.PI) / 180) * d, y: p.y + Maths.cos((deg * Math.PI) / 180) * d });
 
 /** Hove to she forereaches and drifts at these shares of the wind, her head so far off it (deg): measured on the brig-sloop in force 3 to 5 (2026-12-29), and the same within a tenth in each. */
 const LIES_AHEAD = 0.068, LIES_ACROSS = 0.038, LIES_OFF = 70;
@@ -510,9 +511,9 @@ export function setsDownOn(world: World, v: Vessel = ours(world)): { seconds: nu
     const w = world.wind.meanSpeed;
     g = groundVelocity({ ...v.ship, heading: norm360(wind - side * LIES_OFF), u: LIES_AHEAD * w, v: -side * LIES_ACROSS * w }, stream);
   }
-  const drift = Math.hypot(g.east, g.north);
+  const drift = Maths.hypot(g.east, g.north);
   if (drift < DRIFT_LEAST) return null;
-  const towards = norm360((Math.atan2(g.east, g.north) * 180) / Math.PI);
+  const towards = norm360((Maths.atan2(g.east, g.north) * 180) / Math.PI);
   const met = [-LIES_FAN, 0, LIES_FAN].map((off) => shoalAhead(world, v, norm360(towards + off), drift, { reach: drift * DRIFT_AHEAD, leadOnly: lostByLead(world, v) }))
     .filter((s): s is NonNullable<typeof s> => s !== null).sort((a, b) => a.distance - b.distance)[0];
   return met ? { seconds: met.distance / drift, ground: met.depth <= 0 ? "land" : "shoal" } : null;
@@ -531,7 +532,7 @@ export const BATTERY_REACH = 2500;
 
 /** Whether she could come to an anchor where she is and lie there: water her cable serves, ground that holds, room to swing, a bower ready and no battery within reach. */
 export function anchorageHere(world: World, v: Vessel): { depth: number; ground: Bottom; charted: boolean } | null {
-  if (!world.coast || (world.batteries ?? []).some((b) => canServe(b) && Math.hypot(b.x - v.ship.x, b.y - v.ship.y) <= BATTERY_REACH)) return null;
+  if (!world.coast || (world.batteries ?? []).some((b) => canServe(b) && Maths.hypot(b.x - v.ship.x, b.y - v.ship.y) <= BATTERY_REACH)) return null;
   const bower = tackleOf(v).find((a) => (a.id === "best-bower" || a.id === "small-bower") && (a.where === "stowed" || a.where === "cock-billed"));
   if (!bower) return null;
   const { depth, by, noBottom } = believedDepth(world, v, v.ship), scope = plannedScope(world);
@@ -562,9 +563,9 @@ function settingDown(world: World, v: Vessel): Seen | null {
   const hoveTo = v.crew.manoeuvre?.kind === "heave-to" && v.crew.manoeuvre.phase === "hove to";
   // Going about, she loses her way for a minute and has it again: that is no drift, and to fill and stand off then would turn her back (a newcomer's play, 2026-12-27).
   const round = v.crew.manoeuvre?.kind === "tack" || v.crew.manoeuvre?.kind === "wear", turning = round && !v.crew.manoeuvre!.done;
-  if (turning || hoveTo || Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) delete v.slow;
+  if (turning || hoveTo || Maths.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) delete v.slow;
   if (turning || v.crew.moored || v.comingTo || v.crew.underWay) return null;
-  if (!hoveTo && Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
+  if (!hoveTo && Maths.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
   // Nor in the minutes after it, while she gathers her way again: beating in to Erquy in a light breeze the pilot would have had her filled and stood off at every third tack (2026-12-30).
   if (round && !hoveTo) {
     const was = v.slow;
@@ -572,15 +573,15 @@ function settingDown(world: World, v: Vessel): Seen | null {
     if (world.t - v.slow.since < GATHERS_WAY && (!was || v.ship.u > was.u)) return null;
   }
   const g = groundVelocity(v.ship, streamAt(world, v.ship));
-  const drift = Math.hypot(g.east, g.north);
+  const drift = Maths.hypot(g.east, g.north);
   if (drift < DRIFT_LEAST) return null;
-  const towards = norm360((Math.atan2(g.east, g.north) * 180) / Math.PI);
+  const towards = norm360((Maths.atan2(g.east, g.north) * 180) / Math.PI);
   const shoal = shoalAhead(world, v, towards, drift, { reach: drift * DRIFT_AHEAD, leadOnly: lostByLead(world, v) });
   if (!shoal) return null;
   const seconds = shoal.distance / drift;
   if (v === world.ships[0] && waterSoon(world, seconds)) return null;
   const rad = (towards * Math.PI) / 180;
-  const known = shoalKnown(v, { x: v.ship.x + Math.sin(rad) * shoal.distance, y: v.ship.y + Math.cos(rad) * shoal.distance });
+  const known = shoalKnown(v, { x: v.ship.x + Maths.sin(rad) * shoal.distance, y: v.ship.y + Maths.cos(rad) * shoal.distance });
   const due = Math.max(world.t, world.t + seconds - DRIFT_WARN), level = seconds <= DRIFT_LAST ? 2 : seconds <= DRIFT_NEAR ? 1 : 0, ground = shoal.depth <= 0 ? "land" : "shoal";
   // With a boat of hers in hand she has to lie, and to fill is to leave it: an anchor serves for both, where there is ground for one and the time.
   const boat = v === world.ships[0] ? boatOut(v) : null, hold = boat && hoveTo && seconds >= TIME_TO_ANCHOR ? anchorageHere(world, v) : null;
@@ -591,7 +592,7 @@ function settingDown(world: World, v: Vessel): Seen | null {
     });
   }
   const windDir = world.wind.meanDir + world.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
-  const away = (h: number) => Math.cos(((h - towards) * Math.PI) / 180);
+  const away = (h: number) => Maths.cos(((h - towards) * Math.PI) / 180);
   const tacks = [norm360(windDir + close), norm360(windDir - close)].sort((a, b) => away(a) - away(b));
   // Short of the bar in the pilot's channel, the tack that leads in is no standing off, whatever its first cables look like (a newcomer's play, 2026-12-27: put about from the way out, on to the sand).
   const line = world.channel && channelStage(world) === "offing" ? world.channel.line : null;
@@ -632,7 +633,7 @@ function landWithin(world: World, from: { x: number; y: number }): number {
   for (let r = 0; r < LAND_LOOK; r += LAND_STEP) {
     for (let k = 0; k < 16; k++) {
       const a = (Math.PI * k) / 8;
-      if (chartDepth(world, { x: from.x + Math.sin(a) * r, y: from.y + Math.cos(a) * r }) <= 0) return r;
+      if (chartDepth(world, { x: from.x + Maths.sin(a) * r, y: from.y + Maths.cos(a) * r }) <= 0) return r;
     }
   }
   return LAND_LOOK;
@@ -652,7 +653,7 @@ export function seawardCourse(world: World, v: Vessel): number | null {
   for (const heading of courses) {
     const clear = shoalAhead(world, v, heading, STAND_OFF, { reach: run })?.distance ?? run;
     if (best && clear < best.clear) continue;
-    const a = (heading * Math.PI) / 180, land = landWithin(world, { x: from.x + Math.sin(a) * clear, y: from.y + Math.cos(a) * clear });
+    const a = (heading * Math.PI) / 180, land = landWithin(world, { x: from.x + Maths.sin(a) * clear, y: from.y + Maths.cos(a) * clear });
     const turn = Math.abs(norm180(heading - v.ship.heading));
     if (!best || clear > best.clear || land > best.land || (land === best.land && turn < best.turn)) best = { heading, clear, land, turn };
   }
@@ -685,8 +686,8 @@ const LEE_FAN = 60;
 
 /** How far she must sail to come to a point (m): straight there, or to and fro across the wind (blowing from `up`) if it lies too near the wind's eye to fetch. */
 export function sailedTo(v: Vessel, up: number, to: { x: number; y: number }, from: { x: number; y: number } = v.ship): number {
-  const dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy), good = v.crew.weatherliness.madeGoodTwa;
-  const off = Math.abs(norm180((Math.atan2(dx, dy) * 180) / Math.PI - up)), cos = (deg: number) => Math.cos((deg * Math.PI) / 180);
+  const dx = to.x - from.x, dy = to.y - from.y, far = Maths.hypot(dx, dy), good = v.crew.weatherliness.madeGoodTwa;
+  const off = Math.abs(norm180((Maths.atan2(dx, dy) * 180) / Math.PI - up)), cos = (deg: number) => Maths.cos((deg * Math.PI) / 180);
   return off < good ? (far * cos(off)) / cos(good) : far;
 }
 
@@ -713,7 +714,7 @@ export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: num
     // Not the one soonest reached of those as near: tried and measured (2026-12-26), she lay to at once on a wrong
     // reckoning, with nothing learnt from the lead or the land on the way, and three pickup nights in eight missed the light.
     for (const b of d ? bearings : [up]) {
-      const rad = (b * Math.PI) / 180, p = { x: place.x + Math.sin(rad) * d, y: place.y + Math.cos(rad) * d };
+      const rad = (b * Math.PI) / 180, p = { x: place.x + Maths.sin(rad) * d, y: place.y + Maths.cos(rad) * d };
       if (clear(p)) return p;
     }
   }
@@ -783,7 +784,7 @@ const CAST_NOW = 60;
 function leadPlace(world: World, v: Vessel, at: { x: number; y: number }): { x: number; y: number } {
   const cast = v.casts?.at(-1);
   if (!cast || cast.fathoms === null || world.t - cast.t > CAST_NOW) return at;
-  const want = cast.fathoms * FATHOM, up = (world.wind.meanDir * Math.PI) / 180, ex = Math.sin(up), ny = Math.cos(up);
+  const want = cast.fathoms * FATHOM, up = (world.wind.meanDir * Math.PI) / 180, ex = Maths.sin(up), ny = Maths.cos(up);
   let best: { x: number; y: number } | null = null, miss = FATHOM;
   for (let d = 0; d <= LEE_LOOK; d += SAMPLE) {
     for (const sgn of d ? [-1, 1] : [1]) {
@@ -818,7 +819,7 @@ export function openToTheSea(world: World, v: Vessel): boolean {
   if (!world.coast || !seaRoom(world, v, { at: v.ship, byLand: true })) return false;
   for (const off of [-POINT, 0, POINT]) {
     const a = ((world.wind.meanDir + off) * Math.PI) / 180;
-    for (let d = CABLE; d <= SHELTER_LOOK; d += CABLE) if (chartSays(world, { x: v.ship.x + d * Math.sin(a), y: v.ship.y + d * Math.cos(a) }) <= 0) return false;
+    for (let d = CABLE; d <= SHELTER_LOOK; d += CABLE) if (chartSays(world, { x: v.ship.x + d * Maths.sin(a), y: v.ship.y + d * Maths.cos(a) }) <= 0) return false;
   }
   return true;
 }
@@ -861,7 +862,7 @@ function makingFor(world: World, v: Vessel): { place: string; offNm: string; pul
   if (spec?.kind !== "make-for") return {};
   const at = placeTarget(world, spec.target);
   if (!at) return {};
-  const off = Math.hypot(at.x - v.ship.x, at.y - v.ship.y);
+  const off = Maths.hypot(at.x - v.ship.x, at.y - v.ship.y);
   return { place: spec.name, offNm: (off / NAUTICAL_MILE).toFixed(2), pullS: String(Math.round(off / PULL_PLAIN)) };
 }
 
@@ -891,7 +892,7 @@ function leeShore(world: World, v: Vessel): Seen | null {
   // Losing ground: going to leeward over the ground, as the Anson "lost ground every tack" (not only standing in on
   // one tack toward land on her lee bow, which closes it as she makes her board to windward), and her room with it.
   const up = ((world.wind.meanDir) * Math.PI) / 180;
-  const windward = (last.x - first.x) * Math.sin(up) + (last.y - first.y) * Math.cos(up);
+  const windward = (last.x - first.x) * Maths.sin(up) + (last.y - first.y) * Maths.cos(up);
   const lost = first.room - last.room;
   if (windward >= 0 || lost < LEE_LOSING) return null;
   // Her room gone by her own board toward the land, and not by drift: she has gone to leeward by little of it, and goes about when he likes
@@ -932,17 +933,17 @@ const LESS_SURE = 1.5;
 export function standingInUnsure(world: World): boolean {
   // His question open, a yaw or a gust does not take it back: he looks wider, and further, until she plainly stands off.
   const held = world.officers.inquiry?.kind === "sound-in";
-  const v = ours(world), doubt = doubtOf(world), speed = Math.hypot(v.ship.u, v.ship.v);
+  const v = ours(world), doubt = doubtOf(world), speed = Maths.hypot(v.ship.u, v.ship.v);
   if (!world.coast || !world.reckoned || doubt <= UNSURE_DOUBT || speed < UNDER_WAY || v.crew.moored) return false;
   const at = reckonedOf(world), reach = doubt + (held ? 2 : 1) * WAY_OFF;
   // Ordered to a course, it is that he looks along: turning away from the land, her head points at it yet.
   const spec = v.order?.spec, head = spec?.kind === "steer" ? spec.heading : v.ship.heading;
   // Close in, there is shoal water on either bow with her head to sea: the chart deepening along her course, she is standing out.
-  const rad = (head * Math.PI) / 180, ahead = { x: at.x + Math.sin(rad) * doubt, y: at.y + Math.cos(rad) * doubt };
+  const rad = (head * Math.PI) / 180, ahead = { x: at.x + Maths.sin(rad) * doubt, y: at.y + Maths.cos(rad) * doubt };
   if (!held && chartSays(world, ahead) > chartSays(world, at) + FATHOM) return false;
   return (held ? IN_FAN_HELD : IN_FAN).some((off) => {
     const h = ((head + off) * Math.PI) / 180;
-    for (let d = CABLE; d <= reach; d += CABLE) if (chartSays(world, { x: at.x + Math.sin(h) * d, y: at.y + Math.cos(h) * d }) < PILOT_FM * FATHOM) return true;
+    for (let d = CABLE; d <= reach; d += CABLE) if (chartSays(world, { x: at.x + Maths.sin(h) * d, y: at.y + Maths.cos(h) * d }) < PILOT_FM * FATHOM) return true;
     return false;
   });
 }
@@ -953,7 +954,7 @@ export function standingInUnsure(world: World): boolean {
  * ten cables out. Told no, it is the captain's risk: again only when his doubt has grown by half.
  */
 function soundIn(world: World, v: Vessel): Seen | null {
-  const kn = Math.hypot(v.ship.u, v.ship.v) / KNOT, held = v.sailOrder?.spec;
+  const kn = Maths.hypot(v.ship.u, v.ship.v) / KNOT, held = v.sailOrder?.spec;
   // Once he has asked, a lull that takes her under it does not take the question back: he would ask of every gust.
   const o = world.officers, open = o.inquiry?.kind === "sound-in";
   // The Jersey pilot has the marks before him and is calling her courses by them: that he himself would not swear to her within a mile is nothing to stop her for (T284).

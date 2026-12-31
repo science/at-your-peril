@@ -9,6 +9,7 @@
  * The gaps are worked from the game time and the night's own number (`Channel.clouds`), and draw nothing from the world's dice. The figures are ESTIMATES,
  * chosen for how often and how long it shows, and for the pictures.
  */
+import * as Maths from "../core/maths.ts";
 import { fixedDraw } from "../coast/period-chart.ts";
 import { lightNow, seeing } from "./clarity.ts";
 import { ours, type World } from "./world.ts";
@@ -40,7 +41,7 @@ export function rockGlimpse(world: World): Glimpse | null {
   if (!c || !rock || lightNow(world) >= NIGHT_DOWN) return null;
   const gap = gapAt(world.t, c.clouds ?? 0);
   if (gap <= 0) return null;
-  const me = ours(world), d = Math.hypot(rock.x - me.ship.x, rock.y - me.ship.y);
+  const me = ours(world), d = Maths.hypot(rock.x - me.ship.x, rock.y - me.ship.y);
   // What the air and the land between leave of it, the dark apart.
   const air = seeing(world, me, "deck", { id: rock.id, x: rock.x, y: rock.y, height: rock.top }, false).clarity;
   const shows = (reach: number) => Math.max(0, 1 - d / reach) * gap * air, glass = shows(REACH.glass);

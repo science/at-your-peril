@@ -3,6 +3,7 @@
  * getting away the master answered "She's doing very well as she is, sir" for fourteen hours): the next step of the trial,
  * and in brackets the order that does it. The steps are the plain ones he sails it by himself (exercise/par.ts, the normal way).
  */
+import * as Maths from "../core/maths.ts";
 import { CABLE } from "../core/units.ts";
 import { relativeBearing, type Pt } from "../core/relative.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
@@ -35,7 +36,7 @@ export function trialAdvice(world: World): string | null {
   switch (ex.kind) {
     case "course": return busy || !next ? null : `${next.kind === "line" ? `We've ${next.name} to cross` : `${The(next.name)} is next`}, sir: it bears ${bears(next)}. (sail the course)`;
     case "station": return busy || hove || !next ? null : `We're to bring to by ${next.name}, sir: it bears ${bears(next)}. (bring to by ${next.name})`;
-    case "pilotage": return busy || me.crew.moored || me.comingTo ? null : Math.hypot(ex.pilotage.berth.x - reckonedOf(world).x, ex.pilotage.berth.y - reckonedOf(world).y) <= BERTH_REACH ? `This is ${ex.pilotage.berth.name}, sir. (come to an anchor)` : `${The(ex.pilotage.berth.name)} bears ${bears(ex.pilotage.berth)}, sir. (make for ${ex.pilotage.berth.name})`;
+    case "pilotage": return busy || me.crew.moored || me.comingTo ? null : Maths.hypot(ex.pilotage.berth.x - reckonedOf(world).x, ex.pilotage.berth.y - reckonedOf(world).y) <= BERTH_REACH ? `This is ${ex.pilotage.berth.name}, sir. (come to an anchor)` : `${The(ex.pilotage.berth.name)} bears ${bears(ex.pilotage.berth)}, sir. (make for ${ex.pilotage.berth.name})`;
     case "board": {
       if (ex.progress.taken) return null;
       const her = world.objects.find((o) => o.id === ex.boarding.vessel), task = me.crew.task?.kind === "alongside" ? me.crew.task : null;
@@ -50,7 +51,7 @@ export function trialAdvice(world: World): string | null {
       if (!o || busy) return null;
       if (drum) return drum;
       // Set off it while she lay to, out of good shot: worked up to it again.
-      const off = Math.hypot(o.x - me.ship.x, o.y - me.ship.y) > OFF_THE_MARK * ex.mark.range;
+      const off = Maths.hypot(o.x - me.ship.x, o.y - me.ship.y) > OFF_THE_MARK * ex.mark.range;
       if (!hove || off) return `We're to bring to by ${o.name}, sir: it bears ${bears(o)}. (bring to by ${o.name})`;
       if (st.fire) return null;
       const side = relativeBearing(me.ship, o) < 0 ? "larboard" : "starboard";

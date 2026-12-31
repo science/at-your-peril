@@ -10,6 +10,7 @@
  * The study is dropped when she changes: course by more than a point, speed by more than a knot, her sails, a mast
  * lost or her colours struck; or after `STUDY_KEPT_S` of game time. The page keeps it 30 s of real time at most.
  */
+import * as Maths from "../core/maths.ts";
 import { angleDiff, norm360, POINT } from "../core/angles.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
@@ -62,8 +63,8 @@ export type StudyResult = { ok: true; study: Study; harmTooFar?: true; /** Her n
 
 /** Her true way over the ground (deg, kn). */
 function wayOf(world: World, her: Vessel): { course: number; speedKn: number } {
-  const g = groundVelocity(her.ship, streamAt(world, her.ship)), kn = toKnots(Math.hypot(g.east, g.north));
-  return { course: kn < 0.3 ? norm360(her.ship.heading) : norm360((Math.atan2(g.east, g.north) * 180) / Math.PI), speedKn: kn };
+  const g = groundVelocity(her.ship, streamAt(world, her.ship)), kn = toKnots(Maths.hypot(g.east, g.north));
+  return { course: kn < 0.3 ? norm360(her.ship.heading) : norm360((Maths.atan2(g.east, g.north) * 180) / Math.PI), speedKn: kn };
 }
 
 function mastsLost(her: Vessel): number {
@@ -109,7 +110,7 @@ export function studyHer(world: World, id: string, opts: { steady?: boolean; har
   if (isOurBoat(world, id) || her.cls.boat) return { ok: false, why: "own-boat" };
   const c = clarity(world, us, "deck", vesselTarget(her));
   if (c <= 0) return { ok: false, why: "not-in-sight" };
-  const d = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), miles = d / NAUTICAL_MILE;
+  const d = Maths.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), miles = d / NAUTICAL_MILE;
   let s = k.studied;
   if (!s) {
     const widen = (opts.steady ? 1 : UNSTEADY) * (1 + DIM * (1 - Math.min(1, c)));

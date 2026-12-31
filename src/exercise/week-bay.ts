@@ -3,6 +3,7 @@
  * Saint-Brieuc, the places in each (T74's ids in `src/coast/places.ts`),
  * the stations the ship may lie at, and the master's reckoning of a day's passage between them by the day's wind.
  */
+import * as Maths from "../core/maths.ts";
 import { PILOTS_ORIGIN } from "../coast/pilots-bay.ts";
 import type { LatLon } from "../core/geo.ts";
 import type { DayWeather, Week } from "./week.ts";
@@ -64,8 +65,8 @@ export function districtOf(id: DistrictId): District {
 
 /** The distance (nm) and true course (deg) from one place to another, on the plane of the bay. */
 export function passageLine(a: LatLon, b: LatLon): { nm: number; course: number } {
-  const north = (b.lat - a.lat) * 60, east = (b.lon - a.lon) * 60 * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180);
-  return { nm: Math.hypot(north, east), course: ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360 };
+  const north = (b.lat - a.lat) * 60, east = (b.lon - a.lon) * 60 * Maths.cos((((a.lat + b.lat) / 2) * Math.PI) / 180);
+  return { nm: Maths.hypot(north, east), course: ((Maths.atan2(east, north) * 180) / Math.PI + 360) % 360 };
 }
 
 /** Her speed through the water with the wind free, by its force (kn; ESTIMATE for a brig-sloop under working sail). */

@@ -16,6 +16,7 @@
  *
  * The world refreshes the vessel's place (`target`) each step: the crew cannot see the sea objects.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360, toRad } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
 import type { Hand } from "../core/marks.ts";
@@ -126,7 +127,7 @@ export function layAboard(crew: CrewState, vessel: string, target: AlongsideTask
 function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "windward">, ship: ShipState) {
   const halfBeam = task.ownHalfBeam;
   const h = task.target, H = (h.heading * Math.PI) / 180;
-  const f = { x: Math.sin(H), y: Math.cos(H) }, r = { x: Math.cos(H), y: -Math.sin(H) }; // her forward and her starboard
+  const f = { x: Maths.sin(H), y: Maths.cos(H) }, r = { x: Maths.cos(H), y: -Maths.sin(H) }; // her forward and her starboard
   const s = task.side === "starboard" ? 1 : -1;
   const off = halfBeam + h.halfBeam + GAP;
   // Where the frigate lies from her: ahead (+) or astern, and to her starboard (+) or larboard.
@@ -147,7 +148,7 @@ function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "wind
   const want = { x: place.x + r.x * s * standOff, y: place.y + r.y * s * standOff };
   const e = { x: want.x - ship.x, y: want.y - ship.y };
   const lat = e.x * r.x + e.y * r.y; // + : the place lies to her starboard of the frigate
-  const dist = Math.hypot(e.x, e.y);
+  const dist = Maths.hypot(e.x, e.y);
   return { h, f, r, s, fx, fy, wrongSide, place, along, inWake, lat, dist };
 }
 
@@ -156,7 +157,7 @@ export function alongsideStage(task: Pick<AlongsideTask, "target" | "side" | "ow
   const g = lie(task, ship);
   const astern = -g.fx - ABAFT; // behind his place abreast of her, whichever side the frigate is on
   const gap = Math.abs(g.fy) - task.ownHalfBeam - g.h.halfBeam;
-  const range = Math.hypot(ship.x - g.h.x, ship.y - g.h.y);
+  const range = Maths.hypot(ship.x - g.h.x, ship.y - g.h.y);
   const phase: AlongsidePhase = g.dist > FAR ? "chasing"
     : g.wrongSide ? "crossing"
     : task.reported && Math.abs(g.along) < 2 * CLOSE_AT && Math.abs(g.lat) < 2 * CLOSE_GAP ? "alongside"
@@ -202,7 +203,7 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
     const quarter = { x: place.x + r.x * s * QUARTER_OUT - f.x * QUARTER_ASTERN, y: place.y + r.y * s * QUARTER_OUT - f.y * QUARTER_ASTERN };
     navigateTo(crew, ship, env, quarter, 1852, cls); // her class: he judges whether she will stay (T21)
     // Far off: sail enough to gain on her. Nearly up with her: the sail he can hold her speed under, taken in before he ranges up.
-    const gaining = Math.hypot(gv.east, gv.north) - h.speed;
+    const gaining = Maths.hypot(gv.east, gv.north) - h.speed;
     task.near = nearlyUp(task.near, dist - FAR, gaining);
     if (cls && task.limits) said.push(...sailForChase(task.keeper, crew, ship, cls, task.limits, h.speed / KNOT + (task.near ? 0 : RANGE_UP_KN), task.near));
     return said;
@@ -232,7 +233,7 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
     // If no speed he can hold would do it (too near her side, too far ahead), he holds her course and drops back
     // first: never across her bows, nor into her side.
     const out = Math.abs(fy), T = toRad(CROSS_ANGLE);
-    const kn = (h.speed / KNOT) / (Math.cos(T) + ((CROSS_ASTERN + fx) * Math.sin(T)) / Math.max(1, out));
+    const kn = (h.speed / KNOT) / (Maths.cos(T) + ((CROSS_ASTERN + fx) * Maths.sin(T)) / Math.max(1, out));
     const least = h.speed / KNOT - DROP_BACK_KN;
     const waiting = kn < least || (out < KEEP_OFF && fx > -CLEAR_ASTERN);
     edge = waiting ? (out < KEEP_OFF ? -s * 8 : 0) : s * CROSS_ANGLE; // s: the turn toward her, who lies toward the side he wants

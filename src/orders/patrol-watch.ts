@@ -4,6 +4,7 @@
  * pass is reckoned from that guess and from the way she is drawing. Whether she has seen us they can only judge by what
  * she does.
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo } from "../core/relative.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -85,7 +86,7 @@ function trackOf(world: World, v: Vessel, guess: number): { soon: number; cpa: n
   const me = ours(world), a = groundVelocity(v.ship, streamAt(world, v.ship)), b = groundVelocity(me.ship, streamAt(world, me.ship));
   const x = (v.ship.x - me.ship.x) * guess, y = (v.ship.y - me.ship.y) * guess, e = a.east - b.east, no = a.north - b.north, sp2 = e * e + no * no;
   const soon = sp2 > 0.1 ? -(x * e + y * no) / sp2 : -1;
-  return { soon, cpa: Math.hypot(x + e * Math.max(0, soon), y + no * Math.max(0, soon)), north: y + no * soon };
+  return { soon, cpa: Maths.hypot(x + e * Math.max(0, soon), y + no * Math.max(0, soon)), north: y + no * soon };
 }
 
 /** The lugger's business with us at this moment, for whoever is asked what he would advise: what our deck can see and hear. */
@@ -107,7 +108,7 @@ export interface Coming {
 export function luggerComing(world: World): Coming | null {
   const n = world.patrol, v = patrolVessel(world), w = n?.watch, now = w?.sight;
   if (!n || !v || coastUp(n) || world.service?.ended) return null;
-  const me = ours(world), r = Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y), track = trackOf(world, v, now?.guess ?? 1), french = bestFrench(world)?.who;
+  const me = ours(world), r = Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y), track = trackOf(world, v, now?.guess ?? 1), french = bestFrench(world)?.who;
   const all = { riding: !!me.crew.moored, lying: !!me.crew.moored || me.ship.u < 2 * KNOT, lights: me.lights !== "darkened", minutes: Math.max(1, Math.round(track.soon / 60)), range: byGuess(r * (now?.guess ?? 1)), ...(french ? { french } : {}) };
   if (n.challenge && !n.challenge.answer) return { how: n.challenge.how === "hail" ? "hail" : "challenge", ...all };
   if (!now?.reported || w!.gone !== undefined || track.soon <= 0 || track.soon > JUDGE_WITHIN) return null;
@@ -147,7 +148,7 @@ function outOfHerRoad(world: World, v: Vessel): number | null {
   for (const off of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) {
     const h = Math.round(norm360(v.ship.heading + side * 90 + off * point) / point) * point % 360;
     if (Math.abs(norm180(h - wind)) < close) continue;
-    if (LOOK_AHEAD.every((m) => chartedDepth(world, { x: me.ship.x + m * Math.sin(h * rad), y: me.ship.y + m * Math.cos(h * rad) }) >= me.cls.hull.draught + KEEL_ROOM)) return h;
+    if (LOOK_AHEAD.every((m) => chartedDepth(world, { x: me.ship.x + m * Maths.sin(h * rad), y: me.ship.y + m * Maths.cos(h * rad) }) >= me.cls.hull.draught + KEEL_ROOM)) return h;
   }
   return null;
 }
@@ -161,7 +162,7 @@ function watchHer(world: World): GameEvent[] {
   if (!boatOut(world)) { delete w.boatLight; delete w.lightAsked; }
   if (!v) return events;
   const target = vesselTarget(v), s = [seeing(world, me, "deck", target), seeing(world, me, "masthead", target)];
-  const k = knownOf(me, v.id), light = s.some((x) => x.light > 0), hull = s.some((x) => x.hull > 0), r = Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y);
+  const k = knownOf(me, v.id), light = s.some((x) => x.light > 0), hull = s.some((x) => x.hull > 0), r = Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y);
   if (!k || (!light && !hull)) {
     if (w.sight?.reported && !coastUp(n)) {
       w.gone ??= t;
@@ -249,9 +250,9 @@ function boatOut(world: World): boolean {
 export function boatsHome(world: World): { name: string; dx: number; dy: number; off: number; berth?: string } | null {
   const me = ours(world), b = world.ships.find((v) => v.officer?.kind === "boat" && v.officer.night), o = b?.officer;
   if (!b || o?.kind !== "boat" || me.boatRope?.vessel === b.id || (o.wrecked !== undefined && o.wreckTold !== undefined)) return null;
-  const home = o.night!.home, dx = home.x - me.ship.x, dy = home.y - me.ship.y, away = (p: { x: number; y: number }) => Math.hypot(p.x - home.x, p.y - home.y);
+  const home = o.night!.home, dx = home.x - me.ship.x, dy = home.y - me.ship.y, away = (p: { x: number; y: number }) => Maths.hypot(p.x - home.x, p.y - home.y);
   const berth = [...(world.patrol?.berths ?? [])].sort((p, q) => away(p) - away(q))[0];
-  return { name: b.ship.name, dx, dy, off: Math.hypot(dx, dy), ...(berth && away(berth) < BY_BERTH ? { berth: berth.name } : {}) };
+  return { name: b.ship.name, dx, dy, off: Maths.hypot(dx, dy), ...(berth && away(berth) < BY_BERTH ? { berth: berth.name } : {}) };
 }
 
 /**

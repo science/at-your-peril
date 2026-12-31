@@ -16,6 +16,15 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## The same sums in every browser (T296, 2026-12-31)
+
+- **Built:** `src/core/maths.ts` (`sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `hypot`, `exp`, `log`, `log2`, `log10`, `cbrt`, `tanh`, `cosh`, `pow`), its tables in `maths-tables.ts`, its licences in `maths-notices.txt`, which the site's credits show. Used as `import * as Maths from "../core/maths.ts"`; `hypot` takes two numbers or three. The rule is `checkMaths` in `test/support/shared.ts`. In a new file, write `Maths.sin` where you would write `Math.sin`.
+- **The digits are Node 24's** (V8's fdlibm and `hypot`; `pow` as glibc has it, with the processor's fused multiply done in exact pieces). `pow` differs from Node's about once in a million. `test/core/maths.test.ts` holds a hash over some 200,000 answers.
+- **The game did not change:** the golden check's 41 games are as they were (taken again with the boarders' ropes in them). In the browsers it did, to Node's.
+- **What it costs:** nothing that could be told from the noise of a busy machine. The two engines were run by turns, and the best of each taken: `course` 145 and 146 µs a step (before and after), `watched` 212 and 204, `narrows` 90 and 87, `false-lights` 499 and 519, `two-brigs` 122 and 122; the first command in real damage 56.4 and 56.9 s, the sham fight 8.9 and 8.8 s, a sail-table ladder 1.51 and 1.47 s. By themselves our `sin` and `cos` of a whole turn are half as slow again as Node's (18 ns), `exp` and `log` up to twice, `pow` and `cbrt` three times or more, and `hypot`, the commonest, twice as quick.
+- **The test in three browsers:** `test/site/same-game.test.ts`, in `./scripts/test.sh site`. It builds `scripts/golden.ts` for a page with the site's stand-ins for Node. It is not run on staging. The modules are loaded at once and not by `import()`: built the other way, the page waits on itself for ever.
+- **A record names its build:** the journal's start row has `build` on the public site (`startRecord`), and `journal.ts replay` prints it.
+
 ## The first command, played by a stranger from the live site (2026-12-31)
 
 - **The play and what came of it:** `docs/review/mission-1-newcomer.md`, with its questions for the user.
@@ -29,6 +38,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **A new career, and the old one put by** (2026-12-31): `CareerShelf` in `saves.ts` (`list`, `putBy`, `takeUp`), `openShelf` in `career-flow.ts`, the buttons in `players.ts`. The sloop lost: the stage `lost` (`sloopLost`, `asBefore`) offers the day again until he goes on, which lets the
   checkpoint go. Tests: `test/cli/careers-kept.test.ts`, `test/deck/e2e-new-career.test.ts`, and one in `test/site/e2e.test.ts`.
 - **Not mended:** the orders to go round a vessel, to ram her, to send boats to several prizes at once, and "turn to starboard and give her a broadside" are not understood.
+
 ## The pickup and the closing pages, played going badly (2026-12-30)
 
 - **The last night could not be ended.** On the 9th, too late in the tide, both officers asked to stand out to sea and the master answered that there was no land to stand off from. `lastPickupGone` and `leaveThemAshore` (`src/orders/surf-counsel.ts`) are the rule; the session ends the night by them, and the career writes it by the event.

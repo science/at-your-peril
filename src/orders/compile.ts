@@ -4,6 +4,7 @@
  * resolved here, against the ship as she is when the order is given; marks are named as the
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
+import * as Maths from "../core/maths.ts";
 import { FAST_TO_HER, heldFast } from "./boarding.ts";
 import { seaByTheLine } from "./channel.ts";
 import { friendsGone } from "./lanterns.ts";
@@ -174,7 +175,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       if (!armedEnemy(world, ours(world), her) && enemyOf(world) !== her) return NO_ENEMY;
       // Too little way to make the turn across her end: he would lose it and lie in the wind's eye with sternway (the
       // coordinator's default 6, from the agent's UAT, 2026-12-19: luffed at a knot and a half to cross her stern).
-      const way = toKnots(Math.hypot(ours(world).ship.u, ours(world).ship.v));
+      const way = toKnots(Maths.hypot(ours(world).ship.u, ours(world).ship.v));
       if (way < RAKE_WAY_KN) return `We've only ${knotsWords(Math.round(way * 4) / 4)} of way on her, sir: too little to turn across her stern. Let her gather way first.`;
       return { kind: "chase", target: her.id, name: called(her.id) ?? her.ship.name, how: "rake" };
     }
@@ -264,12 +265,12 @@ function standIn(world: World): OrderSpec | string {
   const her = gunTarget(world);
   if (!place && her) return { kind: "keep-station", target: her.id, name: spokenName(world, her.id) ?? her.name, mode: "close" };
   if (!place) return "Stand in to what, sir? Give me a course, or a place to make for.";
-  const at = reckonedOf(world), d = Math.hypot(at.x - place.x, at.y - place.y);
+  const at = reckonedOf(world), d = Maths.hypot(at.x - place.x, at.y - place.y);
   const p = nearerPoint(world, place);
   // Two miles off and a little more, and he would lay her no nearer: said, and not hove to again where she lies (light-search.ts).
   if (d > STAND_IN_WHOLE && (p || !world.lanterns?.length)) return { kind: "make-for", target: place.id, name: place.name };
   if (!p) return `She's as near as I'd lay her, sir: ${place.name} bears ${bearingWords(world, at, place)}, and ${nearWhy(world)}. The boat can pull that.`;
-  const near = Math.hypot(p.x - place.x, p.y - place.y), nm = Math.max(0.05, Math.round((near / NAUTICAL_MILE) * 20) / 20), bearing = norm360(Math.round((Math.atan2(p.x - place.x, p.y - place.y) * 180) / Math.PI));
+  const near = Maths.hypot(p.x - place.x, p.y - place.y), nm = Math.max(0.05, Math.round((near / NAUTICAL_MILE) * 20) / 20), bearing = norm360(Math.round((Maths.atan2(p.x - place.x, p.y - place.y) * 180) / Math.PI));
   return { kind: "make-for", target: place.id, name: `${offWords({ bearing, nm })} of ${place.name}`, off: { bearing, nm } };
 }
 

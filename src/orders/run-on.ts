@@ -5,6 +5,7 @@
  * Two things: when the first lieutenant says so of himself, once for each place made for; and what a bare `next` runs past, on such a passage and
  * in a raid, so that it stops at the first thing that matters.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { LEAST_WAIT } from "./call-offer.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
@@ -64,7 +65,7 @@ export function adviseNext(world: World): Said[] {
   kept.quietSince ??= world.t;
   if (world.t - kept.quietSince < QUIET_FOR) return [];
   const rad = ((spec.off?.bearing ?? 0) * Math.PI) / 180, off = (spec.off?.nm ?? 0) * NAUTICAL_MILE;
-  const { seconds } = passageTo(world, { x: place.x + Math.sin(rad) * off, y: place.y + Math.cos(rad) * off });
+  const { seconds } = passageTo(world, { x: place.x + Maths.sin(rad) * off, y: place.y + Maths.cos(rad) * off });
   if (seconds < LONG_PASSAGE) return [];
   kept.said.push(spec.target);
   return [{ type: "NextAdvised", significance: 1, data: { name: place.name, seconds: Math.round(seconds), ...(world.coast ? { tide: true } : {}) } }];
@@ -92,5 +93,5 @@ export const runsPast = (e: GameEvent): boolean =>
 /** In a raid, with nobody sent yet: she is come within a boat's pull of the cove by his reckoning. */
 export function withinPull(world: World): boolean {
   const cove = raidOpen(world) && !world.raid && !world.raidDue ? world.shorePlaces?.find((p) => p.id === "cove") : undefined, at = reckonedOf(world);
-  return !!cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH;
+  return !!cove && Maths.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH;
 }

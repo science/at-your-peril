@@ -3,6 +3,7 @@
  * penalties for touching marks, and the par (the master's own time). The world steps it after
  * the ship; it works from her track and contacts, so it judges the player and the master alike.
  */
+import * as Maths from "../core/maths.ts";
 import { lineCrossing, type Hand } from "../core/marks.ts";
 import { sideOf, type Pt } from "../core/shapes.ts";
 import type { RouteLeg } from "../crew/pilot.ts";
@@ -358,7 +359,7 @@ export function pilotageExercise(trial: string, title: string, pilotage: Pilotag
   };
 }
 
-const far = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+const far = (a: Pt, b: Pt) => Maths.hypot(a.x - b.x, a.y - b.y);
 
 /**
  * Whether a ship at `ship` is in her station astern of the boat at `boat`, whose wake is `wake`
@@ -495,7 +496,7 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
   const s = ex.station, sp = ex.progress;
   if (sp.finished) return events;
   const o = objects.find((x) => x.id === s.object)!;
-  const off = Math.hypot(p1.x - o.x, p1.y - o.y);
+  const off = Maths.hypot(p1.x - o.x, p1.y - o.y);
   if (!sp.started) {
     if (!crossesExerciseStart(ex, objects, p0, p1)) return events;
     sp.started = true;
@@ -700,7 +701,7 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
 /** Her firing station at the mark: hove to there, she has the cask on her lee beam at the mark's range. */
 export function markStation(m: Mark, objects: readonly SeaObject[], windDir: number): RouteLeg {
   const o = pos(objects, m.target), r = ((windDir + m.off) * Math.PI) / 180;
-  return { kind: "heave-to", point: { x: o.x + m.range * Math.sin(r), y: o.y + m.range * Math.cos(r) }, within: m.range / 6 };
+  return { kind: "heave-to", point: { x: o.x + m.range * Maths.sin(r), y: o.y + m.range * Maths.cos(r) }, within: m.range / 6 };
 }
 
 /** How far back along her line of approach (m) the master comes onto it, and how near that line she may be to come straight down it. */
@@ -715,7 +716,7 @@ export const MARK_APPROACH = 400, MARK_ON_LINE = 120;
 export function markApproach(m: Mark, objects: readonly SeaObject[], windDir: number, ship?: Pt): RouteLeg[] {
   const station = (markStation(m, objects, windDir) as Extract<RouteLeg, { kind: "heave-to" }>).point;
   const heading = ((windDir + (m.off < 0 ? 90 : -90)) * Math.PI) / 180; // the reach she comes down on
-  const ux = Math.sin(heading), uy = Math.cos(heading);
+  const ux = Maths.sin(heading), uy = Maths.cos(heading);
   if (ship) {
     const dx = station.x - ship.x, dy = station.y - ship.y;
     const ahead = dx * ux + dy * uy, off = Math.abs(dx * uy - dy * ux);
@@ -728,7 +729,7 @@ export function markApproach(m: Mark, objects: readonly SeaObject[], windDir: nu
 export function stationLeg(s: Station, objects: readonly SeaObject[], windDir: number): RouteLeg {
   const o = pos(objects, s.object);
   const r = (windDir * Math.PI) / 180;
-  return { kind: "heave-to", point: { x: o.x + s.upwind * Math.sin(r), y: o.y + s.upwind * Math.cos(r) }, within: s.within / 3 };
+  return { kind: "heave-to", point: { x: o.x + s.upwind * Maths.sin(r), y: o.y + s.upwind * Maths.cos(r) }, within: s.within / 3 };
 }
 
 /** The next thing to sail for, for reports: a mark and its side, a gate, or the finish. */

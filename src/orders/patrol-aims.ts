@@ -1,4 +1,5 @@
 /** The aims of the night with the patrol lugger about (docs/design/the-patrol-lugger.md): the landing's, and the ship's own while her boat is in. */
+import * as Maths from "../core/maths.ts";
 import { landingStep, lyingOff } from "./landing-aims.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { choosingBerth } from "./patrol-counsel.ts";
@@ -50,7 +51,7 @@ function secondHour(world: World): LevelStep {
   if (second === undefined || t > second + GIVES_UP || n.before?.over || (n.before?.again && n.roused)) return over;
   const h = eveningHour(second).hour, cove = world.shorePlaces?.[0];
   // How long she needs to come back, at three knots, and half an hour in hand.
-  const r = reckonedOf(world), out = cove ? Math.hypot(cove.x - r.x, cove.y - r.y) : 0, back = Math.max(CLOSE_AGAIN, out / (3 * KNOT) + 1800);
+  const r = reckonedOf(world), out = cove ? Maths.hypot(cove.x - r.x, cove.y - r.y) : 0, back = Math.max(CLOSE_AGAIN, out / (3 * KNOT) + 1800);
   const bound = world.keepOff?.spec ?? (me.order?.status === "active" && me.order.spec.kind === "make-for" ? me.order.spec : undefined);
   if (t < second - back) {
     // Bound in already, she is not stopped because she is nearer and it is early again: heave to and make for the berth by turns, for two hours.
@@ -58,7 +59,7 @@ function secondHour(world: World): LevelStep {
     return { aim: `The coast is roused. Keep out of sight of it, and be off the cove again, dark, by ${h}, when the friends will show their light if the beach is quiet.`, ...(clear ? { remind: "We're well clear of the land, sir, and nothing on it can see us. Shall we heave to till it's time to go in again? (heave to)" } : {}) };
   }
   // Lying at one of the berths, kept there, or on her way to one, she is where she should be: he told her fifteen times to make for the berth she lay at (scripts/yes-man.ts, 2026-12-28).
-  const berthed = (n.berths ?? []).some((b) => b.id === bound?.target || Math.hypot(b.x - r.x, b.y - r.y) <= AT_BERTH);
+  const berthed = (n.berths ?? []).some((b) => b.id === bound?.target || Maths.hypot(b.x - r.x, b.y - r.y) <= AT_BERTH);
   const near = berthed || (!!cove && lyingOff(world, cove));
   return {
     aim: `Be off the cove, dark, by ${h}, and watch for the friends' light: they will show it if the beach is quiet.`,

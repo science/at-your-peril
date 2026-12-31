@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import * as Maths from "../core/maths.ts";
 import { aimsInHand } from "../present/aims-in-hand.ts";
 import { onSand, shutIn } from "../orders/channel-sand.ts";
 import { readyForSand } from "../orders/shut-in.ts";
@@ -2499,8 +2500,8 @@ function markWords(m: PencilMark, own: PencilMark | undefined): string {
   if (m.kind === "bearing") return `${name} from the masthead, bearing ${String(Math.round(m.bearing) % 360).padStart(3, "0")}°`;
   const figure = m.course !== null && m.speedKn !== null ? `, steering ${compassName(m.course)} at ${Math.round(m.speedKn)} knots` : "";
   if (!own || own.kind !== "position") return `${name}${figure}`;
-  const dx = m.x - own.x, dy = m.y - own.y, miles = Math.hypot(dx, dy) / NAUTICAL_MILE;
-  return `${name}, ${miles.toFixed(1)} miles ${compassName((Math.atan2(dx, dy) * 180) / Math.PI)} of her position at ${clockTime(own.t)}${figure}`;
+  const dx = m.x - own.x, dy = m.y - own.y, miles = Maths.hypot(dx, dy) / NAUTICAL_MILE;
+  return `${name}, ${miles.toFixed(1)} miles ${compassName((Maths.atan2(dx, dy) * 180) / Math.PI)} of her position at ${clockTime(own.t)}${figure}`;
 }
 
 /** The captain goes below to the chart, or up on deck. The officer of the watch has the deck while he is below. */
@@ -2914,7 +2915,7 @@ function boardList(s: Session): string[] {
     const today = b.results.filter((r) => r.trial === st.id);
     const best = bestResult(today);
     const p = stationPoint(world, st.exercise);
-    const where = `${distanceInWords(Math.hypot(p.x - ours(world).ship.x, p.y - ours(world).ship.y))} ${compassName(bearingFrom(ours(world).ship, p))}`;
+    const where = `${distanceInWords(Maths.hypot(p.x - ours(world).ship.x, p.y - ours(world).ship.y))} ${compassName(bearingFrom(ours(world).ship, p))}`;
     const allowed = st.exercise.limit !== null ? `, allowed ${allowedWords(st.exercise.limit)}` : "";
     const last = today.at(-1);
     const how = best ? `, today: ${best.grade} (${duration(best.total!)})` : last ? `, today: ${NOT_DONE[last.reason!]}` : "";

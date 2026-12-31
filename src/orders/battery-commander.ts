@@ -13,6 +13,7 @@
  *
  * In a forecast (a copy of the world sailed ahead) he gives no new orders, as every commander (commander.ts, rule 3).
  */
+import * as Maths from "../core/maths.ts";
 import { alarmReached } from "./alarm.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
@@ -81,7 +82,7 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
     if (hit) out.push(raiseAlarm(world, b, "fired-on", String(hit.data!.by)));
     else for (const v of world.ships) {
       if (!enemyOfWar(v)) continue;
-      const d = Math.hypot(v.ship.x - b.x, v.ship.y - b.y);
+      const d = Maths.hypot(v.ship.x - b.x, v.ship.y - b.y);
       if (d > (colours(v) === "french" ? FRENCH_CLOSE : ALARM_RANGE) || !batterySees(world, b, v)) continue;
       out.push(raiseAlarm(world, b, "ship", v.id));
       break;
@@ -95,7 +96,7 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
   let target: Vessel | null = null, best = b.field?.reach ?? REACH;
   for (const v of world.ships) {
     if (!enemyOfWar(v)) continue;
-    const d = Math.hypot(v.ship.x - b.x, v.ship.y - b.y);
+    const d = Maths.hypot(v.ship.x - b.x, v.ship.y - b.y);
     if (d <= best && batteryBears(b, v.ship) && batterySees(world, b, v)) { target = v; best = d; }
   }
   if (!target) return out;

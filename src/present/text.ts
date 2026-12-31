@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import * as Maths from "../core/maths.ts";
 import { beachTold } from "./wounded-words.ts";
 import { mayMeanUp } from "../orders/round-up.ts";
 import { tideLostWords, timeToWeighWords } from "./sand-words.ts";
@@ -636,9 +637,9 @@ function eventWords(e: GameEvent, world: World): string | null {
       const dx = d.dx as number, dy = d.dy as number;
       if (!dx && !dy) return `The soundings agree with my reckoning, sir: I'd put her within ${withinWords(d.doubt as number)} now.`;
       // Which cast disagreed: one with a depth, the hand line's or the deep-sea lead's past the hand line's twenty fathoms.
-      if (d.nearest && d.castFm !== undefined) return `${Number(d.castFm) > 20 ? "The deep-sea lead" : "The lead"} gives ${fathomWords(Number(d.castFm)).toLowerCase()} where I have her in ${fathomWords(Number(d.chartFm)).toLowerCase()}, sir: I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
-      if (d.nearest) return `The lead finds no bottom where I have her, sir: I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
-      return `The soundings put her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I reckoned her, sir: I've moved her on the chart, and would put her within ${withinWords(d.doubt as number)} now.`;
+      if (d.nearest && d.castFm !== undefined) return `${Number(d.castFm) > 20 ? "The deep-sea lead" : "The lead"} gives ${fathomWords(Number(d.castFm)).toLowerCase()} where I have her in ${fathomWords(Number(d.chartFm)).toLowerCase()}, sir: I've moved her ${rangeWords(Maths.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Maths.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
+      if (d.nearest) return `The lead finds no bottom where I have her, sir: I've moved her ${rangeWords(Maths.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Maths.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
+      return `The soundings put her ${rangeWords(Maths.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Maths.atan2(dx, dy) * 180) / Math.PI)} of where I reckoned her, sir: I've moved her on the chart, and would put her within ${withinWords(d.doubt as number)} now.`;
     }
     // The stream found out by the master on a coast where no directions give it (T224), and once more when it has turned.
     case "SetNoticed": {
@@ -660,10 +661,10 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "FixedByLand": {
       if (d.by === "pilot") return pilotFixWords(d);
       const [a, b] = d.marks as [string, string], dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0);
-      return `I've ${a} and ${b} in plain sight, sir, and good bearings of both: I have her within ${withinWords(d.doubt as number)} now${dx || dy ? `, and I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart` : ""}.`;
+      return `I've ${a} and ${b} in plain sight, sir, and good bearings of both: I have her within ${withinWords(d.doubt as number)} now${dx || dy ? `, and I've moved her ${rangeWords(Maths.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Maths.atan2(dx, dy) * 180) / Math.PI)} on the chart` : ""}.`;
     }
     case "PlacedByBearing": {
-      const dx = Number(d.dx), dy = Number(d.dy), moved = `that puts her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I had her, and I've moved her on the chart`;
+      const dx = Number(d.dx), dy = Number(d.dy), moved = `that puts her ${rangeWords(Maths.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Maths.atan2(dx, dy) * 180) / Math.PI)} of where I had her, and I've moved her on the chart`;
       return `${d.how === "light" ? "Their light" : cap(String(d.mark))} bears ${compassWords(Number(d.bearing))}, sir${d.how === "light" ? ", and there's but one place it can be" : ""}: ${moved}. How far off it we are, one bearing won't tell me.`;
     }
     case "WaypointPassed": {

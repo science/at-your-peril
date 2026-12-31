@@ -6,6 +6,7 @@
  *
  * It is a level to look about in, not a trial: there is no judging and no par.
  */
+import * as Maths from "../core/maths.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { showColours } from "../orders/colours.ts";
@@ -17,7 +18,7 @@ import type { Visibility } from "../weather/visibility.ts";
 
 const WIND_KN = 13;
 /** A point `nm` miles off on bearing `deg` from (0, 0) (m). */
-const at = (deg: number, nm: number) => ({ x: Math.sin((deg * Math.PI) / 180) * nm * NAUTICAL_MILE, y: Math.cos((deg * Math.PI) / 180) * nm * NAUTICAL_MILE });
+const at = (deg: number, nm: number) => ({ x: Maths.sin((deg * Math.PI) / 180) * nm * NAUTICAL_MILE, y: Maths.cos((deg * Math.PI) / 180) * nm * NAUTICAL_MILE });
 
 /**
  * The day: twenty-five miles in the clear, so that the masthead sees a sail the deck cannot; three

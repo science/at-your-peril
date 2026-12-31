@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { checkImports, LAYER_RANK } from "./support/layers.ts";
-import { checkModuleState, checkTestLeaks } from "./support/shared.ts";
+import { checkMaths, checkModuleState, checkTestLeaks } from "./support/shared.ts";
 
 const SRC = join(import.meta.dirname, "..", "src");
 const TEST = import.meta.dirname;
@@ -111,3 +111,35 @@ describe("nothing is carried from one test file to the next", () => {
   });
 });
 
+
+/** The same orders must give the same game in every browser and in Node (src/core/maths.ts; T296): test/site/same-game.test.ts plays it in three. */
+describe("the same sums everywhere", () => {
+  it("rejects what Math leaves to the browser, and any power but a square", () => {
+    for (const line of [
+      "const s = Math.sin(a);",
+      "return Math.hypot(x, y);",
+      "const { sin } = Math;",
+      "const f = Math[name];",
+      "const roll = Math.random();",
+      "const k = (a / b) ** 3;",
+      "const k = a ** 1.5;",
+      "const k = a ** 2.1;",
+      "const k = 10 ** places;",
+      "k **= 3;",
+    ]) expect(checkMaths("sailing/x.ts", line), line).toHaveLength(1);
+  });
+
+  it("allows the exact ones, a square, our own, and whatever is said in a comment", () => {
+    expect(checkMaths("sailing/x.ts", [
+      "/**",
+      " * - **How far** she rolls: Math.sin, and x ** 3",
+      " */",
+      "const s = Maths.sin(a) + Math.sqrt(a ** 2 + b ** 2) * Math.PI; // not Math.hypot",
+      "const n = Math.min(Math.abs(a), Math.floor(b), Math.round(c)) ** 2;",
+    ].join("\n"))).toEqual([]);
+  });
+
+  it("nothing in the source tree does a sum that differs from browser to browser", () => {
+    expect(walk(SRC).flatMap((file) => checkMaths(relative(SRC, file).split(sep).join("/"), readFileSync(file, "utf8")))).toEqual([]);
+  });
+});

@@ -11,6 +11,7 @@
  * - One light, come off: she shoves off with whoever is still in her. Those ashore go up with their friends.
  * - Soldiers on the sand near him, or a musket fired: off at once.
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, type Pt } from "../core/relative.ts";
 import { depthAt } from "../coast/coast.ts";
 import { eyeOf, LANTERN_RANGE, lightClarity } from "./clarity.ts";
@@ -29,7 +30,7 @@ const NEAR_HIM = 700;
 /** Men on the sand without a light are made out so near (m). To get her off the sand, everyone at her sides (s). ESTIMATES. */
 const MEN_SEEN = 80, SHOVE_S = 45;
 
-const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+const dist = (a: Pt, b: Pt) => Maths.hypot(a.x - b.x, a.y - b.y);
 /** The people still in her, by name. */
 export function aboardHer(world: World): string[] { return world.shoreParties?.find((p) => p.id === world.service?.party && p.where === "boat")?.names ?? []; }
 

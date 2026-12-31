@@ -5,6 +5,7 @@
  * light and sent no boat, they wait on the beach all night (`Service.unsignalled`), and what comes of that is the career's (exercise/service.ts). The first lieutenant offers the
  * two lights before the night is left, and once more before it is too late.
  */
+import * as Maths from "../core/maths.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { ofKind } from "./findings.ts";
@@ -79,7 +80,7 @@ export function watchTomorrow(world: World): GameEvent[] {
 export function tellPlan(world: World): GameEvent[] {
   const sv = landingToMake(world), l = world.lanterns?.[0], cove = world.shorePlaces?.find((p) => p.id === "cove"), me = ours(world);
   if (!sv || sv.planTold || !l || !cove || !world.officers.enabled || world.t >= l.from) return [];
-  const anchored = tackleOf(me).some((a) => a.where === "down" && (a.bitten || a.upTold)), slow = Math.hypot(toKnots(me.ship.u), toKnots(me.ship.v)) < 1.5;
+  const anchored = tackleOf(me).some((a) => a.where === "down" && (a.bitten || a.upTold)), slow = Maths.hypot(toKnots(me.ship.u), toKnots(me.ship.v)) < 1.5;
   if (!anchored && !(slow && lyingOff(world, cove))) return [];
   sv.planTold = true;
   const h = eveningHour(l.from);
@@ -89,5 +90,5 @@ export function tellPlan(world: World): GameEvent[] {
 /** How far off the friends' light the master has her (m), by the cove he knows. */
 export function offThem(world: World): number {
   const r = reckonedOf(world), p = world.shorePlaces?.find((q) => q.id === world.service?.place) ?? r;
-  return Math.hypot(p.x - r.x, p.y - r.y);
+  return Maths.hypot(p.x - r.x, p.y - r.y);
 }

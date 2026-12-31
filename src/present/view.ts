@@ -3,6 +3,7 @@
  * presentation sees the world, so fog of war slots in here when there are other ships.
  * No true position: at sea without sights there is only dead reckoning.
  */
+import * as Maths from "../core/maths.ts";
 import { HOVE_TO } from "./lying-to.ts";
 import { knotsWords } from "../core/words.ts";
 import { NUMBER_WORDS, numberWords, possessive } from "../core/words.ts";
@@ -168,7 +169,7 @@ export function perceive(world: World): CaptainView {
     activity: activity(world),
     mark: task ? {
       bearingName: compassName(bearingTo(ship, task.mark)),
-      distanceNm: Math.round(Math.hypot(task.mark.x - ship.x, task.mark.y - ship.y) / NAUTICAL_MILE * 10) / 10,
+      distanceNm: Math.round(Maths.hypot(task.mark.x - ship.x, task.mark.y - ship.y) / NAUTICAL_MILE * 10) / 10,
     } : null,
     damage: Object.entries(ship.sectionsLost).filter(([, lost]) => lost).map(([id]) => sectionName(id)),
     marks: sightedMarks(world),
@@ -395,7 +396,7 @@ function trialView(world: World): TrialView | null {
   if (n) {
     const o = world.objects.find((x) => x.id === n.object);
     const name = n.what === "start" ? "the start line" : n.what === "finish" ? "the finish line" : n.what === "gate" ? "the gate" : o?.name ?? n.object;
-    const d = o ? Math.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) : 0;
+    const d = o ? Maths.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) : 0;
     const b = o ? bearingTo(ours(world).ship, o) : 0;
     next = { name, side: n.side, what: n.what, bearingName: compassName(b), rangeCables: byEye(d) };
   }

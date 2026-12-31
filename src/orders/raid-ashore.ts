@@ -24,6 +24,7 @@
  * The troops are alarmed by discovery, by the assault, or by the battery opening fire (the village hears its guns):
  * standing in under French colours draws its eyes without that.
  */
+import * as Maths from "../core/maths.ts";
 import { boatName, boatVessel } from "./boats.ts";
 import { KILLED_SHARE } from "./damage.ts";
 import { boatOfficerOf, obeyRecall } from "./boat-officer.ts";
@@ -353,10 +354,10 @@ export function watchRaidLevel(world: World): GameEvent[] {
   if (making) {
     if (l.toward !== making.id) { l.toward = making.id; delete l.near; delete l.long; }
     const at = reckonedOf(world);
-    if (Math.hypot(making.x - at.x, making.y - at.y) <= PULL_MOST) l.near ??= world.t;
+    if (Maths.hypot(making.x - at.x, making.y - at.y) <= PULL_MOST) l.near ??= world.t;
     if (!l.long && l.near !== undefined && world.t - l.near >= LONG_IN) l.long = true;
   } else { delete l.near; delete l.long; }
-  const far = b && nobodySent(world) && !(me.order?.spec.kind === "make-for" && me.order.status === "active") ? Math.hypot(me.ship.x - b.x, me.ship.y - b.y) : 0;
+  const far = b && nobodySent(world) && !(me.order?.spec.kind === "make-for" && me.order.status === "active") ? Maths.hypot(me.ship.x - b.x, me.ship.y - b.y) : 0;
   if (far > OUT_M) l.out ??= world.t; else delete l.out;
   const how = me.burnt !== undefined ? "burnt" : r?.stage === "over" ? (r.lostAll ? "lost" : "back") : far > LEFT_M && world.t - l.out! >= LEFT_AFTER ? "left" : null;
   if (!how) return [];
@@ -599,7 +600,7 @@ export function recallRaid(world: World): boolean {
 /** Whether the ship's grape covers the beach: at quarters, the guns run out on the side bearing on it, within reach. */
 export function coversBeach(world: World, at: { x: number; y: number }): boolean {
   const me = ours(world);
-  if (!atQuarters(world, me) || Math.hypot(at.x - me.ship.x, at.y - me.ship.y) > GRAPE_M) return false;
+  if (!atQuarters(world, me) || Maths.hypot(at.x - me.ship.x, at.y - me.ship.y) > GRAPE_M) return false;
   const side = sideBearing(me.ship, at);
   const st = gunsOf(me);
   return !!side && (me.cls.armament ?? []).some((g) => g.side === side && st.state[g.id]?.want === "run-out" && !st.state[g.id]?.dismounted);
@@ -615,7 +616,7 @@ function situation(world: World, r: Raid, b: Battery): RaidSituation {
     moon: dark && skyLight(world.origin, momentOf(world)).moon.altitude > 0,
     guard: b.gunners - b.down + guardAdded(world, b) + (r.picketMet ? g.warned!.picket.men : 0) + (troopsUp ? g.troops : 0),
     alarmed: !!b.alarm, ...(awaited(g) ? { watchful: true } : {}), slackened: (b.slackUntil ?? 0) > world.t || b.silenced !== undefined,
-    drawing: Math.hypot(me.ship.x - b.x, me.ship.y - b.y) <= REACH && batterySees(world, b, me),
+    drawing: Maths.hypot(me.ship.x - b.x, me.ship.y - b.y) <= REACH && batterySees(world, b, me),
     ...(g.weary ? { weary: g.weary } : {}), marchS: marchFor(g, r.plan.place), covered: coversBeach(world, place), boatsS: 0,
   };
 }

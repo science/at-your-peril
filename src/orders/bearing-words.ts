@@ -2,6 +2,7 @@
  * A place's bearing and distance in words, as an officer gives them (tickets.md T93): "south by east, about two
  * miles". Distances to the half cable under a mile, to the half mile from a mile up.
  */
+import * as Maths from "../core/maths.ts";
 import { compassWords } from "../core/angles.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import type { Pt } from "../core/relative.ts";
@@ -28,7 +29,7 @@ function halves(n: number, unit: string): string {
  */
 export function bearingWords(_world: World, from: Pt, to: Pt): string {
   const dx = to.x - from.x, dy = to.y - from.y;
-  const nm = byEye(Math.hypot(dx, dy) / NAUTICAL_MILE), deg = (Math.atan2(dx, dy) * 180) / Math.PI;
+  const nm = byEye(Maths.hypot(dx, dy) / NAUTICAL_MILE), deg = (Maths.atan2(dx, dy) * 180) / Math.PI;
   const far = nm < 2 ? halves(Math.round(nm * 20) / 2, "cable") : halves(nm, "mile");
   return `${compassWords(deg)}, about ${far}`;
 }

@@ -15,6 +15,7 @@
  * What is told is her class's real armament (SHIP_CLASSES), only as far as it can be seen. No class here shows false
  * painted ports; a vessel that did would be counted by what she shows.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { airClarity, USUAL_VISIBILITY } from "../weather/visibility.ts";
 import { GUN_KINDS, type GunSpec } from "../ship/guns.ts";
@@ -45,7 +46,7 @@ export function forceWords(world: World, me: Vessel, target: Vessel): string | n
   const sees = (d: Detail) => (["deck", "masthead"] as const).some((p) => canMakeOut(world, me, p, target, d));
   if (made?.rig === undefined && !sees("rig")) return null;
   const rigged = RIGGED[rigWord(cls)] ?? `She's ${rigWord(cls)}-rigged`;
-  const range = Math.hypot(target.ship.x - me.ship.x, target.ship.y - me.ship.y);
+  const range = Maths.hypot(target.ship.x - me.ship.x, target.ship.y - me.ship.y);
   const air = seeing(world, me, "deck", vesselTarget(target)).air;
   // Within `m`, and the air as plain as it is at `m` in the usual four-mile air: less in haze, fog or the dusk.
   const within = (m: number) => range <= m && air >= airClarity(m, USUAL_VISIBILITY);

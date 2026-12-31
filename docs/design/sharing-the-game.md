@@ -18,7 +18,7 @@ opened again. The chart of the bay opened on its own page and the game went on b
 - **Orders in free words:** the browser version reads orders with the lexicon alone, because your key can never be in a page. In your own journals that leaves about one line in nine unread. A small relay that holds the key would mend it, at about 4 cents a player each month, with a ceiling
   that you set.
 
-**One fault must be mended first.** The same seed does not give exactly the same game in every browser. Browsers work out sines, exponentials and the like with different last digits. With one fixed set of those functions put under the game, Node and all three browsers gave the same
+*(Mended 2026-12-31, T296: see "Where the numbers differ".)* **One fault must be mended first.** The same seed does not give exactly the same game in every browser. Browsers work out sines, exponentials and the like with different last digits. With one fixed set of those functions put under the game, Node and all three browsers gave the same
 game to the last bit, and no slower. Without that, a tester's game may not replay truly on your machine.
 
 **Two things to know before anything is shared:**
@@ -113,6 +113,8 @@ address to itself. A GitHub project page, which lives under a folder, will not d
 
 The differences are in the last digit of some sixteen. **What it does not break:** play. Each game is sound by its own numbers. **What it can break:** anything that needs the same game twice in different places. That is a tester's record replayed by you, a seed passed between friends, and a kept day played again after the browser has updated itself.
 A last digit can tip a close roll: putting in the fixed functions changed how the hoy was grappled, and 56 of 97 printed lines after it. For the same reason step 1 changes the golden hashes once.
+
+**Mended, 2026-12-31 (T296).** `src/core/maths.ts` does these sums in exact steps, by the same methods as Node 24 itself: Sun's fdlibm as V8 has it, V8's own `hypot`, and Arm's `pow`, which is also the one in Linux's C library. Over some twenty million trial numbers every function gave Node's very digits, but `pow` in about one of a million. So nothing of the game changed here: all 41 games of the golden check have the hashes they had, no sail table was made again, and records and saves from before play as they did. In Chromium, Firefox and WebKit the game did change in its last digits, once, to what Node plays. All three now give Node's hash, where before each gave its own. The hoy's changed grapnels, above, came of the trial's own set of functions, which were not Node's.
 
 **Speed.** One run each, on a busy machine, so only the order of size is to be trusted. Node running the same bundle took 2.2 s for the sham fight's 76 game minutes and 2.5 s for the first command's. Chromium took 1.5 and 1.8 s, Firefox 3.6 and 3.6 s, WebKit 3.4 and 3.9 s. With the fixed maths none was slower to speak of.
 On the deck page the sham fight held its full ×100.

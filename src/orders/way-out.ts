@@ -6,6 +6,7 @@
  * To heave to is no answer where there is a shoal under her lee as well. There he asks for the ship, and works her out
  * himself, by his way among the shoals (shoal-route.ts), to the nearest place with room to leeward, and heaves her to there.
  */
+import * as Maths from "../core/maths.ts";
 import { norm360 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { offWords } from "./bearing-words.ts";
@@ -35,9 +36,9 @@ function thinkOut(world: World): (OrderSpec & { kind: "make-for" }) | null {
   const place = servicePlace(world), s = ours(world).ship;
   if (!place) return null;
   const to = leeRoomPoint(world, ours(world), { x: s.x, y: s.y });
-  if (Math.hypot(to.x - s.x, to.y - s.y) < THERE || !shoalRoute(world, ours(world), s, to)) return null;
+  if (Maths.hypot(to.x - s.x, to.y - s.y) < THERE || !shoalRoute(world, ours(world), s, to)) return null;
   // Named from the place in his orders, and so in the frame of his chart.
   const r = reckonedOf(world), dx = to.x - s.x + r.x - place.x, dy = to.y - s.y + r.y - place.y;
-  const nm = Math.max(0.05, Math.round((Math.hypot(dx, dy) / NAUTICAL_MILE) * 20) / 20), bearing = norm360(Math.round((Math.atan2(dx, dy) * 180) / Math.PI));
+  const nm = Math.max(0.05, Math.round((Maths.hypot(dx, dy) / NAUTICAL_MILE) * 20) / 20), bearing = norm360(Math.round((Maths.atan2(dx, dy) * 180) / Math.PI));
   return { kind: "make-for", target: place.id, name: `${offWords({ bearing, nm })} of ${place.name}`, off: { bearing, nm } };
 }

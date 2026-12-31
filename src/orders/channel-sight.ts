@@ -4,6 +4,7 @@
  * from the mill, as an eye measures it; how far in she is, by the spire's angle; and how fast the marks have been drawing, by watching them. Not from the
  * stream under her, nor from where she truly is: with the light gone there is nothing here but what was seen last, the compass and the log.
  */
+import * as Maths from "../core/maths.ts";
 import { angleBetween, onTheLine, PILOTS_MARKS } from "../coast/pilots-bay.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { lightNow } from "./clarity.ts";
@@ -32,7 +33,7 @@ export interface MarksSeen {
 }
 
 const markOf = (id: string) => PILOTS_MARKS.find((m) => m.id === id)!;
-const bears = (m: { x: number; y: number }, p: { x: number; y: number }): number => (Math.atan2(m.x - p.x, m.y - p.y) * 180) / Math.PI;
+const bears = (m: { x: number; y: number }, p: { x: number; y: number }): number => (Maths.atan2(m.x - p.x, m.y - p.y) * 180) / Math.PI;
 
 /** Where on the line the spire stands at this angle from the mill (m from the pool). */
 function placeByAngle(deg: number): number {
@@ -44,7 +45,7 @@ function placeByAngle(deg: number): number {
 /** The marks as they stand now from the deck; null with no channel, or no light to see them by. */
 export function marksAsSeen(world: World): MarksSeen | null {
   if (!world.channel || !marksSeen(world)) return null;
-  const me = ours(world).ship, rock = markOf("rock"), broad = (Math.atan2(ROCK_BROAD, Math.hypot(rock.x - me.x, rock.y - me.y)) * 180) / Math.PI;
+  const me = ours(world).ship, rock = markOf("rock"), broad = (Maths.atan2(ROCK_BROAD, Maths.hypot(rock.x - me.x, rock.y - me.y)) * 180) / Math.PI;
   const spire = angleBetween("spire", "mill", me);
   return { open: norm180(bears(rock, me) - bears(markOf("mill"), me)) / broad, on: placeByAngle(Math.round(spire / READ_TO) * READ_TO), spire: Math.round(spire) };
 }
@@ -96,5 +97,5 @@ export function crossesBy(world: World, seen: MarksSeen): number {
   const me = ours(world).ship, stood = world.channel!.watched?.stood ?? [], first = stood[0]!, last = stood[stood.length - 1]!;
   if (!watched(world)) return norm180(me.heading - world.channel!.line);
   const west = -(last.open - first.open) / (last.t - first.t) / showsAs(1, seen.on);
-  return (Math.asin(Math.max(-1, Math.min(1, west / Math.max(0.5, me.u)))) * 180) / Math.PI;
+  return (Maths.asin(Math.max(-1, Math.min(1, west / Math.max(0.5, me.u)))) * 180) / Math.PI;
 }

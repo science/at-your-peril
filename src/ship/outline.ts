@@ -2,6 +2,7 @@
  * The hull's plan outline at the waterline: what collides, and what the god view draws.
  * Body axes: metres from midships, x forward, y to starboard.
  */
+import * as Maths from "../core/maths.ts";
 import type { Pt } from "../core/shapes.ts";
 
 export type BodyPt = [number, number];
@@ -28,14 +29,14 @@ export function hullHalf(lwl: number, beam: number, side: 1 | -1): BodyPt[] {
 /** A body-axes point in the world. */
 export function bodyToWorld(pose: Pose, bx: number, by: number): Pt {
   const h = (pose.heading * Math.PI) / 180;
-  return { x: pose.x + bx * Math.sin(h) + by * Math.cos(h), y: pose.y + bx * Math.cos(h) - by * Math.sin(h) };
+  return { x: pose.x + bx * Maths.sin(h) + by * Maths.cos(h), y: pose.y + bx * Maths.cos(h) - by * Maths.sin(h) };
 }
 
 /** A world point in body axes. */
 export function worldToBody(pose: Pose, p: Pt): { x: number; y: number } {
   const h = (pose.heading * Math.PI) / 180;
   const dx = p.x - pose.x, dy = p.y - pose.y;
-  return { x: dx * Math.sin(h) + dy * Math.cos(h), y: dx * Math.cos(h) - dy * Math.sin(h) };
+  return { x: dx * Maths.sin(h) + dy * Maths.cos(h), y: dx * Maths.cos(h) - dy * Maths.sin(h) };
 }
 
 /** The outline placed at her pose, in world coordinates. */

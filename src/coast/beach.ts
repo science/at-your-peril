@@ -3,6 +3,7 @@
  * the bottom and the tide. Where the sea breaks, how high the surf stands, where a beach is, and where the water
  * ends along a line from seaward to the shore at a given time.
  */
+import * as Maths from "../core/maths.ts";
 import { bottomAt, chartedDepth, depthAt, type Bottom, type Coastal } from "./coast.ts";
 
 interface Pt { x: number; y: number }
@@ -52,7 +53,7 @@ const STEP = 5;
 
 /** The first point along the line from `from` to `toward` where `test` holds, to within a few centimetres, or null. */
 function firstAlong(from: Pt, toward: Pt, test: (p: Pt) => boolean): Pt | null {
-  const length = Math.hypot(toward.x - from.x, toward.y - from.y);
+  const length = Maths.hypot(toward.x - from.x, toward.y - from.y);
   if (length === 0) return test(from) ? { ...from } : null;
   const at = (s: number): Pt => ({ x: from.x + ((toward.x - from.x) * s) / length, y: from.y + ((toward.y - from.y) * s) / length });
   if (test(from)) return at(0);

@@ -28,10 +28,10 @@ To see it first at home: `npm run site:build`, then `npx tsx test/site/serve.ts`
 ## What is kept
 
 - **In the player's browser alone,** in an IndexedDB store named `at-your-peril:game`. Every page at science.github.io shares one origin, so all our names begin `at-your-peril:`, no store is ever cleared whole, and a page of another project there could read a save. Those are the same maker's. There is no service worker.
-- **A day at sea** is kept as the orders given since the level began, with the saves as they were then (`src/cli/kept-day.ts`). On the next opening they are given again, which brings the same day back exactly, because the game plays the same from the same orders. His own lines on the chart, which are no order, are kept in the same file and come back with it (`KeptDay.legs`); another day or level begins with none. A station pointer half set, and how far the sheet was moved, are not kept. It takes some seconds after a long day, and the page says so. A game made by another build may not come out the same. It is then not taken up: he is told that the day is lost, and that the career stands where it stood that morning.
+- **A day at sea** is kept as the orders given since the level began, with the saves as they were then (`src/cli/kept-day.ts`). On the next opening they are given again, which brings the same day back exactly, because the game plays the same from the same orders. His own lines on the chart, which are no order, are kept in the same file and come back with it (`KeptDay.legs`); another day or level begins with none. A station pointer half set, and how far the sheet was moved, are not kept. It takes some seconds after a long day, and the page says so. It comes back the same in whatever browser the save is carried to (T296). **When the site has been published anew since he left,** the day is taken up all the same: his orders are given again in the new game, and he is told that the game has been mended and that some things may have fallen out otherwise. The day knows which build it was played in (`KeptDay.build`). Only if the orders cannot be given again at all is he told that the day is lost, and that the career stands where it stood that morning.
 - **One game is open at a time,** by a lock that the browser keeps. A second tab says so, and offers to take the game.
 - **A new career** may be begun at the menu, and the one that stands is put by as another file among the saves (`CareerShelf`, `src/cli/saves.ts`), never deleted; the browser's store and the file of saves take it as they take any other. So `readdirSync` in `shims/fs.ts` lists a folder.
-- **Saves** puts everything in a file and takes it back. **Give this game to its maker** puts the record of one game (the lines typed and what was made of them) in a file, once he has read what is in it. Nothing is sent by either.
+- **Saves** puts everything in a file and takes it back. **Give this game to its maker** puts the record of one game (the lines typed and what was made of them) in a file, once he has read what is in it. Nothing is sent by either. The record's first line names the build that wrote it (`build`, the commit; since 2026-12-31), and `journal.ts replay` says it: at that commit the record plays here as it played there, from any browser.
 
 ## A machine with no graphics card
 
@@ -64,4 +64,4 @@ To see it: Playwright's Chromium with no arguments draws by the processor. Its F
 
 ## Left
 
-See the end of the handoff entry, and T296 (the mathematics that differ between browsers).
+See the end of the handoff entry. The sums that differed between browsers are done (T296); `test/site/same-game.test.ts` plays two games in Chromium, Firefox and WebKit and compares every frame with Node's, as part of `./scripts/test.sh site`.

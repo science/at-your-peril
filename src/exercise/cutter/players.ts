@@ -2,6 +2,7 @@
  * Officers who play by rule (docs/design/the-cutter-game.md, "The scripted officers"): they are given what a man in the stern sheets could judge, a little late and
  * a little wrong, and they are how the sea states are weighed. `careless` does what The Lifeboat of 1855 calls "following the natural impulse".
  */
+import * as Maths from "../../core/maths.ts";
 import { Rng } from "../../core/rng.ts";
 import type { Stroke } from "./boat.ts";
 import { depthOff } from "./seas.ts";
@@ -20,7 +21,7 @@ const WAYS: Readonly<Record<Officer, Ways>> = {
   expert: { waits: true, rests: true, backs: true, stern: false, kedge: false, lag: 0.3, error: 0.025, hail: true, picks: true },
 };
 
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const wrap = (a: number): number => Maths.atan2(Maths.sin(a), Maths.cos(a));
 
 /** An officer for one run: called every step with the run, he gives back the helm and the orders. */
 export function officer(kind: Officer, seed: number): (r: Run) => Input {
@@ -42,7 +43,7 @@ export function officer(kind: Officer, seed: number): (r: Run) => Input {
 
     if (r.stage === "lights") {
       // The lights in one, laid off for the set that carries her along.
-      const crab = Math.asin(Math.min(0.5, r.sea.along / 1.4));
+      const crab = Maths.asin(Math.min(0.5, r.sea.along / 1.4));
       steer(-Math.max(-0.45, Math.min(0.45, b.y * 0.035)) - crab * 0.85);
       pull(w.rests && looking(r) ? "oars" : "give way");
       return { helm, orders };

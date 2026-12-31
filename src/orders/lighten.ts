@@ -9,6 +9,7 @@
  * each of two parties every three minutes. Guns thrown over are written as stores expended of necessity
  * (T75's expended.ts), for the letter and the next refit.
  */
+import * as Maths from "../core/maths.ts";
 import { RHO_SEA } from "../core/units.ts";
 import { gunMass, type GunSpec } from "../ship/guns.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -64,7 +65,7 @@ const HOLE = 25;
 /** The water she has beyond what the ground gives her where she lies (m): the sand was dug from about her. */
 export function dugUnder(v: Vessel): number {
   const d = v.lightened?.dug;
-  return d && Math.hypot(v.ship.x - d.x, v.ship.y - d.y) < HOLE ? d.deep : 0;
+  return d && Maths.hypot(v.ship.x - d.x, v.ship.y - d.y) < HOLE ? d.deep : 0;
 }
 
 /** Start her water: false if it is started already. */

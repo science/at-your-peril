@@ -46,6 +46,7 @@
  *
  * The constants are his skill's hooks for later (`ships-company.md`).
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, POINT } from "../core/angles.ts";
 import { KNOT, knots, toKnots } from "../core/units.ts";
 import { floggingLimit } from "../sailing/canvas.ts";
@@ -100,7 +101,7 @@ export const PINNED_FAR = 30;
 export const DEEP_RUNGS = 3;
 export const DEEP_FOR = 180;
 const DEEP_AT = DEEP_RUNGS - 0.5;
-const DEEP_TAU = DEEP_FOR / Math.log(DEEP_RUNGS / (DEEP_RUNGS - DEEP_AT));
+const DEEP_TAU = DEEP_FOR / Maths.log(DEEP_RUNGS / (DEEP_RUNGS - DEEP_AT));
 /** Seconds her speed must be right before he will say again that he cannot make it. */
 const RIGHT_AGAIN = 120;
 const SLACK_KN = 0.15; // close enough
@@ -479,7 +480,7 @@ function byTable(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClas
     } else if (reaches(k, ladder, wantKn)) k.gapSince = null;
     else if (k.t - (k.gapSince ??= k.t) >= NO_STEP_FOR) easeHer(k);
   } else if (!k.easing) easeHer(k);
-  const puff = Math.pow(k.felt, WIND_POWER);
+  const puff = Maths.pow(k.felt, WIND_POWER);
   if (k.easing) return byEasing(k, k.easing, crew, ship, cls, limits, table, plan?.speedKn ?? speedUnder(cls, table, canvas(meant, cls)), want, planFor, dt, working, puff, twa, shivers);
   return byLadder(k, crew, ship, cls, limits, table, ladder!, want, planFor, dt, working, twa, puff);
 }
@@ -1069,7 +1070,7 @@ function groupMayShiver(group: TrimGroupId, ship: ShipState, cls: ShipClass, lim
   for (const spec of cls.sails) {
     const st = ship.sails[spec.id]!;
     if (spec.trim !== group || st.stage !== "set" || st.split || st.lost) continue;
-    const atSail = limits.topKn * Math.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7) + toKnots(Math.max(0, ship.u));
+    const atSail = limits.topKn * Maths.pow(Math.max(spec.ceZ, 1) / 10, 1 / 7) + toKnots(Math.max(0, ship.u));
     if (atSail >= floggingLimit(spec, cls, "shivering", ship.crew)) return false;
   }
   return true;

@@ -17,6 +17,7 @@
  * It is a state of her captain's (`Captain.windward`), not one of the plans a live provider is asked about (`PLANS`), and
  * it draws no dice. His orders are given by `runWindward` (routines.ts).
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, rangeTo, windwardOf } from "../core/relative.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { CABLE, toKnots } from "../core/units.ts";
@@ -112,11 +113,11 @@ export function runningRange(mine: ShipClass, hers: ShipClass): { near: number; 
  */
 export function windwardCourse(l: Look, how: WindwardHow, close: number): number {
   const { me, her, f } = l, from = f.wind.from;
-  const cos = (a: number, b: number) => Math.cos((norm180(a - b) * Math.PI) / 180);
+  const cos = (a: number, b: number) => Maths.cos((norm180(a - b) * Math.PI) / 180);
   const now = norm180(me.heading - from) >= 0 ? 1 : -1, away = bearingTo(her, me);
   if (becalmed(l)) return away;
   // With too little way to go about smartly she stands on, as the other captains do in light airs (routines.ts).
-  const way = toKnots(Math.hypot(me.east, me.north)) >= LIGHT_WAY_KN;
+  const way = toKnots(Maths.hypot(me.east, me.north)) >= LIGHT_WAY_KN;
   const tack = way && cos(from - now * close, away) - cos(from + now * close, away) > TACK_GAIN ? -now : now;
   const hauled = norm360(from + tack * close);
   if (how === "run") {
@@ -130,8 +131,8 @@ export function windwardCourse(l: Look, how: WindwardHow, close: number): number
   const mid = (near + far) / 2, r = (from * Math.PI) / 180;
   if (f.range > far) {
     // Where she will be when I could be up with her, ten minutes on at most.
-    const s = Math.min(600, (f.range - mid) / Math.max(2, Math.hypot(me.east, me.north)));
-    return bearingTo(me, { x: her.x + her.east * s + mid * Math.sin(r), y: her.y + her.north * s + mid * Math.cos(r) });
+    const s = Math.min(600, (f.range - mid) / Math.max(2, Maths.hypot(me.east, me.north)));
+    return bearingTo(me, { x: her.x + her.east * s + mid * Maths.sin(r), y: her.y + her.north * s + mid * Maths.cos(r) });
   }
   const to = bearingTo(me, her), a = norm360(to - 90), b = norm360(to + 90);
   return Math.abs(norm180(a - me.heading)) <= Math.abs(norm180(b - me.heading)) ? a : b;

@@ -3,6 +3,7 @@
  * not of the ship, and never "sir"; the fact first, then what he would do, and leaves it there
  * (docs/references/period-language.md, sections 1 to 3). Every line is invented.
  */
+import * as Maths from "../core/maths.ts";
 import { onSandWords } from "./sand-words.ts";
 import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
@@ -141,8 +142,8 @@ export function pilotNowWords(n: PilotNow): string {
 /** The land or a rock made out in the dark, or one mark by day, and her place by it. */
 export function pilotFixWords(d: Record<string, unknown>): string {
   const how = d.how === "breaks" ? "I can hear the sea on it" : d.how === "dark" ? "against the sky" : "plain enough", marks = d.marks as string[];
-  const dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0), nm = Math.hypot(dx, dy) / 1852;
-  const moved = nm > 0 ? ` That puts us ${rangeWords(nm)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where your master had her.` : "";
+  const dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0), nm = Maths.hypot(dx, dy) / 1852;
+  const moved = nm > 0 ? ` That puts us ${rangeWords(nm)} ${compassWords((Maths.atan2(dx, dy) * 180) / Math.PI)} of where your master had her.` : "";
   if (marks.length > 1) return `That's ${marks[0]}, Captain, against the sky, and that's ${marks[1]}. I'd put us within ${withinWords(Number(d.doubt))} by the two.${moved}`;
   return `That's ${marks[0]}, Captain, ${how}, bearing ${compassWords(Number(d.bearing))}: ${rangeWords(byEye(Number(d.nm)))} off, or near it.${moved}`;
 }

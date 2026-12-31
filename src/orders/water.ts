@@ -15,6 +15,7 @@
  *   and nothing need sink").
  * The pumps are step 4b.
  */
+import * as Maths from "../core/maths.ts";
 import { numberWords } from "../core/words.ts";
 import { Rng } from "../core/rng.ts";
 import { standsUp } from "../ballistics/strike.ts";
@@ -74,7 +75,7 @@ export function inflowTph(d: number, depth: number): number {
 /** How deep a hole lies under the water (m; negative, above it) with her heeled `heel` degrees (+ to starboard). */
 export function holeDepth(h: Pick<Hole, "z" | "side">, heel: number, beam: number): number {
   const toward = h.side === "starboard" ? heel : -heel;
-  return -h.z + (beam / 2) * Math.sin((toward * Math.PI) / 180);
+  return -h.z + (beam / 2) * Maths.sin((toward * Math.PI) / 180);
 }
 
 /** Tons of water for a foot's depth in her hold: half her waterplane, a foot deep (ESTIMATE). */

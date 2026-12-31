@@ -18,11 +18,11 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 ## Underway (handed out 2026-12-19, during the UAT)
 
 
-### T296. The same sums in every browser (from `sharing-the-game.md`, 2026-12-30) *Not begun.*
+### T296. The same sums in every browser (from `sharing-the-game.md`, 2026-12-30) *Built 2026-12-31.*
 
-`Math.sin`, `cos`, `atan2`, `exp`, `pow` and their like are left by the language to each browser, and the last digit differs between Chromium, Firefox and Safari. The game plays the same from the same orders only while the sums are the same. So a record that a player gives us from Firefox may not play the same here in Node, a save carried from one browser to another in the middle of a day at sea may bring back a different day, and the same may follow when a browser is updated. The career is not touched by it: only the replay of a day.
+`Math.sin`, `cos`, `atan2`, `exp`, `pow` and their like are left by the language to each browser, and the last digit differs between Chromium, Firefox and Safari. A player's record from Firefox played another game here in Node, and a save carried between browsers in the middle of a day at sea could bring back another day.
 
-To do: one module of our own for these functions, in `src/core`, used by everything the world step calls; a test that nothing in the engine calls `Math`'s; and a test that the first command played in the three browsers gives one hash. It changes the game in its last digits, so every sail table is made again with it (`ENGINE_VERSION`) and the golden baselines are taken anew. It costs some speed: measure with `./scripts/test.sh bench`. One worker, with nobody else in the engine.
+Built: `src/core/maths.ts`, our own of each, and everything in `src` calls it (`Maths.sin`; `test/architecture.test.ts` holds it, and allows no power but `** 2`). Its digits are Node 24's own, so the game here did not change: every golden hash is as it was, `ENGINE_VERSION` stays, and no sail table was made again. `test/site/same-game.test.ts` plays the first command and the sham fight in the three browsers and compares each frame's hash with Node's: all differed before, none does now. A player's record now names the build that wrote it. What it costs in speed is in the handoff log.
 
 ### T295. What mission 2 is worth, in levels (the user, 2026-12-30) *Built.*
 

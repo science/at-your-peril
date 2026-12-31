@@ -16,6 +16,7 @@
  *   crew's whole spread is D5's 0.5 and 0.3; a crack crew's is less, a raw one's more (ESTIMATES).
  *   Close aboard, where his misjudged range hardly moves the shot, it is his pointing that counts.
  */
+import * as Maths from "../core/maths.ts";
 import { gunnersElevation, gunnersGraze } from "../ballistics/table.ts";
 import type { GunKind, ShotKind } from "../ship/guns.ts";
 import { drillPace } from "./gun-drill.ts";
@@ -54,7 +55,7 @@ export function aimHeight(aim: Aim, shot: ShotKind): number {
 /** The spread of a shot about its line and elevation (deg): the gun's own and his pointing, which drill narrows. */
 export function shotSpread(skill: number): { line: number; elevation: number } {
   const pace = drillPace(skill);
-  return { line: Math.hypot(0.3, 0.4 * pace), elevation: Math.hypot(0.2, 0.2236 * pace) };
+  return { line: Maths.hypot(0.3, 0.4 * pace), elevation: Maths.hypot(0.2, 0.2236 * pace) };
 }
 
 /** The spread of the range he judges about the true `range` (m): `judgedRange` with a draw of one. */
@@ -103,7 +104,7 @@ export function judgedMiss(along: number, across: number, skill: number, n1: num
 
 /** `above` is the height of the point aimed at, when it is not the aim's own (the canvas of a mark). */
 export function lay(kind: GunKind, shot: ShotKind, range: number, tilt: number, height: number, aim: Aim, above = aimHeight(aim, shot)): Lay {
-  const wanted = gunnersElevation(kind, shot, range, height) + (Math.atan(above / range) * 180) / Math.PI;
+  const wanted = gunnersElevation(kind, shot, range, height) + (Maths.atan(above / range) * 180) / Math.PI;
   const raw = wanted - tilt;
   const carriage = Math.min(kind.elevation.up, Math.max(-kind.elevation.down, raw));
   return { wanted, carriage, elevation: carriage + tilt, laid: raw > kind.elevation.up ? "short" : raw < -kind.elevation.down ? "over" : null };

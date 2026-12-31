@@ -7,6 +7,7 @@
  * as the firer, and are laid by `elevationTo`, which flies the ball to a point above or below the muzzle: the gunner's
  * table of a ship's guns knows muzzles only up to 8 m above the water.
  */
+import * as Maths from "../core/maths.ts";
 import { correctionShare, fallScatter, judgedMiss, judgedRange, judgingSpread } from "../crew/laying.ts";
 import type { Estimate } from "./guns.ts";
 import { ballsInRound } from "../ballistics/flight.ts";
@@ -125,8 +126,8 @@ export function muzzleOf(world: World, b: Battery, g: BatteryGun): { x: number; 
   const rad = (d: number) => (d * Math.PI) / 180;
   const right = rad(b.facing + 90), out = rad(b.facing);
   return {
-    x: b.x + g.along * Math.sin(right) + MUZZLE_FORWARD * Math.sin(out),
-    y: b.y + g.along * Math.cos(right) + MUZZLE_FORWARD * Math.cos(out),
+    x: b.x + g.along * Maths.sin(right) + MUZZLE_FORWARD * Maths.sin(out),
+    y: b.y + g.along * Maths.cos(right) + MUZZLE_FORWARD * Maths.cos(out),
     z: b.platform + (b.field?.muzzle ?? MUZZLE_ABOVE_PLATFORM) - tideHeight(world, world.t, b),
   };
 }
@@ -252,7 +253,7 @@ export function stepBatteries(world: World, shot: readonly GameEvent[]): GameEve
       const multi = d.shot === "grape" || d.shot === "canister";
       if (part === "gun") {
         const g = b.guns.find((x) => x.id === d.gun);
-        const chance = multi ? 1 - (1 - DISMOUNT_PELLET) ** pellets : DISMOUNT * Math.min(1, (0.5 * kg * Number(d.speed) ** 2) / DISMOUNT_REF_J);
+        const chance = multi ? 1 - Maths.pow(1 - DISMOUNT_PELLET, pellets) : DISMOUNT * Math.min(1, (0.5 * kg * Number(d.speed) ** 2) / DISMOUNT_REF_J);
         if (g?.state === "served" && rng.next() < chance) g.state = "dismounted";
       }
       // Under cover, or gone from a silenced battery, the gunners are not where the shot falls.

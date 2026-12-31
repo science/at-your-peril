@@ -5,6 +5,7 @@
  * says so; the captain finds the place himself. Found in play: by his reckoning alone he stood on past the cove and
  * onto the shore two kilometres west of it; and hove to there, with no way to tack or wear clear, she struck.
  */
+import * as Maths from "../core/maths.ts";
 import { issueOrder } from "./orders.ts";
 import { soundedIn, standBackHeading, UNDER_KEEL, wayBack } from "./pilotage.ts";
 import { placeInSight } from "./land-watch.ts";
@@ -28,7 +29,7 @@ const THEREABOUTS = 3 * NAUTICAL_MILE;
 /** How many times the lead has turned him hereabouts from this place: twice, and he will take her no closer. */
 export function turnedHere(world: World, place: string): number {
   const k = world.leadTurned, at = reckonedOf(world);
-  return k?.place === place && Math.hypot(k.x - at.x, k.y - at.y) <= THEREABOUTS ? k.times : 0;
+  return k?.place === place && Maths.hypot(k.x - at.x, k.y - at.y) <= THEREABOUTS ? k.times : 0;
 }
 
 /**

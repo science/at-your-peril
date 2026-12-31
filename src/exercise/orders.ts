@@ -4,6 +4,7 @@
  * the level. The orders are what the captain knows of the trial: they hold no true positions,
  * only bearings and distances as the Master Attendant would give them.
  */
+import * as Maths from "../core/maths.ts";
 import { compassName, norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
 import { OBJECT_KINDS } from "../objects/objects.ts";
@@ -45,7 +46,7 @@ export const bearingFrom = (a: Pt, b: Pt) => bearingTo(a, b);
 
 /** Where a point lies, plainly: "a mile and a half NE of the start". */
 function where(from: Pt, to: Pt, fromWhat: string): string {
-  return `${distanceWords(Math.hypot(to.x - from.x, to.y - from.y))} ${compassName(bearingFrom(from, to))} of ${fromWhat}`;
+  return `${distanceWords(Maths.hypot(to.x - from.x, to.y - from.y))} ${compassName(bearingFrom(from, to))} of ${fromWhat}`;
 }
 
 /** "2½ hours", "1 hour", "half an hour", or hours and minutes when it is not a whole half hour. */
@@ -171,7 +172,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     terms.push(`Every second the ship is out of her station while the boat leads is added to it, and ${PENALTY_PER_TOUCH / 60} minutes for running foul of her or touching ${obj(ex.leading.mark).name}.`);
   } else if (ex.limit !== null) terms.push(`You are to complete it in under ${allowedWords(ex.limit)} from crossing the start.`);
   if (ex.kind === "course") terms.push(`Touching any buoy or boat adds ${PENALTY_PER_TOUCH / 60} minutes to your time.`);
-  const stream = Math.hypot(world.current.east, world.current.north);
+  const stream = Maths.hypot(world.current.east, world.current.north);
   if (stream > 0.05) terms.push(`You will find the stream running ${halfWords(stream / (MILE / 3600))} knots toward the ${compassName(bearingFrom({ x: 0, y: 0 }, { x: world.current.east, y: world.current.north }))}.`);
   if (terms.length) out.push(terms.join(" "));
   out.push("Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.");

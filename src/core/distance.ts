@@ -2,6 +2,7 @@
  * Distances as a seaman gives them: in cables (a tenth of a nautical mile, about 185 m; see
  * docs/references/naval-glossary.md) or in nautical miles. Values are in nautical miles.
  */
+import * as Maths from "./maths.ts";
 import { countWords, numberWords } from "./words.ts";
 /** How many of each unit make a nautical mile (divided, so 9.3 cables is exactly 0.93). */
 const PER_MILE: Record<string, number> = { cable: 10, cables: 10, mile: 1, miles: 1, nm: 1 };
@@ -34,7 +35,7 @@ export function findDistance(text: string): { nm: number; text: string; index: n
   return m && nm ? { nm, text: m[0], index: m.index } : null;
 }
 
-const round = (x: number, places: number) => Math.round(x * 10 ** places) / 10 ** places;
+const round = (x: number, places: number) => Math.round(x * Maths.pow(10, places)) / Maths.pow(10, places);
 
 /** A distance in words: cables under a mile, miles from a mile up. */
 export function distanceWords(nm: number): string {

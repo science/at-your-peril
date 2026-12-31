@@ -14,6 +14,7 @@
  * She knows nothing else. What is true of a signal (who made it) is kept beside it for the measure alone. The counts, times
  * and distances are ESTIMATES unless said to be otherwise; every chance is drawn from the ship's own dice.
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -134,7 +135,7 @@ export const DOUBT_S = 420;
 const EASY = "close-reefed topsails", MORE = "topsails";
 
 const rad = (d: number) => (d * Math.PI) / 180;
-export const along = (p: Pt, deg: number, m: number): Pt => ({ x: p.x + m * Math.sin(rad(deg)), y: p.y + m * Math.cos(rad(deg)) });
+export const along = (p: Pt, deg: number, m: number): Pt => ({ x: p.x + m * Maths.sin(rad(deg)), y: p.y + m * Maths.cos(rad(deg)) });
 const between = (dice: { range(a: number, b: number): number }, r: readonly [number, number]) => dice.range(r[0], r[1]);
 
 export function nightShipOf(v: Vessel | undefined | null): NightShip | null {
@@ -199,7 +200,7 @@ export function takeFlash(world: World, v: Vessel, c: { heard: Heard[]; flag: Ni
 /** How far off (deg) where she thinks the admiral a signal may come from and still be his to her. */
 export function allows(c: { flag: NightShip["flag"] }, at: Pt): number {
   const d = Math.max(1, rangeTo(at, c.flag));
-  return Math.min(75, ALLOWS + (Math.atan(c.flag.sure / d) * 180) / Math.PI);
+  return Math.min(75, ALLOWS + (Maths.atan(c.flag.sure / d) * 180) / Math.PI);
 }
 
 export type Verdict = { take: true; meaning: Meaning } | { take: false; why: "not-plain" | "place" | "unsaid" | "lied" | "seen"; meaning: Meaning | null };
@@ -299,8 +300,8 @@ export function setRight(world: World, v: Vessel, flag: Pt & { course: number })
 /** What she sees of the admiral: his three lanterns, near enough to be told apart. */
 function lookForFlag(world: World, v: Vessel, c: NightShip): void {
   const f = flagship(world);
-  c.flag.x += c.flag.speed * Math.sin(rad(c.flag.course)) * LOOK_S;
-  c.flag.y += c.flag.speed * Math.cos(rad(c.flag.course)) * LOOK_S;
+  c.flag.x += c.flag.speed * Maths.sin(rad(c.flag.course)) * LOOK_S;
+  c.flag.y += c.flag.speed * Maths.cos(rad(c.flag.course)) * LOOK_S;
   c.flag.sure += 0.3 * LOOK_S;
   if (rangeTo(v.ship, f.ship) > TELLS_ADMIRAL || seeing(world, v, "deck", vesselTarget(f)).light <= 0) return;
   const course = nightShipOf(f)!.course, wrong = Math.abs(norm180(course - c.course)) > 30, lost = world.t - c.flag.seen > 60;
@@ -403,7 +404,7 @@ function station(world: World, v: Vessel, c: NightShip): void {
   }
   if (c.follow) delete c.follow;
   const to = { x: c.flag.x + c.place.x, y: c.flag.y + c.place.y }, off = rangeTo(v.ship, to), rel = norm180(bearingTo(v.ship, to) - c.course);
-  const ahead = off * Math.cos(rad(rel)), side = off * Math.sin(rad(rel));
+  const ahead = off * Maths.cos(rad(rel)), side = off * Maths.sin(rad(rel));
   const room = Math.max(1.5 * CABLE, c.flag.sure * 0.5);
   carry(world, v, c, ahead > room ? MORE : EASY);
   const h = c.course + (Math.abs(side) > room ? Math.sign(side) * Math.min(15, Math.abs(side) / 40) : 0);

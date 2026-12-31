@@ -14,6 +14,7 @@
  * minute of game time, unless she is still where his last one put her (it is then kept up to three
  * minutes). All of this reads only the world, so it is the same at any rate of time and in a replay.
  */
+import * as Maths from "../core/maths.ts";
 import { FISH_BELOW, untold } from "./damage.ts";
 import { spokenName } from "./known.ts";
 import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
@@ -180,7 +181,7 @@ function boardChecks(world: World): Seen[] {
   const last = b.results[b.results.length - 1]!.trial;
   const choices = wanting.length > 1 ? wanting.filter((s) => s.id !== last) : wanting;
   const ship = { x: ours(world).ship.x, y: ours(world).ship.y };
-  const dist = (s: (typeof choices)[number]) => { const p = stationPoint(world, s.exercise); return Math.hypot(p.x - ship.x, p.y - ship.y); };
+  const dist = (s: (typeof choices)[number]) => { const p = stationPoint(world, s.exercise); return Maths.hypot(p.x - ship.x, p.y - ship.y); };
   const next = choices.reduce((a, s) => (dist(s) < dist(a) ? s : a));
   const at = stationPoint(world, next.exercise);
   const facts = { station: next.short, distance: distanceWords(dist(next)), bearing: compassName(bearingBetween(ship, at)) };
@@ -189,9 +190,9 @@ function boardChecks(world: World): Seen[] {
 
 /** Something in the sea she could reach within his horizon: otherwise there is nothing to reckon. */
 function withinReach(world: World): boolean {
-  const reach = (Math.hypot(ours(world).ship.u, ours(world).ship.v) + 3) * RECKON_HORIZON + 500;
+  const reach = (Maths.hypot(ours(world).ship.u, ours(world).ship.v) + 3) * RECKON_HORIZON + 500;
   const next = nextWaypoint(world);
-  return world.objects.some((o) => Math.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) < reach) || next?.kind === "station";
+  return world.objects.some((o) => Maths.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) < reach) || next?.kind === "station";
 }
 
 function needsReckoning(world: World, l: LieutenantState, ordered: boolean, events: GameEvent[]): boolean {
@@ -202,7 +203,7 @@ function needsReckoning(world: World, l: LieutenantState, ordered: boolean, even
   if (age < RECKON_EVERY) return false;
   if (age >= RECKON_KEPT) return true;
   const p = r.track.find((x) => x.t >= world.t - 1e-6);
-  return !p || Math.hypot(p.x - ours(world).ship.x, p.y - ours(world).ship.y) > ON_TRACK;
+  return !p || Maths.hypot(p.x - ours(world).ship.x, p.y - ours(world).ship.y) > ON_TRACK;
 }
 
 /** The forecast puts her very close aboard something: he asks, giving the captain time to see it first. */
@@ -399,7 +400,7 @@ function rakeComing(world: World, her: Vessel, foes: readonly Vessel[], fought: 
   const openTo = (h: number) => {
     for (const o of foes) {
       const at = o === her ? null : sightOf(world, me, o);
-      if (!at || at.lost !== undefined || Math.hypot(at.x - me.ship.x, at.y - me.ship.y) > reachOf(o.cls).long) continue;
+      if (!at || at.lost !== undefined || Maths.hypot(at.x - me.ship.x, at.y - me.ship.y) > reachOf(o.cls).long) continue;
       const end = rakeOf(at, { ...me.ship, heading: h });
       if (end && ableToRake(world, me, o, sideBearing(at, me.ship) ?? undefined)) return { opens: end, to: spokenName(world, o.id) ?? o.ship.name };
     }
@@ -719,7 +720,7 @@ function wrongHand(world: World, r: Forecast, next: Waypoint): { t: number } | n
   const pts = r.track.filter((p) => p.t > world.t);
   let best = { d: Infinity, i: -1 };
   for (let i = 0; i < pts.length; i++) {
-    const d = Math.hypot(pts[i]!.x - next.x, pts[i]!.y - next.y);
+    const d = Maths.hypot(pts[i]!.x - next.x, pts[i]!.y - next.y);
     if (d < best.d) best = { d, i };
   }
   if (best.i < 1 || best.i >= pts.length - 1 || best.d > PASSING) return null; // not abeam ahead of her within his horizon
@@ -739,7 +740,7 @@ function overstood(world: World, next: Waypoint | null): Seen | null {
   if (!next || (next.kind !== "mark" && next.kind !== "gate")) return null;
   const ex = world.exercise!;
   if (ex.kind !== "course" || !ex.progress.started) return null;
-  if (Math.hypot(next.x - ours(world).ship.x, next.y - ours(world).ship.y) < OVERSTOOD_NEAR) return null;
+  if (Maths.hypot(next.x - ours(world).ship.x, next.y - ours(world).ship.y) < OVERSTOOD_NEAR) return null;
   const { closeHauledTwa, madeGoodTwa } = ours(world).crew.weatherliness;
   const windDir = windDirOf(world);
   const twa = norm180(windDir - ours(world).ship.heading);
@@ -767,7 +768,7 @@ function notMakingGround(world: World, l: LieutenantState, next: Waypoint | null
   if (!next || !running) { l.progress = null; return null; }
   if (ex.kind === "station") {
     const s = ex.station, o = world.objects.find((x) => x.id === s.object)!;
-    if (Math.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) <= s.within) { l.progress = null; return null; } // on her station
+    if (Maths.hypot(o.x - ours(world).ship.x, o.y - ours(world).ship.y) <= s.within) { l.progress = null; return null; } // on her station
   }
   const bearing = bearingFrom(world, next);
   const best = bestMadeGoodKn(world, bearing);
@@ -786,7 +787,7 @@ function notMakingGround(world: World, l: LieutenantState, next: Waypoint | null
 }
 
 /** 0 under TIME_STEP over; then 1, 2, 3 at one, two, four times it. */
-const timeLevel = (over: number) => (over < TIME_STEP ? 0 : Math.floor(Math.log2(over / TIME_STEP)) + 1);
+const timeLevel = (over: number) => (over < TIME_STEP ? 0 : Math.floor(Maths.log2(over / TIME_STEP)) + 1);
 
 /**
  * His estimate of the finish is past the time allowed. Whoever is conning her: this is the
@@ -807,7 +808,7 @@ function timeAtRisk(world: World): Seen | null {
     : ours(world).sailOrder?.spec.kind !== "carry-sail" ? { kind: "carry-sail" } : null;
   return noticed("time-at-risk", {
     grace: TIME_GRACE, level: timeLevel(est - ex.limit!),
-    facts: { overBy: String(Math.round(est - ex.limit!)), knots: toKnots(Math.hypot(ours(world).ship.u, ours(world).ship.v)).toFixed(1) },
+    facts: { overBy: String(Math.round(est - ex.limit!)), knots: toKnots(Maths.hypot(ours(world).ship.u, ours(world).ship.v)).toFixed(1) },
     proposal,
   });
 }
@@ -819,7 +820,7 @@ function timeAtRisk(world: World): Seen | null {
  */
 function slowBetween(world: World, a: Vessel, b: Vessel): boolean {
   const p = groundVelocity(a.ship, streamAt(world, a.ship)), q = groundVelocity(b.ship, streamAt(world, b.ship));
-  return Math.hypot(p.east - q.east, p.north - q.north) <= PASS_SPEED_KN * KNOT;
+  return Maths.hypot(p.east - q.east, p.north - q.north) <= PASS_SPEED_KN * KNOT;
 }
 
 /**

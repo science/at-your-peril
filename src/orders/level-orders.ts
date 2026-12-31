@@ -5,6 +5,7 @@
  * from a pure function for each level, looked up by its id: the aim the status line shows, and what the first
  * lieutenant reminds the captain of when that aim has stood a while with no order from him.
  */
+import * as Maths from "../core/maths.ts";
 import type { Pt } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { anchorageStep } from "./anchorage-aims.ts";
@@ -172,7 +173,7 @@ export function servicePlace(world: World): (Pt & { id: string; name: string }) 
  * the nearest to it with room to leeward (leeRoomPoint). By his reckoning, as the place is.
  */
 export function standInPoint(world: World, place: Pt, d: number): Pt {
-  const me = ours(world).ship, at = reckonedOf(world), far = Math.hypot(at.x - place.x, at.y - place.y) || 1;
+  const me = ours(world).ship, at = reckonedOf(world), far = Maths.hypot(at.x - place.x, at.y - place.y) || 1;
   const p = { x: place.x + ((at.x - place.x) / far) * d, y: place.y + ((at.y - place.y) / far) * d };
   const off = { x: me.x - at.x, y: me.y - at.y };
   const q = world.coast ? leeRoomPoint(world, ours(world), { x: p.x + off.x, y: p.y + off.y }) : p;
@@ -195,7 +196,7 @@ const STEERING_FOR = 22.5;
 
 function steersFor(world: World, heading: number, within = STEERING_FOR): boolean {
   const r = reckonedOf(world);
-  return (world.levelOrders?.places ?? []).some((p) => Math.abs(norm180((Math.atan2(p.x - r.x, p.y - r.y) * 180) / Math.PI - heading)) <= within);
+  return (world.levelOrders?.places ?? []).some((p) => Math.abs(norm180((Maths.atan2(p.x - r.x, p.y - r.y) * 180) / Math.PI - heading)) <= within);
 }
 
 /**
@@ -328,7 +329,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
   if (refused(world, step)) return [];
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
   // The same step again: twice as long each time, to two hours (T218: twenty-two times in one night).
-  if (world.t - since < Math.min(REMIND_MOST, (lo.toward && !step.late && !step.atOnce ? REMIND_AFTER_STEERED : REMIND_AFTER) * 2 ** (lo.reminded ?? 0))) return [];
+  if (world.t - since < Math.min(REMIND_MOST, (lo.toward && !step.late && !step.atOnce ? REMIND_AFTER_STEERED : REMIND_AFTER) * Maths.pow(2, lo.reminded ?? 0))) return [];
   lo.remindedAt = world.t;
   lo.reminded = (lo.reminded ?? 0) + 1;
   // With an officer's question open, a yes is the answer to that.

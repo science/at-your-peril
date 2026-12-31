@@ -12,6 +12,7 @@
  * side (`PrizeBoarded`, convoy.ts), under our own colours. If she is taken some other way first, or retaken, the
  * hail is done with. No chance is drawn.
  */
+import * as Maths from "../core/maths.ts";
 import { rangeTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { bodyToWorld } from "../ship/outline.ts";
@@ -102,7 +103,7 @@ export function stepHerBoats(world: World, vessels: ConvoyVessel[]): GameEvent[]
 function atHerSide(world: World, cv: ConvoyVessel): { x: number; y: number } | null {
   const v = world.ships.find((x) => x.id === cv.id), me = ours(world).ship;
   if (!v) return null;
-  const dx = me.x - v.ship.x, dy = me.y - v.ship.y, d = Math.hypot(dx, dy) || 1, off = v.cls.hull.beam / 2 + 3;
+  const dx = me.x - v.ship.x, dy = me.y - v.ship.y, d = Maths.hypot(dx, dy) || 1, off = v.cls.hull.beam / 2 + 3;
   return { x: v.ship.x + (dx / d) * off, y: v.ship.y + (dy / d) * off };
 }
 
@@ -125,7 +126,7 @@ export function herBoatAt(world: World, cv: ConvoyVessel): { x: number; y: numbe
   if (b.phase === "changing") return { ...quarter, heading: ours(world).ship.heading };
   const [from, to] = b.phase === "across" ? [side, quarter] : [quarter, side];
   const since = b.since ?? b.next, u = b.next > since ? Math.min(1, Math.max(0, (world.t - since) / (b.next - since))) : 1;
-  const heading = ((Math.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI + 360) % 360;
+  const heading = ((Maths.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI + 360) % 360;
   return { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u, heading };
 }
 

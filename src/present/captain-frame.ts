@@ -23,6 +23,7 @@
  * nor has seen leaves the frame the same, byte for byte (test/present/captain-frame.test.ts).
  */
 // The world first: its modules load in the order the game itself loads them (signals before the officers who read them).
+import * as Maths from "../core/maths.ts";
 import { soundingLines } from "./soundings.ts";
 import { holesSeenWithin } from "../orders/seen.ts";
 import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
@@ -539,11 +540,11 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     if (s.clarity <= 0) continue;
     things.push({
       id: b.id, kind: "vessel", name: b.name, shape: "cutter", dx: b.x - at.x, dy: b.y - at.y, heading: b.heading, height: 1,
-      clarity: s.clarity, air: s.air, hidden: s.hidden, range: s.hidden < 1 ? byEye(Math.hypot(b.x - at.x, b.y - at.y) / NAUTICAL_MILE) : null,
+      clarity: s.clarity, air: s.air, hidden: s.hidden, range: s.hidden < 1 ? byEye(Maths.hypot(b.x - at.x, b.y - at.y) / NAUTICAL_MILE) : null,
       boat: { going: b.going, oars: HER_BOAT_OARS },
     });
   }
-  things.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy) || (a.id < b.id ? -1 : 1));
+  things.sort((a, b) => Maths.hypot(a.dx, a.dy) - Maths.hypot(b.dx, b.dy) || (a.id < b.id ? -1 : 1));
   const seenIds = new Set(things.map((t) => t.id));
   for (const k of Object.values(me.known?.list ?? {}).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     if (seenIds.has(k.id)) continue;
@@ -556,7 +557,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
   const falls = (world.gunnery?.effects ?? []).filter((e) => seenPoint(e.x, e.y, 3)).map((e) => ({
     dx: e.x - at.x, dy: e.y - at.y, age: world.t - e.t, kind: e.kind,
     ...(e.kind === "strike" && e.part ? { part: e.part } : {}), ...(e.kind === "strike" && e.z !== undefined ? { z: e.z } : {}),
-    ...(e.kind === "strike" && e.mark && Math.hypot(e.x - at.x, e.y - at.y) <= holesSeenWithin(true) ? { mark: e.mark } : {}),
+    ...(e.kind === "strike" && e.mark && Maths.hypot(e.x - at.x, e.y - at.y) <= holesSeenWithin(true) ? { mark: e.mark } : {}),
   }));
   const boat = world.raid?.boatGuns && world.ships.find((v) => v.id === world.raid!.boat), night = lightNow(world) < DAYLIGHT_LUX;
   const boatGuns = boat ? world.raid!.boatGuns!.shots.filter((s) => world.t - s.t < SHOWN_S).map((s) => ({
@@ -577,14 +578,14 @@ function ghostOf(world: World, me: Vessel, k: Known): Ghost {
   const { along, across } = spread(k.last.range, ago, k.figure?.speedKn ?? null, k.kind === "mark");
   if (k.kind === "mark" || !k.figure) return { ...base, cx: dx, cy: dy, course: null, along, across };
   const run = k.figure.speedKn * KNOT * (world.t - k.figure.t), c = (k.figure.course * Math.PI) / 180;
-  return { ...base, cx: dx + Math.sin(c) * run, cy: dy + Math.cos(c) * run, course: k.figure.course, along, across };
+  return { ...base, cx: dx + Maths.sin(c) * run, cy: dy + Maths.cos(c) * run, course: k.figure.course, along, across };
 }
 
 /** How far one can see from `me` along a bearing (m): where the veil reaches the eye's threshold, searched by halves. */
 function seeTo(world: World, me: Vessel, bearing: number): number {
   const vis = world.visibility, clear = vis?.clear ?? 4 * 1852;
   if (!vis?.fog) return clear;
-  const ux = Math.sin((bearing * Math.PI) / 180), uy = Math.cos((bearing * Math.PI) / 180), { x, y } = me.ship;
+  const ux = Maths.sin((bearing * Math.PI) / 180), uy = Maths.cos((bearing * Math.PI) / 180), { x, y } = me.ship;
   const tau = (d: number) => veil(vis, world.t, x, y, x + ux * d, y + uy * d);
   if (tau(clear) < LOST) return clear;
   let lo = 0, hi = clear;

@@ -12,6 +12,7 @@
  * commands her.
  */
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import * as Maths from "../core/maths.ts";
 import { runOutAndFire, sideToFight } from "./firing.ts";
 import type { GunSide } from "../ship/guns.ts";
 import { standDownRepel } from "./repel.ts";
@@ -106,7 +107,7 @@ export function engaged(world: World, v: Vessel = ours(world)): string | null {
   if (c && !c.ended) {
     const foes = c.vessels.filter((x) => x.role === "escort" && x.believes === "enemy" && x.state !== "struck" && x.state !== "taken")
       .map((x) => world.ships.find((s) => s.id === x.id)).filter((s): s is Vessel => !!s && !s.rulings?.beaten)
-      .sort((a, b) => Math.hypot(a.ship.x - v.ship.x, a.ship.y - v.ship.y) - Math.hypot(b.ship.x - v.ship.x, b.ship.y - v.ship.y));
+      .sort((a, b) => Maths.hypot(a.ship.x - v.ship.x, a.ship.y - v.ship.y) - Maths.hypot(b.ship.x - v.ship.x, b.ship.y - v.ship.y));
     if (foes[0]) return foes[0].id;
   }
   return ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : null;

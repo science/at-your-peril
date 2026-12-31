@@ -6,6 +6,7 @@
  * The frame is a contract. Viewers and recordings depend on it, not on World, so it is versioned
  * and only grows by adding fields.
  */
+import * as Maths from "../core/maths.ts";
 import { partiesDoing } from "../orders/boarding.ts";
 import { hurtThere } from "../orders/hurt-first.ts";
 import { consortWords } from "../orders/consort.ts";
@@ -990,7 +991,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     events: events.map((e) => ({ ...(JSON.parse(JSON.stringify(e)) as GameEvent), text: describeEvent(e, world) })),
     projectiles: (world.gunnery?.flights ?? []).map((s): ProjectileFrame => ({
       by: s.by, gun: s.gun, shot: s.shot, notional: s.notional, x: s.flight.x, y: s.flight.y, z: s.flight.z,
-      east: s.flight.vx, north: s.flight.vy, speed: Math.hypot(s.flight.vx, s.flight.vy, s.flight.vz), pellets: s.flight.pellets,
+      east: s.flight.vx, north: s.flight.vy, speed: Maths.hypot(s.flight.vx, s.flight.vy, s.flight.vz), pellets: s.flight.pellets,
     })),
     effects: (world.gunnery?.effects ?? []).map((e): EffectFrame => ({ kind: e.kind, x: e.x, y: e.y, age: world.t - e.t, ...(e.part ? { part: e.part } : {}) })),
     ...(world.visibility ? { visibility: visibilityFrame(world, world.visibility) } : {}),
@@ -1055,8 +1056,8 @@ function skySunBearing(world: World): number {
 /** The tide now, and whether it is rising (over the next minute). */
 /** The coast's part of the frame: the tide, and at our ship the stream, the water under her keel and the master's shoals. */
 function coastFrame(world: World): NonNullable<Frame["coast"]> {
-  const v = ours(world), s = streamAt(world, v.ship), kn = toKnots(Math.hypot(s.east, s.north));
-  const dir = (toDeg(Math.atan2(s.east, s.north)) + 360) % 360;
+  const v = ours(world), s = streamAt(world, v.ship), kn = toKnots(Maths.hypot(s.east, s.north));
+  const dir = (toDeg(Maths.atan2(s.east, s.north)) + 360) % 360;
   return {
     tide: tideFrame(world),
     ...(kn >= 0.05 ? { stream: { dir: Math.round(dir * 10) / 10, kn: Math.round(kn * 100) / 100 } } : {}),
@@ -1087,7 +1088,7 @@ function beachFrames(world: World): BeachFrame[] {
 function beachFrame(world: World, p: ShorePlace): BeachFrame {
   // The place's seaward bearing, or straight north when it has none.
   const b = ((p.seaward ?? 0) * Math.PI) / 180;
-  const out = { x: Math.sin(b), y: Math.cos(b) }, across = { x: Math.cos(b), y: -Math.sin(b) };
+  const out = { x: Maths.sin(b), y: Maths.cos(b) }, across = { x: Maths.cos(b), y: -Maths.sin(b) };
   const edge: Pt[] = [], surf: Pt[] = [];
   const sea = world.sea.waveHeight;
   for (let s = -BEACH_HALF; s <= BEACH_HALF; s += BEACH_EVERY) {
@@ -1567,7 +1568,7 @@ function watchFrame(world: World, v: Vessel): WatchFrame[] {
     const her = trackedVessel(world, r.vessel);
     if (!her) return [];
     const estimate = estimateFrame(r.est, watch.t);
-    return [{ vessel: r.vessel, name: her.name, fix: estimate !== null, wait: fixIn(r.est, Math.hypot(her.x - v.ship.x, her.y - v.ship.y)), estimate }];
+    return [{ vessel: r.vessel, name: her.name, fix: estimate !== null, wait: fixIn(r.est, Maths.hypot(her.x - v.ship.x, her.y - v.ship.y)), estimate }];
   });
 }
 

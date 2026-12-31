@@ -12,6 +12,7 @@
  * - `bar-water`: she stands for the bar before there is water on it, or lies off when it is time to go in, or lies inside with the water going.
  * The figures marked ESTIMATE are decided here.
  */
+import * as Maths from "../core/maths.ts";
 import { angleBetween, byTheLine, onTheLine, PILOTS_ENTRY, PILOTS_POOL, type Landmark } from "../coast/pilots-bay.ts";
 import { aboutTime } from "../core/clock.ts";
 import { aboutWords } from "../core/words.ts";
@@ -292,7 +293,7 @@ const TURN_DRIFTS = 20, TURN_WANTS = 0.3;
 /** Water enough all round her, as far as her stern and her head reach, by the lead from a boat. */
 function roomToTurn(world: World): boolean {
   const v = ours(world), r = v.cls.hull.lwl / 2 + TURN_DRIFTS, wants = draughtOf(v) + TURN_WANTS;
-  return Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).every((a) => depthAt(world, { x: v.ship.x + r * Math.sin(a), y: v.ship.y + r * Math.cos(a) }) >= wants);
+  return Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).every((a) => depthAt(world, { x: v.ship.x + r * Maths.sin(a), y: v.ship.y + r * Maths.cos(a) }) >= wants);
 }
 
 /** The sweeps manned, and her head ordered to the way out. */
@@ -361,7 +362,7 @@ export function pilotAnswers(world: World): boolean {
 /** The boards to a place `d` (m) from `at`, by the wind, the master's table and the set as the pilot has it: what she beats at (kn), and that set (m/s). `hand`, so much (deg) lower than she should lie. */
 function boardsTo(world: World, at: { x: number; y: number }, d: { x: number; y: number }, hand = 0) {
   const v = ours(world), { closeHauledTwa, madeGoodTwa } = v.crew.weatherliness, wind = norm360(world.wind.meanDir), kn = Math.max(1, tableSpeed(v.cls, "plain sail", world.wind.meanSpeed / KNOT, closeHauledTwa) ?? BEATS_AT);
-  const s = pilotSet(world, at), set = { toward: norm360((Math.atan2(s.east, s.north) * 180) / Math.PI), kn: Math.hypot(s.east, s.north) / KNOT };
+  const s = pilotSet(world, at), set = { toward: norm360((Maths.atan2(s.east, s.north) * 180) / Math.PI), kn: Maths.hypot(s.east, s.north) / KNOT };
   return { r: beatTo({ wind, made: madeGoodTwa + hand, kn, tack: norm180(wind - v.ship.heading) >= 0 ? "starboard" : "larboard", set }, d), kn, s };
 }
 /**
@@ -374,7 +375,7 @@ export const IN_HAND_BEATING = 2;
 /** She can come to it on the one board with something in hand, from where he reckons her, or from another place. */
 export function fetches(world: World, to: { x: number; y: number }, at: { x: number; y: number } = reckonedOf(world), hand = IN_HAND_FOR_IT): boolean {
   const d = { x: to.x - at.x, y: to.y - at.y };
-  return Math.hypot(d.x, d.y) < 1 || boardsTo(world, at, d, hand).r.lies;
+  return Maths.hypot(d.x, d.y) < 1 || boardsTo(world, at, d, hand).r.lies;
 }
 
 /** With no figure in the master's table for her full and by (kn), and what she loses in stays on each time of going about (s). ESTIMATES. */
@@ -385,14 +386,14 @@ const BEATS_AT = 4, IN_STAYS = 150;
  * twelve played as told, 2026-12-28.)
  */
 export function timeTo(world: World, to: { x: number; y: number }, hand = 0): number {
-  const v = ours(world), at = reckonedOf(world), d = { x: to.x - at.x, y: to.y - at.y }, far = Math.hypot(d.x, d.y);
+  const v = ours(world), at = reckonedOf(world), d = { x: to.x - at.x, y: to.y - at.y }, far = Maths.hypot(d.x, d.y);
   if (far < 1) return 0;
   const { closeHauledTwa } = v.crew.weatherliness, wind = norm360(world.wind.meanDir), { r, kn, s } = boardsTo(world, at, d, hand), way = r.ways[0];
   // To go about at all, if her head is the other way.
-  const turn = Math.abs(norm180(v.ship.heading - (Math.atan2(d.x, d.y) * 180) / Math.PI)) > 90 ? IN_STAYS : 0;
+  const turn = Math.abs(norm180(v.ship.heading - (Maths.atan2(d.x, d.y) * 180) / Math.PI)) > 90 ? IN_STAYS : 0;
   if (way) return way.reduce((sum, b) => sum + b.minutes * 60 + IN_STAYS, 0);
   if (!r.lies) return Infinity;
-  const twa = Math.min(135, Math.max(closeHauledTwa, Math.abs(norm180((Math.atan2(d.x, d.y) * 180) / Math.PI - wind)))), free = Math.max(kn, tableSpeed(v.cls, "plain sail", world.wind.meanSpeed / KNOT, twa) ?? kn) * KNOT;
+  const twa = Math.min(135, Math.max(closeHauledTwa, Math.abs(norm180((Maths.atan2(d.x, d.y) * 180) / Math.PI - wind)))), free = Math.max(kn, tableSpeed(v.cls, "plain sail", world.wind.meanSpeed / KNOT, twa) ?? kn) * KNOT;
   const ux = d.x / far, uy = d.y / far, across = s.east * uy - s.north * ux, along = Math.sqrt(Math.max(0, free ** 2 - across ** 2)) + s.east * ux + s.north * uy;
   return far / Math.max(0.5 * KNOT, along) + turn;
 }
@@ -415,7 +416,7 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
   // From where he has said himself that she will not win back to the line he does not call her in, though there is no light left to work up in: he asked for it, and
   // had her put about again for the marks, four times in a quarter of an hour (the page, 2026-12-30).
   if (!v.crew.moored && c.tooLate !== undefined && tooWideYet(world)) return false;
-  const far = Math.hypot(to.x - at.x, to.y - at.y);
+  const far = Maths.hypot(to.x - at.x, to.y - at.y);
   if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && v.ship.u >= 0.5 && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
   // And called off once already, near as she is: he asked to stand in, and the first lieutenant said in the same minute that she had not the light for it (2026-12-30).
   // Too late for the light, and more than a mile off, his question goes: it stood open beside the first lieutenant's "she's too far off", and a yes did the one or the other (played on the page, 2026-12-29).
@@ -432,7 +433,7 @@ export const calledFrom = (world: World, bar: { from: number }, entry: { x: numb
 /** Within a mile of the entry, and standing straight in she would be at the bar before that hour: nobody asks him to go yet. From further off he is to bring her nearer. */
 export function beforeItsTime(world: World): boolean {
   const bar = barWater(world), to = orderedPlace(world, ENTRY), at = reckonedOf(world);
-  return !!bar && !!to && Math.hypot(to.x - at.x, to.y - at.y) < NAUTICAL_MILE && world.t < calledFrom(world, bar, to);
+  return !!bar && !!to && Maths.hypot(to.x - at.x, to.y - at.y) < NAUTICAL_MILE && world.t < calledFrom(world, bar, to);
 }
 /** She has no way on her to go in with till she is filled: hove to, or lying to. */
 const noWayOn = (v: Vessel): boolean => v.crew.manoeuvre?.kind === "heave-to" || v.ship.u < KNOT;
@@ -480,7 +481,7 @@ const NO_MATTER = 480;
 export function tooEarly(world: World): { from: number; off: boolean } | null {
   const v = ours(world), bar = barWater(world), to = orderedPlace(world, ENTRY), at = reckonedOf(world);
   if (!bar || !to || channelStage(world) !== "offing") return null;
-  const far = Math.hypot(to.x - at.x, to.y - at.y);
+  const far = Maths.hypot(to.x - at.x, to.y - at.y);
   // Ordered so, and the order done as soon as she was full and by, she stands off by it still (played as told, 2026-12-28: he had her stand in again, and the pilot put her about).
   const h = v.crew.helm.order, byOrder = v.order?.status === "active" ? v.order.spec.kind !== "make-for" : h.kind === "wind" && !!h.full;
   const off = (byOrder && Math.abs(norm180(v.ship.heading - world.channel!.line)) > 90) || (!v.crew.moored && standsOffByOrder(world));
@@ -520,7 +521,7 @@ const NEARLY = 4 * CABLE;
 /** Standing in, she is somewhere near the entry: he says so, and leaves the finding of it to the sextant and the marks (the user, 2026-12-29). */
 function nearEntry(world: World): boolean {
   const me = ours(world), c = world.channel!, p = PILOTS_ENTRY;
-  return marksSeen(world) && inFor(world) && channelStage(world) === "offing" && byTheLine(me.ship).along < MOUTH && Math.hypot(p.x - me.ship.x, p.y - me.ship.y) < NEARLY
+  return marksSeen(world) && inFor(world) && channelStage(world) === "offing" && byTheLine(me.ship).along < MOUTH && Maths.hypot(p.x - me.ship.x, p.y - me.ship.y) < NEARLY
     && !me.crew.moored && !me.ship.aground && me.ship.u >= 0.5 && Math.abs(norm180(me.ship.heading - c.line)) < 90 && world.t < marksUntil(world) && !tooEarly(world);
 }
 
@@ -538,7 +539,7 @@ export function offAndOn(world: World): boolean {
   const v = ours(world), c = world.channel;
   if (!c || channelStage(world) !== "offing" || entryUnlaid(world) || !marksSeen(world) || (v.ship.u < KNOT && !entryOrdered(v)) || world.t >= marksUntil(world)) return false;
   const { along, off } = byTheLine(v.ship), mouth = byTheLine(onTheLine(-2100)).along;
-  return Math.hypot(along - mouth, off) <= OFF_AND_ON;
+  return Maths.hypot(along - mouth, off) <= OFF_AND_ON;
 }
 
 /** She is to seaward of the bar: outside, though it may be in the mouth of the channel. */
@@ -594,8 +595,8 @@ function beatingUp(world: World): boolean {
   const to = orderedPlace(world, o.spec.target), h = (v.ship.heading * Math.PI) / 180;
   if (!to) return false;
   // Where she would pass it at the pace he is to ask for, the stream setting her all the way: by her head alone she fetched it, and at three knots she did not (2026-12-28).
-  const s = pilotSet(world, at), kn = PACES[0]! * KNOT, vx = kn * Math.sin(h) + s.east, vy = kn * Math.cos(h) + s.north;
-  return Math.abs((to.x - at.x) * vy - (to.y - at.y) * vx) / Math.hypot(vx, vy) > FETCHES;
+  const s = pilotSet(world, at), kn = PACES[0]! * KNOT, vx = kn * Maths.sin(h) + s.east, vy = kn * Maths.cos(h) + s.north;
+  return Math.abs((to.x - at.x) * vy - (to.y - at.y) * vx) / Maths.hypot(vx, vy) > FETCHES;
 }
 
 /**
@@ -659,7 +660,7 @@ export function weighedEarly(world: World): { boat: string; side: "east" | "west
   if (!c || guideAway(world) || !world.officers.enabled || (stage !== "line" && stage !== "pool") || sweepsOut(ours(world))) return null;
   const boat = world.ships.slice(1).find((v) => v.officer?.kind === "boat" && v.officer.duty !== "at-work");
   if (!boat || ours(world).boatRope) return null;
-  const across = Math.sin(((world.wind.meanDir + world.wind.veer - c.line) * Math.PI) / 180) * world.wind.meanSpeed;
+  const across = Maths.sin(((world.wind.meanDir + world.wind.veer - c.line) * Math.PI) / 180) * world.wind.meanSpeed;
   return Math.abs(across) < SETS_HER ? null : { boat: boatName(ours(world).cls, boat.id), side: across > 0 ? "east" : "west" };
 }
 
@@ -707,7 +708,7 @@ function backToLine(world: World, s: MarksSeen, asked = false): { steer: number;
     const lies = Math.max(0, across - (up ? Math.max(0, least - Math.abs(norm180(from - steer))) : 0));
     if (c.bar.along <= s.on || Math.abs(s.open) <= FLOATS) return { steer, across, late: false };
     // He bears them the less open the nearer she is to the bar; and steered as well across as she can lie for a while, and no nearer one, she will not do it.
-    const bears = FLOATS + showsAs(Math.max(0, near - (TURNS * k) / 3) * Math.tan((lies * Math.PI) / 180) * (up ? WINS_UP : 1), s.on);
+    const bears = FLOATS + showsAs(Math.max(0, near - (TURNS * k) / 3) * Maths.tan((lies * Math.PI) / 180) * (up ? WINS_UP : 1), s.on);
     return { steer, across, late: Math.abs(s.open) > bears + AS_GOOD_AS || (fails && now > k - 0.5) };
   };
   // As little across it as will do; else more, with the wind free for it, before he calls it too late (evening 71, 2026-12-28).
@@ -742,8 +743,8 @@ function learnTheSet(world: World, s: MarksSeen): void {
   const points = norm180(h - c.line) / POINT, head = ours(world).ship.heading;
   if (watched(world) && ours(world).ship.u >= LEARNS_AT && steeredFor(world) >= SETTLED && Math.abs(norm180(head - h)) <= STEADY) {
     // As a speed across the line, which is hers whatever way she has: found while she was slow and kept as an angle, it had her two points up into it at four knots, and through the line unwarned.
-    const u = Math.max(0.5, ours(world).ship.u), rad = Math.PI / 180, set = u * (Math.sin(norm180(head - c.line) * rad) - Math.sin(crossesBy(world, s) * rad));
-    const wants = Math.max(-MOST_LEAN, Math.min(MOST_LEAN, Math.asin(Math.max(-1, Math.min(1, set / u))) / rad / POINT));
+    const u = Math.max(0.5, ours(world).ship.u), rad = Math.PI / 180, set = u * (Maths.sin(norm180(head - c.line) * rad) - Maths.sin(crossesBy(world, s) * rad));
+    const wants = Math.max(-MOST_LEAN, Math.min(MOST_LEAN, Maths.asin(Math.max(-1, Math.min(1, set / u))) / rad / POINT));
     if (c.lean === undefined || Math.abs(wants - c.lean) > KEEPS_IT) { c.lean = Math.round(wants); c.leaned = world.t; }
     c.leanSeen = true;
     return;
@@ -758,7 +759,7 @@ function learnTheSet(world: World, s: MarksSeen): void {
 const IN_GOOD_TIME = 120;
 /** How long till the marks are in one, she going so (s), or no more than so far open (breadths); Infinity if they do not close. */
 function inOneIn(world: World, s: MarksSeen, slant: number, but = 0): number {
-  const across = ours(world).ship.u * Math.sin((slant * Math.PI) / 180);
+  const across = ours(world).ship.u * Maths.sin((slant * Math.PI) / 180);
   return across <= 0 ? Infinity : Math.max(0, Math.abs(s.open) - but) / showsAs(across, s.on);
 }
 /** Her head so far across towards the line (deg), the helm but now altered, and the sand not near: he looks how they draw before he speaks. ESTIMATE. */
@@ -858,7 +859,7 @@ export function channelChecks(world: World): Seen[] {
       facts: { go, toward: s.open > 0 ? "west" : "east", steer: String(Math.round(back.steer)), ...byWind(world, back.steer), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}), ...(near ? { near: "yes" } : {}) } }));
   }
   // The light gone with her in the channel: the line by the compass, how the marks stood when he lost them, and the lead. He gives it once, and has no other to give.
-  if (!s && c.lost && under) { c.lost.run += me.ship.u * Math.cos(((me.ship.heading - c.line) * Math.PI) / 180) * Math.min(60, world.t - c.lost.t); c.lost.t = world.t; }
+  if (!s && c.lost && under) { c.lost.run += me.ship.u * Maths.cos(((me.ship.heading - c.line) * Math.PI) / 180) * Math.min(60, world.t - c.lost.t); c.lost.t = world.t; }
   const run = s ? s.on : byTheLog(world);
   if (!s && run !== null && run < POOL_FROM && goingIn && under && me.ship.u > 0.5 && Math.abs(norm180(me.ship.heading - c.line)) < 90) {
     const l = c.lost!, steer = (c.dark ??= norm360(holds(world) + (isOpen({ ...l, spire: 0 }) ? Math.sign(l.open) * POINT : 0)));

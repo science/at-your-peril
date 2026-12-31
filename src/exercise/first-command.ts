@@ -10,6 +10,7 @@
  * orders/convoy.ts. The escorts are commanded by the coded opposing captain (captain.ts), who waits
  * until his belief says the sloop is an enemy.
  */
+import * as Maths from "../core/maths.ts";
 import { FLAGSHIP, FOUGHT, HOME, SUMMONED } from "./calendar.ts";
 import { kindWord, rigWord } from "../orders/stages.ts";
 import { NAUTICAL_MILE, knots } from "../core/units.ts";
@@ -55,7 +56,7 @@ export const DAY_LENGTH = 6 * 3600;
 /** A point `nm` miles from the sloop on bearing `deg`: x east, y north (m). */
 function at(deg: number, nm: number): { x: number; y: number } {
   const r = (deg * Math.PI) / 180;
-  return { x: Math.round(Math.sin(r) * nm * NAUTICAL_MILE), y: Math.round(Math.cos(r) * nm * NAUTICAL_MILE) };
+  return { x: Math.round(Maths.sin(r) * nm * NAUTICAL_MILE), y: Math.round(Maths.cos(r) * nm * NAUTICAL_MILE) };
 }
 
 interface Berth { id: string; cls: ShipClass; name: string; bearing: number; nm: number; heading: number; preset: string; speedKn: number }
@@ -205,7 +206,7 @@ export function boatsLost(w: World): { boat: string; name: string; how: "abandon
     const prize = withPrize ? w.convoy?.vessels.find((x) => x.id === withPrize) : undefined;
     if (prize?.retakenBy) { out.push({ boat: id, name, how: "taken", prize: w.ships.find((x) => x.id === prize.id)?.ship.name ?? prize.id }); continue; }
     if (prize?.state === "taken") continue;
-    if (Math.hypot(v.ship.x - us.ship.x, v.ship.y - us.ship.y) >= NAUTICAL_MILE) out.push({ boat: id, name, how: "abandoned" });
+    if (Maths.hypot(v.ship.x - us.ship.x, v.ship.y - us.ship.y) >= NAUTICAL_MILE) out.push({ boat: id, name, how: "abandoned" });
   }
   return out;
 }

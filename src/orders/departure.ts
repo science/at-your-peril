@@ -7,6 +7,7 @@
  *
  * The bearings are the captain's: true, as he gives them; what he gives is taken as he gives it, right or wrong.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { fromLatLon } from "../core/geo.ts";
@@ -27,7 +28,7 @@ const FINEST_CROSS = 30;
 /** Where a bearing of a place puts her: back along the bearing from the place, `m` metres. */
 const back = (p: Pt, bearing: number, m: number): Pt => {
   const b = (bearing * Math.PI) / 180;
-  return { x: p.x - m * Math.sin(b), y: p.y - m * Math.cos(b) };
+  return { x: p.x - m * Maths.sin(b), y: p.y - m * Maths.cos(b) };
 };
 
 /** Where two bearing lines, drawn back from their places, meet; null if they cross too fine or behind. */
@@ -35,8 +36,8 @@ export function crossBearings(p: Pt, bp: number, q: Pt, bq: number): Pt | null {
   const angle = Math.abs(norm180(bp - bq));
   if (angle < FINEST_CROSS || angle > 180 - FINEST_CROSS) return null;
   // She lies at p - s·u = q - t·v, with u and v the bearings' unit vectors; s and t must be positive.
-  const u = { x: Math.sin((bp * Math.PI) / 180), y: Math.cos((bp * Math.PI) / 180) };
-  const v = { x: Math.sin((bq * Math.PI) / 180), y: Math.cos((bq * Math.PI) / 180) };
+  const u = { x: Maths.sin((bp * Math.PI) / 180), y: Maths.cos((bp * Math.PI) / 180) };
+  const v = { x: Maths.sin((bq * Math.PI) / 180), y: Maths.cos((bq * Math.PI) / 180) };
   const det = -u.x * v.y + u.y * v.x;
   const dx = q.x - p.x, dy = q.y - p.y;
   const s = (dx * v.y - dy * v.x) / det, t = (u.y * dx - u.x * dy) / det;
@@ -90,9 +91,9 @@ function setReckoning(world: World, at: Pt, doubt: number): string {
   r.x = at.x;
   r.y = at.y;
   r.departure = { t: world.t, x: at.x, y: at.y };
-  const moved = Math.hypot(at.x - was.x, at.y - was.y);
+  const moved = Maths.hypot(at.x - was.x, at.y - was.y);
   const shift = moved < 185.2 ? "That agrees with my reckoning within a cable."
-    : `That puts her ${distanceWords(moved)} ${compassWords((Math.atan2(at.x - was.x, at.y - was.y) * 180) / Math.PI)} of where I had her.`;
+    : `That puts her ${distanceWords(moved)} ${compassWords((Maths.atan2(at.x - was.x, at.y - was.y) * 180) / Math.PI)} of where I had her.`;
   knownPoint(world, doubt, { kind: "departure" });
   pencilFix(world, at, was); // after his doubt is the fix's own, which is the circle about it
   return `${shift} Within ${withinWords(doubtOf(world))}, by that.`;

@@ -6,6 +6,7 @@
  *
  * ESTIMATES: a boat striking, and her people's cries, are heard half a mile over the water.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { boatOfficerOf, type Said } from "./boat-officer.ts";
@@ -38,10 +39,10 @@ export function wreckBoat(world: World, boat: Vessel): Said[] {
   boat.crew.manoeuvre = null;
   const me = ours(world);
   const seen = shipSees(world, me, vesselTarget(boat));
-  const r = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y);
+  const r = Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y);
   if (!seen && r > WRECK_HEARD) return [];
   o.wreckTold = world.t;
-  const bearing = (Math.atan2(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) * 180) / Math.PI;
+  const bearing = (Maths.atan2(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) * 180) / Math.PI;
   return [{
     type: "BoatWrecked", significance: 3,
     data: { boat: boat.id, name: boatName(me.cls, boat.id), rel: norm180(bearing - me.ship.heading), ...(seen ? { seen: true } : { heard: true }) },

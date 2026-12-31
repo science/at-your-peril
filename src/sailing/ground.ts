@@ -4,6 +4,7 @@
  * bears, unless both ends lack water, when she lies level and bears along her length. Pure: the world's step
  * (orders/ground.ts) decides what the touch does to her.
  */
+import * as Maths from "../core/maths.ts";
 import { bottomAt, depthAt, type Bottom, type Coastal } from "../coast/coast.ts";
 
 export type KeelPoint = "forefoot" | "midships" | "heel";
@@ -24,10 +25,10 @@ const BILGE = { out: 0.35, down: 0.7 }, BILGE_FROM = 10;
 /** Where her keel is shortest of water now, or null while she floats clear everywhere (or there is no coast). */
 export function keelOnGround(world: Coastal, ship: { x: number; y: number; heading: number; heel?: number }, hull: { lwl: number; draught: number; beam?: number }, t: number = world.t): OnGround | null {
   if (!world.coast) return null;
-  const h = (ship.heading * Math.PI) / 180, sin = Math.sin(h), cos = Math.cos(h);
-  const heel = ((ship.heel ?? 0) * Math.PI) / 180, draught = hull.draught * Math.cos(heel);
+  const h = (ship.heading * Math.PI) / 180, sin = Maths.sin(h), cos = Maths.cos(h);
+  const heel = ((ship.heel ?? 0) * Math.PI) / 180, draught = hull.draught * Maths.cos(heel);
   // The low side's bilge: how far out on the plan (m, to starboard positive), and how deep.
-  const low = hull.beam && Math.abs(ship.heel ?? 0) > BILGE_FROM ? { out: Math.sign(heel) * BILGE.out * hull.beam, deep: BILGE.down * draught + BILGE.out * hull.beam * Math.sin(Math.abs(heel)) } : null;
+  const low = hull.beam && Math.abs(ship.heel ?? 0) > BILGE_FROM ? { out: Math.sign(heel) * BILGE.out * hull.beam, deep: BILGE.down * draught + BILGE.out * hull.beam * Maths.sin(Math.abs(heel)) } : null;
   let most: OnGround | null = null;
   const short: number[] = [];
   for (const [at, share] of POINTS) {

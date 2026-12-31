@@ -7,6 +7,7 @@
  * course at all. Lee helm is counted positive: the rudder turning her toward the wind, against her
  * falling off, as too much sail forward makes her carry. Nothing here is run during play.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, toRad } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { knots, toKnots } from "../core/units.ts";
@@ -94,7 +95,7 @@ export function measureDamaged(cls: ShipClass, trial: DamagedTrial): DamagedResu
       off += Math.abs(norm180(ship.heading));
     }
   }
-  const vmg = ((ship.x - x0) * Math.sin(toRad(trial.twa)) + (ship.y - y0) * Math.cos(toRad(trial.twa))) / (n * DT);
+  const vmg = ((ship.x - x0) * Maths.sin(toRad(trial.twa)) + (ship.y - y0) * Maths.cos(toRad(trial.twa))) / (n * DT);
   return { twa: trial.twa, speedKn: speed / n, vmgKn: toKnots(vmg), leeHelm: rudder / n, held: off / n < OFF_COURSE, balanced: balance ? balance.taken.map((s) => s.label) : [] };
 }
 

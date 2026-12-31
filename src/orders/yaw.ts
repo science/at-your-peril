@@ -11,6 +11,7 @@
  * any other order in hand the helm is the captain's after it. Held abeam no more than YAW_HOLD_S, and never brought to
  * bear in YAW_LIMIT_S, he brings her back and says why.
  */
+import * as Maths from "../core/maths.ts";
 import { compassName, courseName, norm180, norm360 } from "../core/angles.ts";
 import { dodgeWithin } from "../crew/station.ts";
 import { fireAsTheyBear, setGunTarget, withinWill } from "./firing.ts";
@@ -100,7 +101,7 @@ function yawFor(world: World, us: Vessel, her: { x: number; y: number }, rel: nu
   const st = gunsOf(us), guns = (us.cls.armament ?? []).filter((g) => g.side === side && st.state[g.id]?.loaded && st.state[g.id]?.stage === "run-out").map((g) => g.id);
   if (!guns.length) return `None of the ${side} guns is loaded and run out, sir: a yaw would fire nothing.`;
   // Beyond every gun of that side the gun captains would not fire (the agent's UAT, 2026-12-19): no yaw for nothing.
-  const range = Math.hypot(her.x - us.ship.x, her.y - us.ship.y), spec = (id: string) => us.cls.armament!.find((g) => g.id === id)!;
+  const range = Maths.hypot(her.x - us.ship.x, her.y - us.ship.y), spec = (id: string) => us.cls.armament!.find((g) => g.id === id)!;
   if (!guns.some((id) => withinWill(spec(id), range))) return `She's ${reachWords(range)} off, sir, beyond the reach of our ${side} guns: a yaw would fire nothing.`;
   return { heading, side, guns };
 }
@@ -121,7 +122,7 @@ function begin(world: World, us: Vessel, id: string, plan: { heading: number; si
 
 /** Her bearing from us, relative to our head (deg, + to starboard). */
 function relOf(us: Vessel, her: { x: number; y: number }): number {
-  return norm180((Math.atan2(her.x - us.ship.x, her.y - us.ship.y) * 180) / Math.PI - us.ship.heading);
+  return norm180((Maths.atan2(her.x - us.ship.x, her.y - us.ship.y) * 180) / Math.PI - us.ship.heading);
 }
 
 /** Chasing her (make for, intercept): the chase taken up again after the yaw. */

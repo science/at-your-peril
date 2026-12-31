@@ -7,6 +7,7 @@
  * Three rules are kept for the pilot's sake: the marks are to be seen from where he uses them; no other tree stands near the lone one, though there are
  * others to be taken for it farther off; and nothing stands between the friends' light and the sea. Figures are ESTIMATES.
  */
+import * as Maths from "../core/maths.ts";
 import { onTheLine, byTheLine, PILOTS_MARKS, valleyAt } from "./pilots-bay.ts";
 import { fixedDraw } from "./period-chart.ts";
 import type { Coast } from "./coast.ts";
@@ -45,7 +46,7 @@ function allowed(x: number, y: number, low: boolean): boolean {
   if (along > 0 && along < 2400 && Math.abs(off) < edge && !(low && along > 760 && along < 2050)) return false;
   // Before the friends' light, which is shown from the head of the beach.
   if (Math.abs(x) < 45 && y > 5) return false;
-  return PILOTS_MARKS.every((m) => Math.hypot(x - m.x, y - m.y) > BARE[m.id]!);
+  return PILOTS_MARKS.every((m) => Maths.hypot(x - m.x, y - m.y) > BARE[m.id]!);
 }
 
 /** Everything that grows there and could be seen from the water, from the south-west corner on. */
@@ -86,7 +87,7 @@ const EYE = 11;
 
 /** Whether the line from an eye on the water to a point on the land clears the ground, and what grows if `over` gives its height. */
 export function clearSight(c: Coast, from: { x: number; y: number }, to: { x: number; y: number; up: number }, over?: (x: number, y: number) => number, eye = EYE): boolean {
-  const d = Math.hypot(to.x - from.x, to.y - from.y), n = Math.floor(d / 40);
+  const d = Maths.hypot(to.x - from.x, to.y - from.y), n = Math.floor(d / 40);
   for (let k = 1; k < n; k++) {
     const f = k / n, x = from.x + (to.x - from.x) * f, y = from.y + (to.y - from.y) * f, up = heightOf(c, x, y);
     if (up > 10 && up + (over?.(x, y) ?? 0) > eye + (to.up - eye) * f) return false;
@@ -106,7 +107,7 @@ const LOOKS_FOR_IT = [LOOKS_FROM[0]!, LOOKS_FROM[1]!, onTheLine(-3783, -71), LOO
 function behindTheLone(c: Coast, t: Tree): boolean {
   const lone = PILOTS_MARKS.find((m) => m.id === "tree")!, foot = heightOf(c, lone.x, lone.y);
   return LOOKS_FOR_IT.some((p) => {
-    const way = (q: { x: number; y: number }) => (Math.atan2(q.x - p.x, q.y - p.y) * 180) / Math.PI, far = (q: { x: number; y: number }) => Math.hypot(q.x - p.x, q.y - p.y);
+    const way = (q: { x: number; y: number }) => (Maths.atan2(q.x - p.x, q.y - p.y) * 180) / Math.PI, far = (q: { x: number; y: number }) => Maths.hypot(q.x - p.x, q.y - p.y);
     const up = heightOf(c, t.x, t.y) + t.tall;
     return Math.abs(way(t) - way(lone)) < ALONE && ((up - EYE) / far(t) > (foot + 1 - EYE) / far(lone) || (t.tall > BUSH && clearSight(c, p, { x: t.x, y: t.y, up: up + ROUGH })));
   });

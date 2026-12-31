@@ -37,6 +37,7 @@
  * The guns belong to a ship (people-aboard.md, M2): every order takes the ship last, and with none it
  * means ours, as `issueOrder` does. `stepGuns` works one ship's guns; the world step works every ship's.
  */
+import * as Maths from "../core/maths.ts";
 import type { YawFire } from "./yaw-fire.ts";
 import type { GunReports } from "./gun-reports.ts";
 import { CAST_LOOSE_S, LOAD_S, PORTS_S, POINT_S, RUN_IN_S, RUN_OUT_S, RUN_OUT_UPHILL_S, SECURE_S, crewPace, drillPace, gunnerySkill } from "../crew/gun-drill.ts";
@@ -381,7 +382,7 @@ export const raised = (side: GunSide, list: number) => (side === "starboard" ? -
  */
 export const CRAMPED = { near: 2, rope: 1.25, stiff: 2 } as const;
 const crampedLoading = (world: World, v: Vessel): number =>
-  world.boarding && !v.cls.boat && world.ships.some((o) => o !== v && !o.cls.boat && Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) < v.cls.hull.lwl + o.cls.hull.lwl && gapBetween(v, o) < CRAMPED.near) ? (nationOf(v) === "french" ? CRAMPED.stiff : CRAMPED.rope) : 1;
+  world.boarding && !v.cls.boat && world.ships.some((o) => o !== v && !o.cls.boat && Maths.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) < v.cls.hull.lwl + o.cls.hull.lwl && gapBetween(v, o) < CRAMPED.near) ? (nationOf(v) === "french" ? CRAMPED.stiff : CRAMPED.rope) : 1;
 
 function jobSeconds(job: Job, g: GunSpec, v: Vessel, s: GunState): number {
   const drill = GUN_KINDS[g.kind]!.drill;
@@ -412,7 +413,7 @@ function roundFactor(world: World, v: Vessel, s: GunState): number {
   const dice = gunDice(world, v);
   s.hand ??= 1 + CAPTAIN_SPREAD * (2 * dice.next() - 1);
   const z = Math.max(-3, Math.min(3, dice.normal()));
-  return s.hand * Math.exp(ROUND_SPREAD * z - (ROUND_SPREAD * ROUND_SPREAD) / 2);
+  return s.hand * Maths.exp(ROUND_SPREAD * z - (ROUND_SPREAD * ROUND_SPREAD) / 2);
 }
 
 const hasPowder = (st: GunsState) => !st.powder || st.powder.left > 0;

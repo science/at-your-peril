@@ -11,6 +11,7 @@
  * - **the land** either side, coming out to a worn headland on each hand, and rising behind to the ridge.
  * Channels of this kind move with the winters, so the chart is drawn from the bay without it. The widths and slopes are ESTIMATES.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { type Bottom, type Coast, BOTTOMS } from "./coast.ts";
@@ -28,7 +29,7 @@ export const PILOTS_LINE = 168.75;
 /** Where she anchors: the middle of the pool. */
 export const PILOTS_POOL: Pt = { x: 0, y: 550 };
 
-const U = { x: Math.sin((PILOTS_LINE * Math.PI) / 180), y: Math.cos((PILOTS_LINE * Math.PI) / 180) };
+const U = { x: Maths.sin((PILOTS_LINE * Math.PI) / 180), y: Maths.cos((PILOTS_LINE * Math.PI) / 180) };
 
 /** A point `along` metres in from the pool on the line (negative: to seaward), and `off` metres to the east of it (negative: west). */
 export function onTheLine(along: number, off = 0): Pt {
@@ -45,7 +46,7 @@ export function byTheLine(p: Pt): { along: number; off: number } {
 export const PILOTS_ENTRY: Pt = onTheLine(-2100);
 export const ENTRY_BEARINGS = { spire: 140.625, tree: 225 } as const;
 /** So far from the entry on a bearing (deg true). */
-const fromEntry = (bearing: number, m: number): Pt => ({ x: PILOTS_ENTRY.x + m * Math.sin((bearing * Math.PI) / 180), y: PILOTS_ENTRY.y + m * Math.cos((bearing * Math.PI) / 180) });
+const fromEntry = (bearing: number, m: number): Pt => ({ x: PILOTS_ENTRY.x + m * Maths.sin((bearing * Math.PI) / 180), y: PILOTS_ENTRY.y + m * Maths.cos((bearing * Math.PI) / 180) });
 
 /** A thing on the land that shows from the sea and is on the chart: where it stands, and how high its top is above low water (m). */
 export interface Landmark extends Pt { id: string; name: string; /** What it is, for the page to draw. */ kind: "spire" | "tree" | "rock" | "mill"; top: number }
@@ -59,7 +60,7 @@ export const PILOTS_MARKS: readonly Landmark[] = [
 
 /** The angle between two of the marks from a place (deg, 0 to 180). */
 export function angleBetween(a: string, b: string, p: Pt): number {
-  const at = (id: string) => { const m = PILOTS_MARKS.find((x) => x.id === id)!; return (Math.atan2(m.x - p.x, m.y - p.y) * 180) / Math.PI; };
+  const at = (id: string) => { const m = PILOTS_MARKS.find((x) => x.id === id)!; return (Maths.atan2(m.x - p.x, m.y - p.y) * 180) / Math.PI; };
   return Math.abs(norm180(at(a) - at(b)));
 }
 
@@ -126,7 +127,7 @@ export function valleyAt(x: number, y: number): { off: number; floor: number } {
   let best = { off: Infinity, floor: 0 };
   for (const v of VALLEYS) for (let k = 0; k + 1 < v.length; k++) {
     const [ax, ay, ah, aw] = v[k]!, [bx, by, bh, bw] = v[k + 1]!, l2 = (bx - ax) ** 2 + (by - ay) ** 2, f = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l2));
-    const off = Math.max(0, Math.hypot(x - ax - f * (bx - ax), y - ay - f * (by - ay)) - (aw + f * (bw - aw)) / 2);
+    const off = Math.max(0, Maths.hypot(x - ax - f * (bx - ax), y - ay - f * (by - ay)) - (aw + f * (bw - aw)) / 2);
     if (off < best.off) best = { off, floor: ah + f * (bh - ah) };
   }
   return best;
@@ -135,13 +136,13 @@ export function valleyAt(x: number, y: number): { off: number; floor: number } {
 /** The land's height (m above low water) so far inland of its shore: a cliff, then the hill behind it, rising to moor at sixty-odd metres and never level. */
 function hill(x: number, y: number, s: number): number {
   const back = Math.max(0, s), roll = 0.55 * wander(x + y * 0.4, 620, 6) + 0.45 * wander(y - x * 0.35, 470, 7) + 0.25 * wander(x - y * 0.6, 190, 8);
-  const plain = 13 + Math.min(9, back / 9) + 42 * (1 - Math.exp(-back / 850)), h = plain + roll * Math.min(13, back / 32);
+  const plain = 13 + Math.min(9, back / 9) + 42 * (1 - Maths.exp(-back / 850)), h = plain + roll * Math.min(13, back / 32);
   const v = valleyAt(x, y);
   // A valley's side: steep at the foot and easing toward the hill's own height.
-  const [spire, tree] = ["spire", "tree"].map((id) => PILOTS_MARKS.find((m) => m.id === id)!) as [Landmark, Landmark], from = (m: Pt, dx = 0, dy = 0) => Math.hypot(x - m.x - dx, y - m.y - dy);
-  const knoll = KNOLL.up * Math.exp(-((from(spire) / KNOLL.broad) ** 2)) * Math.min(1, back / 120), hollow = HEAD.hollow.deep * Math.exp(-((from(tree, HEAD.hollow.x, HEAD.hollow.y) / HEAD.hollow.broad) ** 2)) * Math.min(1, back / 120);
+  const [spire, tree] = ["spire", "tree"].map((id) => PILOTS_MARKS.find((m) => m.id === id)!) as [Landmark, Landmark], from = (m: Pt, dx = 0, dy = 0) => Maths.hypot(x - m.x - dx, y - m.y - dy);
+  const knoll = KNOLL.up * Maths.exp(-((from(spire) / KNOLL.broad) ** 2)) * Math.min(1, back / 120), hollow = HEAD.hollow.deep * Maths.exp(-((from(tree, HEAD.hollow.x, HEAD.hollow.y) / HEAD.hollow.broad) ** 2)) * Math.min(1, back / 120);
   const moor = Math.max(13, Math.min(h - hollow, v.floor + 0.30 * v.off) + knoll);
-  return moor + Math.max(0, HEAD.top - moor) * Math.exp(-((from(tree) / HEAD.broad) ** 4)) * Math.min(1, back / 45);
+  return moor + Math.max(0, HEAD.top - moor) * Maths.exp(-(Maths.pow(from(tree) / HEAD.broad, 4))) * Math.min(1, back / 45);
 }
 
 function land(x: number, y: number): number {
@@ -169,7 +170,7 @@ function cut(x: number, y: number): number {
   const { along, off } = byTheLine({ x, y });
   const floor = CHANNEL.dries + (BAR.dries - CHANNEL.dries) * Math.max(0, 1 - Math.max(0, Math.abs(along - BAR.along) - 50) / BAR.half);
   const channel = along <= 0 ? floor + Math.max(0, Math.abs(off) - CHANNEL.half) / CHANNEL.slope : Infinity;
-  const pool = POOL.dries + Math.max(0, Math.hypot(along, off) - POOL.radius) / CHANNEL.slope;
+  const pool = POOL.dries + Math.max(0, Maths.hypot(along, off) - POOL.radius) / CHANNEL.slope;
   return Math.min(channel, pool);
 }
 

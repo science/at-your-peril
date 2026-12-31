@@ -9,6 +9,7 @@
  * Albatross's own class for the Atalante; and the moon of the night after, which rises an hour and a half later than
  * the 16th's own.
  */
+import * as Maths from "../core/maths.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -59,8 +60,8 @@ const FLEET: readonly { id: string; name: string; cls: ShipClass; ahead: number;
 const rad = (d: number) => (d * Math.PI) / 180;
 /** So far ahead and to the right (nm) of the admiral on his course, as a point (m). */
 const at = (ahead: number, right: number): Pt => ({
-  x: NAUTICAL_MILE * (ahead * Math.sin(rad(COURSE)) + right * Math.sin(rad(COURSE + 90))),
-  y: NAUTICAL_MILE * (ahead * Math.cos(rad(COURSE)) + right * Math.cos(rad(COURSE + 90))),
+  x: NAUTICAL_MILE * (ahead * Maths.sin(rad(COURSE)) + right * Maths.sin(rad(COURSE + 90))),
+  y: NAUTICAL_MILE * (ahead * Maths.cos(rad(COURSE)) + right * Maths.cos(rad(COURSE + 90))),
 });
 
 export function falseLightsLevel(seed = 1): World {

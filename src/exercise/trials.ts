@@ -7,6 +7,7 @@
  * Every trial opens with the ship under topsails at 4 knots, three cables short of the start,
  * and the clock paused for the captain's first order.
  */
+import * as Maths from "../core/maths.ts";
 import { norm360 } from "../core/angles.ts";
 import { knots } from "../core/units.ts";
 import type { Current } from "../sea/effects.ts";
@@ -34,7 +35,7 @@ const CABLE = 185.2, MILE = 1852;
 /** A point given relative to the wind: `up` metres to windward, `across` to the right looking upwind. */
 function windFrame(across: number, up: number): { x: number; y: number } {
   const u = (WIND_FROM * Math.PI) / 180, a = ((WIND_FROM + 90) * Math.PI) / 180;
-  return { x: up * Math.sin(u) + across * Math.sin(a), y: up * Math.cos(u) + across * Math.cos(a) };
+  return { x: up * Maths.sin(u) + across * Maths.sin(a), y: up * Maths.cos(u) + across * Maths.cos(a) };
 }
 
 const buoy = (kind: ObjectKind, id: string, name: string, across: number, up: number, aliases: string[] = []): SeaObject =>
@@ -182,7 +183,7 @@ const BEAT_START = { across: 1025, up: -2.5 * CABLE, heading: BEAT };
  */
 const SKEW = (30 * Math.PI) / 180;
 const TRIANGLE_LINE = [
-  buoy("mark-boat", "boat", "the mark boat", 200 - 400 * Math.cos(SKEW), -400 * Math.sin(SKEW), ["boat"]),
+  buoy("mark-boat", "boat", "the mark boat", 200 - 400 * Maths.cos(SKEW), -400 * Maths.sin(SKEW), ["boat"]),
   buoy("can", "pin", "the pin buoy", 200, 0, ["pin"]),
 ];
 /** As BEAT_START, moved with the line's middle so that, left alone, she crosses it there. */
@@ -221,7 +222,7 @@ export const TRIALS: Record<string, TrialSpec> = {
     layout: () => {
       const set = WIND_FROM, kn = knots(1.5);
       return outAndBack("out-and-back-tide", "Out and back, with the tide", {
-        east: kn * Math.sin((set * Math.PI) / 180), north: kn * Math.cos((set * Math.PI) / 180),
+        east: kn * Maths.sin((set * Math.PI) / 180), north: kn * Maths.cos((set * Math.PI) / 180),
       });
     },
   },

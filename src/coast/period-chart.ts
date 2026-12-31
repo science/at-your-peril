@@ -16,6 +16,7 @@
  *   the coast against itself: the master pilots by the land he sees, so the error is in latitude and longitude
  *   read off the sheet, and the chart frame draws it so.
  */
+import * as Maths from "../core/maths.ts";
 import { BOTTOMS, NO_SECOND, type Bottom, type Coast, type Danger } from "./coast.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { CABLE } from "../core/units.ts";
@@ -113,7 +114,7 @@ function fateOf(d: Danger): RockFate {
 /** A place a cable or two from a rock, in a direction of its own. */
 function offFrom(d: { x: number; y: number }, salt: number): { x: number; y: number } {
   const far = CABLE * (1 + fixedDraw(d.x, d.y, salt)), dir = 2 * Math.PI * fixedDraw(d.x, d.y, salt + 1);
-  return { x: Math.round(d.x + far * Math.sin(dir)), y: Math.round(d.y + far * Math.cos(dir)) };
+  return { x: Math.round(d.x + far * Maths.sin(dir)), y: Math.round(d.y + far * Maths.cos(dir)) };
 }
 
 /** The chart of a coast by its spec. */
@@ -155,7 +156,7 @@ export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
   const chosen = new Map<Danger, { fate: RockFate; to?: { x: number; y: number } }>();
   for (const f of spec.fates ?? []) {
     let best: Danger | undefined, bd = MATCH;
-    for (const d of coast.dangers) { const r = Math.hypot(d.x - f.x, d.y - f.y); if (r <= bd) { bd = r; best = d; } }
+    for (const d of coast.dangers) { const r = Maths.hypot(d.x - f.x, d.y - f.y); if (r <= bd) { bd = r; best = d; } }
     if (!best) throw new Error(`no rock within ${MATCH} m of (${f.x}, ${f.y}) for the chart`);
     chosen.set(best, { fate: f.fate, ...(f.to ? { to: f.to } : {}) });
   }
@@ -197,7 +198,7 @@ function armBottoms(every: number, cols: number, rows: number, depth: Int16Array
     for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) {
       const t = tiles.get(`${ti + a},${tj + c}`);
       if (!t) continue;
-      const r = Math.hypot(t[0] - I, t[1] - J);
+      const r = Maths.hypot(t[0] - I, t[1] - J);
       if (r < bd) { bd = r; best = t; }
     }
     if (!best) continue;

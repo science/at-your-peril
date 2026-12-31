@@ -18,6 +18,7 @@
  * All of his times and distances are ESTIMATES: no order, beat or night signal of a French coastal patrol on this coast
  * was found (the plan, "Not found"). Every chance is drawn from his own dice.
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, headingToMake, type Pt } from "../core/relative.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -137,15 +138,15 @@ export function patrolOf(v: Vessel | undefined | null): Patrol | null {
 export const patrolVessel = (world: World): Vessel | null => (world.patrol && world.ships.find((v) => v.id === world.patrol!.id)) || null;
 
 const rad = (d: number) => (d * Math.PI) / 180;
-const along = (p: Pt, deg: number, m: number): Pt => ({ x: p.x + m * Math.sin(rad(deg)), y: p.y + m * Math.cos(rad(deg)) });
-const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+const along = (p: Pt, deg: number, m: number): Pt => ({ x: p.x + m * Maths.sin(rad(deg)), y: p.y + m * Maths.cos(rad(deg)) });
+const dist = (a: Pt, b: Pt) => Maths.hypot(a.x - b.x, a.y - b.y);
 const between = (dice: { range(a: number, b: number): number }, [a, b]: readonly [number, number]) => dice.range(a, b);
 /** A point on his beat: so far along the shore from the cove, so far off it (m). */
 const onBeat = (b: Beat, s: number, off: number): Pt => along(along(b, b.along, s), b.seaward, off);
 /** How far along the shore from the cove, and how far off it, a point lies (m). */
 export function placeOnBeat(b: Beat, p: Pt): { s: number; off: number } {
   const dx = p.x - b.x, dy = p.y - b.y;
-  return { s: dx * Math.sin(rad(b.along)) + dy * Math.cos(rad(b.along)), off: dx * Math.sin(rad(b.seaward)) + dy * Math.cos(rad(b.seaward)) };
+  return { s: dx * Maths.sin(rad(b.along)) + dy * Maths.cos(rad(b.along)), off: dx * Maths.sin(rad(b.seaward)) + dy * Maths.cos(rad(b.seaward)) };
 }
 
 function drawLeg(v: Vessel, world: World, side: 1 | -1): Patrol["leg"] {
@@ -179,7 +180,7 @@ function carry(world: World, v: Vessel, c: Patrol, plan: string): void {
 function clearOf(world: World, v: Vessel, c: Patrol, h: number): number {
   const me = ours(world), d = dist(v.ship, me.ship);
   if (!c.satisfied || d > 4 * CABLE || makesOut(world, v, me) !== "hull") return h;
-  const to = bearingTo(v.ship, me.ship), off = norm180(h - to), need = (Math.asin(Math.min(1, CABLE / Math.max(d, CABLE))) * 180) / Math.PI;
+  const to = bearingTo(v.ship, me.ship), off = norm180(h - to), need = (Maths.asin(Math.min(1, CABLE / Math.max(d, CABLE))) * 180) / Math.PI;
   return Math.abs(off) >= need ? h : to + (off < 0 ? -need : need);
 }
 
@@ -446,7 +447,7 @@ export function commandPatrol(world: World, v: Vessel): Said[] {
       const known = q?.id === me.id && last < 900, at = placeOnBeat(c.beat, v.ship);
       if (known && dist(v.ship, q!) < SHADOW[0]) { steerFor(world, v, c, along(v.ship, bearingTo(q!, v.ship), NAUTICAL_MILE)); break; }
       if (known && dist(v.ship, q!) > SHADOW[1]) { steerFor(world, v, c, q!); break; }
-      if (!known && Math.hypot(at.s, at.off - LOOK_IN_OFF) > 600) { steerFor(world, v, c, onBeat(c.beat, 0, LOOK_IN_OFF)); break; }
+      if (!known && Maths.hypot(at.s, at.off - LOOK_IN_OFF) > 600) { steerFor(world, v, c, onBeat(c.beat, 0, LOOK_IN_OFF)); break; }
       lieBy(world, v, c);
       break;
     }

@@ -12,6 +12,7 @@
  * own value holds over the whole cell, where it is shallower, so a rock is never lost between cells.
  * Beyond the grid the nearest edge cell's value holds.
  */
+import * as Maths from "../core/maths.ts";
 import { fromLatLon, toLatLon, type LatLon } from "../core/geo.ts";
 import { harmonicHeight, lowestHeight, type TideConstants } from "./tide.ts";
 import type { StreamZone } from "./streams.ts";
@@ -136,7 +137,7 @@ function noteNear(notes: readonly ChartNote[] | undefined, p: Pt): ChartNote | u
   for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
     const list = index.cells.get(squareKey(bx + dx, by + dy));
     if (list) for (const n of list) {
-      const r = Math.hypot(p.x - n.x, p.y - n.y);
+      const r = Maths.hypot(p.x - n.x, p.y - n.y);
       if (r <= bd) { bd = r; best = n; }
     }
   }
@@ -225,14 +226,14 @@ function indexDangers(coast: Coast): Map<number, Danger[]> {
 
 /** The first danger a point lies on, if any. */
 function dangerOn(coast: Coast, p: Pt): Danger | undefined {
-  for (const d of dangersAbout(coast, p)) if (Math.hypot(p.x - d.x, p.y - d.y) <= d.radius) return d;
+  for (const d of dangersAbout(coast, p)) if (Maths.hypot(p.x - d.x, p.y - d.y) <= d.radius) return d;
   return undefined;
 }
 
 /** A depth at a point, or the least depth of any danger it lies on where that is less. */
 function withDangers(coast: Coast, p: Pt, depth: number): number {
   let d = depth;
-  for (const danger of dangersAbout(coast, p)) if (Math.hypot(p.x - danger.x, p.y - danger.y) <= danger.radius) d = Math.min(d, danger.least);
+  for (const danger of dangersAbout(coast, p)) if (Maths.hypot(p.x - danger.x, p.y - danger.y) <= danger.radius) d = Math.min(d, danger.least);
   return d;
 }
 

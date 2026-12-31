@@ -7,6 +7,7 @@
  * A bearing is ruled on the chart. When another mark's was taken within ten minutes and the two cross well, the first is carried
  * on by the ship's run since, and the master sets his reckoning where they cross.
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo } from "../core/relative.ts";
 import { halfPointWords, norm180 } from "../core/angles.ts";
 import type { Landmark } from "../coast/pilots-bay.ts";
@@ -122,7 +123,7 @@ export function marksStand(world: World): string {
   if (wide <= IN_ONE && !opened(world)) return `${cap(near.name)} and ${far.name} are in one, sir.`;
   const right = open > 0, by = wide < 1 ? "by less than a degree" : `by ${degrees(half(wide))}`;
   // Right of the far mark as he looks at them: with the land to the southward, that is to the west.
-  const side = Math.cos((trueBearing(world, far) * Math.PI) / 180) < 0 ? (right ? "west" : "east") : right ? "east" : "west";
+  const side = Maths.cos((trueBearing(world, far) * Math.PI) / 180) < 0 ? (right ? "west" : "east") : right ? "east" : "west";
   // The pilot has just had her turn along the line: the master does not send her on across it (a play from the page, 2026-12-28).
   if (world.officers.findings.some((f) => f.kind === "coming-in-one")) return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir, and closing: she's coming to the line.`;
   // Steered as he called for, till they are near one: the master has nothing else for her (T284).

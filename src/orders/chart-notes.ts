@@ -13,6 +13,7 @@
  * was written when the reckoning is later put right. The lookups (`chartSays`, `chartBottoms` in coast/coast.ts) read
  * the nearest note before the old survey.
  */
+import * as Maths from "../core/maths.ts";
 import { CABLE } from "../core/units.ts";
 import { coastPoint, tideHeight, type ChartNote } from "../coast/coast.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
@@ -37,7 +38,7 @@ export function noteCast(world: World, cast: Cast, lineFathoms: number): void {
   const at = cast.reckoned;
   if (!world.coast || !at || doubtOf(world) >= NOTE_DOUBT || !landInSight(world)) return;
   const p = coastPoint(world, at), notes = (world.chartNotes ??= []);
-  if (notes.some((n) => Math.hypot(n.x - p.x, n.y - p.y) < NOTE_APART)) return;
+  if (notes.some((n) => Maths.hypot(n.x - p.x, n.y - p.y) < NOTE_APART)) return;
   const tide = tideHeight(world, cast.t, at);
   const note: ChartNote = cast.fathoms === null
     ? { t: cast.t, x: Math.round(p.x), y: Math.round(p.y), depth: cm(lineFathoms * FATHOM - tide), deeper: true }

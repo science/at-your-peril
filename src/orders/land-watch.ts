@@ -8,6 +8,7 @@
  * The land is looked for along rays from the ship: on each, the first ground above the water now, and the highest
  * ground within a kilometre behind it (a cliff behind a beach), seen by the one rule of sight (`clarity.ts`).
  */
+import * as Maths from "../core/maths.ts";
 import { waypointName } from "./waypoints.ts";
 import { channelStage } from "./channel.ts";
 import { ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
@@ -42,7 +43,7 @@ const TALLEST = 120;
 
 /** On one ray from `from`: where the land begins, and its highest ground behind (m above the water now), or null. */
 function landOnRay(world: World, from: { x: number; y: number }, deg: number, reach = RAY_REACH): { edge: number; top: { x: number; y: number; height: number } } | null {
-  const sx = Math.sin((deg * Math.PI) / 180), sy = Math.cos((deg * Math.PI) / 180), tide = tideHeight(world, world.t, from), highest = 2 * (world.coast?.tide?.z0 ?? 0);
+  const sx = Maths.sin((deg * Math.PI) / 180), sy = Maths.cos((deg * Math.PI) / 180), tide = tideHeight(world, world.t, from), highest = 2 * (world.coast?.tide?.z0 ?? 0);
   for (let m = RAY_STEP; m <= reach; m += RAY_STEP) {
     const at = { x: from.x + sx * m, y: from.y + sy * m };
     // Deep water is passed over by the least depth about it (coast.ts, chartedAtLeast): most of a ray is.
@@ -136,7 +137,7 @@ export function nearestLand(world: World, from: { x: number; y: number }): { m: 
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const bearingTo = (a: { x: number; y: number }, b: { x: number; y: number }) => norm360((Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI);
+const bearingTo = (a: { x: number; y: number }, b: { x: number; y: number }) => norm360((Maths.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI);
 const away = (m: number) => distanceWords(byEye(m / NAUTICAL_MILE));
 
 /** Words that name the landing place when the level has one. */
@@ -167,7 +168,7 @@ export function whereAnswer(world: World, of: string): string {
   if (markInTheDark(world, p)) return `It's too dark to say where ${p.name} bears, sir. It's on the chart.`;
   // "Where are the batteries?": each of them.
   const all = /^(?:batteries|guns)$/.test(of) ? batteriesAsked(world, of, at)! : [p];
-  const said = `${all.map((q, i) => `${i ? q.name : cap(q.name)} bears ${compassWords(bearingTo(at, q))}, ${away(Math.hypot(q.x - at.x, q.y - at.y))}`).join("; ")}, by account, sir.`;
+  const said = `${all.map((q, i) => `${i ? q.name : cap(q.name)} bears ${compassWords(bearingTo(at, q))}, ${away(Maths.hypot(q.x - at.x, q.y - at.y))}`).join("; ")}, by account, sir.`;
   // How far he would trust it, on a coast (the coordinator's follow-up, 2026-12-17).
   return world.coast ? `${said} ${doubtWords(world, false)}` : said;
 }
@@ -185,7 +186,7 @@ function batteriesAsked(world: World, of: string, at: { x: number; y: number }):
   const words = of.split(" ");
   const all = world.batteries ?? [];
   if (!words.some((w) => BATTERY_WORDS.has(w)) || !all.length) return null;
-  const near = all.slice().sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y));
+  const near = all.slice().sort((a, b) => Maths.hypot(a.x - at.x, a.y - at.y) - Maths.hypot(b.x - at.x, b.y - at.y));
   if (/^(?:batteries|guns)$/.test(of)) return near;
   const naming = words.filter((w) => !NAMING_NONE.has(w));
   const named = naming.length ? near.find((b) => naming.every((w) => b.name.toLowerCase().includes(w))) : undefined;
@@ -203,7 +204,7 @@ const plainName = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}
 function namedPlace(world: World, of: string, at: { x: number; y: number }): { name: string; x: number; y: number } | null {
   if (world.coast?.name !== BAY_OF_SAINT_BRIEUC) return null;
   const all = PLACES.map((p) => ({ name: p.name, plain: plainName(p.name), ...placeAt(world, p.id) }));
-  const near = (ps: typeof all) => ps.sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0] ?? null;
+  const near = (ps: typeof all) => ps.sort((a, b) => Maths.hypot(a.x - at.x, a.y - at.y) - Maths.hypot(b.x - at.x, b.y - at.y))[0] ?? null;
   if (of === "cape") return near(all.filter((p) => /^cap\b/.test(p.plain)));
   if (of === "point" || of === "headland") return near(all.filter((p) => /^(?:cap|pointe)\b/.test(p.plain)));
   return all.find((p) => p.plain === of) ?? near(all.filter((p) => p.plain.split(" ").includes(of)));

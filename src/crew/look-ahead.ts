@@ -5,6 +5,7 @@
  * goes in wearing; he does not know the gusts to come, so the copy has a steady wind and a stream
  * of chance of its own. The ship, the helm and the world's random stream are never touched.
  */
+import * as Maths from "../core/maths.ts";
 import type { Pt } from "../core/shapes.ts";
 import { Rng } from "../core/rng.ts";
 import { stepShip, type Env } from "../sailing/step.ts";
@@ -44,7 +45,7 @@ export function lookAhead(ship: ShipState, helm: HelmState, cls: ShipClass, env:
   const m = plan.kind === "manoeuvre" ? plan.begin(s, h) : undefined;
   if (plan.kind === "order") setHelmOrder(h, plan.order);
   const points: readonly Pt[] = Array.isArray(point) ? point : [point as Pt];
-  const near = (x: number, y: number) => points.reduce((m, p) => Math.min(m, Math.hypot(x - p.x, y - p.y)), Infinity);
+  const near = (x: number, y: number) => points.reduce((m, p) => Math.min(m, Maths.hypot(x - p.x, y - p.y)), Infinity);
   let nearest = near(s.x, s.y), turned: number | undefined;
   let end = seconds;
   const xs: number[] = [], ys: number[] = [];
@@ -59,6 +60,6 @@ export function lookAhead(ship: ShipState, helm: HelmState, cls: ShipClass, env:
     xs.push(s.x); ys.push(s.y);
   }
   const back = Math.max(0, xs.length - 1 - TRACK_OVER / DT);
-  const track = xs.length ? (Math.atan2(s.x - xs[back]!, s.y - ys[back]!) * 180) / Math.PI : ship.heading;
+  const track = xs.length ? (Maths.atan2(s.x - xs[back]!, s.y - ys[back]!) * 180) / Math.PI : ship.heading;
   return { nearest, at: { x: s.x, y: s.y }, track: (track + 360) % 360, ...(turned !== undefined ? { turned } : {}) };
 }

@@ -12,6 +12,7 @@
  * auto-pause are marked ■. The game is replayed, not the session: if the code has changed since
  * the journal was written, what follows the first difference is what the lines get now.
  */
+import * as Maths from "../core/maths.ts";
 import { flatCalm } from "../weather/wind.ts";
 import { contextFor } from "../command/context.ts";
 import { interpretOffline } from "../command/interpret.ts";
@@ -148,7 +149,7 @@ const metres = (n: number) => `${Math.round(Math.abs(n))} m`;
 /** Heading and speed, the orders and tasks in hand, and where she lies from each vessel, in that vessel's own frame. */
 function stateLine(w: World): string {
   const me = ours(w), sh = me.ship, crew = me.crew;
-  const parts = [`hdg ${Math.round(norm360(sh.heading))}° ${toKnots(Math.hypot(sh.u, sh.v)).toFixed(1)} kn`];
+  const parts = [`hdg ${Math.round(norm360(sh.heading))}° ${toKnots(Maths.hypot(sh.u, sh.v)).toFixed(1)} kn`];
   const orders = [`helm: ${me.order ? describeOrder(me.order.spec) : "none"}`];
   if (me.sailOrder) orders.push(`sail: ${describeOrder(me.sailOrder.spec)}`);
   parts.push(orders.join("; "));
@@ -166,11 +167,11 @@ function stateLine(w: World): string {
     const her = trackedVessel(w, o.id);
     if (!her) continue;
     const dx = sh.x - her.x, dy = sh.y - her.y, h = (her.heading * Math.PI) / 180;
-    const ahead = dx * Math.sin(h) + dy * Math.cos(h), stbd = dx * Math.cos(h) - dy * Math.sin(h);
-    const way = toKnots(Math.hypot(her.east, her.north));
+    const ahead = dx * Maths.sin(h) + dy * Maths.cos(h), stbd = dx * Maths.cos(h) - dy * Maths.sin(h);
+    const way = toKnots(Maths.hypot(her.east, her.north));
     const how = o.state && o.state !== "under way" ? o.state : `${Math.round(norm360(her.heading))}° ${way.toFixed(1)} kn`;
     const fore = Math.abs(ahead) < 5 ? `${metres(ahead)} abeam` : `${metres(ahead)} ${ahead > 0 ? "ahead" : "astern"} of her`;
-    parts.push(`${her.name} (${how}): ${fore}, ${metres(stbd)} to ${stbd >= 0 ? "starboard" : "larboard"} of her, range ${metres(Math.hypot(dx, dy))}`);
+    parts.push(`${her.name} (${how}): ${fore}, ${metres(stbd)} to ${stbd >= 0 ? "starboard" : "larboard"} of her, range ${metres(Maths.hypot(dx, dy))}`);
   }
   return `   [t=${Math.round(w.t)}] ${parts.join(" | ")}`;
 }

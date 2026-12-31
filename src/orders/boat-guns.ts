@@ -5,6 +5,7 @@
  * They serve a party that is on the beach, and no other: nothing for the taking of a battery, and nothing for men cut off inland. When one of them has fired, every battery
  * that was not alarmed is.
  */
+import * as Maths from "../core/maths.ts";
 import { DAYLIGHT_LUX } from "../weather/light.ts";
 import type { BoatSpec } from "../ship/types.ts";
 import { CARRONADE, fireLeft, GUN_SEATS, SWIVEL, type BoatFire } from "../ship/boat-guns.ts";
@@ -67,7 +68,7 @@ const MUSKET_SHOT = 80;
 
 /** How far the soldiers are from the boat: at the head of the beach, or, where the tide has left a breadth of sand, so far behind the party on it. */
 function soldiersOff(world: World, boat: { x: number; y: number }, place: ShorePlace): number {
-  const off = Math.hypot(place.x - boat.x, place.y - boat.y);
+  const off = Maths.hypot(place.x - boat.x, place.y - boat.y);
   return off <= MUSKET_SHOT ? off : Math.min(off, Math.max(0, off - edgeAt(world, place, seawardOf(place, boat))) + MUSKET_SHOT);
 }
 

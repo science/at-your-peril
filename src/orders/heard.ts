@@ -8,6 +8,7 @@
  *   answered: it is put again when that one has been, if it still holds; at once the first time, and later and later after that, so that nothing is asked without end.
  * - A question that can wait says for what (`FindingSpec.waits`).
  */
+import * as Maths from "../core/maths.ts";
 import { specOf, type Nature } from "./findings.ts";
 import { matterOf, puts, stands, type Finding, type Inquiry } from "./officers.ts";
 import { atQuarters } from "./quarters.ts";
@@ -41,7 +42,7 @@ export interface Aside { q: Inquiry; at: number }
 
 /** Put aside the second time, it is put again no sooner than this after it was last asked (s), twice as long each time after, up to an hour. ESTIMATES. */
 const AGAIN = 300, AGAIN_MOST = 3600;
-export const againIn = (times: number): number => (times <= 1 ? 0 : Math.min(AGAIN_MOST, AGAIN * 2 ** (times - 2)));
+export const againIn = (times: number): number => (times <= 1 ? 0 : Math.min(AGAIN_MOST, AGAIN * Maths.pow(2, times - 2)));
 /** The captain's own orders in question, or an offer made upon his words, are stale after so long (s): he has gone on to something else. ESTIMATE. */
 const HIS_WORDS_LAST = 600;
 

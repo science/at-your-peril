@@ -7,6 +7,7 @@
  * sailing: within a few tens of miles of the origin the error is well under a cable. A sea area
  * of hundreds of miles (milestone 5) will need a Mercator chart in its place.
  */
+import * as Maths from "./maths.ts";
 import { NAUTICAL_MILE } from "./units.ts";
 
 /** Degrees: latitude + north, longitude + east. */
@@ -14,7 +15,7 @@ export interface LatLon { lat: number; lon: number }
 
 const RAD = Math.PI / 180;
 const M_PER_DEG_LAT = 60 * NAUTICAL_MILE;
-const mPerDegLon = (origin: LatLon) => M_PER_DEG_LAT * Math.cos(origin.lat * RAD);
+const mPerDegLon = (origin: LatLon) => M_PER_DEG_LAT * Maths.cos(origin.lat * RAD);
 
 /** A world position (m) as latitude and longitude. */
 export function toLatLon(origin: LatLon, p: { x: number; y: number }): LatLon {
@@ -28,7 +29,7 @@ export function fromLatLon(origin: LatLon, p: LatLon): { x: number; y: number } 
 
 /** Degrees and minutes with the hemisphere, e.g. 50°12.4′N. */
 function format(deg: number, decimals: number, pos: string, neg: string): string {
-  const scale = 10 ** decimals;
+  const scale = Maths.pow(10, decimals);
   const total = Math.round(Math.abs(deg) * 60 * scale); // in 1/scale minutes, so rounding carries
   const d = Math.floor(total / (60 * scale));
   const m = (total % (60 * scale)) / scale;

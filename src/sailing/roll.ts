@@ -17,6 +17,7 @@
  * state and draws on no chance, so it changes nothing that was before it: the sailing forces do not
  * feel it (decision log, 2026-12-06).
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, toRad } from "../core/angles.ts";
 import { G } from "../core/units.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
@@ -55,7 +56,7 @@ export function rollPeriod(cls: ShipClass): number {
 /** How far she rolls either way in this sea, on this heading, before its wandering (deg). */
 export function rollAmplitude(waveHeight: number, heading: number, seaFrom: number): number {
   if (waveHeight <= 0) return 0;
-  const across = Math.abs(Math.sin(toRad(norm180(heading - seaFrom))));
+  const across = Math.abs(Maths.sin(toRad(norm180(heading - seaFrom))));
   return Math.min(MAX_ROLL, ROLL_PER_METRE * waveHeight * (END_ON + (1 - END_ON) * across));
 }
 
@@ -66,9 +67,9 @@ export function rollAt(t: number, cls: ShipClass, ship: ShipState, env: Env, id:
   if (a0 === 0) return { angle: 0, rate: 0, list: ship.heel, amplitude: 0, period };
   const [p1, p2] = phases(id);
   const w = (2 * Math.PI) / period, wm = w / WANDER_ROLLS;
-  const env1 = 1 - WANDER + WANDER * Math.sin(wm * t + p2);
-  const dEnv = WANDER * wm * Math.cos(wm * t + p2);
-  const s = Math.sin(w * t + p1), c = Math.cos(w * t + p1);
+  const env1 = 1 - WANDER + WANDER * Maths.sin(wm * t + p2);
+  const dEnv = WANDER * wm * Maths.cos(wm * t + p2);
+  const s = Maths.sin(w * t + p1), c = Maths.cos(w * t + p1);
   const angle = a0 * env1 * s;
   const rate = a0 * (dEnv * s + env1 * w * c);
   return { angle, rate, list: ship.heel + angle, amplitude: a0 * env1, period };
@@ -78,7 +79,7 @@ export function rollAt(t: number, cls: ShipClass, ship: ShipState, env: Env, id:
 export function phases(id: string): [number, number] {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
-  const a = (h >>> 0) / 2 ** 32;
-  const b = (Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 2 ** 32;
+  const a = (h >>> 0) / 4294967296;
+  const b = (Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 4294967296;
   return [2 * Math.PI * a, 2 * Math.PI * b];
 }

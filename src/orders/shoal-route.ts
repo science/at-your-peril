@@ -8,6 +8,7 @@
  * ESTIMATES: the square of 50 m; a cable's room kept where there is room, and never less than one square; the
  * tide looked at for two hours, in ten-minute steps.
  */
+import * as Maths from "../core/maths.ts";
 import { CABLE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -68,7 +69,7 @@ function lowestTide(world: World, at: Pt): number {
 export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt, beneath = UNDER_KEEL): ShoalRoute | null {
   const need = draughtOf(v) + beneath;
   const tLow = lowestTide(world, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 });
-  const span = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) + 2 * Math.max(PAD, Math.hypot(to.x - from.x, to.y - from.y) / 2);
+  const span = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) + 2 * Math.max(PAD, Maths.hypot(to.x - from.x, to.y - from.y) / 2);
   const sq = Math.max(SQUARE, span / MOST_SQUARES);
   const x0 = Math.min(from.x, to.x) - Math.max(PAD, Math.abs(to.x - from.x) / 2) - sq;
   const y0 = Math.min(from.y, to.y) - Math.max(PAD, Math.abs(to.y - from.y) / 2) - sq;
@@ -141,7 +142,7 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt, beneath = 
   if (!clear(goal)) {
     let best = -1, bd = Infinity;
     for (let k = 0; k < n; k++) if (clear(k)) {
-      const c = centre(k), d = Math.hypot(c.x - to.x, c.y - to.y);
+      const c = centre(k), d = Maths.hypot(c.x - to.x, c.y - to.y);
       if (d < bd) { bd = d; best = k; }
     }
     if (best < 0) return null;
@@ -156,7 +157,7 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt, beneath = 
   const came = new Int32Array(n).fill(-1);
   const heap = new Heap();
   const gc = centre(goal);
-  const h = (k: number) => { const c = centre(k); return Math.hypot(c.x - gc.x, c.y - gc.y) / sq; };
+  const h = (k: number) => { const c = centre(k); return Maths.hypot(c.x - gc.x, c.y - gc.y) / sq; };
   cost[start] = 0;
   heap.push(start, h(start));
   while (heap.size) {
@@ -188,7 +189,7 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt, beneath = 
   // A leg is clear if it keeps, at each point, as much room as the squares it stands in for kept there; one she must beat up (in the dead
   // angle) also wants a channel wide enough to tack in, and she keeps within its clear water less a margin.
   const leg = (a: number, b: number): { channel?: number } | null => {
-    const p = at(a), r = at(b), d = Math.hypot(r.x - p.x, r.y - p.y);
+    const p = at(a), r = at(b), d = Maths.hypot(r.x - p.x, r.y - p.y);
     let room = Infinity;
     for (let s = 0; s <= d; s += LEG_SAMPLE) {
       const k = index({ x: p.x + ((r.x - p.x) * s) / d, y: p.y + ((r.y - p.y) * s) / d });
@@ -201,7 +202,7 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt, beneath = 
       if ((shoal[k] && !leaves(k)) || far[k]! < Math.min(1, here) || far[k]! < here - 0.5) return null;
       room = Math.min(room, far[k]! * sq);
     }
-    const upwind = d > 0 && Math.abs(norm180(wind - (Math.atan2(r.x - p.x, r.y - p.y) * 180) / Math.PI)) < made;
+    const upwind = d > 0 && Math.abs(norm180(wind - (Maths.atan2(r.x - p.x, r.y - p.y) * 180) / Math.PI)) < made;
     if (!upwind) return {};
     const channel = room - CHANNEL_MARGIN;
     return channel >= NARROWEST ? { channel } : null;

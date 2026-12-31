@@ -7,6 +7,7 @@
  *
  * Mr Lisle, the second lieutenant, leads the first party; the boatswain the second. The captain leads neither (question 1 is the user's): `LEADS` is where he would be put.
  */
+import * as Maths from "../core/maths.ts";
 import { Rng, type RngState } from "../core/rng.ts";
 import { PAR_TEMPER, type Temper } from "../crew/company.ts";
 import {
@@ -636,8 +637,8 @@ function lieAlongside(world: World, b: HandToHand, dt: number): void {
   if (!v || (b.ropes && !b.closes)) return;
   if (b.fight.apart && Math.abs(b.lies.y) < CLEAR) b.lies.y += Math.sign(b.lies.y || 1) * OPENS * dt;
   const c = b.closes, k = c ? c.left / c.whole : 0, h = (me.ship.heading * Math.PI) / 180, dh = b.lies.dh, x = b.lies.x + (c ? (c.from.x - b.lies.x) * k : 0), y = b.lies.y + (c ? (c.from.y - b.lies.y) * k : 0); // x ahead, y to starboard
-  v.ship.x = me.ship.x + x * Math.sin(h) + y * Math.cos(h);
-  v.ship.y = me.ship.y + x * Math.cos(h) - y * Math.sin(h);
+  v.ship.x = me.ship.x + x * Maths.sin(h) + y * Maths.cos(h);
+  v.ship.y = me.ship.y + x * Maths.cos(h) - y * Maths.sin(h);
   v.ship.heading = (me.ship.heading + dh + 360) % 360;
   v.ship.u = me.ship.u; v.ship.v = me.ship.v; v.ship.r = me.ship.r;
 }

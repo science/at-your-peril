@@ -4,6 +4,7 @@
  * plan, from the same start, in the same wind. That is the normal way of sailing it; a trial may
  * have a smart way as well, which beats it (ways.ts, docs/design/the-smart-way.md).
  */
+import * as Maths from "../core/maths.ts";
 import { comeTo } from "../orders/anchors.ts";
 import { boardersAway, grapple } from "../orders/grapnels.ts";
 import { belay, issueOrder } from "../orders/orders.ts";
@@ -145,7 +146,7 @@ export function markOrders(w: World): void {
   if (!target) return;
   const wantOut = Object.values(st.state).some((s) => s.want === "run-out");
   if (!wantOut) {
-    const windOn = relativeBearing(me.ship, { x: me.ship.x + Math.sin((w.wind.meanDir * Math.PI) / 180), y: me.ship.y + Math.cos((w.wind.meanDir * Math.PI) / 180) });
+    const windOn = relativeBearing(me.ship, { x: me.ship.x + Maths.sin((w.wind.meanDir * Math.PI) / 180), y: me.ship.y + Maths.cos((w.wind.meanDir * Math.PI) / 180) });
     runOut(w, windOn < 0 ? "starboard" : "larboard"); // the side away from the wind
   }
   const hove = me.crew.manoeuvre?.kind === "heave-to" && me.crew.manoeuvre.phase === "hove to";

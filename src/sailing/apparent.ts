@@ -1,4 +1,5 @@
 /** True and apparent wind, and ship velocity over the ground. */
+import * as Maths from "../core/maths.ts";
 import { norm180, toDeg, toRad } from "../core/angles.ts";
 import type { Current } from "../sea/effects.ts";
 
@@ -12,8 +13,8 @@ export interface Motion {
 export function groundVelocity(s: Motion, current: Current): { east: number; north: number } {
   const h = toRad(s.heading);
   return {
-    north: s.u * Math.cos(h) - s.v * Math.sin(h) + current.north,
-    east: s.u * Math.sin(h) + s.v * Math.cos(h) + current.east,
+    north: s.u * Maths.cos(h) - s.v * Maths.sin(h) + current.north,
+    east: s.u * Maths.sin(h) + s.v * Maths.cos(h) + current.east,
   };
 }
 
@@ -48,10 +49,10 @@ export interface WindFrame {
 
 export function windFrame(s: Motion, wind: { dir: number; speed: number }, current: Current): WindFrame {
   const a = toRad(wind.dir), h = toRad(s.heading);
-  const sinHeading = Math.sin(h), cosHeading = Math.cos(h);
+  const sinHeading = Maths.sin(h), cosHeading = Maths.cos(h);
   return {
     speed: wind.speed, twa: norm180(wind.dir - s.heading),
-    sinDir: Math.sin(a), cosDir: Math.cos(a), sinHeading, cosHeading,
+    sinDir: Maths.sin(a), cosDir: Maths.cos(a), sinHeading, cosHeading,
     north: s.u * cosHeading - s.v * sinHeading + current.north,
     east: s.u * sinHeading + s.v * cosHeading + current.east,
   };
@@ -64,8 +65,8 @@ export function apparentIn(f: WindFrame, heightFactor = 1): ApparentWind {
   const an = -tws * f.cosDir - f.north;
   const bodyX = an * f.cosHeading + ae * f.sinHeading;
   const bodyY = -an * f.sinHeading + ae * f.cosHeading;
-  const aws = Math.hypot(bodyX, bodyY);
-  const awa = aws < 1e-9 ? 0 : toDeg(Math.atan2(-bodyY, -bodyX));
+  const aws = Maths.hypot(bodyX, bodyY);
+  const awa = aws < 1e-9 ? 0 : toDeg(Maths.atan2(-bodyY, -bodyX));
   return { awa, aws, twa: f.twa, tws, bodyX, bodyY };
 }
 

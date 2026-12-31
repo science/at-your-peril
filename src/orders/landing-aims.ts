@@ -2,6 +2,7 @@
  * The landing's aims (tickets.md T93): what its orders ask at each moment, and the first lieutenant's reminder of
  * the next step. The user's UAT found no one said to wait for the friends' light from about eight.
  */
+import * as Maths from "../core/maths.ts";
 import { feelsIn, LATE } from "./feel-in.ts";
 import { errandBoat, offPlace, onErrand } from "./landing.ts";
 import { rangeWords } from "../core/distance.ts";
@@ -36,9 +37,9 @@ const HELD_DRIFT = 3 * CABLE;
 export function lyingOff(world: World, cove: { x: number; y: number }): boolean {
   const r = reckonedOf(world);
   if (ours(world).lights !== "darkened") return false;
-  if (Math.hypot(cove.x - r.x, cove.y - r.y) <= LYING_OFF) return true;
+  if (Maths.hypot(cove.x - r.x, cove.y - r.y) <= LYING_OFF) return true;
   const h = world.levelOrders?.heldShort, place = h ? orderedPlace(world, h.place) : null;
-  return !!h && !!place && Math.hypot(place.x - cove.x, place.y - cove.y) <= CABLE && Math.hypot(h.x - r.x, h.y - r.y) <= HELD_DRIFT;
+  return !!h && !!place && Maths.hypot(place.x - cove.x, place.y - cove.y) <= CABLE && Maths.hypot(h.x - r.x, h.y - r.y) <= HELD_DRIFT;
 }
 
 /**
@@ -48,7 +49,7 @@ export function lyingOff(world: World, cove: { x: number; y: number }): boolean 
  */
 export function closeItWords(world: World, cove: { x: number; y: number; name: string }): string {
   const me = ours(world), r = reckonedOf(world), going = (me.order?.spec.kind === "make-for" && me.order.status === "active") || !!me.comingTo || !!me.anchorThere;
-  const off = !going && Math.hypot(cove.x - r.x, cove.y - r.y) > LYING_OFF && !lyingOff(world, cove);
+  const off = !going && Maths.hypot(cove.x - r.x, cove.y - r.y) > LYING_OFF && !lyingOff(world, cove);
   const say = [...(me.lights === "darkened" ? [] : ["darken ship"]), ...(off ? [`make for ${cove.name}`] : [])];
   return say.length ? ` (${say.join("; then ")})` : "";
 }
@@ -59,7 +60,7 @@ export function lateLight(world: World, from: number): string | null {
   if (world.tideSet?.along?.say) return world.tideSet.along.say;
   // Beyond the reach of any light by his own reckoning, whatever he may be out by.
   const cove = world.shorePlaces?.find((p) => p.id === "cove"), at = reckonedOf(world);
-  if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) > 2 * LANTERN_RANGE) return `we're too far off to see it. Shall we make for ${cove.name}? (make for ${cove.name})`;
+  if (cove && Maths.hypot(cove.x - at.x, cove.y - at.y) > 2 * LANTERN_RANGE) return `we're too far off to see it. Shall we make for ${cove.name}? (make for ${cove.name})`;
   // No bottom so near in, by his reckoning: she may well be farther off, and the lead will tell them before she is too near (feel-in.ts).
   const lead = feelsIn(world) ? " There's no bottom with the hand line, so we may be farther off than we think, and it will find us bottom before we're too near." : "";
   return `we should have seen it by now if we lay where we think.${lead} Shall we stand in closer? (take us closer to the land)`;

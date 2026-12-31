@@ -12,6 +12,7 @@
  * - coming home, pulls for where he left the ship, not for where she is: he knows no better till he sees her, or a light
  *   from her. Not finding her he lies there, and shows a lantern to seaward now and then.
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, type Pt } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
@@ -66,8 +67,8 @@ function comingDown(world: World, boat: Vessel): { r: number; cpa: number; soon:
   if (!v || !seesOf(boat, v.id)) return null;
   const her = sightOf(world, boat, v)!, s = boat.ship, x = her.x - s.x, y = her.y - s.y, sp2 = her.east ** 2 + her.north ** 2;
   const soon = sp2 > 0.05 ? -(x * her.east + y * her.north) / sp2 : 0;
-  const px = x + her.east * Math.max(0, soon), py = y + her.north * Math.max(0, soon), cpa = Math.hypot(px, py);
-  return { r: Math.hypot(x, y), cpa, soon, clear: { x: -px, y: -py } };
+  const px = x + her.east * Math.max(0, soon), py = y + her.north * Math.max(0, soon), cpa = Maths.hypot(px, py);
+  return { r: Maths.hypot(x, y), cpa, soon, clear: { x: -px, y: -py } };
 }
 
 /**
@@ -103,18 +104,18 @@ export function boatByNight(world: World, boat: Vessel, o: BoatOfficer, said: Sa
   if (threat || (b.close && her && her.r < NOT_WHILE_WITHIN && world.t - b.close.last < CLOSE_AWHILE)) {
     b.close ??= { since: world.t, at: { x: s.x, y: s.y }, last: world.t };
     if (threat) b.close.last = world.t;
-    const d = Math.hypot(her!.clear.x, her!.clear.y), inshore = { x: s.x, y: s.y - 300 };
+    const d = Maths.hypot(her!.clear.x, her!.clear.y), inshore = { x: s.x, y: s.y - 300 };
     const aim = d > 40 ? { x: s.x + (her!.clear.x / d) * 300, y: s.y + (her!.clear.y / d) * 300 } : inshore;
     if (threat && her!.r > LIES_STILL && clearTo(world, s, aim, boat.cls.hull.draught)) { pull(world, boat, o, aim, 300); b.close.at = { x: s.x, y: s.y }; }
-    else pull(world, boat, o, b.close.at, Math.hypot(b.close.at.x - s.x, b.close.at.y - s.y));
+    else pull(world, boat, o, b.close.at, Maths.hypot(b.close.at.x - s.x, b.close.at.y - s.y));
     return true;
   }
   // Warned, and he sees nothing of her: he goes on if the beach is the nearer, and else lies where he is.
   if (b.warned !== undefined && !her) {
-    const place = world.shorePlaces?.[0], nearBeach = !!l && !l.done && !!place && Math.hypot(place.x - s.x, place.y - s.y) < 1200;
+    const place = world.shorePlaces?.[0], nearBeach = !!l && !l.done && !!place && Maths.hypot(place.x - s.x, place.y - s.y) < 1200;
     if (!nearBeach) {
       const at = (b.close ??= { since: world.t, at: { x: s.x, y: s.y }, last: world.t }).at;
-      pull(world, boat, o, at, Math.hypot(at.x - s.x, at.y - s.y));
+      pull(world, boat, o, at, Maths.hypot(at.x - s.x, at.y - s.y));
       return true;
     }
   }
@@ -123,12 +124,12 @@ export function boatByNight(world: World, boat: Vessel, o: BoatOfficer, said: Sa
   // The ship herself made out in the dark, and not a light he cannot put a name to.
   if (seesOf(boat, me.id) && seeing(world, boat, "deck", vesselTarget(me)).hull > 0) {
     delete b.waiting;
-    const d = Math.hypot(me.ship.x - s.x, me.ship.y - s.y);
+    const d = Maths.hypot(me.ship.x - s.x, me.ship.y - s.y);
     if (d < 250) return false; // his own way alongside
     pull(world, boat, o, me.ship, Infinity);
     return true;
   }
-  const off = Math.hypot(b.home.x - s.x, b.home.y - s.y);
+  const off = Maths.hypot(b.home.x - s.x, b.home.y - s.y);
   pull(world, boat, o, b.home, off, true);
   if (off > THEREABOUTS && !b.waiting) return true;
   const w = (b.waiting ??= { since: world.t });
@@ -153,12 +154,12 @@ function asksForLight(world: World, bearing: number): "ask" | "again" | null {
   const w = (world.patrol!.watch ??= {}), { x, y } = ours(world).ship, was = w.lightAsked;
   w.boatLight = bearing;
   const between = luggerBetween(world);
-  if (!was || was.between !== between || Math.hypot(x - was.x, y - was.y) > SHIFTED || Math.abs(norm180(bearing - was.bearing)) > AIM_ARC) {
+  if (!was || was.between !== between || Maths.hypot(x - was.x, y - was.y) > SHIFTED || Math.abs(norm180(bearing - was.bearing)) > AIM_ARC) {
     w.lightAsked = { x, y, bearing, between, since: 1 };
     return "ask";
   }
   was.since++;
-  return Number.isInteger(Math.log2(was.since)) ? "again" : null;
+  return Number.isInteger(Maths.log2(was.since)) ? "again" : null;
 }
 
 /** The friends at the head of the cove: their light covered while they see her, and taken away when the coast is roused. */

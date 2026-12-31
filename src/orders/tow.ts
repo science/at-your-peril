@@ -11,6 +11,7 @@
  *
  * Figures marked ESTIMATE are not from a period source (towing.md).
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
 import { CABLE, KNOT, toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
@@ -105,7 +106,7 @@ export const towsOf = (world: World, v: Vessel): Tow[] => (world.tows ?? []).fil
 /** Where a ship's stern (or bow) is (m, world frame). */
 export function endOf(v: Vessel, end: "bow" | "stern"): Pt {
   const h = (v.ship.heading * Math.PI) / 180, along = (end === "bow" ? 1 : -1) * v.cls.hull.lwl / 2;
-  return { x: v.ship.x + along * Math.sin(h), y: v.ship.y + along * Math.cos(h) };
+  return { x: v.ship.x + along * Maths.sin(h), y: v.ship.y + along * Maths.cos(h) };
 }
 
 /** The ground velocity (m/s) of a point of her, her turning included. */
@@ -126,7 +127,7 @@ export function passTow(world: World, towed: Vessel, by: Vessel = ours(world)): 
   if (towsOf(world, by).some((t) => t.towed === towed.id)) return { ok: false, why: "already" };
   if (rangeTo(by.ship, towed.ship) > PASS_RANGE) return { ok: false, why: "too far" };
   const a = groundVelocity(by.ship, streamAt(world, by.ship)), b = groundVelocity(towed.ship, streamAt(world, towed.ship));
-  if (Math.hypot(a.east - b.east, a.north - b.north) > PASS_SPEED_KN * KNOT) return { ok: false, why: "too much way" };
+  if (Maths.hypot(a.east - b.east, a.north - b.north) > PASS_SPEED_KN * KNOT) return { ok: false, why: "too much way" };
   const rng = rngOf(world, by);
   const strength = hawserStrength(by) * (0.9 + 0.2 * rng.next());
   (world.tows ??= []).push({
@@ -153,7 +154,7 @@ export function steerTow(world: World, v: Vessel): void {
   if (!by) return;
   const state = towState(v, world.t);
   if (state === "hulk") {
-    setHelmOrder(v.crew.helm, { kind: "rudder", angle: FREE_RUDDER * Math.sin((2 * Math.PI * world.t) / FREE_PERIOD + t.phase) });
+    setHelmOrder(v.crew.helm, { kind: "rudder", angle: FREE_RUDDER * Maths.sin((2 * Math.PI * world.t) / FREE_PERIOD + t.phase) });
     return;
   }
   const want = bearingTo(v.ship, endOf(by, "stern"));
@@ -208,18 +209,18 @@ export function stepTows(world: World): GameEvent[] {
       delete t.passing;
       t.since = world.t;
       // Made fast, the hawser is veered to the distance between them if they have drifted apart while it was passed.
-      const gap = Math.hypot(endOf(towed, "bow").x - endOf(by, "stern").x, endOf(towed, "bow").y - endOf(by, "stern").y);
+      const gap = Maths.hypot(endOf(towed, "bow").x - endOf(by, "stern").x, endOf(towed, "bow").y - endOf(by, "stern").y);
       if (gap > t.length) { t.length = gap; t.stiffness = t.strength / (BREAK_STRETCH * gap); }
       out.push({ t: world.t, type: "TowFast", significance: 2, data: { by: by.id, byName: by.ship.name, ours: by === world.ships[0], towed: towed.id, name: towed.ship.name, state: towState(towed, world.t) } });
     }
     const a = endOf(by, "stern"), b = endOf(towed, "bow");
-    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-9, ux = dx / d, uy = dy / d;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Maths.hypot(dx, dy) || 1e-9, ux = dx / d, uy = dy / d;
     const va = velocityAt(world, by, a), vb = velocityAt(world, towed, b);
     const opening = (vb.east - va.east) * ux + (vb.north - va.north) * uy;
-    const group = 1 + GROUP * Math.sin((w * world.t) / GROUP_WAVES + 2 * t.phase);
+    const group = 1 + GROUP * Maths.sin((w * world.t) / GROUP_WAVES + 2 * t.phase);
     const surge = orbital * FOLLOWS_SEA[towState(towed, world.t)] * group, swing = w * world.t + t.phase;
-    const stretch = d - t.length + (surge / w) * Math.sin(swing);
-    const rate = opening + surge * Math.cos(swing);
+    const stretch = d - t.length + (surge / w) * Maths.sin(swing);
+    const rate = opening + surge * Maths.cos(swing);
     const c = 2 * DAMPING * Math.sqrt(t.stiffness * towed.cls.hull.displacement);
     const tension = stretch > 0 ? Math.max(0, t.stiffness * stretch + c * rate) : 0;
     t.tension = tension;

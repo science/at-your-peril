@@ -16,6 +16,7 @@
  * She obeys a duty by the orders any vessel takes (`issueOrder`): sail plans, a course, or the master's
  * keeping station on a vessel ("close" or "separate" to a range, or a station astern).
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { issueOrder } from "./orders.ts";
@@ -134,7 +135,7 @@ function enemy(world: World, o: Vessel): boolean {
   return !cv || (cv.state !== "struck" && cv.state !== "taken");
 }
 
-const range = (a: Vessel, b: Vessel) => Math.hypot(a.ship.x - b.ship.x, a.ship.y - b.ship.y);
+const range = (a: Vessel, b: Vessel) => Maths.hypot(a.ship.x - b.ship.x, a.ship.y - b.ship.y);
 const sailPlan = (v: Vessel): string => ("lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]!);
 const lieTo = (world: World, v: Vessel) => issueOrder(world, { kind: "make-sail", preset: "bare poles" }, v);
 
@@ -220,7 +221,7 @@ export function stepPrizes(world: World): GameEvent[] {
           p.from = { x: v.ship.x, y: v.ship.y };
           issueOrder(world, { kind: "make-sail", preset: sailPlan(v) }, v);
           issueOrder(world, { kind: "steer", heading: d.heading }, v);
-        } else if (Math.hypot(v.ship.x - p.from!.x, v.ship.y - p.from!.y) >= (d.miles ?? COURSE_MILES) * NAUTICAL_MILE) nextDuty(world, v, p, out);
+        } else if (Maths.hypot(v.ship.x - p.from!.x, v.ship.y - p.from!.y) >= (d.miles ?? COURSE_MILES) * NAUTICAL_MILE) nextDuty(world, v, p, out);
         break;
       case "port": {
         const port = d.port ?? DEFAULT_PORT;
@@ -389,7 +390,7 @@ export function prizeWords(world: World, v: Vessel): string | null {
     : d.kind === "port" ? `bound for ${d.port ?? DEFAULT_PORT}`
     : d.kind === "tow" ? `taking ${name(d.vessel)} in tow`
     : d.kind === "keep-from" ? `keeping ${d.miles ?? KEEP_MILES} mile${(d.miles ?? KEEP_MILES) === 1 ? "" : "s"} from ${name(d.vessel)}`
-    : `steering ${Math.round(d.heading)}°, ${Math.max(0, ((d.miles ?? COURSE_MILES) * NAUTICAL_MILE - (p.from ? Math.hypot(v.ship.x - p.from.x, v.ship.y - p.from.y) : 0)) / NAUTICAL_MILE).toFixed(1)} miles to run, then ${p.queue[0]?.kind ?? "heave-to"}`;
+    : `steering ${Math.round(d.heading)}°, ${Math.max(0, ((d.miles ?? COURSE_MILES) * NAUTICAL_MILE - (p.from ? Maths.hypot(v.ship.x - p.from.x, v.ship.y - p.from.y) : 0)) / NAUTICAL_MILE).toFixed(1)} miles to run, then ${p.queue[0]?.kind ?? "heave-to"}`;
   return `prize, pendant ${p.pendant}: ${doing}`;
 }
 

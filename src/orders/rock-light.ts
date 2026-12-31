@@ -9,6 +9,7 @@
  *
  * Figures marked ESTIMATE are decided here.
  */
+import * as Maths from "../core/maths.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { boatVessel, shoreBoat } from "./boats.ts";
 import { rockLit } from "./channel.ts";
@@ -44,7 +45,7 @@ export function stepRock(world: World): GameEvent[] {
   if (r.burns === undefined) {
     const me = ours(world).ship, f = soldiersOf(world)?.ferried, id = shoreBoat(world), vessel = boatVessel(world, id);
     for (const b of [...(vessel ? [{ id, x: vessel.ship.x, y: vessel.ship.y }] : []), ...shuttles(f).map((x) => ({ id: x, x: shuttleOf(f, x)!.x, y: shuttleOf(f, x)!.y }))]) {
-      if (Math.hypot(b.x - me.x, b.y - me.y) <= ALONGSIDE) { if (!r.with.includes(b.id)) r.with.push(b.id); }
+      if (Maths.hypot(b.x - me.x, b.y - me.y) <= ALONGSIDE) { if (!r.with.includes(b.id)) r.with.push(b.id); }
       else if (r.with.includes(b.id) && onFlat(world, b)) { r.burns = world.t + ROUND_TO_IT; break; }
     }
     return [];

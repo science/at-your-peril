@@ -26,6 +26,7 @@
  *   her way comes off, then helm a-lee. Hove to, the head yards are trimmed to hold her about
  *   close-hauled (5–6 points off) and the main yards to hold her still (keepHerQuiet).
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, toDeg } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { toKnots } from "../core/units.ts";
@@ -288,7 +289,7 @@ const ROOM_EVERY = 2; // s between his judgements of how far aback the main topm
  */
 export function heaveToCarry(ship: ShipState, env?: Env): number {
   const windKn = Math.max(CARRY_LIGHT_KN, env ? toKnots(env.wind.speed) : CARRY_USUAL_KN);
-  return Math.max(0, ship.u) * (CARRY_LEAST + CARRY_LIGHT * Math.pow(CARRY_LIGHT_KN / windKn, 1.5));
+  return Math.max(0, ship.u) * (CARRY_LEAST + CARRY_LIGHT * Maths.pow(CARRY_LIGHT_KN / windKn, 1.5));
 }
 
 /** Begin heaving to. `atOnce`: the yards backed with everything set (an emergency, or the captain's word). */

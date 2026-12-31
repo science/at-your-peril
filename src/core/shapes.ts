@@ -3,6 +3,8 @@
  * x east, y north. Pure functions, no state.
  */
 
+import * as Maths from "./maths.ts";
+
 export interface Pt { x: number; y: number }
 
 const cross = (ax: number, ay: number, bx: number, by: number) => ax * by - ay * bx;
@@ -33,7 +35,7 @@ export function nearestOnSegment(p: Pt, a: Pt, b: Pt): Pt {
 
 export function pointToSegment(p: Pt, a: Pt, b: Pt): number {
   const q = nearestOnSegment(p, a, b);
-  return Math.hypot(p.x - q.x, p.y - q.y);
+  return Maths.hypot(p.x - q.x, p.y - q.y);
 }
 
 /** Even-odd rule. */
@@ -59,7 +61,7 @@ export function nearestOnPolygon(p: Pt, poly: readonly Pt[]): Pt {
   let best = poly[0]!, bestD = Infinity;
   for (const [a, b] of edges(poly)) {
     const q = nearestOnSegment(p, a, b);
-    const d = Math.hypot(p.x - q.x, p.y - q.y);
+    const d = Maths.hypot(p.x - q.x, p.y - q.y);
     if (d < bestD) { bestD = d; best = q; }
   }
   return best;

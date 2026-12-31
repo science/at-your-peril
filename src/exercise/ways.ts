@@ -8,6 +8,7 @@
  * The game does not use a smart way: par stays the normal way's time. This table is the proof
  * that par can be beaten, and how.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360, toDeg, toRad } from "../core/angles.ts";
 import { issueOrder } from "../orders/orders.ts";
 import { atQuarters, beatToQuarters, clearedForAction } from "../orders/quarters.ts";
@@ -84,13 +85,13 @@ export function interceptOf(w: World, astern: number, out: number): { range: num
   if (!hoy) return null;
   const under = !!hoy.motion && hoy.motion.state !== "moored";
   const course = under ? hoy.motion!.course : hoy.heading, h = toRad(course);
-  const fwd = { x: Math.sin(h), y: Math.cos(h) }, right = { x: Math.cos(h), y: -Math.sin(h) };
+  const fwd = { x: Maths.sin(h), y: Maths.cos(h) }, right = { x: Maths.cos(h), y: -Maths.sin(h) };
   const weather = norm180(w.wind.meanDir - course) > 0 ? 1 : -1;
   const dx = hoy.x - fwd.x * astern + right.x * weather * out - me.x, dy = hoy.y - fwd.y * astern + right.y * weather * out - me.y;
   const v = under ? ex.boarding.speed : 0, s = Math.max(me.u, ex.boarding.speed + 0.5);
   const a = v * v - s * s, b = 2 * (dx * fwd.x + dy * fwd.y) * v, c = dx * dx + dy * dy, disc = b * b - 4 * a * c;
   const t = disc >= 0 ? (-b - Math.sqrt(disc)) / (2 * a) : 0;
-  return { range: Math.hypot(dx, dy), heading: Math.round(norm360(toDeg(Math.atan2(dx + v * fwd.x * t, dy + v * fwd.y * t)))) % 360, under };
+  return { range: Maths.hypot(dx, dy), heading: Math.round(norm360(toDeg(Maths.atan2(dx + v * fwd.x * t, dy + v * fwd.y * t)))) % 360, under };
 }
 
 function steerTheIntercept(w: World): void {
@@ -148,9 +149,9 @@ export function approaches(): Way {
       if (!target) return;
       if (!Object.values(st.state).some((s) => s.want === "run-out")) {
         const from = (w.wind.meanDir * Math.PI) / 180;
-        runOut(w, relativeBearing(me.ship, { x: me.ship.x + Math.sin(from), y: me.ship.y + Math.cos(from) }) < 0 ? "starboard" : "larboard"); // the lee side
+        runOut(w, relativeBearing(me.ship, { x: me.ship.x + Maths.sin(from), y: me.ship.y + Maths.cos(from) }) < 0 ? "starboard" : "larboard"); // the lee side
       }
-      const range = Math.hypot(target.x - me.ship.x, target.y - me.ship.y);
+      const range = Maths.hypot(target.x - me.ship.x, target.y - me.ship.y);
       if (st.fire) {
         if (!lastShot || ex.progress.fired !== lastShot.fired) lastShot = { t: w.t, fired: ex.progress.fired };
         const idle = w.t - lastShot.t > MARK_IDLE;
@@ -187,7 +188,7 @@ function acrossThePlateau(): Way {
   };
   const steerFor = (w: World, p: { x: number; y: number }) => {
     const me = ours(w).ship;
-    issueOrder(w, { kind: "steer", heading: norm360(toDeg(Math.atan2(p.x - me.x, p.y - me.y))) });
+    issueOrder(w, { kind: "steer", heading: norm360(toDeg(Maths.atan2(p.x - me.x, p.y - me.y))) });
     lastSteer = w.t;
   };
   return {
@@ -201,7 +202,7 @@ function acrossThePlateau(): Way {
     step(w) {
       const me = ours(w), ps = points(w);
       if (me.crew.moored || me.comingTo || next >= ps.length) return;
-      const p = ps[next]!, d = Math.hypot(p.x - me.ship.x, p.y - me.ship.y);
+      const p = ps[next]!, d = Maths.hypot(p.x - me.ship.x, p.y - me.ship.y);
       if (next === ps.length - 1 && d < BERTH_AT) { next++; comeTo(w, me, {}); return; }
       if (next < ps.length - 1 && d < TURN_AT) { next++; steerFor(w, ps[next]!); return; }
       if (w.t - lastSteer >= RESTEER_S) steerFor(w, p);

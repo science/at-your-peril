@@ -42,3 +42,21 @@ export function checkTestLeaks(file: string, lines: string[]): string[] {
   });
   return out;
 }
+
+/** What the standard lays down to the last digit in `Math`; the rest it leaves to each browser (src/core/maths.ts). */
+const EXACT = "abs|sqrt|floor|ceil|round|trunc|sign|min|max|fround|imul|clz32|PI|E|SQRT2|SQRT1_2|LN2|LN10|LOG2E|LOG10E";
+const INEXACT = new RegExp(`\\bMath\\b(?!\\.(${EXACT})\\b)`);
+/** A power that is not a plain square. */
+const POWER = /\*\*(?!\s*2(?![\w.]))/;
+
+/** Lines of a source file whose sums would not be the same in every browser: `text` is the whole file. */
+export function checkMaths(file: string, text: string): string[] {
+  const out: string[] = [];
+  // What is said of the code is no part of it: taken out, with its lines left so that they can be counted.
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " ")).replace(/(^|\s)\/\/.*$/gm, "");
+  code.split("\n").forEach((line, i) => {
+    if (INEXACT.test(line)) out.push(`${file}:${i + 1}: Math's own differs from browser to browser: use Maths (src/core/maths.ts): ${line.trim()}`);
+    else if (POWER.test(line)) out.push(`${file}:${i + 1}: a power other than ** 2 differs from browser to browser: use Maths.pow (src/core/maths.ts): ${line.trim()}`);
+  });
+  return out;
+}

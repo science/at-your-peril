@@ -12,6 +12,7 @@
  * In the dark nothing of this is seen from the ship while it happens: the report comes when the boat is alongside.
  * The boat is held on the beach by the errand, not by the ship's grounding (agreed with at-your-peril-21).
  */
+import * as Maths from "../core/maths.ts";
 import { secondsIn } from "./seats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { againForMen, ferryBack, flatServes, flatServesFour, onFlat, takesIn, waitingWithFriends, type Ferried } from "./ferry.ts";
@@ -163,7 +164,7 @@ export function partyOf(world: World, id: string): ShoreParty | null {
 /** How far off a place the ship lies, by the reckoning (m). */
 export function offPlace(world: World, id: string): number {
   const p = placeOf(world, id), r = reckonedOf(world);
-  return p ? Math.hypot(p.x - r.x, p.y - r.y) : 0;
+  return p ? Maths.hypot(p.x - r.x, p.y - r.y) : 0;
 }
 
 export function placeOf(world: World, id: string): ShorePlace | null {
@@ -211,8 +212,8 @@ export function placeFor(world: World, words?: string, party?: ShoreParty): Shor
 }
 
 const rad = (d: number) => (d * Math.PI) / 180;
-const along = (p: Pt, deg: number, m: number): Pt => ({ x: p.x + m * Math.sin(rad(deg)), y: p.y + m * Math.cos(rad(deg)) });
-const bearing = (a: Pt, b: Pt) => (Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI;
+const along = (p: Pt, deg: number, m: number): Pt => ({ x: p.x + m * Maths.sin(rad(deg)), y: p.y + m * Maths.cos(rad(deg)) });
+const bearing = (a: Pt, b: Pt) => (Maths.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI;
 
 /** The bearing from the place out to sea: its own, or from the place toward the boat. */
 export function seawardOf(place: ShorePlace, boat: Pt): number {
@@ -264,7 +265,7 @@ const SHORT_TRIP = 3600;
 
 /** The trip as he reckons it (s): the party into the boat, the pull in and out at muffled oars' pace, the party out of the boat or into it. */
 function tripReckoned(how: Landing["how"], party: ShoreParty, place: ShorePlace, from: Pt): number {
-  return (how === "land" ? 2 : 1) * party.count * PER_HEAD[party.kind] + (2 * Math.hypot(place.x - from.x, place.y - from.y)) / PULL_RECKONED;
+  return (how === "land" ? 2 : 1) * party.count * PER_HEAD[party.kind] + (2 * Maths.hypot(place.x - from.x, place.y - from.y)) / PULL_RECKONED;
 }
 const clockTo = (t: number, to: number): number => Math.ceil((t + START_HOUR * 3600) / to) * to - START_HOUR * 3600;
 
@@ -344,7 +345,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       // Off the ground she touched on the way, before she goes on.
       if (l.off) {
         pull(world, boat, o, l.off, Infinity);
-        if (Math.hypot(l.off.x - s.x, l.off.y - s.y) < ARRIVED || world.t - l.off.t > OFF_GROUND_S) { delete l.off; delete l.via; }
+        if (Maths.hypot(l.off.x - s.x, l.off.y - s.y) < ARRIVED || world.t - l.off.t > OFF_GROUND_S) { delete l.off; delete l.via; }
         break;
       }
       // For a load of men, with too little water left before the beach to have them in her and be off again: her officer turns back (ferry.ts, T277).
@@ -359,7 +360,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       // In ahead of the men she is to fetch, she lies off the beach for them, and does not take the ground (the user's play, 2026-12-29).
       if (l.how === "take-off" && party.ferried && party.place !== l.place) {
         const holds = holdOff(world, boat, o, party, place, seaward);
-        if (Math.hypot(s.x - holds.x, s.y - holds.y) < 3 * ARRIVED || projection(s, place, seaward) <= projection(holds, place, seaward)) { l.early = true; l.stage = "lying-off"; delete l.via; break; }
+        if (Maths.hypot(s.x - holds.x, s.y - holds.y) < 3 * ARRIVED || projection(s, place, seaward) <= projection(holds, place, seaward)) { l.early = true; l.stage = "lying-off"; delete l.via; break; }
       }
       // On the place's line, in along it; off it, by clear water to it, looked for again every VIA_EVERY s (T87).
       let aim: Pt;
@@ -378,7 +379,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       // UAT, 2026-12-19: cast off under the lee with the cove beyond the ship, the cutter crossed under her quarter and
       // was struck).
       aim = roundVessels(world, boat, aim, [], o) ?? aim;
-      pull(world, boat, o, aim, out > ARRIVED ? Math.hypot(s.x - place.x, s.y - place.y) : ARRIVED);
+      pull(world, boat, o, aim, out > ARRIVED ? Maths.hypot(s.x - place.x, s.y - place.y) : ARRIVED);
       const { bow } = ends(boat);
       const sea = world.sea.waveHeight;
       if (l.surf === undefined && breakerHeight(world, bow, sea) > 0) {
@@ -397,7 +398,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
           }
         }
       }
-      const atPlace = place.lane ? out <= place.lane.beach : Math.abs(across(s, place, seaward)) <= ON_LINE || Math.hypot(s.x - place.x, s.y - place.y) <= AT_PLACE;
+      const atPlace = place.lane ? out <= place.lane.beach : Math.abs(across(s, place, seaward)) <= ON_LINE || Maths.hypot(s.x - place.x, s.y - place.y) <= AT_PLACE;
       if (depthAt(world, bow) > (atPlace ? stopsIn(world, boat, o, party, place) : draughtOf(boat, o))) break;
       if (atPlace) beach(world, boat, l, party);
       else l.off = { ...offGround(world, s, draughtOf(boat, o)), t: world.t };
@@ -415,12 +416,12 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
         // Nobody to come any more, or the ebb about to leave too little water to have them in her and be off again.
         if (party.where !== "ashore" || !flatServes(world, party, boat.id)) { delete l.early; l.flat = "turned"; l.stage = "standing-out"; break; }
         const holds = holdOff(world, boat, o, party, place, seaward);
-        pull(world, boat, o, holds, Math.hypot(s.x - holds.x, s.y - holds.y));
+        pull(world, boat, o, holds, Maths.hypot(s.x - holds.x, s.y - holds.y));
         break;
       }
       // Outside the surf, holding her place on her oars, watching it.
       const off = l.round?.holds ?? along(place, seaward, place.lane && !l.done ? place.lane.mouth : distanceOut(world, place, seaward) + OFF_SURF);
-      pull(world, boat, o, off, Math.hypot(s.x - off.x, s.y - off.y));
+      pull(world, boat, o, off, Maths.hypot(s.x - off.x, s.y - off.y));
       // Waiting for the party landed: when it has been up from the place and come down to it again, she runs in.
       if (l.wait && l.done) {
         const down = party.where === "ashore" && party.place === l.place;
@@ -467,7 +468,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
     }
     case "shoving-off": {
       const out = along(place, seaward, distanceOut(world, place, seaward) + OFF_SURF);
-      pull(world, boat, o, out, Math.hypot(s.x - out.x, s.y - out.y) + 50);
+      pull(world, boat, o, out, Maths.hypot(s.x - out.x, s.y - out.y) + 50);
       if (projection(s, place, seaward) < projection(out, place, seaward)) break;
       // Landed with orders to wait: she lies off for the party; else she stands out and comes back to the ship.
       l.stage = l.wait && l.done && !l.broughtOff ? "lying-off" : "standing-out";
@@ -479,7 +480,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       if (place.lane ? from >= place.lane.mouth : clearTo(world, s, me.ship, draughtOf(boat, o)) || from > LINE_REACH) { comeBack(world, boat, o); break; }
       // In the pilot's bay his channel is the way out, and not the cove's own line, which leaves it for the bank.
       const line = world.channel && byTheLine(s).along, out = line ? onTheLine(line - LANE_AHEAD) : along(place, seaward, from + (place.lane ? LANE_AHEAD : 200));
-      pull(world, boat, o, out, Math.hypot(s.x - out.x, s.y - out.y) + 50);
+      pull(world, boat, o, out, Maths.hypot(s.x - out.x, s.y - out.y) + 50);
       break;
     }
   }
@@ -586,12 +587,12 @@ function laneIn(world: World, boat: Vessel, o: BoatOfficer, place: ShorePlace, s
 
 /** How far to the side of the place's seaward line a point lies (m, to starboard of the line looking out positive). */
 function across(p: Pt, place: Pt, seaward: number): number {
-  return (p.x - place.x) * Math.cos(rad(seaward)) - (p.y - place.y) * Math.sin(rad(seaward));
+  return (p.x - place.x) * Maths.cos(rad(seaward)) - (p.y - place.y) * Maths.sin(rad(seaward));
 }
 
 /** How far out from the place along its seaward line a point lies (m). */
 function projection(p: Pt, place: Pt, seaward: number): number {
-  return (p.x - place.x) * Math.sin(rad(seaward)) + (p.y - place.y) * Math.cos(rad(seaward));
+  return (p.x - place.x) * Maths.sin(rad(seaward)) + (p.y - place.y) * Maths.cos(rad(seaward));
 }
 
 /** How far out from the place the sea breaks now (m along the seaward line), or where the water ends if it does not. */

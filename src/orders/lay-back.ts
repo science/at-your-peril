@@ -11,6 +11,7 @@
  * times the depth, then held at the stoppers and let out only as she pulls it; the topsails in as the anchor bites; the
  * rest of the cable let out under check; and brought up, reported. Measured against leaving her to drift: handoff.md, T223.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import { bottomAt, depthAt } from "../coast/coast.ts";
@@ -130,19 +131,19 @@ export function stepLayingBack(world: World, v: Vessel): GameEvent[] {
   const say = (type: string, significance: GameEvent["significance"], data: Record<string, unknown> = {}): GameEvent[] =>
     v === ours(world) ? [{ t: world.t, type, significance, data: { anchor: a.id, ...data } }] : [];
   const out: GameEvent[] = [], all = a.out >= b.to - 1e-9, bitten = !!a.bitten && !a.dragging;
-  const h = hawseOf(v), flat = Math.hypot(a.at!.x - h.x, a.at!.y - h.y);
+  const h = hawseOf(v), flat = Maths.hypot(a.at!.x - h.x, a.at!.y - h.y);
   if (!bitten && all && !b.taut && flat > TAUT * reach(a.out, depth)) b.taut = { t: world.t, x: a.at!.x, y: a.at!.y };
-  const pulledLong = !!b.taut && (world.t - b.taut.t >= KEEP_PULLING_S || Math.hypot(a.at!.x - b.taut.x, a.at!.y - b.taut.y) > SLID);
+  const pulledLong = !!b.taut && (world.t - b.taut.t >= KEEP_PULLING_S || Maths.hypot(a.at!.x - b.taut.x, a.at!.y - b.taut.y) > SLID);
   if (!b.furled && (bitten || pulledLong)) {
     if (bitten) out.push(...say("AnchorTakes", 1, { sail: true, ...(all ? {} : { to: Math.round(b.to / FATHOM) }) }));
     takeIn(world, v);
   }
-  if (bitten && all && lies(world, v) !== null && Math.hypot(v.ship.u, v.ship.v) < QUIET) {
+  if (bitten && all && lies(world, v) !== null && Maths.hypot(v.ship.u, v.ship.v) < QUIET) {
     delete v.layingBack;
     return [...out, ...say("BroughtUp", 2, { fathoms: Math.round(depth / FATHOM), bottom: bottomAt(world, a.at!), veered: Math.round(a.out / FATHOM), lies: lies(world, v)! })];
   }
   // A light air that never put strain enough on it to bed it: laid out straight, and she lies quiet to it, as in coming to (anchors.ts, BRING_UP_S).
-  if (!bitten && b.furled && b.taut && pulledLong && world.t - b.taut.t >= KEEP_PULLING_S && (a.mean ?? 0) < 0.05 * holdingOf(world, v, a) && Math.hypot(v.ship.u, v.ship.v) < QUIET) {
+  if (!bitten && b.furled && b.taut && pulledLong && world.t - b.taut.t >= KEEP_PULLING_S && (a.mean ?? 0) < 0.05 * holdingOf(world, v, a) && Maths.hypot(v.ship.u, v.ship.v) < QUIET) {
     delete v.layingBack;
     a.upTold = true;
     return [...out, ...say("BroughtUp", 2, { fathoms: Math.round(depth / FATHOM), bottom: bottomAt(world, a.at!), veered: Math.round(a.out / FATHOM), light: true })];
@@ -164,8 +165,8 @@ const LIES_WITHIN = 35, STREAM_KN = 0.5;
 /** What her head lies to at anchor: the wind, the stream, or neither yet. */
 export function lies(world: World, v: Vessel): "wind" | "stream" | null {
   if (Math.abs(norm180(currentWind(world.wind).dir - v.ship.heading)) <= LIES_WITHIN) return "wind";
-  const s = streamAt(world, v.ship), kn = toKnots(Math.hypot(s.east, s.north));
-  const from = (Math.atan2(-s.east, -s.north) * 180) / Math.PI;
+  const s = streamAt(world, v.ship), kn = toKnots(Maths.hypot(s.east, s.north));
+  const from = (Maths.atan2(-s.east, -s.north) * 180) / Math.PI;
   return kn >= STREAM_KN && Math.abs(norm180(from - v.ship.heading)) <= LIES_WITHIN ? "stream" : null;
 }
 
@@ -178,10 +179,10 @@ const DRIFT_OF_WIND = 0.02;
  * bare poles the way she had when it was let go is soon off her). Infinity in a calm.
  */
 export function bitesIn(world: World, v: Vessel, a: AnchorState): number {
-  const to = a.work?.kind === "veer" ? a.work.to : a.out, h = hawseOf(v), dx = h.x - a.at!.x, dy = h.y - a.at!.y, flat = Math.hypot(dx, dy) || 1e-9;
+  const to = a.work?.kind === "veer" ? a.work.to : a.out, h = hawseOf(v), dx = h.x - a.at!.x, dy = h.y - a.at!.y, flat = Maths.hypot(dx, dy) || 1e-9;
   const s = v.ship, head = (s.heading * Math.PI) / 180, st = streamAt(world, s);
-  const east = s.u * Math.sin(head) + s.v * Math.cos(head) + st.east, north = s.u * Math.cos(head) - s.v * Math.sin(head) + st.north;
+  const east = s.u * Maths.sin(head) + s.v * Maths.cos(head) + st.east, north = s.u * Maths.cos(head) - s.v * Maths.sin(head) + st.north;
   const now = Object.values(s.sails).some((x) => isSet(x)) ? (east * dx + north * dy) / flat : 0;
-  const rate = Math.max(now, DRIFT_OF_WIND * world.wind.meanSpeed, Math.hypot(st.east, st.north));
+  const rate = Math.max(now, DRIFT_OF_WIND * world.wind.meanSpeed, Maths.hypot(st.east, st.north));
   return rate < 0.02 ? Infinity : Math.max(0, reach(to, Math.max(0, depthAt(world, a.at!))) - flat) / rate;
 }

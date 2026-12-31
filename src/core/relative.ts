@@ -6,6 +6,7 @@
  * Positions are metres in the world's frame, x east and y north; headings and bearings are
  * degrees true; velocities are metres per second east and north, over the ground.
  */
+import * as Maths from "./maths.ts";
 import { norm180, norm360, toDeg } from "./angles.ts";
 
 export interface Pt { x: number; y: number }
@@ -15,7 +16,7 @@ export interface Moving extends Pt { east: number; north: number }
 
 /** The true bearing (0 to 360) from one point to another. */
 export function bearingTo(from: Pt, to: Pt): number {
-  return norm360(toDeg(Math.atan2(to.x - from.x, to.y - from.y)));
+  return norm360(toDeg(Maths.atan2(to.x - from.x, to.y - from.y)));
 }
 
 /** The most a course is laid off up into a stream (deg): against a stronger one she still heads toward her mark. ESTIMATE. */
@@ -26,15 +27,15 @@ const MOST_LAID_OFF = 65;
  * and north): laid off up into it, as a seaman ferries a boat across a tide (T224). Lying still, the bearing itself.
  */
 export function headingToMake(bearing: number, speed: number, stream: { east: number; north: number }): number {
-  const b = (bearing * Math.PI) / 180, across = stream.east * Math.cos(b) - stream.north * Math.sin(b);
+  const b = (bearing * Math.PI) / 180, across = stream.east * Maths.cos(b) - stream.north * Maths.sin(b);
   if (speed <= 0 || across === 0) return bearing;
-  const off = Math.min(MOST_LAID_OFF, toDeg(Math.asin(Math.min(1, Math.abs(across) / speed))));
+  const off = Math.min(MOST_LAID_OFF, toDeg(Maths.asin(Math.min(1, Math.abs(across) / speed))));
   return norm360(bearing - Math.sign(across) * off);
 }
 
 /** The range (m) from one point to another. */
 export function rangeTo(from: Pt, to: Pt): number {
-  return Math.hypot(to.x - from.x, to.y - from.y);
+  return Maths.hypot(to.x - from.x, to.y - from.y);
 }
 
 /** The bearing of a point on a ship's bow: 0 right ahead, + to starboard, - to larboard, ±180 right astern. */
@@ -52,7 +53,7 @@ export function aspect(vessel: Pose, observer: Pt): number {
 
 /** How fast the range between two is closing (m/s): + closing, - opening. */
 export function closingRate(a: Moving, b: Moving): number {
-  const dx = b.x - a.x, dy = b.y - a.y, r = Math.hypot(dx, dy);
+  const dx = b.x - a.x, dy = b.y - a.y, r = Maths.hypot(dx, dy);
   if (r === 0) return 0;
   return -((b.east - a.east) * dx + (b.north - a.north) * dy) / r;
 }
@@ -67,7 +68,7 @@ export function closestApproach(a: Moving, b: Moving, horizon = Infinity): { t: 
   const vx = b.east - a.east, vy = b.north - a.north;
   const v2 = vx * vx + vy * vy;
   const t = v2 === 0 ? 0 : Math.min(horizon, Math.max(0, -(dx * vx + dy * vy) / v2));
-  return { t, distance: Math.hypot(dx + vx * t, dy + vy * t) };
+  return { t, distance: Maths.hypot(dx + vx * t, dy + vy * t) };
 }
 
 /**
@@ -76,7 +77,7 @@ export function closestApproach(a: Moving, b: Moving, horizon = Infinity): { t: 
  */
 export function windwardOf(a: Pt, b: Pt, windFrom: number): number {
   const w = (windFrom * Math.PI) / 180;
-  return (a.x - b.x) * Math.sin(w) + (a.y - b.y) * Math.cos(w);
+  return (a.x - b.x) * Maths.sin(w) + (a.y - b.y) * Maths.cos(w);
 }
 
 /**

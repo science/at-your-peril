@@ -5,6 +5,7 @@
  * was carrying her before he knew of it, then the other way, then farther each way, as far as his doubt goes.
  * Found in play: anchored two miles east of where he had her, she was told all night to stand in closer, and could not.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { offWords } from "./bearing-words.ts";
@@ -23,8 +24,8 @@ const SET_BACK = 4 * CABLE;
 
 /** Where he would lie, asked to stand in: at the place from beyond `STAND_IN_WHOLE`, half as near again from within it; null if that is no nearer than she is. */
 export function nearerPoint(world: World, place: Pt): Pt | null {
-  const at = reckonedOf(world), d = Math.hypot(at.x - place.x, at.y - place.y), whole = d > STAND_IN_WHOLE, p = standInPoint(world, place, whole ? 0 : d / 2);
-  return d - Math.hypot(p.x - place.x, p.y - place.y) < (whole ? SET_BACK : CABLE) ? null : p;
+  const at = reckonedOf(world), d = Maths.hypot(at.x - place.x, at.y - place.y), whole = d > STAND_IN_WHOLE, p = standInPoint(world, place, whole ? 0 : d / 2);
+  return d - Maths.hypot(p.x - place.x, p.y - place.y) < (whole ? SET_BACK : CABLE) ? null : p;
 }
 
 /** Where he would look for it: points off the line out to sea from the cove (deg, to either side) and miles from it. From each the light shows two miles along the shore. */
@@ -35,7 +36,7 @@ const NEAR_ENOUGH = 0.3 * NAUTICAL_MILE;
 /** How far along the shore from the place she lies by his reckoning (m), + to the right hand looking out to sea. */
 function along(world: World, place: Pt, seaward: number): number {
   const at = reckonedOf(world), a = ((seaward + 90) * Math.PI) / 180;
-  return (at.x - place.x) * Math.sin(a) + (at.y - place.y) * Math.cos(a);
+  return (at.x - place.x) * Maths.sin(a) + (at.y - place.y) * Maths.cos(a);
 }
 const seawardOf = (world: World, id: string): number | undefined => world.shorePlaces?.find((p) => p.id === id)?.seaward;
 
@@ -60,11 +61,11 @@ function searchAlong(world: World): string | null {
   const seaward = place ? seawardOf(world, place.id) : undefined;
   if (!place || !w?.searched || seaward === undefined) return null;
   const at = reckonedOf(world);
-  if (Math.hypot(at.x - place.x, at.y - place.y) > STAND_IN_WHOLE + SET_BACK || nearerPoint(world, place)) return null;
-  const set = w.first === undefined ? 0 : Math.sin(((w.first - seaward) * Math.PI) / 180);
+  if (Maths.hypot(at.x - place.x, at.y - place.y) > STAND_IN_WHOLE + SET_BACK || nearerPoint(world, place)) return null;
+  const set = w.first === undefined ? 0 : Maths.sin(((w.first - seaward) * Math.PI) / 180);
   const side = set ? -Math.sign(set) : along(world, place, seaward) > 0 ? -1 : 1;
   for (const look of LOOKS) for (const s of [side, -side]) {
-    const far = look.nm * NAUTICAL_MILE * Math.sin((look.deg * Math.PI) / 180);
+    const far = look.nm * NAUTICAL_MILE * Maths.sin((look.deg * Math.PI) / 180);
     if (far - doubtOf(world) > NAUTICAL_MILE || (s > 0 ? w.searched.hi >= far - NEAR_ENOUGH : w.searched.lo <= -far + NEAR_ENOUGH)) continue;
     const why = set && s === side ? ` The stream was setting us ${setTowards(w.first!)} before we knew of it, and we may be past the place.` : "";
     return `we should have seen it by now if we lay where we think.${why} Shall we stand along the shore ${setTowards(norm360(seaward + s * 90))}, and look for it there? (make for ${offWords({ bearing: norm360(seaward + norm180(s * look.deg)), nm: look.nm })} of ${place.name})`;

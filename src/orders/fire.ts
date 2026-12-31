@@ -26,6 +26,7 @@
  * Left for later: smoke, flooding the magazine, the men taken from the guns, the surgeon's burns, the umpires' ruling
  * of fire in the sham fight.
  */
+import * as Maths from "../core/maths.ts";
 import { Rng } from "../core/rng.ts";
 import { atQuarters } from "./quarters.ts";
 import { MUSKET_SHOT } from "./convoy.ts";
@@ -69,7 +70,7 @@ export const FIRE_CHANCE = { lodged: 0.15, through: 0.03 };
 export const FIRE_SPREADING = 4;
 export const FIRE_LOST = 8;
 export const FIREMEN = 6;
-const GROWTH = Math.log(1.5) / 180;
+const GROWTH = Maths.log(1.5) / 180;
 /** What one man puts out each second: as much as holds a fire of 0.4 at its growth. */
 const PER_MAN = 0.4 * GROWTH;
 const FIND_S = { least: 60, most: 180 };
@@ -130,10 +131,10 @@ export function coursesNearGuns(world: World, fired: Map<string, number>): GameE
     const from = world.ships.find((v) => v.id === by);
     if (!from || guns <= 0) continue;
     for (const v of world.ships) {
-      if (v !== from && (v.cls.boat || Math.hypot(v.ship.x - from.ship.x, v.ship.y - from.ship.y) > MUSKET_SHOT)) continue;
+      if (v !== from && (v.cls.boat || Maths.hypot(v.ship.x - from.ship.x, v.ship.y - from.ship.y) > MUSKET_SHOT)) continue;
       for (const id of setCourses(v)) {
         const dice = courseDice(world, v);
-        if (!dice.chance(1 - (1 - courseFireChance(world, v)) ** guns, "fire.course")) continue;
+        if (!dice.chance(1 - Maths.pow(1 - courseFireChance(world, v), guns), "fire.course")) continue;
         out.push(courseAfire(world, v, id, ALOFT_SIZE.least + (ALOFT_SIZE.most - ALOFT_SIZE.least) * dice.next()));
       }
     }

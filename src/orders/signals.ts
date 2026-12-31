@@ -14,6 +14,7 @@
  *
  * Who looks, and when, is the lookout's and the signal midshipman's affair (midshipman.ts).
  */
+import * as Maths from "../core/maths.ts";
 import type { PrizeStep } from "./prizes.ts";
 import { clearEquivalent, vesselTarget } from "./clarity.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
@@ -207,7 +208,7 @@ export const GLASS = 8;
 
 /** How far off a flag of this height (m) is noticed in clear weather (m): by eye, or with a glass of this gain. */
 export function noticeRange(height: number, gain = 1): number {
-  return (gain * height) / Math.tan((NOTICE_ARC / 60) * (Math.PI / 180));
+  return (gain * height) / Maths.tan((NOTICE_ARC / 60) * (Math.PI / 180));
 }
 
 /**
@@ -225,7 +226,7 @@ export const EDGE_ON = 20;
 
 /** How far off a flag of this height (m) is read broadside on in clear weather (m): by eye, or with a glass of this gain. */
 export function readRange(height: number, gain = 1): number {
-  return (gain * height) / Math.tan((READ_ARC / 60) * (Math.PI / 180));
+  return (gain * height) / Maths.tan((READ_ARC / 60) * (Math.PI / 180));
 }
 
 /**
@@ -246,7 +247,7 @@ export function flagAngle(world: World, maker: Vessel, viewer: Vessel): number {
   const wind = currentWind(world.wind);
   const a = apparentWind(maker.ship, wind, streamAt(world, maker.ship));
   const streams = maker.ship.heading + a.awa + 180; // the way the flag points (deg true)
-  const sight = (Math.atan2(viewer.ship.x - maker.ship.x, viewer.ship.y - maker.ship.y) * 180) / Math.PI;
+  const sight = (Maths.atan2(viewer.ship.x - maker.ship.x, viewer.ship.y - maker.ship.y) * 180) / Math.PI;
   const off = Math.abs(norm180(sight - streams));
   return off > 90 ? 180 - off : off;
 }
@@ -254,8 +255,8 @@ export function flagAngle(world: World, maker: Vessel, viewer: Vessel): number {
 /** Whether `viewer` can read a hoist of `maker`'s now, by eye or with a glass of this gain; and if not, why not. */
 export function legible(world: World, maker: Vessel, viewer: Vessel, gain = 1): Legibility {
   const angle = flagAngle(world, maker, viewer);
-  const range = Math.hypot(maker.ship.x - viewer.ship.x, maker.ship.y - viewer.ship.y);
-  const limit = readRange(flagHeight(maker), gain) * Math.sin((angle * Math.PI) / 180);
+  const range = Maths.hypot(maker.ship.x - viewer.ship.x, maker.ship.y - viewer.ship.y);
+  const limit = readRange(flagHeight(maker), gain) * Maths.sin((angle * Math.PI) / 180);
   if (angle < EDGE_ON) return { ok: false, why: "edge-on", angle, range, limit: 0 };
   if (range > limit) return { ok: false, why: "too-far", angle, range, limit };
   // Near enough in clear air, but the fog between veils the flags as a greater distance would; or the night does.

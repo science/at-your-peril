@@ -5,6 +5,7 @@
  * Two ships that are hove to do not part when their ropes are cut: somebody must make sail. The one to leeward gets away in a minute; the one to windward is set
  * down on the other. So whoever wants to be clear fills as well as cuts.
  */
+import * as Maths from "../core/maths.ts";
 import type { Rng } from "../core/rng.ts";
 import { placeOn } from "../contact/bowsprit.ts";
 import type { HandToHand } from "./boarding.ts";
@@ -73,7 +74,7 @@ const endOn = (h: Hold, v: Vessel): [number, number] => (h.a === v.id ? h.onA : 
 function fill(world: World, b: HandToHand, v: Vessel, other: Vessel): void {
   if (b.ropes!.filled[v.id]) return;
   b.ropes!.filled[v.id] = true;
-  const to = ((world.wind.meanDir + 180) * Math.PI) / 180, leeward = (v.ship.x - other.ship.x) * Math.sin(to) + (v.ship.y - other.ship.y) * Math.cos(to) > 0;
+  const to = ((world.wind.meanDir + 180) * Math.PI) / 180, leeward = (v.ship.x - other.ship.x) * Maths.sin(to) + (v.ship.y - other.ship.y) * Maths.cos(to) > 0;
   const off = (((v.ship.heading - world.wind.meanDir) % 360) + 360) % 360 < 180 ? 1 : -1;
   issueOrder(world, { kind: "steer", heading: (v.ship.heading + (leeward ? off * BEARS_AWAY : 0) + 360) % 360 }, v);
 }
@@ -113,7 +114,7 @@ function hers(world: World, b: HandToHand, v: Vessel, me: Vessel, fast: boolean,
   for (const h of holdsOf(world, me.id, v.id).filter(holding)) {
     const x = there(h);
     if (!x.may || workOf(world, v.id, "cut")) continue;
-    if (rng.next() < 1 - Math.exp((-PART.cut * (f.aim.ours?.muskets === x.place ? PART.covered : 1) * dt) / 60)) cutOne(world, v, h);
+    if (rng.next() < 1 - Maths.exp((-PART.cut * (f.aim.ours?.muskets === x.place ? PART.covered : 1) * dt) / 60)) cutOne(world, v, h);
   }
 }
 

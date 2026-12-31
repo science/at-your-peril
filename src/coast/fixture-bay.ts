@@ -24,6 +24,7 @@
  * - a rock 300 m off the cliffs east of the east point, drying six metres, so it shows from half tide down (EAST_ROCK),
  *   a danger in the chart; under the cliffs, out of the approaches to the cove.
  */
+import * as Maths from "../core/maths.ts";
 import type { LatLon } from "../core/geo.ts";
 import { type Bottom, type Coast, BOTTOMS } from "./coast.ts";
 import type { StreamZone } from "./streams.ts";
@@ -84,7 +85,7 @@ const OFFING_DEPTH = 55;
  * - east of the east point: gravel inshore, rocky ground in the offing.
  */
 function seaBottom(x: number, y: number, s: number): Bottom {
-  for (const p of [FIXTURE_POINTS.west, FIXTURE_POINTS.east]) if (y > p.to && Math.hypot(x - p.x, y - p.to) < 450) return "gravel";
+  for (const p of [FIXTURE_POINTS.west, FIXTURE_POINTS.east]) if (y > p.to && Maths.hypot(x - p.x, y - p.to) < 450) return "gravel";
   const off = s >= INSHORE;
   if (x < -SIDE) return off ? "sand" : "shell";
   if (x > SIDE) return off ? "rock" : "gravel";
@@ -137,7 +138,7 @@ export function fixtureBay(origin: LatLon = FIXTURE_ORIGIN): Coast {
       }
       const ledge = ledgeDepth(x, y);
       if (ledge < d) { d = ledge; kind = "rock"; }
-      if (Math.hypot(x - EAST_ROCK.x, y - EAST_ROCK.y) <= EAST_ROCK.radius) { d = Math.min(d, -EAST_ROCK.dries); kind = "rock"; }
+      if (Maths.hypot(x - EAST_ROCK.x, y - EAST_ROCK.y) <= EAST_ROCK.radius) { d = Math.min(d, -EAST_ROCK.dries); kind = "rock"; }
       depth[j * cols + i] = Math.round(d * 10);
       bottom[j * cols + i] = BOTTOMS.indexOf(kind);
     }

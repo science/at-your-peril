@@ -2,6 +2,7 @@
  * What the parser may refer to: the sail plans the ship's class has, and the marks the captain
  * can see. Built from the captain's perceived situation, never from the truth.
  */
+import * as Maths from "../core/maths.ts";
 import { atWork } from "../orders/boat-errand.ts";
 import { waypointName } from "../orders/waypoints.ts";
 import { quarterOf, relativeBearing } from "../core/angles.ts";
@@ -224,7 +225,7 @@ export function contextFor(world: World): ParseContext {
   if (ids.length) ctx.watch = her ? { names, her } : { names };
   const latest = Object.values(book?.list ?? {}).filter((k) => k.lostAt === undefined && world.ships.some((v) => v.id === k.id && !isOurs(world, v))).sort((a, b) => b.first.t - a.first.t)[0];
   // Nothing in the book yet (the game's first moment): the nearest vessel in sight.
-  const near = vessels.map((id) => world.ships.find((v) => v.id === id)).filter((v) => !!v).sort((a, b) => Math.hypot(a!.ship.x - me.ship.x, a!.ship.y - me.ship.y) - Math.hypot(b!.ship.x - me.ship.x, b!.ship.y - me.ship.y))[0];
+  const near = vessels.map((id) => world.ships.find((v) => v.id === id)).filter((v) => !!v).sort((a, b) => Maths.hypot(a!.ship.x - me.ship.x, a!.ship.y - me.ship.y) - Maths.hypot(b!.ship.x - me.ship.x, b!.ship.y - me.ship.y))[0];
   if (latest) ctx.sighted = latest.id;
   else if (near) ctx.sighted = near.id;
   // Our boats and our prizes: an order addressed to one is answered as such (addressee.ts).
@@ -296,7 +297,7 @@ function picksOf(world: World, me: Vessel, ofKind: Record<string, OfKind[]>): Re
     }
   }
   // The nearest of all ("the nearest sail" is the nearest stranger: `nearestStrangers`), the nearest of a kind when her name is known, and the nearest enemy yet to be beaten: one we know for a man-of-war of theirs, or that shows their colours.
-  const off = (x: Known) => Math.hypot(x.last.x - me.ship.x, x.last.y - me.ship.y), nearest = (of: Known[]) => [...of].sort((a, b) => off(a) - off(b))[0];
+  const off = (x: Known) => Maths.hypot(x.last.x - me.ship.x, x.last.y - me.ship.y), nearest = (of: Known[]) => [...of].sort((a, b) => off(a) - off(b))[0];
   const one = nearest(sails);
   if (one) out["nearest vessel"] = callOf(world, one);
   for (const [kind, of] of Object.entries(ofKind)) { const x = nearest(sails.filter((k) => of.some((y) => y.id === k.id))); if (x && knownByName(world, me, x.id)) out[`nearest ${kind}`] = callOf(world, x); }
@@ -398,7 +399,7 @@ function briefedNames(world: World, me: Vessel): ParseContext["briefed"] {
 function nearestStrangers(world: World, me: Vessel, strange: (id: string) => boolean): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const seen = perceive(world).marks.filter((m) => strange(m.id)).map((m) => world.ships.find((v) => v.id === m.id)!).filter((v) => !!v);
-  const off = (v: Vessel) => Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y);
+  const off = (v: Vessel) => Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y);
   const add = (v: Vessel, words: string[]) => out.set(v.id, [...(out.get(v.id) ?? []), ...words.map((w) => `nearest ${w}`)]);
   const byDistance = [...seen].sort((a, b) => off(a) - off(b));
   if (byDistance.length > 1) add(byDistance[0]!, ["sail", "strange sail", "stranger"]);

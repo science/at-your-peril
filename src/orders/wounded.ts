@@ -10,6 +10,7 @@
  * - **Immortal** (the user, 2026-12-18: "just like Aubrey in the books"): never killed, and well again by the next
  *   mission. Nothing of the wound is kept in the career yet.
  */
+import * as Maths from "../core/maths.ts";
 import { Rng } from "../core/rng.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { onDeck, stationOf } from "./cabin.ts";
@@ -150,7 +151,7 @@ function fightingUs(world: World, v: Vessel): boolean {
 function nearestFighting(world: World): Vessel | null {
   const me = ours(world).ship;
   const them = world.ships.filter((v) => v !== ours(world) && fightingUs(world, v));
-  them.sort((a, b) => Math.hypot(a.ship.x - me.x, a.ship.y - me.y) - Math.hypot(b.ship.x - me.x, b.ship.y - me.y));
+  them.sort((a, b) => Maths.hypot(a.ship.x - me.x, a.ship.y - me.y) - Maths.hypot(b.ship.x - me.x, b.ship.y - me.y));
   return them[0] ?? null;
 }
 

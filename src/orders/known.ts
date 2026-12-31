@@ -19,6 +19,7 @@
  * What is in sight when the book is first kept is known from the start, and is not hailed, so the
  * levels built before it gain no new reports. Our own boats are known. No chance is drawn.
  */
+import * as Maths from "../core/maths.ts";
 import { CLEAR, inSight, pickBy, type Superlative } from "./superlatives.ts";
 import { isOurBoat } from "./boats.ts";
 import { besideHer } from "./boat-at-work.ts";
@@ -353,7 +354,7 @@ export function spokenName(world: World, id: string): string | null {
   if (!s) return null;
   const t = vesselTarget(s), deck = clarity(world, us, "deck", t);
   if (deck <= 0) return null;
-  return Math.hypot(t.x - us.ship.x, t.y - us.ship.y) <= NAME_READ ? own : "the strange sail";
+  return Maths.hypot(t.x - us.ship.x, t.y - us.ship.y) <= NAME_READ ? own : "the strange sail";
 }
 
 /** What our people called a prize before her papers named her, if they called her otherwise (T27). */
@@ -432,7 +433,7 @@ function lastSeen(world: World, v: Vessel, target: Target, by: Post): Known["las
   const charted = world.objects.some((o) => o.id === target.id && !o.motion);
   const from = isOurs(world, v) ? reckonedOf(world) : { x: v.ship.x, y: v.ship.y };
   const at = charted ? { x: target.x, y: target.y } : { x: from.x + dx, y: from.y + dy };
-  return { t: world.t, by, x: at.x, y: at.y, bearing: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360, range: Math.hypot(dx, dy) };
+  return { t: world.t, by, x: at.x, y: at.y, bearing: (Maths.atan2(dx, dy) * 180 / Math.PI + 360) % 360, range: Maths.hypot(dx, dy) };
 }
 
 /** Whether a lookout has had this new thing long enough to hail it, and which: the post that has. */
@@ -475,7 +476,7 @@ function hiddenBy(world: World, v: Vessel, target: Target): "fog" | "dark" | nul
 
 /** Where she bears from the ship's head (deg, + to starboard). */
 function relative(v: Vessel, target: Target): number {
-  const b = (Math.atan2(target.x - v.ship.x, target.y - v.ship.y) * 180) / Math.PI;
+  const b = (Maths.atan2(target.x - v.ship.x, target.y - v.ship.y) * 180) / Math.PI;
   return norm180(b - v.ship.heading);
 }
 
@@ -483,7 +484,7 @@ function sightedEvent(world: World, v: Vessel, target: Target, by: Post): GameEv
   const s = seeing(world, v, by, target);
   // Seen only by her light, she is a light and nothing more (night-and-boats.md, model 3).
   const light = s.light > 0 && s.air <= 0 ? { light: true } : {};
-  return { t: world.t, type: "Sighted", significance: 2, data: { id: target.id, by, rel: relative(v, target), range: Math.hypot(target.x - v.ship.x, target.y - v.ship.y), ...light } };
+  return { t: world.t, type: "Sighted", significance: 2, data: { id: target.id, by, rel: relative(v, target), range: Maths.hypot(target.x - v.ship.x, target.y - v.ship.y), ...light } };
 }
 
 /**
@@ -523,7 +524,7 @@ export function madeWords(world: World, k: Known): string[] {
  */
 function lookAgain(world: World, v: Vessel, ship: Vessel, k: Known): GameEvent | null {
   const was = k.judged!;
-  const band = bandOf(Math.hypot(ship.ship.x - v.ship.x, ship.ship.y - v.ship.y) / NAUTICAL_MILE);
+  const band = bandOf(Maths.hypot(ship.ship.x - v.ship.x, ship.ship.y - v.ship.y) / NAUTICAL_MILE);
   const by = (["deck", "masthead"] as const).find((p) => canMakeOut(world, v, p, ship, "character"));
   if (band <= was.band || !by) { delete k.lookingAgain; return null; }
   k.lookingAgain ??= world.t;

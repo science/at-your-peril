@@ -21,6 +21,7 @@
  *
  * Every mark is the ship's belief: positions by the master's reckoning, never the truth.
  */
+import * as Maths from "../core/maths.ts";
 import { onDeck } from "./cabin.ts";
 import { CABLE } from "../core/units.ts";
 import { doubtOf, fixHer, GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
@@ -103,7 +104,7 @@ const NEW_TRACK = 185.2;
 
 /** Where the reckoning had her, if a fix at `at` moved her more than a cable from it. */
 const movedFrom = (was: { x: number; y: number }, at: { x: number; y: number }) =>
-  Math.hypot(at.x - was.x, at.y - was.y) > NEW_TRACK ? { from: { x: was.x, y: was.y } } : {};
+  Maths.hypot(at.x - was.x, at.y - was.y) > NEW_TRACK ? { from: { x: was.x, y: was.y } } : {};
 
 /** How far out he may be now (m, to the ten), on a coast; nothing in the open sea, where what matters is the other ships (the user). */
 const doubted = (world: World): { doubt?: number } => (world.coast && doubtOf(world) > 0 ? { doubt: Math.round(doubtOf(world) / 10) * 10 } : {});
@@ -141,7 +142,7 @@ function plotPosition(world: World, by: PencilBy): void {
   // hove to): the marks would only pile up on one spot. A fix where that was reckoned is pencilled all the same.
   if (by === "glass") {
     const last = chartOf(world).marks.filter((m) => m.of === me.id && m.kind === "position").at(-1);
-    if (last?.kind === "position" && Math.hypot(last.x - at.x, last.y - at.y) < CABLE && (last.fixed || !fix)) return;
+    if (last?.kind === "position" && Maths.hypot(last.x - at.x, last.y - at.y) < CABLE && (last.fixed || !fix)) return;
   }
   add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by, kind: "position", x: at.x, y: at.y, fixed: !!fix, ...(fix && by !== "glass" ? movedFrom(was, at) : {}), ...doubted(world) });
 }
@@ -157,7 +158,7 @@ function plotVessel(world: World, k: Known, by: PencilBy): void {
   const unjudged = k.last.by === "masthead" || (k.deck && judgedRange(world, ours(world), k.id) === null);
   if (unjudged) {
     const b = (k.last.bearing * Math.PI) / 180;
-    add(world, { ...base, kind: "bearing", from: { x: k.last.x - Math.sin(b) * k.last.range, y: k.last.y - Math.cos(b) * k.last.range }, bearing: k.last.bearing });
+    add(world, { ...base, kind: "bearing", from: { x: k.last.x - Maths.sin(b) * k.last.range, y: k.last.y - Maths.cos(b) * k.last.range }, bearing: k.last.bearing });
   } else {
     add(world, { ...base, kind: "vessel", x: k.last.x, y: k.last.y, course: k.figure?.course ?? null, speedKn: k.figure?.speedKn ?? null, range: k.last.range });
   }

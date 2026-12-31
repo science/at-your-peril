@@ -16,6 +16,7 @@
  * - **Ordered** in his own words, "pull her up to the line" (`whyNotPulled`; carried out in cli/deck.ts): with his question open it is a yes to it; else she is
  *   pulled up to it all the same, no sail waiting, and goes on out under the sweeps till the captain orders some.
  */
+import * as Maths from "../core/maths.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
@@ -42,7 +43,7 @@ const POINTS_UP = 22.5, NEARLY = 20;
 
 /** She lies so far to leeward of the line (m; less than nothing, to windward), on that side of it. Null with no wind across it. */
 function toLeeward(world: World): { off: number; side: "east" | "west" } | null {
-  const c = world.channel!, w = world.wind, across = Math.sin(((w.meanDir + w.veer - c.line) * Math.PI) / 180) * w.meanSpeed;
+  const c = world.channel!, w = world.wind, across = Maths.sin(((w.meanDir + w.veer - c.line) * Math.PI) / 180) * w.meanSpeed;
   if (Math.abs(across) < ACROSS) return null;
   const { off } = byTheLine(ours(world).ship);
   return across > 0 ? { off, side: "east" } : { off: -off, side: "west" };

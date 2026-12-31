@@ -5,6 +5,8 @@
  * give the most wanted first (the nearest vessel, our own ship).
  */
 
+import * as Maths from "./maths.ts";
+
 /** A label's box where it is wanted: its left and top edges and its size, in the picture's pixels. */
 export interface LabelBox { key: string; x: number; y: number; w: number; h: number }
 export interface LabelView { left: number; top: number; right: number; bottom: number }
@@ -61,7 +63,7 @@ function through(b: Box, x1: number, y1: number, x2: number, y2: number): number
     const a = (from - p) / d, c = (to - p) / d;
     lo = Math.max(lo, Math.min(a, c)); hi = Math.min(hi, Math.max(a, c));
   }
-  return Math.max(0, hi - lo) * Math.hypot(x2 - x1, y2 - y1);
+  return Math.max(0, hi - lo) * Maths.hypot(x2 - x1, y2 - y1);
 }
 
 /** Where a thing's line comes to: the thing's top; or, for one under a panel, the panel's edge at that height, on the side with the more room. */

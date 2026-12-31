@@ -5,6 +5,7 @@
  * A1: the state of each anchor, kept on the vessel from the first time it is asked for. At sea every anchor
  * is stowed and every cable unbent (Lever: the bower cables are bent "when Land is expected to be made").
  */
+import * as Maths from "../core/maths.ts";
 import { rocky, bottomAt, chartDangers, chartSays, chartedDepth, coastPoint, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
 import { shoalRoute } from "./shoal-route.ts";
@@ -236,7 +237,7 @@ const RHO_G_SEA = 1025 * G;
 const wavePeriod = (h: number): number => seaYawSpectrum(h).period;
 /** The share of the wave drift on her, for her length. */
 export function driftShare(lwl: number): number {
-  return DRIFT_SHARE * Math.min(1, (lwl / DRIFT_FULL_LWL) ** 3);
+  return DRIFT_SHARE * Math.min(1, Maths.pow(lwl / DRIFT_FULL_LWL, 3));
 }
 
 /** The master pencils our anchor on the chart where he reckons it went down (A11): her reckoned place, and the offset seen. */
@@ -265,7 +266,7 @@ export function cableStrengthNow(v: Vessel, a: AnchorState): number {
  * A long scope pulls gently over many metres; a short one hardly at all, then all at once.
  */
 export function sagPull(circ: number, out: number, slack: number): number {
-  const w = CABLE_WEIGHT_13 * (circ / 13.5) ** 2, k = (w * out ** 1.5) / Math.sqrt(24);
+  const w = CABLE_WEIGHT_13 * (circ / 13.5) ** 2, k = (w * Maths.pow(out, 1.5)) / Math.sqrt(24);
   const at = (x: number) => k / Math.sqrt(x + SAG_FLOOR);
   return Math.max(0, at(Math.max(0, slack)) - at(SAG_SPAN));
 }
@@ -273,12 +274,12 @@ export function sagPull(circ: number, out: number, slack: number): number {
 /** The angle (deg) at which the cable leaves the bottom: the depth over what is veered, taut. */
 export function cableAngle(depth: number, out: number): number {
   const h = Math.max(0, depth) + HAWSE_HEIGHT;
-  return out <= h ? 90 : (Math.asin(h / out) * 180) / Math.PI;
+  return out <= h ? 90 : (Maths.asin(h / out) * 180) / Math.PI;
 }
 
 /** The share of an anchor's hold its cable's angle leaves it. */
 export function angleFactor(angle: number): number {
-  return Math.max(0, 1 - (angle / LIFT_ANGLE) ** 1.5);
+  return Math.max(0, 1 - Maths.pow(angle / LIFT_ANGLE, 1.5));
 }
 
 /** What an anchor down holds (N) against a steady pull, by its weight, the bottom and the cable's angle. */
@@ -366,7 +367,7 @@ export function stepAnchors(world: World): GameEvent[] {
     // The sea's drift on her while she rides, toward where it runs (from the wind's quarter).
     const H = world.sea.waveHeight, drift = 0.5 * RHO_G_SEA * (H / 2) ** 2 * v.cls.hull.beam * driftShare(v.cls.hull.lwl);
     const toward = ((currentWind(world.wind).dir + 180) * Math.PI) / 180;
-    if (drift > 0) addPull(v.ship, { from: "sea", fx: drift * Math.sin(toward), fy: drift * Math.cos(toward), x: 0, y: 0 });
+    if (drift > 0) addPull(v.ship, { from: "sea", fx: drift * Maths.sin(toward), fy: drift * Maths.cos(toward), x: 0, y: 0 });
     for (const a of v.anchors) {
       if (a.where !== "down" || !a.at) continue;
       out.push(...stepCable(world, v, a));
@@ -379,9 +380,9 @@ export function stepAnchors(world: World): GameEvent[] {
 function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const spec = specOf(v, a.id)!;
   const hawse = leadOf(v, a);
-  const dx = hawse.x - a.at!.x, dy = hawse.y - a.at!.y, flat = Math.hypot(dx, dy) || 1e-9;
+  const dx = hawse.x - a.at!.x, dy = hawse.y - a.at!.y, flat = Maths.hypot(dx, dy) || 1e-9;
   const depth = Math.max(0, depthAt(world, a.at!)) + HAWSE_HEIGHT;
-  const d = Math.hypot(flat, depth);
+  const d = Maths.hypot(flat, depth);
   // Opening: the distance's change since the last step (the anchor is still, so this is her hawse's motion).
   const rate = a.last === undefined ? 0 : (d - a.last) / DT;
   a.last = d;
@@ -389,19 +390,19 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const stiffness = cableStrength(spec.cable.circ) / (CABLE_STRETCH * Math.max(a.out, depth));
   // The sea surges her against the cable at its period, in groups (the tow's model).
   const H = world.sea.waveHeight, T = wavePeriod(H), w = (2 * Math.PI) / T;
-  const group = 1 + GROUP * Math.sin((w * world.t) / GROUP_WAVES + 2 * (a.phase ?? 0));
+  const group = 1 + GROUP * Maths.sin((w * world.t) / GROUP_WAVES + 2 * (a.phase ?? 0));
   const surge = ((Math.PI * H) / T) * RIDING_SURGE * group, swing = w * world.t + (a.phase ?? 0);
-  const stretch = d - a.out + (surge / w) * Math.sin(swing);
+  const stretch = d - a.out + (surge / w) * Maths.sin(swing);
   const damping = 2 * CABLE_DAMPING * Math.sqrt(stiffness * v.cls.hull.displacement);
   // Short of straight, the hanging cable's weight; straight, its stretch and damping besides.
   const sag = sagPull(spec.cable.circ, a.out, -stretch);
-  const tension = stretch > 0 ? Math.max(0, sag + stiffness * stretch + damping * (rate + surge * Math.cos(swing))) : sag;
+  const tension = stretch > 0 ? Math.max(0, sag + stiffness * stretch + damping * (rate + surge * Maths.cos(swing))) : sag;
   a.tension = tension;
   a.peak = Math.max(a.peak ?? 0, tension);
   a.mean = (a.mean ?? 0) + (tension - (a.mean ?? 0)) * Math.min(1, DT / HOLD_MEAN_S);
   a.watch = (a.watch ?? 0) + (tension - (a.watch ?? 0)) * Math.min(1, DT / WATCH_MEAN_S);
   const ours = v === world.ships[0];
-  const swung = watchSwing(world, v, a, (Math.atan2(dx, dy) * 180) / Math.PI);
+  const swung = watchSwing(world, v, a, (Maths.atan2(dx, dy) * 180) / Math.PI);
   // Chafe, while strained, at the hawse; and on rock.
   const rock = rocky(bottomAt(world, a.at!));
   a.wear = Math.min(0.9, (a.wear ?? 0) + (DT / 3600) * (CHAFE_PER_HOUR * (tension / cableStrength(spec.cable.circ)) + (rock && tension > 0 ? ROCK_CHAFE_PER_HOUR : 0)));
@@ -669,13 +670,13 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     }
     delete a.work;
     const from = endOf(v, w.lead), vertical = Math.max(0, depthAt(world, at)) + HAWSE_HEIGHT;
-    const flat = Math.hypot(at.x - from.x, at.y - from.y);
+    const flat = Maths.hypot(at.x - from.x, at.y - from.y);
     a.where = "down";
     a.at = { ...at };
     pencil(world, v, a);
     a.lead = w.lead;
     if (w.hauls) a.hauls = true; else delete a.hauls;
-    a.out = Math.hypot(flat, vertical) + LAID_SLACK;
+    a.out = Maths.hypot(flat, vertical) + LAID_SLACK;
     a.bitten = false;
     a.dragging = true;
     delete a.slid;
@@ -713,7 +714,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.bent = true;
     delete a.lead;
     delete a.hauls;
-    a.out = Math.hypot(Math.hypot(hawse.x - at.x, hawse.y - at.y), vertical) + 2;
+    a.out = Maths.hypot(Maths.hypot(hawse.x - at.x, hawse.y - at.y), vertical) + 2;
     a.bitten = true;
     a.dragging = false;
     a.tension = 0;
@@ -837,7 +838,7 @@ export function swingRoom(world: World, v: Vessel, a: Pick<AnchorState, "out" | 
   for (let ring = 0; ring <= 5; ring++) {
     const r = (radius * ring) / 5, n = ring === 0 ? 1 : 36;
     for (let i = 0; i < n; i++) {
-      const b = (2 * Math.PI * i) / n, p = { x: at.x + r * Math.sin(b), y: at.y + r * Math.cos(b) };
+      const b = (2 * Math.PI * i) / n, p = { x: at.x + r * Maths.sin(b), y: at.y + r * Maths.cos(b) };
       const d = below(world, p) + low;
       if (d < least) { least = d; where = p; }
     }
@@ -922,7 +923,7 @@ export function swingFoul(world: World, v: Vessel, at: Pt, scope: number): "rock
   const depth = Math.max(0, chartSays(world, at) + tideHeight(world, world.t, at));
   const sw = swingRoom(world, v, { out: Math.round((scope * depth) / FATHOM) * FATHOM }, at, "chart");
   const c = coastPoint(world, at);
-  if (chartDangers(world).some((r) => Math.hypot(r.x - c.x, r.y - c.y) <= sw.radius + r.radius)) return "rock";
+  if (chartDangers(world).some((r) => Maths.hypot(r.x - c.x, r.y - c.y) <= sw.radius + r.radius)) return "rock";
   if (sw.least <= 0) return "drying";
   return sw.least < draughtOf(v) ? "shoal" : null;
 }
@@ -941,7 +942,7 @@ function berthFor(world: World, v: Vessel, from: Pt, depth: number, scope: numbe
   for (const [least, most] of [[depth - FATHOM, depth + FATHOM], [depth, depth + BERTH_DEEPER]] as const) {
     for (let d = 0; d <= BERTH_SEARCH; d += CABLE_M / 2) {
       const ring = (d ? Array.from({ length: 16 }, (_, k) => (k * Math.PI) / 8) : [0]).map((b) => {
-        const p = { x: from.x + d * Math.sin(b), y: from.y + d * Math.cos(b) };
+        const p = { x: from.x + d * Maths.sin(b), y: from.y + d * Maths.cos(b) };
         return { p, there: chartSays(world, p) + tideHeight(world, world.t, p) };
       }).sort((x, y) => (why ? y.there - x.there : Math.abs(x.there - depth) - Math.abs(y.there - depth)));
       for (const { p, there } of ring) {
@@ -962,7 +963,7 @@ function toBerth(world: World, v: Vessel, c: ComingTo, berth: { point: Pt; legs:
   c.berth = berth.point;
   if (berth.why) {
     const here = hawseOf(v);
-    c.moved = { why: berth.why, cables: Math.max(1, Math.round(Math.hypot(berth.point.x - here.x, berth.point.y - here.y) / CABLE_M)) };
+    c.moved = { why: berth.why, cables: Math.max(1, Math.round(Maths.hypot(berth.point.x - here.x, berth.point.y - here.y) / CABLE_M)) };
   }
   if (!berth.legs.length) { roundTo(world, v, c); return; }
   c.phase = "to-berth";
@@ -1240,7 +1241,7 @@ export function recover(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no s
   const a = anchorOf(v, id);
   if (!a) return { ok: false, why: "no such anchor" };
   if (a.where !== "slipped" || !a.buoy) return { ok: false, why: "not slipped" };
-  const hawse = hawseOf(v), range = Math.hypot(a.buoy.x - hawse.x, a.buoy.y - hawse.y);
+  const hawse = hawseOf(v), range = Maths.hypot(a.buoy.x - hawse.x, a.buoy.y - hawse.y);
   if (range > RECOVER_RANGE) return { ok: false, why: "too far" };
   if (Math.abs(v.ship.u) > RECOVER_WAY) return { ok: false, why: "too much way" };
   const seconds = Math.round(RECOVER_BASE_S + (2 * range) / BOAT_PULL);
@@ -1294,7 +1295,7 @@ const springCirc = (v: Vessel): number => specOf(v, "stream")?.cable.circ ?? SPR
 /** Where the spring leads from her: the aftermost port on that side. */
 export function quarterOf(v: Vessel, side: 1 | -1): Pt {
   const h = (v.ship.heading * Math.PI) / 180, aft = -v.cls.hull.lwl / 2, out = (side * v.cls.hull.beam) / 2;
-  return { x: v.ship.x + aft * Math.sin(h) + out * Math.cos(h), y: v.ship.y + aft * Math.cos(h) - out * Math.sin(h) };
+  return { x: v.ship.x + aft * Maths.sin(h) + out * Maths.cos(h), y: v.ship.y + aft * Maths.cos(h) - out * Maths.sin(h) };
 }
 
 function dropSpring(v: Vessel, a: AnchorState): void {
@@ -1342,7 +1343,7 @@ export function bearOn(world: World, v: Vessel, id: AnchorId, bearing: number): 
   const s = a.spring;
   if (!s || a.where !== "down" || !a.at) return { ok: false, why: "no spring" };
   // Her lie to the cable: head to the anchor. A spring on the starboard quarter turns her head to larboard.
-  const hawse = hawseOf(v), lie = (Math.atan2(a.at.x - hawse.x, a.at.y - hawse.y) * 180) / Math.PI;
+  const hawse = hawseOf(v), lie = (Maths.atan2(a.at.x - hawse.x, a.at.y - hawse.y) * 180) / Math.PI;
   for (const broadside of [-1, 1] as const) {
     const heading = bearing - broadside * 90, turn = norm180(heading - lie);
     if (Math.abs(turn) <= SPRING_TURN && (Math.abs(turn) < BEARS_WITHIN || Math.sign(turn) === -s.side)) {
@@ -1361,8 +1362,8 @@ function stepSpring(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const say = (type: string, data: Record<string, unknown> = {}, significance: GameEvent["significance"] = 1): GameEvent[] =>
     ours ? [{ t: world.t, type, significance, data: { anchor: a.id, side: s.side === 1 ? "starboard" : "larboard", ...data } }] : [];
   const q = quarterOf(v, s.side), at = a.at!;
-  const dx = q.x - at.x, dy = q.y - at.y, flat = Math.hypot(dx, dy) || 1e-9;
-  const d = Math.hypot(flat, Math.max(0, depthAt(world, at)) + HAWSE_HEIGHT);
+  const dx = q.x - at.x, dy = q.y - at.y, flat = Maths.hypot(dx, dy) || 1e-9;
+  const d = Maths.hypot(flat, Math.max(0, depthAt(world, at)) + HAWSE_HEIGHT);
   const events: GameEvent[] = [];
   if (s.rigUntil !== undefined) {
     if (world.t < s.rigUntil - 1e-9) return [];
@@ -1555,7 +1556,7 @@ const LEAST_GOOD = 0.1;
 /** How long (s) a boat pulling at `pull` takes over `distance` on a bearing, with the set the master knows of. */
 function pulling(world: World, distance: number, bearing: number, pull: number): number {
   const c = setAllowed(world), b = (bearing * Math.PI) / 180;
-  const along = c.east * Math.sin(b) + c.north * Math.cos(b), across = c.east * Math.cos(b) - c.north * Math.sin(b);
+  const along = c.east * Maths.sin(b) + c.north * Maths.cos(b), across = c.east * Maths.cos(b) - c.north * Maths.sin(b);
   return distance / Math.max(LEAST_GOOD, Math.sqrt(Math.max(0, pull * pull - across * across)) + along);
 }
 
@@ -1569,7 +1570,7 @@ export function layOut(world: World, v: Vessel, id: AnchorId, where: LaidWhere):
   const bower = BOWERS.includes(id);
   const lead: Lead = Math.abs(norm180(where.bearing - v.ship.heading)) > 90 ? "stern" : "bow";
   const from = endOf(v, lead), b = (where.bearing * Math.PI) / 180;
-  const to = { x: from.x + where.distance * Math.sin(b), y: from.y + where.distance * Math.cos(b) };
+  const to = { x: from.x + where.distance * Maths.sin(b), y: from.y + where.distance * Maths.cos(b) };
   // The launch on the water (Decided here 23): hoisted out, then her pull at the laden pace.
   const launch = layingBoat(world, v);
   if (launch) {

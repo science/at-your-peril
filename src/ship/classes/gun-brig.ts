@@ -18,6 +18,7 @@
  * form of a small brig; her rig, the brig-sloop's canvas for her displacement on the sloop's masts. Hydrodynamic and rig coefficients are CALIBRATION values
  * (src/trials/calibrate.ts `gun-brig`, GUN_BRIG_TARGETS); change them only by calibrating again.
  */
+import * as Maths from "../../core/maths.ts";
 import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
 import type { SailSpec, ShipClass } from "../types.ts";
@@ -27,7 +28,7 @@ import { steelTackle } from "../ground-tackle.ts";
 /** Her length against the brig-sloop's: sail centres fore and aft and the rudder scale by it. */
 const K = 24.7 / ALBATROSS.hull.lwl;
 /** Her displacement against the brig-sloop's, to the two-thirds power: her canvas scales by it. */
-const AREA = Math.pow(240_000 / ALBATROSS.hull.displacement, 2 / 3);
+const AREA = Maths.pow(240_000 / ALBATROSS.hull.displacement, 2 / 3);
 
 /*
  * "Over-rigged" in the period's sense: masts too tall for her, too much weight aloft. So she carries the

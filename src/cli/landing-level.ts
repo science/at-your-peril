@@ -11,6 +11,7 @@
  * (night-and-boats.md, "Decided here" 13). Nothing French watches in this phase: the shore party is the only
  * observer ashore.
  */
+import * as Maths from "../core/maths.ts";
 import { shipPilot } from "../orders/pilot-aboard.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
@@ -94,8 +95,8 @@ export const COVE_PLACES = [
  */
 export function landingSwell(seed: number): number {
   const u = new Rng(seedFor(new Rng(seed), "landing:swell")).next();
-  const atEight = 0.3 + 1.6 * u ** 1.5, calm = probableWaveHeight(WIND_KN);
-  return calm + (atEight - calm) * Math.exp((EIGHT - LANDING_START) / FALL_TAU);
+  const atEight = 0.3 + 1.6 * Maths.pow(u, 1.5), calm = probableWaveHeight(WIND_KN);
+  return calm + (atEight - calm) * Maths.exp((EIGHT - LANDING_START) / FALL_TAU);
 }
 
 /** The epoch (Greenwich ms at 08:00 local) of the landing's day: the night named, in November 1796. */
@@ -106,7 +107,7 @@ export function landingEpoch(night: LandingNight): number {
 /** The sea at four that is `atEight` at eight, going toward the wind's own (`kn`) as the evening goes. */
 function swellFor(atEight: number, kn: number): number {
   const own = probableWaveHeight(kn);
-  return own + (atEight - own) * Math.exp((EIGHT - LANDING_START) / FALL_TAU);
+  return own + (atEight - own) * Maths.exp((EIGHT - LANDING_START) / FALL_TAU);
 }
 
 /** The master's landfall error (the user's E2, 2026-12-17): at least this far out, and at most (nm). */
@@ -122,8 +123,8 @@ function landfall(world: World, seed: number, level: string): void {
   const nm = LANDFALL_NM.least + (LANDFALL_NM.most - LANDFALL_NM.least) * rng.next(), dir = 2 * Math.PI * rng.next();
   beginReckoning(world);
   const r = world.reckoned!, s = ours(world).ship;
-  r.x = s.x + nm * NAUTICAL_MILE * Math.sin(dir);
-  r.y = s.y + nm * NAUTICAL_MILE * Math.cos(dir);
+  r.x = s.x + nm * NAUTICAL_MILE * Maths.sin(dir);
+  r.y = s.y + nm * NAUTICAL_MILE * Maths.cos(dir);
   r.departure = { t: world.t, x: r.x, y: r.y };
   // What he would say of it: two miles, the most a landfall is out (his estimate, not the error drawn). The landing comes
   // from Jersey; the pickup from a week in the offing, the land lost as she stood off (the agent's UAT, 2026-12-19).

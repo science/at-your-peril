@@ -19,6 +19,7 @@
  * Grape and canister fly as a cone: the balls that strike are those of the cone's circle that fall on
  * the face struck, counted as the share of the circle's square that overlaps it.
  */
+import * as Maths from "../core/maths.ts";
 import { effectiveSailArea, mastStation } from "../ship/ship.ts";
 import { hullOutline } from "../ship/outline.ts";
 import type { GunSide } from "../ship/guns.ts";
@@ -199,7 +200,7 @@ export const EFFECTIVE = { half: 19.5, top: 5.5 };
  * the line from `origin`. Null if this piece does not cross it.
  */
 export function effectiveCrossing(mark: { x: number; y: number }, origin: { x: number; y: number }, from: P3, to: P3): boolean | null {
-  const d = Math.hypot(mark.x - origin.x, mark.y - origin.y);
+  const d = Maths.hypot(mark.x - origin.x, mark.y - origin.y);
   if (d < 1e-6) return null;
   const ux = (mark.x - origin.x) / d, uy = (mark.y - origin.y) / d;
   const along = (p: P3) => (p.x - origin.x) * ux + (p.y - origin.y) * uy;
@@ -214,15 +215,15 @@ export function effectiveCrossing(mark: { x: number; y: number }, origin: { x: n
 /** A point in her frame: forward, to starboard, and up from her waterline, heeled. */
 function toLocal(b: Body, p: P3): P3 {
   const h = b.heading * RAD, dx = p.x - b.x, dy = p.y - b.y;
-  const u = dx * Math.sin(h) + dy * Math.cos(h), w0 = dx * Math.cos(h) - dy * Math.sin(h);
+  const u = dx * Maths.sin(h) + dy * Maths.cos(h), w0 = dx * Maths.cos(h) - dy * Maths.sin(h);
   const phi = b.heel * RAD, z = p.z - (b.up ?? 0);
-  return { x: u, y: w0 * Math.cos(phi) - z * Math.sin(phi), z: w0 * Math.sin(phi) + z * Math.cos(phi) };
+  return { x: u, y: w0 * Maths.cos(phi) - z * Maths.sin(phi), z: w0 * Maths.sin(phi) + z * Maths.cos(phi) };
 }
 
 /** A point of her frame (x along her, y across) in a box's frame: along its length, across it. */
 function inBox(box: Box, p: P3): P3 {
   const a = box.angle * RAD, du = p.x - box.u, dw = p.y - box.w;
-  return { x: du * Math.cos(a) + dw * Math.sin(a), y: -du * Math.sin(a) + dw * Math.cos(a), z: p.z };
+  return { x: du * Maths.cos(a) + dw * Maths.sin(a), y: -du * Maths.sin(a) + dw * Maths.cos(a), z: p.z };
 }
 
 /** Where along the piece a→b (0 to 1) it enters the box grown by `grow`, and through which face; null if it does not. */
@@ -258,12 +259,12 @@ function planEntry(body: Body, a: P3, b: P3, grow: number): { s: number; edge: n
  * the men of a deck stand. Its length (m) and its ends; length 0 if none.
  */
 export function sweepLine(plan: [number, number][], at: P3, dir: P3, zLo: number, zHi: number): { length: number; from: P3; to: P3 } {
-  const far = 4 * Math.max(...plan.map(([x, y]) => Math.hypot(x, y)));
+  const far = 4 * Math.max(...plan.map(([x, y]) => Maths.hypot(x, y)));
   const a = { x: at.x + dir.x * 1e-6, y: at.y + dir.y * 1e-6, z: at.z + dir.z * 1e-6 };
   const c = clipPlan(plan, a, { x: dir.x * far, y: dir.y * far, z: dir.z * far }, zLo, zHi, 0, 1);
   if (!c || c.hi <= c.lo) return { length: 0, from: at, to: at };
   const pt = (s: number): P3 => ({ x: a.x + dir.x * far * s, y: a.y + dir.y * far * s, z: a.z + dir.z * far * s });
-  return { length: (c.hi - c.lo) * far * Math.hypot(dir.x, dir.y, dir.z), from: pt(c.lo), to: pt(c.hi) };
+  return { length: (c.hi - c.lo) * far * Maths.hypot(dir.x, dir.y, dir.z), from: pt(c.lo), to: pt(c.hi) };
 }
 
 /** The stretch [lo, hi] (of 0 to sMax along a + s·d) inside her plan grown by `grow`, between heights zLo and zHi; the edge it entered by (-1 for top or bottom, or none). */
@@ -278,7 +279,7 @@ function clipPlan(pts: [number, number][], a: P3, d: P3, zLo: number, zHi: numbe
   };
   for (let i = 0; i < pts.length; i++) {
     const [x0, y0] = pts[i]!, [x1, y1] = pts[(i + 1) % pts.length]!;
-    const ex = x1 - x0, ey = y1 - y0, len = Math.hypot(ex, ey);
+    const ex = x1 - x0, ey = y1 - y0, len = Maths.hypot(ex, ey);
     if (len < 1e-9) continue;
     const n: [number, number] = [ey / len, -ex / len];
     if (!clip(n[0] * (a.x - x0) + n[1] * (a.y - y0) - grow, n[0] * d.x + n[1] * d.y, i, n)) return null;
@@ -322,12 +323,12 @@ export function strikes(body: Body, from: P3, to: P3, cone: { radius: number; pe
     const frac = face === "side" ? share(p.x, p.z, r, -h.ha, h.ha, 0, h.z1) : face === "deck" ? share(p.x, p.y, r, -h.ha, h.ha, -h.hn, h.hn)
       : face === "stern" ? share(p.y, p.z, r, -transom, transom, 0, h.z1) : share(p.y, p.z, r, -h.hn, h.hn, 0, h.z1);
     const n = balls(frac);
-    const along = Math.atan2(Math.abs(dw), Math.abs(du)) / RAD;
-    const len = Math.hypot(du, dw, dz), dir = { x: du / len, y: dw / len, z: dz / len };
+    const along = Maths.atan2(Math.abs(dw), Math.abs(du)) / RAD;
+    const len = Maths.hypot(du, dw, dz), dir = { x: du / len, y: dw / len, z: dz / len };
     let inc = 0;
     if (hull.edge >= 0) {
       const [nx, ny] = hull.normal;
-      inc = Math.acos(Math.min(1, Math.max(-1, -(dir.x * nx + dir.y * ny)))) / RAD;
+      inc = Maths.acos(Math.min(1, Math.max(-1, -(dir.x * nx + dir.y * ny)))) / RAD;
     }
     if (n > 0) found.push({ s: hull.s, stops: true, strike: { part: "hull", face, side: p.y >= 0 ? "starboard" : "larboard", u: p.x, w: p.y, z: p.z, dir, below: p.z < 0, raking: (face === "bow" || face === "stern") && along < RAKING, inc, pellets: n } });
   }

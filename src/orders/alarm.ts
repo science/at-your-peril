@@ -9,6 +9,7 @@
  * `alarmReached` and raises its own `BatteryAlarmed` with why "coast". The other way, a battery's commander alarmed
  * by what he sees gives the alarm at his district's post (`stepAlarm`), unless the word came along the coast.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { chartedDepth } from "../coast/coast.ts";
@@ -93,7 +94,7 @@ function wayNow(world: World): AlarmBy {
 
 /** How long the alarm takes from one post to the next (s), drawn from the alarm's own stream. */
 function hopTime(world: World, from: Post, to: Post, by: AlarmBy): number {
-  if (by === "bells") return Math.hypot(to.x - from.x, to.y - from.y) / MESSENGER;
+  if (by === "bells") return Maths.hypot(to.x - from.x, to.y - from.y) / MESSENGER;
   const [lo, hi] = by === "fire" ? BY_NIGHT : BY_DAY;
   const u = new Rng(seedFor(world.rng, `alarm:${from.id}:${to.id}`)).next();
   return (lo! + (hi! - lo!) * u) * 60;

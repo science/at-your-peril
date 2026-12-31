@@ -6,6 +6,7 @@
  * for the heaving out; the *Book of Allowances* as quoted in Luce, *Seamanship* (1868), for the strength and the stretch of hemp
  * rope, and Luce for cable-laid against plain. The figures and their reasons are in the plan, written before they were measured.
  */
+import * as Maths from "../core/maths.ts";
 import { shapeOf } from "../ship/shape.ts";
 import type { MastId, ShipClass } from "../ship/types.ts";
 
@@ -41,7 +42,7 @@ export interface Shrouds {
 }
 
 export function shroudsOf(cls: ShipClass, mast: Exclude<MastId, "bowsprit">): Shrouds {
-  const s = SHROUDS_OF[cls.id] ?? { legs: 5, inches: 7 * (cls.hull.displacement / 340_000) ** 0.18 };
+  const s = SHROUDS_OF[cls.id] ?? { legs: 5, inches: 7 * Maths.pow(cls.hull.displacement / 340_000, 0.18) };
   const shape = shapeOf(cls), m = shape.masts.find((x) => x.id === mast), strength = ropeStrength(s.inches) * CABLE_LAID;
   return { legs: s.legs, strength, length: Math.max(3, HOUNDS * ((m?.tops[0] ?? 12) - shape.hull.rail)), setUp: SET_UP * strength };
 }
@@ -51,7 +52,7 @@ export function shroudsOf(cls: ShipClass, mast: Exclude<MastId, "bowsprit">): Sh
  * lengths grow, its pull rises in a straight line with the stretch, and the push is what of that pull is across.
  */
 export function pressed(s: Shrouds, up: number, aside: number): { push: number; pull: number; parts: boolean } {
-  const a = Math.min(s.length - 0.5, Math.max(0.5, up)), b = s.length - a, la = Math.hypot(a, aside), lb = Math.hypot(b, aside);
+  const a = Math.min(s.length - 0.5, Math.max(0.5, up)), b = s.length - a, la = Maths.hypot(a, aside), lb = Maths.hypot(b, aside);
   const pull = s.setUp + ((la + lb - s.length) / (SHROUD_STRETCH * s.length)) * (s.strength - s.setUp);
   return { push: SHARE * pull * (aside / la + aside / lb), pull, parts: pull > s.strength };
 }
@@ -65,13 +66,13 @@ const FIR = 32e6;
 /**
  * What bending a round spar bears (N m) where it is held: `thick` its thickness there (m).
  */
-export const bendingBears = (thick: number): number => FIR * (Math.PI / 32) * thick ** 3;
+export const bendingBears = (thick: number): number => FIR * (Math.PI / 32) * Maths.pow(thick, 3);
 
 /**
  * The part of a level push that bends a spar: `ahead` is what of it is along the ship, `across` athwart her, `slope` how steeply the spar rises (its rise
  * for each metre forward). What is along the spar itself only thrusts it home.
  */
 export function bendingPart(ahead: number, across: number, slope: number): number {
-  const along = ahead / Math.hypot(1, slope);
+  const along = ahead / Maths.hypot(1, slope);
   return Math.sqrt(Math.max(0, ahead * ahead + across * across - along * along));
 }

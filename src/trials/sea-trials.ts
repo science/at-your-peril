@@ -2,6 +2,7 @@
  * Sea trials: measure the running simulation the way a ship's performance was measured at sea.
  * Used by calibration, by tests, and by the sailing master (polars for choosing tacking angles).
  */
+import * as Maths from "../core/maths.ts";
 import { toRad } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { knots, toKnots } from "../core/units.ts";
@@ -151,7 +152,7 @@ export function bestUpwind(rows: SteadyResult[]): { twa: number; madeGoodAngle: 
   let best = { twa: 0, madeGoodAngle: 0, vmgKn: -Infinity, speedKn: 0 };
   for (const r of rows) {
     const made = Math.abs(r.twa) + r.leewayDeg;
-    const vmg = r.speedKn * Math.cos(toRad(made));
+    const vmg = r.speedKn * Maths.cos(toRad(made));
     if (vmg > best.vmgKn) best = { twa: Math.abs(r.twa), madeGoodAngle: made, vmgKn: vmg, speedKn: r.speedKn };
   }
   return best;

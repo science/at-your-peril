@@ -13,6 +13,7 @@
  * it stopped at any time, and once stopped by him the master does not put a man back until she has been
  * in deep water (Decided here, question 7).
  */
+import * as Maths from "../core/maths.ts";
 import { numberWords } from "../core/words.ts";
 import { CABLE, toKnots } from "../core/units.ts";
 import { bottomAt, chartSays, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
@@ -164,7 +165,7 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
     if (lead.once.stopped) stopLead(world, v);
     else delete v.lead;
   }
-  const kn = toKnots(Math.hypot(v.ship.u, v.ship.v));
+  const kn = toKnots(Maths.hypot(v.ship.u, v.ship.v));
   if (kn > LEAD_KN) {
     if (!lead.tooFast) events.push({ t: world.t, type: "LeadTooFast", significance: 1, data: { kn } });
     lead.tooFast = true;
@@ -245,7 +246,7 @@ function nearingPlace(world: World, v: Vessel): boolean {
   const o = v.order;
   if (v !== ours(world) || o?.status !== "active" || o.spec.kind !== "make-for") return false;
   const p = placeTarget(world, o.spec.target);
-  return !!p && Math.hypot(v.ship.x - p.x, v.ship.y - p.y) <= NEARING_PLACE;
+  return !!p && Maths.hypot(v.ship.x - p.x, v.ship.y - p.y) <= NEARING_PLACE;
 }
 
 /** How often the master looks at the chart about where he reckons her for the lead (s). */
@@ -265,7 +266,7 @@ function leastWithinDoubt(world: World, v: Vessel): number {
   for (const r of doubt > 0 ? [doubt / 2, doubt] : []) {
     for (let k = 0; k < 16; k++) {
       const a = (k * Math.PI) / 8;
-      least = Math.min(least, chartSays(world, { x: at.x + Math.sin(a) * r, y: at.y + Math.cos(a) * r }));
+      least = Math.min(least, chartSays(world, { x: at.x + Maths.sin(a) * r, y: at.y + Maths.cos(a) * r }));
     }
   }
   v.leadLook = { t: world.t, least };

@@ -3,6 +3,7 @@
  * the first lieutenant on the boats' pull and the enemy's guns, by the figures of the written orders, and the master on what water she has nearer in.
  * By docs/references/period-language.md. Invented.
  */
+import * as Maths from "../core/maths.ts";
 import { ALARM_RANGE, REACH } from "../orders/battery-commander.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
 import { colours } from "../orders/colours.ts";
@@ -25,7 +26,7 @@ export function royalistsAnswer(world: World): string {
   return `${count}, sir, under M. de Kergoat, and fit to go. ${most < all ? `I'd send no more than ${countWords(most)} of them with the party` : "I'd send all of them with the party"}: they know the country, and speak as its people do.`;
 }
 
-const apart = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.y - b.y);
+const apart = (a: Pt, b: Pt): number => Maths.hypot(a.x - b.x, a.y - b.y);
 /** "about 4½ miles", without the bearing. */
 const far = (world: World, a: Pt, b: Pt): string => bearingWords(world, a, b).replace(/^.*, about /, "about ");
 

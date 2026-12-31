@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-31: the game does its own sines and powers (T296)
+
+What the standard leaves to each browser in `Math` (`sin`, `exp`, `pow`, `hypot` and the like) is done by `src/core/maths.ts`, and nothing in `src` may call `Math`'s own.
+
+- **By Node's own methods, and not by a small package,** so that the digits are those the game has always had here. A package of other methods would have been as true, and would have changed every game, table and golden hash once. Records and saves made in Node before this play as they did. A day at sea kept by a browser before it may fall out otherwise when it is taken up, and the player is told so.
+- **All of `src`,** and not only what the world's step reaches: a level's beginning is laid in `cli`, and what the captain is told in `present`, and a rule with no exceptions is easier to keep.
+- **`** 2` may stand;** any other power is `Maths.pow`. Browsers agree on a square, and not on a cube.
+- **Changing a method there changes the game:** then `ENGINE_VERSION` and every sail table go with it.
+
 ## 2026-12-30: whose question a yes answers
 
 Decided in mending what three newcomers met in the pilot's channel (`mission-2-newcomer-3.md`). A plain yes goes to the officer who spoke last. When two are waiting, the page's buttons have a name in them, and the captain may answer either by name. A question of whether to run time on is void as soon as an officer has asked something: two officers' questions had been taken for it, and a ship was lost to the tide by it. In the pilot's channel `next` puts a question asked in that moment once more before the night runs on, for the tide does not wait; everywhere else it is as it was.

@@ -12,6 +12,7 @@
  * due). A vessel an order is about is watched besides, from the order's own knowledge of her, so
  * the crew can be stepped without a world. No chance is drawn.
  */
+import * as Maths from "../core/maths.ts";
 import type { Pt } from "../core/relative.ts";
 import { createEstimate, observe, SIGHT_EVERY, type VesselEstimate } from "./estimate.ts";
 
@@ -77,7 +78,7 @@ export function stepWatch(watch: Watch, us: Pt, dt: number, also: readonly (Sigh
     if (seen.has(her.id)) return;
     seen.add(her.id);
     const r = reckoningOf(watch, her.id);
-    if (r.at && Math.hypot(her.x - r.at.x, her.y - r.at.y) > LEAP * Math.max(SIGHT_EVERY, watch.t - r.at.t)) { r.est = createEstimate(); r.track = []; }
+    if (r.at && Maths.hypot(her.x - r.at.x, her.y - r.at.y) > LEAP * Math.max(SIGHT_EVERY, watch.t - r.at.t)) { r.est = createEstimate(); r.track = []; }
     r.at = { x: her.x, y: her.y, t: watch.t };
     observe(r.est, watch.t, us, her);
     if (r.est.ready && watch.t - (r.track[r.track.length - 1]?.t ?? -Infinity) >= TRACK_EVERY - 1e-9) {

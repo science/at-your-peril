@@ -9,6 +9,7 @@
  * are charted, and the pencil where the ship believed things were. No world coordinates and no
  * origin are sent, so the page cannot place anything the chart does not hold.
  */
+import * as Maths from "../core/maths.ts";
 import { aimsInHand } from "./aims-in-hand.ts";
 import { BOTTOM_LETTERS, type Bottom } from "../coast/coast.ts";
 import type { PilotNote } from "../coast/pilot-notes.ts";
@@ -117,7 +118,7 @@ function sheetOf(points: LatLon[], marginM = MARGIN): ChartSheet | null {
   if (!points.length) return null;
   const margin = marginM / 1852 / 60; // in degrees of latitude
   const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
-  const midLat = (Math.min(...lats) + Math.max(...lats)) / 2, lonMargin = margin / Math.cos((midLat * Math.PI) / 180);
+  const midLat = (Math.min(...lats) + Math.max(...lats)) / 2, lonMargin = margin / Maths.cos((midLat * Math.PI) / 180);
   const down = (x: number) => Math.floor(x * 60) / 60, up = (x: number) => Math.ceil(x * 60) / 60;
   return { south: down(Math.min(...lats) - margin), north: up(Math.max(...lats) + margin), west: down(Math.min(...lons) - lonMargin), east: up(Math.max(...lons) + lonMargin) };
 }
@@ -135,7 +136,7 @@ function trimmed(world: World, points: LatLon[]): ChartSheet | null {
 const departureOf = (world: World) => world.reckoned?.departure ?? reckonedOf(world);
 
 /** Metres between two latitudes and longitudes, near enough for a sheet. */
-const distance = (a: LatLon, b: LatLon) => Math.hypot((a.lat - b.lat) * 60 * NAUTICAL_MILE, (a.lon - b.lon) * 60 * NAUTICAL_MILE * Math.cos((a.lat * Math.PI) / 180));
+const distance = (a: LatLon, b: LatLon) => Maths.hypot((a.lat - b.lat) * 60 * NAUTICAL_MILE, (a.lon - b.lon) * 60 * NAUTICAL_MILE * Maths.cos((a.lat * Math.PI) / 180));
 
 export function chartFrame(world: World): ChartFrame {
   // The places the level's orders name are on the chart in ink, as a chart names its coves and points (the landing at

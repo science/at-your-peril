@@ -6,6 +6,7 @@
  * shifts (the user's rule: the hoy stands in for a larger ship, and the chase must always be
  * winnable). Nothing here draws from the random stream.
  */
+import * as Maths from "../core/maths.ts";
 import type { SeaObject } from "./objects.ts";
 
 const TURN_RATE = 3; // deg/s: bearing away from head to wind onto her course
@@ -47,7 +48,7 @@ export function velocityOf(o: Pick<SeaObject, "heading" | "motion">): { east: nu
   const m = o.motion;
   if (!m || m.state !== "under way") return { east: 0, north: 0 };
   const h = (o.heading * Math.PI) / 180;
-  return { east: m.speed * Math.sin(h), north: m.speed * Math.cos(h) };
+  return { east: m.speed * Maths.sin(h), north: m.speed * Maths.cos(h) };
 }
 
 /** One step: under way she turns toward her course (her angle off the wind blowing from `windFrom`, if she keeps one), gathers way, and is carried by the current. */

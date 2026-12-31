@@ -3,6 +3,7 @@
  * captain, the flaws each officer sees, and the leader's report on his return, in the form that went to the Gazette.
  * (The plan put them in src/exercise/raid-words.ts; the officers' names are the present layer's, so they are here.)
  */
+import * as Maths from "../core/maths.ts";
 import type { Battery } from "../orders/battery.ts";
 import type { CouncilItem } from "../orders/raid-council.ts";
 import { planSituation, councilFlaws, councilItems, councilOptions, councilTrips, inOneTrip, nextDark, placesHeWould, royalistsToGo, underTheGuns } from "../orders/raid-council.ts";
@@ -89,7 +90,7 @@ const FIVE = 5 * 60;
 /** How long the first of the party would lie on the beach for the rest (s), from where the master has her. */
 function beachWait(world: World, plan: RaidPlan): number {
   const place = placeOf(world, plan.place)!, me = reckonedOf(world);
-  const s = loadsOf(world, plan).slice(1).reduce((n, l) => n + (2 * Math.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + 2 * l.count * PER_HEAD.armed, 0);
+  const s = loadsOf(world, plan).slice(1).reduce((n, l) => n + (2 * Maths.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + 2 * l.count * PER_HEAD.armed, 0);
   return Math.max(FIVE, Math.round(s / FIVE) * FIVE); // nobody knows it to the minute
 }
 
@@ -140,7 +141,7 @@ export function boatGunsWords(d: Record<string, unknown>): string {
 
 /** Too far off for the boats: how long they would pull, and that he would stand in first (played on the page, 2026-12-30: the council sat four miles and a half off, and nobody spoke of it). */
 function longPull(world: World, plan: RaidPlan): string[] {
-  const place = placeOf(world, plan.place), at = reckonedOf(world), far = place ? Math.hypot(place.x - at.x, place.y - at.y) : 0;
+  const place = placeOf(world, plan.place), at = reckonedOf(world), far = place ? Maths.hypot(place.x - at.x, place.y - at.y) : 0;
   if (far <= NEAR_ENOUGH) return [];
   return [spoken("first-lieutenant", `It's a pull of ${pullWords(far)} from here, sir, and as long back again. I'd stand in nearer before I sent them. (belay; then make for the ${shortName(place!)})`)];
 }

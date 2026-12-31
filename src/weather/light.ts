@@ -7,6 +7,7 @@
  * about 400; the end of civil twilight (the sun 6 degrees down) about 3; the end of nautical twilight (12 down)
  * about a hundredth; a full moon high in a clear sky about a quarter; a clear starlit night about a thousandth.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { moonEcliptic, phaseOf, seenFrom, skyPlace, sunEcliptic } from "../core/sky.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -39,7 +40,7 @@ function blend(table: readonly [number, number][], x: number): number {
 }
 
 function sunLux(altitude: number): number {
-  return altitude < -18 ? 0 : 10 ** blend(SUN, altitude);
+  return altitude < -18 ? 0 : Maths.pow(10, blend(SUN, altitude));
 }
 
 /**
@@ -49,9 +50,9 @@ function sunLux(altitude: number): number {
  */
 function moonLux(altitude: number, fraction: number): number {
   if (altitude <= 0) return 0;
-  const i = (Math.acos(2 * fraction - 1) * 180) / Math.PI;
-  const dim = 10 ** (-0.4 * (0.026 * i + 4e-9 * i ** 4));
-  return FULL_MOON_LUX * dim * Math.sin((altitude * Math.PI) / 180);
+  const i = (Maths.acos(2 * fraction - 1) * 180) / Math.PI;
+  const dim = Maths.pow(10, -0.4 * (0.026 * i + 4e-9 * Maths.pow(i, 4)));
+  return FULL_MOON_LUX * dim * Maths.sin((altitude * Math.PI) / 180);
 }
 
 /** The light of the sky at a place and a moment (Unix ms); an overcast sky lets through a fifth of the moon and stars. */
@@ -78,14 +79,14 @@ export function luxAt(place: LatLon, ms: number, overcast = false): number {
 export const DAYLIGHT_LUX = 3;
 
 /** How far a ship can be made out by the light (nm), by log10 of the light (ESTIMATE; the plan's "Decided here" 1). */
-const NIGHT_RANGE: readonly [number, number][] = [[-4, 0.3], [-3, 0.6], [-1.7, 1.25], [-0.6, 2.5], [Math.log10(DAYLIGHT_LUX), 6]];
+const NIGHT_RANGE: readonly [number, number][] = [[-4, 0.3], [-3, 0.6], [-1.7, 1.25], [-0.6, 2.5], [Maths.log10(DAYLIGHT_LUX), 6]];
 
 /** A small thing (a boat) is made out at this share of a ship's night range. */
 export const SMALL_AT_NIGHT = 0.25;
 
 /** How far off a ship can be made out in this light (m); Infinity in daylight and civil twilight. */
 export function nightRange(lux: number): number {
-  return lux >= DAYLIGHT_LUX ? Infinity : blend(NIGHT_RANGE, Math.log10(Math.max(lux, 1e-6))) * NAUTICAL_MILE;
+  return lux >= DAYLIGHT_LUX ? Infinity : blend(NIGHT_RANGE, Maths.log10(Math.max(lux, 1e-6))) * NAUTICAL_MILE;
 }
 
 /** Whether lights can be seen at all: the sky darker than civil twilight's end. */

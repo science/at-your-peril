@@ -5,6 +5,7 @@
  * And the master's offer that follows from it, in every level: with the wind off the bank, sail presses her off it, over the ground and by heeling
  * her, so that her keel draws less; with the wind on to it, sail drives her further on, and he would have it off her.
  */
+import * as Maths from "../core/maths.ts";
 import { depthAt } from "../coast/coast.ts";
 import { norm180 } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
@@ -21,7 +22,7 @@ const rad = (d: number) => (d * Math.PI) / 180;
 /** The water by the lead at a boat's reach from either side of her and either end (m). */
 export function waterAbout(world: World, v: Vessel): Record<"larboard" | "starboard" | "ahead" | "astern", number> {
   const { x, y, heading } = v.ship, { lwl, beam } = v.cls.hull;
-  const at = (deg: number, m: number) => Math.max(0, depthAt(world, { x: x + m * Math.sin(rad(heading + deg)), y: y + m * Math.cos(rad(heading + deg)) }));
+  const at = (deg: number, m: number) => Math.max(0, depthAt(world, { x: x + m * Maths.sin(rad(heading + deg)), y: y + m * Maths.cos(rad(heading + deg)) }));
   return { larboard: at(-90, beam / 2 + OUTSIDE), starboard: at(90, beam / 2 + OUTSIDE), ahead: at(0, lwl / 2 + OUTSIDE), astern: at(180, lwl / 2 + OUTSIDE) };
 }
 
@@ -41,7 +42,7 @@ export function windOnBank(world: World, v: Vessel): "off" | "on" | null {
   const side = bankSide(world, v);
   if (!side) return null;
   // The way to the deep water, and the way the wind blows.
-  const deep = v.ship.heading + (side === "starboard" ? -90 : 90), c = Math.cos(rad(world.wind.meanDir + 180 - deep));
+  const deep = v.ship.heading + (side === "starboard" ? -90 : 90), c = Maths.cos(rad(world.wind.meanDir + 180 - deep));
   return Math.abs(c) < ALONG ? null : c > 0 ? "off" : "on";
 }
 

@@ -19,6 +19,7 @@
  * Nothing here reads an imported value at load: this module sits in the cycle world → known →
  * stages → signals → world.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -74,9 +75,9 @@ export function canMakeOut(world: World, from: Vessel, post: Post, target: Vesse
   const contrast = 0.02 + 0.98 * s.air;
   // The deck has a glass; the masthead too while an officer is up there with one (aloft.ts, T133).
   const gain = post === "deck" || glassAloft(world, from) ? GLASS : 1;
-  const dx = from.ship.x - target.ship.x, dy = from.ship.y - target.ship.y, range = Math.max(1, Math.hypot(dx, dy));
+  const dx = from.ship.x - target.ship.x, dy = from.ship.y - target.ship.y, range = Math.max(1, Maths.hypot(dx, dy));
   // Her aspect: our bearing from her, off her bow (0 to 180).
-  const off = Math.abs(norm180((Math.atan2(dx, dy) * 180) / Math.PI - target.ship.heading));
+  const off = Math.abs(norm180((Maths.atan2(dx, dy) * 180) / Math.PI - target.ship.heading));
   const needs = NEEDS[detail];
   if (contrast < needs.contrast) return false;
   const fills = (size: number) => size / range >= ARC(needs.arc) / gain;
@@ -174,13 +175,13 @@ function portSill(cls: ShipClass): number {
 /** Whether `from` lies within about two points of her bow or stern (her aspect hides her rig, her ports and her class). */
 export function endOnTo(from: Vessel, target: Vessel): boolean {
   const dx = from.ship.x - target.ship.x, dy = from.ship.y - target.ship.y;
-  const off = Math.abs(norm180((Math.atan2(dx, dy) * 180) / Math.PI - target.ship.heading));
+  const off = Math.abs(norm180((Maths.atan2(dx, dy) * 180) / Math.PI - target.ship.heading));
   return off < END_ON || off > 180 - END_ON;
 }
 
 /** What `v`'s people judge `her` to be now, from her range, the air and her aspect (character.ts, T133). */
 export function judgeFacts(world: World, v: Vessel, her: Vessel): JudgeFacts {
-  const range = Math.hypot(her.ship.x - v.ship.x, her.ship.y - v.ship.y);
+  const range = Maths.hypot(her.ship.x - v.ship.x, her.ship.y - v.ship.y);
   const role = world.convoy?.vessels.find((c) => c.id === her.id)?.role;
   const rig = rigWord(her.cls), character = characterOf(her.cls, role);
   const air = seeing(world, v, "deck", vesselTarget(her)).air;

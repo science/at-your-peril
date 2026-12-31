@@ -6,6 +6,7 @@
  * a halyard fouled so the hoist jams half-way, flags hoisted and lowered in a muddle. Each ruse after
  * the first may be seen through, by the brig captain's own dice.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { haulDown, hoistsOf, makeHoist } from "./signals.ts";
@@ -49,7 +50,7 @@ export interface Challenge {
 }
 
 /** What a ruse buys, used `before` times already: half again each time. */
-export const ruseTime = (ruse: Ruse, before: number): number => RUSE_TIME[ruse] / 2 ** before;
+export const ruseTime = (ruse: Ruse, before: number): number => RUSE_TIME[ruse] / Maths.pow(2, before);
 /** The chance that the `n`th ruse (from 1) is seen through. */
 export const seenThroughChance = (n: number): number => Math.max(0, (n - 1) * SEEN_STEP);
 

@@ -17,6 +17,7 @@
  *
  * Every limit here is an estimate from the research, tuned in R4.
  */
+import * as Maths from "../core/maths.ts";
 import type { Rng } from "../core/rng.ts";
 import type { CrewSkill, SailSpec, SailState, ShipClass, ShipState, TrimMode } from "../ship/types.ts";
 import { carryAwayRate } from "./rig-loads.ts";
@@ -106,7 +107,7 @@ export function canvasCheck(ship: ShipState, canvas: Record<string, CanvasStrain
   for (const [id, c] of Object.entries(canvas)) {
     const st = ship.sails[id];
     if (!st || st.split || st.lost || c.rate <= 0) continue;
-    if (rng.chance(1 - Math.exp(-c.rate * dt), `sail.split.${id}`)) {
+    if (rng.chance(1 - Maths.exp(-c.rate * dt), `sail.split.${id}`)) {
       st.split = true;
       st.letFly = false;
       out.push(id);

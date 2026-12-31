@@ -16,6 +16,7 @@
  * no figure for her yet (a vessel only just in sight) he leaves the helm and the sail as they are.
  * Her speed is held by the speed keeper.
  */
+import * as Maths from "../core/maths.ts";
 import { closestToWind } from "./helmsman.ts";
 import { norm180, norm360, POINT, toDeg } from "../core/angles.ts";
 import { CABLE, KNOT, toKnots } from "../core/units.ts";
@@ -275,17 +276,17 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // A ship lying to under bare poles drifts, and has no course: her beam is where her head puts it, not her drift (T191).
   const drifts = !!task.target.lyingTo && !task.target.boat;
   const course = est.speed! > 0.5 * KNOT && !drifts ? est.course! : task.target.heading;
-  const C = (course * Math.PI) / 180, f = { x: Math.sin(C), y: Math.cos(C) }, s = { x: Math.cos(C), y: -Math.sin(C) };
+  const C = (course * Math.PI) / 180, f = { x: Maths.sin(C), y: Maths.cos(C) }, s = { x: Maths.cos(C), y: -Maths.sin(C) };
   const offset = { ahead: (ship.x - her.x) * f.x + (ship.y - her.y) * f.y, starboard: (ship.x - her.x) * s.x + (ship.y - her.y) * s.y };
-  const range = Math.hypot(offset.ahead, offset.starboard);
+  const range = Maths.hypot(offset.ahead, offset.starboard);
   task.toUs = range > 1 ? { x: (ship.x - her.x) / range, y: (ship.y - her.y) / range } : { x: 0, y: 0 };
-  const H = (ship.heading * Math.PI) / 180, h = { x: Math.sin(H), y: Math.cos(H) };
+  const H = (ship.heading * Math.PI) / 180, h = { x: Maths.sin(H), y: Maths.cos(H) };
 
   if (!task.conned) {
     // Matching (the-con.md, K1; the user, 2026-12-07): her speed through the water as the watch has it, whatever we
     // steer, with so much over or under if he was told an amount. No distance is held and no place on her is kept:
     // her course is another order, and a station on her another again.
-    const herWay = Math.hypot(v.x - env.current.east, v.y - env.current.north);
+    const herWay = Maths.hypot(v.x - env.current.east, v.y - env.current.north);
     const want = herWay + (task.gainKn ?? 0) * KNOT;
     task.view = { point: null, want: Math.max(0, want) };
     events.push(...keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, want), dt, task.limits));
@@ -310,7 +311,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     const headway = est.speed! > 0.5 * KNOT && Math.abs(norm180(est.course! - herHead)) < 90;
     const frame = headway ? "course" : "bearing";
     const L = ((frame === "course" ? est.course! : 0) * Math.PI) / 180;
-    lf = { x: Math.sin(L), y: Math.cos(L) }; ls = { x: Math.cos(L), y: -Math.sin(L) };
+    lf = { x: Maths.sin(L), y: Maths.cos(L) }; ls = { x: Maths.cos(L), y: -Maths.sin(L) };
     const lo = { ahead: (ship.x - her.x) * lf.x + (ship.y - her.y) * lf.y, starboard: (ship.x - her.x) * ls.x + (ship.y - her.y) * ls.y };
     // The close's end, from where the line starts: in her course's frame; or on the true bearing, held as degrees from her head.
     const swingFrom = (from: number) => (frame === "course"
@@ -321,20 +322,20 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // (Only the line: the station's distance along it goes on from where it was.)
     if (task.frame !== undefined && task.frame !== frame && task.line && range > 1) {
       task.line = { ahead: lo.ahead / range, starboard: lo.starboard / range };
-      if (task.swing) task.swing = { ...swingFrom(toDeg(Math.atan2(task.line.starboard, task.line.ahead))), range0: task.range! };
+      if (task.swing) task.swing = { ...swingFrom(toDeg(Maths.atan2(task.line.starboard, task.line.ahead))), range0: task.range! };
     }
     task.frame = frame;
     if (!task.line) {
       task.line = range > 1 ? { ahead: lo.ahead / range, starboard: lo.starboard / range } : { ahead: -1, starboard: 0 };
       task.range = range;
-      if (task.mode === "close") task.swing = { ...swingFrom(toDeg(Math.atan2(task.line.starboard, task.line.ahead))), range0: range };
+      if (task.mode === "close") task.swing = { ...swingFrom(toDeg(Maths.atan2(task.line.starboard, task.line.ahead))), range0: range };
     }
     // Far off, before the swing begins, the line is the one we lie on now (T189). He steers for where she will be, on one
     // course: with the line of bearing he began on to work back to, 200 m off it at three miles swung his head 60 degrees
     // and he ran past it, and when she turned the line went round with her.
     if (task.swing && range > 1 && range > until + (task.swing.byHead ? SWING_OVER_STILL : SWING_OVER)) {
       task.line = { ahead: lo.ahead / range, starboard: lo.starboard / range };
-      task.swing = { ...swingFrom(toDeg(Math.atan2(task.line.starboard, task.line.ahead))), range0: range };
+      task.swing = { ...swingFrom(toDeg(Maths.atan2(task.line.starboard, task.line.ahead))), range0: range };
     }
     // The line swung by how far the close has come, and how fast it swings for each metre closed (rad/m).
     let swingRate = 0;
@@ -345,7 +346,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
       const to = task.swing.byHead ? from + norm180(herHead + task.swing.to - from) : task.swing.to;
       const done = span > 1 ? Math.max(0, Math.min(1, (start - task.range!) / span)) : 1;
       const b = ((from + (to - from) * done) * Math.PI) / 180;
-      task.line = { ahead: Math.cos(b), starboard: Math.sin(b) };
+      task.line = { ahead: Maths.cos(b), starboard: Maths.sin(b) };
       swingRate = span > 1 && done < 1 && task.range! <= start ? (((to - from) * Math.PI) / 180) / span : 0;
     }
     const sign = task.mode === "close" ? -1 : 1;
@@ -395,7 +396,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     const at = task.at && "bearing" in task.at ? task.at : { bearing: 180, range: CABLE };
     distance = at.range;
     const b = (at.bearing * Math.PI) / 180;
-    const ahead = Math.cos(b) * at.range, starboard = Math.sin(b) * at.range;
+    const ahead = Maths.cos(b) * at.range, starboard = Maths.sin(b) * at.range;
     point = { x: her.x + f.x * ahead + s.x * starboard, y: her.y + f.y * ahead + s.y * starboard };
     // From the other side of her, he goes under her stern first.
     const clear = task.target.halfBeam + 30;
@@ -408,7 +409,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // His station well to windward: he beats up to it under all her sail, going about as a master does
   // (the-merchant-masters.md, MM2), and keeps station by the helm once near it or once it is off the wind.
   // Closing an enemy, inside her guns' reach and her broadside's arc: no going about, which would show her our bow.
-  const inArc = !!task.quarter && range < task.quarter.reach && Math.abs(Math.abs(toDeg(Math.atan2(offset.starboard, offset.ahead))) - 90) <= HER_ARC;
+  const inArc = !!task.quarter && range < task.quarter.reach && Math.abs(Math.abs(toDeg(Maths.atan2(offset.starboard, offset.ahead))) - 90) <= HER_ARC;
   // (Nor does he beat up to it while he lies slow for her, holding the gauge: she is coming to him.)
   if (!inArc && !(task.letting && task.gauge) && closestToWind(1, env) > 0 && beatingUp(task, ship, env, crew.weatherliness.closeHauledTwa, point, est.speed!)) {
     if (!task.beating) { task.beating = true; release(ship, task.keeper); }
@@ -419,7 +420,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   if (task.beating) { task.beating = false; task.keeper.took = false; }
   // Closing on her he may carry sail to gain four knots on her. Nearly up with the station (by the rate he gains on it)
   // the sail is for her speed, taken in before he arrives. A station kept is never far enough off to want more than hers.
-  const toGo = Math.hypot(e.x, e.y), gv = { x: ship.u * h.x + env.current.east, y: ship.u * h.y + env.current.north };
+  const toGo = Maths.hypot(e.x, e.y), gv = { x: ship.u * h.x + env.current.east, y: ship.u * h.y + env.current.north };
   const gaining = toGo > 1 ? ((gv.x - base.x) * e.x + (gv.y - base.y) * e.y) / toGo : 0;
   // Nearly up with the end of the close, not with the station sliding just ahead of her (S6 step 2).
   const near = task.mode === "close" && nearlyUp(!!task.near, Math.max(toGo, toEnd), gaining);
@@ -432,7 +433,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const holding = (through: number) => Math.max(near ? Math.min(through, est.speed!) : through, inHand);
   // His steerage way kept, too: the least speed he holds, as in action (T80).
   const limits = inHand > 0 ? { ...task.limits, leastKn: Math.max(task.limits.leastKn ?? 0, BOAT_STEERAGE_KN) } : task.limits;
-  const corr = { x: e.x * K_CONN, y: e.y * K_CONN }, cm = Math.hypot(corr.x, corr.y), cap = MAX_CONN_KN * KNOT;
+  const corr = { x: e.x * K_CONN, y: e.y * K_CONN }, cm = Maths.hypot(corr.x, corr.y), cap = MAX_CONN_KN * KNOT;
   if (cm > cap) { corr.x *= cap / cm; corr.y *= cap / cm; }
   const want = { x: base.x + corr.x, y: base.y + corr.y };
   if (task.mode === "close" && task.line) {
@@ -453,14 +454,14 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // A vessel lying still: no course of hers to keep way along; he steers for the station.
   // A vessel making little way (a ship hove to, forereaching): he lies by her as by one lying still, and fills away to
   // close her again when she has drawn off (T141; crew/master.ts). With hysteresis, so that he does not hunt.
-  const slowest = Math.max(Math.hypot(base.x, base.y), est.speed!);
+  const slowest = Math.max(Maths.hypot(base.x, base.y), est.speed!);
   // Keeping a station on a vessel under sail, under a knot: he cannot hold his own ship so slow by spilling (T177).
   const sailing = letsHerDraw(task);
   task.lyingBy = slowest <= (sailing ? slowestHeld(task.limits.windKn) + (task.lyingBy ? SLOWEST_BAND_KN : 0) : task.lyingBy ? STILL_OUT_KN : STILL_KN) * KNOT;
   const still = lying || task.lyingBy;
   if (still) {
     if (lying) { want.x = corr.x; want.y = corr.y; }
-    const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(want.x, want.y))), ship, her, env, closestToWind(crew.weatherliness.closeHauledTwa, env));
+    const heading = offHerBow(inArc, norm360(toDeg(Maths.atan2(want.x, want.y))), ship, her, env, closestToWind(crew.weatherliness.closeHauledTwa, env));
     if (steerStation(crew, ship, env, heading, cls, inArc, dt)) return events;
     const off = Math.abs(norm180(heading - ship.heading));
     // By a ship lying to (T191), going to his station or back to it, he keeps way enough to turn, and to work to windward.
@@ -474,7 +475,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     // Following a vessel that lowers her sails ahead of us, he heaves to at once, whatever way is on: it is
     // the quickest way to stop her, and the vessel lies in our path.
     // Still short of his station with way on, he heaves to when the way she will carry brings her there.
-    const short = Math.hypot(point.x - ship.x, point.y - ship.y);
+    const short = Maths.hypot(point.x - ship.x, point.y - ship.y);
     // Back with her after filling away to close her (she had drawn off): he heaves to again, and says nothing of it.
     const again = !!task.refilled && task.reported;
     if (again) task.reported = false;
@@ -509,7 +510,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   if (lets && !was) task.gauge = windwardOf(ship, her, env.wind.dir) > 0;
   const gauge = !!task.gauge;
   // Lying slow for her he keeps her own course: the close's way, with its push toward her, points astern of us.
-  const bm = Math.hypot(way.x, way.y), bu = lets && gauge ? f : bm > 0.3 * KNOT ? { x: way.x / bm, y: way.y / bm } : f;
+  const bm = Maths.hypot(way.x, way.y), bu = lets && gauge ? f : bm > 0.3 * KNOT ? { x: way.x / bm, y: way.y / bm } : f;
   const bn = { x: bu.y, y: -bu.x };
   let along = want.x * bu.x + want.y * bu.y, across = want.x * bn.x + want.y * bn.y;
   along = lets && gauge ? SLOW_KN * KNOT : Math.max(along, MIN_WAY_KN * KNOT);
@@ -518,12 +519,12 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   if (lets && gauge) across = clamp((e.x * bn.x + e.y * bn.y) * K_CONN, MAX_CONN_KN * KNOT);
   // In action he keeps her way (T80): wanting less along her course than that, he sheers off it rather than slow, out
   // from her unless the station lies the other way, and back again, no more than SHEER_OFF.
-  const least = (limits.leastKn ?? 0) * KNOT, sheer = least > 0 && !lets && Math.hypot(along, across) < least;
+  const least = (limits.leastKn ?? 0) * KNOT, sheer = least > 0 && !lets && Maths.hypot(along, across) < least;
   if (sheer) {
     const side = Math.abs(across) > 0.2 * KNOT ? Math.sign(across) : Math.sign(offset.starboard * (bn.x * s.x + bn.y * s.y)) || 1;
     across = side * Math.sqrt(least * least - along * along);
   }
-  const most = Math.tan(((sheer ? SHEER_OFF : MOST_OFF) * Math.PI) / 180) * Math.max(along, MIN_WAY_KN * KNOT);
+  const most = Maths.tan(((sheer ? SHEER_OFF : MOST_OFF) * Math.PI) / 180) * Math.max(along, MIN_WAY_KN * KNOT);
   across = Math.max(-most, Math.min(most, across));
   // (Toward her: closing, the station waits by our ship, and it is she who is coming.)
   const kept = lets && !gauge ? { x: -task.toUs!.x * (est.speed! + MAX_CONN_KN * KNOT), y: -task.toUs!.y * (est.speed! + MAX_CONN_KN * KNOT) }
@@ -534,9 +535,9 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const far = Math.max(0, Math.min(1, (toGo - FAR_FROM) / (FAR_TO - FAR_FROM)));
   const a = task.mode === "station" && !lets && !inArc ? slow * far : 0;
   const go = a > 0 ? { x: kept.x * (1 - a) + want.x * a, y: kept.y * (1 - a) + want.y * a } : kept;
-  const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(go.x, go.y))), ship, her, env, closestToWind(crew.weatherliness.closeHauledTwa, env));
+  const heading = offHerBow(inArc, norm360(toDeg(Maths.atan2(go.x, go.y))), ship, her, env, closestToWind(crew.weatherliness.closeHauledTwa, env));
   if (steerStation(crew, ship, env, heading, cls, inArc, dt)) return events;
-  const speed = lets && gauge ? MIN_WAY_KN * KNOT : Math.hypot(go.x, go.y); // lying slow for her: steerage way, no more
+  const speed = lets && gauge ? MIN_WAY_KN * KNOT : Maths.hypot(go.x, go.y); // lying slow for her: steerage way, no more
   const off = Math.abs(norm180(heading - ship.heading));
   const through = off > 45 || lets ? speed : go.x * h.x + go.y * h.y;
   const u = through - (env.current.east * h.x + env.current.north * h.y);
@@ -545,8 +546,8 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     if (x.type === "SpeedBeyond" && x.why === "heels" && task.rateKn === undefined && task.mode === "close") continue; // closing as best he can: no remark
     events.push(x);
   }
-  const rel = Math.hypot(ship.u * h.x - v.x + env.current.east, ship.u * h.y - v.y + env.current.north);
-  return crossing ? events : [...events, ...onStation(task, Math.hypot(e.x, e.y), distance, range, rel, false, bySlow(task, est.speed!) ? AT_HER_SPEED_SLOW_KN : AT_HER_SPEED_KN)];
+  const rel = Maths.hypot(ship.u * h.x - v.x + env.current.east, ship.u * h.y - v.y + env.current.north);
+  return crossing ? events : [...events, ...onStation(task, Maths.hypot(e.x, e.y), distance, range, rel, false, bySlow(task, est.speed!) ? AT_HER_SPEED_SLOW_KN : AT_HER_SPEED_KN)];
 }
 
 /**
@@ -579,8 +580,8 @@ function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: numbe
  * her own tack to gather way, HOLD_ON_MOST at the most, counting the time.
  */
 export function standingOnForWay(task: StationTask | null, ship: ShipState, dt: number): boolean {
-  if (!task?.tackWayKn || Math.hypot(ship.u, ship.v) >= task.tackWayKn * KNOT) return false;
-  if (Math.hypot(task.target.x - ship.x, task.target.y - ship.y) <= HOLD_ON_BEYOND) return false;
+  if (!task?.tackWayKn || Maths.hypot(ship.u, ship.v) >= task.tackWayKn * KNOT) return false;
+  if (Maths.hypot(task.target.x - ship.x, task.target.y - ship.y) <= HOLD_ON_BEYOND) return false;
   if ((task.heldOn ?? 0) >= HOLD_ON_MOST) return false;
   task.heldOn = (task.heldOn ?? 0) + dt;
   return true;
@@ -638,7 +639,7 @@ export const DRAWN_OFF = CABLE / 2;
 export function stationDrawnOff(task: StationTask, ship: { x: number; y: number }, now: number): boolean {
   const her = task.target;
   // (Not a boat: lying by her he waits for her, and a boat recalled pulls to him.)
-  if (her.boat || (!her.lyingTo && Math.hypot(her.east, her.north) < 0.1 * KNOT)) return false;
+  if (her.boat || (!her.lyingTo && Maths.hypot(her.east, her.north) < 0.1 * KNOT)) return false;
   const off = offStation(task, ship);
   if (off === null) return false;
   if (her.lyingTo) return letsHerDraw(task) && off.dist > droppedOff(task) * (now - (task.layTo ?? 0) < LIES_FOR ? 2 : 1);
@@ -674,7 +675,7 @@ export function standsBack(task: StationTask, now: number): CrewEvent[] {
 
 /** Going back again and again to his station by a ship lying to or making a little way, the cries of the work and its being done are marked not to be told. */
 export function routine(task: StationTask | null, events: CrewEvent[]): CrewEvent[] {
-  if (!task || (task.goings ?? 0) < 2 || !(task.target.lyingTo || Math.hypot(task.target.east, task.target.north) < SLOW_TO_KN * KNOT)) return events;
+  if (!task || (task.goings ?? 0) < 2 || !(task.target.lyingTo || Maths.hypot(task.target.east, task.target.north) < SLOW_TO_KN * KNOT)) return events;
   return events.map((e) => (e.type === "ManoeuvrePhase" || e.type === "ManoeuvreCompleted" ? { ...e, quiet: true } : e));
 }
 
@@ -685,7 +686,7 @@ export function arrivedBy(task: StationTask, ship: ShipState): CrewEvent[] {
   // Hove to she cannot be put nearer it by the sail: within half its distance from her, and half a cable at most.
   if (off === null || off.dist >= Math.min(DRAWN_OFF, ("range" in task.at ? task.at.range : task.at.astern) / 2)) return [];
   task.reported = true;
-  return [{ type: "OnStation", mode: task.mode, range: Math.round(Math.hypot(task.target.x - ship.x, task.target.y - ship.y)) }];
+  return [{ type: "OnStation", mode: task.mode, range: Math.round(Maths.hypot(task.target.x - ship.x, task.target.y - ship.y)) }];
 }
 
 /** How far (m) the ship lies from her station by the vessel's head as it lies now, and how much of that is ahead along her course; null for a close or a separation. */
@@ -694,9 +695,9 @@ function offStation(task: StationTask, ship: { x: number; y: number }): { dist: 
   if (task.mode !== "station" || !task.at) return null;
   const hd = (her.heading * Math.PI) / 180;
   const b = "astern" in task.at ? Math.PI : (task.at.bearing * Math.PI) / 180, r = "astern" in task.at ? task.at.astern : task.at.range;
-  const p = { x: her.x + Math.sin(hd + b) * r, y: her.y + Math.cos(hd + b) * r };
+  const p = { x: her.x + Maths.sin(hd + b) * r, y: her.y + Maths.cos(hd + b) * r };
   const dx = p.x - ship.x, dy = p.y - ship.y;
-  return { dist: Math.hypot(dx, dy), ahead: dx * Math.sin(hd) + dy * Math.cos(hd) };
+  return { dist: Maths.hypot(dx, dy), ahead: dx * Maths.sin(hd) + dy * Maths.cos(hd) };
 }
 
 /** How near his station (m) he is on it: within a quarter of its distance from her, and 25 m at least. */
@@ -775,7 +776,7 @@ function bySlow(task: StationTask, herWay: number): boolean {
 /** Whether his station lies far enough to windward that he must beat up to it (with hysteresis). */
 function beatingUp(task: StationTask, ship: ShipState, env: Env, close: number, point: { x: number; y: number }, herWay: number): boolean {
   if (task.mode !== "station" && task.mode !== "close") return false;
-  const dist = Math.hypot(point.x - ship.x, point.y - ship.y);
+  const dist = Maths.hypot(point.x - ship.x, point.y - ship.y);
   // Lying by a vessel making a little way, nearer: she draws his station on as he sags to leeward of it, and slow
   // as he goes to lie by her he would never point up to it (T141).
   // So too by any vessel under two knots (T177): close-hauled on her tack at the least he can hold his ship to, he drew
@@ -807,7 +808,7 @@ function onStation(task: StationTask, off: number, distance: number, range: numb
 function astern(track: { x: number; y: number }[], her: { x: number; y: number }, f: { x: number; y: number }, distance: number) {
   let left = distance, from = her;
   for (let i = track.length - 1; i >= 0; i--) {
-    const p = track[i]!, d = Math.hypot(from.x - p.x, from.y - p.y);
+    const p = track[i]!, d = Maths.hypot(from.x - p.x, from.y - p.y);
     if (d >= left && d > 1e-6) {
       const u = { x: (from.x - p.x) / d, y: (from.y - p.y) / d };
       return { point: { x: from.x - u.x * left, y: from.y - u.y * left }, dir: u };

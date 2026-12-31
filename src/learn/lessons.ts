@@ -3,6 +3,7 @@
  * passed over or taken again, in any order. The words of the book follow docs/references/narrator-style-guide.md where they tell, and are a manual's where they
  * instruct: the landsman's word first, and the sea's beside it.
  */
+import * as Maths from "../core/maths.ts";
 import { courseName, norm180, norm360, POINT, toRad } from "../core/angles.ts";
 import type { Pt } from "../core/relative.ts";
 import { knots, toKnots } from "../core/units.ts";
@@ -266,7 +267,7 @@ const STOP: Lesson = {
 /** The place: so many metres south of the mark boat, a mile. */
 const PLACE_OFF = MILE, NEAR_PLACE = 2 * CABLE;
 const placeOf = (e: Eye): { x: number; y: number } => { const b = mark(e.w, "boat"); return { x: b.x, y: b.y - PLACE_OFF }; };
-const apart = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.hypot(a.x - b.x, a.y - b.y);
+const apart = (a: { x: number; y: number }, b: { x: number; y: number }): number => Maths.hypot(a.x - b.x, a.y - b.y);
 const waymarks = (e: Eye) => e.w.waypoints ?? [];
 /** The waypoint that will serve, if he has marked one. */
 const right = (e: Eye) => waymarks(e).find((p) => apart(p, placeOf(e)) <= NEAR_PLACE);
@@ -331,15 +332,15 @@ const goingBy = (v: Vessel, w: World): Pt => { const g = groundVelocity(v.ship, 
 /** Whether the man at the masthead will see her within the half hour: she going on as she is, and we on the course that the helmsman has been given. */
 function willRaise(e: Eye): boolean {
   const o = me(e.w).crew.helm.order, a = me(e.w).ship, b = her(e).ship, vb = goingBy(her(e), e.w), kn = knots(Math.max(speedKn(e.w), 6));
-  const va = o.kind === "course" ? { x: Math.sin(toRad(o.heading)) * kn, y: Math.cos(toRad(o.heading)) * kn } : goingBy(me(e.w), e.w);
-  for (let t = 0; t <= 1800; t += 60) if (Math.hypot(b.x - a.x + (vb.x - va.x) * t, b.y - a.y + (vb.y - va.y) * t) < 5 * MILE) return true;
+  const va = o.kind === "course" ? { x: Maths.sin(toRad(o.heading)) * kn, y: Maths.cos(toRad(o.heading)) * kn } : goingBy(me(e.w), e.w);
+  for (let t = 0; t <= 1800; t += 60) if (Maths.hypot(b.x - a.x + (vb.x - va.x) * t, b.y - a.y + (vb.y - va.y) * t) < 5 * MILE) return true;
   return false;
 }
 /** The course to meet her at seven knots, on a point of the compass, and never nearer the wind than the ship will lie. */
 function courseToMeet(e: Eye): number {
   const a = me(e.w).ship, b = her(e).ship, vb = goingBy(her(e), e.w), kn = knots(7);
   let t = 0;
-  for (let i = 0; i < 20; i++) t = Math.hypot(b.x + vb.x * t - a.x, b.y + vb.y * t - a.y) / kn;
+  for (let i = 0; i < 20; i++) t = Maths.hypot(b.x + vb.x * t - a.x, b.y + vb.y * t - a.y) / kn;
   const to = bearing(e.w, { x: b.x + vb.x * t, y: b.y + vb.y * t }), off = norm180(to - e.w.wind.meanDir);
   return norm360(Math.round((Math.abs(off) < 7 * POINT ? e.w.wind.meanDir + (off < 0 ? -7 : 7) * POINT : to) / POINT) * POINT);
 }
@@ -429,7 +430,7 @@ const GUNS: Lesson = {
       officer: { who: "first-lieutenant", words: "The people should be at quarters for this, sir." },
     };
     // Where she would pass it if she held on, and on which side.
-    const wide = d * Math.abs(Math.sin((off * Math.PI) / 180)), ahead = Math.abs(off) < 80, passes = ahead && wide > NEAR && wide < WIDE, out = wantedOut(v) > 0, side = out ? (wantedOut(v, "starboard") ? "starboard" : "larboard") : off >= 0 ? "starboard" : "larboard", hand = side === "starboard" ? "right" : "left";
+    const wide = d * Math.abs(Maths.sin((off * Math.PI) / 180)), ahead = Math.abs(off) < 80, passes = ahead && wide > NEAR && wide < WIDE, out = wantedOut(v) > 0, side = out ? (wantedOut(v, "starboard") ? "starboard" : "larboard") : off >= 0 ? "starboard" : "larboard", hand = side === "starboard" ? "right" : "left";
     if (!clearedForAction(e.w) && (passes || making(e.w, "cask")) && d > 4 * CABLE) return waitFor(e, "They are clearing for action. The cask is on her road, and will be there when they are ready.");
     if (clearedForAction(e.w) && !out) return {
       say: `The cask will pass on her ${hand} hand. Run out the guns on that side, which sailors call ${side}.`, line: `run out the ${side} guns`,
@@ -447,7 +448,7 @@ const GUNS: Lesson = {
     };
     if (!passes && ahead) {
       // Turned aside enough to leave it a cable off on the side whose guns are out.
-      const to = norm360(bearing(e.w, cask) + (side === "starboard" ? -1 : 1) * (Math.asin(Math.min(0.9, BY / d)) * 180) / Math.PI), course = Math.round(to / 5) * 5;
+      const to = norm360(bearing(e.w, cask) + (side === "starboard" ? -1 : 1) * (Maths.asin(Math.min(0.9, BY / d)) * 180) / Math.PI), course = Math.round(to / 5) * 5;
       return offWind(e.w, course) > 70
         ? { say: `The cask is right ahead, where no gun points. Turn a little aside, to leave it on her ${hand} hand.`, line: `steer ${String(norm360(course)).padStart(3, "0")}`, more: "Courses may be given in degrees, from 0 at north round by east, or by the points of the compass.", topic: "steering" }
         : { say: "There is no room to turn aside on that hand, with the wind where it is. Stand on past it, and come at it again from the other side.", line: "steer east", topic: "steering" };

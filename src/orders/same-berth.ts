@@ -10,6 +10,7 @@
  * The place is an anchorage (its `anchor`, level-orders.ts), or the one the anchoring was ordered for. Sent anywhere else, he gives the anchoring up as before; and to
  * the pilot's entry, which is the way of saying that she is to go in after all (channel-lie-outside.ts).
  */
+import * as Maths from "../core/maths.ts";
 import type { Pt } from "../core/relative.ts";
 import { CABLE } from "../core/units.ts";
 import type { AnchorId } from "../ship/ground-tackle.ts";
@@ -44,7 +45,7 @@ export function sameBerth(world: World, specs: readonly OrderSpec[]): SameBerth 
   if (going && samePlace(going.place, spec)) return keep(going);
   const anchorage = !!orderedPlace(world, spec.target)?.anchor, same = samePlace(c?.place, spec);
   if (!anchorage && !same) return null;
-  const at = madeForPoint(world, spec), within = (p: Pt, m: number): boolean => Math.hypot(p.x - at.x, p.y - at.y) <= m;
+  const at = madeForPoint(world, spec), within = (p: Pt, m: number): boolean => Maths.hypot(p.x - at.x, p.y - at.y) <= m;
   if (c && c.phase !== "veering") return same || (c.berth ? within(c.berth, BERTH) : within(hawseOf(v), HERE)) ? { how: "coming" } : keep(c);
   const down = tackleOf(v).find((a) => a.where === "down" && !a.lead && !a.dragging && a.work?.kind !== "slip");
   return down?.at && !weighingNow(v) && (same || within(down.at, BERTH)) ? { how: "there", anchor: down.id, name: spec.name } : null;

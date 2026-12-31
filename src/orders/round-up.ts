@@ -12,6 +12,7 @@
  *
  * The same rule brings her to when an anchor is ordered and she has no square sail set to back (anchors.ts, `roundTo`).
  */
+import * as Maths from "../core/maths.ts";
 import { pilotKnows } from "../coast/pilots-bay.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
@@ -57,7 +58,7 @@ const TOO_DEEP = 20 * FATHOM;
 const FALLEN = 30, STERNWAY = 0.15;
 
 type Pt = { x: number; y: number };
-const from = (p: Pt, heading: number, m: number): Pt => { const h = (heading * Math.PI) / 180; return { x: p.x + m * Math.sin(h), y: p.y + m * Math.cos(h) }; };
+const from = (p: Pt, heading: number, m: number): Pt => { const h = (heading * Math.PI) / 180; return { x: p.x + m * Maths.sin(h), y: p.y + m * Maths.cos(h) }; };
 
 /** The water he takes to be at a place, over what she wants (m): by the pilot in his own channel, else by the chart and the lead. Less than nothing, she would touch. */
 export function spare(world: World, v: Vessel, p: Pt): number {

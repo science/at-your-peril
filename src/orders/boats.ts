@@ -12,6 +12,7 @@
  * - Stove against the side, she is lost for the day: hoisting out, no vessel ever appears;
  *   hoisting in, the vessel is gone.
  */
+import * as Maths from "../core/maths.ts";
 import { eraseOf } from "./chart.ts";
 import { rangeTo } from "../core/relative.ts";
 import { boatOfficerOf, clearRope, mayHaulUp, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
@@ -497,7 +498,7 @@ export function holdBoat(world: World): Omit<GameEvent, "t">[] {
   if (!boat) { me.boatRope = null; return said; }
   if (rope.to) {
     const goal = rope.via ?? rope.to;
-    const dx = goal.x - rope.x, dy = goal.y - rope.y, d0 = Math.hypot(dx, dy), step = HAUL_IN * DT;
+    const dx = goal.x - rope.x, dy = goal.y - rope.y, d0 = Maths.hypot(dx, dy), step = HAUL_IN * DT;
     if (d0 <= step) { rope.x = goal.x; rope.y = goal.y; }
     else { rope.x += (dx / d0) * step; rope.y += (dy / d0) * step; }
     const turned = !!rope.via && d0 <= step;
@@ -858,7 +859,7 @@ function boatIs(world: World, id: string, busy: boolean): string | null {
     // Said as it is (ticket T24): her prize may have sailed off under her standing orders.
     const o = boatOfficerOf(boatVessel(world, id))!, prize = world.ships.find((v) => v.id === o.prize), boat = boatVessel(world, id)!;
     if (!prize) return `The ${name} is away, lying to`;
-    const r = Math.hypot(prize.ship.x - boat.ship.x, prize.ship.y - boat.ship.y);
+    const r = Maths.hypot(prize.ship.x - boat.ship.x, prize.ship.y - boat.ship.y);
     return r <= LYING_BY ? `The ${name} is lying by the ${prize.ship.name}` : `The ${name} is lying to, ${rangeWords(byEye(r / NAUTICAL_MILE))} from the ${prize.ship.name}`;
   }
   const recall = (me.hoists ?? []).some((h) => h.kind === "recall" && h.down === undefined) ? "; the recall is flying" : "";

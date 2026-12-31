@@ -16,6 +16,7 @@
  * He judges all of it from where the master reckons her, as the captain would see it on the chart, and never from the truth.
  * The figures marked ESTIMATE are decided here.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { headingToMake } from "../core/relative.ts";
 import { nearestOnSegment } from "../core/shapes.ts";
@@ -58,9 +59,9 @@ const SAND_IN = 3 * 3600;
 const SAND_LEAST = 80;
 const FATHOM = 1.8288;
 
-const rate = (c: Current) => Math.hypot(c.east, c.north) / KNOT;
-const towards = (c: Current) => norm360((Math.atan2(c.east, c.north) * 180) / Math.PI);
-const along = (c: Current, deg: number) => (c.east * Math.sin((deg * Math.PI) / 180) + c.north * Math.cos((deg * Math.PI) / 180)) / KNOT;
+const rate = (c: Current) => Maths.hypot(c.east, c.north) / KNOT;
+const towards = (c: Current) => norm360((Maths.atan2(c.east, c.north) * 180) / Math.PI);
+const along = (c: Current, deg: number) => (c.east * Maths.sin((deg * Math.PI) / 180) + c.north * Maths.cos((deg * Math.PI) / 180)) / KNOT;
 
 /** The nearest point of one of his notes to a point (world's plane). */
 export function nearestOf(world: World, n: PilotNote, p: Pt): Pt {
@@ -79,11 +80,11 @@ function chartPencilled(world: World): Seen | null {
 function nearHisGround(world: World): Seen | null {
   const v = ours(world), at = reckonedOf(world), s = v.ship, set = pilotSet(world, at), h = (s.heading * Math.PI) / 180;
   if (v.crew.moored) return null;
-  const over = { x: s.u * Math.sin(h) + s.v * Math.cos(h) + set.east, y: s.u * Math.cos(h) - s.v * Math.sin(h) + set.north };
+  const over = { x: s.u * Maths.sin(h) + s.v * Maths.cos(h) + set.east, y: s.u * Maths.cos(h) - s.v * Maths.sin(h) + set.north };
   let best: { n: PilotNote; d: number; to: Pt } | null = null;
   for (const n of world.pilot!.notes) {
     if (n.least === undefined) continue;
-    const to = nearestOf(world, n, at), d = Math.hypot(to.x - at.x, to.y - at.y);
+    const to = nearestOf(world, n, at), d = Maths.hypot(to.x - at.x, to.y - at.y);
     if (d > NEAR_GROUND + doubtMargin(world) || (best && d >= best.d)) continue;
     if (d > CABLE && (over.x * (to.x - at.x) + over.y * (to.y - at.y)) / d < CLOSING) continue;
     best = { n, d, to };
@@ -92,7 +93,7 @@ function nearHisGround(world: World): Seen | null {
   const { n, d, to } = best, covered = -(n.least ?? 0) < tideHeight(world, world.t, to);
   return noticed("pilots-ground", {
     grace: 0, matter: n.id, proposal: null,
-    facts: { name: n.name, kind: n.kind, nm: (d / NAUTICAL_MILE).toFixed(2), bearing: String(Math.round(norm360((Math.atan2(to.x - at.x, to.y - at.y) * 180) / Math.PI))), fathoms: String(Math.round(((n.least ?? 0) / FATHOM) * 4) / 4), covered: covered ? "yes" : "no" },
+    facts: { name: n.name, kind: n.kind, nm: (d / NAUTICAL_MILE).toFixed(2), bearing: String(Math.round(norm360((Maths.atan2(to.x - at.x, to.y - at.y) * 180) / Math.PI))), fathoms: String(Math.round(((n.least ?? 0) / FATHOM) * 4) / 4), covered: covered ? "yes" : "no" },
   });
 }
 
@@ -106,12 +107,12 @@ function setOff(world: World): Seen | null {
   if (helm.kind !== "course" || v.crew.route || (v.crew.manoeuvre && !v.crew.manoeuvre.done) || (spec && spec.kind !== "steer")) return null;
   const u = v.ship.u;
   if (u < KNOT) return null;
-  const h = (helm.heading * Math.PI) / 180, good = towards({ east: u * Math.sin(h) + set.east, north: u * Math.cos(h) + set.north });
+  const h = (helm.heading * Math.PI) / 180, good = towards({ east: u * Maths.sin(h) + set.east, north: u * Maths.cos(h) + set.north });
   if (Math.abs(norm180(good - helm.heading)) < OFF_COURSE) return null;
   // Laid into it for his channel, by the captain or the master: she goes down the line, which is what he would have.
   if (world.channel && Math.abs(norm180(good - world.channel.line)) < OFF_COURSE) return null;
   // The stream across her course faster than she goes, no heading makes it good.
-  const steer = Math.abs(set.east * Math.cos(h) - set.north * Math.sin(h)) >= u ? null : headingToMake(helm.heading, u, set);
+  const steer = Math.abs(set.east * Maths.cos(h) - set.north * Maths.sin(h)) >= u ? null : headingToMake(helm.heading, u, set);
   const wind = world.wind.meanDir + world.wind.veer, lies = steer !== null && Math.abs(norm180(wind - steer)) >= v.crew.weatherliness.closeHauledTwa;
   return noticed("set-off-course", { grace: 60, matter: `${Math.round(helm.heading)}|${tide}`, proposal: null, facts: { ...facts, course: String(Math.round(helm.heading)), good: String(Math.round(good)), ...(lies ? { steer: String(Math.round(steer!)) } : {}) } });
 }
@@ -120,7 +121,7 @@ function setOff(world: World): Seen | null {
 function turningAgainst(world: World): Seen | null {
   const v = ours(world), spec = v.order?.status === "active" ? v.order.spec : null, place = spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;
   if (!place) return null;
-  const at = reckonedOf(world), to = norm360((Math.atan2(place.x - at.x, place.y - at.y) * 180) / Math.PI), far = Math.hypot(place.x - at.x, place.y - at.y);
+  const at = reckonedOf(world), to = norm360((Maths.atan2(place.x - at.x, place.y - at.y) * 180) / Math.PI), far = Maths.hypot(place.x - at.x, place.y - at.y);
   const way = Math.max(1, toKnots(v.ship.u) + along(pilotSet(world, at), to)) * KNOT;
   if (along(pilotSet(world, at), to) < -SET_LEAST / 2) return null; // against her already
   for (let s = TURN_STEP; s <= TURN_WITHIN && s < far / way; s += TURN_STEP) {
@@ -139,10 +140,10 @@ function beachGrowing(world: World): Seen | null {
   if (friendsGone(world)) return null; // nobody is there to be put in to: "I'd put them in before the most of it goes" was said at a quarter to five of the men gone at half past seven (2026-12-30)
   if (!work || !place || !tides || tides.high - world.t > TOP_WITHIN || tides.high > tides.low) return null;
   const at = reckonedOf(world);
-  if (Math.hypot(place.x - at.x, place.y - at.y) > OFF_THE_BEACH) return null;
-  const a = ((place.seaward ?? 0) * Math.PI) / 180, sea = { x: place.x + 2500 * Math.sin(a), y: place.y + 2500 * Math.cos(a) };
+  if (Maths.hypot(place.x - at.x, place.y - at.y) > OFF_THE_BEACH) return null;
+  const a = ((place.seaward ?? 0) * Math.PI) / 180, sea = { x: place.x + 2500 * Maths.sin(a), y: place.y + 2500 * Maths.cos(a) };
   const top = waterEdge(world, sea, place, tides.high) ?? place, later = waterEdge(world, sea, place, tides.high + SAND_IN);
-  const sand = later ? Math.hypot(later.x - top.x, later.y - top.y) : 0;
+  const sand = later ? Maths.hypot(later.x - top.x, later.y - top.y) : 0;
   if (sand < SAND_LEAST) return null;
   return noticed("tide-against", { grace: 0, matter: "the beach", proposal: null, facts: { sand: String(Math.round(sand / FATHOM / 10) * 10), high: String(Math.round(tides.high)), by: String(Math.round(tides.high + SAND_IN)), off: work.how === "take-off" ? "yes" : "no" } });
 }
@@ -177,7 +178,7 @@ const TURNS_IN = 7 * 3600;
 export function pilotNow(world: World): PilotNow | null {
   const p = world.pilot;
   if (!p) return null;
-  const at = reckonedOf(world), bear = (q: Pt) => ({ bearing: norm360((Math.atan2(q.x - at.x, q.y - at.y) * 180) / Math.PI), nm: Math.hypot(q.x - at.x, q.y - at.y) / NAUTICAL_MILE });
+  const at = reckonedOf(world), bear = (q: Pt) => ({ bearing: norm360((Maths.atan2(q.x - at.x, q.y - at.y) * 180) / Math.PI), nm: Maths.hypot(q.x - at.x, q.y - at.y) / NAUTICAL_MILE });
   const place = world.shorePlaces?.[0] ?? world.levelOrders?.places?.[0], set = pilotSet(world, at), way = towards(set);
   let turns: number | undefined;
   for (let s = 600; s <= TURNS_IN && turns === undefined; s += 600) if (along(pilotSet(world, at, world.t + s), way) < 0) turns = world.t + s;

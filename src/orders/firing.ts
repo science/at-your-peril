@@ -35,6 +35,7 @@
  *   none it means ours. A ship's guns draw on her own chance (`rngOf`: the world's for ours), and what
  *   happens aboard another ship is told to her, not to our captain.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { nationOf } from "./colours.ts";
@@ -144,7 +145,7 @@ function laidOn(v: Vessel, g: GunSpec, target: Aimed): { at: Pt; close: boolean 
   if (rangeTo(port, target) > CLOSE + l.half) return { at: target, close: false };
   let at: Pt = target, off = Infinity, near = Infinity;
   for (let k = -10; k <= 10; k++) {
-    const p = { x: target.x + (k / 10) * l.half * Math.sin(h), y: target.y + (k / 10) * l.half * Math.cos(h) }, a = Math.abs(norm180(bearingTo(port, p) - square));
+    const p = { x: target.x + (k / 10) * l.half * Maths.sin(h), y: target.y + (k / 10) * l.half * Maths.cos(h) }, a = Math.abs(norm180(bearingTo(port, p) - square));
     near = Math.min(near, rangeTo(port, p));
     if (a < off) { off = a; at = p; }
   }
@@ -184,7 +185,7 @@ function portAt(v: Vessel, g: GunSpec, out = 0): Pt {
   const chase = v.guns?.state[g.id]?.chase;
   if (chase) return chasePortAt(v, g, chase, out);
   const h = (v.ship.heading * Math.PI) / 180, across = ((g.side === "starboard" ? 1 : -1) * (v.cls.hull.beam / 2 + out));
-  return { x: v.ship.x + g.x * Math.sin(h) + across * Math.cos(h), y: v.ship.y + g.x * Math.cos(h) - across * Math.sin(h) };
+  return { x: v.ship.x + g.x * Maths.sin(h) + across * Maths.cos(h), y: v.ship.y + g.x * Maths.cos(h) - across * Maths.sin(h) };
 }
 
 /**
@@ -444,7 +445,7 @@ export function sideToFight(world: World, v: Vessel = ours(world)): GunSide {
   // Becalmed there is no lee: the side she lies toward, however little (the agent's UAT, 2026-12-19).
   if (target && envOf(world, v.ship).wind.speed < BECALMED) return rel >= 0 ? "starboard" : "larboard";
   const from = (world.wind.meanDir * Math.PI) / 180;
-  const windOn = relativeBearing(v.ship, { x: v.ship.x + Math.sin(from), y: v.ship.y + Math.cos(from) });
+  const windOn = relativeBearing(v.ship, { x: v.ship.x + Maths.sin(from), y: v.ship.y + Maths.cos(from) });
   return windOn < 0 ? "starboard" : "larboard"; // the side away from the wind
 }
 
@@ -681,10 +682,10 @@ export function gunnerySeen(world: World, events: readonly GameEvent[], target: 
     if (e.type === "ShotsFired") for (const s of (e.data!.shots as Shot[]).filter((x) => x.target === target)) { fired.push(s.range); flights.push(s.flight ?? 0); }
     else if (e.type === "ShotStruck" && e.data!.by === v.id && e.data!.target === target && at) {
       const from = e.data!.from as Pt;
-      struck.push({ flight: Number(e.data!.flight), part: String(e.data!.part), range: Math.hypot(at.x - from.x, at.y - from.y) });
+      struck.push({ flight: Number(e.data!.flight), part: String(e.data!.part), range: Maths.hypot(at.x - from.x, at.y - from.y) });
     } else if (e.type === "ShotEffective" && e.data!.by === v.id && e.data!.target === target && at) {
       const from = e.data!.from as Pt;
-      effective.push({ flight: Number(e.data!.flight), range: Math.hypot(at.x - from.x, at.y - from.y) });
+      effective.push({ flight: Number(e.data!.flight), range: Maths.hypot(at.x - from.x, at.y - from.y) });
     }
   }
   // Guns fired since she cleared for action, still holding a charge or loading: those not fired keep theirs.
@@ -727,13 +728,13 @@ function friendsOf(world: World, v: Vessel, target: string): Vessel[] {
  * CARRIES_ON beyond the target.
  */
 export function fouledBy(world: World, v: Vessel, g: GunSpec, target: Pt & { id: string }, skill: number = gunSkill(v)): Vessel | null {
-  const from = portAt(v, g), dx = target.x - from.x, dy = target.y - from.y, length = Math.hypot(dx, dy);
+  const from = portAt(v, g), dx = target.x - from.x, dy = target.y - from.y, length = Maths.hypot(dx, dy);
   if (length <= 0) return null;
-  const ux = dx / length, uy = dy / length, spread = Math.tan((shotSpread(skill).line * SPREADS * Math.PI) / 180);
+  const ux = dx / length, uy = dy / length, spread = Maths.tan((shotSpread(skill).line * SPREADS * Math.PI) / 180);
   for (const f of friendsOf(world, v, target.id)) {
     const rx = f.ship.x - from.x, ry = f.ship.y - from.y, along = rx * ux + ry * uy;
     if (along <= 0 || along > length + CARRIES_ON) continue;
-    const h = (f.ship.heading * Math.PI) / 180, sin = Math.abs(Math.sin(h) * uy - Math.cos(h) * ux);
+    const h = (f.ship.heading * Math.PI) / 180, sin = Math.abs(Maths.sin(h) * uy - Maths.cos(h) * ux);
     const half = (f.cls.hull.lwl / 2) * sin + (f.cls.hull.beam / 2) * Math.sqrt(1 - sin * sin);
     if (Math.abs(rx * uy - ry * ux) - half < along * spread + FRIEND_MARGIN) return f;
   }
@@ -754,7 +755,7 @@ export type WarningAnswer = { ok: true; gun: string; seconds: number } | { ok: f
 /** The point a warning shot is laid on: a cable ahead of her, where she will be as it lands. */
 function warningPoint(her: Vessel, from: Pt, before: number = WARNING_AHEAD): Pt {
   const h = (her.ship.heading * Math.PI) / 180, flight = rangeTo(from, her.ship) / LEAD_SPEED, ahead = before + her.ship.u * flight;
-  return { x: her.ship.x + Math.sin(h) * ahead, y: her.ship.y + Math.cos(h) * ahead };
+  return { x: her.ship.x + Maths.sin(h) * ahead, y: her.ship.y + Maths.cos(h) * ahead };
 }
 
 /** The nearest a warning shot is laid ahead of her stem (m; ESTIMATE): clear of her, and no nearer (T83, item 4). */

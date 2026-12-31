@@ -5,6 +5,7 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import * as Maths from "../core/maths.ts";
 import { deckFightAnswer } from "./boarding-deck.ts";
 import { boatGunAnswer } from "./boat-gun-deck.ts";
 import { hurtAshore, soundFirst } from "../present/wounded-words.ts";
@@ -213,8 +214,8 @@ function makeOf(world: World, id: string): string {
   const led = (words: string) => (before ? `${before} ${words}` : words);
   /** How a point `dx`, `dy` m from her bears and how far off, as reckoned: "WSW, two points on the larboard bow, 6 cables off". */
   const reckoned = (dx: number, dy: number, about = "") => {
-    const b = (Math.atan2(dx, dy) * 180) / Math.PI;
-    return `${compassName(b)}, ${describeRelative(norm180(b - ship.heading))}, ${about}${rangeWords(byEye(Math.hypot(dx, dy) / NAUTICAL_MILE))} off`;
+    const b = (Maths.atan2(dx, dy) * 180) / Math.PI;
+    return `${compassName(b)}, ${describeRelative(norm180(b - ship.heading))}, ${about}${rangeWords(byEye(Maths.hypot(dx, dy) / NAUTICAL_MILE))} off`;
   };
   if (seen) {
     const range = seen.rangeCables === null ? `hull down, sir: too far off to judge ${fixed ? "its" : "her"} distance.` : `${rangeWords(seen.rangeCables / 10)} off, sir.`;
@@ -240,7 +241,7 @@ function makeOf(world: World, id: string): string {
   const last = `${away}: last seen bearing ${compassName(k.last.bearing)}, ${rangeWords(byEye(k.last.range / NAUTICAL_MILE))} off, ${agoWords(world.t - k.last.t)}.`;
   if (!k.figure || k.figure.speedKn < 0.75 || world.t - k.figure.t > RECKONS_HER) return last;
   const run = k.figure.speedKn * KNOT * (world.t - k.figure.t), c = (k.figure.course * Math.PI) / 180;
-  return `${last} On the course and speed I had for her she would bear ${reckoned(k.last.x + Math.sin(c) * run - here.x, k.last.y + Math.cos(c) * run - here.y, "about ")} now.`;
+  return `${last} On the course and speed I had for her she would bear ${reckoned(k.last.x + Maths.sin(c) * run - here.x, k.last.y + Maths.cos(c) * run - here.y, "about ")} now.`;
 }
 
 /** "What's the status of the cutter?" (boat-now.ts): what she is about; away on other work, how she bears; and a boat aboard or not to be told of, where they all are. */
@@ -273,7 +274,7 @@ export function sightAnswer(world: World): string {
     .map((k) => {
       // Where she was last seen, from where we are now: which way they went is what he asks (mission-1-newcomer.md).
       const at = reckonedOf(world), dx = k.last.x - at.x, dy = k.last.y - at.y;
-      return `${nameOf(world, k)}, last seen ${compassName((Math.atan2(dx, dy) * 180) / Math.PI)}, ${rangeWords(byEye(Math.hypot(dx, dy) / NAUTICAL_MILE))} from here, ${agoWords(world.t - k.last.t)}`;
+      return `${nameOf(world, k)}, last seen ${compassName((Maths.atan2(dx, dy) * 180) / Math.PI)}, ${rangeWords(byEye(Maths.hypot(dx, dy) / NAUTICAL_MILE))} from here, ${agoWords(world.t - k.last.t)}`;
     }); // after the colon, no capital (T81: "Lost to sight: The cutter")
   // Escaped, she is named here, once (ticket T30), in sight or not (T81).
   const gone = world.convoy?.vessels.filter((x) => x.state === "escaped" && !seen.some((m) => m.id === x.id) && spokenName(world, x.id) !== null).map((x) => spokenName(world, x.id)!) ?? [];
@@ -311,9 +312,9 @@ function positionFigures(world: World): string {
     ? { x: r.fix.x, y: r.fix.y, words: `the fix at ${clockTime(r.fix.t)} by ${r.fix.marks.length > 1 ? "cross bearings on" : "the pilot's eye, on"} ${list(r.fix.marks.map((id) => pointName(world, id)))}`, at: "at the fix" }
     : r?.departure ? { x: r.departure.x, y: r.departure.y, words: `our departure at ${clockTime(r.departure.t)}`, at: "at our departure" } : null;
   if (!from) return `${head}, at our departure.`;
-  const dx = at.x - from.x, dy = at.y - from.y, miles = Math.hypot(dx, dy) / NAUTICAL_MILE;
+  const dx = at.x - from.x, dy = at.y - from.y, miles = Maths.hypot(dx, dy) / NAUTICAL_MILE;
   if (miles < 0.05) return `${head}, ${from.at}.`;
-  return `${head}: ${miles.toFixed(1)} miles ${compassName(norm360((Math.atan2(dx, dy) * 180) / Math.PI))} of ${from.words}.`;
+  return `${head}: ${miles.toFixed(1)} miles ${compassName(norm360((Maths.atan2(dx, dy) * 180) / Math.PI))} of ${from.words}.`;
 }
 
 const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
@@ -1071,7 +1072,7 @@ function warningAnswer(world: World, target?: string): string[] {
       // She is named, and where she lies, so a shot laid on the wrong vessel is plain (the user's UAT, 2026-12-21).
       if (abeam) return [`${capital(named)} is too close aboard, sir: no gun will bear ahead of her and clear her stem. Open the distance a little, and one will.`];
       const off = Math.abs(norm180(relativeBearing(us.ship, her.ship)));
-      const far = rangeWords(byEye(Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y) / NAUTICAL_MILE));
+      const far = rangeWords(byEye(Maths.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y) / NAUTICAL_MILE));
       const lies = `she is ${off > 135 ? "astern of us" : off > 100 ? "abaft our beam" : "before our beam"}, ${far} off`;
       return [`No gun of ours will bear ahead of ${named}, sir: ${lies}. Put her on our beam, and a gun will bear.`];
     }
@@ -1108,7 +1109,7 @@ function engageAnswer(world: World, target?: string): string[] {
   // A struck ship is no target (ticket T20).
   if (world.convoy?.vessels.some((x) => x.id === her.id && (x.state === "struck" || x.state === "taken"))) return [`${capital(name)} has struck, sir.`];
   const fire = fireAnswer(world, "as-they-bear", undefined, her.id);
-  const reach = broadsideReach(us), range = Math.hypot(seen.x - us.ship.x, seen.y - us.ship.y);
+  const reach = broadsideReach(us), range = Maths.hypot(seen.x - us.ship.x, seen.y - us.ship.y);
   if (range <= reach) {
     // The master conning on another ship: an engage order on a new ship replaces the old, and he keeps her on our
     // beam, on the side we are on (ticket T20). The captain at the helm keeps it.

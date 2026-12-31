@@ -2,6 +2,7 @@
  * What is said and told of a night shut in among the sands (orders/shut-in.ts; docs/design/the-pilots-channel.md, "The field gun"): the first lieutenant's work, the French and
  * their gun as they are seen from the deck, what it did to her, and the ship lost. Speech by docs/references/period-language.md, the telling by narrator-style-guide.md. Invented.
  */
+import * as Maths from "../core/maths.ts";
 import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { rangeTo } from "../core/relative.ts";
@@ -55,7 +56,7 @@ export function shutInWords(d: Data): string | null {
 
 /** The gun opens: where the flash was. */
 export function gunOpensWords(world: World): string {
-  const b = fieldPiece(world)!, me = ours(world).ship, bearing = (Math.atan2(b.x - me.x, b.y - me.y) * 180) / Math.PI;
+  const b = fieldPiece(world)!, me = ours(world).ship, bearing = (Maths.atan2(b.x - me.x, b.y - me.y) * 180) / Math.PI;
   return `A flash on the beach, sir, ${compassWords(bearing)} of us! They've opened on us with the field-piece.`;
 }
 

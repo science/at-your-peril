@@ -20,6 +20,7 @@
  *
  * All the figures are ESTIMATES. Those of the guard and the picket were chosen before the raid was measured; the soldiers' time and the third were chosen to come to the user's figure. The half was chosen before it was measured, and was not altered.
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { lightsShow } from "../weather/light.ts";
 import type { Battery } from "./battery.ts";
@@ -74,7 +75,7 @@ export function watchPicket(world: World): GameEvent[] {
   if (!w || w.told || world.forecast || world.t % LOOKS !== 0) return [];
   const p = placeOf(world, w.picket.place), me = ours(world);
   if (!p) return [];
-  const off = Math.hypot(p.x - me.ship.x, p.y - me.ship.y), dark = lightsShow(lightNow(world));
+  const off = Maths.hypot(p.x - me.ship.x, p.y - me.ship.y), dark = lightsShow(lightNow(world));
   if (off > (dark ? FIRE_AT : MEN_AT)) return [];
   const made = dark ? lightClarity(world, { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") }, { x: p.x, y: p.y, range: FIRE_AT, height: 3 }) > 0 : placeInSight(world, p);
   if (!made) return [];

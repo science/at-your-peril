@@ -4,6 +4,7 @@
  * people have them (orders/night-fleet-watch.ts); our casks; and for the chart, which ships would take a light of ours for
  * their admiral's, by the first lieutenant's judgement. Nothing of a French captain's mind. It reads and draws no dice.
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
 import { POINT } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
@@ -96,7 +97,7 @@ function patrolSeen(world: World): NightSeen {
 /** A gun heard and not seen: on the horizon, on its bearing to the point. */
 function gunHeard(me: Pt, at: Pt, t: number): FlashSeen {
   const b = (Math.round(bearingTo(me, at) / POINT) * POINT * Math.PI) / 180;
-  return { what: "gun", t, dx: Math.sin(b) * HORIZON, dy: Math.cos(b) * HORIZON, heard: true };
+  return { what: "gun", t, dx: Maths.sin(b) * HORIZON, dy: Maths.cos(b) * HORIZON, heard: true };
 }
 
 /** A night on the cliff (the-cliff-path.md; the-pickup-watched.md): her officer's flashes from the sand and shots there, where the watch saw them. */

@@ -3,6 +3,7 @@
  * saw, each with its cause and its weight on their belief. The company's spirits are its view: the spirits the career
  * began with, and every entry's weight halved for each mission finished since it was written. Pure.
  */
+import * as Maths from "../core/maths.ts";
 import { personIn, type Career, type Treatment } from "./career.ts";
 
 /** An entry's weight is multiplied by this for each mission finished since it was written (ESTIMATE, the default). */
@@ -23,7 +24,7 @@ export function treated(c: Career, e: Omit<Treatment, "at">): Career {
 /** The company's spirits now: a small whole number, 0 ordinary, -3 to +3, rounded alike either side of nothing. */
 export function spiritsOf(c: Career): number {
   const now = finishedMissions(c);
-  const sum = (c.treatment ?? []).reduce((s, e) => s + e.by * TREATMENT_HALVES ** Math.max(0, now - e.at), c.spirits);
+  const sum = (c.treatment ?? []).reduce((s, e) => s + e.by * Maths.pow(TREATMENT_HALVES, Math.max(0, now - e.at)), c.spirits);
   const n = Math.sign(sum) * Math.round(Math.abs(sum));
   return Math.max(-SPIRITS_HELD, Math.min(SPIRITS_HELD, n)) || 0;
 }
@@ -36,7 +37,7 @@ export function moodCause(c: Career): { cause: string; by: number } | null {
   const now = finishedMissions(c);
   let best: { cause: string; by: number; w: number } | null = null;
   for (const e of c.treatment ?? []) {
-    const w = Math.abs(e.by * TREATMENT_HALVES ** Math.max(0, now - e.at));
+    const w = Math.abs(e.by * Maths.pow(TREATMENT_HALVES, Math.max(0, now - e.at)));
     if (w > 0 && (!best || w >= best.w)) best = { cause: e.cause, by: e.by, w };
   }
   return best && { cause: best.cause, by: best.by };

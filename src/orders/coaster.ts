@@ -13,6 +13,7 @@
  * only while she shelters, and hands her to the convoy as a merchant running for the offing once she is weighed.
  * Orders go through the order system and the anchors' own work (rule 2); in a forecast he gives none (rule 3).
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, type Pt } from "../core/relative.ts";
 import { CABLE, toKnots } from "../core/units.ts";
 import { norm180, norm360 } from "../core/angles.ts";
@@ -69,7 +70,7 @@ const MOST_ALLOWED = 30;
 /** He steers for a mark allowing for what sets her off it: the angle between her head and her track over the ground. */
 function steerFor(world: World, v: Vessel, c: Coaster, to: Pt): void {
   const g = groundVelocity(v.ship, streamAt(world, v.ship));
-  const made = Math.hypot(g.east, g.north) > 0.5 ? (Math.atan2(g.east, g.north) * 180) / Math.PI : v.ship.heading;
+  const made = Maths.hypot(g.east, g.north) > 0.5 ? (Maths.atan2(g.east, g.north) * 180) / Math.PI : v.ship.heading;
   const allow = Math.max(-MOST_ALLOWED, Math.min(MOST_ALLOWED, norm180(v.ship.heading - made)));
   const h = Math.round(norm360(bearingTo(v.ship, to) + allow));
   if (c.steering !== undefined && Math.abs(norm180(h - c.steering)) < STEER_STEP) return;
@@ -97,7 +98,7 @@ const lugsUp = (v: Vessel): string[] => LUGS.filter((id) => { const s = v.ship.s
 function roundingMark(world: World, v: Vessel, berth: Pt): Pt {
   if (!inGale(world) || !lugsUp(v).length) return berth;
   const from = ((world.wind.meanDir + world.wind.veer) * Math.PI) / 180;
-  return { x: berth.x + LOWERING_RUN * Math.sin(from), y: berth.y + LOWERING_RUN * Math.cos(from) };
+  return { x: berth.x + LOWERING_RUN * Maths.sin(from), y: berth.y + LOWERING_RUN * Maths.cos(from) };
 }
 
 /**
@@ -158,11 +159,11 @@ export function commandCoaster(world: World, v: Vessel): void {
   switch (c.phase) {
     case "standing-in": {
       // By the mark to windward first, then down to the berth.
-      if (c.via && Math.hypot(v.ship.x - c.via.x, v.ship.y - c.via.y) <= 2 * ARRIVE) delete c.via;
+      if (c.via && Maths.hypot(v.ship.x - c.via.x, v.ship.y - c.via.y) <= 2 * ARRIVE) delete c.via;
       if (c.via) return steerFor(world, v, c, c.via);
       const mark = roundingMark(world, v, c.berth);
       const within = mark === c.berth ? ARRIVE : ARRIVE + LOWERING_WAY;
-      if (Math.hypot(v.ship.x - mark.x, v.ship.y - mark.y) > within) return steerFor(world, v, c, mark);
+      if (Maths.hypot(v.ship.x - mark.x, v.ship.y - mark.y) > within) return steerFor(world, v, c, mark);
       c.phase = "lowering";
       return;
     }

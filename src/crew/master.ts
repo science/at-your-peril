@@ -7,6 +7,7 @@
  * far across the wind from the mark (a lane either side of the wind's line through it). Once
  * the mark can be fetched on the present tack, steer for it.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { stepAlongside, type AlongsideTask } from "./alongside.ts";
 import { arrivedBy, routine, standsBack, stationDrawnOff, stepStation, type StationTask } from "./station.ts";
@@ -247,7 +248,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
   stepWatch(crew.watch, ship, dt, [crew.station?.target, crew.herCourse?.target]);
   // Held fast on the ground she neither tacks nor wears, and there is nothing to con her by: he goes on with it when she floats. He called the hands about on the sand, and
   // then reported her in irons every half hour till the morning tide (a newcomer's play, 2026-12-28). A boat is rowed off.
-  const fast = !!ship.aground && !crew.boat && Math.hypot(ship.u, ship.v) < HELD_FAST;
+  const fast = !!ship.aground && !crew.boat && Maths.hypot(ship.u, ship.v) < HELD_FAST;
   if (fast && crew.manoeuvre && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   if (crew.manoeuvre) {
     events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt, cls, crew.manoeuvre.kind === "heave-to" && mainComing(crew.sails, ship, cls)));
@@ -305,7 +306,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
 }
 
 function stepBeat(crew: CrewState, task: BeatTask, ship: ShipState, env: Env, cls?: ShipClass): CrewEvent[] {
-  if (Math.hypot(task.mark.x - ship.x, task.mark.y - ship.y) < task.arrival) {
+  if (Maths.hypot(task.mark.x - ship.x, task.mark.y - ship.y) < task.arrival) {
     crew.task = null;
     setHelmOrder(crew.helm, { kind: "course", heading: ship.heading });
     return [{ type: "MarkReached" }];

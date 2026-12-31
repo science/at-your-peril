@@ -11,6 +11,7 @@
  * `npx tsx src/cli/career.ts service --save <new name>` begins a career that stands at the second mission, the first counted
  * as par by the game's own skip, so that the second may be played without the half hour of the first that a skip asks for.
  */
+import * as Maths from "../core/maths.ts";
 import { waiting } from "../exercise/hooks.ts";
 import { BACKGROUNDS, newCareer, type Career } from "../exercise/career.ts";
 import { skipMission } from "../exercise/standing.ts";
@@ -41,7 +42,7 @@ export function inspectCareer(c: Career): string[] {
   out.push("", "The people's treatment (K5; each weighs half as much for each mission finished since):");
   if (!c.treatment?.length) out.push("  (none)");
   for (const e of c.treatment ?? []) {
-    const now = e.by * TREATMENT_HALVES ** Math.max(0, finishedMissions(c) - e.at);
+    const now = e.by * Maths.pow(TREATMENT_HALVES, Math.max(0, finishedMissions(c) - e.at));
     out.push(`  ${e.kind.padEnd(10)} ${signed(e.by)} now ${now.toFixed(2)}: ${e.cause} (after mission ${e.at})`);
   }
   const m = c.money;

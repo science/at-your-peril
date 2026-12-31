@@ -3,6 +3,7 @@
  * men loading the comrades into the boat ahead of themselves"), and where their officer is. Each thing is told once in the night, by somebody who can have seen it: from the deck with a glass while there is light, or by the
  * officer of a boat that has come from there. The words are in present/wounded-words.ts.
  */
+import * as Maths from "../core/maths.ts";
 import { boatName, boatOfficerName } from "./boats.ts";
 import { boatOfficerOf, type Said } from "./boat-officer.ts";
 import { momentOf } from "./clarity.ts";
@@ -43,7 +44,7 @@ export function goesWithHer(f: Ferried): { with?: true } {
 /** Or she goes at the captain's order, with no count to tell it by. */
 export function goesByOrder(world: World, f: Ferried): Said[] {
   if (f.leader !== "aboard") return [];
-  const me = ours(world), by = (id: string, at: { x: number; y: number }) => (Math.hypot(at.x - me.ship.x, at.y - me.ship.y) < ALONGSIDE ? id : undefined);
+  const me = ours(world), by = (id: string, at: { x: number; y: number }) => (Maths.hypot(at.x - me.ship.x, at.y - me.ship.y) < ALONGSIDE ? id : undefined);
   const id = shuttles(f).map((x) => { const b = shuttleOf(f, x)!; return b.stage === "in" && !b.then ? by(x, b) : undefined; }).find(Boolean)
     ?? world.ships.slice(1).map((v) => { const l = boatOfficerOf(v)?.landing; return l && !l.done && !l.load && l.stage === "pulling" ? by(v.id, v.ship) : undefined; }).find(Boolean);
   if (!id) return [];

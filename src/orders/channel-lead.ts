@@ -13,6 +13,7 @@
  * She comes back when she is called, or of herself once the ship is over the bar. The pilot stays aboard: a seaman needs none to pull down a channel that he has come up (the user, 2026-12-29).
  * She is a vessel, and is pulled where this sends her (boat-at-work.ts); `x` and `y` say where she has come to. A ship that would run her down she pulls clear of. Figures marked ESTIMATE are decided here.
  */
+import * as Maths from "../core/maths.ts";
 import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { KNOT, YARD } from "../core/units.ts";
@@ -98,7 +99,7 @@ export function lightsLie(world: World): LightsLie | null {
   return { off, hand: norm180(square - me.heading) < 0 ? "larboard" : "starboard", toward: west ? "west" : "east", by, near: Math.max(ON_THE_LINE, far * DOUBT), open: Math.max(OPEN, 2 * far * DOUBT) };
 }
 /** One light by the compass is known to three quarters of a degree: so much to a side for each metre off. ESTIMATE. */
-const DOUBT = Math.tan((0.75 * Math.PI) / 180);
+const DOUBT = Maths.tan((0.75 * Math.PI) / 180);
 
 /** So near the line (m), nobody could say that the lights are not opposite. ESTIMATE: a degree or so, half-way between them. */
 export const ON_THE_LINE = 15;
@@ -110,7 +111,7 @@ export const ON_THE_LINE = 15;
 export function outCourse(world: World): number {
   const l = lightsLie(world), out = world.channel!.line + 180, helm = ours(world).crew.helm.order, wind = world.wind;
   if (!l) return norm360(out);
-  const across = l.toward === "west" ? -1 : 1, windward = Math.sin(((wind.meanDir - out) * Math.PI) / 180) * across < 0;
+  const across = l.toward === "west" ? -1 : 1, windward = Maths.sin(((wind.meanDir - out) * Math.PI) / 180) * across < 0;
   const back = helm.kind === "course" && norm180(helm.heading - out) * across > ACROSS;
   return norm360(out + (Math.abs(l.off) < (windward && !back ? l.open : l.near) ? 0 : across * 16.875));
 }
@@ -158,7 +159,7 @@ export function stepGuide(world: World): GameEvent[] {
     if (world.t >= g.ready!) { g.stage = "going"; delete g.ready; }
     return [];
   }
-  const away = () => Math.hypot(me.x - g.x, me.y - g.y), along = byTheLine(me).along;
+  const away = () => Maths.hypot(me.x - g.x, me.y - g.y), along = byTheLine(me).along;
   // Over the bar with the ship past her, or nearly, her work is done.
   if (g.stage !== "coming" && along <= OUT) g.stage = "coming";
   if (g.stage === "coming") {

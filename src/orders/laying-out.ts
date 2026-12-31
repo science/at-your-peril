@@ -4,6 +4,7 @@
  * laden pace, lets it go, and comes back as a recalled boat does. Swamped on the way, her people let it go where she
  * is. The anchor's side of it (when she takes it, where it went down) is anchors.ts's `launchLayOut`.
  */
+import * as Maths from "../core/maths.ts";
 import type { Pt } from "../core/relative.ts";
 import { toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
@@ -43,7 +44,7 @@ export function stepLayingOut(world: World, boat: Vessel, o: BoatOfficer): Said[
     if (waterBetween(me, boat) < SIDE_CLEAR) { pullOff(world, boat, o, me); return []; }
     l.stage = "pulling";
   }
-  const off = Math.hypot(l.to.x - s.x, l.to.y - s.y);
+  const off = Maths.hypot(l.to.x - s.x, l.to.y - s.y);
   if (off <= ARRIVE) { letGoHere(world, boat, o); return []; }
   pull(world, boat, o, l.to, off);
   return [];

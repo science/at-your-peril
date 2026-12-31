@@ -14,6 +14,7 @@
  *   begin again when the master has her alongside.
  * No chance is drawn.
  */
+import * as Maths from "../core/maths.ts";
 import { spokenName } from "./known.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -150,7 +151,7 @@ export function stepBoardPrize(world: World): GameEvent[] {
     return [ev(world, "PrizeBoarded", 0, { vessel: v.id, men: prizeCrewFor(v.cls), officer: shipPrizeOfficer(world), fromShip: true })];
   }
   if (b.phase === "clear") {
-    if (t >= b.next || Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > CLEAR_AT) world.boardPrize = null;
+    if (t >= b.next || Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > CLEAR_AT) world.boardPrize = null;
     return [];
   }
   // Across and taken (convoy.ts marks her so on PrizeBoarded): cast off. Her prize crew take in her sail and lie to.

@@ -8,6 +8,7 @@
  * - **The day:** on the sand when it breaks, she is seen by the whole of that shore, and the coast is warned of her (`Channel.seen`); and so she is afloat, if she is inside the bar yet (both the user, 2026-12-30).
  * - **Her end:** filled by her leaks; or in the daylight, when the morning's water has gone from the bar, or has fallen so far about her on the sand that nothing will bring her off.
  */
+import * as Maths from "../core/maths.ts";
 import { depthAt, tideTurns } from "../coast/coast.ts";
 import { rangeTo } from "../core/relative.ts";
 import { fieldPiece, drawHours, gunPlace, gunsBearing, gunServed, placeGun, FIELD_PIECE, type FieldGun } from "./field-gun.ts";
@@ -81,7 +82,7 @@ function atLowWater(world: World, n: ShutNight): void {
   const b = (sand.clear * Math.PI) / 180, ahead = Math.abs(((sand.clear - v.ship.heading + 540) % 360) - 180) <= 90;
   for (const a of tackleOf(v)) {
     if ((a.id !== "best-bower" && a.id !== "small-bower") || a.where === "down" || a.where === "laying-out" || a.where === "weighing" || a.where === "slipped") continue;
-    Object.assign(a, { where: "down", bent: true, at: { x: v.ship.x + CARRIED * Math.sin(b), y: v.ship.y + CARRIED * Math.cos(b) }, lead: ahead ? "bow" : "stern", hauls: true, out: CARRIED, bitten: true, dragging: false, letGoAt: world.t, tension: 0, mean: 0, watch: 0, peak: 0, phase: 0 } satisfies Partial<AnchorState>);
+    Object.assign(a, { where: "down", bent: true, at: { x: v.ship.x + CARRIED * Maths.sin(b), y: v.ship.y + CARRIED * Maths.cos(b) }, lead: ahead ? "bow" : "stern", hauls: true, out: CARRIED, bitten: true, dragging: false, letGoAt: world.t, tension: 0, mean: 0, watch: 0, peak: 0, phase: 0 } satisfies Partial<AnchorState>);
     delete a.work; delete a.last;
   }
 }
@@ -151,5 +152,5 @@ function stepGun(world: World, n: ShutNight): GameEvent[] {
   return out;
 }
 
-const bearing = (world: World): number => { const b = fieldPiece(world)!, me = ours(world).ship; return (Math.atan2(b.x - me.x, b.y - me.y) * 180) / Math.PI; };
+const bearing = (world: World): number => { const b = fieldPiece(world)!, me = ours(world).ship; return (Maths.atan2(b.x - me.x, b.y - me.y) * 180) / Math.PI; };
 const yards = (world: World): number => rangeTo(fieldPiece(world)!, ours(world).ship) / 0.9144;

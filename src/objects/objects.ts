@@ -7,6 +7,7 @@
  * Buoys of the period were wooden casks or cones moored by a chain to a sinker: a can buoy is
  * flat-topped, a nun buoy a double cone. Dimensions are typical, not from a particular source.
  */
+import * as Maths from "../core/maths.ts";
 import type { Pt } from "../core/shapes.ts";
 
 export type ObjectKind = "can" | "nun" | "mark-boat" | "target-raft" | "cask" | "hoy";
@@ -73,7 +74,7 @@ export function createObject(kind: ObjectKind, opts: { id: string; name: string;
 /** The footprint's segment ends (equal for a circle). */
 export function footprintSegment(o: Pick<SeaObject, "x" | "y" | "heading" | "footprint">): [Pt, Pt] {
   const h = (o.heading * Math.PI) / 180;
-  const dx = o.footprint.half * Math.sin(h), dy = o.footprint.half * Math.cos(h);
+  const dx = o.footprint.half * Maths.sin(h), dy = o.footprint.half * Maths.cos(h);
   return [{ x: o.x - dx, y: o.y - dy }, { x: o.x + dx, y: o.y + dy }];
 }
 

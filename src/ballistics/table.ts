@@ -11,6 +11,7 @@
  * The printed tables of the period (Adye's: `printedGraze` in `src/ship/guns.ts`) are not what the
  * gun captains lay by: they overstate the carronade.
  */
+import * as Maths from "../core/maths.ts";
 import type { GunKind, ShotKind } from "../ship/guns.ts";
 import { advance, FLIGHT_STEP, grazeOf, launch } from "./flight.ts";
 
@@ -52,7 +53,7 @@ function grazeIn(col: Float64Array, elevation: number): number {
 }
 
 function elevationIn(col: Float64Array, range: number, height: number): number {
-  if (range <= col[0]!) return -Math.atan(Math.max(0.05, height) / range) / RAD; // close under her side: along the line of sight
+  if (range <= col[0]!) return -Maths.atan(Math.max(0.05, height) / range) / RAD; // close under her side: along the line of sight
   if (range >= col[ELEVATIONS - 1]!) return HIGH;
   let a = 0, b = ELEVATIONS - 1;
   while (b - a > 1) {

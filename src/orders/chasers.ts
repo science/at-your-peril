@@ -10,6 +10,7 @@
  *   it; a stern port at the counter. It bears within its carriage's training of right ahead or
  *   astern. Firing is `firing.ts`.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { relativeBearing, type Pt } from "../core/relative.ts";
 import { CABLE } from "../core/units.ts";
@@ -72,7 +73,7 @@ export function chasePortOf(st: GunsState | undefined, g: GunSpec): ChasePort | 
 export function chasePortAt(v: Vessel, g: GunSpec, port: ChasePort, out = 0): Pt {
   const h = (v.ship.heading * Math.PI) / 180, at = chasePortBody(v.cls.hull.lwl, g.side, port);
   const along = at.x + (port === "bow" ? out : -out), across = at.y;
-  return { x: v.ship.x + along * Math.sin(h) + across * Math.cos(h), y: v.ship.y + along * Math.cos(h) - across * Math.sin(h) };
+  return { x: v.ship.x + along * Maths.sin(h) + across * Maths.cos(h), y: v.ship.y + along * Maths.cos(h) - across * Maths.sin(h) };
 }
 
 /** The mount a gun of hers is listed at for a port. */

@@ -4,6 +4,7 @@
  * he knows, and qualitative. No figures at all: Jev is not a calculator, and officers do not think in
  * decimals (docs/references/jev.md). Each field is one short sentence or two.
  */
+import * as Maths from "../core/maths.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
 import { toKnots } from "../core/units.ts";
 import { estimateFinish, nextWaypoint } from "../orders/objectives.ts";
@@ -75,7 +76,7 @@ export function describeSituation(world: World, finding: Pick<Finding, "kind" | 
     : conning ? `The master is ${o.spec.kind === "sail-course" ? "sailing the course" : `carrying out the order to ${describeOrder(o.spec)}`} at the captain's order.`
     : `The captain ordered ${describeOrder(o.spec)} ${ago(world, o.issuedAt)}.`;
   const close = ours(world).crew.weatherliness.closeHauledTwa;
-  const kn = Math.round(toKnots(Math.hypot(ours(world).ship.u, ours(world).ship.v)));
+  const kn = Math.round(toKnots(Maths.hypot(ours(world).ship.u, ours(world).ship.v)));
   // A tack or a wear in hand is said, with its stage: in stays at a knot is a tack, not a ship stopped (T15).
   const m = ours(world).crew.manoeuvre, point = pointOfSail(steeredTwa(world), close);
   const how = m?.kind === "heave-to" ? "Hove to" : m ? `${m.kind === "tack" ? "Going about" : "Wearing"}, at ${m.phase}, ${point}` : capital(point);

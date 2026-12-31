@@ -4,6 +4,7 @@
  * cross. The captain marks it, by the point where his lines cross or by the two bearings, or has the master do it. It is then a
  * place in his orders like another, and where he has marked it is where the master takes her, right or wrong.
  */
+import * as Maths from "../core/maths.ts";
 import { crossBearings } from "./departure.ts";
 import { chartToTrue, ruleBearing } from "./chart.ts";
 import type { DepartureBy } from "./directive.ts";
@@ -35,7 +36,7 @@ export function entryAt(world: World, by: DepartureBy): Pt | null {
   if (by.kind === "bearing") {
     // A buoy or a mark boat is printed where it is moored.
     const p = orderedPlace(world, by.place) ?? world.objects.find((o) => o.id === by.place && !o.motion), r = (by.bearing * Math.PI) / 180, m = by.nm * NAUTICAL_MILE;
-    return p ? { x: p.x - m * Math.sin(r), y: p.y - m * Math.cos(r) } : null;
+    return p ? { x: p.x - m * Maths.sin(r), y: p.y - m * Maths.cos(r) } : null;
   }
   const a = orderedPlace(world, by.a.place), b = orderedPlace(world, by.b.place);
   return a && b ? crossBearings(a, by.a.bearing, b, by.b.bearing) : null;

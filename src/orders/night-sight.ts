@@ -12,6 +12,7 @@
  * - **A boat is low,** her sails struck and her people on their thwarts, and lying on her oars she makes no white water.
  * - **The land shuts in what is behind it,** a light as well as a hull.
  */
+import * as Maths from "../core/maths.ts";
 import { tideHeight, chartedDepth } from "../coast/coast.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { SMALL_AT_NIGHT } from "../weather/light.ts";
@@ -36,7 +37,7 @@ interface Eye { x: number; y: number; eye: number }
 /** Whether the land lies between an eye and a thing `height` metres above the water. */
 export function landShuts(world: World, at: Eye, target: { x: number; y: number; height: number }): boolean {
   if (!world.coast) return false;
-  const dx = target.x - at.x, dy = target.y - at.y, d = Math.hypot(dx, dy), tide = tideHeight(world, world.t, at);
+  const dx = target.x - at.x, dy = target.y - at.y, d = Maths.hypot(dx, dy), tide = tideHeight(world, world.t, at);
   for (let m = ENDS; m < d - ENDS; m += STEP) {
     const k = m / d, ground = -chartedDepth(world, { x: at.x + dx * k, y: at.y + dy * k }) - tide;
     if (ground > at.eye + (target.height - at.eye) * k) return true;
@@ -47,7 +48,7 @@ export function landShuts(world: World, at: Eye, target: { x: number; y: number;
 /** How much of a thing lies against the land behind it, from an eye: 0 none, 1 all of what shows. */
 export function shadeOf(world: World, at: Eye, target: { x: number; y: number }, shows: number): number {
   if (!world.coast) return 0;
-  const dx = target.x - at.x, dy = target.y - at.y, d = Math.hypot(dx, dy) || 1, tide = tideHeight(world, world.t, at);
+  const dx = target.x - at.x, dy = target.y - at.y, d = Maths.hypot(dx, dy) || 1, tide = tideHeight(world, world.t, at);
   let most = 0;
   for (let m = STEP; m <= SHADE_WITHIN; m += STEP) {
     const k = (d + m) / d, ground = -chartedDepth(world, { x: at.x + dx * k, y: at.y + dy * k }) - tide;

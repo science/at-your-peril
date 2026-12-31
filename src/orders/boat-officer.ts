@@ -24,6 +24,7 @@
  * (crew/master.ts), as the frigate's officers do. His chance is the boat's own, so nothing he
  * does moves the world's dice.
  */
+import * as Maths from "../core/maths.ts";
 import { eyeOf, LANTERN_RANGE, lightClarity, lightNow, shipSees, vesselTarget } from "./clarity.ts";
 import { lightsShow } from "../weather/light.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
@@ -327,7 +328,7 @@ export const SIDE_CLEAR = 20;
 /** The water (m) between a boat's hull and the ship's, taking the ship as her centreline from stern to stem. */
 export function waterBetween(me: Vessel, boat: Vessel): number {
   const at = worldToBody(me.ship, boat.ship);
-  return Math.hypot(Math.max(0, Math.abs(at.x) - me.cls.hull.lwl / 2), at.y) - me.cls.hull.beam / 2 - boat.cls.hull.beam / 2;
+  return Maths.hypot(Math.max(0, Math.abs(at.x) - me.cls.hull.lwl / 2), at.y) - me.cls.hull.beam / 2 - boat.cls.hull.beam / 2;
 }
 /**
  * Casting off under oars (T40), she is first shoved off the side, square to it and keeping her heading, at this
@@ -475,7 +476,7 @@ export function layCourse(rng: Rng, from: Pt, windFrom: number, side: 1 | -1): P
       twa += turns[Math.min(turns.length - 1, Math.floor(rng.range(0, turns.length)))]! * POINT;
     }
     const heading = ((windFrom - side * twa) * Math.PI) / 180, length = rng.range(LEG_CABLES[0], LEG_CABLES[1]) * CABLE;
-    at = { x: at.x + length * Math.sin(heading), y: at.y + length * Math.cos(heading) };
+    at = { x: at.x + length * Maths.sin(heading), y: at.y + length * Maths.cos(heading) };
     out.push(at);
   }
   return out;
@@ -494,7 +495,7 @@ export function signalAt(course: Pt[], from: Pt, k: number): Signal {
 
 /** The most way a boat coming alongside allows herself (m/s over the ship's) with this far still to go (m). */
 export function wayFor(left: number): number {
-  return WAY_AT_PLACE * Math.exp(WAY_PER_METRE * Math.max(0, left - HEAVE));
+  return WAY_AT_PLACE * Maths.exp(WAY_PER_METRE * Math.max(0, left - HEAVE));
 }
 
 /** The sail plan for a mean wind (kn). Given the plan he has, a reef stays in until the wind is well under its limit. */
@@ -532,8 +533,8 @@ function steerFor(boat: Vessel, point: Pt, env: Env): void {
  */
 function legLeft(boat: Vessel, o: BoatOfficer): number {
   const k = o.leg, point = o.course[k]!, from = k > 0 ? o.course[k - 1]! : o.from ?? point;
-  const dx = point.x - from.x, dy = point.y - from.y, length = Math.hypot(dx, dy);
-  const off = Math.hypot(boat.ship.x - point.x, boat.ship.y - point.y);
+  const dx = point.x - from.x, dy = point.y - from.y, length = Maths.hypot(dx, dy);
+  const off = Maths.hypot(boat.ship.x - point.x, boat.ship.y - point.y);
   if (length <= 0) return off;
   return Math.min(off, length - ((boat.ship.x - from.x) * dx + (boat.ship.y - from.y) * dy) / length);
 }
@@ -662,7 +663,7 @@ function prizeSide(world: World, her: Vessel, boat: Vessel): Pt {
 function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: Said[]): void {
   const her = world.ships.find((v) => v.id === o.prize);
   if (!her) { lieBy(world, boat, o); return; }
-  const at = prizeSide(world, her, boat), off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
+  const at = prizeSide(world, her, boat), off = Maths.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
   if (off <= ALONGSIDE_PRIZE) {
     // Her prize crew by her class (T174): three for a small merchant, five else; all the boat has left if too few would pull.
     const put = crewToPut(o.men ?? prizeMenOf(ours(world).cls, boat.id), prizeCrewFor(her.cls));
@@ -711,7 +712,7 @@ export function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: nu
   // head up into the stream (T224) and the wind; a ship adrift goes with the water as his boat does. Going round ground, where to be set off her line is to be
   // on the rocks, he lays off by the way she has and not the best she could make (T242, P7: laden, she had half of it, and a cross tide set her down on them).
   const has = o.round?.points.length ? Math.min(oars, Math.max(s.u, oars / 2)) : oars;
-  const near = Math.hypot(at.x - s.x, at.y - s.y) < 1.5, straight = near ? s.heading : bearingTo(s, at);
+  const near = Maths.hypot(at.x - s.x, at.y - s.y) < 1.5, straight = near ? s.heading : bearingTo(s, at);
   const want = fixed && !near ? headingToMake(straight, has, setOf(s, streamAt(world, s))) : straight;
   keep(boat.crew, { kind: "course", heading: want }); // the coxswain's helm with the oars, and not on the course she last sailed
   row(world, boat, want, near && off < 1.5 ? 0 : Math.min(oars, OARS_EASE * off + 0.3), inHer(world, boat).count);
@@ -727,8 +728,8 @@ export function pullOff(world: World, boat: Vessel, o: BoatOfficer, me: Vessel):
   if (room < SHOVE_ROOM && Math.abs(at.x) < me.cls.hull.lwl / 2 + boat.cls.hull.lwl / 2) {
     // Out from our side, in her own axes: her bow and her starboard hand.
     const h = ((me.ship.heading - s.heading) * Math.PI) / 180;
-    s.u = -SHOVE_SPEED * out * Math.sin(h);
-    s.v = SHOVE_SPEED * out * Math.cos(h);
+    s.u = -SHOVE_SPEED * out * Maths.sin(h);
+    s.v = SHOVE_SPEED * out * Maths.cos(h);
     s.r = 0;
     s.rudder = s.rudderCmd = 0;
     return;
@@ -798,7 +799,7 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
   const onRope = me.boatRope?.vessel === id && !me.boatRope.to;
   if (!onRope) {
     const a = groundVelocity(boat.ship, streamAt(world, boat.ship)), b = groundVelocity(me.ship, streamAt(world, me.ship));
-    const near = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= VEER_RANGE && Math.hypot(a.east - b.east, a.north - b.north) <= VEER_SPEED;
+    const near = Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= VEER_RANGE && Maths.hypot(a.east - b.east, a.north - b.north) <= VEER_SPEED;
     if (!near || (o && o.duty !== "lying-to")) return { ok: false, why: "away" };
   }
   if (me.boatRope?.vessel === id) me.boatRope = null; // hauled up as far as she was, too
@@ -935,7 +936,7 @@ export function routeDanger(sea: Sea, offWind: number, miles: number): number | 
 /** The chance of her swamping in `hours` at risk, `offWind` degrees off the wind. */
 function chanceOver(sea: Sea, offWind: number, hours: number): number {
   const p = Math.min(1, stoveChance(sea.windKn, 0) * seaFactor(offWind));
-  return 1 - (1 - p) ** ((hours * 3600) / TOW_SEA_EVERY);
+  return 1 - Maths.pow(1 - p, (hours * 3600) / TOW_SEA_EVERY);
 }
 
 /**
@@ -948,7 +949,7 @@ export function seaRoute(sea: Sea, from: Pt, shelters: readonly Shelter[]): SeaR
   let best: SeaRoute | null = null;
   for (const h of shelters) {
     const off = Math.abs(norm180(bearingTo(from, h.at) - sea.windDir));
-    const danger = routeDanger(sea, off, Math.hypot(h.at.x - from.x, h.at.y - from.y) / NAUTICAL_MILE);
+    const danger = routeDanger(sea, off, Maths.hypot(h.at.x - from.x, h.at.y - from.y) / NAUTICAL_MILE);
     if (danger === null || danger > TOO_DANGEROUS) continue;
     if (!best || danger < best.danger || (danger === best.danger && h.kind === "ship" && best.route !== "ship")) best = { route: h.kind, vessel: h.id, danger };
   }
@@ -1046,7 +1047,7 @@ function weatherTheSea(world: World, boat: Vessel, o: BoatOfficer, env: Env): vo
   }
   if (!her) { steerCourse(boat, (world.wind.meanDir + 180) % 360, env); return; }
   const at = prizeSide(world, her, boat);
-  if (Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y) <= SHELTER_REACH) {
+  if (Maths.hypot(boat.ship.x - at.x, boat.ship.y - at.y) <= SHELTER_REACH) {
     haulDownDistress(world, boat, o);
     delete o.weather;
     delete o.seaAt;
@@ -1170,7 +1171,7 @@ export function holdInTowOnly(world: World, id: string): boolean {
 /** Whether a boat of ours lies under our lee: within hail of us, and to leeward. */
 export function underOurLee(world: World, boat: Vessel): boolean {
   const b = worldToBody(ours(world).ship, boat.ship);
-  return Math.hypot(b.x, b.y) <= HAIL && b.y * lying(world).lee > 0;
+  return Maths.hypot(b.x, b.y) <= HAIL && b.y * lying(world).lee > 0;
 }
 
 /**
@@ -1178,7 +1179,7 @@ export function underOurLee(world: World, boat: Vessel): boolean {
  * miles, as the eye judges it); or out of sight.
  */
 export function whereSeen(world: World, boat: Vessel): { where: "lee" | "near" | "off" | "unseen"; nm?: number } {
-  const me = ours(world), r = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y);
+  const me = ours(world), r = Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y);
   if (!shipSees(world, me, vesselTarget(boat))) return { where: "unseen" };
   return r > HAIL ? { where: "off", nm: byEye(r / NAUTICAL_MILE) } : { where: underOurLee(world, boat) ? "lee" : "near" };
 }
@@ -1226,9 +1227,9 @@ function recall(world: World, id: string): RecallAnswer {
     // Laid within hail of her prize with the way off both, the prize crew veer her down to us on her painter
     // (the user, 2026-12-11): we take her line as we do a returning boat's.
     const her = world.ships.find((v) => v.id === o.towedBy), me = ours(world);
-    if (!her || Math.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y) > VEER_RANGE) return { ok: false, why: "in tow" };
+    if (!her || Maths.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y) > VEER_RANGE) return { ok: false, why: "in tow" };
     const a = groundVelocity(her.ship, streamAt(world, her.ship)), b = groundVelocity(me.ship, streamAt(world, me.ship));
-    if (Math.hypot(a.east - b.east, a.north - b.north) > VEER_SPEED || toKnots(Math.abs(me.ship.u)) > TOO_MUCH_WAY) return { ok: false, why: "in tow" };
+    if (Maths.hypot(a.east - b.east, a.north - b.north) > VEER_SPEED || toKnots(Math.abs(me.ship.u)) > TOO_MUCH_WAY) return { ok: false, why: "in tow" };
     takeLine(world, boat);
     return { ok: true, veered: her.id };
   }
@@ -1241,7 +1242,7 @@ function recall(world: World, id: string): RecallAnswer {
   for (const h of signalsTo(world, id)) haulDown(world, h); // the captain's last word is the one that flies
   o.recalled = world.t;
   const me = ours(world).ship;
-  if (Math.hypot(boat.ship.x - me.x, boat.ship.y - me.y) <= HAIL) {
+  if (Maths.hypot(boat.ship.x - me.x, boat.ship.y - me.y) <= HAIL) {
     obeyRecall(world, boat, o, null);
     return { ok: true, hailed: true };
   }
@@ -1324,7 +1325,7 @@ function inReachOfALine(world: World, boat: Vessel): boolean {
   const me = ours(world), { b, lee, half, beam } = besideHer(world, boat);
   const out = b.y * lee, clear = out - beam - boat.cls.hull.beam / 2;
   const mine = groundVelocity(boat.ship, streamAt(world, boat.ship)), hers = groundVelocity(me.ship, streamAt(world, me.ship));
-  const over = Math.hypot(mine.east - hers.east, mine.north - hers.north);
+  const over = Maths.hypot(mine.east - hers.east, mine.north - hers.north);
   return clear > 0 && clear <= HEAVE && Math.abs(b.x) <= half && over < HEAVE_SPEED && toKnots(Math.abs(me.ship.u)) <= hooksOnAt(world) + ABOUT;
 }
 
@@ -1399,7 +1400,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   if (boat.ship.aground) { if (boat.ship.aground.lacking <= SHOVE_MOST) shoveOff(world, boat); return said; }
   // Swamped (T42): she lies where she is while her people bail her out, her oars holding her; then she comes back.
   if (o.bailing !== undefined) {
-    if (world.t < o.bailing) { boat.ship.u *= Math.exp(-DT / OARS_HOLD); return said; }
+    if (world.t < o.bailing) { boat.ship.u *= Maths.exp(-DT / OARS_HOLD); return said; }
     delete o.bailing;
     setSail(world, boat, o.plan);
   }
@@ -1423,7 +1424,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
     const rope = me.boatRope;
     // Her prize within a pull, she shoves off at once under oars, and makes no sail (ticket T24).
     const her = o.prize ? world.ships.find((v) => v.id === o.prize) : undefined;
-    const pullFor = !!her && Math.hypot(her.ship.x - boat.ship.x, her.ship.y - boat.ship.y) <= OARS_FROM && upWind(world, boat, her.ship);
+    const pullFor = !!her && Maths.hypot(her.ship.x - boat.ship.x, her.ship.y - boat.ship.y) <= OARS_FROM && upWind(world, boat, her.ship);
     if (!rope || rope.vessel !== boat.id) boat.officer = null; // she is no longer on her boat rope: nothing to cast off
     else if (pullFor || boat.cls.presets[o.plan]!.every((e) => isSet(boat.ship.sails[e.sail]!))) {
       const lee = Math.sign(rope.y) || 1; // the side of the ship she lies on; the wind is on the other
@@ -1452,7 +1453,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   if (busy && o.signalled) obeySignal(world, boat, o, env, said);
   else if (o.duty === "leading") {
     if (!o.clear) {
-      if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) < CLEAR) keep(boat.crew, { kind: "course", heading: o.sheer });
+      if (Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) < CLEAR) keep(boat.crew, { kind: "course", heading: o.sheer });
       else o.clear = true;
     } else lead(world, boat, o, env, said);
   }
@@ -1512,7 +1513,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   // Lying to, her crew hold her with the oars: what way the wind gives her along her keel is taken off, and
   // she only drifts to leeward. (Under bare poles alone she drives astern at a knot, down her own wake and
   // onto a ship following her.) Going to a prize the last half mile is pulled (`pull`, ticket T24).
-  if (((o.duty === "lying-to" || o.duty === "lying-by") && !o.signalled) || lyingBySignal(o)) boat.ship.u *= Math.exp(-DT / OARS_HOLD);
+  if (((o.duty === "lying-to" || o.duty === "lying-by") && !o.signalled) || lyingBySignal(o)) boat.ship.u *= Maths.exp(-DT / OARS_HOLD);
   if (o.duty === "returning" && !o.signalled) said.push(...comeAlongside(world, boat, o, env));
   if (o.duty === "weathering" && !o.signalled) weatherTheSea(world, boat, o, env);
   said.push(...meetTheSea(world, boat, o, env));
@@ -1570,8 +1571,8 @@ function outOfIrons(world: World, boat: Vessel, o: BoatOfficer, env: Env): void 
   boat.crew.route = null;
   keep(boat.crew, { kind: "course", heading: o.irons.to });
   s.heading = (s.heading + Math.max(-OARS_TURN * DT, Math.min(OARS_TURN * DT, dh)) + 360) % 360;
-  s.u += (IRONS_PULL - s.u) * (1 - Math.exp(-DT / OARS_TAU));
-  s.v *= Math.exp(-DT / OARS_HOLD);
+  s.u += (IRONS_PULL - s.u) * (1 - Maths.exp(-DT / OARS_TAU));
+  s.v *= Maths.exp(-DT / OARS_HOLD);
   s.r = 0;
   s.rudder = s.rudderCmd = 0;
 }
@@ -1591,7 +1592,7 @@ export function signalBoat(world: World, id: string, steps: readonly PrizeStep[]
   if (o.duty === "in-tow") return { ok: false, why: "in tow" };
   if (!steps.length || !steps.every((x) => BOAT_STEPS.has(x.kind))) return { ok: false, why: "cannot" };
   for (const h of hoistsOf(me)) if (h.down === undefined && ((h.kind === "prize" && h.to?.includes(id)) || (h.kind === "recall" && (h.boat ?? id) === id))) haulDown(world, h);
-  if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL) {
+  if (Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL) {
     carryOutSignal(world, boat, steps, null);
     keepAim(world, { about: id, want: steps[0]!.kind === "close" ? "alongside" : "told", step: steps[0]!, owner: "first-lieutenant" });
     return { ok: true, hailed: true };
@@ -1666,7 +1667,7 @@ export function carryOutSignal(world: World, boat: Vessel, steps: readonly Prize
   else if (step.kind === "course") {
     const rad = (step.heading * Math.PI) / 180, d = (step.miles ?? 0) * NAUTICAL_MILE;
     o.signalled = step.miles === undefined ? { kind: "course", heading: step.heading }
-      : { kind: "course", heading: step.heading, run: { to: { x: boat.ship.x + d * Math.sin(rad), y: boat.ship.y + d * Math.cos(rad) }, miles: step.miles } };
+      : { kind: "course", heading: step.heading, run: { to: { x: boat.ship.x + d * Maths.sin(rad), y: boat.ship.y + d * Maths.cos(rad) }, miles: step.miles } };
   }
   else if (step.kind === "keep-from") o.signalled = { kind: "keep-from", vessel: step.vessel, ...(step.miles !== undefined ? { miles: step.miles } : {}) };
   else if (step.kind === "follow") {
@@ -1743,7 +1744,7 @@ function obeySignal(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: 
   if (sg.kind === "follow") { followUs(world, boat, o, sg, env, said); return; }
   if (sg.kind === "course") { steerCourse(boat, sg.heading, env); return; }
   const from = world.ships.find((v) => v.id === sg.vessel);
-  const r = from ? Math.hypot(boat.ship.x - from.ship.x, boat.ship.y - from.ship.y) : Infinity;
+  const r = from ? Maths.hypot(boat.ship.x - from.ship.x, boat.ship.y - from.ship.y) : Infinity;
   const miles = (sg.miles ?? BOAT_KEEP_MILES) * NAUTICAL_MILE;
   if (from && r < miles && !o.away) { o.away = true; setSail(world, boat, o.plan); }
   else if (o.away && r >= miles + KEEP_CLEAR) { o.away = false; lieTo(world, boat); }
@@ -1755,7 +1756,7 @@ function obeySignal(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: 
  * too near the wind to fetch under sail, and there lies on her oars, as hove to by our signal, and says so.
  */
 function runCourse(world: World, boat: Vessel, o: BoatOfficer, run: BoatRun, env: Env, said: Said[]): void {
-  const off = Math.hypot(boat.ship.x - run.to.x, boat.ship.y - run.to.y);
+  const off = Maths.hypot(boat.ship.x - run.to.x, boat.ship.y - run.to.y);
   if (off <= RUN_DONE) {
     o.signalled = { kind: "heave-to" };
     o.oars = false;
@@ -1771,7 +1772,7 @@ function runCourse(world: World, boat: Vessel, o: BoatOfficer, run: BoatRun, env
  * under sail, else sailing, letting fly as she closes it. `way`: the point she steers for now, clear of vessels between.
  */
 function makeFor(world: World, boat: Vessel, o: BoatOfficer, at: Pt, way: Pt, env: Env): void {
-  const off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
+  const off = Maths.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
   if ((off <= OARS_FROM && upWind(world, boat, at)) || (o.oars && off <= OARS_LEAVE)) { pull(world, boat, o, way, off); return; }
   if (o.oars) { o.oars = false; setSail(world, boat, o.plan); }
   boat.crew.route = null;
@@ -1781,15 +1782,15 @@ function makeFor(world: World, boat: Vessel, o: BoatOfficer, at: Pt, way: Pt, en
 
 /** Her station lying by a vessel (T155): a cable off her toward us, and kept out of musket shot of any escort unstruck. */
 export function lieByStation(world: World, her: Vessel): Pt {
-  const me = ours(world), toUs = Math.atan2(me.ship.x - her.ship.x, me.ship.y - her.ship.y);
-  const at = { x: her.ship.x + LIE_BY * Math.sin(toUs), y: her.ship.y + LIE_BY * Math.cos(toUs) };
+  const me = ours(world), toUs = Maths.atan2(me.ship.x - her.ship.x, me.ship.y - her.ship.y);
+  const at = { x: her.ship.x + LIE_BY * Maths.sin(toUs), y: her.ship.y + LIE_BY * Maths.cos(toUs) };
   for (const x of world.convoy?.vessels ?? []) {
     const e = x.role === "escort" ? world.ships.find((v) => v.id === x.id) : undefined;
     if (!e || struckState(world, e)) continue;
-    const dx = at.x - e.ship.x, dy = at.y - e.ship.y, r = Math.hypot(dx, dy);
+    const dx = at.x - e.ship.x, dy = at.y - e.ship.y, r = Maths.hypot(dx, dy);
     if (r >= ESCORT_CLEAR) continue;
     // Pushed out along the line from the escort, or square to the line to her if he lies on it.
-    const ux = r > 1 ? dx / r : Math.cos(toUs), uy = r > 1 ? dy / r : -Math.sin(toUs);
+    const ux = r > 1 ? dx / r : Maths.cos(toUs), uy = r > 1 ? dy / r : -Maths.sin(toUs);
     at.x = e.ship.x + ux * ESCORT_CLEAR;
     at.y = e.ship.y + uy * ESCORT_CLEAR;
   }
@@ -1822,7 +1823,7 @@ function keepBy(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSign
       said.push({ type: "BoatNoPrizeCrew", significance: 1, data: { ...named(world, boat.id), vessel: her.id, prize: name } });
     }
   }
-  const at = lieByStation(world, her), off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
+  const at = lieByStation(world, her), off = Maths.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
   if (!o.away && off > STATION_SLACK) { o.away = true; setSail(world, boat, o.plan); }
   if (o.away && off <= STATION_HERE) { o.away = false; o.oars = false; lieTo(world, boat); }
   if (!o.away) return;
@@ -1838,8 +1839,8 @@ function keepBy(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSign
 function followUs(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSignalled, { kind: "follow" }>, env: Env, said: Said[]): void {
   const me = ours(world).ship, h = (me.heading * Math.PI) / 180;
   const astern = o.toRead !== undefined ? READING_ASTERN : FOLLOW_ASTERN; // near enough to be hailed
-  const at = { x: me.x - astern * Math.sin(h), y: me.y - astern * Math.cos(h) };
-  const off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y), r = Math.hypot(boat.ship.x - me.x, boat.ship.y - me.y);
+  const at = { x: me.x - astern * Maths.sin(h), y: me.y - astern * Maths.cos(h) };
+  const off = Maths.hypot(boat.ship.x - at.x, boat.ship.y - at.y), r = Maths.hypot(boat.ship.x - me.x, boat.ship.y - me.y);
   if (r < CAUGHT_UP) sg.up = true;
   else if (r > DROPPING && sg.up) {
     delete sg.up;
@@ -1870,9 +1871,9 @@ function pastEscorts(world: World, boat: Vessel, at: Pt): Pt {
   for (const x of world.convoy?.vessels ?? []) {
     const e = x.role === "escort" ? world.ships.find((v) => v.id === x.id) : undefined;
     if (!e || struckState(world, e)) continue;
-    const ex = e.ship.x - b.x, ey = e.ship.y - b.y, r = Math.hypot(ex, ey);
+    const ex = e.ship.x - b.x, ey = e.ship.y - b.y, r = Maths.hypot(ex, ey);
     if (r < ESCORT_CLEAR) return { x: b.x - (ex / (r || 1)) * ESCORT_CLEAR, y: b.y - (ey / (r || 1)) * ESCORT_CLEAR };
-    const dx = at.x - b.x, dy = at.y - b.y, len = Math.hypot(dx, dy);
+    const dx = at.x - b.x, dy = at.y - b.y, len = Maths.hypot(dx, dy);
     if (len < 1) continue;
     const along = (ex * dx + ey * dy) / len, across = (ex * dy - ey * dx) / len;
     if (along <= 0 || along >= len || Math.abs(across) >= ESCORT_CLEAR) continue;
@@ -1938,7 +1939,7 @@ export function alongsideMarks(halfBeams: number, lee: 1 | -1, shipTwa: number, 
       if (!best || score < best.score - 1e-9) best = { way, psi, twa, score };
     }
   }
-  const a = (best!.psi * Math.PI) / 180, track = { x: Math.cos(a), y: Math.sin(a) };
+  const a = (best!.psi * Math.PI) / 180, track = { x: Maths.cos(a), y: Maths.sin(a) };
   const place = { x: 0, y: lee * (halfBeams + ALONGSIDE_GAP) };
   return { place, gate: { x: place.x - RUN_IN * track.x, y: place.y - RUN_IN * track.y }, way: best!.way, track, twa: best!.twa };
 }
@@ -1970,23 +1971,23 @@ export function returnMarks(world: World, boat: Vessel): { place: Pt; gate: Pt; 
  */
 export function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt | null {
   const s = boat.ship, draught = boat.cls.hull.draught;
-  if (Math.hypot(to.x - s.x, to.y - s.y) < ROUND_NEAR) { delete o.round; return null; }
+  if (Maths.hypot(to.x - s.x, to.y - s.y) < ROUND_NEAR) { delete o.round; return null; }
   const channel = outByLine(world, s, to);
   if (channel) { delete o.round; return channel; }
   const was = o.round;
   if (was && world.t - was.looked < ROUND_EVERY) {
     if (!was.points.length) return null;
     const p = was.points[was.leg]!;
-    if (Math.hypot(p.x - s.x, p.y - s.y) < ROUND_MADE && was.leg < was.points.length - 1) was.leg++;
+    if (Maths.hypot(p.x - s.x, p.y - s.y) < ROUND_MADE && was.leg < was.points.length - 1) was.leg++;
     return was.points[was.leg]!;
   }
   if (clearWide(world, s, to, draught)) { delete o.round; return null; }
-  if (!was || !was.points.length || (was.off && Math.hypot(was.points[0]!.x - s.x, was.points[0]!.y - s.y) < ROUND_MADE) || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearWide(world, s, was.points[was.leg]!, draught)) {
+  if (!was || !was.points.length || (was.off && Maths.hypot(was.points[0]!.x - s.x, was.points[0]!.y - s.y) < ROUND_MADE) || Maths.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearWide(world, s, was.points[was.leg]!, draught)) {
     const laid = shoalRoute(world, boat, s, to) ?? shoalRoute(world, boat, s, to, THIN);
     // Among shoals, with no way to be laid from where she is: out to deeper water first, and he looks again there (T242, P7: at the edge of a drying flat the raid's cutter went on and off the sand from seven until midnight).
     // Coming back only: sent in, she gets off what she touches by herself (landing.ts), and would go here from pool to pool.
     const deep = laid || o.landing || !hemmedIn(world, s, draught) ? null : offGround(world, s, draught);
-    if (deep && Math.hypot(deep.x - s.x, deep.y - s.y) > ROUND_MADE) { o.round = { points: [deep], leg: 0, for: { x: to.x, y: to.y }, looked: world.t, off: true }; return deep; }
+    if (deep && Maths.hypot(deep.x - s.x, deep.y - s.y) > ROUND_MADE) { o.round = { points: [deep], leg: 0, for: { x: to.x, y: to.y }, looked: world.t, off: true }; return deep; }
     if (!laid || laid.points.length < 2) { o.round = { points: [], leg: 0, for: { x: to.x, y: to.y }, looked: world.t }; return null; }
     o.round = { points: laid.points, leg: 0, for: { x: to.x, y: to.y }, looked: world.t };
   } else was.looked = world.t;
@@ -2011,13 +2012,13 @@ function shoveOff(world: World, boat: Vessel): void {
   for (const r of SHOVE_FEEL) {
     let deepest = -Infinity;
     for (let k = 0; k < 16; k++) {
-      const a = (k * Math.PI) / 8, p = { x: s.x + r * Math.sin(a), y: s.y + r * Math.cos(a) };
+      const a = (k * Math.PI) / 8, p = { x: s.x + r * Maths.sin(a), y: s.y + r * Maths.cos(a) };
       const d = depthAt(world, p);
       if (d > deepest) { deepest = d; best = p; }
     }
     if (deepest >= floats) break;
   }
-  const d = Math.hypot(best!.x - s.x, best!.y - s.y), step = Math.min(1, (SHOVE_RATE * DT) / d);
+  const d = Maths.hypot(best!.x - s.x, best!.y - s.y), step = Math.min(1, (SHOVE_RATE * DT) / d);
   s.x += (best!.x - s.x) * step;
   s.y += (best!.y - s.y) * step;
   s.u = 0; s.v = 0; s.r = 0;
@@ -2029,7 +2030,7 @@ const DEEPER = [60, 120, 240];
 /** Whether a boat lies on or among shoals: within DEEPER's second ring, water with less than a fathom under her, or ground that dries, as the master's search counts it (`shoalRoute`). */
 function hemmedIn(world: World, s: Pt, draught: number): boolean {
   const thin = (p: Pt) => { const d = depthAt(world, p); return d < draught + FATHOM || d < tideHeight(world, world.t, p); };
-  return [0, ...DEEPER.slice(0, 2)].some((r) => Array.from({ length: r ? 16 : 1 }, (_, k) => (k * Math.PI) / 8).some((a) => thin({ x: s.x + r * Math.sin(a), y: s.y + r * Math.cos(a) })));
+  return [0, ...DEEPER.slice(0, 2)].some((r) => Array.from({ length: r ? 16 : 1 }, (_, k) => (k * Math.PI) / 8).some((a) => thin({ x: s.x + r * Maths.sin(a), y: s.y + r * Maths.cos(a) })));
 }
 
 /** The deepest water about a boat, no further off than it need be to have a fathom under her: she is taken to it from ground she has touched, or from water too thin to find a way in. */
@@ -2037,7 +2038,7 @@ export function offGround(world: World, s: Pt, draught: number): Pt {
   let best: Pt = { x: s.x, y: s.y }, deepest = -Infinity;
   for (const r of DEEPER) {
     for (let k = 0; k < 16; k++) {
-      const a = (k * Math.PI) / 8, p = { x: s.x + r * Math.sin(a), y: s.y + r * Math.cos(a) }, d = depthAt(world, p);
+      const a = (k * Math.PI) / 8, p = { x: s.x + r * Maths.sin(a), y: s.y + r * Maths.cos(a) }, d = depthAt(world, p);
       if (d > deepest) { deepest = d; best = p; }
     }
     if (deepest >= draught + FATHOM) break;
@@ -2057,7 +2058,7 @@ const BEAT_LOOK = 400;
  */
 function oarsHome(world: World, boat: Vessel, o: BoatOfficer, aim: Pt, ship: Pt): boolean {
   const s = boat.ship, draught = boat.cls.hull.draught;
-  const near = Math.hypot(ship.x - s.x, ship.y - s.y) < ROUND_NEAR, off = !!o.round?.off, windward = off || upWind(world, boat, aim);
+  const near = Maths.hypot(ship.x - s.x, ship.y - s.y) < ROUND_NEAR, off = !!o.round?.off, windward = off || upWind(world, boat, aim);
   if (o.homeOars) {
     if (!near && windward) return true;
     delete o.homeOars;
@@ -2069,7 +2070,7 @@ function oarsHome(world: World, boat: Vessel, o: BoatOfficer, aim: Pt, ship: Pt)
   const twa = boat.crew.weatherliness.closeHauledTwa, wind = world.wind.meanDir;
   const tackClear = (side: number) => {
     const h = ((wind + side * twa) * Math.PI) / 180;
-    return clearWide(world, s, { x: s.x + BEAT_LOOK * Math.sin(h), y: s.y + BEAT_LOOK * Math.cos(h) }, draught);
+    return clearWide(world, s, { x: s.x + BEAT_LOOK * Maths.sin(h), y: s.y + BEAT_LOOK * Maths.cos(h) }, draught);
   };
   if (!off && tackClear(1) && tackClear(-1)) return false;
   o.homeOars = true;
@@ -2108,7 +2109,7 @@ const liesTo = (world: World): boolean => ours(world).crew.manoeuvre?.kind === "
  * fast on the ground he pulls whatever the wind: there is shoal water all about her to tack in. Whether she is pulling so.
  */
 function pullsToRider(world: World, boat: Vessel, o: BoatOfficer, place: Pt): boolean {
-  const off = Math.hypot(boat.ship.x - place.x, boat.ship.y - place.y);
+  const off = Maths.hypot(boat.ship.x - place.x, boat.ship.y - place.y);
   if (ridingToAnchor(ours(world)) && ((off <= RIDER_FROM && (upWind(world, boat, place) || !!ours(world).ship.aground)) || (o.oars && off <= RIDER_LEAVE))) { delete o.homeOars; return true; }
   const near = o.oars ? LYING_LEAVE : 1;
   if (liesTo(world) && (o.missed ? off <= MISSED_FROM * near : off <= LYING_FROM * near && (o.oars || upWind(world, boat, place)))) { delete o.homeOars; return true; }
@@ -2146,10 +2147,10 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   } else if (o.standingOff && !busy && way <= hooksOnAt(world) + ABOUT / 2) o.standingOff = false;
 
   const out = b.y * lee; // how far to leeward of the ship's centre line he is
-  const off = Math.hypot(b.x - place.x, b.y - place.y);
+  const off = Maths.hypot(b.x - place.x, b.y - place.y);
   const ranges = !o.standingOff && !ridingToAnchor(me) && !T.aground && me.crew.manoeuvre?.kind !== "heave-to" && toKnots(T.u) > RANGES_UP_AT;
   if (ranges) { o.runIn = false; delete o.missed; }
-  else if (!o.runIn) o.runIn = Math.hypot(b.x - gate.x, b.y - gate.y) < GATE_REACHED;
+  else if (!o.runIn) o.runIn = Maths.hypot(b.x - gate.x, b.y - gate.y) < GATE_REACHED;
   // He has missed it, and goes round to the gate again: past his place, inside the line of her side, or driven off.
   else if ((b.x - place.x) * track.x + (b.y - place.y) * track.y > OVERSHOT || out < beam - 1 || off > RUN_IN + 30) { o.runIn = false; o.missed = true; }
   if (o.standingOff) o.runIn = false;
@@ -2161,21 +2162,21 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     : o.runIn ? place
     : ranges && out >= 0 ? { x: 0, y: lee * (beam + RANGES_OUT) }
     : out < 0 && b.x > -(half + ROUND_STERN) ? { x: -(half + ROUND_STERN + 15), y: -lee * 15 }
-    : out < keepOut && Math.hypot(b.x, b.y) < KEEP_OUT_WITHIN ? { x: b.x + Math.sign(gate.x) * BEAR_AWAY, y: lee * (Math.max(out, 0) + BEAR_AWAY) }
+    : out < keepOut && Maths.hypot(b.x, b.y) < KEEP_OUT_WITHIN ? { x: b.x + Math.sign(gate.x) * BEAR_AWAY, y: lee * (Math.max(out, 0) + BEAR_AWAY) }
     : gate;
   const mine = groundVelocity(boat.ship, streamAt(world, boat.ship)), hers = groundVelocity(T, streamAt(world, T));
-  const ve = mine.east - hers.east, vn = mine.north - hers.north, over = Math.hypot(ve, vn); // his way over hers
+  const ve = mine.east - hers.east, vn = mine.north - hers.north, over = Maths.hypot(ve, vn); // his way over hers
   // Looking ahead: would his way over hers take him into the box round her hull?
   const h = (T.heading * Math.PI) / 180;
-  const vx = ve * Math.sin(h) + vn * Math.cos(h), vy = ve * Math.cos(h) - vn * Math.sin(h); // his way over hers, in her body axes
+  const vx = ve * Maths.sin(h) + vn * Maths.cos(h), vy = ve * Maths.cos(h) - vn * Maths.sin(h); // his way over hers, in her body axes
   let threat = false;
   for (let t = 0; t <= LOOK_AHEAD && !threat; t++) threat = Math.abs(b.x + vx * t) < half + BOX_FORE_AFT && Math.abs(b.y + vy * t) < beam + BOX_ABEAM;
-  const toPlace = Math.hypot(b.x - place.x, b.y - place.y);
+  const toPlace = Maths.hypot(b.x - place.x, b.y - place.y);
   if (threat && o.runIn && over > Math.max(RUN_IN_WAY_LEAST, RUN_IN_TOO_FAST * wayFor(toPlace))) { o.runIn = false; o.missed = true; } // too fast to go on in
   const avoid = threat && !o.runIn;
   if (avoid) aim = out >= 0 ? { x: b.x, y: lee * (out + 100) } : { x: b.x - 100, y: b.y };
   let to = bodyToWorld(T, aim.x, aim.y);
-  const dx = boat.ship.x - to.x, dy = boat.ship.y - to.y, r = Math.hypot(dx, dy);
+  const dx = boat.ship.x - to.x, dy = boat.ship.y - to.y, r = Maths.hypot(dx, dy);
   const closing = r > 0 ? -(dx * ve + dy * vn) / r : 0;
 
   if ((o.runIn || ranges) && toPlace < HEAVE && out > beam + 1 && over < HEAVE_SPEED) {
@@ -2219,7 +2220,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   // Slowing as he closes: the sheets fly whenever he has more way than the distance still to go allows. A boat
   // with her sheets flying loses her way slowly, so he begins before the gate. Standing by, the distance is to
   // his station; else to his place, by the gate if he has not made it.
-  const left = o.runIn || o.standingOff || ranges ? r : Math.hypot(b.x - gate.x, b.y - gate.y) + RUN_IN;
+  const left = o.runIn || o.standingOff || ranges ? r : Maths.hypot(b.x - gate.x, b.y - gate.y) + RUN_IN;
   sheets(boat, !avoid && (o.runIn || o.standingOff || ranges ? closing : over) > wayFor(left));
   return said;
 }

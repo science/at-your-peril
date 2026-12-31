@@ -3,6 +3,7 @@
  * "What is left to do"): what each berth would cost him, worked out from the coast, the tide, the sky and what the orders
  * told of the lugger's road; and, the alarm once given, what is still open to him. They put it to the captain; he decides.
  */
+import * as Maths from "../core/maths.ts";
 import type { Pt } from "../core/relative.ts";
 import { KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
@@ -59,10 +60,10 @@ export function berthCosts(world: World): BerthCost[] {
   const lowest = low ? tideHeight(world, low.t, beach) : 0;
   return (n.berths ?? []).map((b): BerthCost => {
     const edge = waterEdge(world, b, beach) ?? beach;
-    const off = placeOnBeat(c.beat, b).off / NAUTICAL_MILE, h = n.house, m = h ? Math.hypot(h.x - b.x, h.y - b.y) : 0;
+    const off = placeOnBeat(c.beat, b).off / NAUTICAL_MILE, h = n.house, m = h ? Maths.hypot(h.x - b.x, h.y - b.y) : 0;
     return {
       id: b.id, name: b.name, off, road: off > OFFING[1] + 0.2 ? "outside" : off < OFFING[0] - 0.1 ? "inside" : "in",
-      pull: Math.hypot(edge.x - b.x, edge.y - b.y) / PULL / 60,
+      pull: Maths.hypot(edge.x - b.x, edge.y - b.y) / PULL / 60,
       water: depthAt(world, b), low: chartedDepth(world, b) + lowest,
       ...(h ? { house: { name: h.name, m, sail: m < night.sail, bare: m < night.bare } } : {}),
     };

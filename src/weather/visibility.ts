@@ -15,6 +15,7 @@
  * Everything here is a pure function of the weather and the time: no chance is drawn after a
  * level's banks are scattered (`scatterBanks`, from a seed of its own).
  */
+import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 
@@ -49,7 +50,7 @@ export interface Visibility {
 export const USUAL_VISIBILITY = 4 * NAUTICAL_MILE;
 
 /** The veil at which a dark thing is lost: its contrast down to the eye's threshold of 2%. */
-export const LOST = Math.log(50);
+export const LOST = Maths.log(50);
 const THRESHOLD = 1 / 50;
 /** Points taken along the part of a line of sight that passes through a bank. */
 const SAMPLES = 16;
@@ -61,7 +62,7 @@ export function visibleDistance(vis: Visibility | undefined): number {
 
 /** How plain a thing stands out behind this veil: 1 as it is, 0 lost. */
 export function veilClarity(tau: number): number {
-  return Math.max(0, (Math.exp(-tau) - THRESHOLD) / (1 - THRESHOLD));
+  return Math.max(0, (Maths.exp(-tau) - THRESHOLD) / (1 - THRESHOLD));
 }
 
 /** How plain a thing `d` metres off stands out through clear air whose visible distance is `visible` (0 to 1). */
@@ -82,14 +83,14 @@ export function visibleAt(vis: Visibility | undefined, t: number, x: number, y: 
   let extra = 0;
   for (const b of fog.banks) {
     const at = bankAt(fog, b, t);
-    extra += density(at, fog.edge, Math.hypot(x - at.x, y - at.y));
+    extra += density(at, fog.edge, Maths.hypot(x - at.x, y - at.y));
   }
   return 1 / (1 / clear + Math.min(1, extra) * (1 / fog.thick - 1 / clear));
 }
 
 /** The veil along the line from (ax, ay) to (bx, by) at time `t`. */
 export function veil(vis: Visibility | undefined, t: number, ax: number, ay: number, bx: number, by: number): number {
-  const clear = visibleDistance(vis), d = Math.hypot(bx - ax, by - ay);
+  const clear = visibleDistance(vis), d = Maths.hypot(bx - ax, by - ay);
   let tau = (LOST * d) / clear;
   const fog = vis?.fog;
   if (!fog || d === 0) return tau;
@@ -108,7 +109,7 @@ export function veil(vis: Visibility | undefined, t: number, ax: number, ay: num
     let sum = 0;
     for (let i = 0; i < SAMPLES; i++) {
       const s = s0 + (i + 0.5) * step;
-      sum += density(at, fog.edge, Math.hypot(ax + ux * s - at.x, ay + uy * s - at.y));
+      sum += density(at, fog.edge, Maths.hypot(ax + ux * s - at.x, ay + uy * s - at.y));
     }
     tau += perMetre * sum * step;
   }

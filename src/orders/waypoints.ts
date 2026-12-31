@@ -7,6 +7,7 @@
  * call is out with it. One marked by the Tacks tool is where to go about (`tack`): there he asks, if she is on the other tack.
  * The figures marked ESTIMATE are decided here.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
 import { lyingFast } from "./anchor-watch.ts";
@@ -82,11 +83,11 @@ export function eraseWaypoint(world: World, w: Waypoint): void {
 /** Her way over the ground as he reckons it (m/s): the log, the leeway and the set he allows for. */
 function wayReckoned(world: World): { x: number; y: number } {
   const log = world.reckoned?.log, h = ((ours(world).ship.heading + (log?.leeway ?? 0)) * Math.PI) / 180, v = (log?.kn ?? 0) * KNOT, s = setAllowed(world);
-  return { x: v * Math.sin(h) + s.east, y: v * Math.cos(h) + s.north };
+  return { x: v * Maths.sin(h) + s.east, y: v * Maths.cos(h) + s.north };
 }
 
 /** She goes the other way than the line in: out by the channel (the user's game, 2026-12-27: told the line in as she left). */
-const standingOut = (way: { x: number; y: number }, line: number): boolean => way.x * Math.sin((line * Math.PI) / 180) + way.y * Math.cos((line * Math.PI) / 180) < 0;
+const standingOut = (way: { x: number; y: number }, line: number): boolean => way.x * Maths.sin((line * Math.PI) / 180) + way.y * Maths.cos((line * Math.PI) / 180) < 0;
 
 /** The tack she is on. */
 const tackNow = (world: World): Tack => (norm180(world.wind.meanDir + world.wind.veer - ours(world).ship.heading) >= 0 ? "starboard" : "larboard");
@@ -95,14 +96,14 @@ const tackNow = (world: World): Tack => (norm180(world.wind.meanDir + world.wind
 export function stepWaypoints(world: World): GameEvent[] {
   const entry = world.levelOrders?.places?.filter((p) => p.pencilled) ?? [], list: (Waypoint & { through?: number; pencilled?: unknown })[] = [...(world.waypoints ?? []), ...entry];
   if (!list.length || lyingFast(ours(world))) return [];
-  const v = ours(world), at = reckonedOf(world), way = wayReckoned(world), speed = Math.hypot(way.x, way.y), out: GameEvent[] = [];
+  const v = ours(world), at = reckonedOf(world), way = wayReckoned(world), speed = Maths.hypot(way.x, way.y), out: GameEvent[] = [];
   const about = !!v.crew.manoeuvre && !v.crew.manoeuvre.done, bound = v.order?.status === "active" && v.order.spec.kind === "make-for" ? v.order.spec.target : null;
   for (const w of list) {
     const p = (w.passing ??= {});
     if (bound === w.id) p.bound = world.t;
     if (p.due !== undefined && (about || tackNow(world) === w.tack || world.t - p.due > DUE_FOR)) delete p.due;
     const dx = w.x - at.x, dy = w.y - at.y;
-    if (p.called && Math.hypot(dx, dy) > AWAY_AGAIN) delete p.called;
+    if (p.called && Maths.hypot(dx, dy) > AWAY_AGAIN) delete p.called;
     if (speed < LEAST_WAY || p.called) continue;
     const ahead = (dx * way.x + dy * way.y) / speed, right = (dx * way.y - dy * way.x) / speed;
     if (ahead > speed * (w.tack ? TURN_AHEAD : AHEAD)) { p.open = true; continue; }

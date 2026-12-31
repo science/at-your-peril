@@ -24,6 +24,7 @@
  * signalling vessel's dice, not the world's: a boat sent away must leave the ship's own chance
  * and the weather's exactly as they would have been (test/orders/boat-officer.test.ts).
  */
+import * as Maths from "../core/maths.ts";
 import { boatOfficerOf, seesLantern } from "./boat-officer.ts";
 import { gunOfHimself, gunServes, UNREAD } from "./seeing-done.ts";
 import { norm180 } from "../core/angles.ts";
@@ -191,7 +192,7 @@ export function lastSignal(world: World): LastSignal {
 function blowsToward(world: World, maker: Vessel, viewer: Vessel): boolean {
   const env = envOf(world, maker.ship);
   const streams = maker.ship.heading + apparentWind(maker.ship, env.wind, env.current).awa + 180;
-  const sight = (Math.atan2(viewer.ship.x - maker.ship.x, viewer.ship.y - maker.ship.y) * 180) / Math.PI;
+  const sight = (Maths.atan2(viewer.ship.x - maker.ship.x, viewer.ship.y - maker.ship.y) * 180) / Math.PI;
   return Math.abs(norm180(sight - streams)) < 90;
 }
 
@@ -217,7 +218,7 @@ function remedy(world: World, v: Vessel, why: Unreadable): { proposal: OrderSpec
   ];
   for (const c of tries) {
     const a = ((v.ship.heading + c.bearing) * Math.PI) / 180;
-    const there = { ship: { x: v.ship.x + range * Math.sin(a), y: v.ship.y + range * Math.cos(a) } } as Vessel;
+    const there = { ship: { x: v.ship.x + range * Maths.sin(a), y: v.ship.y + range * Maths.cos(a) } } as Vessel;
     if (flagAngle(world, v, there) < REMEDY_ANGLE) continue;
     const at = c.remedy === "astern" ? { astern: range } : { bearing: norm180(c.bearing), range };
     // The master is ordered there already: the ship is not yet in her station, and there is nothing more to order.
@@ -241,7 +242,7 @@ function ourRemedy(world: World, boat: Vessel, why: Unreadable): { proposal: Ord
   if (why !== "edge-on") return null;
   for (const bearing of [90, -90, 180 - QUARTER, 180 + QUARTER, 180]) {
     const a = ((boat.ship.heading + bearing) * Math.PI) / 180;
-    const there = { ...me, ship: { ...me.ship, x: boat.ship.x + REMEDY_RANGE * Math.sin(a), y: boat.ship.y + REMEDY_RANGE * Math.cos(a) } } as Vessel;
+    const there = { ...me, ship: { ...me.ship, x: boat.ship.x + REMEDY_RANGE * Maths.sin(a), y: boat.ship.y + REMEDY_RANGE * Maths.cos(a) } } as Vessel;
     if (flagAngle(world, there, boat) < REMEDY_ANGLE) continue;
     const at = bearing === 180 ? { astern: REMEDY_RANGE } : { bearing: norm180(bearing), range: REMEDY_RANGE };
     if (on === JSON.stringify(at)) return null;

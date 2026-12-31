@@ -3,6 +3,7 @@
  * the wait outside the break, the run in, the four passengers over the end of her, and the pull out. Pure: `startRun` draws the night from a seed, `stepRun`
  * takes a fixed step, and everything the page shows or the closing words tell is in the `Run`.
  */
+import * as Maths from "../../core/maths.ts";
 import { Rng } from "../../core/rng.ts";
 import { CUTTER_BOAT, launch, order, speedAhead, stepBoat, type Boat, type Stroke } from "./boat.ts";
 import { breakLine, depthOff, drawSeas, SEA_STATES, startSeas, stepSeas, type Crest, type Drawn, type SeaName, type SeaState, type Seas } from "./seas.ts";
@@ -93,9 +94,9 @@ function once(r: Run, key: string, who: Voice, words: string, loud = false): boo
 }
 
 /** Whether her bow, and not her stern, is toward the sea. */
-export const bowToSea = (b: Boat): boolean => Math.cos(b.heading) < 0;
+export const bowToSea = (b: Boat): boolean => Maths.cos(b.heading) < 0;
 /** How far she is from end on to a sea that runs so (rad, 0 to a right angle). */
-export function offSquare(b: Boat, slant = 0): number { return Math.abs(Math.asin(Math.sin(b.heading - slant))); }
+export function offSquare(b: Boat, slant = 0): number { return Math.abs(Maths.asin(Maths.sin(b.heading - slant))); }
 /** The man on the cliff has stopped, and looks to seaward. */
 export const looking = (r: Run): boolean => r.patrol.looks.some((l) => r.t >= l.at && r.t < l.at + l.for);
 /** The lantern on the path: where along the shore it is, or null when it is behind the head. */
@@ -169,7 +170,7 @@ export function give(r: Run, o: Order): void {
 }
 
 /** Seconds till a crest comes to her, as she goes now; less than nothing when it has gone by. */
-export function arrives(b: Boat, c: Crest): number { return (c.x + b.y * Math.tan(c.angle * 0.6) - b.x) / Math.max(1, c.speed + b.vx); }
+export function arrives(b: Boat, c: Crest): number { return (c.x + b.y * Maths.tan(c.angle * 0.6) - b.x) / Math.max(1, c.speed + b.vx); }
 
 function hurt(r: Run, how: string, words: string): void { r.hurt.push({ how, t: r.t }); say(r, "Brand", words, true); }
 
@@ -193,8 +194,8 @@ export function stepRun(r: Run, input: Input, dt = STEP): void {
 
 /** The kedge's line: veered while she backs in, held while they lie on their oars, and hauled in with the oars when they pull to it. */
 function hauls(r: Run, dt: number): { end: 1 | -1; x: number; y: number } | undefined {
-  const b = r.boat, k = r.kedge!, ex = b.x - k.end * 3.4 * Math.cos(b.heading), ey = b.y + k.end * 3.4 * Math.sin(b.heading);
-  const dx = k.x - ex, dy = k.y - ey, d = Math.hypot(dx, dy) || 1, seawardStroke = k.end === 1 ? b.stroke === "give way" || b.stroke === "pull hard" : b.stroke === "back";
+  const b = r.boat, k = r.kedge!, ex = b.x - k.end * 3.4 * Maths.cos(b.heading), ey = b.y + k.end * 3.4 * Maths.sin(b.heading);
+  const dx = k.x - ex, dy = k.y - ey, d = Maths.hypot(dx, dy) || 1, seawardStroke = k.end === 1 ? b.stroke === "give way" || b.stroke === "pull hard" : b.stroke === "back";
   const veers = !seawardStroke && b.stroke !== "oars" && r.stage !== "ashore";
   if (veers) { k.length = Math.max(k.length, d + 0.3); return { end: k.end, x: (0.03 * dx) / d, y: (0.03 * dy) / d }; }
   if (seawardStroke || r.shoving > 0) k.length = Math.max(4, Math.min(k.length, d + 0.5) - 1.1 * dt);
@@ -216,7 +217,7 @@ function theSeas(r: Run): void {
       say(r, ahead ? "bowman" : "stroke oar", c.broken || c.x < r.outer + 25 ? `${ahead ? "Big one ahead, sir" : "Big one astern, sir"}${after ? ", and another behind it" : ""}!` : ahead ? "Sea ahead, sir." : "Sea astern, sir.", true);
     }
     // How she lay, and what way she had, is set down before the sea has hold of her: what it does with her after is its own doing.
-    const gap = c.x + b.y * Math.tan(c.angle * 0.6) - b.x;
+    const gap = c.x + b.y * Maths.tan(c.angle * 0.6) - b.x;
     if (gap < 10 && gap > -1 && !r.meeting.some((m) => m.n === c.n)) {
       r.meeting.push({ n: c.n, from: r.t, had: b.water, blow: { t: r.t, x: b.x, y: b.y, height: c.height, broken: c.broken || c.height > 0.62 * depthOff(b.x), heavy: c.heavy, off: offSquare(b, -c.angle * 0.5) * DEG, toward: -b.vx, stroke: b.stroke, seaward: bowToSea(b) ? "bow" : "stern", water: 0, ran: 0, slew: 0, heel: 0 } });
       if (r.meeting.length > 8) r.meeting.shift();
@@ -224,7 +225,7 @@ function theSeas(r: Run): void {
   }
   for (const m of r.meeting) {
     if (r.blows.includes(m.blow)) continue;
-    const c = r.seas.crests.find((o) => o.n === m.n), gone = !c || c.x + b.y * Math.tan(c.angle * 0.6) - b.x < -5 || r.t - m.from > 14, w = m.blow;
+    const c = r.seas.crests.find((o) => o.n === m.n), gone = !c || c.x + b.y * Maths.tan(c.angle * 0.6) - b.x < -5 || r.t - m.from > 14, w = m.blow;
     if (c) { w.height = Math.max(w.height, c.height); w.broken ||= c.broken; }
     w.ran = Math.max(w.ran, b.carried); w.heel = Math.max(w.heel, Math.abs(b.heel) * DEG);
     // On the sand the men turn her as they like, and no sea has done it.
@@ -248,11 +249,11 @@ function aftermath(r: Run, w: Blow): void {
 function theRocks(r: Run): void {
   const b = r.boat;
   for (const k of ROCKS) {
-    const d = Math.hypot(b.x - k.x, b.y - k.y);
+    const d = Maths.hypot(b.x - k.x, b.y - k.y);
     if (d < k.r + 24 && d >= k.r + 8 && r.stage !== "ashore") once(r, `rock${k.x}`, "bowman", `Rocks, sir! ${side(b, k.x, k.y)}`, true);
     if (d > k.r + 2.2) continue;
     // She is thrown off it, and whatever way she had goes into her planks.
-    const into = Math.hypot(b.vx, b.vy), nx = (b.x - k.x) / (d || 1), ny = (b.y - k.y) / (d || 1);
+    const into = Maths.hypot(b.vx, b.vy), nx = (b.x - k.x) / (d || 1), ny = (b.y - k.y) / (d || 1);
     b.x = k.x + nx * (k.r + 2.5); b.y = k.y + ny * (k.r + 2.5);
     b.vx = nx * 0.7; b.vy = ny * 0.7; b.turning += r.rng.range(-0.3, 0.3);
     if (r.struck.length > 0 && r.t - r.struck.at(-1)!.t < 3) continue;
@@ -265,8 +266,8 @@ function theRocks(r: Run): void {
 }
 /** Where a thing lies from her, as a bowman says it. */
 export function side(b: Boat, x: number, y: number): string {
-  const dx = x - b.x, dy = y - b.y, ahead = -dx * Math.cos(b.heading) + dy * Math.sin(b.heading), right = dx * Math.sin(b.heading) + dy * Math.cos(b.heading);
-  const a = Math.atan2(right, ahead) * DEG, s = a > 0 ? "starboard" : "larboard";
+  const dx = x - b.x, dy = y - b.y, ahead = -dx * Maths.cos(b.heading) + dy * Maths.sin(b.heading), right = dx * Maths.sin(b.heading) + dy * Maths.cos(b.heading);
+  const a = Maths.atan2(right, ahead) * DEG, s = a > 0 ? "starboard" : "larboard";
   return Math.abs(a) < 12 ? "Right ahead!" : Math.abs(a) < 60 ? `On the ${s} bow!` : Math.abs(a) < 120 ? `On the ${s} beam!` : `On the ${s} quarter!`;
 }
 
@@ -283,7 +284,7 @@ function thePatrol(r: Run, dt: number): void {
   if (r.seen === null && l) {
     // He sees the oars and the white water they make; a boat lying still is one dark thing among the rocks. In the surf there is white water everywhere.
     const stare = looking(r) ? 1 : r.t >= p.back ? 0.35 : 0.02, moves = b.stroke === "oars" ? 0.06 : b.stroke === "pull hard" ? 1.6 : 1;
-    const near = Math.max(0.35, 1 - Math.hypot(b.x - l.x, b.y - l.y) / 420), hidden = b.x < r.outer && r.t < p.back ? 0.4 : 1;
+    const near = Math.max(0.35, 1 - Maths.hypot(b.x - l.x, b.y - l.y) / 420), hidden = b.x < r.outer && r.t < p.back ? 0.4 : 1;
     r.noticed = Math.max(0, r.noticed + (stare > 0.3 ? stare * moves * near * hidden * 0.3 : -0.035) * dt);
     if (r.noticed > 0.55) once(r, "stir", "bowman", "He's holding the lantern up, sir!", true);
     if (r.noticed >= 1) {
@@ -293,7 +294,7 @@ function thePatrol(r: Run, dt: number): void {
   }
   if (r.seen !== null && r.t >= r.nextShot && b.x < 260) {
     r.nextShot = r.t + r.rng.range(9, 16) / (r.t - r.seen > 70 ? 2 : 1);
-    const far = l ? Math.hypot(b.x - l.x, b.y - l.y) : 150;
+    const far = l ? Maths.hypot(b.x - l.x, b.y - l.y) : 150;
     r.told.push(`shot${r.t.toFixed(2)}`);
     // A musket in the dark at a hundred yards and more: ESTIMATE.
     if (r.rng.chance(0.05 * Math.max(0.2, 1 - far / 300), "a musket ball finds a man")) hurt(r, "hit by a musket ball", "Pascoe's hit, sir! In the arm!");
@@ -337,7 +338,7 @@ function theStages(r: Run): void {
   if (r.stage === "in" && b.x > r.outer + 12 && r.grounded === null) r.stage = "break";
   if (r.stage === "out" && r.outer > 40 && b.x > r.outer * 0.42 && r.seas.crests.some((c) => c.heavy && !c.broken && c.x > b.x && c.x < b.x + 110)) once(r, "smooth", "Brand", "There's a set coming, sir. If we lie here inside of it, it spends itself before it comes to us. Then pull, in the smooth.");
   if (r.hailed !== null && !r.helpers && r.t - r.hailed > 4) { r.helpers = true; say(r, "a voice ashore", "Et Saint-Cast! Venez, venez!"); say(r, "the count", "They are ours. They will come into the water to take her."); }
-  if ((r.stage === "in" || r.stage === "break") && b.aground && Math.hypot(b.vx, b.vy) < 1.1) {
+  if ((r.stage === "in" || r.stage === "break") && b.aground && Maths.hypot(b.vx, b.vy) < 1.1) {
     r.stage = "ashore"; r.grounded = r.t; order(b, "oars");
     const hit = Math.max(0, ...r.blows.slice(-1).map((w) => (w.ran > 1 ? w.slew : 0)));
     say(r, "Brand", "She's aground! Out, you two, and hold her!", true);

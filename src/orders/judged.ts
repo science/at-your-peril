@@ -18,6 +18,7 @@
  *
  * The draws are made with dice of the officers' own, so that judging moves nothing else's chance.
  */
+import * as Maths from "../core/maths.ts";
 import { Rng, type RngState } from "../core/rng.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { boatName, boatVessel } from "./boats.ts";
@@ -171,7 +172,7 @@ function factsFor(world: World, q: Asked): JudgedFacts {
   const boat = q.boat ? boatVessel(world, q.boat) : undefined;
   if (boat) {
     const inView = seen(boat.id);
-    out.boat = { name: boatName(me.cls, boat.id), seen: inView, ...(inView ? { range: Math.round(Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y)) } : {}) };
+    out.boat = { name: boatName(me.cls, boat.id), seen: inView, ...(inView ? { range: Math.round(Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y)) } : {}) };
     const h = unansweredTo(world, boat.id);
     if (h) out.tried = [{ means: "flags", ago: t - h.up }, ...(h.lantern ? [{ means: "lantern" as const, ago: t - h.up }] : []), ...(h.gun !== undefined ? [{ means: "gun" as const, ago: t - h.gun }] : [])];
   }

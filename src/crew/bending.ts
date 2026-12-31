@@ -15,6 +15,7 @@
  * wind as all sail work. A topsail is about 17 minutes, the period's crack crews 5 to 9; hove to
  * or lying still the work aloft is a fifth quicker (no source measures it: an estimate).
  */
+import * as Maths from "../core/maths.ts";
 import type { CrewSkill, SailSpec, ShipClass, ShipState } from "../ship/types.ts";
 import { sailCategory, weatherFactor, type Category } from "./sail-handling.ts";
 
@@ -103,7 +104,7 @@ export const CRACK_BENDS = 17 / 8;
 
 /** Seconds to scale a bending figure by: the wind slows it, the men lost slow it, training speeds it (2.125 times at 1, half at 0). */
 export function bendScale(crew: CrewSkill, windKn: number): number {
-  return weatherFactor(windKn) / (CRACK_BENDS ** ((crew.training - 0.5) / 0.5) * (crew.hands ?? 1));
+  return weatherFactor(windKn) / (Maths.pow(CRACK_BENDS, (crew.training - 0.5) / 0.5) * (crew.hands ?? 1));
 }
 
 /**

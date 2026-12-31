@@ -5,6 +5,7 @@
  * on the course nearest it that is clear, says so, and goes after the chase again when he can. Any order of the captain's
  * ends it. In this level alone (`World.sortie`): the ordinary levels' chases are as they were.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { bearingTo, type Pt } from "../core/relative.ts";
 import { believedDepth } from "./pilotage.ts";
@@ -24,7 +25,7 @@ const CLEAR_S = 180;
 
 const clearOn = (world: World, heading: number, spare = SPARE): boolean => {
   const me = ours(world), rad = (heading * Math.PI) / 180;
-  return AHEAD.every((m) => believedDepth(world, me, { x: me.ship.x + m * Math.sin(rad), y: me.ship.y + m * Math.cos(rad) }, world.t).depth > me.cls.hull.draught + spare);
+  return AHEAD.every((m) => believedDepth(world, me, { x: me.ship.x + m * Maths.sin(rad), y: me.ship.y + m * Maths.cos(rad) }, world.t).depth > me.cls.hull.draught + spare);
 };
 
 /** One look at the ground ahead of her, every five seconds. */

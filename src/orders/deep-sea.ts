@@ -9,6 +9,7 @@
  * depth called (the line passed along, the men stationed, the lead let go and the line hauled in to the depth); a
  * fathom's error, one standard deviation, for the stretch and the drift of so long a line.
  */
+import * as Maths from "../core/maths.ts";
 import { toKnots } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import { Rng } from "../core/rng.ts";
@@ -35,7 +36,7 @@ const DEEP_GIVE_UP_S = 1200;
 /** A cast of the deep-sea lead asked for: when, and once her way was off, when the depth will be called. */
 export interface DeepSea { asked: number; due?: number; /** The passage she was hove to on for it, taken up again after (T218). */ stand?: OrderSpec }
 
-const wayOn = (v: Vessel) => toKnots(Math.hypot(v.ship.u, v.ship.v));
+const wayOn = (v: Vessel) => toKnots(Maths.hypot(v.ship.u, v.ship.v));
 
 /** "A cast of the deep-sea lead": she is hove to for it if she has way on; the master's answer. */
 export function deepSeaLead(world: World, v: Vessel): string {

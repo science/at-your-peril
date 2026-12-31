@@ -2,6 +2,7 @@
  * "How many trips can we make?", "how long will the boats take?", "how many can the boats carry?" (docs/review/pilots-channel-newcomer.md): the first
  * lieutenant's answers, by the figures the boats go by (orders/trips.ts). By docs/references/period-language.md. Invented.
  */
+import * as Maths from "../core/maths.ts";
 import { PILOTS_POOL } from "../coast/pilots-bay.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { aboutWords, countWords, numberWords } from "../core/words.ts";
@@ -80,7 +81,7 @@ export function tripAnswer(world: World): string {
   if (world.raidGround && !sv) return raidPull(world);
   const place = placeOf(world, passengers?.place ?? sv?.place ?? "");
   if (!sv || sv.ended || !passengers || !place) return ferryLeft(world) ? tripsAnswer(world) : "We've nowhere to send a boat, sir.";
-  const at = knownAt(world), pull = Math.hypot(place.x - at.x, place.y - at.y) / PULL_RECKONED, how = sv.how === "take-off" ? "take-off" : "land";
+  const at = knownAt(world), pull = Maths.hypot(place.x - at.x, place.y - at.y) / PULL_RECKONED, how = sv.how === "take-off" ? "take-off" : "land";
   const due = dueBack(world, how, passengers, place, false, at)!, id = shoreBoat(world);
   return `It's ${long(pull)}' pull to ${place.name} from here, sir, and she has ${how === "land" ? "them to put over the bows" : "them to take in"} at the end of it. If ${boatOfficerName(me.cls, id)} went now in the ${boatName(me.cls, id)}, I'd look for him back by ${aboutTimeWords(due)}.`.replace(/(hours?|quarters?|half)' pull/, "$1's pull").replace("hours's", "hours'").replace("quarters's", "quarters'");
 }
@@ -94,9 +95,9 @@ function raidTrips(world: World, plan: RaidPlan): string {
 
 /** The raid's boat: the pull in, and she waits there for the party. */
 function raidPull(world: World): string {
-  const at = knownAt(world), places = world.shorePlaces ?? [], near = [...places].sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0];
+  const at = knownAt(world), places = world.shorePlaces ?? [], near = [...places].sort((a, b) => Maths.hypot(a.x - at.x, a.y - at.y) - Maths.hypot(b.x - at.x, b.y - at.y))[0];
   if (!near) return "We've nowhere to send a boat, sir.";
-  const pull = long(Math.hypot(near.x - at.x, near.y - at.y) / PULL_RECKONED);
+  const pull = long(Maths.hypot(near.x - at.x, near.y - at.y) / PULL_RECKONED);
   return `${pull.charAt(0).toUpperCase()}${pull.slice(1)} in to ${near.name} from here, sir, and she waits off the beach till the party comes down to her.`;
 }
 

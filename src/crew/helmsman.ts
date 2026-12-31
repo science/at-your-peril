@@ -4,6 +4,7 @@
  * A PID controller on heading, with the rudder shifted when she gathers sternway, and a
  * wandering error that grows with the sea and shrinks with training.
  */
+import * as Maths from "../core/maths.ts";
 import { BECALMED } from "../weather/beaufort.ts";
 import { norm180, toDeg } from "../core/angles.ts";
 import type { Rng } from "../core/rng.ts";
@@ -96,11 +97,11 @@ export function wanderSd(waveHeight: number, training: number): number {
 /** Set `ship.rudderCmd` for this step. */
 export function steer(helm: HelmState, ship: ShipState, env: Env, dt: number, rng: Rng): void {
   const sd = wanderSd(env.waveHeight, ship.crew.training);
-  const a = Math.exp(-dt / WANDER_TAU);
+  const a = Maths.exp(-dt / WANDER_TAU);
   helm.wander = helm.wander * a + sd * Math.sqrt(1 - a * a) * rng.normal();
 
   const r = toDeg(ship.r);
-  helm.swing = helm.swing === undefined ? r : helm.swing + (r - helm.swing) * (1 - Math.exp(-dt / SWING_FELT));
+  helm.swing = helm.swing === undefined ? r : helm.swing + (r - helm.swing) * (1 - Maths.exp(-dt / SWING_FELT));
   const astern = ship.u < -0.1;
   const order = helm.order;
   if (order.kind === "rudder") {
@@ -128,6 +129,6 @@ export function steer(helm: HelmState, ship: ShipState, env: Env, dt: number, rn
 /** The dampener: within the band of the helm he holds he eases toward the call; beyond it he takes it at once. */
 export function ease(helm: HelmState, call: number, dt: number): number {
   const held = helm.held;
-  helm.held = held === undefined || Math.abs(call - held) > HELM_BAND ? call : held + (call - held) * (1 - Math.exp(-dt / HELM_EASE));
+  helm.held = held === undefined || Math.abs(call - held) > HELM_BAND ? call : held + (call - held) * (1 - Maths.exp(-dt / HELM_EASE));
   return helm.held;
 }

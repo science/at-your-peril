@@ -4,6 +4,7 @@
  * says where it bears, whether the wind serves, the time he would want for it and when the light is due, and asks to make
  * for it. "No", or an order of the captain's for the helm, leaves her to the captain, and he does not ask again.
  */
+import * as Maths from "../core/maths.ts";
 import { norm180 } from "../core/angles.ts";
 import { eveningHour } from "../core/clock.ts";
 import { CABLE, KNOT } from "../core/units.ts";
@@ -29,9 +30,9 @@ const ABOUT = 300;
 
 /** The time he would want to be off the place (s), under the sail she carries and the wind as it is; and whether it is foul. The stream he does not know of yet. */
 export function passageTo(world: World, place: { x: number; y: number }): { seconds: number; far: number; foul: boolean } {
-  const v = ours(world), r = reckonedOf(world), to = standInPoint(world, place, 0), dx = to.x - r.x, dy = to.y - r.y, far = Math.hypot(dx, dy);
+  const v = ours(world), r = reckonedOf(world), to = standInPoint(world, place, 0), dx = to.x - r.x, dy = to.y - r.y, far = Maths.hypot(dx, dy);
   const { closeHauledTwa, madeGoodTwa } = v.crew.weatherliness, windKn = world.wind.meanSpeed / KNOT;
-  const off = Math.abs(norm180((Math.atan2(dx, dy) * 180) / Math.PI - world.wind.meanDir)), foul = off < madeGoodTwa;
+  const off = Math.abs(norm180((Maths.atan2(dx, dy) * 180) / Math.PI - world.wind.meanDir)), foul = off < madeGoodTwa;
   const judged = judgeSail(v.cls, { windKn, twa: Math.max(off, closeHauledTwa), closeHauledTwa }), set = presetSet(v.ship, v.cls);
   const plan = judged.plans.find((p) => p.preset === set) ?? judged.plans.find((p) => p.preset === judged.preset);
   // The table's speed is at the top of the wind's force; in less wind she goes slower, near enough as the wind.

@@ -4,6 +4,7 @@
  * could cut off, by the same seaman's reckoning the French use on us; and when it is over. They read nothing of a French
  * captain's mind: that they have turned for home is seen from their heads, and why is guessed at from what went before.
  */
+import * as Maths from "../core/maths.ts";
 import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -103,7 +104,7 @@ export function drawingCourse(world: World, lead: Vessel): { heading: number; mi
   let best = { heading: Math.round(norm360(world.wind.meanDir + 180)), minutes: 0 };
   for (let h = 0; h < 360; h += 22.5) {
     if (Math.abs(norm180(h - world.wind.meanDir)) < close) continue;
-    const at = (m: number) => ({ x: me.ship.x + m * Math.sin((h * Math.PI) / 180), y: me.ship.y + m * Math.cos((h * Math.PI) / 180) }), p = at(run);
+    const at = (m: number) => ({ x: me.ship.x + m * Maths.sin((h * Math.PI) / 180), y: me.ship.y + m * Maths.cos((h * Math.PI) / 180) }), p = at(run);
     if (rangeTo(p, s.cove) < GUNS_HEARD + NAUTICAL_MILE || [0.25, 0.5, 0.75, 1].some((k) => depthAt(world, at(k * run)) < me.cls.hull.draught + 4)) continue;
     const they = at(run - ASTERN), minutes = Math.min(...s.refuges.map((r) => sailingTime(world, lead, they, r))) / 60;
     if (minutes > best.minutes) best = { heading: h, minutes };

@@ -8,6 +8,7 @@
  * - `late`: she can no longer be at the entry in time to be taken in by the light. The boats must do it, and he would anchor her outside.
  * It is the pilot's call to go in as well (`bar-water`), so he does not speak within a few minutes of that. The figures marked ESTIMATE are decided here.
  */
+import * as Maths from "../core/maths.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
@@ -68,9 +69,9 @@ export function setWhileLying(world: World): { toward: number; kn: number; east:
   if (meansToLieOut(world) || bringingUpOutside(world) || ours(world).boats.work || letsHerLie(world)) return null;
   const at = reckonedOf(world), d = carried(world), wind = ((world.wind.meanDir + 180) * Math.PI) / 180;
   const across = (p: { east: number; north: number }) => byTheLine({ x: at.x + p.east, y: at.y + p.north }).off - byTheLine(at).off;
-  const lee = Math.sign(across({ east: Math.sin(wind), north: Math.cos(wind) }));
+  const lee = Math.sign(across({ east: Maths.sin(wind), north: Maths.cos(wind) }));
   if (across(d) * lee < SETS_HER * KNOT) return null;
-  return { toward: norm360((Math.atan2(d.east, d.north) * 180) / Math.PI), kn: Math.hypot(d.east, d.north) / KNOT, east: d.east, north: d.north };
+  return { toward: norm360((Maths.atan2(d.east, d.north) * 180) / Math.PI), kn: Maths.hypot(d.east, d.north) / KNOT, east: d.east, north: d.north };
 }
 
 /** What he makes of it: null while she may lie where she is for some while yet. */

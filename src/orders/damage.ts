@@ -11,6 +11,7 @@
  * gives a rough word when several go down, and the surgeon his count when the action is over.
  * The harm itself acts at once, whatever is known of it (rulings.ts `enforce`).
  */
+import * as Maths from "../core/maths.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { Rng } from "../core/rng.ts";
 import { numberWords } from "../core/words.ts";
@@ -217,7 +218,7 @@ export function surgeonWords(killed: number, wounded: number): string {
  */
 function actionOver(world: World, r: Rulings, v: Vessel): boolean {
   if (r.harmed === undefined || world.t - r.harmed < QUIET_S - 1e-9) return false;
-  return !world.ships.some((o) => armedEnemy(world, v, o) && Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) <= reachOf(o.cls).long);
+  return !world.ships.some((o) => armedEnemy(world, v, o) && Maths.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) <= reachOf(o.cls).long);
 }
 
 /**
