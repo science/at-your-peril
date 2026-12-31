@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { journalReport, readJournal, readRecords } from "../../src/cli/journal.ts";
+import { startRecord } from "../../src/cli/journal-record.ts";
 import { studyFromPage, submit } from "../../src/cli/session.ts";
 
 const tmp = () => join(mkdtempSync(join(tmpdir(), "ayp-journal-")), "j.jsonl");
@@ -38,6 +39,12 @@ describe("the journal's record of the game", () => {
     expect(states[0]!.ships!.some((v) => v.convoy)).toBe(true); // the convoy's vessels say what they are doing
     // The lines typed are read as before.
     expect(readJournal(readFileSync(file, "utf8")).map((r) => r.line)).toEqual(["beat to quarters", "wait 3"]);
+  });
+
+  it("says which making of the game wrote it, where that is known: another may not play the same lines to the same end", () => {
+    const { world } = firstCommand(tmp()).clock;
+    expect(startRecord(world, "first-command", 1, undefined, undefined, "3c59f00d11")).toMatchObject({ rec: "start", build: "3c59f00d11" });
+    expect(startRecord(world, "first-command", 1)).not.toHaveProperty("build");
   });
 
   it("the report lists the game's major events and the vessels' state at the end", async () => {

@@ -232,6 +232,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const start = readRecords(text).find((r) => r.rec === "start");
     const how: { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; nerve?: true; boarding?: true; game?: CommandLogHeader } = {};
     if (start?.rec === "start") {
+      if (start.build) console.log(`Played on the public site as it was made from ${start.build}. If this is not that commit, it may not play to the same end.\n`);
       if (start.damage === "real" || start.damage === "umpires") how.damage = start.damage;
       if (start.escorts === "as-now" || start.escorts === "coordinated") how.escorts = start.escorts;
       if (start.calm) how.calm = true;

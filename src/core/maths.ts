@@ -12,16 +12,9 @@
  *  - `hypot` is V8's (src/builtins/math.tq);
  *  - `pow` is Arm's, which is also glibc's: tables in maths-tables.ts. Where glibc has the processor multiply and add with one rounding, the same is done here in exact pieces.
  *
- * fdlibm's notice:
- * ====================================================
- * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
- *
- * Developed at SunSoft, a Sun Microsystems, Inc. business.
- * Permission to use, copy, modify, and distribute this
- * software is freely granted, provided that this notice
- * is preserved.
- * ====================================================
- * V8's changes to it are Copyright 2016 the V8 project authors. `cbrt` and `log2` came to it by way of FreeBSD. Arm's notice is in maths-tables.ts.
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Developed at SunSoft, a Sun Microsystems, Inc. business. Permission to use, copy, modify, and distribute this software is
+ * freely granted, provided that this notice is preserved. Copyright 2006-2016 the V8 project authors (BSD licence). Copyright (c) 1999-2022, Arm Limited (MIT licence). The licences in full:
+ * maths-notices.txt, which the public site's page of credits has too.
  */
 import { EXP_SCALE, EXP_TAIL, LOG_C, LOG_C_TAIL, LOG_INVC } from "./maths-tables.ts";
 
@@ -60,6 +53,9 @@ const PIO2 = [
   2.73370053816464559624e-44, 2.16741683877804819444e-51,
 ];
 
+/** Less of an angle than this left over from its quarter turns, as a part of it, and more of π is wanted than sin and cos have to hand: `reduce` has it. */
+const ENOUGH = 0.0000152587890625;
+
 /** An angle past an eighth of a turn, finite: the quarter turns in it, and the rest in Y. */
 function reduce(x: number): number {
   const a = Math.abs(x);
@@ -72,7 +68,7 @@ function reduce(x: number): number {
     n = (a * INV_PIO2 + 0.5) | 0;
     r = a - n * PIO2_1; w = n * PIO2_1T; y0 = r - w;
     // So much may have gone in the subtraction that more of π is wanted.
-    if (Math.abs(y0) < a * 0.0000152587890625) {
+    if (Math.abs(y0) < a * ENOUGH) {
       const ix = highWord(a), j = ix >> 20;
       if (!(n < 32 && ix !== NPIO2_HIGH[n - 1]) && j - ((highWord(y0) >> 20) & 0x7ff) > 16) {
         let t = r;
@@ -174,17 +170,28 @@ export function sin(x: number): number {
     const z = x * x, v = z * x;
     return x + v * (S1 + z * (S2 + z * (S3 + z * (S4 + z * (S5 + z * S6)))));
   }
-  if (!(a < Infinity)) return NaN;
-  const n = reduce(x) & 3, s = (n & 1) === 0 ? sinOf(Y[0]!, Y[1]!) : cosOf(Y[0]!, Y[1]!);
-  return n > 1 ? -s : s;
+  // Nearly every angle there is comes this way: what `reduce` does, done here without the call.
+  let n = 0, y0 = 0, y1 = 0;
+  if (a < 1647100) { n = (a * INV_PIO2 + 0.5) | 0; const r = a - n * PIO2_1, w = n * PIO2_1T; y0 = r - w; y1 = (r - y0) - w; }
+  if (!(Math.abs(y0) >= a * ENOUGH)) {
+    if (!(a < Infinity)) return NaN;
+    n = reduce(a); y0 = Y[0]!; y1 = Y[1]!;
+  }
+  const s = (n & 1) === 0 ? sinOf(y0, y1) : cosOf(y0, y1);
+  return (n & 2) !== 0 === x < 0 ? s : -s;
 }
 
 export function cos(x: number): number {
   const a = Math.abs(x);
-  if (a < 0.7853984832763672) return cosOf(x, 0);
-  if (!(a < Infinity)) return NaN;
-  const n = reduce(x) & 3, c = (n & 1) === 0 ? cosOf(Y[0]!, Y[1]!) : sinOf(Y[0]!, Y[1]!);
-  return n === 1 || n === 2 ? -c : c;
+  if (a < 0.7853984832763672) return cosOf(a, 0);
+  let n = 0, y0 = 0, y1 = 0;
+  if (a < 1647100) { n = (a * INV_PIO2 + 0.5) | 0; const r = a - n * PIO2_1, w = n * PIO2_1T; y0 = r - w; y1 = (r - y0) - w; }
+  if (!(Math.abs(y0) >= a * ENOUGH)) {
+    if (!(a < Infinity)) return NaN;
+    n = reduce(a); y0 = Y[0]!; y1 = Y[1]!;
+  }
+  const c = (n & 1) === 0 ? cosOf(y0, y1) : sinOf(y0, y1);
+  return ((n + 1) & 2) !== 0 ? -c : c;
 }
 
 const T0 = 3.33333333333334091986e-01, T1 = 1.33333333333201242699e-01, T2 = 5.39682539762260521377e-02, T3 = 2.18694882948595424599e-02, T4 = 8.86323982359930005737e-03, T5 = 3.59207910759131235356e-03;

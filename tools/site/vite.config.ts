@@ -8,7 +8,7 @@ const HERE = import.meta.dirname, shim = (n: string) => join(HERE, "shims", `${n
 const NODE: Record<string, string> = { fs: "fs", "fs/promises": "fs", path: "path", crypto: "crypto", http: "http", readline: "readline" };
 
 /** What the game asks of Node, given by the stand-ins. The paid services' packages are left out whole. */
-const nodeInTheBrowser = (): Plugin => ({ name: "node-in-the-browser", enforce: "pre",
+export const nodeInTheBrowser = (): Plugin => ({ name: "node-in-the-browser", enforce: "pre",
   resolveId(id) {
     if (id.startsWith("node:")) return shim(NODE[id.slice(5)] ?? "rest");
     return id === "ws" ? shim("ws") : id === "@typesafe-ai/sdk" || id.startsWith("@anthropic-ai/sdk") ? shim("rest") : null;

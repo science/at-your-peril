@@ -429,7 +429,7 @@ export function createSession(world: World, opts: { autoPause?: AutoPause | bool
   if (opts.officerMind) s.officerDesk = createOfficerDesk(opts.officerMind, (t, judged) => logAnswer(s, { t, line: "", judged }), opts.officerWait);
   if (s.desk || s.officerDesk) s.clock.waiting = () => (!!s.desk && deskWaiting(s.desk, s.clock.world)) || (!!s.officerDesk && officersWaiting(s.officerDesk, s.clock.world));
   if (s.journal) {
-    appendFileSync(s.journal.file, JSON.stringify(startRecord(world, s.meta.scenario, s.meta.seed, s.meta.calm, s.meta.scenario ? gameHeader(s) : undefined)) + "\n");
+    appendFileSync(s.journal.file, JSON.stringify(startRecord(world, s.meta.scenario, s.meta.seed, s.meta.calm, s.meta.scenario ? gameHeader(s) : undefined, process.env.AYP_BUILD)) + "\n");
     s.journal.nextState = world.t + STATE_EVERY;
   }
   return s;

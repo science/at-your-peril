@@ -41,7 +41,7 @@ function main(): void {
     mkdirSync(join(out, "credits"), { recursive: true });
     const read = (...p: string[]): string => readFileSync(join(ROOT, ...p), "utf8");
     writeFileSync(join(out, "credits/index.html"), creditsPage(readFileSync(join(HERE, "pages/credits/index.html"), "utf8"), {
-      deck: read("tools/deck/public/NOTICES.txt"), scene: read("tools/scene/public/NOTICES.txt"), harbour: read("tools/scene/public/harbour/SOURCES.txt"), ofl: read("tools/scene/fonts/OFL.txt"), packages: JSON.parse(readFileSync(licences, "utf8")) as Licence[],
+      deck: read("tools/deck/public/NOTICES.txt"), scene: read("tools/scene/public/NOTICES.txt"), harbour: read("tools/scene/public/harbour/SOURCES.txt"), ofl: read("tools/scene/fonts/OFL.txt"), sums: read("src/core/maths-notices.txt"), packages: JSON.parse(readFileSync(licences, "utf8")) as Licence[],
     }));
     const engine = files(join(out, "assets")).filter((f) => !/\/(index|worker|play)-[^/]+$/.test(f)).map((f) => relative(out, f));
     writeFileSync(join(out, "site.json"), `${JSON.stringify({ build, made: new Date().toISOString(), engine: { files: engine, bytes: engine.reduce((n, f) => n + statSync(join(out, f)).size, 0) } } satisfies SiteList)}\n`);
