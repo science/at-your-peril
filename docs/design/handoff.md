@@ -32,6 +32,14 @@ it once after the rebase, because where both sides changed the same lines both v
 - **On the public site** the file system is in memory and has a `renameSync` of its own (`tools/site/shims/fs.ts`). What is kept in the browser (`tools/site/src/keep.ts`) needed nothing: each round of writing is one IndexedDB transaction, which happens whole or not at all.
 - **Not changed:** the journal, and `record`, which are added to line by line, and the pictures.
 
+## A man does one job, and a captain knows his losses (T299 to T301, 2026-12-31)
+
+- **`src/orders/one-job.ts`:** `eachOneJob` draws the watch's men at any work from their stations once she is at quarters (`DrawnAtQuarters`; the sweeps do their own); `boatsLosses` puts those struck in our boats into the ship's count when it is known aboard (`BoatMenDown`; `Rulings.reckoned` is how many are in already).
+- **A party with `missed`** is a boat's people who went before the drum: let go when she is aboard or towed empty. A prize crew has a party (`prize:<id>`) at quarters or not.
+- **`TALLY_S` (`damage.ts`):** every man down on another ship is known to her captain within two minutes (`Rulings.tally`), through `noteStruck`: anything that strikes men must call it, after they are counted out. Ours is told in words, as before.
+- **Not mended (T302):** a raid's party ashore still counts at the ship's guns.
+- **The figures,** with the shares French ships struck at: `real-damage.md`, "A man does one job". T301 moves every fight with real damage; T299 and T300 move none measured.
+
 ## A man is in one place (T297, 2026-12-31)
 
 - **What was wrong:** a hand lent to a gun crew could be struck there and again where he came from, and a crew made up had its men back for every ball of one step (`putOut`, `rulings.ts`). In 27 of 60 first commands somebody was struck twice; the worst brig lost 90 of 80.

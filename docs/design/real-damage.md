@@ -434,6 +434,46 @@ killed, the wounded and the fit are the company she began with.
 
 **Found, and not mended here:**
 
-- *Men of the watch do two things at once.* A boat manned, or the pumps, before she beats to quarters take men "of the watch", who are nobody in the quarter bill. When she then goes to quarters they are at their guns as well (the sweeps alone draw their men again). Nobody is struck twice by it, but the work is done for nothing.
-- *A boat of ours fired into* keeps her own count of men struck. They are not in the ship's count, and come back whole. It did not happen in any fight measured.
-- *Her captain is told only of three or more men down at one moment* (`ROUGH_MEN`). So the Vigilante at seed 5 lost all of her eighty to the coded captain, and struck for her guns, not for her men.
+- *Men of the watch do two things at once* (mended since, T299). A boat manned, or the pumps, before she beats to quarters take men "of the watch", who are nobody in the quarter bill. When she then goes to quarters they are at their guns as well (the sweeps alone draw their men again). Nobody is struck twice by it, but the work is done for nothing.
+- *A boat of ours fired into* (mended since, T300) keeps her own count of men struck. They are not in the ship's count, and come back whole. It did not happen in any fight measured.
+- *Her captain is told only of three or more men down at one moment* (mended since, T301; `ROUGH_MEN`). So the Vigilante at seed 5 lost all of her eighty to the coded captain, and struck for her guns, not for her men.
+
+### A man does one job (T299 to T301, 2026-12-31)
+
+**At quarters the watch's men are missed from their guns (T299).** Before the drum beats, the watch pumps, mans the boats and works aloft, and nobody is the shorter for it.
+Once she is at quarters each of those men has a station. `eachOneJob` (`src/orders/one-job.ts`) then draws them as they would have been drawn at quarters: the hands to spare, the sail trimmers she
+can spare, then the after guns. It covers the pumps, every party at work, a boat away with nobody told off for her, and a prize crew. If the guns are the shorter for it the first lieutenant says so,
+once. *Left (T302):* a party landed for a raid is still not missed from the ship. It is up to forty men, and it bears on the raid's balance.
+
+**Struck in a boat of ours, struck out of the ship (T300).** A boat's killed and wounded were kept in the boat and forgotten. `boatsLosses` adds them to the ship's count, and so to the surgeon's and the
+letter's, when they are known aboard: she is near (two cables) and in sight, or is alongside again, or is seen lost. The first lieutenant tells it.
+
+**Another ship's captain knows his own losses (T301).** He was told only of three men or more down at one moment. A crew worn down by ones and twos never reached him: the Vigilante had all eighty of her people
+down and struck for her guns. Now every man down is known to him within two minutes (`TALLY_S`, ESTIMATE), singly or not; three or more at once within five seconds, as before. **No threshold of his was changed.**
+Our own captain is told in words, as before.
+
+**What they moved** (`scripts/struck.ts`). T299 and T300 moved no fight measured: every one of them is the same to the man with them as without. T301 does all of it, alone; with all three, the fights are those of T301 alone.
+The same seeds before and after (the change with its standard error):
+
+- **The first command by the demo's orders, 60 seeds, is a little easier, and by more than chance.** Won 53 and now 55, lost 7 and now 5. The brig strikes 3.1 minutes sooner (1.2), an hour into the fight; the lugger 1.1 sooner (0.4), at half an hour.
+  Our loss is 2.5 men fewer (1.2) of 38, the lugger's 1.8 fewer (0.6), the brig's 1.8 fewer (0.7). The lugger strikes for her men in 59 where it was 55, and for her guns in 1 where it was 5; the brig for her men in 52, where it was 50. 33 of the 60 fights did not change.
+- **By the coded captain, 40 seeds,** who fights at longer range where men fall singly, it moves much more. Won 8 and now 10, lost 4 and now none; the lugger gets away in the other 30. The brig struck in 36, for her men in 30, at 52 minutes; now in all 40, always for her men, at 37.
+  She loses 21 fewer men of 80 (1.9), and we 12 fewer (2.0).
+- *Lost days, both together:* six turned to something better and none the other way, which chance does one time in thirty.
+- **The sham fight with real shot, 20 seeds:** won 19 and 19, in 5.5 minutes less (2.2); the Circe loses 21 fewer (4.8), the Apollo 7 fewer (2.2).
+- **Coded matches and the escorts with the umpires:** unchanged to the man. With real damage, 23 of the escorts' 60 fights differ: demo won 0 and 1, straight 4 and 4 (three won, three no longer), hunting 19 and 19; our loss about a man less.
+- **Hand to hand, 20 seeds a plan:** the guns alone took her in 11 and now 16, ours down 58 and 47, 83 minutes and 57; boarding at once is unchanged; boarding when a quarter are down 15 and 17, ours down 54 and 47.
+- **The golden check:** none of the 43 scenarios changed.
+
+**Why it is the truer rule.** What made him strike used to depend on how the shot happened to fall. Eight men down in one broadside counted; eight down one after another did not, and a captain could stand among eighty dead and wounded and have heard of none of them.
+In a vessel of eighty men, with her guns on the open deck, that is not possible. The wounded go below past him, and the crews send for hands. Nothing about his courage was changed: he strikes at the share he always struck at, of losses he now knows of.
+
+**Against the record.** What share of their people French ships had lost when they struck, from our own notes: the *Unité* 8 in the hundred, the *Sensible* 18 to 27, the *Courier-National* 23, the *Hirondelle* 26, the *Sans-Souci* 49, the *Dame Ernouf* 58,
+the *Atalante* 75 (`morale-in-action.md`, `boarding-cases.md`). The middle one is 26. These are losses for the whole action, some of it after boarders had come and gone, and seven ships are few. In the game, for those that struck:
+
+- *The lugger:* by the demo's orders 45 in the hundred, now 42.
+- *The brig:* by the demo's orders 53, now 49; by the coded captain 74, now 47, and never above 61 where she had reached 100.
+- *The Circe:* 49, now 42.
+
+These are the middle of each, and are within the record's range but still well above its middle. What is left is his resolve (a third of his men, times 1.25 for an eager captain, 0.9 for a careful one) and what falls in the two minutes before he
+knows. It was not touched: to bring them down to the record is a choice for the user, for it would make the first command easier again.

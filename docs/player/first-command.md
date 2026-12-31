@@ -495,7 +495,9 @@ officer whose matter it is, when he would know it:
   no armed enemy lies within her guns' reach of you, the action is over, and the surgeon gives his
   count: "Two killed, sir, and five wounded." Ask "how many men have we lost?" at any time: in action
   the first lieutenant gives his rough word, or the surgeon's last count and whether more are down
-  since; after it the surgeon his count. Your letter to the Admiral gives the loss.
+  since; after it the surgeon his count. Your letter to the Admiral gives the loss. Men struck in a boat of
+  yours are in the count too, once it is known aboard: she is seen to be hit within two cables, or lies
+  alongside again.
 - **How she looks.** In the fight, with both ships at quarters, the first lieutenant says every ten
   minutes how the enemy looks from your deck: her sails shot away or split, masts gone, her fire
   slackening, low in the water, men seen falling on her deck within two cables. Within three cables
@@ -561,6 +563,9 @@ officer whose matter it is, when he would know it:
   the servants, four in the sloop, then the hands to spare; he says which went), "send the
   waisters to the pumps" (the sail trimmers: her sail work is slower), "put four men on the pumps
   from the guns" or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
+  Beat to quarters after that and they go on pumping, but each of them had a station and is missed from it: the hands to spare make it up first,
+  then the sail trimmers she can spare, then the after guns, and the first lieutenant tells you if the guns are the shorter for it. It is the same with
+  a boat away and a prize crew in a prize.
   A number above the men already at the pumps is the number in all; a number no more than are there
   is that many more. Either way he says the total: "Four more men to the pumps, aye aye, sir, from
   the sail trimmers: twelve in all."
@@ -639,7 +644,8 @@ officer whose matter it is, when he would know it:
   wounded.
 
 An escort's captain decides for himself when to strike, from what his own officers have told him
-of his damage (with the same delays as yours), not from the truth. He starts from the sham fight's
+of his damage (with the same delays as yours), not from the truth. His men are the exception: he knows of every man down on his own
+deck within two minutes, whether they fall together or one at a time. He starts from the sham fight's
 umpires (a third of his men down, or half a side's guns dismounted) and is moved by his temper: the
 gun-brig's eager captain holds on to about two men in five, the lugger's careful one gives in a
 little sooner, and either gives in sooner once his consort has struck. Disabled, by six feet of

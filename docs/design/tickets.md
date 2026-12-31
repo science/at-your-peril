@@ -37,6 +37,26 @@ Good, and in the game: `wounded-back`, `kergoat-news`, `wounded-deck`, `surgeon-
 
 With gun crews made up from other hands, those hands could be struck where they stood and again where they came from, and the killed and wounded could pass the ship's whole company. It was in every level with real damage, the first command among them. Mended at its root: a man is in one place. The rule, what it moved and what is left: `real-damage.md`, "A man is in one place".
 
+### T301. A captain knows his own losses (the coordinator, 2026-12-31) *Built 2026-12-31.*
+
+A French captain was told only of three or more men down at one moment, so one worn down by ones and twos fought on with nobody left. Now every man down on his own deck is known to him within two minutes. No threshold of his nerve was changed. **It moves the first command by more than chance:** a little easier by the demo's orders (won 53 and now 55 of 60, the brig striking 3 minutes sooner, 2.5 fewer of ours down), and more so by the coded captain (lost 4 and now none of 40). Figures, and the shares French ships struck at: `real-damage.md`, "A man does one job". **Open, for the user:** they still strike later than the record's middle.
+
+### T300. What is lost in a boat is the ship's loss (the coordinator, 2026-12-31) *Built 2026-12-31.*
+
+A boat of ours fired into kept her own count of men struck, and they came back whole. They are now in the ship's count, the surgeon's and the letter's, once known aboard: she is seen to be hit, or is alongside again.
+
+### T299. A man does one job (the coordinator, 2026-12-31) *Built 2026-12-31.*
+
+Men of the watch at the pumps, in a boat or in a prize before quarters also stood at their guns once at quarters. They are now drawn from their stations as the drum beats, and the first lieutenant says so if the guns are the shorter for it. **Left:** a raid's party ashore (T302).
+
+### T302. A raid's party ashore still stands at the ship's guns (found with T299, 2026-12-31) *Open.*
+
+A party landed for a raid is up to forty seamen, of the sloop's 121. They are not missed from the ship: at quarters she fights every gun as if they were aboard, and an enemy's shot finds them at their stations. A boat's own crew is missed from the ship; the party the boat carries is not. The party's killed and wounded are the raid's own figures too, and are not taken out of the ship's company after it.
+
+**To build:** draw the party from the ship's stations as any party is drawn (`drawInOrder`, `src/orders/parties.ts`) from the time it leaves her until it is aboard again, and count its losses out of the ship (`loseFrom`, `src/orders/damage.ts`). The first lieutenant should say, before it goes, which guns it leaves without a crew. The marines the admiral lent and the royalist soldiers are none of her company, and are not drawn.
+
+**What it would move** (not measured): the ship's fire while the party is ashore, so how well she keeps a battery busy, or answers a vessel that comes on her at anchor. It would make a large party cost something, where now forty men leave her no weaker than twenty. After a raid that went ill she would be short of men for the rest of that day. It should not move the assault itself, which is reckoned from the party alone. Measure with `scripts/raid-guns.ts` before and after; the raid's par and its demo may need to be looked at again. The career's week is left as it is unless the user wants the losses carried from day to day.
+
 ### T296. The same sums in every browser (from `sharing-the-game.md`, 2026-12-30) *Built 2026-12-31.*
 
 `Math.sin`, `cos`, `atan2`, `exp`, `pow` and their like are left by the language to each browser, and the last digit differs between Chromium, Firefox and Safari. A player's record from Firefox played another game here in Node, and a save carried between browsers in the middle of a day at sea could bring back another day.
