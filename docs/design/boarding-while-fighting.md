@@ -799,6 +799,25 @@ It was found by trying each suspect alone, from the same fights (20 or 40 seeds)
 
 *The change:* he knows what he saw, as a share of her people. He has borne that much, so he does not strike on the instant the ships part: he thinks of it when more fall.
 
+### The levels' plans when all this was done
+
+Forty fights each, in the hundred; two plans must differ by about twenty before forty fights say that they differ at all.
+
+- **You board.** At once: carried 8, she struck 83, parted 8. At once and the second party after: carried 10, struck 70, parted 13, lost 8. After grape: carried 20, struck 80. After grape, over both ways: carried 45, struck 50, parted 3, lost 3. Marines aloft: carried 23, struck 78. Muskets at her officers: the same. Muskets alone from the tops: struck 93, with 37 of ours down.
+- **She boards.** No order at all: struck 53, lost 38, parted 10. Pikes on the quarterdeck: lost 55, struck 35, parted 10. The same with the grape held: struck 83, lost 15. Lying down as well: struck 88, lost 13. By where they gather: struck 90, lost 3, parted 8. Following them back: carried 50, struck 50.
+
+## B6 as built: an open-sea fight (2026-12-31)
+
+`npm start hand-to-hand`, by name only. Two brigs of one class, half a mile apart, nobody hurt, her captain careful in six games of ten. `src/orders/laying-on.ts` and `src/cli/hand-to-hand-level.ts`.
+
+- **From the guns to the deck and back.** While they are at the guns the deck fight sleeps and everything is the ordinary game. Grapnels are thrown by whoever means to board, when the sides are within a grapnel's throw. When something holds and a man could jump the gap, the deck fight begins, with each ship's people as they are then. Clear of each other again, the losses go back into the quarter bills and her captain has his ship. It may be done again.
+- **Where you lie is what can cross.** The ways over are read from how the two hulls touch (`waysAsSheLies`), not from the order given. Laid on her quarter, amidships or on her bow, the master aims at that part of her; where she really touches is the sea's affair.
+- **Her captain comes for you** (`mindsOf`), from within two cables, if so many of ours are down as he can see (one in six, or a mast gone) and he has the people for it: an eager man as many as we have, a careful one half as many again. An eager man will also come because he is losing at the guns. He tries for a quarter of an hour, and twice at most. The line of one in six was drawn before any measure, between the ships that were carried (about 25 in 100 down) and those that beat a rush off (about 10).
+- **An eager captain who is not outnumbered no longer hauls off by reflex when you close him.** A careful one does.
+- **The first lieutenant's opinion** (question 4): once, when you order her laid aboard, that it is too soon, if by his eye fewer than one in six of hers are down, she has her masts, and we have not half as many again. His eye may be wrong by three parts in ten either way. If you have not thought of it and he sees a quarter of her people down, he says once that we could.
+- **You may be struck down.** On your own quarterdeck in the fight on deck you run the risk her captain runs on his. You are carried below, and the first lieutenant does what he would have advised, until you send up an order. An order to cut her clear given before you fell stands.
+- **Left out:** you do not lead the boarders yourself (question 1). Her captain chooses no place to lay you aboard: he comes up on your quarter.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.

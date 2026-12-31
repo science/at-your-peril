@@ -1342,17 +1342,26 @@ npm start boarders -- --repel     the same, and it is she who boards you: two or
 
 On the deck page the people of both ships are drawn where they stand. See it from the side she
 lies on, or from the weather shrouds (Alt+E). Red coats are yours, blue ones are her soldiers.
-
-npm start hand-to-hand     the whole of it, from half a mile in the open sea: a brig of your own
-size, nobody hurt yet, and you may beat her with the guns or lay her aboard
-  board her on the quarter      or "amidships", or "on the bow", on whichever side you name: the
-                            master lays you against her, and grapnels are thrown as she comes in reach.
-                            "Board her" alone is on the quarter
-  stand by to board         told off now, and in the waist as you touch her
-  repel boarders            the same, for wherever she touches you
-Clear of each other again you are back at the guns, and may board her a second time.
 ${more("boarders.md")}`,
     examples: { orders: ["hoist out the cutter"], commands: ["prepare boarders"] },
+  },
+  {
+    id: "hand-to-hand", title: "Boarding her in the open sea", aliases: ["laying aboard", "lay her aboard while she fights", "board an enemy", "open sea fight"],
+    summary: "a prototype: a brig of your own size, to beat with the guns or lay aboard",
+    guide: "boarders.md",
+    body: `BOARDING HER IN THE OPEN SEA
+npm start hand-to-hand     the whole of it, from half a mile in the open sea: a brig of your own
+size, nobody hurt yet, and you may beat her with the guns or lay her aboard
+  board her on the quarter  or "amidships", or "on the bow", on the side you name if you name one.
+                            The master lays you against her, and grapnels are thrown when they will
+                            reach. "Board her" alone is on the quarter
+  stand by to board         told off now, and in the waist as you touch her
+  repel boarders            the same, for wherever she touches you
+She may come and board you, if you have lost a good many men: you are told that she means to.
+Clear of each other again you are back at the guns, and may board her a second time.
+Once she is fast alongside, the orders are those of "help boarders".
+${more("boarders.md")}`,
+    examples: { orders: [], replies: [], commands: [] },
   },
   {
     id: "cliff", title: "Lanterns on the cliff path", aliases: ["cliff path", "cliff-path", "lanterns on the cliff"],

@@ -83,6 +83,9 @@ In the first level it can happen to you too. If your own rush is beaten, a bold 
 - **Where you lie decides who can get across.** On her quarter your gangway meets her quarterdeck, and few of her guns bear on you as you come. Amidships it is waist to waist. On her bow it is your own quarterdeck that lies against her waist, and that way is as wide for her people as for yours. Mr Ashby says how you lie as she is made fast.
 - **She has something to say to it.** She is as fast as you are, and she turns. While you chase her stern your broadside does not bear, and hers may. A ship with her braces cut or a mast gone is easier to catch.
 - **`Stand by to board`** and **`repel boarders`** may be said beforehand. The men are told off and stay at their guns, and are up as the ships touch.
+- **Mr Ashby will say once if he thinks it too soon.** He goes by how many of hers he thinks are down, and by her masts, and he may be wrong. If he sees a chance and you have said nothing, he says that once too.
+- **She may come for you.** If you have lost a good many men, or a mast, and her captain likes the numbers, he makes sail and runs you aboard. You are told that she means to. Give her grape as she comes, tell off men to repel boarders, or haul off.
+- **You may be struck down** on your own quarterdeck. You are carried below and Mr Ashby fights on as he thinks best. You can still send up an order.
 - **`Load with grape`** before you touch her, and it goes into the people who are waiting for you.
 - **Clear of each other again,** the guns are the guns, with whoever is left to serve them, and `board her` may be tried a second time. An officer who fell leading the boarders does not lead them again.
 

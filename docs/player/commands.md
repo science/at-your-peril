@@ -48,6 +48,7 @@ Type help <topic> for any of these:
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   lead       the leadsman in the chains, his calls, and what water she is in
   boarders   a prototype: a French brig fast alongside, and when to send your people over
+  hand-to-hand a prototype: a brig of your own size, to beat with the guns or lay aboard
   cliff      a prototype: lanterns come along the cliff while your boat is on the sand
   pickup-watched a prototype: fetching your people off a beach that the week has roused
   patrol     a prototype: the landing with an armed lugger beating along the shore by night
@@ -1405,15 +1406,25 @@ npm start boarders -- --repel     the same, and it is she who boards you: two or
 
 On the deck page the people of both ships are drawn where they stand. See it from the side she
 lies on, or from the weather shrouds (Alt+E). Red coats are yours, blue ones are her soldiers.
+More: docs/player/boarders.md
+```
 
+## help hand-to-hand: Boarding her in the open sea
+
+Also found by: laying aboard, lay her aboard while she fights, board an enemy, open sea fight. The guide's page: [Boarding her in the open sea](boarders.md).
+
+```text
+BOARDING HER IN THE OPEN SEA
 npm start hand-to-hand     the whole of it, from half a mile in the open sea: a brig of your own
 size, nobody hurt yet, and you may beat her with the guns or lay her aboard
-  board her on the quarter      or "amidships", or "on the bow", on whichever side you name: the
-                            master lays you against her, and grapnels are thrown as she comes in reach.
-                            "Board her" alone is on the quarter
+  board her on the quarter  or "amidships", or "on the bow", on the side you name if you name one.
+                            The master lays you against her, and grapnels are thrown when they will
+                            reach. "Board her" alone is on the quarter
   stand by to board         told off now, and in the waist as you touch her
   repel boarders            the same, for wherever she touches you
+She may come and board you, if you have lost a good many men: you are told that she means to.
 Clear of each other again you are back at the guns, and may board her a second time.
+Once she is fast alongside, the orders are those of "help boarders".
 More: docs/player/boarders.md
 ```
 

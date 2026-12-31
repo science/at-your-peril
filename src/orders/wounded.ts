@@ -141,6 +141,9 @@ export function woundCaptain(world: World, by: string): GameEvent {
   return { t: world.t, type: "CaptainWounded", significance: 3, data: { by } };
 }
 
+/** Whether a fight on deck is going on (boarding.ts). */
+const onDeckNow = (world: World): boolean => !!world.handToHand && world.handToHand.guns === undefined && !world.handToHand.ended;
+
 /** A ship fighting us: her captain's enemy is ours, he is fighting, and she has not struck nor been ruled beaten. */
 function fightingUs(world: World, v: Vessel): boolean {
   const c = captainOf(v);
@@ -164,7 +167,7 @@ function nearestFighting(world: World): Vessel | null {
 export function stepWounded(world: World): GameEvent[] {
   if (!world.wounded || world.forecast || world.wounded.held) return [];
   const me = ours(world), c = captainOf(me);
-  if (c?.boarding) return [];
+  if (c?.boarding || onDeckNow(world)) return []; // fast to a ship that still fights, he has the fight on deck (laying-on.ts)
   if (c) {
     const enemy = world.ships.find((v) => v.id === c.enemy);
     if (enemy && fightingUs(world, enemy)) return [];

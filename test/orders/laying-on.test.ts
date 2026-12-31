@@ -7,7 +7,9 @@ import { bandState, callBand, cutClear, fighting, heldFast, HER_WAYS, WAYS } fro
 import { partyBy } from "../../src/orders/deck-fight.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { menOut } from "../../src/orders/rulings.ts";
+import { billFor } from "../../src/crew/quarter-bill.ts";
+import { menOut, rulingsOf } from "../../src/orders/rulings.ts";
+import { holdLieutenant, woundCaptain } from "../../src/orders/wounded.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import * as Maths from "../../src/core/maths.ts";
@@ -89,13 +91,15 @@ describe("parted, and again", () => {
     run(w, 1);
     const f = w.handToHand!.fight, ours9 = f.decks.ours.down, hers6 = f.decks.hers.down;
     cutClear(w);
-    const es = told(run(w, 1500, () => !fighting(w)));
-    expect(es).toContain("guns"); expect(w.handToHand!.ended).toBeUndefined();
+    run(w, 120, () => !fighting(w));
+    expect(fighting(w)).toBe(false); // nobody of ours passes a lashing after the order to cut
+    expect(w.handToHand!.ended).toBeUndefined();
     expect(menOut(ours(w))).toBeGreaterThanOrEqual(ours9); expect(menOut(v)).toBeGreaterThanOrEqual(hers6);
     expect(captainOf(v)).not.toBeNull();
     expect(w.handToHand!.open!.times).toBe(1);
     captainOf(v)!.fighting = false;
     issueOrder(w, { kind: "steer", heading: 90 }, v);
+    holdLieutenant(w); // should the captain have been struck, it is still his order
     issueOrder(w, { kind: "lay-aboard", target: "hermine", name: "the Hermine" });
     run(w, 3600, () => fighting(w));
     expect(fighting(w)).toBe(true); expect(w.handToHand!.open!.times).toBe(2);
@@ -121,4 +125,82 @@ describe("parted, and again", () => {
     expect(b.repels).toBe(true); expect(b.closes).toBeUndefined();
     expect(b.posts?.first).toBe(b.fight.ways[0]!.ours);
   }, 120_000);
+});
+
+/** So many of a ship's people put out of action, the guns' crews first. */
+const hurt = (v: World["ships"][number], n: number): void => { const r = rulingsOf(v); let left = n; for (const g of billFor(v.cls).groups) { const k = Math.min(left, Math.floor(g.men / 2)); r.out[g.id] = k; left -= k; } };
+/** Four hundred metres apart, she before our beam, both under topsails; how her captain is. */
+const near = (temper: "eager" | "careful", our: number, her: number, seed = 1): World => {
+  const w = handToHandLevel(seed), v = w.ships[1]!, me = ours(w).ship, h = (me.heading * Math.PI) / 180;
+  captainOf(v)!.temperament = temper; w.handToHand!.open!.careful = temper === "careful"; w.handToHand!.open!.eye = 1;
+  Object.assign(v.ship, { x: me.x + 60 * Math.sin(h) + 220 * Math.cos(h), y: me.y + 60 * Math.cos(h) - 220 * Math.sin(h) });
+  hurt(ours(w), our); hurt(v, her);
+  return w;
+};
+
+describe("her captain, when he likes the look of it", () => {
+  const means = (w: World) => told(run(w, 60)).includes("means-to-board");
+  it("lays us aboard: an eager man when we have lost more than he has, a careful one only when he has half as many again", () => {
+    expect(means(near("eager", 30, 5))).toBe(true);
+    expect(means(near("careful", 30, 5))).toBe(false);
+    expect(means(near("careful", 48, 5))).toBe(true);
+  }, 60_000);
+  it("and neither while our people are whole", () => {
+    expect(means(near("eager", 2, 0))).toBe(false); expect(means(near("careful", 2, 0))).toBe(false);
+  }, 60_000);
+  it("comes alongside, and it is she who boards us", () => {
+    let came = 0;
+    for (let seed = 1; seed <= 6; seed++) { const w = near("eager", 34, 5, seed); run(w, 1200, () => fighting(w)); if (w.handToHand!.repels) came++; }
+    expect(came).toBeGreaterThan(1);
+  }, 240_000);
+  it("an eager man who is not outnumbered does not haul off because we come close, and a careful one does", () => {
+    const hauls = (t: "eager" | "careful") => { const w = near(t, 0, 0), v = w.ships[1]!, me = ours(w).ship; Object.assign(v.ship, { x: me.x + 90, y: me.y }); run(w, 5); return captainOf(v)!.plan?.kind === "haul-off"; };
+    expect(hauls("careful")).toBe(true); expect(hauls("eager")).toBe(false);
+  });
+});
+
+describe("the first lieutenant's opinion", () => {
+  const says = (our: number, her: number, seconds = 5, order = true) => { const w = near("careful", our, her); captainOf(w.ships[1]!)!.fighting = false; if (order) issueOrder(w, { kind: "lay-aboard", target: "hermine", name: "the Hermine" }); return told(run(w, seconds)); };
+  it("is that it is too soon, while she shows no harm; said once, when he is told to lay her aboard", () => {
+    expect(says(0, 0, 120).filter((x) => x === "too-soon")).toHaveLength(1);
+  }, 60_000);
+  it("is nothing of the kind when a good many of hers are down", () => { expect(says(0, 40)).not.toContain("too-soon"); });
+  it("and he says so of himself when there is a chance, once", () => {
+    expect(says(0, 40, 120, false).filter((x) => x === "ripe")).toHaveLength(1);
+    expect(says(0, 5, 60, false)).not.toContain("ripe");
+  }, 60_000);
+});
+
+describe("the captain wounded in it", () => {
+  /** Fast alongside, with the fight on deck begun. */
+  const fast = (seed = 1): World => { const w = near("eager", 34, 5, seed); run(w, 1200, () => fighting(w)); return w; };
+  it("he may be struck on his own quarterdeck, and is carried below", () => {
+    let fell = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const w = fast(seed);
+      if (!fighting(w)) continue;
+      expect(w.handToHand!.fight.decks.ours.captain.up).toBe(!w.wounded);
+      const said = run(w, 900, () => !fighting(w));
+      if (!w.wounded) continue;
+      if (fighting(w)) expect(w.handToHand!.fight.decks.ours.captain.up).toBe(false);
+      if (said.some((e) => e.type === "CaptainWounded")) fell++;
+    }
+    expect(fell).toBeGreaterThan(0);
+  }, 240_000);
+  it("the first lieutenant fights on by his own judgement: he calls the boarders, or gives her grape, with no order given", () => {
+    const w = meek();
+    issueOrder(w, { kind: "lay-aboard", target: "hermine", name: "the Hermine" });
+    run(w, 1800, () => fighting(w)); woundCaptain(w, "hermine");
+    expect(told(run(w, 30, () => !fighting(w)))).toContain("takes-over");
+    expect(bandState(w.handToHand!, "first") !== "stations" || !!w.handToHand!.fight.aim.ours?.grape).toBe(true);
+  }, 60_000);
+  it("the ship is not sailed by the coded captain's rules while she is fast", () => {
+    const w = fast(); woundCaptain(w, "hermine"); run(w, 20, () => !fighting(w));
+    expect(captainOf(ours(w))).toBeNull();
+  }, 60_000);
+  it("an order sent up is his to obey, and he leaves off deciding", () => {
+    const w = fast(); woundCaptain(w, "hermine"); holdLieutenant(w);
+    const said = run(w, 60, () => !fighting(w));
+    expect(said.some((e) => e.data?.what === "takes-over")).toBe(false);
+  }, 60_000);
 });

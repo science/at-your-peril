@@ -44,6 +44,7 @@ import { sightOf } from "./sight.ts";
 import { windwardChoice, windwardFacts, type WindwardHow } from "./windward-fight.ts";
 import { GATHER_ON } from "./convoy.ts";
 import { CLOSE, factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
+import { letsUsCome, openEnemy } from "./laying-on.ts";
 import { DT, rngOf, seedFor, type Vessel, type World } from "./world.ts";
 import { captainSweeps, inSweeps, sweepsOut } from "./sweeps.ts";
 
@@ -595,7 +596,7 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   if (l.f.range <= 0.5 * CABLE) c.fouls++;
   // Reflex: inside the limit, or about to be. He hauls off at once, and thinks again after.
   const closing = l.f.cpa.inSeconds > 0 && l.f.cpa.inSeconds < 60 && l.f.cpa.distance < TOO_CLOSE;
-  if ((l.f.range < TOO_CLOSE || closing) && c.plan?.kind !== "haul-off") {
+  if ((l.f.range < TOO_CLOSE || closing) && c.plan?.kind !== "haul-off" && !letsUsCome(world, v)) {
     startPlan(l, "haul-off");
     c.decided.push({
       id: c.nextId++, about: "plan", why: "reflex", raised: world.t, due: world.t, options: ["haul-off"], facts: l.f,
@@ -679,6 +680,16 @@ function boardEnemy(world: World, v: Vessel, c: Captain): void {
   const her = world.ships.find((x) => x.id === c.enemy);
   if (!her) return;
   const o = v.order, active = o?.status === "active";
+  // Where a ship that still fights may be laid aboard he does it in earnest: his master runs her side in against ours (laying-on.ts).
+  if (openEnemy(world, her.id)) {
+    const l = lookOf(world, v, c);
+    if (l) workGuns(l);
+    if (v.crew.task?.kind === "alongside") return;
+    issueOrder(world, { kind: "make-sail", preset: "plain sail" }, v);
+    issueOrder(world, { kind: "lay-aboard", target: her.id, name: her.ship.name }, v);
+    c.plan = null; c.pending = null; c.status = undefined; c.orders++;
+    return;
+  }
   const far = Maths.hypot(her.ship.x - v.ship.x, her.ship.y - v.ship.y) > BOARD_FROM;
   if (far) {
     if (active && o!.spec.kind === "chase" && o!.spec.target === her.id) return;

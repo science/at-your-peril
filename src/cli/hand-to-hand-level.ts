@@ -32,7 +32,7 @@ export function handToHandLevel(seed = 1): World {
   v.ship.crew = { ...v.ship.crew, ...drawFrenchCrew(new Rng(seedFor(world.rng, "hermine:crew"))) };
   v.company = crewCompany(v.cls, v.ship.crew);
   world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(french ? { french } : {}) }));
-  world.damage = "real"; world.boarding = true;
+  world.damage = "real"; world.boarding = world.nerve = true;
   for (const s of [me, v]) { beatToQuarters(world, s); s.quarters!.readyAt = START - 60; rulingsOf(s).real = true; }
   me.quarters!.reported = true; me.quarters!.sailAsked = true;
   me.ship.roused = Object.fromEntries(sparesBelow(me.cls, me.ship, me.crew.bending).map((id) => [id, true]));

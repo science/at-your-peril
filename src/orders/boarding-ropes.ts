@@ -139,6 +139,7 @@ export function holdHer(world: World, b: HandToHand): "passing" | "already" | "a
 
 /** "Cut her clear": axes to everything, and our topsails filled. */
 export function cutHer(world: World, b: HandToHand): void {
+  if (b.open?.lash === ours(world).id) delete b.open.lash; // the lashing they were to pass is not wanted now
   const me = ours(world), v = enemyOf(world, b);
   cutClear(world, me, v);
   fill(world, b, me, v);

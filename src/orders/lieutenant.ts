@@ -977,7 +977,7 @@ export function layToward(world: World, bearing: number): number {
  */
 function repelChecks(world: World): Seen[] {
   const me = ours(world);
-  if (me.repelling) return [];
+  if (me.repelling || world.handToHand?.open) return []; // in an open-sea fight he says it with what may be done (laying-on.ts, mindsOf)
   const v = world.ships.find((x) => x !== me && captainOf(x)?.boarding);
   if (!v) return [];
   return [noticed("repel-offered", { due: world.t, facts: { name: v.ship.name }, matter: v.id, proposal: { kind: "repel-boarders" } })];

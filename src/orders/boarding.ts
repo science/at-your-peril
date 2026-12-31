@@ -21,7 +21,8 @@ import { BEATEN_MEN, menOut } from "./rulings.ts";
 import { MOST_MEN, RESOLVE } from "./strike.ts";
 import { GUNS_AT, gunsEnd, toTheGuns } from "./boarding-guns.ts";
 import { cutHer, holdHer, makeFast, stepRopes, type Ropes } from "./boarding-ropes.ts";
-import { passTheFirst, stepLayingOn, type OpenFight } from "./laying-on.ts";
+import { woundCaptain } from "./wounded.ts";
+import { lieutenantFights, mindsOf, passTheFirst, stepLayingOn, type OpenFight } from "./laying-on.ts";
 import { gapBetween } from "./solids.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type World } from "./world.ts";
@@ -539,7 +540,7 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   if (b.guns !== undefined) {
     const how = b.ended ? null : gunsEnd(world, b);
     if (how) { b.ended = { how, t }; tell({ what: "ended", how, guns: true, ...boardingCost(b) }, 3, true); }
-    else if (!b.ended && b.open) stepLayingOn(world, b);
+    else if (!b.ended && b.open) { mindsOf(world, b, tell); stepLayingOn(world, b); }
     return out;
   }
   lieAlongside(world, b, dt);
@@ -568,9 +569,11 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   herPeople(b, tell);
   const rng = Rng.fromState(b.dice);
   passTheFirst(world, b);
+  if (b.open && world.wounded) lieutenantFights(world, b, tell);
   if (b.ropes) for (const e of stepRopes(world, b, dt, rng)) said(b, t, e, tell);
   for (const e of stepFight(f, dt, rng)) said(b, t, e, tell);
   b.dice = rng.getState();
+  if (b.told.captain === t && !world.wounded) out.push(woundCaptain(world, b.enemy));
   b.news = b.news.filter((n) => { if (t < n.at) return true; tell(n.data, n.significance, n.data.stop === true); return false; });
   const r = ours(world).rulings, c = boardingCost(b); // the surgeon's count is of all her people
   if (r && b.open?.base) { r.killed = b.open.base.killed + c.killed; r.wounded = b.open.base.wounded + c.wounded; }
@@ -705,7 +708,7 @@ function said(b: HandToHand, t: number, e: FightEvent, tell: Tell): void {
     case "cut-off": tell({ what: mine ? "cut-off" : "they-are-cut-off", men: e.men }, 3, true); return;
     case "surrendered": if (mine) later({ what: "surrendered", men: e.men }, 2); else tell({ what: "they-surrender", men: e.men }, 2); return;
     case "leader-down": if (mine && e.name === LEADS.first) b.told.lisle = t; if (mine) (p!.at.deck === "ours" || sideIn(f, "ours", { deck: "hers", place: "quarterdeck" }) ? tell : later)({ what: "leader-down", band, name: e.name, ...(p!.at.deck === "ours" && !p!.crossing ? { here: true } : {}) }, 2); return;
-    case "captain-down": if (e.side === "hers") tell({ what: "captain-down" }, 2); return;
+    case "captain-down": if (e.side === "hers") tell({ what: "captain-down" }, 2); else b.told.captain = t; return;
     case "grape":
       if (e.own && e.side === "ours") delete f.aim.ours!.regardless; // one round for each time it is said
       if (e.side === "ours") tell({ what: "grape-ours", at: e.at.place, struck: Math.round((e.struck - (e.own ?? 0)) * b.guess), left: seenIn(b, e.at), ...(e.own ? { own: e.own } : {}) }, 2);

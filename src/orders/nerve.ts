@@ -186,6 +186,9 @@ export function liftNerve(world: World, v: Vessel, group: string | "all", amount
   }
 }
 
+/** A fight on deck is going on (boarding.ts): its parties feel its shocks, by the same odds, and these groups do not feel them twice. */
+const handToHandNow = (world: World): boolean => !!world.handToHand && world.handToHand.guns === undefined && !world.handToHand.ended;
+
 /**
  * A shock: each group it reaches (`groups`, or all) is jolted, and rolls by the ship's own dice whether it breaks, at
  * odds that rise as its nerve falls (shockOdds). A group that breaks jolts the rest. Nothing
@@ -193,7 +196,7 @@ export function liftNerve(world: World, v: Vessel, group: string | "all", amount
  */
 export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { groups?: string[]; by?: string; soften?: number } = {}): string[] {
   const n = v.nerve;
-  if (!world.nerve || !n) return [];
+  if (!world.nerve || !n || handToHandNow(world)) return [];
   n.shocks.push(data.by ? { t: world.t, kind, by: data.by } : { t: world.t, kind });
   if (v.felt) v.felt.at = world.t;
   const rng = dice(world, v), broke: string[] = [];
@@ -252,7 +255,8 @@ interface Change { id: string; to: NerveStateName | "rallied" }
  * it ends. Our ship's changes are told by the first lieutenant.
  */
 export function stepNerve(world: World): GameEvent[] {
-  if (!world.nerve) return [];
+  // Hand to hand, each party's nerve is the deck fight's (deck-fight.ts), and the people at the guns are the same people.
+  if (!world.nerve || handToHandNow(world)) return [];
   const events: GameEvent[] = [];
   for (const v of world.ships) {
     // Ours, and any ship whose company has been set (K4 sets the French crews' from their draw): the rest as they were.
