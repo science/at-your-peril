@@ -1119,7 +1119,7 @@ Nobody parted for good in any of these. Where she is *carried* with the guns alo
 
 ### What this means for mission 3
 
-The hope was that to close and board as quickly as possible, with fifty or sixty fresh soldiers, would be the way to win quickly and with few losses. The figures bear it out, as a plan. They do not bear out the reason given for it: it wins as well with no soldiers, because it brings the guns close. So in this fight a captain who runs straight in will find it the smart way whether or not he thinks of the soldiers. If the mission is to make the soldiers matter, it must be somewhere the guns can't settle it first.
+The hope was that to close and board as quickly as possible, with fifty or sixty fresh soldiers, would be the way to win quickly and with few losses. The figures bear it out, as a plan. They do not bear out the reason given for it: it wins as well with no soldiers, because it brings the guns close. So in this fight a captain who runs straight in will find it the smart way whether or not he thinks of the soldiers. If the mission is to make the soldiers matter, it must be somewhere the guns can't settle it first. To begin near, or with a topmast gone, does not do that ("B8, measured further").
 
 ### Found
 
@@ -1165,6 +1165,53 @@ Asked for by the coordinator, for the user's choice about mission 3. All of it i
 
 So the fear of being shot made such men go forward where there was a way through and officers whom they followed. It did not make them stand when their leader fell or their front gave way. One band is what that will bear. Two would be past the best crews on record.
 
+### What came of it
+
+Forty fights each, *aboard at once* with sixty of ours and our guns firing. The men are killed and wounded together, the average of a fight; the minutes are the middle fight's. *Alongside* is in how many fights the ships touched, after how long on the average, and who was down by then. No ship parted for good, and no figure was moved.
+
+**From the usual beginning** (for comparison, from "Aboard at once, measured again"):
+
+- *Against none:* struck 30, carried 10, lost none; 19 minutes; 23 seamen and 6 soldiers down. Alongside in 20, after 21 minutes, with 21 seamen and 1 soldier down.
+- *Against thirty:* struck 34, carried 6, lost none; 17 minutes; 28 and 8. Alongside in 25, after 14 minutes, with 21 and 2.
+
+**A cable off:**
+
+- *Against none:* struck 21, carried 18, lost 1; 26 minutes; 24 and 8. Alongside in 21, after 22 minutes, with 23 and 2.
+- *Against thirty:* struck 30, carried 9, lost 1; 22 minutes; 33 and 9. Alongside in 20, after 16 minutes, with 20 and 2.
+
+**A cable off, the soldiers below till she is fast:**
+
+- *Against none:* struck 26, carried 14, lost none; 23 minutes; 30 and 5. Alongside in 23, after 19 minutes, with 26 and 1.
+- *Against thirty:* struck 33, carried 7, lost none; 18 minutes; 40 and 3. Alongside in 26, after 16 minutes, with 38 and 1.
+
+**At anchor. This does not measure boarding.** She struck in all 160 fights, to the guns, and the ships touched in 3.
+
+- *From the usual distance:* 15 minutes, 6 seamen down and no soldiers, against none; 14 minutes and 6 against thirty. Never alongside.
+- *From a cable:* 14 minutes and 3 down, against either. Alongside in 1 and in 2, after a quarter of an hour. None of them was before her people were cleared for action.
+
+**With a topmast gone:**
+
+- *Against none:* struck 28, carried 12, lost none; 21 minutes; 22 and 7. Alongside in 21, after 20 minutes, with 17 and 1.
+- *Against thirty:* struck 34, carried 5, lost 1; 22 minutes; 29 and 9. Alongside in 16, after 16 minutes, with 17 and 2.
+
+**What it says:**
+
+- **To begin near does not bring the ships together sooner.** From a cable off they did not touch within five minutes in any of the 160 fights. In the three I followed, her captain turned away in the second minute and ran beside us, seventy to a hundred and fifty metres off, at the same speed, for she is the same class of ship. It is what the record says: a ship that can steer can mostly refuse it. I have not looked at what lets us come alongside in the end.
+- **So false colours and fog are not measured by this.** What they would give is some minutes in which she does not know, and the game has nothing that says so. That would be a rule of play, and it is not made here. The figures above are what nearness alone is worth, which is nothing much.
+- **To hide the soldiers gains nothing that shows.** She turns away in 28 fights and not 40. But they take a minute and three quarters to come up, and she is carried no more often. It costs more seamen in both lines (30 against 24, and 40 against 33), which may be chance.
+- **One topmast makes little difference.** She still steers, and we came up with her no sooner.
+- **At anchor she is beaten where she lies,** in a quarter of an hour, for next to nothing. She does not cut, or put a spring on her cable, as a real captain would, so this is too easy.
+- **Our master can't lay an anchored ship aboard.** With no gun fired on either side he was fast to her within the hour in 2 of 10. He comes up with a stopped ship on her own course (`runAboard` in `alongside.ts`), and a ship riding to her anchor points into the wind, where he can't sail. Found, and left: it needs a way of his to round up beside her.
+
+**Slower to break,** beside *never* and *ordinary*, aboard at once with sixty:
+
+- *From the usual beginning, against none:* never, slower and ordinary alike: struck 30, carried 10, lost none; 23 seamen down, and 5 or 6 soldiers.
+- *Against thirty:* never, struck 34, carried 6; slower, the same; ordinary, 36 and 4. 28 and 8 down in all three.
+- *From a cable, against none:* never, struck 21, carried 18, lost 1; slower, the same; ordinary, 23, 16 and 1. 24 and 8 down in all three.
+- *From a cable, against thirty:* never, struck 30, carried 9, lost 1; slower, 33, 6 and 1; ordinary, 35, 4 and 1. 33 seamen down, 35 and 35; soldiers 9, 9 and 8.
+
+The order is always what one would expect, and the differences are all within what chance would give. **The choice may be made by what is true of such men and not by what it does to the fight.** The default is as it was: they never break.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
@@ -1194,7 +1241,7 @@ None stops B1 to B5.
 5. **When it is good, does it go into the first command?** *Recommended: yes, after you have played B6 and B7,* taking the place of the rule by which a Frenchman within a cable for a minute has you. Old saves and par would then be measured again. (Needed only after B7.)
 6. **If soldiers turn out not to make boarding quicker than the guns in mission 3, is mission 3 to change?** *Recommended: yes, the mission, and not the model.* **B8 has the answer:** boarding at once is quicker, cheaper and surer than the guns alone. (The first answer was the opposite, from a measure that was wrong.) But it is so without the soldiers too, so what is open is whether the mission should make them matter ("What this means for mission 3").
 7. **Would a shaken crew walk aboard a ship with hardly anybody left on her deck?** By the game's rule for nerve they do not. In one fight a hundred French lay fast alongside ten men and never came. *Recommended: yes, they would, after some minutes with nobody firing at them.* Built on that recommendation 2026-12-31, from the case of the *Carnation* ("B6, first", c). To take it out, delete the call of `walkOver` in `deck-fight.ts`.
-8. **Do royalist soldiers never break?** Built so, as this plan said. I doubt it, from Quiberon. In `hand-to-hand` it makes no difference that can be measured. *Recommended: ordinary men who are slower to break, and not men who never do.* That is another figure to be written down and measured.
+8. **Do royalist soldiers never break?** Built so, as this plan said. I doubt it, from Quiberon. In `hand-to-hand` it makes no difference that can be measured. *Recommended: men who are slower to break,* one band above ordinary, and not men who never do. It is written down with its cases and measured ("B8, measured further"), and it changes no result. The default waits for you.
 9. **Are her marines to fire on us, and is weariness to go by the work, in every fight on deck?** Answered 2026-12-31 by the coordinator: yes, both. Done, and B7's figures measured again.
 
 ## B3 as built: ships that are solid (2026-12-30)

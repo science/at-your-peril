@@ -8,7 +8,7 @@ settled questions.
 - **They are no part of the ship's company.** They have their own count, their own losses told in a sentence of their own, and no work at a gun or a rope.
 - **They are in one of three places at the guns, by order:** below, lying down on deck, or at the rail. It takes a minute to bring sixty up. They begin below.
 - **Her captain counts them only if he can see them,** and lying down he can't till the ships are within a hundred metres. He knows of his own.
-- **Ours never break; hers do.** The plan said so of the royalists. It is doubted, and everything was measured with ordinary men as well.
+- **Ours never break; hers do.** The plan said so of the royalists. It is doubted, and was measured with ordinary men as well, and with men one band slower to break (Menin 1794 for it, Quiberon 1795 against more). It alters no result. The default waits for the user.
 - **The figures were written down before the first measure and not moved.** Two faults were mended: her marines had never fired on us between ships, and a hundred men were tired out by three. First only where there were soldiers, and since the coordinator's answer in every fight on deck.
 - **Boarding at once is the smart way, with sixty soldiers or with none.** With sixty it wins 40 fights of 40 in 19 minutes for 29 men down; the guns alone win 37 in 47 minutes for 40. With none it wins 39. The first entry here said the opposite. It was drawn from a measure in which nobody had told our guns to fire.
 
