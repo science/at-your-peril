@@ -611,6 +611,7 @@ export function landWhenAlongside(world: World): GameEvent[] {
   if (me.boats.seats?.boat === land.boat && !me.boats.seats.going && me.boats.seats.at === world.t) return []; // he is reporting now
   // The men who came off in her are getting out of her, or the four are: she goes when they are.
   if (soldiersOf(world)?.ferried?.emptied !== undefined || (land.how === "take-off" && me.boats.seats?.boat === land.boat)) return [];
+  if (land.how === "take-off" && soldiersOf(world)?.id === land.party && !soldiersOf(world)!.place) return []; // they are not on their way down yet
   me.boats.landAfter = null;
   const sitting = seatedIn(world, land.boat)?.left === 0;
   const kept = land.how === "take-off" ? keptForWater(world, land.boat) : null;

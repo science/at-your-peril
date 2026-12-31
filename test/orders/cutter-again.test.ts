@@ -1,0 +1,36 @@
+/**
+ * The cutter told, with the four in her on their way in, to go for the soldiers as soon as she is back (a newcomer's two nights, 2026-12-30): "She'll go in again for the
+ * soldiers as soon as she's back", and she lay alongside three quarters of an hour with no orders, while the first lieutenant said that she was at it.
+ */
+import { describe, expect, it } from "vitest";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { soldiersOf } from "../../src/orders/ferry.ts";
+import { ours } from "../../src/orders/world.ts";
+import { at, cutter, four, inPool, lightAnswered, say, until } from "../support/pool.ts";
+
+/** The cutter away with the four. */
+function awayWithFour() {
+  const { s, w } = inPool(at(16, 45));
+  lightAnswered(w); ours(w).lights = "darkened";
+  say(s, "land the passengers at the cove");
+  until(s, () => four(w).where === "boat" && boatOfficerOf(cutter(w))?.duty === "landing", 25);
+  return { s, w };
+}
+
+describe("the cutter ordered in for the soldiers while she is away with the four", () => {
+  it("goes in again when she is back from landing them", () => {
+    const { s, w } = awayWithFour();
+    expect(say(s, "send the cutter for the soldiers")).toMatch(/go in again for the soldiers as soon as she's back/);
+    until(s, () => four(w).where === "ashore" && ours(w).boatRope?.vessel === "first-cutter", 60);
+    until(s, () => boatOfficerOf(cutter(w))?.landing?.how === "take-off", 6);
+    until(s, () => (soldiersOf(w)!.ferried!.aboard ?? 0) > 0, 60);
+  });
+
+  it("is not said to be at it when she lies alongside with nothing in hand: the order sends her", () => {
+    const { s, w } = awayWithFour();
+    until(s, () => four(w).where === "ashore" && ours(w).boatRope?.vessel === "first-cutter" && !ours(w).boatRope?.to && !w.landingsDue?.length && !!soldiersOf(w)!.place, 60);
+    soldiersOf(w)!.ferried!.boat = "first-cutter";
+    expect(say(s, "send the cutter for the soldiers")).not.toMatch(/at it/);
+    until(s, () => boatOfficerOf(cutter(w))?.landing?.how === "take-off", 3);
+  });
+});

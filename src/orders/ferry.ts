@@ -597,6 +597,17 @@ export function ferryBack(world: World, l: Landing): Said[] {
   return f.load ? theyCome(world, shoreBoat(world)) : [];
 }
 
+/** The boat is back from landing the four with none of the soldiers in her, and is under orders for them: in she goes, from the ship's side (boats.ts, `landWhenAlongside`). */
+export function againForMen(world: World, boatId: string, place: string): void {
+  const p = soldiersOf(world), b = ours(world).boats;
+  if (p?.where === "ashore" && p.ferried!.boat === boatId && !b.landAfter) b.landAfter = { boat: boatId, how: "take-off", party: p.id, place };
+}
+/** The soldiers' boat lying alongside with nobody in her, none of them on the side, and nothing to send her in: she is not at it, whatever was ordered of her. */
+export function idleAlongside(world: World, boatId: string): boolean {
+  const b = ours(world).boats;
+  return boatInPlace(world) === boatId && !b.work && !boatOfficerOf(boatVessel(world, boatId)) && b.landAfter?.boat !== boatId && soldiersOf(world)?.ferried?.emptied === undefined && !hasFour(world, boatId);
+}
+
 /** The first load of them alongside, their officer is up the side before they are (beach-seen.ts), and goes back in the next boat in, if there is water for one. */
 const theyCome = (world: World, id: string): Said[] => theirOfficerComes(world, tooShoalFor(world, soldiersOf(world)!, id));
 

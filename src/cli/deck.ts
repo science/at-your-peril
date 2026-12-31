@@ -61,7 +61,7 @@ import { meetOutside } from "../orders/channel-meet.ts";
 import { followsUs } from "../orders/leaving-boat.ts";
 import { sternLanterns } from "../orders/stern-lanterns.ts";
 import { readyBoats } from "../orders/boats-ready.ts";
-import { backUnderWay, byHerself, endFerry, ferryLeft, flatDries, carriesOff, fourEmbark, goesWithFour, inTheWood, JOLLY, LAUNCH, onBeach, sendShuttle, shuttleOf, shuttles, soldiersGone, soldiersOf, tooLateFor, tooLateForFour, tooShoalFor } from "../orders/ferry.ts";
+import { backUnderWay, byHerself, endFerry, ferryLeft, flatDries, carriesOff, fourEmbark, goesWithFour, idleAlongside, inTheWood, JOLLY, LAUNCH, onBeach, sendShuttle, shuttleOf, shuttles, soldiersGone, soldiersOf, tooLateFor, tooLateForFour, tooShoalFor } from "../orders/ferry.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { courseWords, norm360, POINT } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
@@ -2309,7 +2309,7 @@ function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId:
     case "at it": return `The ${name}'s at it, sir: ${headCount(left)} to come yet.`;
     case "sent": return meets ? `The ${name} for ${numberWords(Math.min(left, carriesOff(world, boatId)))} more, aye aye, sir.${sent!()}${boatId === JOLLY ? ` ${NO_LIGHT}` : ""}` : once ? `The ${name} for ${numberWords(Math.min(left, carriesOff(world, boatId)))} more, aye aye, sir.${sent!()}` : more ? `One trip more for the ${name}, aye aye, sir, for ${one(boatId)}.${sent!()}` : `The ${name} for ${party.name}, aye aye, sir, ${carried()} at a time beside her crew: ${headCount(left)} to come yet.${sent!()}${outside || boatId !== JOLLY ? "" : " We'll want her back for the pilot before we go out."}`;
   }
-  if (f.boat === boatId) return `The ${name}'s at it, sir: ${headCount(left)} to come yet.`;
+  if (f.boat === boatId && !idleAlongside(world, boatId)) return `The ${name}'s at it, sir: ${headCount(left)} to come yet.`;
   // The anchor coming up, or she under way: one load, and the boat after us (T284: "to and fro till we have them all, a hundred and twenty to come", with the capstan manned to go).
   const leaving = !outside && (followsUs(world) || (me.anchors ?? []).some((a) => a.work?.kind === "heave" && a.work.weigh));
   const go = leaving && !early && !meets ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, carriesOff(world, boatId)))} of them. We're going out, so it's the one load, and she must follow us with it` : early ? `The ${name} for the soldiers, aye aye, sir. ${aheadWords(world)}: ${officer} will lie off the beach, and take the first of them` : meets ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, carriesOff(world, boatId)))} of them` : f.most !== undefined && outside ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, carriesOff(world, boatId)))} of them. There are ${headCount(left)} come down, and the rest are staying in the wood without a ship in the pool` : once ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, carriesOff(world, boatId)))} of them: there's time for no more before the water leaves that beach` : more ? `One boat more, aye aye, sir. ${upper(officer)} will go in the ${name} for ${one(boatId)}` : `Bring off ${party.name}, aye aye, sir. ${upper(officer)} will go to and fro in the ${name}, ${numberWords(carriesOff(world, boatId))} at a time, till we have them all: ${headCount(left)} to come`;
