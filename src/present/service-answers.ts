@@ -6,7 +6,7 @@ import { trialAdvice } from "./trial-advice.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { pilotsWord } from "../orders/pilots-word.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
-import { inPoolTillDark, marksSeen } from "../orders/channel.ts";
+import { channelStage, inPoolTillDark, marksSeen } from "../orders/channel.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { countWords, numberWords, theCount, upperFirst } from "../core/words.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
@@ -84,6 +84,15 @@ function asDuty(told: string): string {
   return `We're to ${low(aim).replace(/\.$/, "")}, sir.`;
 }
 
+/** "What am I looking for?", in the pilot's channel by day and not in the pool yet: the marks, and not a light that is hours off (a landsman's play, 2026-12-30). Null when it is the light. */
+export function marksSought(world: World): string | null {
+  const l = world.lanterns?.[0], stage = channelStage(world);
+  if (!stage || stage === "pool" || !marksSeen(world) || !l || world.t >= l.from) return null;
+  const from = eveningHour(l.from), later = ` Our friends' light isn't due till ${from.hour} ${from.part}.`;
+  return stage === "line" ? `The white rock and the mill behind it, sir: they're to be kept in one, all the way in.${later}`
+    : `The pilot's four marks, sir: the ruined spire and the lone tree, which give us the entry, and the white rock and the mill behind it, which come in one there and lead us in.${later}`;
+}
+
 /** The friends' light. */
 export function lightAnswer(world: World): string {
   const l = lastSeenLantern(world) ?? world.lanterns?.[0], sv = world.service;
@@ -159,7 +168,7 @@ export function partyAnswer(world: World): string {
   const order = place ? ` (land ${p.name} at ${place.name})` : "";
   const gold = p.kind === "passengers" ? " and their gold" : "";
   const lead = `They're aboard yet, sir, and ready to go: ${who}${gold ? `,${gold}` : ""}. ${officer} will take them in, in the ${boat}${pull}`;
-  return world.channel && !friendsKnown(world) ? `${lead}, as soon as their friends' light shows.` : `${lead}. They want only your word.${order}`;
+  return world.channel && !friendsKnown(world) ? `${lead}, when their friends' light shows and you give the word.` : `${lead}. They want only your word.${order}`;
 }
 
 /** How long (s) until it is dark by the sky, or null within a day. */

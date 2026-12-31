@@ -43,7 +43,7 @@ function hurtBelow(men: ShoreParty): string {
   const who = sound || f.towed ? `${left ? `${capital(countWords(n))} of ${theCount(men.count)} ${off}` : `All ${theCount(men.count)} ${off}`}. ${capital(theCount(h))} who are hurt or sick ${close}${!sound ? "" : `, and ${sound === 1 ? "the one sound man has" : `${theCount(sound)} sound men have`} gone up into the waist to leave them the room, where the cook has taken ${sound === 1 ? "him" : "them"} something hot`}.${launchAstern(f.towed)}`
     : `${capital(countWords(n))} of ${theCount(men.count)} are aboard, all of them hurt or sick, and they ${close}.`;
   return left
-    ? `${who} M. de Kergoat, who came off in the last of the boats, has been round with a lantern and a list, and has given you the ${left === 1 ? "name of the one who is" : `names of ${theCount(left)} who are`} still ashore, ${hurtOf(left, (f.hurt ?? 0) - h)}. He does not ask you what can be done for them, for the Republicans are hunting that shore, and he knows how far it is from that wood to the next one.`
+    ? `${who} M. de Kergoat has been round with a lantern and a list, and has given you the ${left === 1 ? "name of the one who is" : `names of ${theCount(left)} who are`} still ashore, ${hurtOf(left, (f.hurt ?? 0) - h)}. He does not ask you what can be done for them, for the Republicans are hunting that shore, and he knows how far it is from that wood to the next one.`
     : `${who} The arms that Captain d'Auvergne has found for them are in the hold, and when M. de Kergoat hears of it he takes a lantern and goes down to look at the cases before he will eat.`;
 }
 

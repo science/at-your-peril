@@ -174,6 +174,8 @@ export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   if (ctx.soldiers && (/^how many have we(?: got)?(?: (?:now|so far|already|up to now|by now))*$/.test(said) || PARTY_ASKED[0]!.test(said) || ROYALISTS_ASKED.test(said))) return { kind: "ask", about: "party", of: "soldiers" };
   if (any(PARTY_ASKED, said)) return { kind: "ask", about: "party" };
   if (any(ARRIVAL, said)) return { kind: "ask", about: "arrival" };
+  // In the pilot's channel by day it is the marks that he is looking for (session.ts).
+  if (/^what (?:are we|am i) (?:looking|watching) (?:for|out for)$/.test(said) && ctx.marks.some((m) => m.place && m.id === "entry")) return { kind: "ask", about: "light", of: "looked-for" };
   if (any(LIGHT_ASKED, said) || any(LIGHT_LOOK, said)) return { kind: "ask", about: "light" };
   if (any(HIDDEN_ASKED, said)) return { kind: "ask", about: "hidden" };
   if (any(TASK, said)) return { kind: "ask", about: "task" };

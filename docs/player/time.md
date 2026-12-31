@@ -27,6 +27,8 @@ lets you move through that time quickly, and stops when something needs you.
     typing it twice from habit is safe: he tells you that "yes" is what he waits for.
   - On a night with one task to do ashore, and your word for it wanted, `next` has the first lieutenant ask for it,
     each time, until you say yes or no. After a no, he does not ask again unless things have changed.
+  - In the pilot's channel, `next` typed at the moment that an officer has asked you something has him ask it once more, for the tide does not wait. `next` again runs on. Under way
+    there, or shut in for the night, it runs on without asking.
 - `next 30` runs on for 30 game minutes at most, stopping early in the same way.
 - `wait 10` runs on 10 game minutes (10 if no number is given). It does not stop when the order
   is done, so it is the way to watch her hold a course. Anything that needs you still stops it.

@@ -43,6 +43,10 @@ Master: Aye aye, sir.
 
 When you answer an officer's question, he is the one who replies and carries it out.
 
+Sometimes two of them wait for you at once: the master with a question, say, and the first lieutenant with something that he
+would have you do. A plain `yes` goes to the one who spoke last. To answer the other, name him: `yes, Mr Penhallow`, or
+`no, Mr Penhallow`. On the page the buttons under each question have his name in them when it is needed.
+
 ### Officers by name
 
 Where your ship's officers have names (the *Pelican*, in the first command, and the career after

@@ -89,7 +89,7 @@ export interface BoatWork {
 }
 
 /** A boat waiting her turn at the tackles: to be hoisted out (and towed), or with `clear` only cleared away; `at`, when it was ordered. */
-export interface Waiting { boat: string; tow?: true; clear?: true; at?: number }
+export interface Waiting { boat: string; tow?: true; clear?: true; at?: number; /** Her turn has come and another lies on the boat rope: told, and she waits on for it. */ rope?: true }
 
 export interface BoatsState {
   /** Every boat she carries, by its id in her class. */

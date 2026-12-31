@@ -361,14 +361,14 @@ in the first command, in full the first time, then short: "Mr Ashby (1st Lieut.)
   The officer of the watch  cries out when she is about to touch something
 
 An officer gives a matter a little time before he speaks (a gust is not a reason), then puts a
-question with a proposal, and the clock stops. The call for orders (⚑) says whom to answer, or,
-shown again later, puts the question in full: ⚑ Answer the master: yes; no; or a new order
+question with a proposal, and the clock stops. The call for orders (⚑) says whom to answer.
 
 Your answer:
   yes | aye | make it so      he carries out his proposal as your order
   no | not now                he says what he will not do and lets it be, and raises it again
                               only after a while (longer each time you say no) or if it grows worse
   wait | heave to | send her  offered two ("heave to, or wait?"): the first is a yes, the other no
+  yes, Mr Penhallow           with two of them waiting, his (or "no, Mr Penhallow"), not the last's
   I know it | I mean to       noted: he waits four times as long; sooner only if much worse
   say no more of it           never again about this matter while it lasts
   don't trouble me with such things   nothing of this kind at all, until you say:

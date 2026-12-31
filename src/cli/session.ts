@@ -3,7 +3,7 @@
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
 import { aimsInHand } from "../present/aims-in-hand.ts";
-import { onSand } from "../orders/channel-sand.ts";
+import { onSand, shutIn } from "../orders/channel-sand.ts";
 import { readyForSand } from "../orders/shut-in.ts";
 import { boatWaterAnswer, royalistsBelowWords, shipOutsideWords } from "../present/boat-tide-words.ts";
 import { pickupOutWords } from "../present/pickup-out-words.ts";
@@ -61,7 +61,7 @@ import { caughtByDayAnswer, lightEnough, lightLeftAnswer } from "../present/by-d
 import { shoreSeenAnswer } from "../present/shore-seen.ts";
 import { headingAnswer } from "../present/heading-answer.ts";
 import { tooEarlyAnswer, wayOffAnswer } from "../present/night-answers.ts";
-import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, soldiersAnswer, taskAnswer } from "../present/service-answers.ts";
+import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, marksSought, partyAnswer, soldiersAnswer, taskAnswer } from "../present/service-answers.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
 import { anchorToWait, turnFirstAnswer } from "./anchor-deck.ts";
@@ -454,7 +454,9 @@ function reading(s: Session, r: Reading): string[] {
 
 const LEAVE = { words: "Leave the level", line: "quit" };
 /** How the level ended, told whoever is to read it, with the way out of it at the foot. */
-const ending = (s: Session, title: string, lines: string[], buttons = [LEAVE]): string[] => reading(s, { title, lines, buttons, unasked: true });
+/** In the career nobody leaves anything: the story goes on from it. */
+const GOES_ON = { words: "Go on", line: "quit" };
+const ending = (s: Session, title: string, lines: string[], buttons = [s.inCareer ? GOES_ON : LEAVE]): string[] => reading(s, { title, lines, buttons, unasked: true });
 
 /** What came of the night that he could not know on board, and how the landing or the pickup was left, for its last page, whichever way he left it. */
 const lastOfNight = (world: World): string[] => [...cliffLast(world), ...landingOutWords(world), ...nightLostWords(world), ...pickupOutWords(world)].flatMap((x) => [x, ""]);
@@ -700,8 +702,8 @@ export function alertsOf(s: Session): Alert[] {
     if (answers.length && answers.join() === told.join() && !(q?.role === "first-lieutenant") && !out.some((a) => answers.every((x) => a.answers.includes(x)))) out.push({ kind: "choice", t: put.t, who: ROLE_NAMES["first-lieutenant"], text, answers, urgent: false });
   }
   // The night's work over, however it went, and the ship free to go: the way out of it is laid before him, whoever has spoken of it.
-  if (s.clock.paused && !s.dayEnded && !s.quit && nightDone(world) && (channelStage(world) ?? "offing") === "offing" && !out.some((a) => a.answers.includes("stand out to sea"))) {
-    out.push({ kind: "choice", t: world.t, who: ROLE_NAMES["first-lieutenant"], text: `There's nothing more for us to do here, sir. Shall we stand out to sea${world.sky?.dark ? " before daylight" : ""}, or leave it there?`, answers: ["stand out to sea", "quit"], urgent: false });
+  if (s.clock.paused && !s.dayEnded && !s.quit && nightDone(world) && !guideAway(world) && (channelStage(world) ?? "offing") === "offing" && !out.some((a) => a.answers.includes("stand out to sea"))) {
+    out.push({ kind: "choice", t: world.t, who: ROLE_NAMES["first-lieutenant"], text: `There's nothing more for us to do here, sir. Shall we stand out to sea${world.sky?.dark ? " before daylight" : ""}${s.inCareer ? "" : ", or leave it there"}?`, answers: ["stand out to sea", ...(s.inCareer ? [] : ["quit"])], urgent: false });
   }
   const told = new Set<string>();
   for (const f of o.findings) {
@@ -1485,7 +1487,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
         if (task !== null) toldStep(world, task);
         return [...deckSaid, task !== null || fighting(s.clock.world) ? spoken("first-lieutenant", task ?? advice(s)) : spoken("master", advice(s))];
       }
-      if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
+      if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "looked-for" && marksSought(world)) || lightAnswer(world))];
       if (compiled.ask === "party" && compiled.of === "way-off") return [...deckSaid, spoken("first-lieutenant", wayOffAnswer(world))];
       if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "trips" ? tripsAnswer : compiled.of === "trip" ? tripAnswer : compiled.of === "holds" ? holdsAnswer : compiled.of === "royalists" ? royalistsAnswer : compiled.of === "soldiers" ? soldiersAnswer : partyAnswer)(world))];
       if (compiled.ask === "hidden" && compiled.of === "day") return [...deckSaid, spoken("first-lieutenant", caughtByDayAnswer(world))];
@@ -2193,7 +2195,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // An officer's question is open, with its own yes and no beside it: it is put again, once, and no other yes is asked for over it; "next" after that is to run on.
     const open = world.officers.inquiry;
     if (open && s.nextPut !== inquiryKey(open)) { s.askedNext = false; s.nextPut = inquiryKey(open); return [spoken(open.role, inquiryWords(open, world))]; }
-    if (runsOn(world)) { s.askedNext = false; return runOn(s); }
+    // In the pilot's channel she is on her way out, or shut in and waiting for the morning tide: the bar, the lead, the lights and the officers call him, and he is asked for no yes.
+    const outward = inChannel && (ours(world).crew.moored ? !!shutIn(world) : !ours(world).ship.aground);
+    if (runsOn(world) || outward) { s.askedNext = false; return runOn(s); }
     return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];
   }
   const call = callWords(cmd, rest);

@@ -22,7 +22,7 @@ const some = (s: Seated) => `The ${numberWords(s.party.count)}`;
 /** Who are in her or getting in, and when she shoves off: "The four are getting down into her: two are in, and she'll shove off in about six minutes." */
 export function seatedWords(world: World, s: Seated): string {
   const inHer = s.in ? `${numberWords(s.in).replace(/^./, (c) => c.toUpperCase())} ${s.in === 1 ? "is" : "are"} in her, and` : "They've only begun, and";
-  if (!s.going) return `${some(s)} are sitting in her, ready to go${!s.sent && world.channel && s.party.kind === "passengers" && !friendsKnown(world) ? " as soon as their friends' light shows" : ""}.`;
+  if (!s.going) return `${some(s)} are sitting in her, ready to go${!s.sent && world.channel && s.party.kind === "passengers" && !friendsKnown(world) ? ", and wait for their friends' light" : ""}.`;
   if (s.going < 0) return `${some(s)} are coming up out of her: ${minutesWords(s.left)} yet.`;
   return `${some(s)} are getting down into her${s.party.kind === "passengers" ? " with their boxes" : ""}. ${inHer} ${s.sent ? `she'll shove off in ${minutesWords(s.left)}` : `the rest will be ${minutesWords(s.left)}`}.`;
 }
@@ -44,7 +44,7 @@ export function boatNow(world: World, id: string): string | null {
   if (work) {
     const left = minutesWords(Math.max(60, work.left));
     return work.kind === "hoist-in" ? `We're hoisting the ${name} in, sir: ${left} yet.` : work.kind === "clear-away" ? `They're clearing the ${name} away, sir: ${left} yet.`
-      : `We're ${st.stowage === "booms" ? "hoisting" : "lowering"} the ${name} ${st.stowage === "booms" ? "out" : "now"}, sir: she'll be in the water and manned in ${left}${next}.`;
+      : `We're ${st.stowage === "booms" ? "hoisting" : "lowering"} the ${name} ${st.stowage === "booms" ? "out" : "now"}, sir: she'll be in the water ${me.boats.towOut === id && !shuttleOf(soldiersOf(world)?.ferried, id) ? "" : "and manned "}in ${left}${next}.`;
   }
   if (aboard(st)) return `The ${name}'s aboard, sir${waitsFor(me.boats, id) ? ", and waits her turn at the tackles" : st.stage === "cleared away" ? ", cleared away and ready to hoist out" : st.stowage === "booms" ? ", on the booms" : ", at her davits"}${next}.`;
   if (!v) return null;

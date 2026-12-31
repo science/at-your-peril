@@ -44,7 +44,7 @@ export function sailServes(world: World, sweeps = sweepsServe(world)): boolean {
 export function outOrders(world: World, sweeps: boolean): string[] {
   const me = ours(world), by = sweeps && !sweepsOut(me), helm = me.crew.helm.order, out = outCourse(world), weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh);
   return [...(sweeps && sailsSet(me) ? ["take in all sail"] : []), ...(by ? ["out sweeps"] : []), ...(me.crew.moored && !weighing ? ["weigh anchor"] : []),
-    ...((!me.crew.moored && helm.kind === "course" && Math.abs(norm180(helm.heading - out)) < STEERS_SO) || me.afterWeigh?.some((x) => x.kind === "steer" && Math.abs(norm180(x.heading - out)) < STEERS_SO) ? [] : [`steer ${compassWords(out)}`])];
+    ...(((!me.crew.moored || weighing) && helm.kind === "course" && Math.abs(norm180(helm.heading - out)) < STEERS_SO) || me.afterWeigh?.some((x) => x.kind === "steer" && Math.abs(norm180(x.heading - out)) < STEERS_SO) ? [] : [`steer ${compassWords(out)}`])];
 }
 /**
  * Shut in, and the morning's water to come. The first lieutenant asked to weigh, for there would be water by the time that she was down to it, and to "what now?" said in the same minute

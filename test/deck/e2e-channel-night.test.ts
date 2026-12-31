@@ -23,7 +23,7 @@ describe.skipIf(!RUN)("the channel's night on the pages alone", () => {
     await brief("To the chart"); await g.shot("the-chart"); await g.page.click('button:text-is("Go on deck")');
     const over = await g.doAsTold();
     await g.shot("the-night-over");
-    expect(over).toMatchObject({ title: "The night is over", on: "Leave the level" });
+    expect(over).toMatchObject({ title: "The night is over", on: "Go on" });
     expect(over.words).toMatch(/the passengers are ashore, and [a-z -]+ of/);
     // All of the night. The week's morning is asked for no such thing here: since it goes by hours the terminal has a list of the places which the chart's page draws in its own way (found 2026-12-30).
     expect(await g.unsent()).toEqual([]);

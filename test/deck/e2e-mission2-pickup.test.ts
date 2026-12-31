@@ -26,7 +26,7 @@ describe.skipIf(!RUN).each([{ where: "the old cove", channel: false }, { where: 
     if (channel) expect(orders.words).toMatch(/royalists are still in the ship/);
     const over = await g.doAsTold();
     await g.shot("the-night-over");
-    expect(over).toMatchObject({ title: "The night is over", on: "Leave the level" });
+    expect(over).toMatchObject({ title: "The night is over", on: "Go on" });
     expect(over.words).toMatch(/the passengers are aboard/);
     const told: string[] = [];
     await g.pressOn((o) => { if (o.words) told.push(o.words); return o.title === "The levels"; });

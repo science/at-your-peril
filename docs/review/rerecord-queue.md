@@ -23,6 +23,9 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**Two newcomers' words in the pilot's channel (2026-12-30; `mission-2-newcomer-3.md`).** No new verb. Fifteen lines are read by the lexicon now (`test/command/landsman-channel.test.ts` has them as they were typed). These are not, and should be tried on Jev at the
+next run, whose verbs may have them already: "tell me when they are in one" (the marks), "tell him to wait for Mademoiselle Corlay's hand", "tell the surgeon to get ready", "make for the beach" (off the bay by day: "I see no beach hereabouts, sir").
+
 Only the three prototypes, whose verbs wait until the user joins them to a mission.
 
 **The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.

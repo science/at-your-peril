@@ -60,6 +60,8 @@ export interface Ferried {
   downAt?: number;
   /** The boat with the four to land has the captain's order for the soldiers as well: she waits there, and takes in the first of them. */
   stays?: string;
+  /** The cutter has brought some of them aboard (the officer who had her tells of it on the passage). */
+  cutterHad?: true;
   /** So many of those counted aboard are in the launch, in tow astern (launch-full.ts). */
   towed?: number;
   /** Whoever has not been fetched by this (game time) has his officer's orders to disperse and hide: the French walk the sands at low water. */
@@ -627,12 +629,16 @@ export function stepFerry(world: World): Said[] {
   const met = meetFriends(world); if (met.length) { comeDown(world, p); return met; }
   comeDown(world, p);
   const gone = ebbedAway(world, p); if (gone.length) return gone;
+  // In tow of us with nothing to send her in, she is their boat no longer: nobody waits for a load from her.
+  const tow = f.boat ? boatOfficerOf(boatVessel(world, f.boat)) : null;
+  if (tow?.duty === "in-tow" && tow.towedBy === ours(world).id && ours(world).boats.landAfter?.boat !== f.boat) delete f.boat;
   const said: Said[] = [...goesByOrder(world, f), ...seenInGlass(world, f)];
   for (const id of shuttles(f)) said.push(...(p.where === "ashore" ? stepShuttle(world, p, id) : shuttleHome(world, p, id)));
   if (said.length || p.where !== "ashore" || f.emptied === undefined || world.t < f.emptied) return said;
   const load = f.load ?? 0, id = boatInPlace(world) ?? undefined;
   const first = !f.aboard, hurt = f.loadHurt ?? 0;
   f.aboard += load;
+  if (load) f.cutterHad = true;
   if (hurt) f.hurtAboard = (f.hurtAboard ?? 0) + hurt;
   delete f.emptied; delete f.load; delete f.loadHurt;
   const seen = seenFromBoat(world, f, id ?? shoreBoat(world), hurt), left = ferryLeft(world), data = { load, left, ...inTheBoats(world, f), aboard: f.aboard, name: id ? boatName(ours(world).cls, id) : "", ...hurtData(world, f, hurt), ...(first && load ? { begins: true } : {}), ...(f.leader === "aboard" ? { leader: true } : {}), ...(soldiersGone(world) ? { over: true, behind: p!.count - f.aboard - inBoats(world, f), ...comesOff(world, f, load, inBoats(world, f) > 0) } : {}) };

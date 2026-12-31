@@ -711,10 +711,16 @@ export function stepBoatWork(world: World): GameEvent[] {
 
 /** The first of the boats waiting their turns (T58): hoisted out, or cleared away, as soon as the hands are free, or the first lieutenant says why not. */
 function startNext(world: World): GameEvent[] {
-  const me = ours(world), next = waiting(me.boats)[0], t = world.t;
+  const me = ours(world), t = world.t, taken = (id: string) => !!me.boatRope && me.boatRope.vessel !== id;
+  // One told off to wait for the boat rope keeps her turn till it is free (a newcomer's night, 2026-12-30: "the launch waits until it is free", and she was forgotten).
+  const next = waiting(me.boats).find((x) => !x.rope || !taken(x.boat));
   if (!next || me.boats.work) return [];
-  strikeOff(me.boats, next.boat);
   const data = { boat: next.boat, name: boatName(me.cls, next.boat) };
+  if (!next.clear && !next.tow && !next.rope && taken(next.boat) && aboard(me.boats.boats[next.boat])) {
+    next.rope = true;
+    return [{ t, type: "BoatNotHoisted", significance: 2, data: { ...data, kind: "hoist-out", why: "rope taken" } }];
+  }
+  strikeOff(me.boats, next.boat);
   const r: HoistAnswer & { mustered?: Mustered } = next.clear ? clearAway(world, next.boat) : next.tow ? hoistOutToTow(world, next.boat) : hoistOut(world, next.boat);
   if (!r.ok) return [{ t, type: "BoatNotHoisted", significance: 2, data: { ...data, kind: next.clear ? "clear-away" : "hoist-out", why: r.why } }];
   if (next.at !== undefined) me.boats.work!.at = next.at; // ordered when she was put in the queue

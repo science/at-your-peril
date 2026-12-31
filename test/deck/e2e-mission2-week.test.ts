@@ -45,7 +45,7 @@ describe.skipIf(!RUN)("mission 2 on the pages alone: the week", () => {
     await g.pressOn((o) => o.title === "Your orders");
     const over = await g.doAsTold();
     await g.shot("the-raid-over");
-    expect(over).toMatchObject({ title: "The raid is over", on: "Leave the level" });
+    expect(over).toMatchObject({ title: "The raid is over", on: "Go on" });
     expect(over.words).toMatch(/Your letter to Captain d'Auvergne/);
     await g.pressOn((o) => o.path === "/scene/week.html");
     await everyPlace();

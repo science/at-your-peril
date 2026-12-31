@@ -44,6 +44,7 @@ export const HABITS: readonly HabitRow[] = [
   [/^full and by (?:on|to) (larboard|starboard)(?: side)?$/, "full and by on $1 tack"],
   [/^(?:make |put |plot )?(?:set|make)(?: (?:our|a|her|ship's))? (?:heading|course|bearing)(?: (?:to|of|at|for))? (\S+)(?: degrees?)?$/, "steer $1"],
   [/^set (\d{1,3})(?: degrees?)?$/, "steer $1"],
+  [/^make ((?:north|south|east|west|nor|sou)\S*(?: \S+){0,3})$/, "steer $1"],
   [/^(?:tack|go about)(?: (?:on)?to| on)? (?:port|larboard|starboard)(?: tack| side)?$/, "tack"],
   [/^veer (?:away|off)$/, "bear away"],
   [/^(?:hove|heave|bring) (?:us|her|ship) to$|^(?:we'll |we will |go |now )?hove to$/, "heave to"],
@@ -109,6 +110,7 @@ export const HABITS: readonly HabitRow[] = [
   [/^(?:put|get|drop|lower|set|let) (?:our |a )?(.+?)(?: (?:free|down|loose))? in(?: to)? water(?: (?:on|to) .* side)?$/, "hoist out the $1"],
   [/^(?:put|get|drop|lower|set)(?: down)? (?:our |a )?(.+?) in(?: to)? water and (?:tow|drag|pull) (?:her|it)(?: (?:astern|behind|behind us))?$/, "hoist out the $1 and tow her"],
   // What he asks.
+  [/^(?:should|shall|do) we (?:just )?(?:carry on|go on|keep on|stay|continue)(?: (?:like|as) (?:this|we are|is|it is|she is|she goes))?$|^are we (?:going|heading|on|steering)(?: (?:in|on))? (?:the )?right (?:way|course|direction)$|^what sails? (?:should|shall|ought|do) (?:we|she|i) (?:to )?(?:set|carry|have|need|want|be under)$/, "what would you advise"],
   [/^(?:what(?:'s| is)|give me|tell me|show me|i want) (?:our |a |full )?(?:damage (?:report|status)|state of ship|status of ship)$/, "what's the damage"],
   [/^(?:what(?:'s| is) )?(?:our )?guns?(?:'| )?(?:s )?status$|^(?:what(?:'s| is)|how(?:'s| is| are)) (?:status|state) of (?:our )?guns$|^how are (?:our )?guns$/, "how are the guns loaded"],
   [/^what(?:'s| is) (?:our )?depth(?: (?:of water|here|now|under us|under her|under keel))*$/, "what water have we"],

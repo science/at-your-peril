@@ -16,7 +16,7 @@ describe.skipIf(!RUN)("mission 2 on the pages alone: the night of the landing", 
     await g.pressOn((o) => o.title === "Your orders");
     const over = await g.doAsTold();
     await g.shot("the-night-over");
-    expect(over).toMatchObject({ title: "The night is over", on: "Leave the level" });
+    expect(over).toMatchObject({ title: "The night is over", on: "Go on" });
     expect(over.words).toMatch(/the passengers are ashore/);
     await g.pressOn((o) => o.path === "/scene/week.html");
     await g.page.waitForFunction(() => document.querySelectorAll("#places button").length > 5, undefined, { timeout: 60_000 });

@@ -263,7 +263,7 @@ the hands stand and work.
   choice on it (a level, a topic of the help, a morning's answer) is a button that sends what you would have typed; you may type it instead. Close it with **Esc**, the
   cross or **Close**; an order typed with it lying there puts it away too, unless it is waiting for an answer. A question of
   your career's stays there until you have answered it. What came of your last choice is told at the top, above the next heading. Its title, or what it asks, stays among the
-  officers' words, marked ▤: click it to read the paper again. One that has been answered can only be read. When a night or a day is over, click its line there to come back to **Leave the level**. The paper stops no clock. If the clock is running, the foot of the paper says so, with a button
+  officers' words, marked ▤: click it to read the paper again. One that has been answered can only be read. When a night or a day is over, click its line there to come back to **Leave the level** (in your career, **Go on**). The paper stops no clock. If the clock is running, the foot of the paper says so, with a button
   to stop it.
 - **The officers' words**, on the right: everything the terminal says, from the level's opening
   on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.

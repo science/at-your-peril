@@ -24,7 +24,7 @@ describe("the passage from the beach to Jersey", () => {
   it("the officer tells of the man who put another into the boat in his own place, and what became of him by who was brought off", () => {
     const t = (k: keyof typeof NIGHTS) => scene(over(...NIGHTS[k])).told;
     for (const k of ["few", "hurt", "some", "all"] as const) expect(t(k)).toMatch(/He came back with another of them upon his back/);
-    expect(t("all")).toMatch(/under the fore shrouds, asleep/); expect(t("some")).toMatch(/He isn't here/); for (const k of ["few", "hurt"] as const) { expect(t(k)).toMatch(/in the water yet when I came away/); expect(t(k)).not.toMatch(/sound men/); }
+    expect(t("all")).toMatch(/under the fore shrouds, asleep/); expect(t("some")).toMatch(/He isn't here/); for (const k of ["few", "hurt"] as const) { expect(t(k)).toMatch(/in the water yet when we shoved off/); expect(t(k)).not.toMatch(/sound men/); }
     expect(t("none")).toMatch(/men under the trees/); expect(t("none")).not.toMatch(/upon his back|sister|doctor|Kergoat|died/);
   });
   it("she is crowded or not by how many there are", () => { expect(scene(over(143, 120)).told).toMatch(/a hundred and forty-three men in her/); expect(scene(over(22, 22)).told).toMatch(/twenty-two in all, are below/); expect(scene(over(0, 0)).told).toMatch(/nobody in her but her own people/); });
@@ -44,6 +44,12 @@ describe("the passage from the beach to Jersey", () => {
     expect(scene(over(143, 120, { cutter: "Mr Hext" })).told).toMatch(/Presently Mr Hext comes aft/); expect(scene(over(143, 120)).told).toMatch(/Presently Mr Lisle comes aft/);
     const c = atNight(); c.people = c.people.filter((p) => p.role !== "second-lieutenant"); expect(scene(channelNightEnded(c, { landed: true, brought: 143, hurt: 120 }, 7)).told).toMatch(/Presently a midshipman comes aft/);
   });
+  it("the cutter's officer tells of loading the soldiers only where she brought any off: else he saw them as he landed the four (a newcomer's night: the launch and the jolly boat had them all)", () => {
+    const { told } = scene(over(95, 95, { fetched: false }));
+    expect(told).toMatch(/men under the trees/); expect(told).toMatch(/Mr Rennie and the doctor/); expect(told).not.toMatch(/room for one more|upon his back/);
+    expect(scene(over(95, 95)).told).toMatch(/upon his back/);
+  });
+  it("few of them aboard, they have not had to be laid in his cabin", () => { expect(scene(over(22, 22)).told).not.toMatch(/floor of your cabin/); expect(scene(over(143, 120)).told).toMatch(/floor of your cabin/); });
   it("whichever way it is come to there is nothing in it that is not filled in", () => { for (const n of Object.values(NIGHTS)) for (const o of [{}, { seen: true }, { launch: 9 }] as Partial<ChannelNight>[]) expect(scene(over(...n, o)).told).not.toMatch(/\{|undefined|score/); });
 });
 

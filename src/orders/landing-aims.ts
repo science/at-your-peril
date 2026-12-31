@@ -107,6 +107,9 @@ export function dayStep(world: World): LevelStep | null {
   };
 }
 
+/** The four were in the boat before the light was answered, as he had said that they might be: his word is asked for at once, and not twenty minutes after. */
+const satBefore = (world: World): boolean => { const s = ours(world).boats.seats, l = world.lanterns?.[0]; return !!s && !s.going && l?.answered !== undefined && s.at <= l.answered; };
+
 /** In the pilot's channel, their friends known to be there and the four aboard yet: by where the boat is, and where they are. Null where she lies ready for them, or is to be hoisted out. */
 function channelStep(world: World, id: string, boat: string): LevelStep | null {
   const b = ours(world).boats, f = soldiersOf(world)?.ferried, sits = seatedIn(world), four = world.shoreParties?.find((p) => p.kind === "passengers");
@@ -119,7 +122,7 @@ function channelStep(world: World, id: string, boat: string): LevelStep | null {
   if (b.landAfter?.how === "land") return { aim: `Wait for the ${boat}: the passengers go in with her as soon as she's ready.` };
   const aim = `Send the passengers in to the cove in the ${boat}.`, asked = world.officers.inquiry?.kind === "four-next";
   if (b.seatAfter || (sits && sits.going)) return { aim };
-  if (sits) return { aim, remind: `The passengers are in the ${boat}, sir: are they to go in? (land the passengers at the cove)`, task: true };
+  if (sits) return { aim, remind: `The passengers are in the ${boat}, sir: are they to go in? (land the passengers at the cove)`, task: true, ...(satBefore(world) ? { atOnce: true as const, same: "seated" } : {}) };
   if (away) return { aim: `Send the passengers in to the cove with the ${boat}'s next trip.`, ...(asked ? {} : { remind: `The passengers are aboard yet, sir: are they to go in with the ${boat} on her next trip? (land the passengers at the cove)` }) };
   return asked ? { aim } : null;
 }

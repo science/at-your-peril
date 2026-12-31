@@ -21,7 +21,7 @@ alongside, on the boat rope, for the party to go down into her.
   misses him: half an hour or more. A boat told to wait for the party names none.
   When passengers have to get down into her he says when she will shove off, and he tells you when she is away with them.
 - `put the passengers in the cutter` (or `load the passengers`, `load the cutter`, `embark the passengers`): they go down into her now and are not sent yet. They are three minutes each getting down, and
-  you may do it before the light on the shore is seen: they sit in her, and she shoves off as soon as you send her in. If you send her while they are still getting in, she goes when the last is
+  you may do it before the light on the shore is seen: they sit in her alongside, and when their friends' light has been answered the first lieutenant asks for your word to send her. Order them landed before it shows, and she goes as soon as it does. If you send her while they are still getting in, she goes when the last is
   down. `get the passengers out of the cutter` has them up again, and they are got out before she is hoisted in or veered astern. In the pilot's channel, with the cutter manned alongside, the first lieutenant asks once whether they are to go down into her.
 - `man the cutter with her crew only` (or `load the cutter without the passengers`, `keep the passengers aboard`), in the pilot's channel: nobody is let down into her but her own people, and any who are in her come up again.
 - `take off the shore party` (or `bring off the party`, `pick up the party`): she goes in for people

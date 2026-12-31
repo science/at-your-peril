@@ -706,7 +706,9 @@ function boatsWhere(world: World): string {
   const about = (id: string) => !!boatVessel(world, id) || me.boats.work?.boat === id || !!waitsFor(me.boats, id), main = [shoreBoat(world), JOLLY];
   const rest = (me.cls.boats ?? []).map((b) => b.id).filter((id) => !main.includes(id) && about(id));
   const two = world.channel && world.service && (atWork(world).length || [...main, ...rest].some(about)) ? [...main, ...rest].filter((id, i, all) => all.indexOf(id) === i).map((id) => boatNow(world, id)) : null;
-  if (two?.every((x) => x)) return two.map((x, i) => (i ? x!.replace(", sir", "") : x!)).join(" ");
+  // The launch on her chocks is one of them where she has work (a newcomer's play, 2026-12-30: "what boats do we have?", and she was left out of it).
+  const chocks = world.channel && aboard(me.boats.boats[LAUNCH]) && !about(LAUNCH) ? ` The ${boatName(me.cls, LAUNCH)} is on the booms.` : "";
+  if (two?.every((x) => x)) return two.map((x, i) => (i ? x!.replace(", sir", "") : x!)).join(" ") + chocks;
   for (const b of me.cls.boats ?? []) {
     const name = `the ${boatName(me.cls, b.id)}`, st = me.boats.boats[b.id];
     if (st?.stage === "stove") { stove.push(name); continue; }
@@ -736,7 +738,7 @@ function boatsWhere(world: World): string {
     fitted.length ? `${are(fitted)} aboard.` : "",
     kept.length && !world.service ? `${are(kept)} aboard, kept for the anchors.` : "",
     unfitted.length && !world.service ? `${are(unfitted)} aboard, but not fitted for a prize crew.` : "",
-    stove.length ? `${are(stove)} stove.` : "",
+    stove.length ? `${are(stove)} stove.` : "", chocks.trim(),
   ].filter(Boolean).join(" ");
 }
 
@@ -2265,7 +2267,8 @@ function embarkAnswer(world: World, named: string, words?: string, out?: true): 
   if (sits?.party.id === party.id && sits.boat === id && !sits.going) return `${upper(count)} are in her, sir. (send the ${name} ashore)`;
   if (sits?.party.id === party.id && sits.boat !== id) return `${upper(count)} are in the ${boatName(cls, sits.boat)}, sir: they must come up out of her first. (get the passengers out of the ${boatName(cls, sits.boat)})`;
   const long = minutesWords(party.count * PER_HEAD.passengers), o = officerOf(world, id), b = me.boats;
-  const goes = (world.channel ? !friendsKnown(world) : b.landAfter?.boat === id) ? "She'll shove off as soon as their friends' light shows." : "She'll shove off as soon as you send her in.";
+  // Ordered in by the light, she goes by it; only seated, she waits for his word (two newcomers' nights, 2026-12-30: "as soon as their friends' light shows", and they sat in her for twenty minutes after it).
+  const goes = b.landAfter?.boat === id && (!world.channel || !friendsKnown(world)) ? "She'll shove off as soon as their friends' light shows." : world.channel && !friendsKnown(world) ? "She'll lie here till their friends' light shows, and then I'll ask for your word to send her." : "She'll shove off as soon as you send her in.";
   if (boatInPlace(world) === id && !o && !b.work && soldiersOf(world)?.ferried?.emptied === undefined) {
     takeSeats(world, id, party.id);
     return `${upper(count)} down into the ${name}, aye aye, sir, with their boxes: ${long}. ${upper(officer)} will sit them down in her, and ${goes.replace("She", "she")}`;

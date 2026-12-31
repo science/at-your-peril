@@ -128,7 +128,7 @@ describe("what he asks, and the captain's own order", () => {
 describe("nothing said that the next line makes untrue", () => {
   it("before the light she does not go at his word, with the four in her; and after it she does", () => {
     const { s, w } = from(kept), said = say(s, "put the passengers in the cutter") + until(s, () => seatedIn(w)?.left === 0, 15);
-    expect(said).toMatch(/as soon as their friends' light shows/); expect(said).not.toMatch(/you send her in|at your word/);
+    expect(said).toMatch(/lie here till their friends' light shows, and then I'll ask for your word/); expect(said).not.toMatch(/you send her in|at your word/);
     const b = from(kept); lightAnswered(b.w);
     const told = say(b.s, "put the passengers in the cutter") + until(b.s, () => seatedIn(b.w)?.left === 0, 15);
     expect(told).toMatch(/as soon as you send her in/); expect(told).toMatch(/at your word/);

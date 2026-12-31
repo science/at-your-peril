@@ -16,19 +16,22 @@ const MORNING: readonly Line[] = [
   { words: "The youngest of the three sisters has gone to sleep sitting against the slide of a carronade, with half a bandage rolled in her lap, and one of the people has put his jacket round her. {ashby} has not had the decks washed today, which you never knew him leave undone before." },
 ];
 
+/** What he saw of them who brought none of them off. */
+const TREES: readonly Line[] = [{ words: `"There were men under the trees, sir, when we put the four on shore," he says. "There were a great many of them, and I saw that some were being held up by the others. They stood back to let our people go through. One of them came down into the water and held her bow for us while it was done, and then he pushed us off."` }];
+
 export const hurt: Book = {
   id: "hurt", title: "From the beach to Jersey", place: "The {ship}, at sea, the 28th and 29th of November 1796", enter: "Go on deck", leave: "Go on",
   opens: "wounded-boat", with: "second-lieutenant", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby", cutter: "Mr Lisle", aboard: "a hundred and forty-three" },
   called: { ashby: { post: "first-lieutenant" }, cutter: { event: "at-gorey", fact: "cutter" }, aboard: { event: "at-gorey", fact: "aboard" } },
   gallery: {},
-  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], crowded: ["yes", "no"], launch: ["no", "yes"], died: ["yes", "no"] },
+  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], crowded: ["yes", "no"], launch: ["no", "yes"], died: ["yes", "no"], fetched: ["yes", "no"] },
   known: {
     came: (["all", "hurt", "none"] as const).map((is) => ({ is, when: at({ came: is }) })), hour: [{ is: "afternoon", when: at({ hour: "afternoon" }) }],
-    crowded: [{ is: "no", when: at({ crowded: "no" }) }], launch: [{ is: "yes", when: at({ launch: "yes" }) }], died: [{ is: "no", when: at({ died: "no" }) }],
+    crowded: [{ is: "no", when: at({ crowded: "no" }) }], launch: [{ is: "yes", when: at({ launch: "yes" }) }], died: [{ is: "no", when: at({ died: "no" }) }], fetched: [{ is: "no", when: at({ fetched: "no" }) }],
   },
   trials: [
     { words: "With all the hurt and some sound men", facts: { came: "some" } }, { words: "With every one of them, and the launch full astern", facts: { came: "all", launch: "yes" } }, { words: "With the hurt alone, and few of them", facts: { came: "hurt", crowded: "no" } },
-    { words: "With nobody", facts: { came: "none", crowded: "no", died: "no" } }, { words: "By day, after a night among the sands", facts: { came: "some", hour: "afternoon" } },
+    { words: "With nobody", facts: { came: "none", crowded: "no", died: "no" } }, { words: "By day, after a night among the sands", facts: { came: "some", hour: "afternoon" } }, { words: "With the hurt, and the cutter never sent for them", facts: { came: "hurt", fetched: "no" } },
   ],
   counts: {}, first: "deck",
   moments: {
@@ -48,7 +51,7 @@ export const hurt: Book = {
         { words: "Presently {cutter} comes aft to report upon the cutter, which he had at the beach. He says that one of her oars is sprung; and when he has said it he stays where he is.", when: NOBODY },
       ],
       says: [{ act: "asks", words: "How did you find it upon the beach?" }, { act: "sends", words: "Very well. Go below, and get some sleep." }],
-      next: [{ to: "trees", when: NOBODY }, { to: "beach" }],
+      next: [{ to: "trees", when: NOBODY }, { to: "saw", when: { fact: "fetched", is: "no" } }, { to: "beach" }],
     },
     beach: {
       shows: "wounded-gunwale",
@@ -57,23 +60,30 @@ export const hurt: Book = {
         { words: `"He came back with another of them upon his back, and put him in where I had made room. Then he set his shoulder to her with the rest of them, and shoved us off."`, shows: ["wounded-sand"] },
         { words: `"When it came to the turn of the sound men we had to lift them in like the others, for by then they couldn't close their hands," he says. "I've been to look for him, sir. He's under the fore shrouds, asleep."`, when: came("all"), shows: ["wounded-back"] },
         { words: `"When it came to the turn of the sound men we had to lift them in like the others, for by then they couldn't close their hands," he says. "I've looked for him wherever we have put them, sir. He isn't here."`, when: came("some"), shows: ["beach-last"] },
-        { words: `"He was in the water yet when I came away for the last time, sir," he says. "I looked for him."`, when: came("hurt"), shows: ["beach-last"] },
+        { words: `"He was in the water yet when we shoved off, sir," he says. "I looked for him."`, when: came("hurt"), shows: ["beach-last"] },
       ],
       says: [{ act: "below", words: "(Send him below, and go down yourself.)", told: "You tell him to go and lie down, and when you have seen him go you follow him below." }],
       next: [{ to: "below" }],
     },
     trees: {
       shows: "wounded-wood",
-      lines: [{ words: `"There were men under the trees, sir, when we put the four on shore," he says. "There were a great many of them, and I saw that some were being held up by the others. They stood back to let our people go through. One of them came down into the water and held her bow for us while it was done, and then he pushed us off."` }],
+      lines: TREES,
       says: [{ act: "down", words: "(Send him below, and go down yourself.)", told: "You tell him to go and lie down, and when you have seen him go you follow him below." }],
       next: [{ to: "straw" }],
+    },
+    // The launch and the jolly boat had them all, and the cutter nobody but the four: he saw them as he landed those.
+    saw: {
+      shows: "wounded-wood",
+      lines: TREES,
+      says: [{ act: "below", words: "(Send him below, and go down yourself.)", told: "You tell him to go and lie down, and when you have seen him go you follow him below." }],
+      next: [{ to: "below" }],
     },
     below: {
       shows: "surgeon-below",
       lines: [
         { words: "Mr Rennie and the doctor are on either side of the same man, under the lantern. Mr Rennie has very little French, and the doctor has no English, and each of them asks in his own language for what he wants, and is given it." },
         { words: "The eldest of the three sisters is going from one man to the next with a tin cup, and has one of the boatswain's mates behind her to carry the can. She has spoken to him twice about the noise that he makes, and he is now in his stockings.", shows: ["sister-cup"] },
-        { words: "There are men laid in a row upon the floor of your cabin, and a boy is asleep in your cot. You take your boat-cloak from its hook, and shut the door again as quietly as you can." },
+        { words: "There are men laid in a row upon the floor of your cabin, and a boy is asleep in your cot. You take your boat-cloak from its hook, and shut the door again as quietly as you can.", when: CROWDED },
       ],
       says: [{ act: "up", words: "(Go on deck again.)", told: "You go on deck again, and stay there." }],
       next: [{ to: "died", when: yes("died") }, { to: "morning" }],
