@@ -88,6 +88,16 @@ export function passageFrom(from: LatLon, to: LatLon, w: DayWeather): Passage {
   return { nm, course, hours: nm / kn, beating };
 }
 
+/** The roads under Mont Orgueil; and the corner of Jersey that she must be round before she can stand to the westward, clear of the rocks off La Rocque and to the north of the Minquiers. */
+const GOREY: LatLon = { lat: 49.195, lon: -2.02 }, THE_CORNER: LatLon = { lat: 49.09, lon: -2.04 };
+/** She weighs so long before eight, with the wind to serve her (h; ESTIMATE). */
+const WEIGHED = 3;
+/** Where she is at eight, having weighed from Gorey before it was light: round the corner in any wind, for with a poor one she weighs the earlier, and some of the way to the offing in a good one. */
+export function outOfGorey(w: DayWeather): LatLon {
+  const on = Math.max(0, WEIGHED - passageFrom(GOREY, THE_CORNER, w).hours), part = Math.min(0.8, on / passageFrom(THE_CORNER, OFFING, w).hours);
+  return { lat: THE_CORNER.lat + (OFFING.lat - THE_CORNER.lat) * part, lon: THE_CORNER.lon + (OFFING.lon - THE_CORNER.lon) * part };
+}
+
 /** The hours alone of a passage. */
 export function passageHours(from: Station, to: Station, w: DayWeather): number {
   return passage(from, to, w).hours;

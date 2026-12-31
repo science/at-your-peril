@@ -7,22 +7,23 @@ import { counselJudged } from "./council-regard.ts";
 import { derivedSeed, pilotOf, serviceDate, type Career } from "./career.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
-import { createWeek, type Choice, type Week } from "./week.ts";
+import { createWeek, weekDays, type Choice, type Week } from "./week.ts";
+import { endOf } from "./week-hours.ts";
 import { districtOf } from "./week-bay.ts";
 import { hoursWords } from "./week-chart.ts";
 import { clock } from "./cutting-words.ts";
 import { settleUp } from "./week-carry.ts";
 import { anchoragePlayed, endDay, homewardAtLast, NO_LANDING_FORCE, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
-import { raise } from "./week-attention.ts";
+import { quietDay, raise } from "./week-attention.ts";
 import { lastDeed } from "./week-three.ts";
 import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
 import { goneOf } from "./lost-men.ts";
 import { happened, moveRegard } from "./career-log.ts";
 import { GOLD_LOST_COST } from "./gold-lost.ts";
-import { marinesCost, promised } from "./promises.ts";
+import { marinesCost, marinesLeft, promised } from "./promises.ts";
 import { broughtOff, esteems } from "./esteem.ts";
-import { royalistsOf } from "./royalists.ts";
+import { HURT, royalistsOf, soundOf } from "./royalists.ts";
 import { countWords } from "../core/words.ts";
 
 export const SERVICE = "a-particular-service" as const;
@@ -66,7 +67,7 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
  * How the channel's night ended: the four landed, how many of the soldiers are aboard; and of a ship shut in over
  * low water, whether she was lost there, or else whether the day found her there, aground or afloat, whether she was fired into, and what that cost her people (shut-in.ts).
  */
-export interface ChannelNight { landed: boolean; brought: number; seen?: boolean; afloat?: boolean; shelled?: boolean; lost?: boolean; killed?: number; wounded?: number }
+export interface ChannelNight { landed: boolean; brought: number; /** So many of those brought were hurt (docs/design/the-wounded-first.md). Absent on a night that did not tell them apart, from which the week begins at once, in the offing. */ hurt?: number; seen?: boolean; afloat?: boolean; shelled?: boolean; lost?: boolean; killed?: number; wounded?: number }
 
 /**
  * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the people whom the
@@ -80,14 +81,41 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
     return shipLost({ ...out, service }, "channel");
   }
   if (night.landed) {
-    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { hours: true, royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
+    const { hurt } = night, gorey = hurt !== undefined, royalists = gorey ? soundOf(night.brought, hurt) : royalistsOf(night.brought);
+    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, gorey ? AT_GOREY : date, { hours: true, royalists, ...(night.seen ? { alarmed: true } : {}), ...(gorey ? { gorey } : {}) }) };
+    if (gorey) toGorey(out, night, royalists.left);
     if (night.seen && night.afloat) out.service.week!.afloat = true;
     out.service.week!.killed += night.killed ?? 0; out.service.week!.wounded += night.wounded ?? 0;
     return night.shelled ? firedOn(out, night) : out;
   }
   const tried = recordAttempt({ ...out, service }, SERVICE);
-  tried.service = { ...tried.service, evening: `The night of the 28th was lost, ${!night.brought ? "and with it the hundred and twenty men who were waiting upon that beach" : "with the four never put ashore, for all the men who were brought off that beach"}: the service has failed. (It is to be played again, from the afternoon of the 28th.)` };
+  tried.service = { ...tried.service, evening: `The night of the 28th was lost, ${!night.brought ? `and with it the ${night.hurt === undefined ? "hundred and twenty men" : "hundred and eighty men, the hurt and the sound,"} who were waiting upon that beach` : "with the four never put ashore, for all the men who were brought off that beach"}: the service has failed. (It is to be played again, from the afternoon of the 28th.)` };
   return tried;
+}
+
+/** The day that she lies at Gorey, in November: the week begins on the morning after it. */
+const AT_GOREY = 29;
+/** She has gone to Jersey with whoever was brought off, and what is to be seen there of the night is written down for the scene (books/gorey.ts), which is still to be played. */
+function toGorey(c: Career, { brought, hurt = 0, seen, shelled }: ChannelNight, left: number): void {
+  const n = (x: number) => countWords(x), sound = brought - hurt;
+  happened(c, { when: SERVICE, kind: "at-gorey", facts: {
+    came: !brought ? "none" : sound <= 0 ? "hurt" : left ? "some" : "all", hour: seen ? "afternoon" : "morning", gun: shelled ? "yes" : "no", marines: marinesLeft(c) ? "lent" : "none",
+    all: n(brought), hurt: n(hurt).replace(/^a /, ""), sound: n(sound), left: n(left),
+  } });
+  c.service!.jersey = "due";
+}
+
+/** What it costs him to have lain at Gorey while the week went by ("playing it safe", the user, 2026-12-30): with d'Auvergne, with the Admiralty, and with his own officers and people, and nothing else. ESTIMATES: with each of them a step, which is less than the gun cost him with d'Auvergne. */
+const LAY = { dauvergne: -1, carrow: -1, seamanship: -1, officers: -1, people: -1 };
+/** He lies at Gorey till the 6th: the week passes with nothing done in it, the coast goes back to its ordinary watch, and the pickup is next. */
+export function lieAtGorey(c: Career): Career {
+  const out = structuredClone(c), week = out.service!.week!, id = happened(out, { when: SERVICE, kind: "lay-at-gorey", facts: {} }), days = weekDays(week);
+  for (; week.day <= days; week.day++) quietDay(week.attention, []);
+  week.lay = true; week.wounded = 0; week.station = COVE_DISTRICT; week.hours = { at: endOf(week), legs: [], back: { from: "sea", hours: 0, beating: false, late: false } };
+  for (const who of ["dauvergne", "carrow"] as const) moveRegard(out, who, LAY[who], id, "heard");
+  for (const p of out.people) moveRegard(out, p.role, LAY.officers, id, "saw");
+  out.standing.seamanship += LAY.seamanship;
+  return weekDone(treated(out, { kind: "defeat", cause: "the week that she lay at Gorey, within sight of the enemy's coast, and never went near it", by: LAY.people }));
 }
 
 /**
@@ -129,8 +157,8 @@ const courtMartialWords = (ship: string, at: LostAt): string => {
 };
 const upper = (s: string): string => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 
-/** So many soldiers come off on an ordinary good night in the channel: the middle one of three evenings played as the officers advise (48, 64 and 64; `scripts/channel-as-told.ts`, 2026-12-29). */
-export const ORDINARY_NIGHT = 64;
+/** So many come off on an ordinary good night in the channel, the hurt first: half way between what a captain brings who does only as he is told, and one who loses no time (123 and all the hundred and eighty: docs/design/the-wounded-first.md). ESTIMATE. */
+export const ORDINARY_NIGHT = 150;
 
 /**
  * The landing lost, and passed over by a captain who would not play it again (the user, 2026-12-30: that night alone, and he still plays the week and the pickup): it is taken for an ordinary good one, the four landed on the
@@ -139,7 +167,7 @@ export const ORDINARY_NIGHT = 64;
 export function landingSkipped(c: Career): Career {
   if (!c.missions[SERVICE]?.honest || servicePart(c) !== "landing") throw new Error("The landing may be skipped only when it has been tried and lost.");
   const { evening: _lost, landingNight: _date, unsignalled: _left, ...service } = c.service ?? {}, was: Career = { ...structuredClone(c), service }, seed = derivedSeed(c.seed ?? 1, c.missions[SERVICE].attempts);
-  return service.channel ? channelNightEnded(was, { landed: true, brought: ORDINARY_NIGHT }, seed) : landingEnded(was, "landed", seed);
+  return service.channel ? channelNightEnded(was, { landed: true, brought: ORDINARY_NIGHT, hurt: HURT }, seed) : landingEnded(was, "landed", seed);
 }
 
 /**

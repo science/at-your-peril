@@ -44,7 +44,7 @@ export interface Args {
   skills?: Record<string, number>;
   /** Erquy's alarm as the week ends, 0 to 1 (--attention 0.2; the-pickup-watched.md): the level `pickup-watched` reads it, and the pickup for its rounds (cove-rounds.ts). */
   attention?: number;
-  /** So many royalist soldiers came off the beach on the landing night (--royalists 100; the-royalists.md): the week by itself reads it (R3), and the raid on Erquy (R4). Absent unless given. */
+  /** So many sound royalist soldiers are aboard (--royalists 50; the-royalists.md, the-wounded-first.md): the week by itself reads it (R3), and the raid on Erquy (R4). Absent unless given. */
   royalists?: number;
   /** The night of the pilot's channel (--night 28), which has no other: taken, and changing nothing. */
   night?: number;
@@ -58,10 +58,10 @@ export function parseNight(s: string | undefined): number {
   if (n !== 28) throw new Error("--night takes 28 and no other: the pilot's channel has one night, the 28th of November");
   return n;
 }
-/** "100": the soldiers brought off the beach (--royalists). */
+/** "50": the sound soldiers aboard (--royalists). */
 export function parseRoyalists(s: string | undefined): number {
   const n = s?.trim() ? Number(s) : NaN;
-  if (!Number.isInteger(n) || n < 0 || n > ON_THE_BEACH) throw new Error(`--royalists takes a whole number from 0 to ${ON_THE_BEACH} (as many as were waiting on the beach)`);
+  if (!Number.isInteger(n) || n < 0 || n > ON_THE_BEACH) throw new Error(`--royalists takes a whole number from 0 to ${ON_THE_BEACH} (the sound men aboard)`);
   return n;
 }
 

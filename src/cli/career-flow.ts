@@ -25,10 +25,11 @@ import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
-import { dayInHand, inHandLevel, landingSkipped, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
+import { dayInHand, inHandLevel, landingSkipped, lieAtGorey, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { weekOver } from "../exercise/week-three.ts";
 import { countWords } from "../core/words.ts";
+import { allBrought } from "../exercise/royalists.ts";
 import { councilAt, councilHeard, UNREAD } from "./council-flow.ts";
 import { weekLine, weekLines, weekOpen, type WeekAt, type WeekFlow } from "./week-flow.ts";
 
@@ -60,7 +61,7 @@ type Stage =
   | { kind: "decide"; mission: MissionId }
   | { kind: "ended" }
   /** `play`: the book that the beat is played from, as far as it has gone, with what was said. `over`: the path has been moved on past this scene already. */
-  | { kind: "scene"; beat: number; beats: Beat[]; place: string; play?: Play; said?: Said[]; over?: true }
+  | { kind: "scene"; beat: number; beats: Beat[]; place: string; play?: Play; said?: Said[]; over?: true; /** It is a day within a mission (Jersey on the 29th), and the path stands where it is when it is over. */ within?: true }
   | { kind: "week"; flow: WeekFlow }
   /** The evening after the first command: his letter to the admiral, and the answer (evening.ts; T200, W4). */
   | { kind: "evening"; evening: Evening }
@@ -133,7 +134,7 @@ export function bookOpen(f: CareerFlow): SceneAt | null {
 }
 const bookAt = (f: CareerFlow, p: Play, said: readonly Said[]): SceneAt => ({ book: p.book.id, facts: p.facts, names: p.names, said: [...said], ...(f.own ? { own: true } : {}) });
 /** The scene that was played last, as it ended; null, if none has been since the career was opened. */
-export const bookEnded = (f: CareerFlow): SceneAt | null => (f.stage.kind === "week" ? f.stage.flow.sat : f.played) ?? null;
+export const bookEnded = (f: CareerFlow): SceneAt | null => (f.stage.kind === "week" ? f.stage.flow.sat ?? (f.played?.book === "gorey" ? f.played : undefined) : f.played) ?? null;
 
 /** The chart of the bay, if a morning of the week is open just now, for its page (scene-server.ts); null, if none is. */
 export const chartOpen = (f: CareerFlow): WeekAt | null => (f.stage.kind === "week" ? weekOpen(f.stage.flow) : null);
@@ -156,6 +157,7 @@ function bookSaid(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>, it: Said
   if (!st.play.end) return { lines };
   f.played = bookAt(f, st.play, st.said);
   const c = careerAfter(st.play, f.career!);
+  if (st.within) { keep(f, c.service?.jersey === "lay" ? lieAtGorey(c) : c); return { ...after(lines, proceed(f)), told: lines.length }; }
   keep(f, { ...(b.effects ? applyEffects(c, b.effects, c.path[0]!, { kind: "orders" }) : c), path: c.path.slice(1) });
   st.over = true;
   if (st.beat < st.beats.length - 1) { st.beat++; delete st.play; return { lines: [...lines, ...beatLines(st)], told: lines.length }; }
@@ -209,6 +211,11 @@ function service(f: CareerFlow): FlowResult {
     f.stage = { kind: "capsized" };
     return { lines: [...title, ...wrap(`The cutter capsized in the surf on the night of the 28th. ${personIn(c, "second-lieutenant")?.short ?? "The midshipman in her"} got everyone out, and the passengers are aboard again, wet and silent; the gold is at the bottom of the cove. The friends ashore needed it to pay their people and to buy the help the passengers came to rally: without it there is nothing to land them for, and the service has failed.`),
       ...choices("What now?", ["Play the night of the 28th again, from the evening.", "Let it stand: the service has failed."])] };
+  }
+  // The day at Jersey between the night and the week (docs/design/the-wounded-first.md).
+  if (servicePart(c) === "week" && c.service?.jersey === "due") {
+    const st = { kind: "scene" as const, beat: 0, beats: [{ title: "Gorey", lines: [], book: "gorey" }], place: "Gorey, November 1796", within: true as const };
+    f.stage = st; return { lines: beatBegun(f, st) };
   }
   if (servicePart(c) === "week" && c.service?.week) {
     const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand, firstLieutenant: personIn(c, "first-lieutenant")?.short, career: c, ...(f.own ? { own: true as const } : {}) };
@@ -322,9 +329,9 @@ function skipOffer(c: Career, mission: MissionId): string {
 /** The landing passed over, and what it is taken to have come to; and the week begun. */
 function skipLanding(f: CareerFlow, c: Career): FlowResult {
   keep(f, landingSkipped(c));
-  const came = f.career!.service!.week!.royalists?.came;
+  const r = f.career!.service!.week!.royalists, came = r && allBrought(r);
   return after(["", ...wrap(came === undefined ? "The landing is passed over. It is taken that the passengers were put ashore on the night of the 28th, with nobody hurt."
-    : `The night of the 28th is passed over. It is taken that you landed the four, brought ${countWords(came)} soldiers off the beach, and had her out over the bar again before the tide left it, with nobody hurt.`)], proceed(f), true);
+    : `The night of the 28th is passed over. It is taken that you landed the four, brought ${countWords(came)} men off the beach, ${countWords(r!.hurt ?? 0)} of them hurt, and had her out over the bar again before the tide left it, with nobody hurt.`)], proceed(f), true);
 }
 
 /** The mission skipped, the par letter shown, and the next step begun. */

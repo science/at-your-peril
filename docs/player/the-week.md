@@ -10,9 +10,17 @@ its weather, and what lies in the harbours. Without `--seed` a new one is drawn 
 
 ### With royalist soldiers aboard
 
-`npm start the-week -- --royalists 100` begins the week as it is after a night on which you brought royalist soldiers off
-a beach: any number up to 120, which is as many as were waiting there. This is a trial of the rules, and your career has none of
-it yet. Their officer is M. de Kergoat, a Breton gentleman, who sits at your council.
+`npm start the-week -- --royalists 50` begins the week with so many sound royalist soldiers aboard, under way from Gorey: any number up
+to 120. This is a trial of the rules, by name only. In a career they come after the night in [the pilot's channel](landing.md), and nowhere else.
+Their officer is M. de Kergoat, a Breton gentleman, who sits at your council.
+
+- **First she goes to Jersey.** Most of those who come off that beach are hurt, and they are landed at Gorey on the 29th of November. Captain d'Auvergne
+  sees whom you have brought, and those who can march are at your disposal until the 6th of December. If there are none, the raids must be made by your own people alone.
+- **You have one choice there.** Sail again before it is light, or lie at Gorey until the four are to be fetched. To lie there is safe, and nobody is
+  lost by it. But you were lent to him to keep that coast awake for a week, and Captain d'Auvergne, the Admiralty, your officers and your people will all think the less of you.
+  He asks you to think about it before he takes it for your answer. Then the week is over, and the pickup is next.
+- **The week begins at eight on the 30th, under way,** to the south of Jersey, and the hours on the chart are from there. The officers can be called to council at once, in the cabin.
+- **What Captain d'Auvergne thinks of you goes by everybody you brought him,** the hurt as much as the sound.
 
 - **They go in with your landing parties.** The launch, the cutter and the jolly boat hold fifty-seven in one trip: ten of your own, who
   lead and lay the powder, and as many as forty-seven of them. If they are few, more of your own go, to make fifty in all. There is no second trip, for the first ashore would

@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: she goes to Jersey between the landing and the week
+
+The user's story is in `the-wounded-first.md`. Decided in the building of it:
+
+- **Nobody blames the captain for the number.** Captain d'Auvergne had been told of a hundred and twenty men who could march, and says that it was so when the letter was written.
+- **To lie at Gorey is offered once and asked about once more,** because it passes over the whole week. It costs a step of regard with d'Auvergne, with Sir Edmund, with each of his officers and with his people, and a step of his name as a seaman (ESTIMATES, `LAY` in `service.ts`), and nobody is lost by it.
+- **The hour at which she weighed is not told.** She is round the corner of Jersey at eight in any wind, for with a poor one she weighed the earlier.
+- **A landing that is skipped is taken to have brought a hundred and fifty, thirty of them sound** (ESTIMATE; half way between a captain who does only as he is told and one who loses no time). It was sixty-four of a hundred and twenty.
+
 ## 2026-12-30: the raiding week goes by hours, on a plan laid off on the chart (T290)
 
 The user's direction is in `the-weeks-plan.md`. Decided in the building of it:

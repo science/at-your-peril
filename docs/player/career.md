@@ -156,7 +156,7 @@ The mission is played in parts, in order:
    [skipped](#the-skip), and the week begins. Left unfinished, the career waits at it.
 2. **The week**: from the morning after the landing to the morning of the 5th of December (seven days
    from the 28th, six from the 29th, five from the 30th) off the coast before she goes back for the party, laid off on the chart of the bay in legs and hours,
-   told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
+   told in the career's own pages (see [The week](the-week.md)). After the pilot's channel she lies at [Gorey on the 29th](the-week.md#with-royalist-soldiers-aboard) first, and the week begins on the 30th. Each day is kept as it is done:
    `quit` leaves the week, and Your career takes it up again at the same hour.
    - **Your officers may be called to council** once in a day, to say what they know and what they
      would do ([The officers' council](the-week.md#the-officers-council)). What comes of their advice moves how they

@@ -15,7 +15,8 @@ export const isPickup = (level: string): boolean => level === "pickup" || level 
 
 /** The royalist soldiers still in the ship when the week is over, the fit and the wounded; undefined where there are none. */
 export function royalistsAboard(c: Pick<Career, "service"> | null | undefined): number | undefined {
-  const r = c?.service?.week?.royalists;
+  // Where he lay at Gorey till the last day, they are on shore there.
+  const w = c?.service?.week, r = w?.lay ? undefined : w?.royalists;
   return r && r.fit + r.wounded > 0 ? r.fit + r.wounded : undefined;
 }
 

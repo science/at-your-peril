@@ -75,6 +75,8 @@ const placeName = (c: Choice): string => ("district" in c ? districtOf(c.distric
 // The table, and how the morning begins.
 
 const FIRST = (n: number) => `The table was made for two. ${cap(numberWords(n))} of you sit round it on stools and sea-chests, so close that nobody can cut his bacon without consulting his neighbour. The steward has spread the chart of the bay under the plates, and has stood the coffee-pot on the corner of it that is nothing but sea.`;
+/** The first of them held in her way from Gorey (docs/design/the-wounded-first.md). */
+const FROM_GOREY = (n: number, ship: string) => `The ${ship} left Gorey before it was light, and Jersey is not ten miles astern of her. There was a room for this yesterday, at the top of the castle, with a fire in it and a table that would have held everybody, and there was no time to use it. And so ${numberWords(n)} of you sit down in the cabin, at sea, on stools and sea-chests, round a table that was made for two, so close that nobody can cut his bacon without consulting his neighbour. The steward has spread the chart of the bay under the plates, and stands holding the coffee-pot, for there is nowhere to set it down.`;
 const AGAIN = [
   "They come down at eight, and each of them takes the place that he had before.",
   "The steward has found some eggs, and will not say where, and nobody looks at the chart until they are eaten.",
@@ -86,7 +88,7 @@ const AGAIN = [
 export function opening(x: Ctx): Line[] {
   const { week } = x, held = week.council?.held ?? 0, left = weekDays(week) - week.day + 1, out: Line[] = [];
   if (!held) {
-    out.push(...line(FIRST(x.company.sitters.length + 1)));
+    out.push(...line(week.gorey && week.hours?.at === 8 ? FROM_GOREY(x.company.sitters.length + 1, x.company.ship) : FIRST(x.company.sitters.length + 1)));
     const more = choicesLeft(week), two = "It takes her two of them to get to a place and do anything there and get clear of it again";
     out.push({ words: byThree(week) && left > 1 ? (more > 1 ? `You have ${plural(left, "day")} to fill before she goes back to the cove on ${x.chart.cove.pickup}. ${two}, so that you have ${numberWords(more)} things to choose, and this is the ${more === 3 ? "first" : "next"} of them.` : `You have ${plural(left, "day")} left before she goes back to the cove on ${x.chart.cove.pickup}. ${two}, and so whatever you choose this morning is the last of it.`)
       : left > 1 ? `You have ${plural(left, "day")} to fill before she goes back to the cove on ${x.chart.cove.pickup}, and whatever you settle here the whole ship will be at work upon by noon.` : `She goes back to the cove tomorrow night, and what you do today you cannot mend afterwards.`, shows: "breakfast-chart" });

@@ -22,7 +22,7 @@ import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./sav
 import { bookEnded, bookOpen, roomEnded, roomOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { sceneHandler } from "./scene-server.ts";
 import { councilAt } from "./council-flow.ts";
-import { royalistsOf } from "../exercise/royalists.ts";
+import { HURT, soundOf } from "../exercise/royalists.ts";
 import { openWeek, weekSaid, weekOpen, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { loadCoast } from "./coast-file.ts";
 import { chartCoastOf } from "../present/chart-coast.ts";
@@ -225,7 +225,7 @@ async function main(argv: string[]): Promise<void> {
     if (name === CAREER_ENTRY) return toCareer();
     if (name === WEEK_LEVEL) {
       const { seed, drawn } = gameSeed(args.seed);
-      const opened = openWeek(seed, { ...(args.royalists === undefined ? {} : { royalists: royalistsOf(args.royalists) }), ...(args.alarmed ? { alarmed: true } : {}), hours: true });
+      const opened = openWeek(seed, { ...(args.royalists === undefined ? {} : { royalists: soundOf(HURT + args.royalists, HURT), gorey: true }), ...(args.alarmed ? { alarmed: true } : {}), hours: true });
       week = { ...opened.flow, ...(ask ? { own: true as const } : {}) };
       chartTold = false;
       rl.setPrompt("> ");

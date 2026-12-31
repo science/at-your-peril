@@ -728,7 +728,7 @@ function threeHeads(week: Week): string[] {
 
 /** What was done in a week by hours, in order, each with the day of it; the days with nothing in them are not told over. */
 function deedHeads(week: Week): string[] {
-  const deeds = week.log.filter((l) => !l.between);
+  const deeds = week.log.filter((l) => !l.between); if (week.lay) return ["She lay in Gorey roads until the last day of it."];
   return deeds.length ? [...new Set(deeds.map((l) => l.day))].map((d) => `${dayName(d, false, week.first)}: ${deeds.filter((l) => l.day === d).map((l) => dayDone(l, week)).join(", and then ")}.`) : ["She lay in the offing all the week."];
 }
 

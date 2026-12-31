@@ -130,5 +130,6 @@ export function offersAnywhere(week: Week, plan: Plan = reckon(week)): Offer[] {
 /** Where she is, at the hour that it is. */
 export function shipWords(week: Week): string {
   const h = week.hours!; if (!h.here) return week.station === "offing" ? "in the offing" : `off ${stationName(week.station)}, out of sight of the land`;
+  if (week.gorey && h.at === 8) return "on her way from Gorey, to the south of Jersey";
   const to = h.legs.find((l) => l.kind === "sail" || l.kind === "home"); return to ? `on her way to ${to.kind === "sail" ? stationName(to.to) : "the cove"}` : "at sea, out of sight of the land";
 }

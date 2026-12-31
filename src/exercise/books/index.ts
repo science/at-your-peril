@@ -3,6 +3,7 @@ import type { Book } from "../lightbox.ts";
 import { castle } from "./castle.ts";
 import { council } from "./council.ts";
 import { flagship } from "./flagship.ts";
+import { gorey } from "./gorey.ts";
 import { passengers } from "./passengers.ts";
 
-export const BOOKS: Readonly<Record<string, Book>> = { flagship, castle, passengers, council };
+export const BOOKS: Readonly<Record<string, Book>> = { flagship, castle, passengers, council, gorey };

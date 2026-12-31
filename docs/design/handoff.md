@@ -15,6 +15,14 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## Jersey on the 29th, and the week begun from Gorey (`the-wounded-first.md`, 2026-12-30)
+
+- **Built:** after a night in the pilot's channel that told the hurt apart, she goes to Gorey. The hurt are landed, Captain d'Auvergne sees whom he has been brought, and the captain sails again before light or lies there till the 6th. The scene is `books/gorey.ts`. The week begins at eight on the 30th, under way to the south of Jersey (`outOfGorey` in `week-bay.ts`), and the first council is held there.
+- **How it is known:** `ChannelNight.hurt` is what brings it about, though it were nought; without it the night is an older one, and nothing is changed. Then `Royalists.came` is the sound men alone and `Royalists.hurt` those landed at Jersey; `allBrought` is both, and d'Auvergne's esteem goes by it (`broughtOff` in `esteem.ts`). `HURT` and `SOUND` in `royalists.ts` are how many there are on the beach. `Week.gorey` is such a week, and `Week.lay` one that he lay out at Gorey. `Service.jersey` is "due" until the scene has been played.
+- **The scene is within the mission:** in `career-flow.ts` its stage has `within`, so the path does not move on when it ends. It is told by the event `at-gorey`, written as the night ends (`toGorey` in `service.ts`). Lying there is `lieAtGorey`: the costs, the week over with nothing in it, and the pickup next.
+- **By name:** `npm start the-week -- --royalists 50` has fifty sound men aboard, and begins out of Gorey. `scripts/royalist-weeks.ts --by-hours` does too, and `--offing` has it as it was.
+- **Tests:** `test/exercise/gorey.test.ts`, and on the page `./scripts/test.sh deck e2e-gorey`.
+
 ## The raiding week by hours (T290, 2026-12-30; WP1 to WP5 built)
 
 ## The pictures' night runner (2026-12-30)

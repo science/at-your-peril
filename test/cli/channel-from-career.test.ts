@@ -14,6 +14,7 @@ import { soldiersOf } from "../../src/orders/ferry.ts";
 import { ours } from "../../src/orders/world.ts";
 import { landingEnded, ORDINARY_NIGHT, pickupEnded, raidEnded, weekDone } from "../../src/exercise/service.ts";
 import { newCareer, type Career, type Service } from "../../src/exercise/career.ts";
+import { HURT } from "../../src/exercise/royalists.ts";
 
 function career(service: Partial<Service> = {}): { dir: string; load: () => Career } {
   const dir = mkdtempSync(join(tmpdir(), "ayp-channel-")), store = careerStore("hale", dir);
@@ -64,7 +65,7 @@ describe("the night over", () => {
       const f = openCareer(careerStore("hale", c.dir)), said = f.lines.join(" ").replace(/\s+/g, " ");
       expect(said).toMatch(/court martial.*sword.*Your career has ended: you were dismissed the service.*Play the night again, from the afternoon of the 28th.*Skip that night.*Begin a new career/); expect(said).not.toMatch(/Play the day|par letter/);
       const on = flowLine(f.flow, choice); expect(c.load().ended).toBeUndefined(); expect(c.load().missions["a-particular-service"]!.attempts).toBe(1);
-      if (choice === "1") expect(on.then).toEqual({ level: "pilots-channel", service: true }); else expect(c.load().service).toMatchObject({ part: "week", week: { royalists: { came: 64 } } });
+      if (choice === "1") expect(on.then).toEqual({ level: "pilots-channel", service: true }); else expect(c.load().service).toMatchObject({ part: "week", jersey: "due", week: { royalists: { came: ORDINARY_NIGHT - HURT, hurt: HURT } } });
     }
   });
   it("her bottom stove in on that shore, she is lost, whether or not he plays the night out", () => {
@@ -99,11 +100,13 @@ describe("the night over", () => {
     expect(said).toMatch(/2\. Skip that night, and no more of the mission/); expect(said).toMatch(/week .*and the pickup .*yours to play/); expect(said).not.toMatch(/par letter/);
     const r = flowLine(flow, "2"), now = c.load(), m = now.missions["a-particular-service"]!, told = r.lines.join(" ").replace(/\s+/g, " ");
     expect(m).toEqual({ attempts: 1, honest: true }); expect(now.path[0]).toBe("a-particular-service"); expect(now.letters).toHaveLength(0);
-    expect(now.service).toMatchObject({ part: "week", landed: "landed", landingNight: 28, week: { day: 1, killed: 0, wounded: 0, royalists: { came: ORDINARY_NIGHT, fit: ORDINARY_NIGHT } } });
-    expect(told).toMatch(/passed over/); expect(told).toMatch(/sixty-four soldiers/); expect(flow.stage.kind).toBe("week");
-    // The rest is judged by what he does in it.
-    expect(pickupEnded(weekDone(now), "taken-off").missions["a-particular-service"]!.outcome).toBe("empty");
-    const done = structuredClone(now); done.service!.week!.targets.brehat = "destroyed"; expect(pickupEnded(weekDone(done), "taken-off").missions["a-particular-service"]!.outcome).toBe("approved");
+    expect(now.service).toMatchObject({ part: "week", landed: "landed", landingNight: 28, week: { day: 1, killed: 0, wounded: 0, royalists: { came: ORDINARY_NIGHT - HURT, fit: ORDINARY_NIGHT - HURT, hurt: HURT } } });
+    expect(told).toMatch(/passed over/); expect(told).toMatch(/a hundred and fifty men off the beach, a hundred and twenty of them hurt/); expect(told).toMatch(/THE TWENTY-NINTH OF NOVEMBER/); expect(flow.stage.kind).toBe("scene");
+    // The day at Jersey, and then the week, in the same sitting; the path stands where it is until the mission is over.
+    for (const n of ["1", "1", "1"]) flowLine(flow, n); expect(flow.stage.kind).toBe("week"); expect(c.load().path[0]).toBe("a-particular-service"); expect(c.load().service!.jersey).toBe("sailed");
+    // The men brought off are enough for the Admiralty to approve of it (esteem.ts); more than that is for what he does in the week.
+    expect(pickupEnded(weekDone(now), "taken-off").missions["a-particular-service"]!.outcome).toBe("approved");
+    const done = structuredClone(now); done.service!.week!.targets.brehat = "destroyed"; done.service!.week!.targets.roselier = "destroyed"; expect(pickupEnded(weekDone(done), "taken-off").missions["a-particular-service"]!.outcome).toBe("distinguished");
   });
   it("so is the older landing, when its three nights are gone", () => {
     const c = career({ channel: undefined, landingNight: 30 } as never), store = careerStore("hale", c.dir); store.save(landingEnded(c.load(), "not-landed", 1));

@@ -223,7 +223,7 @@ export function weekChart(week: Week): WeekChart {
     day: week.day, days: weekDays(week), ...(week.three && isChoice(week) ? { choice: choiceNumber(week) } : {}), date: dayName(week.day, true, week.first),
     wind: { from: today.from, force: today.force, words: `${compassWords(today.from)}, a ${beaufortName(today.force)}` },
     report: morningReport(week),
-    ship: { at: here, station: week.station, words: week.station === "offing" ? "in the offing" : `off ${districtOf(week.station).name}` },
+    ship: { at: here, station: week.station, words: week.gorey && week.hours?.at === 8 ? "on her way from Gorey" : week.station === "offing" ? "in the offing" : `off ${districtOf(week.station).name}` },
     offing: stationAt("offing"),
     cove: { at: cove.at, where: cove.where, pickup: `the night of ${dayName(weekDays(week) + 1, false, week.first)}` },
     places,

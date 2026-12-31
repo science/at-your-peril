@@ -1,0 +1,26 @@
+/**
+ * Jersey on the 29th, on the pages alone (docs/design/the-wounded-first.md): after the night in the pilot's channel the scene is played on its own page, and the week is come to on the chart, with her under way from Gorey.
+ * Slow; skipped unless DECK_E2E=1 (./scripts/test.sh deck e2e-gorey). DECK_SHOTS=<folder> saves a picture of each thing that he is offered.
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { careerAtService } from "../../src/cli/career.ts";
+import { channelNightEnded } from "../../src/exercise/service.ts";
+import { RUN } from "./e2e-support.ts";
+import { careerAt, onThePageAlone, type PageGame } from "./page-only.ts";
+
+describe.skipIf(!RUN)("the day at Jersey, on the pages alone", () => {
+  let g: PageGame;
+  beforeAll(async () => { g = await onThePageAlone(channelNightEnded(careerAt(careerAtService("James Darrow", { channel: true }), "a-particular-service"), { landed: true, brought: 158, hurt: 120 }, 3), { shots: "gorey" }); }, 300_000);
+  afterAll(async () => { await g?.end(); });
+
+  it("whom he brought is told, and he sails, and the chart has her to the south of Jersey", async () => {
+    let words = "";
+    const o = await g.pressOn((x) => { words += ` ${x.words} ${x.choices.join(" ")}`; return x.path === "/scene/week.html"; });
+    expect(o.path).toBe("/scene/week.html"); expect(words).toMatch(/the hundred and twenty is on shore/); expect(words).toMatch(/I shall lie here until the 6th/); expect(words).toMatch(/thirty-eight can march/);
+    await g.page.waitForFunction(() => /Gorey/.test(document.querySelector("#day")?.textContent ?? ""), undefined, { timeout: 60_000 });
+    await g.shot("the-chart");
+    expect(g.store.load()!.service).toMatchObject({ jersey: "sailed", part: "week" });
+    // What the terminal says besides as the week opens (that she weighed from Gorey, and who is aboard) the scene has told him already, and the chart tells him.
+    expect(g.errors).toEqual([]);
+  }, 600_000);
+});

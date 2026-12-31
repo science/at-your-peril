@@ -5,7 +5,7 @@
  * her hurt and the log of the days (WK5); the alarm, the patrols and the temptations follow (WK6 to WK8).
  */
 import { Rng } from "../core/rng.ts";
-import { DISTRICTS, type DistrictId, type Station } from "./week-bay.ts";
+import { DISTRICTS, outOfGorey, type DistrictId, type Station } from "./week-bay.ts";
 import { restingAttention, WARNED_ATTENTION, type Attention } from "./week-attention.ts";
 import type { PatrolKind } from "./week-patrols.ts";
 import type { LostMen } from "./lost-men.ts";
@@ -169,6 +169,10 @@ export interface Week {
   alarmed?: true;
   /** So warned, she was afloat inside the bar, and not on the sand. */
   afloat?: true;
+  /** It is begun under way from Gorey, on the morning after the day at Jersey (docs/design/the-wounded-first.md). Absent in a week that is begun in the offing, as every older one is. */
+  gorey?: true;
+  /** He lay at Gorey till the last day, and there was no week off the coast at all. */
+  lay?: true;
   /** The field-piece was fired into her on the landing night, and she got away (`Fired on`, service.ts). */
   shelled?: true;
   /** The first lieutenant has said that a raid at Erquy rouses the cove: once in the week, at the chart (week-flow.ts) or at the council. */
@@ -275,8 +279,8 @@ export function weatherAfter(last: DayWeather, seed: number, days: number): DayW
   return days > 0 ? { from: norm(from), force } : last;
 }
 
-/** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). What that night left her with, if it was the pilot's channel (the-royalists.md): the soldiers brought off, and whether the coast has been warned of her. `three`: it goes by three choices, as every week does that is begun now (T260). `hours`: it goes by hours (T290), and the morning of the pickup has the wind of the day before it, as the pickup's night has. */
-export function createWeek(seed: number, landed = 29, { royalists, alarmed, three: byThree, hours }: { royalists?: Royalists; alarmed?: boolean; three?: boolean; hours?: boolean } = {}): Week {
+/** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). What that night left her with, if it was the pilot's channel (the-royalists.md): the soldiers brought off, and whether the coast has been warned of her. `three`: it goes by three choices, as every week does that is begun now (T260). `hours`: it goes by hours (T290), and the morning of the pickup has the wind of the day before it, as the pickup's night has. `gorey`: she is in her way from Gorey, by hours alone. */
+export function createWeek(seed: number, landed = 29, { royalists, alarmed, three: byThree, hours, gorey }: { royalists?: Royalists; alarmed?: boolean; three?: boolean; hours?: boolean; gorey?: boolean } = {}): Week {
   const three = byThree || hours, rng = new Rng(seed * 7919 + 88), first = landed + 1;
   const weather = drawWeather(rng, new Rng(seed * 7919 + WESTERLY_DICE).chance(0.5, "week: the blow from the west"), weekDays({ first }), !three);
   if (hours) weather.push({ ...weather.at(-1)! });
@@ -284,5 +288,5 @@ export function createWeek(seed: number, landed = 29, { royalists, alarmed, thre
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
   return { seed, day: 1, first, weather, station: "offing", attention: restingAttention(alarmed ? WARNED_ATTENTION : undefined), targets, wounded: 0, killed: 0, log: [],
     patrols: Object.fromEntries(DISTRICTS.map((d) => [d.id, []])) as unknown as Record<DistrictId, PatrolKind[]>,
-    temptations, known: [], prizes: [], ...(royalists ? { royalists: { ...royalists } } : {}), ...(alarmed ? { alarmed } : {}), ...(three ? { three: {} } : {}), ...(hours ? { hours: { at: 8, legs: [] } } : {}) };
+    temptations, known: [], prizes: [], ...(royalists ? { royalists: { ...royalists } } : {}), ...(alarmed ? { alarmed } : {}), ...(three ? { three: {} } : {}), ...(hours ? { hours: { at: 8, legs: [], ...(gorey ? { here: outOfGorey(weather[0]!) } : {}) } } : {}), ...(gorey ? { gorey } : {}) };
 }

@@ -8,7 +8,7 @@
  *
  * The week goes by three choices of two days each (T260); `--every-morning` plays it as it was before, with a choice on every morning.
  *
- * `--by-hours` (T290): the plan laid off in legs. The first two captains lay off what is put to them, each thing at the first hour that suits it. The others ask nobody, and go to the nearest battery that stands: the patient one looks at
+ * `--by-hours` (T290): the plan laid off in legs, and the week begun under way from Gorey (docs/design/the-wounded-first.md), or, with `--offing`, in the offing, as it was before; `--came` is then so many sound men. The first two captains lay off what is put to them, each thing at the first hour that suits it. The others ask nobody, and go to the nearest battery that stands: the patient one looks at
  * the landing by daylight from well out, and waits for the late hours of the night; two more do as he does, but the one looks from close in and the other does not look at all; another lands in the first dark hour without a look; another lands at whatever hour he comes there, by daylight too. All of these let the men sleep, and none goes back to a battery that has beaten him; the last, who is reckless, does neither of those things.
  *
  * Three captains: one takes the first plan put to him; the second a plan with a raid in it whenever there is one; the third asks nobody, and raids a battery with every choice that he can. A vessel that she finds by looking in is tried for on the day after. On a coast that has been warned the
@@ -17,7 +17,7 @@
 import { companyOf } from "../src/exercise/council-facts.ts";
 import { legsOf } from "../src/exercise/council-legs.ts";
 import { planStands, proposals, settled } from "../src/exercise/council-plans.ts";
-import { oursOf, royalistsOf } from "../src/exercise/royalists.ts";
+import { HURT, oursOf, royalistsOf, soundOf } from "../src/exercise/royalists.ts";
 import { giveChoice } from "../src/exercise/week-between.ts";
 import { morningChoices, reportDay } from "../src/exercise/week-day.ts";
 import { carryOn, sendIn } from "../src/exercise/week-carry.ts";
@@ -63,7 +63,7 @@ function byHours(w: Week, captain: Captain): void {
 }
 
 function week(seed: number, came: number, captain: Captain, alarmed: boolean) {
-  const w = createWeek(seed, 29, { royalists: royalistsOf(came), alarmed, three, ...(hours ? { hours: true as const } : {}) }), n = { raids: 0, down: 0, latte: 0, killed: 0, hurt: 0, missing: 0, theirs: 0, theirsHurt: 0 };
+  const w = createWeek(seed, 29, { royalists: hours ? soundOf(HURT + came, HURT) : royalistsOf(came), alarmed, three, ...(hours ? { hours: true as const, gorey: !process.argv.includes("--offing") } : {}) }), n = { raids: 0, down: 0, latte: 0, killed: 0, hurt: 0, missing: 0, theirs: 0, theirsHurt: 0 };
   if (hours) byHours(w, captain); else while (nextStep(w).do === "choose") {
     let stands = planStands(w);
     if (!stands || stands.state === "done" || stands.state === "broken") {

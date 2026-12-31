@@ -7,7 +7,7 @@
  */
 import type { Career } from "./career.ts";
 import type { Outcome } from "./missions.ts";
-import { FEW, MANY } from "./royalists.ts";
+import { allBrought, FEW, MANY } from "./royalists.ts";
 
 /** A hundred brought off is the best that can be done for them (the user's figure for d'Auvergne's esteem, 2026-12-28): the rest of the hundred and twenty add nothing. */
 export const AS_HE_ASKED = 100;
@@ -40,5 +40,5 @@ export function esteems(came: number, destroyed: number, prizes: number): Esteem
   };
 }
 
-/** How many came off the beach, in a career that has the pilot's channel; undefined in one that has the older cove, where there were none. */
-export const broughtOff = (c: Career): number | undefined => (c.service?.channel ? c.service.week?.royalists?.came ?? 0 : undefined);
+/** How many came off the beach, the hurt among them, in a career that has the pilot's channel; undefined in one that has the older cove, where there were none. */
+export const broughtOff = (c: Career): number | undefined => (c.service?.channel ? allBrought(c.service.week?.royalists ?? { came: 0 }) : undefined);

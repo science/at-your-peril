@@ -17,7 +17,7 @@ import { paragraphs } from "./intro.ts";
 import { asksForMarines } from "./promises.ts";
 import { PASSENGERS } from "./jersey.ts";
 import { AS_HE_ASKED, broughtOff } from "./esteem.ts";
-import { FEW, heardOfLeft, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
+import { allBrought, FEW, heardOfLeft, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
 import type { Beat, Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
 import { DISTRICTS, districtOf } from "./week-bay.ts";
@@ -44,6 +44,7 @@ function weekDone(c: Career) {
 /** What Sir Edmund says of a week in which no battery was destroyed: what was done in it, the best of it first, and no more than was done (T275). */
 function poorWeek(c: Career): string {
   const week = c.service?.week, log = week?.log ?? [], prizes = weekDone(c).prizes;
+  if (week?.lay) return "You lay at Gorey, by your own account, until it was time to go home, and the French upon that coast cannot have known that they were at war.";
   const raids = (...of: string[]) => [...new Set(log.flatMap((l) => (l.choice.kind === "raid" && of.includes(l.outcome) ? [BATTERY_NAMES[l.choice.battery] ?? l.choice.battery] : [])))];
   const spiked = raids("spiked"), beaten = raids("beaten-off", "failed"), left = raids("withdrawn", "avoided"), still = "the French have as many batteries upon that coast as they had before you came";
   if (prizes.length || spiked.length) return `You ${list([...(prizes.length ? [`took ${list(prizes)}`] : []), ...(spiked.length ? [`spiked the guns of ${list(spiked)}`] : [])])}, for which I give you credit; but ${still}.`;
@@ -188,9 +189,21 @@ const cameHome = (r: Royalists) => r.fit + r.wounded;
 
 /** The soldiers go ashore at Gorey (the-royalists.md, R3), after the passengers have said goodbye. */
 function soldiersAshore(c: Career): string[] {
-  const r = c.service?.week?.royalists; if (!r?.came) return [];
+  const r = c.service?.week?.royalists; if (!r?.came || c.service!.week!.lay) return [];
   const n = cameHome(r); if (!n) return [`${THEIR_OFFICER} goes ashore in the same boat as the four, for there is nobody left for him to wait for.`];
   return [`The castle sends its own boats for ${THEIR_OFFICER}'s people${n > FEW ? `, and they are most of an hour taking off ${countWords(n)} of them` : `, ${n === 1 ? "of whom there is one" : `of whom there are ${countWords(n)}`}`}. ${r.wounded ? "Mr Rennie sees his wounded down in a chair, and is particular about it. " : ""}${THEIR_OFFICER} goes last, and shakes hands with every man in the waist of the ship before he will go over the side.`];
+}
+
+/** The same of a night that told the hurt apart (docs/design/the-wounded-first.md): he has had them since the 29th, and counts all who were brought to him. Those who were sound and went in with the landing parties are told of by themselves. */
+function onTheStair(c: Career, r: Royalists): string {
+  const surname = c.name.split(" ").at(-1), all = allBrought(r), n = cameHome(r), hurt = r.hurt ?? 0;
+  if (!all) return `"Nobody came up the hill with you on the 29th, ${surname}, and I have not asked you why. You have brought me my four friends, and I am grateful to you for them; but there are three carts in the yard still, with the straw in them, and I have not liked to tell anybody to put them away."`;
+  const lay = c.service?.week?.lay, back = !r.came || lay ? "" : !n ? ` Of those who could march Kergoat is the only one to have come back. They went where he had asked for them to be sent.` : ` And there are ${countWords(n)} of them come home this morning who have been in France again since then, and walk like soldiers.`;
+  const mend = hurt >= FEW ? "The surgeon at the hospital had made up his mind to lose the half of them, and he tells me now that it will not be so many." : "They are all in the hospital, and the surgeon will not let me go in to them with my boots on.";
+  if (all >= AS_HE_ASKED) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}, and I'd have thanked you for fifty. ${mend}${back} There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`;
+  if (all >= MANY) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}. ${mend}${back} I know that beach, and I know what it is in December, and I am obliged to you for every one."`;
+  if (all >= FEW) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}. ${mend} I don't reproach you with the number. But I had hoped for more, and so had a good many people on this island."`;
+  return `"You put ${countWords(all)} ${all === 1 ? "man" : "men"} on that pier on the 29th, ${surname}. ${mend} You'll have had your reasons for the rest, and I haven't asked you for them. I have now to write to a good many people who have sons."`;
 }
 
 /**
@@ -201,7 +214,7 @@ function inPrivate(c: Career): Beat | null {
   const r = c.service?.week?.royalists; if (!r) return null;
   const n = cameHome(r), lost = r.dead + r.missing, surname = c.name.split(" ").at(-1), many = countWords(r.came);
   const asked = "There were a hundred and twenty of them";
-  const words = !r.came ? `"${asked}, ${surname}. You have brought me my four friends, and I am grateful to you for them; but nobody else came up the hill this morning, and I had had bread baked."`
+  const words = r.hurt !== undefined ? onTheStair(c, r) : !r.came ? `"${asked}, ${surname}. You have brought me my four friends, and I am grateful to you for them; but nobody else came up the hill this morning, and I had had bread baked."`
     : !n ? `"${asked}, ${surname}, and nobody has come up the hill but Kergoat. He tells me that you took ${many} off that beach, and that they went afterwards where he had asked for them to be sent."`
     : r.came >= AS_HE_ASKED ? `"${asked}, ${surname}, and I'd have thanked you for fifty. You took ${many} men off that beach in one tide, with the Republicans hunting for them, and a captain in more of a hurry to be gone would have had half of them. There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`
     : r.came >= MANY ? `"${asked}, ${surname}, and you have brought off ${many}. I know that beach, and I know what it is in December. I did not think to see so many, and I am obliged to you for every one."`
@@ -213,7 +226,7 @@ function inPrivate(c: Career): Beat | null {
   return {
     title: "On the stair", lines: paragraphs(
       `He comes down with you himself as far as the turn of the stair, where the sentry at the bottom cannot hear, and stops there with his hand on the rope.`, words, ...(gone ? [gone] : []),
-      `"There will be nothing of ${r.came ? "them" : "that"} in my letter to Sir Edmund," he says, "any more than there is in your log."`),
+      `"There will be nothing of ${allBrought(r) ? "them" : "that"} in my letter to Sir Edmund," he says, "any more than there is in your log."`),
     question: "What do you say to him?",
     choices: [
       { label: "Tell him that you saw nobody.", reply: paragraphs(`"Then neither of us has seen anybody," he says, and gives you his hand.`), effects: [] },
@@ -236,15 +249,23 @@ function falseLog(c: Career): string[] {
   const says = deeds.length ? `It has ${list(deeds)}, with the powder and shot that ${deeds.length > 1 ? "they" : "it"} cost, ${w.killed ? `and the name${w.killed === 1 ? " of the man" : `s of the ${numberWords(w.killed)} men`} who did not come back, ` : ""}and it has the wind and the soundings for all the rest`
     : week?.log.some((d) => ["look", "show", "raid", "take"].includes(d.choice.kind) && d.outcome !== "kept-off") ? `It has the places where she stood in to the land, and what was seen there, and the wind and the soundings for all the rest`
       : `It has the wind and the soundings for every hour of the week, and very little besides`;
+  const kept = r?.came ? `, and the bread that ${THEIR_OFFICER}'s people ate in a week is put down as spoiled by the damp` : r?.hurt ? ", and the sheets from the gunroom that were torn up for the hurt are put down as lost overboard" : "";
+  if (week?.lay) return [
+    `Then he asks for the log, and takes it to the window, where the light is better. It says in ${master}'s round hand that the ${ship} lay in Gorey roads from the 29th of November until the 6th, with the wind and the weather for every day of it, and that a cable was shifted. There is nothing in it of the four passengers, or of the gold that they carried${r?.hurt ? ", or of those who came over with you before them" : ""}.`,
+    `"I have looked for my friends in it, and I can't find them," he says, and gives you back the book. "Nor can I find anything else."`,
+  ];
   const ground = w.nights.length || week?.alarmed ? ` By ${master}'s account she was never in less than four fathoms.` : "";
   return [
-    `Then he asks for the log, and takes it to the window, where the light is better. It says in ${master}'s round hand that the ${ship} was sent by his orders from Jersey to raid along the enemy's coast between Bréhat and the Cap Fréhel. ${says}; but there is nothing in it of the four passengers, or of the gold that they carried${r?.came ? `, and the bread that ${THEIR_OFFICER}'s people ate in a week is put down as spoiled by the damp` : ""}.${ground}`,
+    `Then he asks for the log, and takes it to the window, where the light is better. It says in ${master}'s round hand that the ${ship} was sent by his orders from Jersey to raid along the enemy's coast between Bréhat and the Cap Fréhel. ${says}; but there is nothing in it of the four passengers, or of the gold that they carried${kept}.${ground}`,
     `"I have looked for my friends in it, and I can't find them," he says, and gives you back the book. "I am obliged to ${master}. He must have found that a hard thing to write."`,
   ];
 }
 
 /** He has heard of the field-piece, and is ashamed for them both (the user, 2026-12-30). */
 const GUN_HEARD_OF = `"There is one thing more," he says. "The French brought a gun down to that beach in the night, and you were there yet for it to be fired at. I have it already from Saint-Malo, where they are telling it in the wine shops. I had hoped that they would have nothing to tell."`;
+
+/** He has spoken of it already, on the day after (books/gorey.ts). */
+const GUN_AGAIN = `"I hear of that gun by every boat," he says. "They are telling it in the wine shops at Saint-Malo, and there it has become a battery, and you have become a frigate. I had hoped that they would have nothing to tell."`;
 
 /** Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week (Decided here 15 to 17). */
 export function serviceClose(c: Career): SceneScript {
@@ -273,7 +294,7 @@ export function serviceClose(c: Career): SceneScript {
         ] },
       { title: "Mont Orgueil", lines: paragraphs(
           `Captain d'Auvergne receives you in the same room at the top of the castle, with the same chart on the table and a good many more pencil marks on it.`,
-          dauvergneHears(c), ...(w.shelled ? [GUN_HEARD_OF] : []), ...falseLog(c)),
+          dauvergneHears(c), ...(w.shelled ? [c.service?.jersey ? GUN_AGAIN : GUN_HEARD_OF] : []), ...falseLog(c)),
         question: "What do you tell him of the week?",
         choices: [
           { label: `All of it${hard.length ? `: ${list(hard)} as well as what was done` : ", as it happened"}.`,

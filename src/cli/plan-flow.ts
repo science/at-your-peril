@@ -73,7 +73,7 @@ function thereLines(flow: WeekFlow, d: DistrictId): string[] {
 export function hoursLines(flow: WeekFlow): string[] {
   const { week } = flow, h = week.hours!; settleUp(week);
   if (weekOver(week)) return overLines(week);
-  if (h.at === 8 && !week.log.length && !h.legs.length) return ["", ...wrap(`The Pelican lies in the offing at first light, out of sight of the land. The passengers were landed at the cove last night; in ${numberWords(weekDays(week))} days she goes back for them.${openingWords(week)}`), "", dateLine(week), "", ...paras([...morningReport(week), firstMorning(week)]), "", ...chartLines(flow), ...planLines(week), "", ...footer(week)];
+  if (h.at === 8 && !week.log.length && !h.legs.length) return ["", ...wrap(`${week.gorey ? `The Pelican weighed from Gorey before it was light, and at eight o'clock she is to the south of Jersey, standing to the westward. In ${numberWords(weekDays(week))} days she goes back to that beach for the four.` : `The Pelican lies in the offing at first light, out of sight of the land. The passengers were landed at the cove last night; in ${numberWords(weekDays(week))} days she goes back for them.`}${openingWords(week)}`), "", dateLine(week), "", ...paras([...morningReport(week), firstMorning(week)]), "", ...chartLines(flow), ...planLines(week), "", ...footer(week)];
   return standing(flow);
 }
 const dateLine = (week: Week): string => nowWords(week).toUpperCase();

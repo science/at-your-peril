@@ -1445,10 +1445,14 @@ At the cove: the week's report, and the word on Erquy. quit leaves it. See docs/
     guide: "the-week.md",
     body: `ROYALIST SOLDIERS IN THE RAIDS
 
-npm start the-week -- --royalists 100             0 to 120 of them brought off the beach
+npm start the-week -- --royalists 50              0 to 120 sound men aboard, out of Gorey
 npm start the-week -- --royalists 16 --alarmed    and every battery warned beforehand
 
-A trial of the rules, by name only: there is nothing of it in your career yet.
+A trial of the rules, by name only. In a career they follow the night in the pilot's channel.
+Then she goes to Jersey first. The hurt are landed there on the 29th, and those who can march are
+yours till the 6th. You choose there: to sea before light, or to lie at Gorey till the 6th. That is
+safe, and costs you the good opinion of Captain d'Auvergne, the Admiralty and your own people. The
+week begins at eight on the 30th, under way to the south of Jersey.
 
   As many as forty-seven go in with a landing party, with ten of your own: the three boats hold
   fifty-seven. If they are few, more of your own make up fifty. Any others wait for the next raid.
