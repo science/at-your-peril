@@ -511,10 +511,12 @@ function whenDone(x: Ctx, plan: Plan): string | undefined {
   const { week } = x; if (!week.hours) return undefined;
   const { legs } = reckoned(week, plan), i = legs.findIndex((r) => { const c = deedOf(r.leg); return c && c.kind !== "beach"; }), r = legs[i]; if (!r) return undefined;
   const before = legs.slice(0, i), sail = before.filter((y) => y.leg.kind === "sail" && y.station === r.station).at(-1), there = hourWords(week, sail?.to ?? week.hours.at), at = placeName(deedOf(r.leg)!), t = hourWords(week, r.from), looks = before.some((y) => y.leg.kind === "look" && y.station === r.station);
+  // Where they would land over the dry sand, and the boats come in after the tide, he says that too.
+  const sand = r.why.includes("sand") ? " It's dry there at that hour, but the tide would bring the boats in for us before we were back." : "";
   const by = plan.by === "master" ? "" : x.mine[0] === plan ? "By the master's hours " : "", we = by ? "we'd" : "We'd";
   if (r.leg.kind !== "land" && r.leg.kind !== "boats") return !sail ? undefined : r.from - sail.to > 1 ? `${by}${we} be off ${at} at ${there}, and wait for the light, at ${t}.` : `${by}${we} be off ${at} at ${there}.`;
-  if (sail && r.from - sail.to > 1) return `${by}${we} be off ${at} at ${there}${looks ? ", with light enough to look at the landing" : ""}, and the boats would go in at ${t}.`;
-  return looks ? `${by}${we} look at the landing while there's light, and the boats would go in at ${t}.` : `${by}${by ? "the" : "The"} boats would go in at ${t}.`;
+  if (sail && r.from - sail.to > 1) return `${by}${we} be off ${at} at ${there}${looks ? ", with light enough to look at the landing" : ""}, and the boats would go in at ${t}.${sand}`;
+  return looks ? `${by}${we} look at the landing while there's light, and the boats would go in at ${t}.${sand}` : `${by}${by ? "the" : "The"} boats would go in at ${t}.${sand}`;
 }
 /** A plan as its own man puts it forward; and by hours, with the hours of it. */
 export function planWords(x: Ctx, plan: Plan, stands: Stands): Line {

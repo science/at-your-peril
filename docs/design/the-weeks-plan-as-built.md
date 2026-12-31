@@ -126,14 +126,19 @@ The user: "Maybe for one of the raids, the french royalist leader should have kn
 
 So for five louis the jetty is worth no more than the strand, and less than the northern cove. For twenty-five it is the best way in. To look first saves men and not batteries.
 
-**Found, and mended: the tide of a landing.** The plan reckoned the water at a landing about fifty minutes wrong for each day of the week that had gone, so that by the fifth night it was some three hours out. The raid itself had the right tide. `water` in `week-legs.ts` gave `waterAt` the hour of the day with a high water counted from the week's beginning. The officers now also prefer an hour at which the boats can land to one at which they can't, before anything else. The same 600 weeks by hours, before and after (`scripts/royalist-weeks.ts --came 0,50,120 --by-hours`), with 120 soldiers, raids and batteries destroyed:
+**Found, and mended: the tide of a landing.** The plan reckoned the water at a landing about fifty minutes wrong for each day of the week that had gone, so that by the fifth night it was some three hours out. The raid itself had the right tide. `water` in `week-legs.ts` gave `waterAt` the hour of the day with a high water counted from the week's beginning.
 
-- **The officers' first plan:** 2.06 and 1.41 before, 2.07 and 1.37 after.
-- **Looked at from well out, and landed at late:** 3.49 and 1.97, then 3.49 and 1.86.
-- **No look, and landed at late:** 3.60 and 2.12, then 3.73 and 1.99.
-- **Looked at from close in, and landed at late:** 3.04 and 1.60, then 2.32 and 1.16. By the right tide they go in about midnight and not at three, the days fall otherwise, and the corvette that comes to where she was seen is met oftener.
+**A landing over the dry sand** (the user's coordinating session, the same day). A place may be dry when they land, if the tide will have floated the boats by the time that they are back: they walk in over the sand, and the boats lie off and come in after the tide. The officers propose such an hour, and "until the tide serves" ends at one. The master says so beside the leg, with the hour at which there will be water and the hour at which the party would be back by the longer way (`sand` in `week-legs.ts`, `floatsAt`), and whoever puts the plan at the council says it too. It was marked as a fault until now. What still is one is to find no water both when they land and when they come back, which may be at the Roselier and not at Saint-Quay. By the shorter way they are back sooner, and may be before the water: the master gives that when the raid is settled. The walk over the sand is not reckoned in the raid's hours or its odds. It is some five minutes each way.
 
-About half as many men, or fewer, are left behind on the beach for want of a boat. The later hours are the quieter ones, so the raids themselves succeed a little less often.
+**The same 600 weeks three times** (`scripts/royalist-weeks.ts --came 0,50,120 --by-hours`), with 120 soldiers: raids, batteries destroyed, and our wounded. First with the tide wrong; then with the tide right, and no landing on dry sand; then as it is now.
+
+- **The officers' first plan:** 2.06, 1.41, 3.7; then 2.07, 1.37, 4.1; now 2.00, 1.41, 3.5.
+- **Looked at from well out, and landed at late:** 3.49, 1.97, 12.5; then 3.49, 1.86, 13.1; now 3.36, 2.06, 11.3.
+- **No look, and landed at late:** 3.60, 2.12, 12.3; then 3.73, 1.99, 14.0; now 3.51, 2.17, 11.6.
+- **Looked at from close in, and landed at late:** 3.04, 1.60, 11.9; then 2.32, 1.16, 9.1; now 2.64, 1.56, 9.7.
+- **He who spares nobody:** 4.56, 1.28, 38.8; then 4.42, 1.26, 37.4; now 5.20, 1.10, 52.4. More of his landings are to be had, and he makes them.
+
+With nobody aboard the officers' first plan destroys 0.89, then 0.88, and now 0.92.
 
 ### Whole weeks, before and after
 

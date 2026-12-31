@@ -8,7 +8,7 @@ import { place } from "../coast/places.ts";
 import { districtOf, type DistrictId, type Station } from "./week-bay.ts";
 import { BATTERY_NAMES, reporter, WEEKDAYS } from "./week-day.ts";
 import { dayOf, moonAt, sunAt, timeWords, type Leg, type Until } from "./week-hours.ts";
-import { advised, batteryAt, isWrong, reckon, tideGoes, landingTakes, type Home, type Plan, type Reckoned, type Why } from "./week-legs.ts";
+import { advised, batteryAt, floatsAt, isWrong, PULL, pullIn, reckon, tideGoes, landingTakes, type Home, type Plan, type Reckoned, type Why } from "./week-legs.ts";
 import { hoursWords } from "./week-chart.ts";
 import { THEIR_OFFICER } from "./royalists.ts";
 import { SITES } from "./storming.ts";
@@ -75,6 +75,7 @@ export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boole
     down: () => `${one}: There's nothing left there to land for, sir.`,
     "no-water": () => `Master: The boats would take the ground a quarter of a mile from the shore at that hour, sir.`,
     "boats-dry": () => `Master: They'd find the boats high and dry when they came back to them, sir.`,
+    sand: () => { const { battery } = r.leg as Extract<Leg, { kind: "land" }>; return `Master: It would be dry there at that hour, sir, and they'd walk in over a quarter of a mile of it. The boats can lie off meanwhile, and come in with the tide. There'd be water for them from about ${timeWords(floatsAt(week, battery, r.from + pullIn(blind)))}, and by the longer way the party would be back at about ${timeWords(r.to - PULL)}.`; },
     moon: () => `Master: There'd be a moon at that hour, sir, to see by and to be seen by.`,
     unseen: () => week.royalists?.fit ? `Master: None of our own people has seen that beach by daylight, sir. The boats may be some time in finding it.` : `${one}: Nobody aboard has seen that beach by daylight, sir, nor the way up from it.`,
     "late-home": () => `Master: If we stay for that, sir, we'll not be back at the cove when we're wanted.`,

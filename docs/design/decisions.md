@@ -16,7 +16,8 @@ The user's words are in `the-weeks-plan.md`, "The fishing jetty". Decided in the
 - **It costs a night and the captain's own money,** five louis or twenty-five. There is no purse to keep: it comes off what the career says that he has.
 - **What he was paid bears on whether he sells them.** An officer says beforehand, once, that he may. That he has is never told the captain as a thing that somebody ought to have known, and nothing false is told him.
 - **A boat may look first,** and may miss what is there. To be sold is costly and not certain ruin.
-- **The figures were not changed after they were measured,** though five louis turn out to buy nothing.
+- **The figures were not changed after they were measured,** though five louis turn out to buy nothing. It is left so: he is warned that the man may be bought, and is told that he asked twice whether there was more.
+- **A party may land over dry sand, if the tide will have floated the boats by the time that it is back.** A seaman would think of it. The officers propose it and the master says it, with the hours. It was a fault in the plan until then.
 
 ## 2026-12-30: she goes to Jersey between the landing and the week
 

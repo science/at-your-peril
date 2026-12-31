@@ -44,8 +44,9 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Where it lives:** `src/exercise/week-jetty.ts` (`Week.jetty`, `jettyAt`, `bargain`); `RaidPlan.beach` "jetty" and `RaidPlan.look` in `storming.ts`; the leg and choice `speak`; `RaidWent` "turned", a party called back before it landed, which does not count as a landing (`lastBack`, `landingSeen`).
 - **A new landing place, or a new kind of leg,** is found missing by the type check nearly everywhere. It does not find `aimsLaid` (`council-legs.ts`) and `gist` (`plan-flow.ts`), where a leg that is no aim must be left out, nor `turnDay`'s list of where she was seen.
 - **Found:** the plan had the tide of a landing fifty minutes wrong for each day gone. `highOn` counts from the week's beginning, so `waterAt` wants the week's hour beside it and never `clockOf`.
+- **A landing over dry sand** is no fault if the tide floats the boats before the party is back (`sand` among the `Why`s, `floatsAt`). A test that wants `no-water` must use the Roselier: at Saint-Quay the water is always back in time.
 - **Measure it:** `npx tsx scripts/jetty.ts`.
-- **For the user:** for five louis it is worth no more than the strand.
+- **Five louis buy nothing over the strand,** and are left so.
 
 ## The raiding week by hours (T290, 2026-12-30; WP1 to WP5 built)
 

@@ -60,6 +60,8 @@ Each leg begins when the one before it ends. If you lay off something at a place
 **What does not fit is said beside the leg,** by the man whose matter it is: that it would be daylight, that no boat can land in this sea, that the boats would find no water, that the men have not slept since they were last away, that the same battery has beaten them off already, or that she would be late at the cove.
 The plan is yours, and most of these you may go on with. In too much sea, with too few men, or with men who have not slept since they were last ashore, nobody is sent.
 
+**They may land where it is dry,** if the tide will have floated the boats before they are back. They walk in over the sand, and the boats lie off and come in after the tide. The master gives the hour at which there will be water, and the hour at which the party would be back by the longer way. If you send them by the shorter way they are back sooner, and may have to wait for the water, or carry the boats to it.
+
 **Nobody knows tomorrow's wind.** A passage on a later day is reckoned by today's, and says so.
 
 ### On the page

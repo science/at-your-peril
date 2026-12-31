@@ -32,7 +32,7 @@ const upToHalf = (h: number): number => Math.ceil(h * 2 - 0.01) / 2;
 export const advised = (leg: Extract<Leg, { kind: "land" | "boats" }>, unseen = false): number => (leg.kind === "land" ? upToHalf(landingTakes(leg.battery, "far", unseen)) : BOATS.far);
 
 /** Everything that may be wrong with a leg, or that should be known of it. */
-export type Why = "daylight" | "dusk" | "light-back" | "too-dark" | "sea" | "hands" | "spent" | "again" | "down" | "no-water" | "boats-dry" | "moon" | "late-home" | "late-there" | "past" | "unseen" | "jetty" | "jetty-dry" | "jetty-soon";
+export type Why = "daylight" | "dusk" | "light-back" | "too-dark" | "sea" | "hands" | "spent" | "again" | "down" | "no-water" | "boats-dry" | "sand" | "moon" | "late-home" | "late-there" | "past" | "unseen" | "jetty" | "jetty-dry" | "jetty-soon";
 /** Those for which a thing is not to be done, or is not to be done then; the others he is told of. */
 const WRONG: readonly Why[] = ["daylight", "too-dark", "sea", "hands", "spent", "again", "down", "no-water", "late-home"];
 export const isWrong = (w: Why): boolean => WRONG.includes(w);
@@ -58,11 +58,13 @@ export const whereNow = (week: Week): LatLon => week.hours!.here ?? stationAt(we
 
 /** The water at a landing place at an hour of the week; undefined, where nothing is known of it. */
 function water(week: Week, battery: string, t: number) { const s = SITES[battery]; return s && waterAt(highOn(week, dayOf(t)), t, afloatIn(s.tide)); }
-/** Whether the boats will find water when they land and when they come away; and at Bréhat, where it runs like a mill-race, whether they come away as it turns. */
+/** Whether the boats will be afloat for them when they come away, and will not be left by the tide; it may be dry when they land, for then they walk in over the sand, and the boats lie off and come in with the tide. And at Bréhat, where it runs like a mill-race, whether they come away as it turns. */
 export function tideServes(week: Week, battery: string, t: number, takes: number, unseen = false): boolean {
-  const on = water(week, battery, t + pullIn(unseen)), off = water(week, battery, t + takes - PULL); if (!on) return true;
-  return SITES[battery]!.tide === "race" ? off === "slack" : on !== "aground" && off !== "aground" && off !== "ebb";
+  const off = water(week, battery, t + takes - PULL); if (!off) return true;
+  return SITES[battery]!.tide === "race" ? off === "slack" : off !== "aground" && off !== "ebb";
 }
+/** The hour, to the quarter, from which there is water for a boat again at a landing place that is dry. */
+export function floatsAt(week: Week, battery: string, t: number): number { let at = Math.ceil(t * 4) / 4; while (water(week, battery, at) === "aground") at += 0.25; return at; }
 /** The battery of a place that is standing, if there is one. */
 export const batteryAt = (week: Week, d: DistrictId): string | undefined => districtOf(d).batteries.find((b) => week.targets[b] === "standing");
 /** The next hour, to the quarter, at which the tide serves at a place. */
@@ -109,7 +111,7 @@ function notes(week: Week, leg: Leg, from: number, to: number, back: number, uns
   if (on < 1 && off > 0.3) out.push("light-back");
   if (!on && moonAt(week, from + pull)) out.push("moon");
   if (unseen) out.push("unseen");
-  if (leg.kind === "land") { const at = water(week, leg.battery, from + pull), off = water(week, leg.battery, to - PULL); if (at === "aground") out.push("no-water"); else if (off === "aground") out.push("boats-dry"); }
+  if (leg.kind === "land") { const at = water(week, leg.battery, from + pull), off = water(week, leg.battery, to - PULL); if (at === "aground") out.push(off === "aground" ? "no-water" : "sand"); else if (off === "aground") out.push("boats-dry"); }
   // The jetty, once it has been arranged for: whether he may land there at that hour.
   if (leg.kind === "land" && leg.battery === JETTY_BATTERY) { const j = jettyAt(week, from + pull); if (j) out.push(j === "serves" ? "jetty" : j === "dry" ? "jetty-dry" : "jetty-soon"); }
   return out;

@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { passage } from "../../src/exercise/week-bay.ts";
 import { carryOn, sendIn } from "../../src/exercise/week-carry.ts";
 import { reportDay } from "../../src/exercise/week-day.ts";
-import { clockOf, daylight, eightOn, endOf, highOn, nightOn, type Leg } from "../../src/exercise/week-hours.ts";
+import { clockOf, daylight, eightOn, endOf, highOn, nightOn, timeWords, type Leg } from "../../src/exercise/week-hours.ts";
 import { faults, landingTakes, lay, layAims, reckon, rub } from "../../src/exercise/week-legs.ts";
-import { hintWords } from "../../src/exercise/week-plan-words.ts";
+import { hintWords, whyWords } from "../../src/exercise/week-plan-words.ts";
 import { royalistsOf } from "../../src/exercise/royalists.ts";
 import { createWeek, type DayWeather, type Week } from "../../src/exercise/week.ts";
 
@@ -14,7 +14,7 @@ const WSW: DayWeather = { from: 247, force: 4 }, EAST: DayWeather = { from: 90, 
 function week(days: DayWeather[] = [], o: Partial<Week> = {}): Week {
   const w = createWeek(3, 28, { hours: true, royalists: royalistsOf(120) }); w.weather = w.weather.map((_, i) => ({ ...(days[i] ?? days.at(-1) ?? WSW) })); w.temptations = []; return Object.assign(w, o);
 }
-const QUAY: Leg = { kind: "land", district: "saint-quay", battery: "saint-quay" };
+const QUAY: Leg = { kind: "land", district: "saint-quay", battery: "saint-quay" }, ROSELIER: Leg = { kind: "land", district: "saint-brieuc", battery: "roselier" };
 const does = (w: Week) => (c: Parameters<typeof reportDay>[1]) => reportDay(w, c);
 
 describe("the plan reckoned", () => {
@@ -35,11 +35,21 @@ describe("the plan reckoned", () => {
     w.hours!.at = 21; w.weather = w.weather.map(() => ({ from: 247, force: 6 })); expect(reckon(w).legs[0]!.why).toContain("sea");
     w.weather = w.weather.map(() => WSW); w.killed = 90; expect(reckon(w).legs[0]!.why).toContain("hands"); w.killed = 0;
     w.targets["saint-quay"] = "destroyed"; expect(reckon(w).legs[0]!.why).toContain("down"); w.targets["saint-quay"] = "standing";
-    const dry = [18, 20, 22, 24, 26, 28].filter((t) => { w.hours!.at = t; return reckon(w).legs[0]!.why.includes("no-water"); }); expect(dry.length).toBeGreaterThan(0); expect(dry.length).toBeLessThan(5);
+    const sands = week([], { station: "saint-brieuc" }), dry = [18, 20, 22, 24, 26, 28].filter((t) => { sands.hours!.legs = [ROSELIER]; sands.hours!.at = t; return reckon(sands).legs[0]!.why.includes("no-water"); }); expect(dry.length).toBeGreaterThan(0); expect(dry.length).toBeLessThan(5);
     w.hours!.at = endOf(w) - 5; expect(reckon(w).legs[0]!.why).toContain("late-home"); expect(reckon(w).home.spare).toBeLessThan(0);
   });
   it("has the tide of the night itself, on the last nights as on the first (it was fifty minutes out for each day gone)", () => {
-    for (let d = 1; d <= 6; d++) { const w = week([], { station: "saint-quay", day: d }), high = highOn(w, d), at = (t: number) => { w.hours!.at = t; return reckon(w).legs[0]!.why; }; lay(w, QUAY); expect(at(high - 1), `day ${d}`).not.toContain("no-water"); expect(at(high + 5.4), `day ${d}`).toContain("no-water"); expect(at(high - 6.6), `day ${d}`).toContain("no-water"); }
+    for (let d = 1; d <= 6; d++) { const w = week([], { station: "saint-quay", day: d }), high = highOn(w, d), at = (t: number) => { w.hours!.at = t; return reckon(w).legs[0]!.why; }; lay(w, QUAY); expect(at(high - 1), `day ${d}`).not.toContain("no-water"); expect(at(high + 5.4), `day ${d}`).toContain("sand"); expect(at(high - 6.6), `day ${d}`).toContain("sand"); }
+  });
+  it("may land over the dry sand, if the tide will have floated the boats by the time that they are back, and the master says so with its hours", () => {
+    const w = week([], { station: "saint-quay", day: 2 }), high = highOn(w, 2) + 12.42; w.hours!.at = high - 7; lay(w, QUAY); const r = reckon(w).legs[0]!;
+    expect(r.why).toContain("sand"); expect(r.why).not.toContain("no-water"); expect(r.why).not.toContain("boats-dry"); expect(faults(reckon(w))).toEqual([]);
+    expect(whyWords(w, r).find((l) => l.words.includes("dry there"))).toEqual({ words: `Master: It would be dry there at that hour, sir, and they'd walk in over a quarter of a mile of it. The boats can lie off meanwhile, and come in with the tide. There'd be water for them from about ${timeWords(Math.ceil((high - 4.5) * 4) / 4)}, and by the longer way the party would be back at about ${timeWords(r.to - 0.5)}.`, wrong: false });
+    // On the ebb it is the other way: they land in water, and come back to none; and at the Roselier, which is dry for longer, there may be none for either.
+    w.hours!.at = high - 12.42 + 2; expect(reckon(w).legs[0]!.why).toContain("boats-dry"); const sands = week([], { station: "saint-brieuc", day: 2 }); lay(sands, ROSELIER); sands.hours!.at = high - 12.42 + 3.6; expect(reckon(sands).legs[0]!.why).toContain("no-water");
+  });
+  it("is laid off by the officers at such an hour, when the late hours of the night have it", () => {
+    let sand = 0; for (let d = 1; d <= 5; d++) { const w = week([], { station: "saint-quay", day: d }); w.hours!.at = 24 * (d - 1) + 16; layAims(w, [{ kind: "raid", district: "saint-quay", battery: "saint-quay" }]); const r = reckon(w).legs.at(-1)!; expect(r.why, `day ${d}`).not.toContain("no-water"); if (r.why.includes("sand")) { sand++; expect(r.why).not.toContain("boats-dry"); } } expect(sand).toBeGreaterThan(0);
   });
   it("lays off the passage first, and rubs out with it what was to be done at the end of it", () => {
     const w = week(); lay(w, QUAY); lay(w, { kind: "show", district: "frehel" }); lay(w, { kind: "home" });
