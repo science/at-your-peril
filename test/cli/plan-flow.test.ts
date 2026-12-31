@@ -7,6 +7,7 @@ import { weekChart } from "../../src/exercise/week-chart.ts";
 import { royalistsOf } from "../../src/exercise/royalists.ts";
 import { lay } from "../../src/exercise/week-legs.ts";
 import { frameOf } from "../../src/exercise/lightbox.ts";
+import type { Jetty } from "../../src/exercise/week-jetty.ts";
 import { endOf, type Leg } from "../../src/exercise/week-hours.ts";
 
 const WSW = { from: 247, force: 4 };
@@ -27,6 +28,16 @@ describe("what is typed at the plan", () => {
     ["look at the beach at Erquy from close in", [{ kind: "look", district: "erquy", from: "near" }]], ["look at the landing", [{ kind: "look", district: "saint-quay", from: "far" }]],
     ["look into Binic", [{ kind: "harbour", district: "saint-quay", harbour: "binic" }]], ["show her off Fréhel", [{ kind: "show", district: "frehel" }]], ["back to the cove", [{ kind: "home" }]], ["lie in the offing", [{ kind: "sail", to: "offing" }]],
   ])("%s", (s, want) => expect(legs(s)).toEqual(want));
+  it("show her, with no place named, is off the place where the plan has her; and in the offing he is asked where", () => {
+    expect(legs("show her")).toEqual([{ kind: "show", district: "saint-quay" }]); expect(legs("show ourselves")).toEqual([{ kind: "show", district: "saint-quay" }]);
+    const out = open().flow; expect(readPlan(out.week, weekChart(out.week), "show her")).toEqual({ do: "told", words: "(Show her off which place?)" });
+  });
+  it.each(["use the jetty at Le Portrieux", "land the party at the jetty", "land the marines at the jetty", "go in by the jetty"])("%s: a landing at Saint-Quay, laid off once, and he is told where the jetty comes into it", (s) => {
+    const { flow } = open(), { week } = flow; week.weather = week.weather.map(() => ({ from: 180, force: 3 }));
+    const jetty: Jetty = week.jetty = { by: "royalist" } as Jetty; expect(say(flow, s)).toMatch(/Nobody has spoken to the man who keeps it/); expect(kinds(flow)).toEqual([]);
+    jetty.paid = { at: 0, louis: 25 }; week.hours!.at = 40; week.day = 2; say(flow, s); expect(kinds(flow)).toEqual(["sail", "land"]);
+    expect(say(flow, s)).toMatch(/The landing at Saint-Quay is laid off already.*Whether it is to be at the jetty is settled with your officers when the boats are alongside/); expect(kinds(flow)).toEqual(["sail", "land"]);
+  });
   it("an hour is the next one of that name after the plan's end", () => {
     expect(legs("wait till half past nine at night")).toEqual([{ kind: "wait", until: { at: 21.5 } }]); expect(legs("wait till 4 am")).toEqual([{ kind: "wait", until: { at: 28 } }]); expect(legs("land at midnight")[0]).toEqual({ kind: "wait", until: { at: 24 } });
     expect(legs("wait till noon on Friday")).toEqual([{ kind: "wait", until: { at: 60 } }]); expect(legs("sail to Bréhat by 3 pm")).toEqual([{ kind: "sail", to: "brehat", by: 39 }]);

@@ -16,7 +16,7 @@ import { choiceWords, openedAt, stampOf, thingsBeside } from "./words.ts";
 
 const $ = (id: string) => document.getElementById(id)!;
 function el(tag: string, words = "", cls = ""): HTMLElement { const e = document.createElement(tag); e.textContent = words; if (cls) e.className = cls; return e; }
-const AWAY = `The chart is put away. If the day is yours to sail, she is on deck; if not, ${wordsFor("the game goes on at the terminal", "load this page again, and the game will go on")}.`;
+const AWAY = `The chart is put away. ${wordsFor("The game goes on from the deck", "Load this page again, and the game will go on")}.`;
 
 let at: WeekAt | null = null, shown = "", chosen: string | null = null, sending = false;
 const sheet = new Sheet($("sheet") as HTMLCanvasElement, (id) => choose(id));
@@ -54,7 +54,7 @@ function told(now: WeekAt | null): void {
   // What the officers would do, and which of them is pencilled in, is what he has come back to the chart for.
   const put = (h: typeof now.hours) => (h?.theirs ? h.theirs.findIndex((t) => t.on) : undefined);
   if (now.hours?.theirs && !now.question && put(now.hours) !== put(was?.hours)) { document.querySelector(".theirs")!.scrollIntoView({ block: "start" }); return; }
-  if (now.hours) { if (now.hours.now !== was?.hours?.now || !!now.question !== !!was?.question) $("table").scrollTop = 0; else if (now.hours.legs.length > (was?.hours?.legs.length ?? 0)) $(`leg-${now.hours.legs.length}`).scrollIntoView({ block: "nearest" }); return; }
+  if (now.hours) { if (now.hours.now !== was?.hours?.now || !!now.question !== !!was?.question) $("table").scrollTop = 0; else if (now.hours.reply) $("own").scrollIntoView({ block: "nearest" }); else if (now.hours.legs.length > (was?.hours?.legs.length ?? 0)) $(`leg-${now.hours.legs.length}`).scrollIntoView({ block: "nearest" }); return; }
   if (now.chart.day !== was?.chart.day) $("table").scrollTop = 0;
   // Settled this morning, and so the day's report is read already: the button to go on with it is brought into view.
   if (now.settled && !now.stands && !now.question && was?.settled !== now.settled) $("here").scrollIntoView({ block: "start" });

@@ -4,9 +4,12 @@ import { companyOf } from "../../src/exercise/council-facts.ts";
 import { councilOf } from "../../src/exercise/council.ts";
 import { begin, frameOf, say, sayingsOf } from "../../src/exercise/lightbox.ts";
 import { clock, cuttingOut } from "../../src/exercise/cutting-words.ts";
-import { royalistsOf } from "../../src/exercise/royalists.ts";
+import { gorey as GOREY } from "../../src/exercise/books/gorey.ts";
+import { inShort } from "../../src/exercise/council-words.ts";
+import { legsOf } from "../../src/exercise/council-legs.ts";
+import { leftWords, royalistsOf } from "../../src/exercise/royalists.ts";
 import { storming } from "../../src/exercise/storming-words.ts";
-import { carryOn } from "../../src/exercise/week-carry.ts";
+import { carryOn, sendIn, settleUp } from "../../src/exercise/week-carry.ts";
 import { weekChart } from "../../src/exercise/week-chart.ts";
 import { agoWords, nightFor, raidNightFor, reportDay, weekReport } from "../../src/exercise/week-day.ts";
 import { eightOn, highOn } from "../../src/exercise/week-hours.ts";
@@ -122,5 +125,28 @@ describe("the dead, and the days, as they are spoken of", () => {
     const w = week({ station: "saint-quay" }, 25); w.weather = w.weather.map(() => ({ from: 247, force: 5 })); const n = raidNightFor(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" });
     for (const again of [0, 1]) { const book = JSON.stringify(storming(n, companyOf(null, w), "x", { again }).book); expect(book).not.toMatch(/through the glass|blowing fresh for boats again/); }
     expect(JSON.stringify(storming({ ...n, known: "far" }, companyOf(null, w), "x", { again: 1 }).book)).toContain("I looked at that beach through the glass, and I didn't care for it.");
+  });
+});
+
+describe("what the officers say of the plan and of the people", () => {
+  it("a plan to lie in the offing, put at any hour of a morning, is for a day and not for an hour", () => {
+    for (const at of [eightOn(3) - 2, eightOn(3) - 1, eightOn(3) - 0.6, eightOn(3), eightOn(3) + 2]) for (const station of ["offing", "saint-quay"] as const) {
+      const w = week({ station }, at), r = reckon(w, legsOf(w, { by: "surgeon", aims: [{ kind: "offing" }] })); expect(r.ends.at - at, `${station} at ${at}`).toBeGreaterThanOrEqual(20);
+    }
+  });
+  it("each of three plans told in short is parted from the next, though one of them has a comma in it", () => {
+    const w = week(), plan = (name: string, aim: Choice) => ({ by: "order", name, aims: [aim], why: "" }) as never;
+    expect(inShort({ week: w } as never, [plan("Mr Sayle", { kind: "show", district: "frehel" }), plan("Mr Rennie", { kind: "offing" }), plan("Mr Lisle", { kind: "show", district: "brehat" })]).words).toMatch(/; Mr Rennie lie in the offing, out of sight; and Mr Lisle show her off Bréhat: they have not/);
+  });
+  it("a raid that leaves her too short of hands for another is said to have done so as the party comes back, and once", () => {
+    const w = week({ station: "saint-quay", royalists: royalistsOf(60) }, 42); w.hours!.legs = [{ kind: "land", district: "saint-quay", battery: "saint-quay" }];
+    const lose = (c: Choice) => { reportDay(w, c); w.wounded = 85; }; w.hours!.told = []; sendIn(w, () => lose({ kind: "raid", district: "saint-quay", battery: "saint-quay" }));
+    const NOT = /not the hands now to land another party/, told = () => w.hours!.told!.filter((t) => NOT.test(t)).length; expect(told()).toBe(1);
+    w.hours!.told = []; w.hours!.owes = w.hours!.at + 1; settleUp(w); expect(told()).toBe(0);
+  });
+  it("those who were left ashore on the 29th were in the wood, and nobody says that they sat upon the beach", () => {
+    const w = week({}, eightOn(4)); w.royalists = { ...royalistsOf(90), left: 70 }; w.day = 4;
+    for (const hurt of [undefined, 40]) for (const left of [1, 70]) { const said = leftWords({ ...w, royalists: { ...w.royalists!, left, ...(hurt === undefined ? {} : { hurt }) } } as Week)!; expect(said).toContain("left behind"); expect(said).not.toContain("on the beach"); }
+    expect(JSON.stringify(GOREY)).not.toContain("on that beach yet");
   });
 });

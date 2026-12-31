@@ -80,7 +80,8 @@ Everything can be typed, in the terminal or in the line on the page:
 - `look at the landing`, `look at the landing from close in`, `look into binic`, `show her off fréhel`
 - `wait till dark`, `wait till the light goes`, `wait till daylight`, `wait till the moon is down`, `wait till the tide serves`, `wait till 9 pm`, `wait for 3 hours`
 - `land for 4 hours`, `raid bréhat at midnight`, `cut out the lugger`
-- `put a man ashore with 25 louis for the fishermen`, once you have been told of the jetty
+- `put a man ashore with 25 louis for the fishermen`, once you have been told of the jetty; and `land at the jetty`, once he has been paid, which lays off a landing at Saint-Quay
+- `show her`, for the place that the plan has her off
 - `home`
 - `wait till dark before 3` puts it before the third leg. `2 till 9 pm` puts the end of the second to another hour. `allow 3 hours for 4` alters what you allow for the fourth.
 - `rub out`, `rub out 3`, `rub out all`; `plan` reads it over; `chart` shows the whole bay; `4` or `erquy` shows what is known of a place
@@ -177,7 +178,8 @@ changes the odds. The first lieutenant asks you for it when she is off the place
 
 - **Who leads.** The first lieutenant does it better; if he is hit, you have lost him for the pickup as well.
 - **The hour** is laid off on the chart. Early, the place is awake. Late, it is asleep; but the master gives the hours of the tide, and a vessel is brought out easily on the ebb and hardly on the
-  flood. In a harbour that dries, she sits on the sand at low water and cannot be moved at all.
+  flood. In a harbour that dries, she sits on the sand at low water and cannot be moved at all. The boats are laid off for an
+  hour at which she floats, and the master tells you if you put it to another.
 - **How far they pull.** From a mile the men come to her fresh, and you can see something of it and help. From three miles the ship is not seen, and the men are tired and may lose one another.
 - **What they do if she is awake:** board her all the same, come off at the first musket, or as their officer judges.
 
@@ -252,7 +254,7 @@ instead, as a level: the raid on the battery at Erquy, if you choose to play it.
 
 What a day costs stays with the ship for the rest of the week. Men killed, or left ashore when a
 party could not be brought off, leave her short of her company, and every party your officers lead
-afterwards is weaker by that share. If the first lieutenant is killed or taken, the master gives the
+afterwards is weaker by that share. If she has too few left to land another party and work the ship as well, you are told so as they come back. If the first lieutenant is killed or taken, the master gives the
 reports from then on, and the officers' parties are led by the master's mate, a fifth weaker again.
 Wounded, he is on the surgeon's list for three days. In your career an officer lost is gone from
 your people, and marines lent by the admiral and lost cost you his good opinion. He asks for them back when the service is over.

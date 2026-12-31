@@ -4,7 +4,7 @@
  */
 import { compassWords } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
-import { burialWords, leftWords } from "./royalists.ts";
+import { burialWords, leftWords, shortOfHands } from "./royalists.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { passageFrom, stationAt, type Passage, type Station } from "./week-bay.ts";
 import { passDay } from "./week-between.ts";
@@ -108,7 +108,12 @@ export function carryOn(week: Week, does: (c: Choice) => unknown): Stopped {
 const WAITED = { light: ", and light enough to see by.", dusk: ", and the light's gone.", dark: ", and as dark as it will be.", moon: ", and the moon's down.", tide: ", and there's water for the boats.", hour: "." } as const;
 
 /** The hours that the last thing done has taken, told off. */
-export function settleUp(week: Week): void { const h = week.hours!; if (h.owes !== undefined) { const until = h.owes; delete h.owes; pass(week, until); } }
+export function settleUp(week: Week): void {
+  const h = week.hours!; if (h.owes === undefined) return; const until = h.owes; delete h.owes;
+  // What a deed has cost her in hands is said as those who are left come back over the side, and not when the next raid is laid off.
+  if (!shortOfHands(week)) delete h.short; else if (!h.short) { h.short = true; tell(week, `${reporter(week)}: We've not the hands now to land another party, sir, and work the ship as well. It must be something else, until the surgeon can give us some of them back.`); }
+  pass(week, until);
+}
 
 /** A party or the boats sent in, as `does` does it, and what is told of it. */
 export function sendIn(week: Week, does: () => unknown): Stopped { does(); tell(week, week.log.at(-1)!.words); settleUp(week); return { why: "told" }; }

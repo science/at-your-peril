@@ -29,6 +29,7 @@ export interface Page {
   textContent(sel: string): Promise<string | null>;
   fill(sel: string, text: string): Promise<void>;
   press(sel: string, key: string): Promise<void>;
+  setViewportSize(size: { width: number; height: number }): Promise<void>;
   screenshot(opts: { path?: string; timeout?: number; clip?: { x: number; y: number; width: number; height: number } }): Promise<Uint8Array>;
   keyboard: { press(key: string): Promise<void>; down(key: string): Promise<void>; up(key: string): Promise<void>; type(text: string): Promise<void> };
   inputValue(sel: string): Promise<string>;

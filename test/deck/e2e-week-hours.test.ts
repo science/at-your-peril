@@ -42,6 +42,9 @@ describe.skipIf(!RUN)("the week by hours on the chart's page", () => {
     const boxes = await page.evaluate(() => (window as unknown as { week: { strip: { boxes: { n: number; x0: number; x1: number }[] } } }).week.strip.boxes); expect(boxes.map((b) => b.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     for (let i = 1; i < boxes.length; i++) expect(boxes[i]!.x0).toBeGreaterThanOrEqual(boxes[i - 1]!.x0);
     await shot("3-the-plan");
+    // A line that is not understood is answered where it can be read, in a low window too.
+    await page.setViewportSize({ width: 1280, height: 768 }); await page.fill("#order input", "tell the French to go away"); await page.press("#order input", "Enter"); await page.waitForSelector("#own .reply", LONG);
+    expect(await page.evaluate(() => { const b = document.querySelector("#own .reply")!.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; })).toBe(true); await page.setViewportSize({ width: 1440, height: 900 });
   }, 120_000);
 
   it("beside what the officers would do, each pencilled on the chart when it is pressed, and his own again", async () => {

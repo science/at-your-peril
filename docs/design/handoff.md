@@ -60,6 +60,9 @@ The paper is `docs/review/mission-2-newcomer-3.md`. What was built, and where:
 - **To add a lesson:** an entry in `LESSONS`, a row in `docs/player/lessons.md` and in the help's `lessons`, and its spoilt positions in `test/learn/lessons.test.ts`, which sails it by the book's words alone.
 - **The words of people who know the thing and not our words for it** (a yachtsman's "gybe", a gamer's "battle stations", "come left to 090") are rows in `src/command/habits.ts` and `landsman.ts`; `test/command/plain-going.test.ts` holds them.
 - **Tests:** `test/learn`, `test/cli/lessons.test.ts`, and in a browser `./scripts/test.sh deck e2e-lessons`.
+## The week by hours after a bold newcomer (2026-12-31)
+
+Mission 2 played from the pages alone (`docs/review/mission-2-newcomer-4.md`), and the week and Gorey mended. **Two ways of naming a day:** a day of the week runs from eight to eight (`week.day`, `l.day`, `dayOf`), and is for reckoning; what is said is by the calendar, from `dateOf(l)` and `today(week)` (`week.ts`) and `agoWords` ("this morning", "yesterday", "on Friday", `week-day.ts`). Never put `dayName(l.day)` into words. `Known.at` is the hour at which a thing was learnt. **A vessel that lies where it dries:** `lateHour` in `week-legs.ts` chooses an hour at which she floats (`floatsIn`, `cutting-out.ts`), and `on-sand` is the master's note when it is put to another. **Too few hands** is told by `settleUp` (`week-carry.ts`), once, as a deed's hours are told off. The jetty and "show her" in his own words: `readPlan` in `src/cli/plan-said.ts`. The tests are `test/exercise/week-newcomer.test.ts`.
 
 ## The player's own ways of saying it, read without Jev (2026-12-30)
 

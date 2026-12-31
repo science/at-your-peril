@@ -21,7 +21,8 @@ function laid(week: Week, { aims, by }: Aimed): Leg[] {
     if (a.kind === "offing") {
       const { ends, home } = reckon(w); if (i === aims.length - 1 && home.spare < A_DAY) { lay(w, { kind: "home" }); return; }
       if (ends.station !== "offing" || h.here) lay(w, { kind: "sail", to: "offing" });
-      lay(w, { kind: "wait", until: { at: eightOn(dayOf(reckon(w).ends.at + 1) + 1) } }); return;
+      // Put to him before eight in the morning, or with midnight past when she is out there, it is for the day that is coming, and not for the hour or two that are left of the last.
+      lay(w, { kind: "wait", until: { at: eightOn(dayOf(reckon(w).ends.at + 8) + 1) } }); return;
     }
     // A look at a landing that nobody has seen, on the way: only if it costs no more than the hours that she would have waited for the dark. The second lieutenant would not have thought of it.
     const without = structuredClone(h.legs); layAims(w, [a]);

@@ -4,7 +4,7 @@
  */
 import type { WeekChart } from "../exercise/week-chart.ts";
 import { districtOf, type DistrictId } from "../exercise/week-bay.ts";
-import { maySpeak } from "../exercise/week-jetty.ts";
+import { JETTY_BATTERY, JETTY_DISTRICT, maySpeak } from "../exercise/week-jetty.ts";
 import { batteryAt, reckon, type Plan } from "../exercise/week-legs.ts";
 import type { Leg, Until } from "../exercise/week-hours.ts";
 import { offersAnywhere, offersAt, weekday } from "../exercise/week-plan-words.ts";
@@ -97,6 +97,13 @@ export function readPlan(week: Week, chart: WeekChart, said: string, plan: Plan 
     if (!maySpeak(week)) return { do: "told", words: week.jetty.paid ? "(The man who keeps the jetty has been spoken to already.)" : "(There is nothing to speak to him about now.)" };
     const louis = /\b(25|twenty five)\b/.test(W) ? 25 : /\b(5|five)\b/.test(W) ? 5 : undefined; return louis === undefined ? { do: "told", words: "(With how much money, five louis or twenty-five?)" } : { do: "lay", legs: [{ kind: "speak", district: "saint-quay", louis }], ...before };
   }
+  // A landing at the jetty is a landing at Saint-Quay: which of the places they go in at is settled on the night.
+  if (week.jetty && /\b(jetty|portrieux)\b/.test(W) && /^(use|land|go in|raid|attack|storm|put|send)\b/.test(W)) {
+    if (maySpeak(week)) return { do: "told", words: "(Nobody has spoken to the man who keeps it. Put a man ashore at Le Portrieux with money for him first, and it may be used from the night after.)" };
+    if (week.hours!.legs.some((l) => l.kind === "land" && l.district === JETTY_DISTRICT)) return { do: "told", words: "(The landing at Saint-Quay is laid off already. Whether it is to be at the jetty is settled with your officers when the boats are alongside.)" };
+    if (week.targets[JETTY_BATTERY] === "standing") return { do: "lay", legs: [{ kind: "land", district: JETTY_DISTRICT, battery: JETTY_BATTERY }], ...before };
+  }
+  if (/^show (her|the ship|the pelican|ourselves|us)$/.test(W)) return station === "offing" ? { do: "told", words: "(Show her off which place?)" } : { do: "lay", legs: [{ kind: "show", district: station }], ...before };
   if (/^(home|(go|sail|stand|come|get|return|back|make) .*\b(home|cove)|back to cove|return)$/.test(W)) return { do: "lay", legs: [{ kind: "home" }] };
   if (/\blandings?\b|\bbeach(es)?\b|\bshore\b/.test(W) && /^(look|see|view|examine|inspect|reconnoitre|scout|spy|study)\b/.test(W)) {
     const d = p?.id ?? (station === "offing" ? undefined : station); if (!d) return { do: "told", words: "(The landing at which place?)" };

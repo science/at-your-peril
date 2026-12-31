@@ -33,6 +33,8 @@ export interface Hours {
   here?: LatLon;
   /** The time that the last thing done has taken, and that has not been told off yet: until this hour. */
   owes?: number;
+  /** He has been told that she has too few hands left to land another party (week-carry.ts). */
+  short?: true;
   /** What has been told since he last gave the word to go on. */
   told?: string[];
   /** The way back to the cove, when it has been made: the week is over with it. */

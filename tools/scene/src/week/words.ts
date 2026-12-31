@@ -23,7 +23,7 @@ export const dayShort = (date: string): string => date.split(" ").map((w, i) => 
 /** The days beside where she lay, one note for each place however often she was there: "Wed 30, Fri 2". */
 export function trackNotes(track: WeekChart["track"]): { at: { lat: number; lon: number }; words: string }[] {
   const out = new Map<string, { at: { lat: number; lon: number }; days: string[] }>();
-  for (const t of track) { const n = out.get(t.station) ?? { at: t.at, days: [] }; n.days.push(dayShort(t.date).split(" ").slice(0, 2).join(" ")); out.set(t.station, n); }
+  for (const t of track) { const n = out.get(t.station) ?? { at: t.at, days: [] }; const day = dayShort(t.date).split(" ").slice(0, 2).join(" "); if (!n.days.includes(day)) n.days.push(day); out.set(t.station, n); }
   return [...out.values()].map((n) => ({ at: n.at, words: n.days.join(", ") }));
 }
 

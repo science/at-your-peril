@@ -49,6 +49,8 @@ const wants = <K extends Choice["kind"]>(x: Ctx, s: Seat, kind: K): Extract<Choi
 /** Whoever of these is here. */
 const oneOf = (x: Ctx, ...seats: Seat[]): Sitter => seats.map((s) => x.company.sitters.find((y) => y.seat === s)).find((y) => !!y) ?? x.company.sitters[0]!;
 const line = (words: string | undefined, name?: string, mood = "plain"): Line[] => (words ? [{ words, ...(name ? { shows: face(name, mood) } : { shows: "breakfast-table" }) }] : []);
+/** Several things, one of which may have a comma of its own. */
+const apart = (xs: readonly string[]) => (xs.some((s) => s.includes(",")) && xs.length > 1 ? `${xs.slice(0, -1).join("; ")}; and ${xs.at(-1)}` : list(xs));
 const list = (xs: readonly string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 const battery = (id: string) => BATTERY_NAMES[id] ?? id;
 const vesselOf = (kind: CouncilFact["kind"]) => ({ privateer: "privateer lugger", "gun-boat": "gun-boat", convoy: "convoy" })[kind ?? "privateer"];
@@ -290,7 +292,7 @@ function pilotMatter(x: Ctx, idle: boolean): Line[] {
   const r = nameOf(x, "pilot"), told = x.facts.find((f) => f.id === "told"); if (!r) return [];
   const jetty = !nameOf(x, "royalist") && worthTelling(x.week) ? line(x.pick("jetty", [`"There is a jetty of stone at Le Portrieux, Captain, ten minutes by the road from the battery of Saint-Quay," says ${r}. "It has water for three hours on each side of the tide, and a fisherman to keep it. I have paid him for eight years to be deaf when I come in, and I suppose that he could be paid to be deafer."`]), r, "remembering") : [];
   if (jetty.length) idle = false;
-  if (told) return [...jetty, ...line(x.pick("pilot-told", [`${r} has been reading the coast upside down from his side of the table. "Three weeks ago there was a ${told.kind === "gun-boat" ? "gun-boat" : "privateer lugger"} in ${place(told.harbour!).name}, Captain," he says. "I had it in Gorey, from the man who sold them their potatoes."`, `"You have not been to see about ${place(told.harbour!).name}, Captain," says ${r}.`]), r, "remembering")];
+  if (told) return [...jetty, ...line(x.pick("pilot-told", [`${r} has been reading the coast upside down from his side of the table. "Three weeks ago there was a ${told.kind === "gun-boat" ? "gun-boat" : "privateer lugger"} in ${place(told.harbour!).name}, Captain," he says. "I had it in Gorey, from the man who sold them their potatoes."`, `"You have not been to look for that ${told.kind === "gun-boat" ? "gun-boat" : "privateer"} in ${place(told.harbour!).name}, Captain," says ${r}.`]), r, "remembering")];
   return !idle ? jetty : line(x.pick("pilot-idle", [`${r} has nothing to tell you this morning, and says so. If you want to know of any place on that shore, he says, you have only to ask him.`, `${r} has nothing to add to what he has told you, and eats his breakfast.`]), r, "plain");
 }
 
@@ -503,7 +505,7 @@ export const back = (x: Ctx): Line => ({ words: x.turn("back", BACK), shows: "br
 export const ownLine = (x: Ctx): Line => { const n = oneOf(x, "master", "order").name; return { words: x.turn("own-of", [`"It will be one that we have all passed over," says ${n}.`, `"There's more than three things to be done in a bay of that size," says ${n}.`, `"I said that he had something," says ${n} to his neighbour.`, `"Where is it to be, sir?" says ${n}.`, `"We're listening, sir," says ${n}.`]), shows: face(n, "plain") }; };
 export const yours = (x: Ctx): Line => ({ words: x.turn("yours", ["He has said it, and the rest of them look to you.", "The others leave him to it, and wait to hear what you will say.", "Nobody takes it up, for it is you who must decide it.", "One or two of them nod. They would all go, if you told them to.", "He has done his duty by it, and goes back to his bacon."]), shows: "breakfast-table" });
 /** The plans over again, in few words, when he has gone back to the chart and come from it. */
-export const inShort = (x: Ctx, plans: readonly Plan[]): Line => ({ words: `${cap(list(plans.map((p, i) => `${p.name}${i ? "" : " would"} ${doing(x.week, p.aims[0]!)}`)))}: they have not altered their minds.`, shows: "breakfast-chart" });
+export const inShort = (x: Ctx, plans: readonly Plan[]): Line => ({ words: `${cap(apart(plans.map((p, i) => `${p.name}${i ? "" : " would"} ${doing(x.week, p.aims[0]!)}`)))}: they have not altered their minds.`, shows: "breakfast-chart" });
 export const veryGood = (x: Ctx): Line => { const n = oneOf(x, "order", "french", "master").name; return { words: x.turn("very-good", [`"Very good, sir," says ${n}.`, `"As you please, sir," says ${n}.`, `"Aye aye, sir," says ${n}, and looks round for his hat.`]), shows: face(n, "plain") }; };
 
 // The plans, and what is said against them.

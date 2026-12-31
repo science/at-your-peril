@@ -30,6 +30,8 @@ describe("what is written on the sheet", () => {
     reportDay(w, { kind: "look", district: "saint-quay", harbour: "binic" });
     const c = weekChart(w);
     expect(trackNotes(c.track).map((n) => n.words)).toEqual(["Wed 30, Fri 2", "Thu 1"]);
+    // In a week by hours she may be looked for three times at one place in a day, and the day is written once.
+    expect(trackNotes([...c.track, ...c.track]).map((n) => n.words)).toEqual(["Wed 30, Fri 2", "Thu 1"]);
     expect(c.places[1]!.marks.find((m) => m.id === "binic")!.seen).toEqual({ words: "nothing armed", date: "Friday 2 December" });
   });
 

@@ -165,10 +165,10 @@ describe("the week with royalists aboard", () => {
   });
   it("hears on one morning, and no other, what became of those who were left", () => {
     for (const [came, left] of [[100, 20], [119, 1], [0, 120]] as const) {
-      const w = weekWith(1, came, false, left), said: string[] = []; while (w.day <= weekDays(w)) { if (morningReport(w).some((x) => /left on the beach/.test(x))) said.push(String(w.day)); reportDay(w, { kind: "offing" }); }
+      const w = weekWith(1, came, false, left), said: string[] = []; while (w.day <= weekDays(w)) { if (morningReport(w).some((x) => /left behind/.test(x))) said.push(String(w.day)); reportDay(w, { kind: "offing" }); }
       expect(said).toEqual(["4"]);
     }
-    const all = weekWith(1, 120); all.day = 4; expect(morningReport(all).join(" ")).not.toMatch(/left on the beach/);
+    const all = weekWith(1, 120); all.day = 4; expect(morningReport(all).join(" ")).not.toMatch(/left behind/);
   });
   it("ends with them going home to Jersey, and nothing of them where there were none", () => {
     const end = (w: Week) => { while (w.day <= weekDays(w)) reportDay(w, { kind: "offing" }); return weekReport(w).join("\n"); }, w = weekWith(1, 60); Object.assign(w.royalists!, { fit: 50, dead: 10 });
