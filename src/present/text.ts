@@ -463,7 +463,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "OrderCompleted": return orderDone(e, world);
     case "HandsChanged": {
       // In a sequence the line before has said what comes next: he says only who has what.
-      const h = handsWords(d.was as Con, d.now as Con, world, d.step ? "step" : "report");
+      const h = handsWords(d.was as Con, d.now as Con, world, d.lies ? "reply" : d.step ? "step" : "report");
+      if (d.lies && h?.tail) return h.tail.replace(/\.$/, ", when she lies to.");
       return h ? h.lead ?? h.tail ?? null : null;
     }
     case "OrderStepDone": return `${orderDone(e, world) ?? "Done, sir."} Now ${describeOrder(d.then as OrderSpec)}.`;
@@ -981,7 +982,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: ${d.lit ? "landed, with our lights showing to all the coast" : d.spoken ? "landed, and the coast is quiet" : "landed unseen"}${d.met === false ? ", but no one met them on the beach" : ""}.${d.spoken === "answered" ? " The lugger stopped us, and took our answer." : d.spoken ? " The lugger challenged us, and lost us before she had an answer." : ""}`
       : d.how === "boat-out" || d.out ? `Day's breaking, sir, and the boat is not back. ${cap(String(d.party))} went in her, and we've no word of them.`
       // The pickup (mission-2-joined.md, J5).
-      : d.how === "taken-off" ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are aboard, sir, and the boat is back: taken off.`
+      : d.how === "taken-off" ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are aboard, sir, and the boat is back alongside.`
       : d.how === "left-ashore" ? `Day's breaking, sir, and ${d.party} are still ashore. We must stand off before we're seen.`
       // The gold lost in the surf (T175): the night, and the service, are over.
       // Left for another night by the captain's word (T178 part 2).

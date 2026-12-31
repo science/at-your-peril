@@ -124,7 +124,7 @@ describe("landing the passengers", () => {
   it("taken off, the boat is said to be back, not hoisted in: she lies on her boat rope until hoisted in (the agent's UAT, 2026-12-19)", () => {
     const w = offTheCove({ sea: 0.5 });
     expect(describeEvent({ t: w.t, type: "ServiceEnded", significance: 2, data: { how: "taken-off", party: "the passengers" } }, w))
-      .toMatch(/The passengers are aboard, sir, and the boat is back: taken off\.$/);
+      .toMatch(/The passengers are aboard, sir, and the boat is back alongside\.$/);
   });
 
   it("sent to take them off and turned back by the surf, she has not brought them: they are still ashore (the agent's UAT, 2026-12-19)", () => {

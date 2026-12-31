@@ -77,6 +77,8 @@ export function handsChanged(t: number, was: Con, now: Con, events: GameEvent[])
   // 2026-12-19: "The helm is yours, sir" in the middle of a yaw, stopping the game).
   if (events.some((e) => e.type === "YawToFire" || e.type === "YawDone" || e.type === "WorksBack")) return null;
   const step = events.some((e) => e.type === "OrderStepDone");
+  // Come to the place she was making for, he heaves her to there: "she steers south by east" was of the course she stood in on, in the same breath (a newcomer's play, 2026-12-30).
+  const lies = events.some((e) => e.type === "OrderCompleted" && e.data?.kind === "make-for" && e.data.place && !["early", "through", "anchors"].some((k) => e.data![k] !== undefined));
   const gaveBack = (was.helm === "master" && now.helm === "captain") || (was.sails === "master" && now.sails === "captain");
-  return { t, type: "HandsChanged", significance: !step && gaveBack ? 2 : 0, data: { was, now, ...(step ? { step: true } : {}) } };
+  return { t, type: "HandsChanged", significance: !step && gaveBack ? 2 : 0, data: { was, now, ...(step ? { step: true } : {}), ...(lies ? { lies: true } : {}) } };
 }

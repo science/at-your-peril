@@ -70,12 +70,14 @@ const DRIFTED = NAUTICAL_MILE;
 
 /** Lying to with the boat in, and drifted (running from her is `leavingBoat`'s, leaving-boat.ts): she went from a mile off the cove to six in two hours and a half, and nobody spoke (played on the page, 2026-12-29). */
 function drifted(world: World, boat: Vessel | null, name: string, aim: string): LevelStep | null {
-  const me = ours(world), was = boatOfficerOf(boat)?.leftAt, l = boatOfficerOf(boat)?.landing, at = l && world.shorePlaces?.find((p) => p.id === l.place);
+  const me = ours(world), was = boatOfficerOf(boat)?.leftAt, l = boatOfficerOf(boat)?.landing?.place ?? world.service?.place, at = world.shorePlaces?.find((p) => p.id === l); // coming back, her errand is done with, and it is the same place
   if (was === undefined || !at || me.crew.moored || me.ship.aground || Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY || makingFor(world) || whereSeen(world, boat!).where !== "unseen") return null;
   const now = offPlace(world, at.id);
   if (now - was < DRIFTED) return null;
-  const words = `We've drifted, sir: ${at.name} was ${rangeWords(was / NAUTICAL_MILE)} off when the ${name} left us, and it's ${rangeWords(now / NAUTICAL_MILE)} now, and she has to find us in the dark.`;
-  return { aim: `${aim.slice(0, -1)}: we have drifted, and might stand in again.`, remind: `${words} Shall we stand in again, and wait for her there? (make for ${at.name})` };
+  // Run off by order, and spoken of then (leaving-boat.ts), she has not drifted.
+  const ran = Object.keys(world.officers.memory).some((k) => k.startsWith("leaving-boat|"));
+  const words = `${ran ? "We've run a long way off" : "We've drifted"}, sir: ${at.name} was ${rangeWords(was / NAUTICAL_MILE)} off when the ${name} left us, and it's ${rangeWords(now / NAUTICAL_MILE)} now, and she has to find us in the dark.`;
+  return { aim: `${aim.slice(0, -1)}: we have ${ran ? "run a long way off" : "drifted"}, and might stand in again.`, remind: `${words} Shall we stand in again, and wait for her there? (make for ${at.name})` };
 }
 
 /** The boat away on the errand: wait for her; long overdue, or the night over, what the first lieutenant would do. */

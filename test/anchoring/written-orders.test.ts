@@ -188,6 +188,17 @@ describe("heaving to with room to leeward (the coordinator and ce, 2026-12-18)",
     expect(describeEvent(done, w)).toMatch(/^Master: I'll heave her to here, sir, [a-z-]+ cables short of the anchorage: I'd not lie closer in this wind\.( [A-Z][a-z-]+ fathoms(, [a-z]+)?\.| No bottom with the hand line\.)?$/);
   });
 
+  it("heaving her to where she has come, he does not hand over the helm as she steered in (the pickup played, 2026-12-30)", () => {
+    const w = anchorageLevel(1);
+    w.wind.meanDir = 0; w.levelOrders!.places![0]!.anchor = false;
+    const s = createSession(w, { autoPause: "off" }), events: GameEvent[] = [];
+    execute(s, "make for the anchorage");
+    for (let i = 0; i < 40 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
+    for (let i = 0; i < 20; i++) events.push(...stepWorld(w));
+    const hands = events.filter((e) => e.type === "HandsChanged").map((e) => describeEvent(e, w)).join(" ");
+    expect(hands).toMatch(/The helm is yours, sir, when she lies to/); expect(hands).not.toMatch(/she steers/);
+  });
+
   // The pickup at the chart (2026-12-18): hove to thirteen cables short of the cove he said "Twenty-one fathoms, sand",
   // the truth under her, where the hand line had just found no bottom: the depth is the lead's last cast, or none.
   it("gives the depth by the lead's last cast, not the water under her: no bottom, or nothing with no cast", () => {
