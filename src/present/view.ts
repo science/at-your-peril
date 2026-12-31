@@ -328,7 +328,8 @@ function gunsWords(world: World): string {
   let out = "";
   if (s && l && !(s.startsWith("secured") && l.startsWith("secured"))) out =s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
   // Her name as our people have it: a stranger's was read off the orders line before it was read on her stern (mission-1-newcomer.md).
-  const laid = gunTarget(world), target = laid && { ...laid, name: spokenName(world, laid.id) ?? laid.name };
+  const laid = gunTarget(world), stranger = !!laid && !!world.briefing?.strangers.includes(laid.id);
+  const target = laid && stranger ? { ...laid, name: spokenName(world, laid.id) ?? laid.name } : laid;
   if (guns.fire === "chasers" && target) out += `; firing the ${guns.chasePort ?? "chase"} ${guns.chasePort ? "chasers" : "guns"} at ${targetName(target.name)}`;
   else if (guns.fire === "held" && target) out += `; laid on ${targetName(target.name)}, held for your word`;
   else if (guns.fire === "by-broadside" && target) out += `; firing by broadsides at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}${guns.yawFire ? ", yawing for each" : ""}`;
