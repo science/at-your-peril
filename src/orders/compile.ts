@@ -180,7 +180,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
         const name = named(i.target);
         return name ? `${capital(name)} is no vessel to keep station on, sir.` : unseen(i.target);
       }
-      const spec: OrderSpec = { kind: "keep-station", target: i.target, name: v.name, mode: i.mode };
+      const spec: OrderSpec = { kind: "keep-station", target: i.target, name: called(i.target) ?? v.name, mode: i.mode };
       if (i.follow) {
         // In her wake, at the distance named; else the master's, if he keeps station astern of her; else where we are now.
         const kept = ours(world).crew.station;
@@ -211,6 +211,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       // Named as her book has her (T27): "the chasse-marée" until her name is read.
       const herName = struck ? called(struck.id) ?? struck.ship.name : "";
       if (struck && colours(ours(world)) !== nationOf(ours(world)) && offerColoursToTakeHer(world, herName, { how: "lay-aboard", target: struck.id, name: herName })) return { offered: true };
+      if (!o && ship) return `${capital(called(ship.id) ?? ship.ship.name)} has not struck to us, sir. We'd have to fight her for it.`;
       if (!o) return unseen(i.target);
       if (!o.motion) return `${o.name.charAt(0).toUpperCase()}${o.name.slice(1)} is no vessel to lay aboard, sir.`;
       // "On her weather side": hers by the wind as it blows now on the course she steers.
@@ -225,9 +226,9 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
         const name = named(i.target);
         return name ? `${capital(name)} is no vessel to steer the course of, sir.` : unseen(i.target);
       }
-      const helm: OrderSpec = { kind: "match-course", target: i.target, name: v.name };
+      const name = called(i.target) ?? v.name, helm: OrderSpec = { kind: "match-course", target: i.target, name };
       // Her speed as well: the sail order first, which brings the helm order with it (issueSteps).
-      return i.speed ? [{ kind: "keep-station", target: i.target, name: v.name, mode: "match" }, helm] : helm;
+      return i.speed ? [{ kind: "keep-station", target: i.target, name, mode: "match" }, helm] : helm;
     }
     case "belay": return BELAY_IN_SEQUENCE;
     case "ask": return QUESTION_IN_SEQUENCE;

@@ -1610,7 +1610,8 @@ export const HELD_FOR_WORD = new RegExp([
   "^wait for my (?:word|order|command)(?: to fire)?$",
 ].join("|"));
 /** The word of command to fire, alone (T130). */
-const FIRE_WORD = /^(?:fire|fire now|now fire|give fire|let (?:them|her|him) have it|give it (?:to )?(?:them|her|him)|give (?:them|her|him) it)$/;
+/** A bare "fire", in any of its words. */
+export const FIRE_WORD = /^(?:fire|fire now|now fire|give fire|let (?:them|her|him) have it|give it (?:to )?(?:them|her|him)|give (?:them|her|him) it)$/;
 
 function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   const said = words.join(" ");

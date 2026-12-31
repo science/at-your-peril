@@ -50,6 +50,16 @@ The paper is `docs/review/mission-2-newcomer-3.md`. What was built, and where:
 - **The passage** knows whether the cutter brought any of them off (`ChannelNight.fetched`, `Ferried.cutterHad`; the moment `saw` in `books/hurt.ts`).
 - **The papers:** an entry whose later lines are set in ends at the next line back at its margin (`reading.ts`); four people had been run into one paragraph.
 - **Tests:** `test/cli/pickup-bay.test.ts`, `test/cli/pickup-from-career.test.ts`, `test/exercise/service-close.test.ts`. The play is `docs/review/mission-2-newcomer-5.md`.
+## Learning the ropes: the lessons and the book (`learning-the-ropes.md`, 2026-12-30)
+
+- **Built:** the edition for players (`--players`: `src/cli/players.ts`, `players-help.ts`, `players-words.ts`), eight lessons (`npm start learn-talk`, `learn-buoy`, `learn-sail`, `learn-tack`, `learn-stop`, `learn-chart`, `learn-strange`, `learn-guns`), and the book beside them and beside the ten trials of the players' menu.
+- **Where:** `src/learn/` (rank 6). `lessons.ts` has the lessons; `types.ts` says what one is; `book.ts` is the part common to all (an officer's question first, what is in hand, sails left spilled) and the page beside a trial; `look.ts` has the questions asked of the ship. `src/cli/learning.ts` runs a lesson from the session: its aims, its ending, "I know this", and the clock stopped when the book newly wants
+  something of him. The page's half is `tools/deck/src/book.ts`; the message is `{ type: "book" }` on `/pov`.
+- **A lesson hangs on the session and not on the world,** so no game's hash is changed by it. The one thing in the world is `World.practice`: guns fired in practice, at a cask.
+- **The book in the sham fight** (`fight.ts`) puts the coded captain in command of a copy of the world for one look and turns the orders he gives into words. It won ten fights of ten.
+- **To add a lesson:** an entry in `LESSONS`, a row in `docs/player/lessons.md` and in the help's `lessons`, and its spoilt positions in `test/learn/lessons.test.ts`, which sails it by the book's words alone.
+- **The words of people who know the thing and not our words for it** (a yachtsman's "gybe", a gamer's "battle stations", "come left to 090") are rows in `src/command/habits.ts` and `landsman.ts`; `test/command/plain-going.test.ts` holds them.
+- **Tests:** `test/learn`, `test/cli/lessons.test.ts`, and in a browser `./scripts/test.sh deck e2e-lessons`.
 
 ## The player's own ways of saying it, read without Jev (2026-12-30)
 

@@ -70,7 +70,7 @@ export class Book {
     if (f.look) { const { id, name } = f.look; foot.append(button(`Look at ${name}`, () => this.ways.look(id))); }
     if (f.more && !this.more) foot.append(button("Why?", () => { this.more = true; this.draw(); }));
     if (this.more && f.topic) { const t = f.topic; foot.append(button("Read about it", () => this.ways.send(`help ${t}`))); }
-    if (f.over) foot.append(button(f.lesson ? "Next lesson" : "Leave", () => this.ways.send(f.lesson ? "next lesson" : "leave")));
+    if (f.over && f.lesson) foot.append(button("Next lesson", () => this.ways.send("next lesson")));
     else if (f.lesson) foot.append(button("I know this", () => this.ways.send("I know this")));
     foot.append(button(f.lesson ? "Another lesson" : "Back to the beginning", () => this.ways.send(f.lesson ? "another lesson" : "back to the beginning")));
     page.append(foot);

@@ -136,7 +136,7 @@ describe("the layered parse with a classifier", () => {
   });
 
   it("asks rather than take an order Jev gives less than 0.7", async () => {
-    const r = await interpret("stop by the mark boat", ctx, { jev: stub({ make_for: 0.61, bring_to: 0.36 }).c });
+    const r = await interpret("let her rest a while by the mark boat", ctx, { jev: stub({ make_for: 0.61, bring_to: 0.36 }).c });
     expect(r.reply).toMatchObject({ kind: "clarify", options: ["make-for", "bring-to"] });
   });
 

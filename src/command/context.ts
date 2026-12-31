@@ -169,11 +169,13 @@ export function contextFor(world: World): ParseContext {
     marks.push({ id: p.id, name: p.name, aliases: [], place: true, ...(seaward !== undefined ? { seaward } : {}) });
   }
   // The captain's own waypoints (waypoints.ts): "waypoint P", "mark P", and P alone, but not A alone, which is a word, nor a letter that a sail has.
-  for (const w of world.waypoints ?? []) {
+  for (const [i, w] of (world.waypoints ?? []).entries()) {
     const name = waypointName(w), letter = w.name.length === 1 ? w.name : null;
     if (claimed.has(nameKey(name))) continue;
     claimed.add(nameKey(name));
-    marks.push({ id: w.id, name, aliases: letter ? [`mark ${letter}`, `point ${letter}`, ...(letter === "A" || Object.values(book?.list ?? {}).some((k) => k.tag === letter) ? [] : [letter])] : [`waypoint ${name.replace(/^(?:the|a) /, "")}`], place: true });
+    // "The waypoint" is the one that he marked last.
+    const last = i === world.waypoints!.length - 1 ? ["waypoint", "way point"] : [];
+    marks.push({ id: w.id, name, aliases: letter ? [...last, `mark ${letter}`, `point ${letter}`, ...(letter === "A" || Object.values(book?.list ?? {}).some((k) => k.tag === letter) ? [] : [letter])] : [...last, `waypoint ${name.replace(/^(?:the|a) /, "")}`], place: true });
   }
   // The pilot's entry is named in his directions before it is on any chart (channel-entry.ts).
   if (world.channel && !marks.some((m) => m.id === "entry")) marks.push({ id: "entry", name: "the entry", aliases: [], place: true });

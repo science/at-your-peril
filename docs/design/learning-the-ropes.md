@@ -96,3 +96,27 @@ stops it says so, and thanks him.
 4. **"I know this" marks a lesson like the doing of it.** Only the player is deceived by it, and he knows.
 5. **The working-up board is not on the players' menu:** the same trials are, one by one.
 6. **Nothing is asked before the first lesson,** not even which kind of player he is.
+
+## As built (2026-12-30)
+
+**Eight lessons,** in this order: `talk`, `buoy`, `sail`, `tack`, `stop`, `chart`, `strange` (the strange sail), `guns`. *Alongside* was not made a lesson: *Board the hoy* is a trial already, and the book lies in it.
+
+What came out differently, and what was found:
+
+- **The clock stops when the book newly wants something of him.** A slow reader at twenty times the pace of a watch had sailed past the cask while he read about it. In a lesson, from ×5 upward, the clock now stops at each new thing to be done, and says so. An officer's question stops it anyway.
+- **A lesson is not ended on the instant.** A few seconds pass after the last aim, so that he sees what he did before he is told that he did it.
+- **The book in the sham fight asks the coded captain,** who is put in command of a copy of the game for one look. The first rule, written by hand, lost the fight. His words won ten fights of ten.
+- **A course ordered while she lay stopped with her sails spilled** left them spilled, and she did not move. That was a fault in the game and not in the lesson, and is mended for everybody (`filledFor` in `src/orders/orders.ts`).
+- **The strange sail is a friend.** A lesson in which she was not would be a fight, and he has not come to the guns yet.
+- **What people who know the thing would say** and the game could not read was found by trying a hundred lines of it: a yachtsman's, a novel-reader's and a gamer's. The lexicon reads them now. A point of sail ("a beam reach") is answered with a question, since the officer of the watch steers by the compass.
+
+**Played from the page, as four people** (2026-12-30, in Chromium with software drawing, which is slower than any player's machine). The times are from the opening of the page or the press on the menu:
+
+- *One who knows nothing of ships,* pressing the book's words and nothing else: from the menu to the first lesson's deck about 16 seconds; then *A word to your officers* 140 s, *A mile to the buoy* 100, *More sail, and less* 166, *Up the wind* 159, *Stop her there* 178, *The great guns* 240. He stumbled once: he read about the cask while it went by. The clock stops for him now.
+- *One who has read the novels,* in the new view, in his own words: "lay her close hauled on the starboard tack" and "steer for the waypoint" were not read, and are now. His play was stopped before its end, when his browser was found to be taking six of the machine's cores.
+- *One who has sailed:* the strange sail found and answered in about six minutes. "Where away?", "can you make her out" and "set a course to intercept her" were not read, and are now. And "chase her" was answered with the lugger's name, which nobody aboard could have known. That was a fault in every level, the career's too, and is mended (`called` in `src/orders/compile.ts`).
+- *One who plays simulations:* *Out and back* by the book in under four minutes; then his commission, from the menu to the deck of the first command in half a minute of pressing through its questions and four pages.
+
+These are plays by the agent that built it, who knew what to look for. No newcomer has played it.
+
+**Left:** "hail her" of a stranger, and "look at the buoy" typed and not pressed, are not read. The book in *Out and back* gives the whole of it to the master in three words ("sail the course"), which gets the player round and teaches him little.

@@ -143,6 +143,13 @@ export const LANDSMAN_WORDS: readonly LandsmanWord[] = [
     note: "We get her under way, sir.",
   },
   {
+    id: "gybe",
+    said: /^(?:gybe|jibe|gibe|gybe ho|jibe ho)(?: (?:her|now|ship|the ship))?$/,
+    sea: "wear",
+    word: "wear",
+    note: "A square-rigger wears, sir. It is the same turn, and takes a deal more room.",
+  },
+  {
     id: "cannon",
     said: /\bcannons?\b/g,
     sea: "guns",
@@ -158,7 +165,7 @@ export const LANDSMAN_WORDS: readonly LandsmanWord[] = [
   },
   {
     id: "shoot",
-    said: /^(?:shoot|fire|open fire|start (?:shooting|firing)|(?:fire|shoot) (?:the |our |all (?:the |our )?)?guns)$/,
+    said: /^(?:shoot|open fire|start (?:shooting|firing)|(?:fire|shoot) (?:the |our |all (?:the |our )?)?guns)$/,
     sea: "fire as they bear",
     word: "as they bear",
     note: "As they bear, sir: each gun goes off as it comes to point at her.",
@@ -193,6 +200,15 @@ export const LANDSMAN_ASKS: readonly LandsmanAsk[] = [
     question: "Turn her round, sir? Tack or wear?",
     word: "tack or wear",
     options: ["tack", "wear"],
+  },
+  {
+    // A point of sail: the course is asked for, since the officer of the watch steers by the compass (learning-the-ropes.md).
+    id: "point-of-sail",
+    said: /^(?:(?:steer|sail|run|go|bear away|turn|come|put|bring|get|fall off)(?: (?:her|us|the ship|onto|on to|on|to|into|off|away|down))* )?(?:a |an |the )?(?:beam reach|broad reach|close reach|reach|run|before the wind|down ?wind|(?:the )?wind (?:abeam|aft|astern|on the (?:beam|quarter)))$/,
+    question: "What course would you have, sir? I'll want it by the compass. (steer south)",
+    word: "course",
+    verb: "steer",
+    complete: (answer) => `steer ${answer.replace(/[.!?]+$/, "").replace(/^steer /i, "").trim()}`,
   },
   {
     // A turn to a side with no amount: how far.

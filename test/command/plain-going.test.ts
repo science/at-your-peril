@@ -25,7 +25,7 @@ describe("a newcomer's words", () => {
   const rows: [string, object][] = [
     ["sail north", { kind: "steer", course: { kind: "absolute", deg: 0 } }], ["go south east", { kind: "steer", course: { kind: "absolute", deg: 135 } }], ["sail to the west", { kind: "steer", course: { kind: "absolute", deg: 270 } }],
     ["hoist the sails", { kind: "shift-sail", by: "more" }], ["get moving", { kind: "under-way" }], ["resume course", { kind: "under-way" }], ["start sailing", { kind: "under-way" }],
-    ["fire the cannons", { kind: "fire", how: "as-they-bear" }], ["fire!", { kind: "fire", how: "as-they-bear" }], ["fire the guns", { kind: "fire", how: "as-they-bear" }],
+    ["fire the cannons", { kind: "fire", how: "as-they-bear" }], ["fire the guns", { kind: "fire", how: "as-they-bear" }],
     ["where am I?", { kind: "ask", about: "position" }], ["what can I do?", { kind: "ask", about: "task" }], ["help me", { kind: "ask", about: "task" }], ["I'm lost", { kind: "ask", about: "task" }],
   ];
   for (const [line, intent] of rows) it(line, () => expect(read(line)).toEqual(intent));
@@ -36,4 +36,29 @@ describe("a newcomer's words", () => {
     const w = world(), at = entryAt(w, { kind: "bearing", place: "red", bearing: 0, nm: 1 })!;
     expect([Math.round(at.x), Math.round(at.y)]).toEqual([1500, -500 - 1852]);
   });
+});
+
+/** One who sails, or has read of it, or commands ships in other games. */
+describe("other people's words for it", () => {
+  const same = (lines: string[], order: string) => { for (const l of lines) it(`${l}: ${order}`, () => { const want = read(order); expect(want, order).toHaveProperty("kind"); expect((want as { kind: string }).kind).not.toBe("no-order"); expect(read(l)).toEqual(want); }); };
+  same(["lay her close hauled on the starboard tack"], "full and by on the starboard tack");
+  same(["sail close hauled", "haul our wind", "haul to the wind", "point as high as you can", "head up as high as she'll go"], "full and by");
+  same(["prepare to tack", "helms alee", "lee ho"], "tack");
+  same(["gybe", "jibe"], "wear");
+  same(["tack towards the red buoy", "beat up to the red buoy", "plot a course to the red buoy", "lay in a course for the red buoy"], "make for the red buoy");
+  same(["reef the main"], "take in a reef");
+  same(["douse the topgallants", "strike the topgallants"], "take in the topgallants");
+  same(["stop next to the mark boat", "stop alongside the mark boat", "stop at the mark boat", "bring her up beside the mark boat", "stop near the mark boat"], "bring to by the mark boat");
+  same(["come left to 090", "turn to 90", "make your heading 90", "change course to 090"], "steer 90");
+  same(["all ahead full"], "make more sail");
+  same(["ahead slow"], "take in sail");
+  same(["pass the red buoy to starboard", "pass the red buoy on our right", "keep the red buoy to starboard"], "leave the red buoy to starboard");
+  same(["battle stations", "general quarters", "man the guns", "prepare for battle"], "beat to quarters");
+  same(["roll out the guns", "open the gunports"], "run out the guns");
+  same(["where's the wind?", "wind speed", "what's the wind doing?"], "how is the wind");
+  same(["how far to the red buoy?", "how long to the red buoy?"], "how far is the red buoy");
+  same(["go around the red buoy", "sail round the red buoy"], "round the red buoy");
+  same(["make it go faster", "set more sails"], "make more sail");
+  same(["wait here", "stay here"], "heave to");
+  it("a point of sail is asked about", () => { for (const l of ["beam reach", "run before the wind", "bear away onto a broad reach"]) expect(read(l), l).toMatchObject({ kind: "clarify", verb: "steer" }); });
 });

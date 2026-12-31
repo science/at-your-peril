@@ -336,6 +336,7 @@ const FRAMES: Frame[] = [
     phrases: ["make for", "steer for", "stand for", "head for", "lay a course for", "stand towards", "make towards", "beat up to",
       "return to", "go back to", "stand in for", "stand in to", "set course for", "set course to", "set a course for", "set a course to",
       "steer towards", "head towards"],
+    keepsHer: true,
     read: (rest, ctx) => {
       // A point given from a named place (J6's UAT): "stand in to a mile north of the cove".
       const off = findOffPlace(rest, ctx);
@@ -355,6 +356,7 @@ const FRAMES: Frame[] = [
     // Steer to meet a vessel under way where she will be (make-for-and-intercept.md).
     verb: "intercept",
     phrases: ["intercept", "cut off", "head off", "steer to intercept", "shape a course to intercept", "set a course to intercept"],
+    keepsHer: true,
     read: (rest, ctx) => target(rest, ctx, "Intercept what, sir?", (t) => ({ kind: "intercept", target: t })),
   },
   {
@@ -1094,6 +1096,8 @@ function step(by: SailChange, rest: RegExp) {
  * ("the buoy"), is a question back when the rest is short enough to be meant as a name.
  */
 function target(rest: string, ctx: ParseContext, ask: string, make: (id: string) => Intent): SlotResult {
+  // "Intercept her": the vessel in hand or named last, else the sail that has just been called (learning-the-ropes.md).
+  if (/^(?:her|that (?:ship|sail|vessel)|stranger)$/.test(rest)) { const her = herVessel(ctx) ?? ctx.sighted; if (her) return make(her); }
   if (rest === "") return { missing: ask };
   const id = parseMark(rest, ctx);
   if (id) return make(id);

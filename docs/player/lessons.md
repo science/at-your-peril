@@ -14,7 +14,9 @@ menu. In the ordinary game each is begun by its name: `npm start learn-talk`.
 3. **More sail, and less** (`learn-sail`): a race against a barge full of beer, and then it comes on to blow.
 4. **Up the wind** (`learn-tack`): the place no ship can point at, and the zigzag that gets you there.
 5. **Stop her there** (`learn-stop`): heaving to, and heaving to beside something.
-6. **The great guns** (`learn-guns`): quarters, a side run out, and a cask to fire at.
+6. **A place with nothing at it** (`learn-chart`): going below to the chart, and marking a place on it to be made for.
+7. **What ship is that?** (`learn-strange`): a sail in the haze, what the officers make of her, and her colours.
+8. **The great guns** (`learn-guns`): quarters, a side run out, and a cask to fire at.
 
 ## The book
 
@@ -23,7 +25,7 @@ that it is shut, and says only what is to be done. A click opens it, or **Alt+B*
 
 Open, it says what is best done now and why, and gives the words. Press the words and they go into
 the order line, where **Enter** gives the order. If something has gone amiss it says what, and what
-would have served. **Why?** tells you more.
+would have served. **Why?** tells you more. In the lessons the clock, if you have hurried it on, stops when there is something new for you to do.
 
 It goes by how the ship truly lies at that moment, and not by a list of steps. So you may do things in
 another order, or in your own words, or badly, and it will still be right about what to do next.

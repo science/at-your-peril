@@ -3,19 +3,26 @@
  * passed over or taken again, in any order. The words of the book follow docs/references/narrator-style-guide.md where they tell, and are a manual's where they
  * instruct: the landsman's word first, and the sea's beside it.
  */
-import { norm180, norm360 } from "../core/angles.ts";
+import { courseName, norm180, norm360, POINT, toRad } from "../core/angles.ts";
+import type { Pt } from "../core/relative.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { createObject } from "../objects/objects.ts";
 import { underWay } from "../objects/motion.ts";
 import { setGunTarget, wantedOut } from "../orders/firing.ts";
 import { stationOf } from "../orders/cabin.ts";
+import { colours as shown, showColours } from "../orders/colours.ts";
 import { gunsOf } from "../orders/guns.ts";
+import { knownOf } from "../orders/known.ts";
+import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
+import { addVessel, type Vessel, type World } from "../orders/world.ts";
+import { groundVelocity } from "../sailing/apparent.ts";
+import { LUGGER } from "../ship/classes/lugger.ts";
 import { judgeSail } from "../orders/judgement.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { perceive } from "../present/view.ts";
 import { presetArea, setSailArea } from "../ship/ship.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
-import { away, bearing, CABLE, far, goingAbout, hoveTo, inHand, making, mark, MILE, me, offBow, offWind, ordered, pointedAt, ranOn, sailWork, speedKn, spilled, tack, waitFor } from "./look.ts";
+import { away, bearing, CABLE, far, goingAbout, helmOrder, hoveTo, inHand, making, mark, MILE, me, offBow, offWind, ordered, pointedAt, ranOn, sailWork, speedKn, spilled, tack, waitFor } from "./look.ts";
 import { at, seaOf } from "./sea.ts";
 import type { Eye, Lesson, Page } from "./types.ts";
 
@@ -310,6 +317,87 @@ const CHART: Lesson = {
   ],
 };
 
+// ---- 7. A strange sail ----
+
+const HER = "stranger";
+const her = (e: Eye) => e.w.ships.find((v) => v.id === HER)!;
+const known = (e: Eye) => { const k = knownOf(me(e.w), HER); return k && k.lostAt === undefined ? k : null; };
+const herOff = (e: Eye): number => away(e.w, her(e).ship);
+/** What they call her, as they know her. */
+const byName = (e: Eye): string => (known(e)?.made?.rig === undefined ? "the strange sail" : "the lugger");
+const HAIL = 4 * CABLE;
+
+const goingBy = (v: Vessel, w: World): Pt => { const g = groundVelocity(v.ship, w.current); return { x: g.east, y: g.north }; };
+/** Whether the man at the masthead will see her within the half hour: she going on as she is, and we on the course that the helmsman has been given. */
+function willRaise(e: Eye): boolean {
+  const o = me(e.w).crew.helm.order, a = me(e.w).ship, b = her(e).ship, vb = goingBy(her(e), e.w), kn = knots(Math.max(speedKn(e.w), 6));
+  const va = o.kind === "course" ? { x: Math.sin(toRad(o.heading)) * kn, y: Math.cos(toRad(o.heading)) * kn } : goingBy(me(e.w), e.w);
+  for (let t = 0; t <= 1800; t += 60) if (Math.hypot(b.x - a.x + (vb.x - va.x) * t, b.y - a.y + (vb.y - va.y) * t) < 5 * MILE) return true;
+  return false;
+}
+/** The course to meet her at seven knots, on a point of the compass, and never nearer the wind than the ship will lie. */
+function courseToMeet(e: Eye): number {
+  const a = me(e.w).ship, b = her(e).ship, vb = goingBy(her(e), e.w), kn = knots(7);
+  let t = 0;
+  for (let i = 0; i < 20; i++) t = Math.hypot(b.x + vb.x * t - a.x, b.y + vb.y * t - a.y) / kn;
+  const to = bearing(e.w, { x: b.x + vb.x * t, y: b.y + vb.y * t }), off = norm180(to - e.w.wind.meanDir);
+  return norm360(Math.round((Math.abs(off) < 7 * POINT ? e.w.wind.meanDir + (off < 0 ? -7 : 7) * POINT : to) / POINT) * POINT);
+}
+
+const STRANGE: Lesson = {
+  id: "strange", title: "What ship is that?", about: "A sail, and nobody knows whose.",
+  opening: [
+    "There is a haze this morning, and in it, says the pilot boat, there is a lugger with a great many men on her deck, coming down from the north-east. Luggers with a great many men on their decks come out of Saint-Malo and take merchantmen. They also come out of Guernsey, and do the same to the French.",
+    "Look for her, go up to her, and find out which she is. She will be asking herself the same about you.",
+  ],
+  create: (seed) => {
+    const w = seaOf({ seed, heading: 90, wind: 0, kn: 13, preset: "plain sail", speedKn: 6 });
+    w.visibility = { clear: 7 * MILE };
+    const v = addVessel(w, { id: HER, cls: LUGGER, name: "Hirondelle", preset: "double-reefed lugs", heading: 200, speedKn: 4, ...at(70, 76), weatherliness: estimateWeatherliness(LUGGER, "double-reefed lugs", 13) });
+    v.nation = "british";
+    issueOrder(w, { kind: "steer", heading: 200 }, v);
+    return w;
+  },
+  // She answers his with hers, in no hurry.
+  then: { ours: (w) => { showColours(w.ships.find((v) => v.id === HER)!, "british"); } },
+  aims: [
+    { id: "ask", words: "When she is seen, ask what they make of her", met: (e) => !!known(e) && e.heard.some((h) => h.read && /\b(?:make of|make (?:her|out)|what|who|where|which|how|is she|friend|study|sight|identify)\b/i.test(h.line)) },
+    { id: "ours", words: "Come within half a mile of her, and show her your colours", met: (e) => !!known(e) && herOff(e) <= 5 * CABLE && shown(me(e.w)) === "british" && e.heard.some((h) => h.read && /\b(?:colours?|colors?|flag|ensign|jack)\b/i.test(h.line)) },
+    { id: "hers", words: "See what she shows you", met: (e) => known(e)?.made?.colours?.nation === "british" },
+  ],
+  book: (e) => {
+    const k = known(e), chasing = making(e.w, HER) || (inHand(e.w) && helmOrder(e.w)?.kind === "chase");
+    if (hoveTo(e.w) || spilled(e.w)) return UNDER_WAY;
+    if (!k && !chasing && !willRaise(e)) return {
+      say: `${knownOf(me(e.w), HER) ? "The haze has her again, and" : "She is out there in the haze, and"} you are not going the way to see her. She was seen in the north-east, going south-west. This is the course to fall in with her.`, line: `steer ${courseName(courseToMeet(e))}`,
+      more: "A ship that you cannot see is found by asking where she must have got to by now. The pilot boat's news is not an hour old.", topic: "orders",
+    };
+    if (!k) return waitFor(e, knownOf(me(e.w), HER) ? "She is lost in the haze. The master will keep on for where she was." : "There is nothing to see yet. A man sits at the top of the mainmast for this, and he will sing out. Hold on as you are.", "On a clear day a ship is seen from the deck some ten miles off, and from the masthead at nearly twice that. In haze neither sees far.");
+    if (!e.met.has("ask")) return {
+      say: "There she is, or something is. Ask what they make of her, and ask again as she comes nearer: they will know more each time.", line: `what do you make of ${byName(e)}?`, look: { id: HER, name: "her" },
+      more: "First she is a sail and nothing else. Then her masts can be counted, and that says what kind of vessel she is. Her colours come next, and her guns last. Hold down Tab for the glass, and you may study her yourself.", topic: "sight",
+      officer: { who: "master", words: "A sail, sir, and that's all I can swear to yet. Ask me again when she's nearer." },
+    };
+    if (e.met.has("ours")) return { ...waitFor(e, "Yours are up, and she has seen them. Watch for hers.", "Colours may be false. It was thought fair to come up to an enemy under his own flag, and shameful to fire a gun before you had put up the right one."), look: { id: HER, name: "her" } };
+    if (herOff(e) <= HAIL || (herOff(e) <= 5 * CABLE && !chasing)) return {
+      say: `She is ${far(e.w, her(e).ship)} off, and shows no colours. Show her yours. A ship that has seen a man-of-war's colours, and puts up none of her own, has as good as answered.`, line: "hoist our colours", look: { id: HER, name: "her" },
+      more: "Your colours are the ensign, at the stern. An honest vessel answers it with her own. You may show false ones too, in this game as in life, until the moment you fire.", topic: "colours",
+      officer: { who: "first-lieutenant", words: "Shall we show her our colours, sir? (hoist our colours)" },
+    };
+    if (chasing) return { ...waitFor(e, `You are going to her, and she is ${far(e.w, her(e).ship)} off.`, "To make for her is to point at her, and to go on pointing as she moves. To intercept her is to steer for the place where she will be, which is quicker if she holds her course."), look: { id: HER, name: "her" } };
+    return {
+      say: "Now go and see. The master will steer for where she is going to be, and not for where she is.", line: `intercept ${byName(e)}`, look: { id: HER, name: "her" },
+      more: "“Make for her” will do as well: he points the ship at her, and follows as she moves. It takes longer.", topic: "orders",
+      officer: { who: "master", words: `I'd steer to meet her, sir, and not follow her about. (intercept ${byName(e)})` },
+    };
+  },
+  rest: 6,
+  ending: [
+    "A bundle runs up to her peak and breaks out red, with the Union in the corner. She is out of Guernsey, and there are sixty men along her rail, every one of whom has now put down whatever he was holding. Her captain takes his hat off. He had thought you were French.",
+    "That was a friend. In the Channel, in 1796, you will not always be able to say so.",
+  ],
+};
+
 // ---- 9. The guns ----
 
 /** Goes by the cask as near as this (m), or as wide. */
@@ -376,6 +464,6 @@ const GUNS: Lesson = {
 };
 
 /** In the order in which each thing is wanted. */
-export const LESSONS: readonly Lesson[] = [TALK, BUOY, SAIL, UP, STOP, CHART, GUNS];
+export const LESSONS: readonly Lesson[] = [TALK, BUOY, SAIL, UP, STOP, CHART, STRANGE, GUNS];
 export const lessonOf = (level: string | null): Lesson | null => LESSONS.find((l) => lessonLevel(l.id) === level) ?? null;
 export type { Eye };

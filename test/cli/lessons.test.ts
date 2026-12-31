@@ -7,7 +7,7 @@ import { startLevel } from "../../src/cli/game.ts";
 import { bookOf } from "../../src/cli/learning.ts";
 import { playersMenu, playersSections } from "../../src/cli/players.ts";
 import { levelStore } from "../../src/cli/saves.ts";
-import { execute, submit, type Session } from "../../src/cli/session.ts";
+import { execute, submit, tick, type Session } from "../../src/cli/session.ts";
 import { LESSONS, lessonLevel } from "../../src/learn/lessons.ts";
 import { byTheBook } from "../learn/by-the-book.ts";
 
@@ -67,5 +67,51 @@ describe("a lesson", () => {
   it("what the officers are asked is answered as the book has it, in their own words", () => {
     const { s } = begin("learn-guns");
     expect(execute(s, "what do I do now?").join()).toMatch(/quarters/);
+  });
+});
+
+describe("said with no Jev to read it", () => {
+  it("a bare \"fire\" is asked which, and the answer is taken", () => {
+    const { s } = begin("learn-guns"), kind = (line: string) => execute(s, line).join(" ");
+    kind("beat to quarters"); kind("run out the guns");
+    expect(kind("fire!")).toContain("or a broadside, all together?");
+    expect(kind("a broadside")).not.toMatch(/don't understand|or a broadside/);
+    expect(kind("fire")).toContain("or a broadside, all together?");
+    expect(kind("as they bear")).not.toMatch(/don't understand|or a broadside/);
+  });
+  it.each(["what?", "huh?", "what can I say?", "what are my options?", "I don't understand"])("at a loss (%s), the book is read out", (line) => expect(execute(begin("learn-buoy").s, line).join(" ")).toContain("Write: make for the red buoy"));
+  it.each([["hello", /Good morning, sir/], ["who are you?", /sailing master/], ["well done", /: Sir\.$/], ["unpause", /Carry on/], ["ok", /: Sir\.$/], ["thanks", /: Sir\.$/], ["how does she lie?", /Her head/], ["lay her on the other tack", /Ready about/]])("%s", (line, said) => expect(execute(begin("learn-tack").s, line)[0]).toMatch(said));
+  it.each([["restart", "learn-buoy"], ["skip", "learn-sail"], ["I give up", ""]])("%s: where it takes him", (line, to) => { const { s } = begin("learn-buoy"); execute(s, line); expect(s.goOn).toBe(to); });
+  it("a line that nobody follows sends him to the book", () => expect(execute(begin("learn-buoy").s, "wibble the grockle").join(" ")).toContain("The book has words"));
+  it("\"the waypoint\" is the one marked last", () => {
+    const { s } = begin("learn-chart");
+    execute(s, "mark a waypoint a mile south of the mark boat");
+    expect(execute(s, "steer for the waypoint").join(" ")).toContain("Make for waypoint P");
+  });
+});
+
+describe("an officer's question, answered as people answer", () => {
+  it.each(["ok", "okay", "yes please", "sure"])("%s: he does it", (line) => {
+    const { s } = begin("learn-talk"); for (const line of ["what do I do now?", "get her under way", "x20"]) execute(s, line);
+    for (let i = 0; i < 12; i++) tick(s, 1);
+    expect(execute(s, "what do I do now?").join(" ")).toMatch(/Shall (?:I|we)/);
+    expect(execute(s, line).join(" ")).toMatch(/aye aye/i);
+  });
+});
+
+describe("a strange sail, spoken of", () => {
+  const raised = () => { const { s } = begin("learn-strange"); execute(s, "x20"); const said: string[] = []; for (let i = 0; i < 60 && !s.clock.paused; i++) said.push(...tick(s, 1)); return { s, said }; };
+  it("the clock stops as she is called, and the lookout's words come before any other", () => {
+    const { said } = raised(), n = said.findIndex((l) => /Sail ho/.test(l));
+    expect(n).toBeGreaterThanOrEqual(0);
+    expect(said.slice(0, n).join(" ")).not.toContain("The clock is stopped");
+  });
+  it.each(["chase her", "keep station on her", "match her speed", "intercept her", "make for her", "lay her aboard"])("\"%s\": he is told nothing of her name", (line) => {
+    const a = execute(raised().s, line).join(" ");
+    expect(a).not.toMatch(/Hirondelle|don't understand|what, sir/);
+    expect(a).toMatch(/strange sail/i);
+  });
+  it.each(["where away?", "is she French?", "what flag is she flying?", "can you make her out?", "friend or foe?", "how many guns has she?"])("\"%s\" is answered with what they know", (line) => {
+    expect(execute(raised().s, line).join(" ")).toMatch(/strange sail/i);
   });
 });

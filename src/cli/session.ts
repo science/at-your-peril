@@ -162,7 +162,7 @@ import { contextFor, herVessel, type ParseContext } from "../command/context.ts"
 import { findObject } from "../objects/objects.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
 import { lexiconWords } from "../command/lexicon.ts";
-import { findVessel, readDeck } from "../command/deck-lexicon.ts";
+import { findVessel, FIRE_WORD, readDeck } from "../command/deck-lexicon.ts";
 import { findMark } from "../command/slots.ts";
 import { normalise } from "../command/normalise.ts";
 import { tagsRead } from "../command/tags.ts";
@@ -631,6 +631,8 @@ function ticked(s: Session, wallSeconds: number): string[] {
   const wasPaused = s.clock.paused;
   advance(s.clock, wallSeconds);
   const extra = !wasPaused && s.clock.paused && s.clock.interrupt && !s.dayEnded ? [interruptPrompt(s)] : [];
+  // Said last, after what happened; and not at all when the officer of the watch has just asked for his orders.
+  if (s.learn?.stopped) { delete s.learn.stopped; if (!extra.length) extra.push("(The clock is stopped: there is something for you to do. The book has it.)"); }
   return drain(s, extra);
 }
 
@@ -731,7 +733,7 @@ export function execute(s: Session, line: string, reply?: Reply, answer?: ReplyK
 export function learn(s: Session, lesson: Lesson | null, passed?: (id: string) => void): void {
   s.learn = learning(lesson, passed);
   s.observers.push(() => { if (lookAt(s.learn!, s.clock)) { s.pending.push(...lessonDone(s)); pause(s.clock); }
-    else if (wanted(s.learn!, s.clock)) { pause(s.clock); s.pending.push("(The clock is stopped: there is something for you to do. The book has it.)"); } });
+    else if (wanted(s.learn!, s.clock)) { pause(s.clock); s.learn!.stopped = true; } });
 }
 /** The line just taken is part of what he has shown that he can do; and it may be the last of it. */
 function learnt(s: Session, line: string, t: number): string[] {
@@ -1040,7 +1042,7 @@ const SAIL_NOW = {
 };
 
 /** "Stop the clock", "start the clock": the game's own controls, in the words that are first thought of (T284). */
-const CLOCK = (typed: string): string => { const m = /^\s*(?:(stop|pause|hold|freeze)|(start|resume|restart|run|unpause)) (?:the )?(?:clock|time|game)\s*[.!]*\s*$/i.exec(typed); return m ? (m[1] ? "pause" : "resume") : typed; };
+const CLOCK = (typed: string): string => { if (/^\s*un-?pause\s*[.!]*\s*$/i.test(typed)) return "resume"; const m = /^\s*(?:(stop|pause|hold|freeze)|(start|resume|restart|run|unpause)) (?:the )?(?:clock|time|game)\s*[.!]*\s*$/i.exec(typed); return m ? (m[1] ? "pause" : "resume") : typed; };
 
 function runLine(s: Session, said: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
   const typed = CLOCK(said), line = given === undefined && answered === undefined ? slipsPutRight(s, typed) : typed;
@@ -1251,6 +1253,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       if (asked0 !== undefined) { s.clarified = asked0; if (kinds0) s.clarifiedKinds = kinds0; if (ways) s.clarifiedWays = ways; }
       return ESCALATE;
     }
+    // A bare "fire", with nobody to send it up to: asked which, as Jev asks (fixture fire-which).
+    if (understood?.unresolved && FIRE_WORD.test(understood.text)) understood = { ...understood, unresolved: false, reply: { kind: "clarify", verb: "fire", question: "As each gun bears, sir, or a broadside, all together?" } };
     const entry: CommandEntry = given && understood === null && !command ? { t: world.t, line: text, reply: given } : { t: world.t, line: text };
     s.history.push(entry);
     if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
@@ -2001,6 +2005,8 @@ function notUnderstood(s: Session, text: string, verbs?: string[]): string {
   // make of her?" and "signal the Marie-Jeanne to take course 150" were not).
   if (verbs?.length === 1 && verbs[0] === "steer" && STEER_LEAD.test(text)) return `Steer what course, sir? (${text.replace(/^\S+\s*/, "")})`;
   if (verbs?.length === 1 && verbs[0] === "make-sail" && SAIL_WORD.test(text)) return `No such sail plan, sir. Try: ${presets.join("; ")}`;
+  // In a lesson the words that will be understood are beside him (learning-the-ropes.md).
+  if (s.learn?.lesson && !s.learn.over) return "I don't understand, sir. (The book has words that I shall: press it, or Alt+B.)";
   return "I don't understand, sir. (help lists the orders)";
 }
 
@@ -2018,6 +2024,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (!asked && CARRY_ON.has(sessionWords(cmd, rest))) return true;
   if (STATUS_WORDS.includes(sessionWords(cmd, rest))) return true;
   if (stationWord(cmd, rest)) return true;
+  if (!asked && civility(s, [cmd, ...rest].join(" "))) return true;
   if (eraseWords(cmd, rest)) return true;
   if (cmd === "study" && rest.length > 0) return true;
   if (cmd === "directions" && (alone || (rest.length === 1 && /^\d+$/.test(rest[0]!)))) return true;
@@ -2218,6 +2225,7 @@ function civility(s: Session, said: string): string[] | null {
     return [spoken("master", `Good ${h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"}, sir. She's yours when you want her. ("what do I do now?")`)];
   if (/^(?:who are you|who's there|who is there|who is on deck|who's on deck|who are my officers|who am i talking to|what are your names|what is your name|what's your name)$/.test(words))
     return [spoken("master", "The sailing master, sir. I see to the sailing of her, and where she is."), spoken("first-lieutenant", "And I to the people and the guns, sir. Say what you want done, and it will find the man whose work it is.")];
+  if (/^(?:ok|okay|thanks|many thanks|well done|good|great|good work|good job|nice|nice work|sorry|my mistake|no thanks|never mind)(?: (?:sir|everyone|all|mr \w+))?$/.test(words)) return [spoken("officer-of-the-watch", "Sir.")];
   return null;
 }
 /** "go below", "below", "go on deck", "on deck": where the captain is to go (the-chart-table.md, model 1). */

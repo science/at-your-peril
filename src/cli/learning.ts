@@ -16,6 +16,8 @@ export interface Learning {
   met: Set<string>;
   /** What the book last wanted him to order, without its figures; null while it wants nothing. */
   asked?: string | null;
+  /** The clock has just been stopped for him, and it is not yet said. */
+  stopped?: true;
   /** In a fight, what the book makes of it (src/learn/fight.ts). */
   mind: Mind;
   /** When the last of its aims was met (game s), where there is something to be seen before he is told. */
@@ -77,11 +79,13 @@ export type LessonLine = { go: string } | { menu: true } | { know: true } | { re
 export function lessonLine(l: Learning, line: string, level: string): LessonLine | null {
   const said = line.trim().toLowerCase().replace(/[.!?]+$/, "");
   if (/^(?:(?:open|read) the book|the book|by the book|what does the book say)$/.test(said)) return { read: true };
-  if (/^(?:begin|start|do it|once) (?:it )?(?:again|over)$/.test(said)) return { go: level };
+  if (/^(?:(?:begin|start|do it|once|try) (?:it )?(?:again|over)|restart|restart (?:the |this )?lesson|reset)$/.test(said)) return { go: level };
   if (/^take command$/.test(said)) return { go: "career" };
-  if (/^(?:another lesson|leave the lesson|back to the beginning|leave)$/.test(said)) return { menu: true };
+  if (/^(?:another lesson|leave the lesson|i give up|back to the beginning|leave)$/.test(said)) return { menu: true };
   if (!l.lesson) return null;
-  if (/^(?:i know this|i know (?:that|it)(?: already)?|skip (?:this|it|the lesson))$/.test(said)) return { know: true };
+  // At a loss: the book is what answers him, and it is read out.
+  if (!l.over && /^(?:what|huh|eh|why|how|what now|now what|what can i (?:say|do|type|write|order)|what are my (?:options|choices)|what do i (?:say|type|write)|i (?:don't|do not) (?:understand|get it|know)|i'm stuck|hint)$/.test(said)) return { read: true };
+  if (/^(?:i know this|i know (?:that|it)(?: already)?|skip|skip (?:this|it|the lesson))$/.test(said)) return { know: true };
   if (/^(?:the )?next lesson$/.test(said)) { const n = after(l.lesson); return n ? { go: lessonLevel(n.id) } : { menu: true }; }
   if (/^(?:stay|stay (?:here|on deck)|sail on|stay and sail on)$/.test(said) && l.over) return { stay: true };
   return null;
