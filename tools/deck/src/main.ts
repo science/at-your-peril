@@ -12,6 +12,7 @@ import { briefPaper, ordersPage, ordersPaper } from "./orders-panel.ts";
 import { deck, goTo, keepDeck } from "./follow.ts";
 import { CHART, DECK, inWords, onSite } from "../../../src/present/place.ts";
 import { keep, kept } from "./kept.ts";
+import { wordsFor } from "./site.ts";
 import { asks, asRead, between, Sheet, waits, withoutPapers, type Paper, type SaidPaper } from "./paper.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, type P3, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
@@ -412,7 +413,7 @@ function send(line: string): void {
 
 function status(): void {
   const el = $("conn");
-  el.textContent = connected ? "on deck" : "no game: start it with npm start";
+  el.textContent = connected ? "on deck" : wordsFor("no game: start it with npm start", "the game has stopped: load this page again");
   el.className = connected ? "ok" : "bad";
 }
 

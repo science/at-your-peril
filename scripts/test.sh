@@ -37,6 +37,8 @@
 #                                runs two at a time)
 #                                (DECK_GPU=1: the graphics card draws and not the processor, for viz too;
 #                                DECK_WORKERS=N: that many files at once, a browser to each)
+#   ./scripts/test.sh site       build the public site (docs/design/the-public-site.md) and play it from a folder of a plain host, in a
+#                                browser. SITE_BROWSER=firefox or webkit for another; SITE_URL=<address> plays the one that is up
 #   ./scripts/test.sh command    the order parser against the commands fixture (offline, recorded)
 #   ./scripts/test.sh live       the same with live Jev calls, re-recording its answers, and Jev
 #                                on the first lieutenant's corpus (costs cents; needs keys in
@@ -141,6 +143,7 @@ gate_needs() {
     deck) # A browser to each worker: one, unless DECK_WORKERS says more (the test worker on the host). The card drawing, 1.5 GB at most (2026-12-25).
       [ "${DECK_GPU:-}" = "1" ] && each=1536 || each=2304
       printf '%s\n' --mb $(( each * ${DECK_WORKERS:-1} )) --cores $(( 3 * ${DECK_WORKERS:-1} )) --label "the deck's browser test" ;;
+    site) printf '%s\n' --mb 2304 --cores 3 --label "the public site's browser test" ;;
     traffic) ;; # reads a few small files
     escorts) ;; # asked for nothing here: the tool shares its games among workers and asks the gate itself (T173 part 4)
     golden | bench | profile | keeper | ways | stages | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
@@ -462,6 +465,11 @@ case "$mode" in
     npx vite build --config tools/scene/vite.config.ts --logLevel warn
     named=("${@:2}"); [ ${#named[@]} -gt 0 ] || named=(test/deck/e2e test/deck/fine-e2e.test.ts)
     DECK_E2E=1 vitest --maxWorkers="${DECK_WORKERS:-1}" "${named[@]}"
+    ;;
+  site)
+    # The live site needs no building.
+    [ -n "${SITE_URL:-}" ] || npm run --silent site:build
+    SITE_E2E=1 vitest --maxWorkers=1 test/site "${@:2}"
     ;;
   trials)
     vitest test/trials

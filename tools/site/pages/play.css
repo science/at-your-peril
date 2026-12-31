@@ -1,0 +1,38 @@
+/* The page the game is played in: a thin bar at its head, the game beneath, and the papers that the bar lays over it (as the deck's own paper is: tools/deck/src/style.css, #paper). */
+html, body { height: 100%; overflow: hidden; background: #0f1517; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+body > header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 3px 14px 4px; background: var(--deep); font-size: 15px; line-height: 1.4; }
+header a, header button { padding: 0; border: 0; background: none; color: var(--mist); font: inherit; text-decoration: none; cursor: pointer; }
+header a:hover, header button:hover { color: var(--canvas); text-decoration: underline; }
+nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+main { position: relative; min-height: 0; }
+iframe { display: block; width: 100%; height: 100%; border: 0; }
+#waiting { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem; padding: 2rem; background: #0f1517 url("scene/stills/mem-daybreak.webp") 30% 40% / cover; background-blend-mode: multiply; background-color: #47565a; text-align: center; }
+#waiting[hidden], #unkept[hidden] { display: none; }
+#waiting p { margin: 0; max-width: 34rem; text-shadow: 0 1px 6px #000, 0 0 18px #000; }
+#stage { font-size: 1.7rem; line-height: 1.2; }
+#more:empty { display: none; }
+progress { width: min(20rem, 70vw); height: 6px; border: 0; background: rgba(0, 0, 0, 0.55); accent-color: var(--dawn); appearance: none; }
+progress::-webkit-progress-bar { background: rgba(0, 0, 0, 0.55); }
+progress::-webkit-progress-value { background: var(--dawn); }
+progress::-moz-progress-bar { background: var(--dawn); }
+progress[hidden] { display: none; }
+#again { padding: 0.35rem 1.6rem 0.42rem; border: 1px solid #b4543f; background: var(--rail); color: #fff6e4; font: inherit; font-size: 1.15rem; cursor: pointer; }
+#unkept { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: min(36rem, 90vw); margin: 0; padding: 6px 14px; background: #efe4c4; color: #1c1610; font-size: 15px; line-height: 1.35; pointer-events: none; }
+
+#paper { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 60px); padding: 0; overflow: auto; background: #efe4c4; color: #1c1610; border: 2px solid #d8b45a; border-radius: 6px; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); font: 18px/1.45 Fell, Georgia, serif; }
+#paper::backdrop { background: rgba(10, 15, 17, 0.55); }
+#paper h2 { margin: 0; padding: 14px 52px 10px 28px; border-bottom: 1px solid #b9a77a; font-size: 1.35rem; }
+#paper .text { padding: 14px 28px 22px; }
+#paper p { margin: 0 0 12px; }
+#paper .shut { position: absolute; top: 8px; right: 12px; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: #6b5a34; font: 24px/1 Georgia, serif; }
+#paper button, #paper select { font: inherit; cursor: pointer; }
+#paper .text button { padding: 5px 14px 7px; border: 1px solid #a5884a; border-radius: 3px; background: #f6efd9; color: #1c1610; }
+#paper .text button:hover { background: #fffaf0; }
+#paper .doing { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+#paper .said { font-style: italic; color: #4c4232; }
+#paper .said:empty { display: none; }
+#paper select { max-width: 100%; padding: 3px 6px; background: #f6efd9; border: 1px solid #a5884a; color: #1c1610; }
+#paper details { margin: 12px 0; }
+#paper summary { cursor: pointer; color: #6b3d0c; }
+#paper pre { max-height: 32vh; overflow: auto; margin: 8px 0 0; padding: 8px; background: #f6efd9; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

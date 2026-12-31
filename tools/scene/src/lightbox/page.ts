@@ -6,6 +6,7 @@ import { BOOKS } from "../../../../src/exercise/books/index.ts";
 import { bookNamed } from "../../../../src/exercise/council-trials.ts";
 import { begin, frameOf, paintingsAt, play as playSaid, type Book, type Drawn, type Play, type Said } from "../../../../src/exercise/lightbox.ts";
 import { deck, goOn } from "../../../deck/src/follow.ts";
+import { wordsFor } from "../../../deck/src/site.ts";
 import { freshHere } from "../stills.ts";
 import { OwnWords } from "./own.ts";
 import { $, query, Stage } from "./stage.ts";
@@ -23,7 +24,7 @@ let said = at0?.said ?? [];
 const all = [...new Set(Object.values(book.gallery).flat())], next = (want: readonly string[], at: string) => freshHere(want, album.had, paintingsAt(book, at));
 const from = (all: readonly Said[]): Play => playSaid(begin(book, facts, at0?.names), all);
 let play: Play = from(said);
-const NOT_NOW = "No scene is open in the game just now. When you come to one, the game says so, and this page plays it.", GOES_ON = "Go back to the terminal: the game goes on there.";
+const NOT_NOW = "No scene is open in the game just now. When you come to one, the game says so, and this page plays it.", GOES_ON = wordsFor("Go back to the terminal: the game goes on there.", "Load this page again, and the game will go on.");
 const closed = (words: string) => { $("card").classList.remove("gone"); $("begin").hidden = true; $("days").replaceChildren(); $("notice").textContent = words; };
 
 /** The scene is over in the game: on to wherever he is now. */

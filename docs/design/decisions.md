@@ -12,6 +12,18 @@ The user, before going to bed: "I think you can put on your immediate roadmap bu
 - **The plan** is `boarding-while-fighting.md`: a fight on deck that moves from place to place, before any physics of the ships. It waits on the user's six questions, none of which stops its steps B1 to B5.
 - **Decided in the writing of it:** realism first. Every estimate is written down before it is measured. Half the small-ship cases are held back as a check, and nothing is moved to make boarding quicker for mission 3.
 
+## 2026-12-30: the game on a public page
+
+The user: "I'd like you to build a system for play remotely - likely through github.io as a site - science.github.io/at-your-peril which would load the game locally for anyone who visits it, and loads assets from there or the github repo directly as it needs them? So I just point players there and they can play the game? If so, then a simple build process and landing page will be needed. [...] You have authorization from me to deploy to that github.io domain/url path from this repo if you can get that far. Try to play through the initial experience fully online [...] try to figure out how to develop this into a playable 2 mission demo in public as I think we're close to that stage (with a training set of learning levels in advance)."
+
+Decided in the building of it (`the-public-site.md`):
+
+- **The word covers that address and no other:** no other host, account or repository, and nothing changed in the repository's settings but Pages turned on.
+- **It is published by hand,** by one command, and never by a landing.
+- **The program is run whole in the browser,** and not a second game made for it. What differs is behind `--players`.
+- **Nothing is sent.** There is no server, no key and no counting of visitors. A save and a record of a game are files that the player keeps or gives.
+- **What goes out is a list,** and the build fails on anything that is not on it.
+- **The page says that the pictures were made with 3D figures and AI tools,** and names nobody as the maker.
 ## 2026-12-30: what mission 2 is worth, in levels (T295, the user)
 
 Each of the two things that the mission asks for comes to nothing, enough, what was asked, or more than anybody hoped: the men off the beach by the hurt (80, 120) and by everybody (180), and the raids by one tried without loss and the ship shown, one battery, two batteries. Captain d'Auvergne and Sir Edmund Carrow weigh them three to one for the men, and the rest of the service three to one for the raids. So Sir Edmund, who until now went by the raids, goes with d'Auvergne. The result of the mission is his. No level is ever shown. `the-night-joined.md`, "The two esteems".

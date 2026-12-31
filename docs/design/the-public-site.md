@@ -1,0 +1,41 @@
+# The public site
+
+The game played by anybody who opens https://science.github.io/at-your-peril/ , with nothing to install and nobody's machine behind it. The user's word for it, 2026-12-30, is in `decisions.md`. The study it comes from is `sharing-the-game.md`.
+
+## To publish it
+
+```
+gh workflow run site.yml
+```
+
+That starts `.github/workflows/site.yml` on GitHub: it takes `main` as it is there, builds the site and puts it up, in two or three minutes. `gh run watch` follows it. Nothing else publishes: a landing does not, since `main` moves all day and a player's game should not change under him by accident. Built files are never in git.
+
+To see it first at home: `npm run site:build`, then `npx tsx test/site/serve.ts`, which serves it at http://127.0.0.1:5650/at-your-peril/ as GitHub would. To test it in a browser: `./scripts/test.sh site` (Chromium; `SITE_BROWSER=firefox` or `webkit`; `SITE_URL=<address>` for the one that is up). Staging does not run it.
+
+## How it works
+
+- **The program is the program.** `src/cli/main.ts`, the one that `npm start` runs, is run whole in a web worker, which is a second thread that a page may have. Nothing in the game knows of it. What it asks of Node (files, a server, the terminal) is given by small stand-ins in `tools/site/shims`.
+- **The page round it** (`tools/site/play`, `src/shell.ts`) starts the worker and shows the game's own pages, the deck and the scenes, in a frame. Where one of them would call the server, `pages/page.js`, which the build puts first in each, passes the call to the worker instead.
+- **Any address is reckoned from where the page is,** by `onSite` in `src/present/place.ts`, so the same pages work at the root of `npm start` and in a folder of a host.
+- **The deck and scene pages say "terminal" at home and something else here:** `wordsFor` in `tools/deck/src/site.ts`.
+- **What can be opened** is a fixed list (`LEVELS` in `src/asked.ts`): the menu, or `play/?level=out-and-back` and its like. The program is always started with `--players --offline --keep-day`. No key is in it, and it asks nothing of any other host.
+- **`--players`** is the menu, the help and the words for somebody who has only the pages (`src/cli/players.ts`).
+
+## What goes out
+
+`tools/site/gather.ts` holds a list of the files that may be in the site, by name and pattern. The build fails, and writes nothing, if there is a file that is not on it, or if any file holds a machine's path, an email address (but that of a font's maker, in its licence) or anything shaped like a key. There are no source maps, journals, saves, papers or god view. To let something new out, add it to the list.
+
+## What is kept
+
+- **In the player's browser alone,** in an IndexedDB store named `at-your-peril:game`. Every page at science.github.io shares one origin, so all our names begin `at-your-peril:`, no store is ever cleared whole, and a page of another project there could read a save. Those are the same maker's. There is no service worker.
+- **A day at sea** is kept as the orders given since the level began, with the saves as they were then (`src/cli/kept-day.ts`). On the next opening they are given again, which brings the same day back exactly, because the game plays the same from the same orders. It takes some seconds after a long day, and the page says so. A game made by another build may not come out the same. It is then not taken up: he is told that the day is lost, and that the career stands where it stood that morning.
+- **One game is open at a time,** by a lock that the browser keeps. A second tab says so, and offers to take the game.
+- **Saves** puts everything in a file and takes it back. **Give this game to its maker** puts the record of one game (the lines typed and what was made of them) in a file, once he has read what is in it. Nothing is sent by either.
+
+## Credits
+
+`pages/credits/index.html` has the attributions in words, and the build puts every notice in whole below them: those of the deck and the scenes (`public/NOTICES.txt` of each), the harbour's sources, the fonts' licence, and that of each package in the program, found as it is built. A new package's licence therefore comes in by itself. A new source of data or pictures does not, and must be written there.
+
+## Left
+
+See the end of the handoff entry, and T296 (the mathematics that differ between browsers).

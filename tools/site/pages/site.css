@@ -1,0 +1,47 @@
+/* The public site's own pages (docs/design/the-public-site.md): the way in, and the credits. The colours are the painting's: the water, the rail's red, the canvas, the dawn. */
+@font-face { font-family: Fell; src: url("scene/fonts/IMFeENrm28P.ttf"); font-display: swap; }
+@font-face { font-family: Fell; font-style: italic; src: url("scene/fonts/IMFeENit28P.ttf"); font-display: swap; }
+:root { --water: #1b2629; --deep: #131b1e; --canvas: #e9dfc8; --mist: #a9b6b3; --rail: #8a2f24; --dawn: #dba766; }
+* { box-sizing: border-box; }
+html { background: var(--water); color: var(--canvas); font: 20px/1.55 Fell, "Iowan Old Style", Georgia, serif; }
+body { margin: 0; }
+a { color: var(--dawn); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--dawn); outline-offset: 3px; }
+h1, h2 { font-weight: normal; line-height: 1.05; }
+
+.way-in { position: relative; min-height: min(100vh, 62vw); display: grid; align-items: end; justify-items: end; padding: 4vw 5vw; background: var(--deep) url("scene/stills/mem-daybreak.webp") 30% 40% / cover no-repeat; }
+.way-in::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, rgba(19, 27, 30, 0.74) 8%, rgba(19, 27, 30, 0.6) 36%, rgba(19, 27, 30, 0) 62%), linear-gradient(to top, var(--water), rgba(27, 38, 41, 0) 26%); }
+.way-in > div { position: relative; width: min(30rem, 100%); }
+.way-in h1 { margin: 0 0 1.4rem -0.04em; font-size: clamp(3.4rem, 8.2vw, 7.4rem); line-height: 0.88; letter-spacing: -0.015em; }
+.way-in p { margin: 0 0 1.1rem; }
+.play { display: inline-block; margin: 0.5rem 0 0.9rem; padding: 0.42rem 2.6rem 0.5rem; background: var(--rail); color: #fff6e4; font-size: 1.5rem; text-decoration: none; border: 1px solid #b4543f; }
+.play:hover { background: #a23a2c; }
+.way-in .small { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--mist); }
+.no-keys { display: none; }
+@media (hover: none) and (pointer: coarse) { .no-keys { display: block; } }
+
+.formula { margin: 0; padding: 5.5rem 5vw 5rem; font-size: clamp(1.7rem, 3.7vw, 3.3rem); line-height: 1.16; }
+.formula blockquote { margin: 0 0 1.2rem; max-width: 25em; font-style: italic; text-indent: -0.42em; }
+.formula figcaption { max-width: 34rem; font-size: 1rem; line-height: 1.5; color: var(--mist); }
+
+.told { columns: 25rem 2; column-gap: 5vw; padding: 3.6rem 5vw 2rem; background: var(--deep); }
+.told section { break-inside: avoid; padding-bottom: 3rem; }
+.told h2 { margin: 0 0 0.8rem; font-size: 1.75rem; }
+.told p { margin: 0 0 0.9rem; max-width: 33rem; }
+.foot { padding: 1.6rem 5vw 2.4rem; font-size: 0.88rem; color: var(--mist); background: var(--deep); border-top: 1px solid #2f3e41; }
+.foot p { margin: 0; }
+
+.credits { max-width: 46rem; padding: 3.5rem 5vw 5rem; }
+.credits h1 { margin: 0.6rem 0 2rem; font-size: clamp(2.6rem, 6vw, 4rem); }
+.credits h2 { margin: 2.8rem 0 0.7rem; font-size: 1.6rem; }
+.credits p, .credits li { overflow-wrap: anywhere; }
+.credits ul { padding-left: 1.1em; }
+.credits li { margin-bottom: 0.7rem; }
+.credits details { margin: 0.7rem 0; }
+.credits summary { cursor: pointer; color: var(--dawn); }
+.credits pre { max-height: 60vh; overflow: auto; padding: 1rem; background: var(--deep); color: var(--mist); font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .way-in { min-height: 100svh; background-position: 38% 0; background-size: auto 56svh; }
+  .way-in::before { background: linear-gradient(to top, var(--water) 46%, rgba(27, 38, 41, 0.72) 62%, rgba(27, 38, 41, 0) 88%); }
+  .formula { padding-block: 3.5rem 3rem; }
+}

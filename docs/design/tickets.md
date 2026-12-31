@@ -18,6 +18,12 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 ## Underway (handed out 2026-12-19, during the UAT)
 
 
+### T296. The same sums in every browser (from `sharing-the-game.md`, 2026-12-30) *Not begun.*
+
+`Math.sin`, `cos`, `atan2`, `exp`, `pow` and their like are left by the language to each browser, and the last digit differs between Chromium, Firefox and Safari. The game plays the same from the same orders only while the sums are the same. So a record that a player gives us from Firefox may not play the same here in Node, a save carried from one browser to another in the middle of a day at sea may bring back a different day, and the same may follow when a browser is updated. The career is not touched by it: only the replay of a day.
+
+To do: one module of our own for these functions, in `src/core`, used by everything the world step calls; a test that nothing in the engine calls `Math`'s; and a test that the first command played in the three browsers gives one hash. It changes the game in its last digits, so every sail table is made again with it (`ENGINE_VERSION`) and the golden baselines are taken anew. It costs some speed: measure with `./scripts/test.sh bench`. One worker, with nobody else in the engine.
+
 ### T295. What mission 2 is worth, in levels (the user, 2026-12-30) *Built.*
 
 "adequate", "par/good" and "extraordinary" for the men brought off and for the raids, and two weights: d'Auvergne and Sir Edmund three to one by the men, the rest of the service three to one by the raids. The user's words and the rule: `the-night-joined.md`, "The two esteems". Chosen without the user, and told: guns spiked or a prize alone are enough; Sir Edmund's regard falls one step when the result is nothing.

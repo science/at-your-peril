@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At Your Peril</title>
+<link rel="stylesheet" href="../site.css" vite-ignore>
+<link rel="stylesheet" href="../play.css" vite-ignore>
+</head>
+<body>
+<header>
+  <a href="../">At Your Peril</a>
+  <nav>
+    <button type="button" id="saves">Saves</button>
+    <button type="button" id="give">Give this game to its maker</button>
+    <a href="../credits/" target="_blank" rel="noopener">Credits</a>
+  </nav>
+</header>
+<main>
+  <iframe title="The game" allow="fullscreen; autoplay"></iframe>
+  <div id="waiting" role="status">
+    <p id="stage">Fetching the game</p>
+    <progress id="come" max="1"></progress>
+    <p id="more"></p>
+    <button type="button" id="again" hidden></button>
+  </div>
+  <p id="unkept" hidden></p>
+</main>
+<dialog id="paper" aria-labelledby="paper-title"><button type="button" class="shut" aria-label="Put it away">&times;</button><h2 id="paper-title"></h2><div class="text"></div></dialog>
+<noscript><p>The game is a program that runs in this page, and wants JavaScript switched on.</p></noscript>
+<script type="module" src="../src/shell.ts"></script>
+</body>
+</html>

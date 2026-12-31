@@ -8,6 +8,7 @@ import type { ChartPlace } from "../../../../src/exercise/week-chart.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import { deck as deckAt, goOn } from "../../../deck/src/follow.ts";
 import { keepInTab, keptInTab } from "../../../deck/src/kept.ts";
+import { wordsFor } from "../../../deck/src/site.ts";
 import { keyed, legList, lettered, offer, orderLine, placeWords as planPlace, theirPlans } from "./plan.ts";
 import { Sheet } from "./sheet.ts";
 import { HourStrip } from "./strip.ts";
@@ -15,7 +16,7 @@ import { choiceWords, openedAt, stampOf, thingsBeside } from "./words.ts";
 
 const $ = (id: string) => document.getElementById(id)!;
 function el(tag: string, words = "", cls = ""): HTMLElement { const e = document.createElement(tag); e.textContent = words; if (cls) e.className = cls; return e; }
-const AWAY = "The chart is put away. If the day is yours to sail, she is on deck; if not, the game goes on at the terminal.";
+const AWAY = `The chart is put away. If the day is yours to sail, she is on deck; if not, ${wordsFor("the game goes on at the terminal", "load this page again, and the game will go on")}.`;
 
 let at: WeekAt | null = null, shown = "", chosen: string | null = null, sending = false;
 const sheet = new Sheet($("sheet") as HTMLCanvasElement, (id) => choose(id));

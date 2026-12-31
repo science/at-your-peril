@@ -1,0 +1,38 @@
+# The public site of the game, https://science.github.io/at-your-peril/ (docs/design/the-public-site.md). Built from main and published by GitHub's own Pages, so that no built file is
+# ever in git. Started by hand and never by a push, since main moves all day:
+#   gh workflow run site.yml
+name: Publish the site
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # It stops of itself if anything is in the site that is not to be public (tools/site/gather.ts).
+      - run: npm run site:build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: tools/site/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

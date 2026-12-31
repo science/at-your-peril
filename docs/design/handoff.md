@@ -21,6 +21,12 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Why:** a player on the public site has no Jev. Of 2,546 lines in the user's own journals, 257 different ones could be read by Jev alone; now 100 fewer or so, and most of those left name a ship not yet in sight where the scan opened the level, are the game's own controls, or are slips of the fingers.
 - **`src/command/habits.ts`** (`HABITS`): a table of whole wordings ("set all the sails she'll bear", "set speed 4 knots", "switch to grape", "put a shot over her bow") and the order each stands for. `freeWords` tries them last, and takes one only if the lexicon then reads it whole. A row that names a ship is taken only of a ship he can speak of. They are read before Jev is asked, so they cost nothing with Jev either.
 - **To add one:** a row there and a line in `test/command/habits.test.ts`.
+## The public site (`the-public-site.md`, 2026-12-30)
+
+- **Built:** `tools/site` (the build, the stand-ins for Node, the page round the game, the way in, the credits), `.github/workflows/site.yml`, started by hand. `--keep-day` (`src/cli/kept-day.ts`): the day at sea kept as it is played and taken up again. `onSite` (`src/present/place.ts`) for every address a page makes; `tools/deck/src/kept.ts` for what a page keeps in the browser.
+- **For whoever adds a page or a picture:** no address may begin with `/`, or it works at home and not on the site. A new kind of file must be put on the list in `tools/site/gather.ts`, or the site will not build. A new Node function used by the game needs its stand-in in `tools/site/shims`, or a line there that says it is not to be had.
+- **Tests:** `test/site`, `test/cli/kept-day.test.ts`, and in a browser `./scripts/test.sh site`.
+- **Found and not mended:** the lines that the captain rules on the chart himself are kept only while the program runs, so that they are gone when the page is loaded again. Two scenes have a card in place of a picture not yet painted.
 
 ## Ships that are solid (B3 of `boarding-while-fighting.md`, 2026-12-30), behind `--boarding`
 
