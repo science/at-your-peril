@@ -110,11 +110,11 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 - **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
 - **Done when** the review is written and landed, and it says plainly what was not played.
 
-### T290. The week planned on the chart (the user, 2026-12-30) *Being built.*
+### T290. The week planned on the chart (the user, 2026-12-30) *WP1 to WP4 and WP6 built 2026-12-30 (`the-weeks-plan-as-built.md`); WP5 being built.*
 
 `the-weeks-plan.md` has the user's words, the answers and the steps. The week goes by hours and not by three choices. The captain lays off legs on the chart: sail, look at the landing, wait for the dark, land, take them off, sail on. The passages and the waits are reckoned for him, and a strip shows the days, the nights and what is left. WP6 (he was at Erquy as a volunteer) is small and is done by the lead. WP7 (the fishing jetty) comes last.
 
-### T289. All her boats, in the pool and in a raid, by one rule (the user, 2026-12-30) *Being built.*
+### T289. All her boats, in the pool and in a raid, by one rule (the user, 2026-12-30) *Built 2026-12-30; as built and measured, `all-her-boats.md`.*
 
 The user: "How can we send 70 men on a raid with two boats, if we could only pull off 20 royalists in one (presumably with 8 sailors on the oars) and 6 in the other"; and then: "If I had four boats available for the pool then why wouldn't I have used all four boats for the pool? It seems like maybe this smaller sloop should only have two boats? Or historically would four have been right ... If there's a smaller launch, we should use it in the pool and it makes the mission easier."
 
@@ -130,7 +130,9 @@ The user: "How can we send 70 men on a raid with two boats, if we could only pul
 
 4. **The raid, answered by interview the same day:** "57 in one trip, but more royalists make up the total group and fewer sailors. The raids are scaled to make them about the same difficulty as now when faced with 57 soldiers." So no second trip. The first lieutenant says why.
 
-### T288. Our boats seen, and at work in the world (the user, 2026-12-30) *Being built.*
+**Found after it was built, for the user to judge.** Every boat towed in saves only about six minutes on the launch's first load, and nothing by the end: three boats need three rounds for a hundred and twenty men, towed or not. A captain who only says yes to the first lieutenant now brings off all of them (64 before), by about a quarter past six. What a good captain wins is up to an hour, by sending the boats before the light. Asked of the user, 2026-12-30.
+
+### T288. Our boats seen, and at work in the world (the user, 2026-12-30) *Built 2026-12-30.*
 
 The user, playing the pilot's channel: "we need to develop the system for seeing the jolly boat as an object in the world. The cutter and jolly boat should be rendered as full fledged 3d objects just like ships and we should see them interact with the world (wind, sea, shore). They should have oars/sweeps that can pull them into the wind or turn them quickly, when needed too."
 
