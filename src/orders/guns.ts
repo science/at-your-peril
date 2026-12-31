@@ -46,6 +46,7 @@ import type { Fall } from "./shot.ts";
 import type { Shot } from "./firing.ts";
 import { billFor, type QuarterBill } from "../crew/quarter-bill.ts";
 import { nerveSkill, nerveWork } from "../crew/company.ts";
+import { roomToWork } from "./soldiers.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { maskedByWreck } from "./wreck.ts";
 import { stepChasers, type ChasePort } from "./chasers.ts";
@@ -359,8 +360,8 @@ function paceAt(v: Vessel, st: GunsState, g: GunSpec, drill: number, t?: number)
   // Men gone below as a crew breaks (K2) are gone from the gun; a guard at the hatchways holds some of them.
   const men = crewPace(v.nerve ? Math.round((st.men?.[crew] ?? full) * nerveWork(v.nerve, crew)) : st.men?.[crew] ?? full, full);
   if (men === null) return null;
-  const tired = t !== undefined && v.sweeps?.tired ? v.sweeps.tired[crew] : undefined;
-  return tired !== undefined && t! < tired ? (men * drill) / TIRED_LOADING : men * drill;
+  const tired = t !== undefined && v.sweeps?.tired ? v.sweeps.tired[crew] : undefined, room = v.soldiers ? roomToWork(v) : 1; // soldiers on deck are in the way (B8)
+  return (tired !== undefined && t! < tired ? (men * drill) / TIRED_LOADING : men * drill) * room;
 }
 
 const FULL_CREWS = new WeakMap<QuarterBill, Record<string, number>>();

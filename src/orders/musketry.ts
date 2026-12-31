@@ -6,10 +6,12 @@
 import { Rng } from "../core/rng.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { gunsWait } from "./boarding.ts";
+import { seenAt } from "./boarding-mind.ts";
 import { casualtiesOf, noteStruck } from "./damage.ts";
 import { armedEnemy } from "./enemies.ts";
 import { menAt, strikeMan } from "./parties.ts";
 import { atQuarters, enemiesInSight } from "./quarters.ts";
+import { fitSoldiers, inMusketsWay, seaLegs, strikeSoldiers } from "./soldiers.ts";
 import { gapBetween } from "./solids.ts";
 import type { GameEvent } from "./types.ts";
 import { seedFor, type Vessel, type World } from "./world.ts";
@@ -57,9 +59,12 @@ export function stepMusketry(world: World, dt: number): GameEvent[] {
   const told: GameEvent[] = [], me = world.ships[0]!;
   for (const v of world.ships) {
     if (v.cls.boat || !hasOpened(world, v) || v.rulings?.beaten || !atQuarters(world, v)) continue;
-    const n = muskets(v);
+    // Soldiers at her rail fire with the marines, as well as landsmen can (soldiers.ts).
+    const n = muskets(v) + (v.soldiers?.at === "rail" ? fitSoldiers(v) * seaLegs(world.sea.waveHeight) : 0);
     if (n < 1) continue;
-    const near = enemiesInSight(world, v, { madeOut: true }).filter((o) => armedEnemy(world, v, o)).map((o) => ({ o, gap: gapBetween(v, o) })).filter((x) => x.gap <= MUSKET_REACH).sort((a, b) => a.gap - b.gap)[0];
+    // Another ship's marines do not find ours among their enemies (`enemiesInSight` leaves her out), and have never fired on her: put right only where it is asked for (B8, "Found").
+    const back = v !== me && world.marinesFireBack && seenAt(world, v, me) !== null ? [me] : [];
+    const near = [...enemiesInSight(world, v, { madeOut: true }), ...back].filter((o) => armedEnemy(world, v, o)).map((o) => ({ o, gap: gapBetween(v, o) })).filter((x) => x.gap <= MUSKET_REACH).sort((a, b) => a.gap - b.gap)[0];
     if (!near) continue;
     const st = (world.musketry ??= { dice: new Rng(seedFor(world.rng, "musketry")), opened: {} }), key = `${v.id}:${near.o.id}`;
     if (!st.opened[key]) {
@@ -69,6 +74,8 @@ export function stepMusketry(world: World, dt: number): GameEvent[] {
     const x = (n * VOLLEYS * hitShare(near.gap) * EVERY) / 60, hits = Math.floor(x) + (st.dice.next() < x - Math.floor(x) ? 1 : 0);
     for (let i = 0; i < hits; i++) {
       const who = onDeck(near.o).filter(([, men]) => men > 0);
+      const troops = near.o.soldiers ? inMusketsWay(near.o) : 0;
+      if (troops && st.dice.next() * (troops + who.reduce((s, [, men]) => s + men, 0)) < troops) { strikeSoldiers(world, near.o, 1); continue; }
       if (!who.length) break;
       const [id] = who[st.dice.weighted(who.map(([, men]) => men))]!, r = casualtiesOf(near.o);
       strikeMan(near.o, r.out, id);

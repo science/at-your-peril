@@ -17,6 +17,7 @@ import { atHome, drawParty, partyMen, partyOf, releaseParty } from "./parties.ts
 import { menOut, rulingsOf } from "./rulings.ts";
 import { HOLES_SEEN_RANGE, MEN_SEEN_RANGE } from "./seen.ts";
 import { sightOf } from "./sight.ts";
+import { fitSoldiers, soldiersSeen } from "./soldiers.ts";
 import { menBelow, toldOf } from "./strike.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
@@ -86,7 +87,8 @@ export function lookOver(world: World, v: Vessel, her: Vessel, m: BoardMind): vo
   if (range > MEN_SEEN_RANGE) return;
   m.fell += more;
   const at = onDeck(her), people = at.reduce((n, [, men]) => n + men, 0) + partyMen(partyOf(her, BOARDERS)) - menBelow(world, her);
-  m.saw = { people: Math.max(0, people) * m.eye, muskets: (at.find(([id]) => id === "marines")?.[1] ?? 0) * m.eye };
+  const troops = soldiersSeen(her, range);
+  m.saw = { people: Math.max(0, people + troops.people) * m.eye, muskets: ((at.find(([id]) => id === "marines")?.[1] ?? 0) + troops.muskets) * m.eye };
 }
 
 /** One ship's people as he reckons them: how many, how many of them with muskets, and the share of the company lost. */
@@ -114,7 +116,7 @@ export function factsFor(world: World, v: Vessel, her: Vessel, m: BoardMind, car
   const lost = v === ours(world) ? menOut(v) : toldOf(r).men, below = menBelow(world, v), fire = c?.exchange ? exchangeOf({ world, v, c, enemy: her } as Look)?.herFire ?? null : null;
   return {
     careful, sea: world.sea.waveHeight,
-    mine: { people: Math.max(0, all - lost - below), muskets: musketsOf(v), lost: lost / all, below: below / all },
+    mine: { people: Math.max(0, all - lost - below) + fitSoldiers(v), muskets: musketsOf(v) + fitSoldiers(v), lost: lost / all, below: below / all },
     hers: { ...(m.saw ?? { people: her.cls.complement, muskets: marinesOf(her) }), lost: Math.max(0, (m.fell * (2 - m.eye)) / her.cls.complement) },
     crippled: !!m.crippled, slack: !!m.captain || !!m.guns || (fire !== null && fire <= SLACK),
   };

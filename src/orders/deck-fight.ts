@@ -135,6 +135,12 @@ export interface Party {
   broken?: true;
   gone?: "below" | "taken" | "down" | "home";
   taken?: number;
+  /** Soldiers carried in the ship and no part of her company (soldiers.ts, B8): their losses are kept apart from hers, and they line the rail to fire. */
+  embarked?: true;
+  /** They will not break: they flag, and go on (B8). */
+  stands?: true;
+  /** What is left of a landsman's shooting, bayonet and pace over a rail in this sea; absent, 1. */
+  legs?: number;
 }
 
 export interface Way { id: string; name: string; ours: Place; hers: Place; perMin: number }

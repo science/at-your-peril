@@ -17,6 +17,7 @@ import { lieOnOars, runToStop, stepSweeps, STOPPED, type SweepsAt, type SweepsRe
 import { stepNerve } from "./nerve.ts";
 import { stepRemedies, type Remedies } from "./remedies.ts";
 import { stepMusketry, type Musketry } from "./musketry.ts";
+import type { Soldiers } from "./soldiers.ts";
 import { solid, stepSolids, type Met, type Solids } from "./solids.ts";
 import { stepCatches, stepHolds, type Holds } from "./holds.ts";
 import { stepDisguise, type Disguise } from "./disguise.ts";
@@ -249,6 +250,8 @@ export interface World {
   casualtyDice?: Record<string, Rng>;
   /** With `boarding`: the marines' muskets between ships, and who has opened on whom (musketry.ts). */
   musketry?: Musketry;
+  /** Another ship's marines fire on ours as ours do on her (musketry.ts, B8): set where there are soldiers aboard. */
+  marinesFireBack?: true;
   /**
    * Our people the level names (T49): the career's officers ("Mr Robert Ashby", "Mr Ashby"), each by his post. Absent
    * where the level names none (working up's Apollo): there the officers speak by their posts alone.
@@ -457,6 +460,8 @@ export interface Vessel {
   nightHunter?: NightHunter;
   /** The umpires' rulings against her (orders/rulings.ts, gunnery.md D8); absent until she is first struck. */
   rulings?: Rulings;
+  /** Soldiers carried in her who are no part of her company (soldiers.ts): absent when there are none. */
+  soldiers?: Soldiers;
   /** Work parties drawn off their stations (parties.ts): absent until the first is drawn. */
   parties?: Party[];
   /** Her sweeps, once ordered out (docs/design/sweeps.md; src/orders/sweeps.ts). Absent until then. */

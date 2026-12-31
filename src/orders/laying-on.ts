@@ -24,7 +24,9 @@ import type { Way } from "./deck-fight.ts";
 import { ensureGuns } from "./guns.ts";
 import { GRAPPLE } from "./grapnels.ts";
 import { halfBreadth, holding, holdsOf, lash, madeFast, nearestSide, throwGrapnels } from "./holds.ts";
+import { MUSKET_REACH } from "./musketry.ts";
 import { menOut } from "./rulings.ts";
+import { fitSoldiers, placeByRange, settleSoldiers, soldiersSeen } from "./soldiers.ts";
 import { gapBetween, near } from "./solids.ts";
 // world.ts imports boarding.ts, and it this; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, seedFor, type Vessel, type World } from "./world.ts";
@@ -132,7 +134,8 @@ export const openEnemy = (world: World, id: string): Vessel | undefined => {
 const COMES_FROM = 2 * CABLE, GIVES_UP_S = 900, MOST_TRIES = 2, NEARLY = 100, AGAIN_S = 600, CALLS_AT = 150, BAFFLED_S = 180;
 /** So many people for one of hers, and she is boarded with a good chance though she is whole: our first lieutenant's rule. ESTIMATE. */
 const ENOUGH_MORE = 1.5;
-const fitIn = (v: Vessel): number => v.cls.complement - menOut(v);
+/** Hers are counted when they have been seen. */
+const fitIn = (v: Vessel): number => v.cls.complement - menOut(v) + (v.soldiers && !(captainOf(v) && !v.soldiers.seen) ? fitSoldiers(v) : 0);
 const lostOf = (v: Vessel): number => menOut(v) / v.cls.complement;
 
 /** The first lieutenant's eye for it: he goes by how many of hers he thinks are down, and by her masts. */
@@ -153,6 +156,7 @@ type Tell = (data: Record<string, unknown>, significance?: 1 | 2 | 3, stop?: boo
 /** What each of them makes of it while the ships are at their guns: her captain, who may come at us; and our first lieutenant, who says his mind once. */
 export function mindsOf(world: World, b: HandToHand, tell: Tell): void {
   const o = b.open!, me = ours(world), v = world.ships.find((x) => x.id === b.enemy)!, c = captainOf(v), said = (o.said ??= {}), range = Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y);
+  if (me.soldiers || v.soldiers) soldiersAtTheGuns(world, me, v, tell);
   // Ordered to lay her aboard: once, whatever comes of it.
   if (meansTo(me, v) && !said.soon) {
     said.soon = true;
@@ -164,6 +168,20 @@ export function mindsOf(world: World, b: HandToHand, tell: Tell): void {
   // A coded captain of ours who has been given a mind for it (the measures): nothing is told of him.
   const mine = captainOf(me);
   if (mine?.mind) minds(world, me, v, mine, mine.mind, () => {}, b);
+}
+
+/** So many of ours struck are told together, no more often than so (s). */
+const SEVERAL = 3, SOLDIERS_TOLD_S = 180;
+/** The soldiers of either ship while the ships are at their guns (B8): up and down their ladders, placed by an officer where no captain of ours says; and what is told of them. */
+function soldiersAtTheGuns(world: World, me: Vessel, v: Vessel, tell: Tell): void {
+  for (const x of [me, v]) settleSoldiers(world, x);
+  const hers = seenAt(world, v, me), his = seenAt(world, me, v);
+  if (v.soldiers && captainOf(v)) placeByRange(world, v, hers ?? Infinity, MUSKET_REACH);
+  // Our captain is below wounded and has sent up nothing, or the measures have put a coded captain in his place.
+  if (me.soldiers && ((world.wounded && !world.wounded.held) || captainOf(me))) placeByRange(world, me, his ?? Infinity, MUSKET_REACH);
+  if (v.soldiers && !v.soldiers.seen && his !== null && soldiersSeen(v, his).people) { v.soldiers.seen = true; tell({ what: "her-soldiers", men: fitSoldiers(v), lying: v.soldiers.at === "lying" }, 2, true); }
+  const s = me.soldiers, down = s ? s.killed + s.wounded : 0;
+  if (s && down - s.told >= SEVERAL && world.t - (s.toldAt ?? -1e9) >= SOLDIERS_TOLD_S) { tell({ what: "soldiers-hit", men: down - s.told, at: s.at }, 2); s.told = down; s.toldAt = world.t; }
 }
 
 /** One captain's look at the other, for boarding her and being boarded (boarding-mind.ts). */

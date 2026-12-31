@@ -14,6 +14,7 @@ import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness } from "../orders/orders.ts";
 import { beatToQuarters } from "../orders/quarters.ts";
 import { rulingsOf } from "../orders/rulings.ts";
+import { embark } from "../orders/soldiers.ts";
 import { addVessel, createWorld, ours, seedFor, stepWorld, type World } from "../orders/world.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { drawFrenchCrew } from "../ship/crews.ts";
@@ -23,7 +24,10 @@ const START = 1.5 * 3600;
 /** Where she lies from us (m, east and north): to leeward, before our starboard beam. */
 const HERS = { x: 640, y: 420 };
 
-export function handToHandLevel(seed = 1): World {
+/** `soldiers`: so many royalist soldiers in our ship, and `herSoldiers` so many troops in hers (B8). `ordinary`: ours are men whose nerve breaks as anybody's does (the measure). */
+export interface SoldiersAboard { soldiers?: number; herSoldiers?: number; ordinary?: true; /** Her marines fire on us between the ships, as they do whenever there are soldiers (musketry.ts). */ fireBack?: true }
+
+export function handToHandLevel(seed = 1, o: SoldiersAboard = {}): World {
   const dice = new Rng(seedFor(new Rng(seed), "hand-to-hand")), wind = { from: 300, kn: 12 }, lie = estimateWeatherliness(ALBATROSS, ALBATROSS.sailLadder[0]!, wind.kn);
   const world = createWorld({ cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 40, speedKn: 4, wind, seed, weatherliness: lie, origin: { lat: 48.95, lon: -4.1 }, t: START - 60, epoch: Date.UTC(1796, 9, 3, 8, 0) });
   const me = ours(world), v = addVessel(world, { id: "hermine", cls: ALBATROSS, name: "Hermine", preset: "topsails", heading: 40, speedKn: 4, ...HERS, weatherliness: lie });
@@ -42,6 +46,8 @@ export function handToHandLevel(seed = 1): World {
   // As he is: six in ten are careful men, by the same draw as in the boarders levels.
   const careful = dice.next() < 0.6;
   v.officer = createCaptain(me.id, { temperament: careful ? "careful" : "eager" });
+  embark(me, o.soldiers ?? 0, o.ordinary ? {} : { stands: true }); embark(v, o.herSoldiers ?? 0);
+  if (me.soldiers || v.soldiers || o.fireBack) world.marinesFireBack = true;
   beginOpen(world, v.id, { careful });
   world.aims = ["Take the Hermine"];
   world.officers = createOfficers(world);

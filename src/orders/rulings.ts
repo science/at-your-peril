@@ -20,6 +20,7 @@ import { BELOW_HANDS } from "./disguise.ts";
 import { sweepStruck } from "./sweeps.ts";
 import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { strikesWhy } from "./strike.ts";
+import { roomToWork, shotAmongSoldiers } from "./soldiers.ts";
 import { atHome, GUN_CREWS, idlersLeft, MADE_UP, makeUpGuns, menAt, menAway, partyOf, setGunCrewsDraft, strikeMan, SURPLUS_SHARE, surplusLeft, TRIMMERS_TO_GUNS } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { rigWorkSeconds, type RigWork } from "./rig-work.ts";
@@ -527,6 +528,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const ruling: Ruling = { ...base, raking: raking || face === "stern", sweep: { from: { ...sw.from }, to: { ...sw.to } } };
     if (ruling.raking) ruling.rakedFrom = face === "bow" ? "ahead" : "astern";
     ruling.men = putOut(rng, v, r, groupsNear(cls, sw.deck, sw.u0, sw.u1), poisson(rng, meanMen(cls, s, s.shot, pellets)));
+    if (v.soldiers) shotAmongSoldiers(world, v, sw.deck === "low" ? "low" : "open", meanMen(cls, s, s.shot, pellets));
     if (world.nerve && ruling.men) ruling.swept = { deck: sw.deck, u0: sw.u0, u1: sw.u1 };
     if (!multi) {
       // Down the sweep: the guns in its way, and the lower masts, which stop it.
@@ -563,6 +565,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     if (!multi) return null;
     const u = Number(s.u), open: Deck = (cls.armament ?? []).some((g) => g.deck === "quarterdeck" || g.deck === "forecastle") ? "spar" : "upper";
     const ruling: Ruling = { ...base, kind: "deck", men: putOut(rng, v, r, groupsNear(cls, open, u - OVER_RAIL_SPAN, u + OVER_RAIL_SPAN), poisson(rng, SPLINTERS.ball * pellets)) };
+    if (v.soldiers) shotAmongSoldiers(world, v, "open", SPLINTERS.ball * pellets);
     if (world.nerve && ruling.men) ruling.swept = { deck: open, u0: u - OVER_RAIL_SPAN, u1: u + OVER_RAIL_SPAN };
     r.log.push(ruling);
     return ruling;
@@ -697,7 +700,7 @@ function trimmersToGuns(v: Vessel, surplus: number): number {
 /** Bring the ship into line with her rulings: the groups' numbers, her hands, her rigging, her steering. */
 export function enforce(world: World, v: Vessel): void {
   const r = v.rulings;
-  if (!r && !v.parties && !v.nerve && !v.disguise) return;
+  if (!r && !v.parties && !v.nerve && !v.disguise && !v.soldiers) return;
   const bill = billFor(v.cls);
   // Men out of action, and men away in a work party (parties.ts): both gone from their station.
   const gone = (id: string) => (r?.out[id] ?? 0) + menAway(v, id);
@@ -743,7 +746,7 @@ export function enforce(world: World, v: Vessel): void {
   // The hands to spare struck thin nothing (SURPLUS_SHARE) while there are still as many left as her sails need (T297).
   const spareOut = r?.out.surplus ?? 0, needed = trimmers - Math.floor(trimmers * SURPLUS_SHARE);
   const left = spareOut ? Math.min((trimmers - outT) / trimmers, Math.max(0, trimmers - outT - spareOut) / needed) : (trimmers - outT) / trimmers;
-  const share = (trimmers > 0 ? left * nerveSkill(v.nerve, "sail-trimmers") : 1) * (v.disguise?.below ? BELOW_HANDS : 1);
+  const share = (trimmers > 0 ? left * nerveSkill(v.nerve, "sail-trimmers") : 1) * (v.disguise?.below ? BELOW_HANDS : 1) * (v.soldiers ? roomToWork(v) : 1);
   if (share < 1) v.ship.crew.hands = Math.max(0.1, share);
   else delete v.ship.crew.hands;
   if (!r) return;
