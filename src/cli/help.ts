@@ -2594,6 +2594,32 @@ ${more("nerve.md")}`,
     examples: { orders: ["how are the people?"], commands: ["lay the hatches", "give them a cheer", "send a midshipman to the forward guns", "nail the colours to the mast"] },
   },
   {
+    id: "collision", title: "Ships that run aboard of each other (--boarding)", aliases: ["collisions", "ramming", "fall aboard", "foul"],
+    summary: "with --boarding, ships that meet shove, turn and hurt each other",
+    guide: "boarding.md",
+    body: `SHIPS THAT RUN ABOARD OF EACH OTHER
+
+Played with --boarding (off by default while it is built): npm start first-command -- --boarding.
+It turns on the people's nerve too (help nerve).
+
+Any two ships that meet are stopped, shoved and turned by the blow, by their weight and by where
+it falls. A heavier ship is not sailed through. Your bowsprit goes in over a low deck and brings
+up in her shrouds.
+
+The harm grows with the square of the speed: four knots is sixteen times as bad as one. The
+jib-boom goes first, then the bowsprit; then the bulwark of the ship that is struck, the chains
+that hold her shrouds, and the mast they held. A hull is hardly ever stove.
+
+  a knot            a jib-boom, if you come in square
+  two knots         the bowsprit too, square on; at a slant it may hold
+  three or four     her bulwark, her chains, and a mast sprung
+
+The boatswain tells you what is broken, and the officer of the watch if two others are foul.
+
+${more("boarding.md")}`,
+    examples: { orders: [], commands: [] },
+  },
+  {
     id: "aboard", title: "Words aboard: a landsman's word, and the sea's", aliases: ["words aboard", "landsman", "landsman's", "left", "right", "modern", "kitchen", "bedroom", "upstairs", "downstairs"],
     summary: "say it as a landsman and it is done; the officer answers in the sea's word",
     guide: "words-aboard.md",

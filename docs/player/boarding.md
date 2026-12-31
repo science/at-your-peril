@@ -287,3 +287,24 @@ Hamoaze and reached France, and the cruisers sent after her missed her.
 See `docs/references/boarding-in-action.md` and `docs/references/boarding-under-way.md`.
 
 Next: [Working up](working-up.md).
+
+## Ships that run aboard of each other (with `--boarding`)
+
+*Off by default while it is being built:*
+
+    npm start first-command -- --boarding
+
+Any two ships that meet are stopped, shoved and turned by the blow, each by her weight and by where
+it falls. A heavier ship is not sailed through, and the enemy's ships run foul of each other as you
+may. Your bowsprit goes in over a low deck and brings up in her shrouds; against a side higher than
+itself it breaks.
+
+The harm grows with the square of the speed, so four knots is sixteen times as bad as one:
+
+- **At a knot,** coming in square, you lose the jib-boom.
+- **At two knots** the bowsprit goes too if you come in square. At a slant, into her quarter, it may hold.
+- **At three or four knots** her bulwark is stove in, the chains that hold her shrouds may go, and
+  the mast they held may be sprung.
+
+Her hull is hardly ever stove. The boatswain tells you what is broken, on both ships. The officer of
+the watch tells you when two others have run aboard of each other.

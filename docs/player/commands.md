@@ -79,6 +79,7 @@ Type help <topic> for any of these:
   viz        watch the whole truth in the browser while you play
   dev        direct control of rudder, sails and wind, for testing
   nerve      with --nerve, your people may flag and break under fire; the first lieutenant tells you
+  collision  with --boarding, ships that meet shove, turn and hurt each other
   aboard     say it as a landsman and it is done; the officer answers in the sea's word
   terms      larboard, points, cables, close-hauled and other words of the sea
 
@@ -2681,6 +2682,33 @@ his second taking the deck. Her boarders won't cross with half her people below;
 yours below, she takes you for beaten. Within three cables the first lieutenant sees it all.
 
 More: docs/player/nerve.md
+```
+
+## help collision: Ships that run aboard of each other (--boarding)
+
+Also found by: collisions, ramming, fall aboard, foul. The guide's page: [Ships that run aboard of each other (--boarding)](boarding.md).
+
+```text
+SHIPS THAT RUN ABOARD OF EACH OTHER
+
+Played with --boarding (off by default while it is built): npm start first-command -- --boarding.
+It turns on the people's nerve too (help nerve).
+
+Any two ships that meet are stopped, shoved and turned by the blow, by their weight and by where
+it falls. A heavier ship is not sailed through. Your bowsprit goes in over a low deck and brings
+up in her shrouds.
+
+The harm grows with the square of the speed: four knots is sixteen times as bad as one. The
+jib-boom goes first, then the bowsprit; then the bulwark of the ship that is struck, the chains
+that hold her shrouds, and the mast they held. A hull is hardly ever stove.
+
+  a knot            a jib-boom, if you come in square
+  two knots         the bowsprit too, square on; at a slant it may hold
+  three or four     her bulwark, her chains, and a mast sprung
+
+The boatswain tells you what is broken, and the officer of the watch if two others are foul.
+
+More: docs/player/boarding.md
 ```
 
 ## help aboard: Words aboard: a landsman's word, and the sea's

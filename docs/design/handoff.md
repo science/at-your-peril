@@ -22,6 +22,15 @@ it once after the rebase, because where both sides changed the same lines both v
 - **`src/command/habits.ts`** (`HABITS`): a table of whole wordings ("set all the sails she'll bear", "set speed 4 knots", "switch to grape", "put a shot over her bow") and the order each stands for. `freeWords` tries them last, and takes one only if the lexicon then reads it whole. A row that names a ship is taken only of a ship he can speak of. They are read before Jev is asked, so they cost nothing with Jev either.
 - **To add one:** a row there and a line in `test/command/habits.test.ts`.
 
+## Ships that are solid (B3 of `boarding-while-fighting.md`, 2026-12-30), behind `--boarding`
+
+- **The option:** `--boarding` on `npm start` and `play.ts new` sets `world.boarding`, and `world.nerve` with it; kept in the game's header and the journal. Off, no scenario of the golden check changes.
+- **Where:** `src/contact/hulls.ts` (outlines meeting, the blow), `src/contact/bowsprit.ts` (the bowsprit as a body), `src/orders/solids.ts` (`stepSolids`, called in `stepWorld` after every ship has sailed; the harm; what other steps read: `across`, `touching`, `gapBetween`, `world.solids.hurt`). With the option on, `contactEvents` and `separate` in `world.ts` leave ships to it and keep boats and sea objects.
+- **Events:** `BlowHarm` (the boatswain), `BowspritFoul` (the first lieutenant), `ShipsFoul` (two others; the officer of the watch). Our own touches are still `ContactStarted`.
+- **Measures:** `npx tsx scripts/collide.ts`; bench cases `false-lights-solid`, `two-brigs`, `two-brigs-solid`. The figures are in the plan's "B3 as built".
+- **Found:** `solids.ts` and `world.ts` import each other, so nothing at the top of `solids.ts` may use a value of `world.ts`. A constant made from `DT` there was undefined under vitest and stopped every contact, with no error.
+- **Not done:** shrouds that give, holding by a fouled bowsprit (B4), a god-view layer.
+
 ## What mission 2 is worth, in levels (T295, 2026-12-30)
 
 `src/exercise/esteem.ts`: `beachLevel` and `raidsLevel` give each half of the mission one of four levels, and `esteems(week)` weighs them, three to one by the men for Captain d'Auvergne and Sir Edmund (whose level is the mission's result, with a new outcome `adequate`), and three to one by the raids for the rest of the service. `recordOutcome` takes the service's being spoken of (`esteem`) from there and not from its table. The words that show it are `channelBody`, `dauvergneHears` and `onTheStair` in `service-close.ts`. A landing skipped counts as 150 brought, so it is never the best result, whatever the week. The rule in full: `the-night-joined.md`, "The two esteems".

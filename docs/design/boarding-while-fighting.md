@@ -296,3 +296,65 @@ None stops B1 to B5.
 4. **Should the first lieutenant tell you when it is too soon to board?** *Recommended: once, as his opinion, before the boarders are called,* and never afterwards. He goes by what can be seen, and may be wrong. (Needed for B6.)
 5. **When it is good, does it go into the first command?** *Recommended: yes, after you have played B6 and B7,* taking the place of the rule by which a Frenchman within a cable for a minute has you. Old saves and par would then be measured again. (Needed only after B7.)
 6. **If soldiers turn out not to make boarding quicker than the guns in mission 3, is mission 3 to change?** *Recommended: yes, the mission, and not the model.* (Needed after B8.)
+
+## B3 as built: ships that are solid (2026-12-30)
+
+Everything here is behind `--boarding`. With it off, nothing in the game changes: all 31 golden scenarios came out the same to the last bit.
+
+**What happens now when two ships meet.** After every ship has sailed her half second, each pair near enough is tried by the true outlines of the hulls. It does not matter whose they are: ours, two of the enemy's, a prize. Each is shoved and turned by the blow, by her weight and by where it falls. They part at 0.15 of the speed they met at, and there is friction along the side. A heavier ship is no longer sailed through, and two of the enemy no longer pass through each other.
+
+**The bowsprit is a body of its own.** It stands out from the stem at the height of the rail and rises. So it passes over a deck lower than itself, butts against a side higher than itself (a brig's against a frigate's), and brings up in the shrouds of any mast that still stands.
+
+**Where it is in the code.**
+
+- `src/contact/hulls.ts`: two outlines meeting, and the blow. It knows nothing of the game.
+- `src/contact/bowsprit.ts`: the bowsprit's body, the block of shrouds, and where a bowsprit lies over a deck.
+- `src/orders/solids.ts`: every pair in the world, the harm, and what later steps read.
+- `scripts/collide.ts`: two ships run together and measured. `npx tsx scripts/collide.ts [--into apollo] [--by lugger] [--speeds 1,2,3,4] [--seeds 1-20]`.
+
+### What B1, B4 and B5 read
+
+All of it is in `src/orders/solids.ts`.
+
+- `across(world)` gives every bowsprit that lies over another ship's deck. `of` is whose it is and `over` is whose deck. `enters` and `end` are where it comes in over the rail and where it ends, each with `x`, `y`, `place` ("forecastle", "waist" or "quarterdeck") and `side`, on the deck of the ship it lies over. `inboard` is how much of it is over her, in metres. `above` is its height over her rail. `bridge` is true when the bowsprit itself is over the rail, so that men can cross, and false when only the jib-boom is. `against` is the mast whose shrouds hold it. `angle` is between the two ships' heads. It is worked out from where the ships lie, so it is true at any moment, also after a hold has moved them.
+- `touching(world)` gives every two ships whose hulls touch: `a`, `b`, `since`, and `onA` and `onB`, which are the place on each (deck, side, and part of the hull). Once they touch they count as touching until there is 0.3 m of clear water between them.
+- `gapBetween(a, b)` gives the clear water between two hulls in metres, for the throw of a grapnel.
+- `world.solids.hurt[id]` gives `bulwarks` (where they are stove in, and so are no cover) and `chains` (which masts have lost them, on which side).
+
+A hold (B4) should move the ships before `stepSolids`, or say like a lashed prize that the pair is held (`lashed` in `solids.ts`). A held pair goes on touching and gives no blows.
+
+### The estimates, written down before the first measure
+
+Each has its reason beside it in the code. None was changed after measuring.
+
+- Speed kept at parting: 0.15. Friction along the side: 0.3 of the thrust. Wet oak on oak is about a quarter, and channels and port lids drag.
+- A spar bears 30 thousand joules for each cubic metre of it that stands out. Small clear pieces of green fir bear about 50; a great spar has knots and is held at one end.
+- Three metres of a brig's bulwark take 15 thousand joules, and the chains of one mast 40 thousand. Other ships go by the cube of their beam.
+- Half the energy lost between the hulls goes into the upper works and half into the timbers, which only give. A stem gives nothing, a bow a little, a side or a stern everything.
+- A brig's side is stove only when it must take a million joules itself. No blow measured here came near that.
+- Each strength varies by a quarter either way, from dice of its own. No other chance in the game is moved by it.
+
+For a brig-sloop that comes to: jib-boom 4 thousand joules, bowsprit 54, bulwark 15, chains 40, mainmast without its shrouds 103. For the frigate: 9, 117, 30, 79 and 204.
+
+### What was measured
+
+Two brigs of 400 tonnes, one lying stopped, twenty seeds each. The plan's figures are for two that meet straight: 26, 106 and 420 thousand joules at one, two and four knots.
+
+- **Straight up her stern:** 24, 85 and 329 thousand joules. The rest went to the water. I balanced the four-knot case step by step: 898 at the start, 329 in blows, 334 to the water, 235 left. The bowsprit breaks first, and she then runs on 17 metres more slowly before the hulls meet.
+- **Square into her side abreast the main chains:** 23, 57 and 269. Less is lost because the struck ship turns away from the blow: 8 degrees in a quarter of a minute at one knot, 25 at four.
+- **Thirty degrees along her side:** 25, 102 and 363. Both ships are turned.
+- **What broke, square on.** At one knot, the jib-boom. At two, the bowsprit too. At three, the other's bulwark, and her main chains one time in four. At four, the bulwark and chains every time, with her mainmast sprung.
+- **At sixty degrees into her quarter** the bowsprit held at two knots every time, and lay over her quarterdeck as a bridge. At four it broke three times in four.
+- **A brig into a frigate:** the brig always loses her jib-boom and, except along the side at two knots, her bowsprit. The frigate loses a bulwark, and struck in the quarter at four knots her mizzen chains too, with the mizzenmast sprung.
+- **In whole games:** a prize laid alongside and taken, and the hoy's trial, went as before. A brig set across our bows under sail cost her jib-boom and our bulwark, and both sailed on.
+
+**What a step costs,** by processor time, because the machine was too busy for a clock to mean anything. With thirteen ships and none touching (the false lights) no difference could be measured. Two brigs touching cost about 170 microseconds more a step, and only while they touch.
+
+### What differs from the plan, and what is left out
+
+- **The shrouds do not give.** They are a solid block. Real shrouds stretch and let a bowsprit through between them. So a bowsprit that comes in square breaks at two knots every time, perhaps oftener than it did.
+- **A bowsprit in the shrouds does not hold the ships together yet.** It stops them, and they may slide off. Holding is B4.
+- **The bowsprit does no harm to the shrouds it lies in.** Only the hulls carry away chains.
+- **Boats keep the rules they had,** and so do buoys and the hoy. A prize lashed alongside is not pushed off.
+- **Left out:** yards and stays catching, one bowsprit against another, heel and pitch, and a bow riding up on a low side.
+- **No layer in the god view.** It shows the ships where they lie, but not the blows or the harm.
