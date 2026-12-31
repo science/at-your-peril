@@ -1140,6 +1140,31 @@ The hope was that to close and board as quickly as possible, with fifty or sixty
 
 Nothing was drawn for this. Once the ships are fast ours appear in the fight in the blue coat of the French soldiers, because the page has only that one dress for soldiers. Wanted: a dress of their own, in both views; and the men on our deck and at our rail while the ships are still at their guns, for the page is sent the bodies of men only once she is fast (`PovFrame.fight`). The second is the larger piece: `deckSeen` would have to say it at the guns too, and the figures would have to share the deck with the gun crews already drawn there.
 
+## B8, measured further: what is to be measured, and the one new figure (2026-12-31, written before it was measured)
+
+Asked for by the coordinator, for the user's choice about mission 3. All of it is *aboard at once* with sixty of ours, against a ship with no soldiers and against one with thirty, forty fights each. No rule of play is changed by any of it, and no default.
+
+**Four other beginnings** (`scripts/hand-to-hand.ts --start`). Each is the open-sea fight with something altered by the script before the first step.
+
+- *A cable off* (`cable`): she bears as she always does, at 185 metres and not 766. Both are under way and at quarters, as they might be after false colours or out of fog. She is not surprised in any other way, for the game has nothing that says so.
+- *A cable off, the soldiers hidden* (`hidden`): the same, and ours stay below until she is fast. Her captain never sees them. They then need a minute and three quarters to come up and form, for that is what sixty men and two ladders take.
+- *At anchor* (`anchor`, and `anchor-near` from a cable off): she rides to one anchor in eight fathoms with her sails furled, and her people begin to clear for action when the fight begins and have done it in three minutes. She does not cut or make sail. She serves her guns as they bear. Her captain cuts us loose or keeps us by his own rule once we are fast.
+  What the game does *not* have: people taken by surprise on deck. If we are fast to her before the three minutes are up, the fight on deck finds them at their stations all the same. So those fights are too hard for us, and they are to be counted.
+- *A topmast gone* (`topmast`): from the usual distance, the fore topmast in twenty fights and the main in twenty.
+
+**Slower to break** (`--slower`). The royalists are to be tried as men who give way later than ordinary men, and do give way. The figure is one band above ordinary on the scale that every crew in the game has: likely to break with half their number down, where ordinary men do at a third, and each shock two thirds as likely to break them. No new figure is made. The cases:
+
+- *For more than ordinary: Menin, 30 April 1794.* The *Loyal-Émigrant* was in the garrison. They could expect to be put to death if they were taken, so the garrison cut its way out through the besiegers by night with that battalion leading. It lost 92 killed and 87 wounded, and got through ([Wikipedia](https://en.wikipedia.org/wiki/Battle_of_Mouscron); Fortescue, [*British Campaigns in Flanders*](https://www.gutenberg.org/ebooks/67310), has the reason and the sortie, and not the losses). I have not found the battalion's strength, so I can't say what share that was. If it was four or five hundred, it was near two in five.
+- *For more than ordinary: Bois-le-Duc, October 1794.* An émigré regiment in the garrison asked leave to cut its way out sooner than be given up with the place, and was refused (Fortescue).
+- *Against "never": Quiberon, July 1795.* The same fear, and a worse result. On the 16th the attack broke up when its guns were met and d'Hervilly was struck ([French Wikipedia](https://fr.wikipedia.org/wiki/Exp%C3%A9dition_de_Quiberon)). On the night of the 20th deserters among them gave up the fort ([Émigré Armies](https://emigrearmies.blogspot.com/2015/02/expedition-to-quiberon-junejuly-1795.html)), and next day the field force was driven to the beach and laid down its arms. But more than half of that force, 2,848 of 5,437, were republican prisoners of war enlisted in England (the same article), and M. de Kergoat's men are not.
+- *Against "never": the émigré corps of the winter of 1794,* most of which Fortescue calls "simply frauds".
+- *At sea, against both: the *Neptune*, 12 August 1798.* 270 soldiers in her, and she struck to a sloop with 20 to 30 down. Those were ordinary troops on passage.
+- *The band itself* is `morale-in-action.md`, section 6: good crews 40 to 60 in the hundred, ordinary 25 to 40.
+
+*Where it is measured:* from the usual beginning, and from a cable off as well, where the ships touch more often and there is more fighting on deck for it to show in.
+
+So the fear of being shot made such men go forward where there was a way through and officers whom they followed. It did not make them stand when their leader fell or their front gave way. One band is what that will bear. Two would be past the best crews on record.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
