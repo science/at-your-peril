@@ -966,6 +966,34 @@ Before this the player was told at 09:48 that she would be into us "in a minute 
 - **Should he keep us when our rush is broken?** Settled 2026-12-31 by the coordinator: left as it is.
 - **She gives up two attempts in three.** Answered by the measure above. It was partly dithering, which is mended. The rest is that she can't get alongside a ship that keeps turning.
 
+## B8: how it is to be built, and its figures (2026-12-31, written before anything was built or measured)
+
+**What they are.** Soldiers carried in a ship who are no part of her company: from none to sixty, ours by `--soldiers`, hers by `--her-soldiers`, in `hand-to-hand` and the two boarders levels. They are kept apart from the quarter bill (`Vessel.soldiers`, `src/orders/soldiers.ts`), absent when there are none, so that a ship without them is to the last bit the ship she was. They serve no gun, haul on nothing in action and stand in for nobody. Their dead and hurt are never counted among the ship's own.
+
+**Where they are, at the guns.** One of three places, by order, and it takes time to change it.
+
+- *Below.* Out of the way and out of sight. Only a ball that comes in under the deck finds them.
+- *On deck, lying down* behind the bulwark. In the way of everybody who works the ship.
+- *At the rail*, with their muskets. In the way, in full view, and in the way of everything that comes.
+
+**In the fight on deck** they are one more party (musket and bayonet), led by their own officer. They may fire from the rail, stand somewhere on our own deck, or go over: ahead of the boarders, after them, or by another way, as they are told. Her soldiers stand where the widest way comes aboard her, help whoever is attacked, and follow her boarders when she is the one who boards.
+
+**The figures.** All are ESTIMATES, and none is to be moved after the measure.
+
+- *Struck by round shot and grape at the guns.* A soldier standing on deck is as likely to be struck by a ball as a seaman is, so sixty more in a ship of a hundred and twenty add half as many again to what each ball does. They do not shield the seamen. Lying down, a fifth of that, which is what grape on deck has already (0.04 for 0.2). Below, half of what the game gives a ball between decks, for they are sitting.
+- *In the way.* A brig's deck between the guns' slides is some ninety square metres. Sixty men lying down cover sixty of them, but not where the ropes are led if their officers have any sense. The guns and the braces are slower by 0.3 of the soldiers' number over the ship's: fifteen in the hundred for sixty. It is a guess between nothing and the third that the bare area would say.
+- *Up and down.* Two hatchways, and a man with a musket up each ladder in a second and a half; then a quarter of a minute to form (`FORM_S`). Sixty take a minute. Lying down and standing up take no time that matters.
+- *At the rail.* A man to a metre in two ranks: twenty to each of a deck's three parts, all three at the guns, and as many as lie against the other ship when they are fast. The rest load. They shoot by the marines' tables.
+- *A rolling deck.* With each metre of sea they do fifteen in the hundred less of whatever is done standing: shooting, the bayonet, and getting over a rail. Never less than half. Twice as many of them as of seamen fall between the ships. In this level's sea that takes away most of what a bayonet is worth over a cutlass.
+- *Seen.* On their feet, whoever can see men on that deck sees them and their muskets, and her captain counts each for two as he does marines. Lying down, the bulwark hides them from her deck at any distance, and from a man thirty metres up her mast until she is within a hundred metres: a bulwark of a metre and a half hides five metres of deck from him there, and sixty men need about that. Below, never.
+- *Her captain with soldiers of his own* knows that he has them. He keeps them below till the ships are a cable apart, lying down till they are within half a musket shot (90 m), and then at the rail. Our first lieutenant does the same when the captain has been carried below and has said nothing.
+- *Nerve.* Hers are ordinary troops. They wear as any party does. Ours are royalists, who may expect to be shot. The plan says that their nerve will not break, so they do not: they flag, and then they go no further and fight no worse. **I doubt this figure most.** The men who came ashore at Quiberon had the same to expect. The fort there was given up in a night, and six thousand were taken. So every fight with ours is to be measured a second time with ordinary men in their place.
+- *When a ship gives up.* On deck, the share of her people that is down or below is reckoned on everybody aboard, soldiers and all. At the guns it is the ship's company alone, for soldiers cannot fight her guns.
+
+**The orders.** "Soldiers below." "Soldiers on deck" (they come up and lie down). "Soldiers to the rail." "Soldiers, fire at her waist." "Soldiers over", "soldiers to her forecastle", "soldiers to the quarterdeck" once she is fast. Without soldiers aboard "the soldiers" are the marines, as they are now.
+
+**What I expect,** so that it can be held against me. Shown at the rail from the start, sixty muskets will make her captain keep his distance, and there will be fewer boardings and not more. Kept out of sight, they should carry her in perhaps half the fights in which we get alongside at once, and they will pay for it at the rail. I do not expect boarding at once to cost fewer men than the guns alone.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
