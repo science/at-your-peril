@@ -4,11 +4,12 @@
  * ship would lie off it, with the master's hours; one she cannot be off today or tomorrow is grey. It is pressed there or at any of its marks.
  */
 import type { ChartPlace, WeekChart } from "../../../../src/exercise/week-chart.ts";
+import type { PlanAt } from "../../../../src/cli/plan-flow.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import type { ChartSheet } from "../../../../src/present/chart-frame.ts";
 import { dotBox, fit, leaderEnd, local, placeLabel, toScreen, type LabelBox, type LabelSide, type LatLon } from "../../../deck/src/chart.ts";
 import { drawCoast, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, SERIF, TRACK } from "../../../deck/src/chart-paper.ts";
-import { captionOf, dayShort, reachShort, soundingsApart, tomorrow, trackNotes } from "./words.ts";
+import { captionOf, dayShort, hoursShort, reachShort, soundingsApart, tomorrow, trackNotes } from "./words.ts";
 
 /** Bréhat to Saint-Cast, and north to the offing, with land enough to the west to write on. */
 export const BAY: ChartSheet = { south: 48.49, north: 49.12, west: -3.15, east: -2.02 };
@@ -30,6 +31,8 @@ export class Sheet {
   labels: { words: string; box: LabelBox }[] = [];
   private chart: WeekChart | null = null;
   private chosen: string | null = null;
+  /** In a week by hours, the plan: its line is pencilled on the chart, and the hours at each place are from the end of it. */
+  private plan: PlanAt | null = null;
   /** The sheet's own edges, which nothing written runs over. */
   private within: LabelBox = { x0: 0, y0: 0, x1: 0, y1: 0 };
   /** What is drawn over the coast, in its order, once everything has its place. */
@@ -48,7 +51,11 @@ export class Sheet {
   /** Where a place's number is drawn (the page's own test). */
   numberAt(id: string): Px | undefined { return this.hot.find((h) => h.id === id)?.at; }
 
-  show(chart: WeekChart | null, chosen: string | null): void { this.chart = chart; this.chosen = chosen; this.draw(); }
+  show(chart: WeekChart | null, chosen: string | null, plan: PlanAt | null = null): void {
+    // She may be between one place and the next, and is drawn where she is.
+    const moved = !!plan && !!chart && (plan.line.ship.lat !== chart.ship.at.lat || plan.line.ship.lon !== chart.ship.at.lon);
+    this.chart = chart && plan ? { ...chart, ship: { at: plan.line.ship, station: moved ? "offing" : chart.ship.station, words: moved ? "here" : chart.ship.words } } : chart; this.plan = plan; this.chosen = chosen; this.draw();
+  }
 
   draw(): void {
     const c = this.canvas, dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight, g = c.getContext("2d")!;
@@ -69,6 +76,7 @@ export class Sheet {
     this.cove(g, chart, at(chart.cove.at), placed);
     for (const p of chart.places) for (const m of p.marks) this.mark(g, p, m, at(m.at), placed);
     this.track(g, chart, at, placed);
+    if (this.plan) this.pencil(g, this.plan, chart, at, placed);
     this.later.push(() => drawShip(g, shipAt(chart, at)));
     this.write(g, `She lies ${chart.ship.words}`, shipAt(chart, at), placed, { font: `italic 13px ${SERIF}`, colour: TRACK, off: 8 });
     // The coast under it all, without the soundings that words would lie over.
@@ -82,7 +90,7 @@ export class Sheet {
     drawRose(g, x, y, 40); drawRoseWind(g, x, y, 40, chart.wind);
     g.fillStyle = PENCIL; g.font = `italic 12px ${SERIF}`; g.textAlign = "right"; g.fillText(`Wind ${chart.wind.words}`, ne.px - 10, y + 60);
     g.fillStyle = INK; g.textAlign = "left"; g.font = `italic 22px ${SERIF}`; g.fillText("The Bay of Saint-Brieuc", sw.px + 46, ne.py + 34);
-    g.font = `italic 12px ${SERIF}`; g.fillText("The hours are the master's, from where", sw.px + 46, ne.py + 52); g.fillText("she lies, in this morning's wind.", sw.px + 46, ne.py + 66);
+    g.font = `italic 12px ${SERIF}`; const ends = !!this.plan?.legs.length; g.fillText(`The hours are the master's, from where`, sw.px + 46, ne.py + 52); g.fillText(`${ends ? "the plan ends" : "she lies"}, in ${this.plan ? "today" : "this morning"}'s wind.`, sw.px + 46, ne.py + 66);
     drawScale(g, v.pxPerMile, sw.px + 46, ne.py + 92);
   }
 
@@ -108,7 +116,7 @@ export class Sheet {
 
   /** The place's number off the shore, its name and the hours to it. */
   private number(g: CanvasRenderingContext2D, p: ChartPlace, at: Px, placed: LabelBox[]): void {
-    const colour = p.reach || tomorrow(p) ? INK : FAR, chosen = p.id === this.chosen;
+    const away = this.plan?.places[p.id], colour = away || p.reach || tomorrow(p) ? INK : FAR, chosen = p.id === this.chosen;
     this.hot.push({ id: p.id, at });
     this.later.push(() => {
       g.save();
@@ -118,7 +126,7 @@ export class Sheet {
     });
     const news = p.known.filter((f) => f.from !== "chart" && f.from !== "seen").at(-1);
     this.write(g, p.name.toUpperCase(), at, placed, { font: `bold 13px ${SERIF}`, colour, off: 8, ...(OFF_IT[p.id] ? { first: OFF_IT[p.id]! } : {}), under: [
-      { words: reachShort(p), font: `italic 12px ${SERIF}`, colour },
+      { words: away ? hoursShort(away.hours).replace("she is here", this.plan!.legs.length ? "there already" : "she is here") : reachShort(p), font: `italic 12px ${SERIF}`, colour },
       ...(news ? [{ words: `soldiers, by a fisherman, ${dayShort(news.date!)}`, font: `italic 11px ${SERIF}`, colour: PENCIL }] : []),
     ] });
   }
@@ -145,6 +153,20 @@ export class Sheet {
       g.moveTo(at.px - 5, at.py - 5); g.lineTo(at.px + 5, at.py + 5); g.moveTo(at.px - 5, at.py + 5); g.lineTo(at.px + 5, at.py - 5); g.stroke(); g.restore();
     });
     this.write(g, "The cove", at, placed, { font: `italic bold 13px ${SERIF}`, colour: TRACK, first: ["below-left"], under: [{ words: chart.cove.pickup.replace(/^the /, ""), font: `italic 11px ${SERIF}`, colour: TRACK }] });
+  }
+
+  /** The plan pencilled on the chart: a line from where she is to each place in its order, with the number of the leg on it; broken, where it is reckoned by a wind that may have changed by then; and dotted, the way back to the cove. */
+  private pencil(g: CanvasRenderingContext2D, plan: PlanAt, chart: WeekChart, at: (p: LatLon) => Px, placed: LabelBox[]): void {
+    let from = shipAt(chart, at); const legs: { a: Px; b: Px; n?: number; dash: number[] }[] = [];
+    for (const t of plan.line.to) { const b = at(t.at); if (Math.hypot(b.px - from.px, b.py - from.py) > 40) legs.push({ a: from, b, n: t.n, dash: t.guessed ? [9, 5] : [] }); from = b; }
+    if (plan.legs.length && plan.line.home) legs.push({ a: from, b: at(plan.line.home), dash: [2, 5] });
+    const tags = legs.flatMap((l) => { if (!l.n) return []; for (const k of [0.5, 0.38, 0.62, 0.28, 0.72]) { const p = { px: l.a.px + (l.b.px - l.a.px) * k, py: l.a.py + (l.b.py - l.a.py) * k }, box = dotBox(p, 10); if (k === 0.72 || !placed.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)) { placed.push(box); return [{ p, n: l.n }]; } } return []; });
+    this.later.unshift(() => {
+      g.save(); g.strokeStyle = PENCIL; g.lineWidth = 2;
+      for (const { a, b, dash } of legs) { const d = Math.hypot(b.px - a.px, b.py - a.py), u = { x: (b.px - a.px) / d, y: (b.py - a.py) / d }, end = { px: b.px - u.x * (CIRCLE + 3), py: b.py - u.y * (CIRCLE + 3) }; if (d < CIRCLE * 2) continue; g.setLineDash(dash); g.beginPath(); g.moveTo(a.px, a.py); g.lineTo(end.px, end.py); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(end.px - u.x * 9 - u.y * 5, end.py - u.y * 9 + u.x * 5); g.lineTo(end.px, end.py); g.lineTo(end.px - u.x * 9 + u.y * 5, end.py - u.y * 9 - u.x * 5); g.stroke(); }
+      g.restore();
+    });
+    for (const t of tags) this.later.push(() => { g.save(); g.fillStyle = PAPER; g.strokeStyle = PENCIL; g.lineWidth = 1; g.fillRect(t.p.px - 8, t.p.py - 9, 16, 17); g.strokeRect(t.p.px - 8, t.p.py - 9, 16, 17); g.fillStyle = PENCIL; g.font = `bold 13px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(t.n), t.p.px, t.p.py + 0.5); g.restore(); });
   }
 
   /** Where she has lain each night, joined by a line, with the days. */

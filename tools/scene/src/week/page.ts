@@ -7,7 +7,9 @@ import type { WeekAt } from "../../../../src/cli/week-flow.ts";
 import type { ChartPlace } from "../../../../src/exercise/week-chart.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import { deck as deckAt, goOn } from "../../../deck/src/follow.ts";
+import { keyed, legList, lettered, offer, orderLine, placeWords as planPlace } from "./plan.ts";
 import { Sheet } from "./sheet.ts";
+import { HourStrip } from "./strip.ts";
 import { choiceWords, openedAt, stampOf, thingsBeside } from "./words.ts";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -16,6 +18,11 @@ const AWAY = "The chart is put away. If the day is yours to sail, she is on deck
 
 let at: WeekAt | null = null, shown = "", chosen: string | null = null, sending = false;
 const sheet = new Sheet($("sheet") as HTMLCanvasElement, (id) => choose(id));
+/** In a week by hours (T290): the leg that is pointed at, on the strip or in the list, and the line that he types in, which is kept while everything about it is drawn again. */
+let leg: number | null = null;
+const strip = new HourStrip($("strip") as HTMLCanvasElement, (n) => { leg = leg === n ? null : n; draw(); $(`leg-${n}`).scrollIntoView({ block: "nearest" }); }), own = orderLine((line) => typed(line));
+/** A line of his own. The name or the number of a place alone opens it here, as it would at the terminal. */
+function typed(line: string): void { const p = at?.chart.places.find((x) => line === String(x.n) || line.toLowerCase() === x.name.toLowerCase()); if (p) { if (p.id !== chosen) choose(p.id); } else void send(line); }
 
 /** The place that lies open, kept for the browser's tab, the day and what is settled, so that the page loaded afresh comes back to it. */
 function keep(): void { try { if (at) sessionStorage.setItem("ayp-place", JSON.stringify({ stamp: stampOf(at), id: chosen ?? "" })); } catch { /* kept nowhere, then */ } }
@@ -39,7 +46,10 @@ function told(now: WeekAt | null): void {
   const was = at; chosen = now && openedAt(now, was, chosen, kept());
   shown = text; at = now; $("notice").replaceChildren();
   if (!now) return;
+  if (leg && !now.hours?.legs[leg - 1]) leg = null;
   draw();
+  // By hours: carried out as far as this, he is told of it first; and a leg that is laid off is brought into view.
+  if (now.hours) { if (now.hours.now !== was?.hours?.now || !!now.question !== !!was?.question) $("table").scrollTop = 0; else if (now.hours.legs.length > (was?.hours?.legs.length ?? 0)) $(`leg-${now.hours.legs.length}`).scrollIntoView({ block: "nearest" }); return; }
   if (now.chart.day !== was?.chart.day) $("table").scrollTop = 0;
   // Settled this morning, and so the day's report is read already: the button to go on with it is brought into view.
   if (now.settled && !now.stands && !now.question && was?.settled !== now.settled) $("here").scrollIntoView({ block: "start" });
@@ -67,11 +77,12 @@ function placeWords(p: ChartPlace): HTMLElement[] {
 
 function draw(): void {
   if (!at) {
-    for (const id of ["told", "places", "here", "apart"]) $(id).replaceChildren();
+    for (const id of ["told", "plan", "places", "here", "apart", "own"]) $(id).replaceChildren(); $("strip").classList.add("away");
     const deck = el("a", "Go on deck.") as HTMLAnchorElement; deck.href = deckAt();
     $("notice").replaceChildren(`${AWAY} `, deck); $("sheet").classList.add("away"); return; // the last sheet stays on the table, faint
   }
-  const { chart, question, days, first } = at; $("sheet").classList.remove("away");
+  const { chart, question, days, first } = at; $("sheet").classList.remove("away"); $("strip").classList.remove("away"); document.body.classList.toggle("hours", !!at.hours);
+  if (at.hours) { drawHours(at); return; }
   $("date").textContent = chart.date; $("day").textContent = `The morning, day ${chart.day} of ${chart.days}. ${choiceWords(chart)}She goes back to the cove on ${chart.cove.pickup}.`;
   const said: HTMLElement[] = [];
   // Every day since he was last at the chart: what was done, as it was reported, and the days on which nothing was, told in a few lines. What was heard on a day besides has a paragraph of its own.
@@ -92,6 +103,26 @@ function draw(): void {
   sheet.show(chart, chosen);
 }
 
+/** The chart and the plan in a week by hours. */
+function drawHours(now: WeekAt): void {
+  const h = now.hours!, { chart, question } = now, go = (line: string) => void send(line), p = question ? undefined : chart.places.find((x) => x.id === chosen);
+  $("date").textContent = h.now; $("day").textContent = `She is ${h.where}. ${h.left}`;
+  // What may be done at the place that is open comes before what may be done anywhere.
+  if ($("here").nextElementSibling !== $("apart")) $("here").after($("apart"));
+  $("told").replaceChildren(...h.told.map((w) => el("p", w, h.told === chart.report ? "" : "evening")));
+  $("plan").replaceChildren(...(question ? [el("h2", question.of), ...question.words.map((w) => el("p", w)), ...question.answers.map((a, i) => offer({ key: String(i + 1), line: a }, () => go(String(i + 1)), sending))] : [el("h2", h.legs.length ? "The plan" : ""), ...legList(h, leg, go, sending)]));
+  $("places").replaceChildren(...(question ? [] : chart.places.map((x) => { const b = el("button", `${x.n}. ${x.name}`); b.setAttribute("aria-pressed", String(x.id === chosen)); b.addEventListener("click", () => choose(x.id)); return b; })));
+  $("here").replaceChildren(...(p ? planPlace(h, p, go, sending) : []));
+  $("apart").replaceChildren(...(question ? [] : [...lettered(h, p ? chosen : null).filter((o) => !o.at).map((o) => offer(o, go, sending)), ...(now.council ? [thing(now.council, now.council)] : [])]));
+  const typing = document.activeElement === own.firstElementChild; $("own").replaceChildren(...(question ? [] : [own, ...(h.reply ? [el("p", h.reply, "reply")] : [])])); if (typing) (own.firstElementChild as HTMLElement).focus();
+  sheet.show(chart, chosen, h); strip.show(h.strip, leg);
+}
+addEventListener("keydown", (e) => {
+  if (!at?.hours || sending || (e.target as HTMLElement).tagName === "INPUT") { if (e.key === "Escape") (e.target as HTMLElement).blur(); return; }
+  const k = keyed(at, chosen, e); if (!k) return; e.preventDefault();
+  if ("line" in k) void send(k.line); else if ("place" in k) choose(k.place); else if ("type" in k) (own.firstElementChild as HTMLElement).focus(); else if (chosen) choose(chosen);
+});
+
 async function open(): Promise<void> {
   ($("in-words") as HTMLAnchorElement).href = deckAt(true);
   const coast = await fetch("week/coast"); if (coast.ok) sheet.coast = (await coast.json()) as ChartCoast;
@@ -99,6 +130,6 @@ async function open(): Promise<void> {
   told((await asked()) ?? null); if (!at) draw();
   setInterval(() => void (async () => { if (sending) return; const now = await asked(); if (!sending && now !== undefined) told(now); })(), 1500);
 }
-addEventListener("resize", () => sheet.draw());
+addEventListener("resize", () => { sheet.draw(); strip.draw(); });
 open().catch((e: unknown) => { $("notice").textContent = `It will not open: ${String(e)}`; console.error(e); });
-Object.assign(window, { week: { sheet, get at() { return at; } } });
+Object.assign(window, { week: { sheet, strip, get at() { return at; } } });

@@ -37,6 +37,6 @@ export function stripOf(week: Week, plan: Plan = reckon(week)): Strip {
   return {
     from, to, days, nights, moons: moonsIn(week, from, to), highs: highsIn(week, from, to),
     blocks: plan.legs.map((r, i) => ({ n: i + 1, from: r.from, to: r.to, work: WORK[r.leg.kind], words: short(r.leg), hours: `${hourWords(week, r.from)} to ${hourWords(week, r.to, r.from)}`, ...(r.why.some(isWrong) ? { wrong: true as const } : {}), ...(r.guessed ? { guessed: true as const } : {}) })),
-    ...(last || !plan.home.hours ? {} : { home: { from: plan.home.from, to: plan.home.arrives, ...(plan.home.spare < 0 ? { late: true as const } : {}) } }),
+    ...(last || !plan.home.hours || !plan.legs.length ? {} : { home: { from: plan.home.from, to: plan.home.arrives, ...(plan.home.spare < 0 ? { late: true as const } : {}) } }),
   };
 }

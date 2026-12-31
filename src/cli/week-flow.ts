@@ -71,6 +71,8 @@ export interface WeekFlow {
   sat?: SceneAt;
   /** The council has just settled something and offered it: a plain yes said next goes on with it, and at no other time. */
   offered?: true;
+  /** What was answered to the last line typed at the plan, when nothing came of it: for the page, which has no other way to know (T290). */
+  reply?: string;
   /** Somebody can read what the captain says for himself (a key for Jev). */
   own?: true;
 }
@@ -267,6 +269,8 @@ export interface WeekAt {
   says: string[];
   /** In a week that goes by hours (T290): the plan, its strip of hours and its line on the chart. */
   hours?: PlanAt;
+  /** And he may send a line of his own, which is on no list. */
+  typed?: true;
 }
 
 /** The chart as it lies open; null when the week is over. */

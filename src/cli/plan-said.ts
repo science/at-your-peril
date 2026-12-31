@@ -16,6 +16,8 @@ export type Order =
   | { do: "rub"; n: number | "last" | "all" }
   /** So many hours allowed for a landing, or for the boats; the last one, if no number is given. */
   | { do: "allow"; hours: number; n?: number }
+  /** A wait, or the arrival of a passage, put to another hour. */
+  | { do: "till"; n: number; at: number }
   | { do: "go" } | { do: "plan" } | { do: "place"; id: DistrictId } | { do: "told"; words: string };
 
 const NUMBERS = ["nought", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -81,6 +83,8 @@ export function readPlan(week: Week, chart: WeekChart, said: string, plan: Plan 
   }
   const allow = /^(?:allow|give)\b(.*?)(?:\b(?:for|to) (?:leg |number )?(\d+))?$/i.exec(raw);
   if (allow) { const hours = hoursIn(allow[1]!) ?? (/^\s*[\d.]+/.test(allow[1]!) ? parseFloat(allow[1]!) : undefined); return hours === undefined ? { do: "told", words: "(Allow how many hours? allow 3 hours, or allow 3 hours for 4, for the fourth leg.)" } : { do: "allow", hours, ...(allow[2] ? { n: Number(allow[2]) } : {}) }; }
+  const till = /^(?:leg |number )?(\d+)\s+(?:till|until|by|at)\s+(.+)$/i.exec(raw), of = till && plan.legs[Number(till[1]) - 1];
+  if (till && of) { const t = hourIn(week, till[2]!, of.from); if (t !== undefined) return { do: "till", n: Number(till[1]), at: t }; }
   // Before another leg.
   const ahead = /^(.*?)\s*\bbefore (?:leg |number )?(\d+)$/i.exec(raw), words = ahead ? ahead[1]! : raw, before = ahead ? { before: Number(ahead[2]) } : {}, from = ahead ? (plan.legs[Number(ahead[2]) - 1]?.from ?? at) : at, W = plain(words);
   if (/^(stand off|wait|lie to|lie off|heave to|hold off|stay)\b/.test(W) && !/\boffing\b/.test(W)) {

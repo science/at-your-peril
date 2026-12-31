@@ -10,8 +10,8 @@ import { type DistrictId } from "../exercise/week-bay.ts";
 import { BATTERY_NAMES, dayName, morningReport, reporter, weekReport, type Choice, type Settled } from "../exercise/week-day.ts";
 import { carryOn, sendIn, settleUp, type Stopped } from "../exercise/week-carry.ts";
 import { daylight, endOf, lightAt, timeWords, type Leg } from "../exercise/week-hours.ts";
-import { advised, deedOf, lay, reckon, rub, whereNow, type Plan } from "../exercise/week-legs.ts";
-import { beforeTheyGo, hintWords, homeWords, legHours, legWords, offersAnywhere, offersAt, shipWords, whyWords } from "../exercise/week-plan-words.ts";
+import { advised, deedOf, lay, reckon, rub, whereNow, type Plan, type Reckoned } from "../exercise/week-legs.ts";
+import { beforeTheyGo, hintWords, homeWords, legHours, legWords, offersAnywhere, offersAt, shipWords, weekday, whyWords } from "../exercise/week-plan-words.ts";
 import { stripOf, type Strip } from "../exercise/week-strip.ts";
 import { isStormed } from "../exercise/storming.ts";
 import { weekOver } from "../exercise/week-three.ts";
@@ -124,7 +124,7 @@ const sent = (flow: WeekFlow, c: Going, settled?: Settled, before: string[] = []
 const altered = (flow: WeekFlow, more: string[] = []): FlowResult => { delete flow.at; return { lines: ["", ...more.flatMap((m) => [...wrap(m), ""]), ...planLines(flow.week).slice(1), "", ...wrap(`(Another leg, or a place; rub out for the last${flow.week.hours!.legs.length ? "; go to carry it out" : ""}; chart for the bay.)`)] }; };
 function layOff(flow: WeekFlow, legs: Leg[], before?: number): FlowResult {
   const { week } = flow, h = week.hours!;
-  if (before !== undefined) { if (!h.legs[before - 1]) return { lines: [`(There is no leg ${before}.)`] }; h.legs.splice(before - 1, 0, ...legs); } else for (const l of legs) lay(week, l);
+  if (before !== undefined) { if (!h.legs[before - 1]) return aside(flow, `(There is no leg ${before}.)`); h.legs.splice(before - 1, 0, ...legs); } else for (const l of legs) lay(week, l);
   // What he has against a raid is said when it is laid off, and once.
   const raid = legs.map(deedOf).find((c): c is Extract<Choice, { kind: "raid" }> => c?.kind === "raid"), said = raid ? forewarned(flow, raid).map((w) => `${reporter(week)}: ${w}`) : [];
   if (said.length) (h.told ??= []).push(...said);
@@ -142,8 +142,18 @@ function settledLaid(flow: WeekFlow): void {
   }
 }
 
+/** Nothing has come of what he said, and he is told why. */
+function aside(flow: WeekFlow, words: string): FlowResult { flow.reply = words.replace(/^\((.*)\)$/s, "$1"); return { lines: ["", ...wrap(words)] }; }
+/** What wants putting before a leg, at a word, for what is wrong with it. */
+function mendOf(r: Reckoned, n: number): { label: string; line: string } | undefined {
+  const has = (...w: Reckoned["why"]) => w.some((x) => r.why.includes(x));
+  return has("daylight", "dusk") ? { label: "Wait for the dark first", line: `wait till dark before ${n}` } : has("too-dark") ? { label: "Wait for daylight first", line: `wait till daylight before ${n}` }
+    : has("no-water", "boats-dry") ? { label: "Wait for the tide first", line: `wait till the tide serves before ${n}` } : has("moon") ? { label: "Wait for the moon to set first", line: `wait till the moon is down before ${n}` } : undefined;
+}
+
 /** One line typed in a week by hours. */
 export function planLine(flow: WeekFlow, said: string): FlowResult {
+  delete flow.reply;
   const { week } = flow, h = week.hours!, line = said.trim().toLowerCase().replace(/[.!]$/, ""), k = /^\d+$/.test(line) ? Number(line) : 0; delete flow.offered;
   if (flow.sitting) { const was = week.plan, r = councilLine(flow, said); if (!r.over && !flow.sitting && week.plan && week.plan !== was) { settledLaid(flow); return { lines: [...r.lines.slice(0, -1), ...altered(flow).lines] }; } return { lines: r.over ? [...r.lines, ...standing(flow)] : r.lines }; }
   if (flow.boats) { const r = boatsLine(flow, said); return r.done ? sent(flow, r.done.choice as Going, r.done.settled, r.lines) : { lines: r.over ? [...r.lines, ...standing(flow)] : r.lines }; }
@@ -163,21 +173,26 @@ export function planLine(flow: WeekFlow, said: string): FlowResult {
   if (k) { const o = offersAnywhere(week, plan)[k - n - 1]; return o ? layOff(flow, [o.leg]) : { lines: footer(week) }; }
   if (/\b(council|officers)\b/.test(line)) { delete flow.at; return { lines: callable(week) ? callCouncil(flow) : wrap("(The officers have gone to their duties. They can be called again tomorrow.)") }; }
   const o = readPlan(week, chart, said, plan);
-  if (!o) return { lines: footer(week) };
+  if (!o) return aside(flow, "(That was not understood. A leg may be put in your own words: sail to Bréhat, look at the landing, wait till dark, land for 3 hours, 2 till 9 pm, rub out 3, home.)");
   switch (o.do) {
     case "go": return carried(flow);
     case "plan": return altered(flow);
     case "place": flow.at = o.id; return { lines: thereLines(flow, o.id) };
-    case "told": return { lines: ["", ...wrap(o.words)] };
+    case "told": return aside(flow, o.words);
+    case "till": {
+      const leg = h.legs[o.n - 1]!, there = plan.legs[o.n - 1]!; if (leg.kind === "wait") leg.until = { at: o.at };
+      else if (leg.kind === "sail") { if (o.at > there.from + there.passage!.hours + 0.1) leg.by = o.at; else delete leg.by; } else return aside(flow, "(The hour of a landing is the hour at which the leg before it ends: put a wait before it, or alter that one.)");
+      return altered(flow);
+    }
     case "lay": return layOff(flow, o.legs, o.before);
     case "rub": {
-      if (!h.legs.length) return { lines: ["(There is nothing laid off to rub out.)"] };
-      if (o.n === "all") h.legs = []; else { const i = o.n === "last" ? h.legs.length - 1 : o.n - 1; if (!h.legs[i]) return { lines: [`(There is no leg ${i + 1}.)`] }; rub(week, i); }
+      if (!h.legs.length) return aside(flow, "(There is nothing laid off to rub out.)");
+      if (o.n === "all") h.legs = []; else { const i = o.n === "last" ? h.legs.length - 1 : o.n - 1; if (!h.legs[i]) return aside(flow, `(There is no leg ${i + 1}.)`); rub(week, i); }
       return altered(flow);
     }
     case "allow": {
       const i = o.n === undefined ? h.legs.map((l) => l.kind === "land" || l.kind === "boats").lastIndexOf(true) : o.n - 1, leg = h.legs[i];
-      if (!leg || (leg.kind !== "land" && leg.kind !== "boats")) return { lines: ["(There are no hours to allow but for a landing, or for the boats.)"] };
+      if (!leg || (leg.kind !== "land" && leg.kind !== "boats")) return aside(flow, "(There are no hours to allow but for a landing, or for the boats.)");
       leg.allow = Math.max(0.5, Math.min(12, o.hours)); return altered(flow);
     }
   }
@@ -188,7 +203,9 @@ export interface PlanAt {
   now: string; left: string; where: string;
   /** What was told on the way, since he last gave the word. */
   told: string[];
-  legs: { n: number; words: string; hours: string; why: { words: string; wrong: boolean }[]; /** The hours allowed for it, which he may alter. */ allow?: number }[];
+  legs: { n: number; words: string; hours: string; why: { words: string; wrong: boolean }[]; /** The hours allowed for it, which he may alter; or the hour at which a wait ends, or a passage, which he may put later or earlier. Each as the lines that would do it. */ allow?: { words: string; less: string; more: string }; till?: { less: string; more: string };
+    /** What would put right what is wrong with it. */ mend?: { label: string; line: string } }[];
+  reply?: string;
   home: { words: string; late?: true };
   hint?: string;
   strip: Strip;
@@ -198,6 +215,13 @@ export interface PlanAt {
   places: Record<string, { away: string; hours: number; offers: string[] }>;
   anywhere: string[];
 }
+/** The lines by which the hours of a leg are altered, half an hour at a time. */
+function altering(week: Week, r: Reckoned, n: number): Pick<PlanAt["legs"][number], "allow" | "till" | "mend"> {
+  const mend = mendOf(r, n), m = mend ? { mend } : {}, clock = (t: number) => { const q = Math.round(t * 2) / 2, c = ((q % 24) + 24) % 24; return `${n} till ${Math.floor(c)}:${c % 1 ? "30" : "00"} on ${weekday(week, q)}`; };
+  if (r.leg.kind === "land" || r.leg.kind === "boats") { const h = r.leg.allow ?? advised(r.leg); return { ...m, allow: { words: `${h % 1 ? `${Math.floor(h) || ""}½` : h} hour${h > 1 ? "s" : ""}`, less: `allow ${Math.max(0.5, h - 0.5)} hours for ${n}`, more: `allow ${h + 0.5} hours for ${n}` } }; }
+  if (r.leg.kind === "wait" || (r.leg.kind === "sail" && r.passage!.hours)) return { ...m, till: { less: clock(Math.max(r.from, r.to - 0.5)), more: clock(r.to + 0.5) } };
+  return m;
+}
 /** The chart as it lies open in a week by hours; null when it is put away. */
 export function planOpen(flow: WeekFlow): WeekAt | null {
   const { week } = flow, h = week.hours!; if (weekOver(week) || flow.play) return null;
@@ -205,16 +229,14 @@ export function planOpen(flow: WeekFlow): WeekAt | null {
   const spots: Record<string, LatLon> = Object.fromEntries(chart.places.map((p) => [p.id, p.off])), to = plan.legs.flatMap((r, i) => (r.passage ? [{ n: i + 1, at: r.station === "offing" ? chart.offing : spots[r.station]!, ...(r.guessed ? { guessed: true as const } : {}) }] : []));
   const hours: PlanAt = {
     now: nowWords(week), left: leftWords(week), where: shipWords(week), told: h.told ?? (h.at === 8 && !week.log.length ? [...chart.report, firstMorning(week)] : []), strip: stripOf(week, plan),
-    legs: plan.legs.map((r, i) => ({ n: i + 1, words: `${legWords(week, r.leg)}.`, hours: legHours(week, r, r.passage ? lightAt(week, r.to) : undefined), why: whyWords(week, r), ...(r.leg.kind === "land" || r.leg.kind === "boats" ? { allow: r.leg.allow ?? advised(r.leg) } : {}) })),
+    legs: plan.legs.map((r, i) => ({ n: i + 1, words: `${legWords(week, r.leg)}.`, hours: legHours(week, r, r.passage ? lightAt(week, r.to) : undefined), why: whyWords(week, r), ...altering(week, r, i + 1) })), ...(flow.reply ? { reply: flow.reply } : {}),
     home: { words: homeWords(week, plan.home), ...(plan.home.spare < 0 ? { late: true as const } : {}) }, ...(plan.legs.length ? {} : { hint: hintWords(week) }),
     line: { ship: whereNow(week), to, ...(last || !plan.home.hours ? {} : { home: spots.erquy! }) },
     places: Object.fromEntries(chart.places.map((p) => { const r = reckon(week, [...h.legs.filter((l) => l.kind !== "home"), { kind: "sail", to: p.id }]).legs.at(-1)!; return [p.id, { away: away(week, p.id, plan), hours: r.passage!.hours, offers: offersAt(week, p.id, plan).map((o) => o.label) }]; })),
     anywhere: offersAnywhere(week, plan).map((o) => o.label),
   };
   return {
-    key: `${h.at} ${flow.asking ? "asking" : flow.boats ? "boats" : flow.sitting ? "council" : ""} ${JSON.stringify(h.legs)}`, chart, hours, ...(sitting ? { sitting: true as const } : {}), ...(question ? { question } : {}), ...(callable(week) && !sitting && !question ? { council: CALL } : {}),
+    key: `${h.at} ${flow.asking ? "asking" : flow.boats ? "boats" : flow.sitting ? "council" : ""} ${JSON.stringify(h.legs)}`, chart, hours, ...(sitting ? { sitting: true as const } : {}), ...(question ? { question } : sitting ? {} : { typed: true as const }), ...(callable(week) && !sitting && !question ? { council: CALL } : {}),
     says: sitting ? [] : question ? question.answers.map((_, i) => String(i + 1)) : [CALL, "go", ...hours.anywhere, ...Object.values(hours.places).flatMap((p) => p.offers)],
   };
 }
-/** Whether a line from the page is one that the plan would take, though it is on no list: a leg in his own words, one rubbed out, or the hours altered. */
-export const planTakes = (flow: WeekFlow, line: string): boolean => !!flow.week.hours && !flow.asking && !flow.sitting && !flow.boats && !/^\s*quit\b/i.test(line) && line.length < 200;

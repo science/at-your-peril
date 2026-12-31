@@ -1,0 +1,53 @@
+/**
+ * The raiding week by hours, laid off and carried out on the chart's page alone (docs/design/the-weeks-plan-as-built.md; T290, WP3): `npm start the-week -- --by-hours` with a hundred and twenty soldiers, by the mouse, by the keys and by
+ * a line typed there. Slow; skipped unless DECK_E2E=1 (./scripts/test.sh deck test/deck/e2e-week-hours.test.ts). DECK_SHOTS=<folder> saves a picture at each step.
+ */
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { mkdirSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { deckBrowser, RUN, SHOTS, type Browser, type Page } from "./e2e-support.ts";
+
+const LONG = { timeout: 60_000 };
+
+describe.skipIf(!RUN)("the week by hours on the chart's page", () => {
+  let game: ChildProcessWithoutNullStreams, browser: Browser, page: Page, printed = ""; const errors: string[] = [];
+  const shot = async (name: string) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${name}.png`) }); } };
+  const text = async (sel: string) => ((await page.textContent(sel)) ?? "").replace(/\s+/g, " ");
+  const legs = (n: number) => page.waitForFunction((k) => document.querySelectorAll("#plan .legs li").length === k, n, LONG);
+  const press = (words: string, where = "#table") => page.click(`${where} button:has-text("${words}")`, LONG);
+
+  beforeAll(async () => {
+    game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), "the-week", "--by-hours", "--royalists", "120", "--seed", "3", "--viz", "0", "--offline", "--no-journal"], { env: { ...process.env, AYP_SAVES: mkdtempSync(join(tmpdir(), "ayp-hours-")) } });
+    game.stdout.on("data", (d: Buffer) => { printed += String(d); }); game.stderr.on("data", (d: Buffer) => { printed += String(d); });
+    const from = Date.now(); while (!/http:\/\/localhost:\d+\/scene\/week\.html/.test(printed)) { if (Date.now() - from > 200_000) throw new Error(`no address:\n${printed}`); await new Promise((ok) => setTimeout(ok, 300)); }
+    browser = await deckBrowser(); page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }); page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto(/http:\/\/localhost:\d+\/scene\/week\.html/.exec(printed)![0], LONG); await page.waitForSelector("#plan .hint", LONG);
+  }, 300_000);
+  afterAll(async () => { await browser?.close(); game?.kill(); });
+
+  it("is empty at first, with the master's hint and all the hours that are left", async () => {
+    expect(await text("#plan")).toContain("Where are we to go first, sir?"); expect(await text("#date")).toContain("eight o'clock in the morning"); await shot("1-empty");
+  }, 60_000);
+
+  it("a whole plan laid off by the mouse, the keys and a typed line, and drawn on the strip", async () => {
+    await press("Saint-Quay", "#places"); await press("Sail to Saint-Quay.", "#here"); await legs(1);
+    await press("until daylight", "#apart"); await legs(2); await press("from well out", "#here"); await legs(3);
+    await page.fill("#order input", "land for 4 hours"); await page.press("#order input", "Enter"); await legs(4);
+    expect(await text("#leg-4")).toContain("broad day"); await shot("2-by-daylight"); await press("Wait for the dark first", "#leg-4"); await legs(5); expect(await text("#leg-5")).not.toContain("broad day");
+    await page.click("#date"); await page.keyboard.press("Escape"); await page.keyboard.press("5"); await page.keyboard.press("a"); await legs(6); await page.keyboard.press("Backspace"); await legs(5);
+    await press("Show her off", "#here"); await legs(7);
+    await press("+", "#leg-5"); await page.waitForFunction(() => document.querySelector("#leg-5 .allow")?.textContent === "4½ hours", undefined, LONG);
+    const boxes = await page.evaluate(() => (window as unknown as { week: { strip: { boxes: { n: number; x0: number; x1: number }[] } } }).week.strip.boxes); expect(boxes.map((b) => b.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i]!.x0).toBeGreaterThanOrEqual(boxes[i - 1]!.x0);
+    await shot("3-the-plan");
+  }, 120_000);
+
+  it("carried out to the look, and to the hour of the landing, and what came of it told there", async () => {
+    await press("Carry it out."); await page.waitForFunction(() => /We lay well out off Saint-Quay/.test(document.querySelector("#told")!.textContent!), undefined, LONG); await legs(4);
+    await press("Carry it out."); await page.waitForFunction(() => /Will you settle with us/.test(document.querySelector("#plan")!.textContent!), undefined, LONG); await shot("4-the-boats-alongside");
+    await page.keyboard.press("2"); await page.waitForFunction(() => /led the raid on the battery at Saint-Quay/.test(document.querySelector("#told")!.textContent!), undefined, LONG); await shot("5-after-the-landing");
+    expect(errors).toEqual([]);
+  }, 120_000);
+});

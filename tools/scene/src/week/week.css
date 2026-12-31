@@ -40,3 +40,37 @@ a { color: #f3e6ca; }
 #sheet.away { opacity: .35; }
 .evening .note { display: block; font-style: italic; }
 .do .note { font-style: italic; opacity: 0.8; }
+
+/* A week that goes by hours (T290): the strip of hours under the chart, and the plan beside it. */
+#strip { display: none; position: fixed; left: 14px; bottom: 14px; width: calc(100vw - var(--beside) - 28px); height: 128px; box-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
+.hours #strip { display: block; }
+.hours #sheet { height: calc(100vh - 28px - 138px); }
+#strip.away { opacity: .35; }
+#plan:empty, #own:empty { display: none; }
+.hours #plan { padding-top: .5rem; border-top: 1px solid rgba(233, 220, 194, .16); }
+#plan h2:empty { display: none; }
+#plan .hint { font-style: italic; color: #f3e6ca; }
+.legs { margin: 0 0 .5rem; padding: 0; list-style: none; }
+.legs li { margin: 0 0 .5rem; padding: .1rem .3rem .2rem .6rem; border-left: 2px solid rgba(233, 220, 194, .25); }
+.legs li.wrong { border-left-color: #d8604a; }
+.legs li.chosen { background: rgba(201, 132, 58, .18); }
+.leg { display: flex; gap: .5rem; align-items: baseline; }
+.leg .n { color: #d3a869; min-width: 1em; }
+.leg .what { flex: 1; }
+.leg .out { padding: 0 .45rem; color: #b7a37f; font-size: 1.15em; line-height: 1; }
+.legs p { margin: 0 0 .15rem 1.5em; }
+.legs .hours { color: #cdbb98; font-size: .9em; }
+.legs .why { font-size: .92em; font-style: italic; color: #cdbb98; }
+.legs .why.bad { color: #f0a58f; }
+.alter { display: flex; gap: .4rem; align-items: baseline; margin-left: 1.5em; font-size: .88em; }
+.step, .mend { padding: .05rem .5rem; border: 1px solid rgba(233, 220, 194, .28); border-radius: 2px; color: #d3a869; }
+.mend { margin-left: 1.5em; font-size: .92em; }
+.step:hover, .step:focus-visible, .mend:hover, .mend:focus-visible, .leg .out:hover, .leg .out:focus-visible { color: #fff6e0; border-color: #c9843a; outline: none; }
+.homeward { color: #cdbb98; }
+.homeward.late { color: #f0a58f; }
+.do.go { border-left-color: #c9843a; font-size: 1.1em; margin-bottom: .4rem; }
+.hours .do:has(kbd) { padding-left: 2.3rem; text-indent: -1.5rem; }
+kbd { display: inline-block; width: 1.5rem; text-indent: 0; font: inherit; font-style: italic; color: #d3a869; }
+#order input { width: 100%; padding: .3rem .5rem; font: inherit; color: #f3e6ca; background: rgba(0, 0, 0, .25); border: 1px solid rgba(233, 220, 194, .28); }
+#order input:focus-visible { outline: 1px solid #c9843a; }
+.reply { margin-top: .3rem; font-style: italic; }

@@ -75,6 +75,11 @@ describe("the plan for the chart's page", () => {
     const { flow } = open(); let at = weekOpen(flow)!; expect(at.hours!.hint).toMatch(/^Master: Where are we to go first/); expect(at.hours!.strip.to).toBe(endOf(flow.week));
     for (const o of ["Sail to Saint-Quay.", "Stand off and wait until daylight.", "Look at the landing at Saint-Quay, from well out.", "Stand off and wait until it is dark."]) { at = weekOpen(flow)!; const all = [...at.hours!.anywhere, ...Object.values(at.hours!.places).flatMap((p) => p.offers)]; expect(all).toContain(o); weekLine(flow, o); }
     at = weekOpen(flow)!; expect(at.hours!.legs.length).toBe(4); expect(at.hours!.strip.blocks.map((b) => b.work)).toEqual(["sail", "wait", "seen", "wait"]); expect(at.hours!.line.to.length).toBe(1); expect(at.hours!.strip.nights.length).toBeGreaterThan(5);
+    // The hours altered half an hour at a time, and what is wrong with a leg put right, each by a line of its own.
+    const till = at.hours!.legs[3]!.till!, was = at.hours!.strip.blocks[3]!.to; weekLine(flow, till.more); expect(weekOpen(flow)!.hours!.strip.blocks[3]!.to).toBeGreaterThan(was + 0.2); expect(weekOpen(flow)!.hours!.strip.blocks[3]!.to).toBeLessThan(was + 0.8);
+    weekLine(flow, "land"); const allow = weekOpen(flow)!.hours!.legs[4]!.allow!; weekLine(flow, allow.more); expect(weekOpen(flow)!.hours!.legs[4]!.allow!.words).not.toBe(allow.words);
+    weekLine(flow, "rub out all"); weekLine(flow, "sail to erquy"); weekLine(flow, "land"); const mend = weekOpen(flow)!.hours!.legs[1]!.mend!; expect(mend.label).toBe("Wait for the dark first"); weekLine(flow, mend.line); expect(kinds(flow)).toEqual(["sail", "wait", "land"]); expect(weekOpen(flow)!.hours!.legs[2]!.mend?.label).not.toBe(mend.label);
+    weekLine(flow, "what now, then"); expect(weekOpen(flow)!.hours!.reply).toContain("not understood"); weekLine(flow, "rub out"); expect(weekOpen(flow)!.hours!.reply).toBeUndefined();
     for (const b of at.hours!.strip.blocks) expect(b.to).toBeGreaterThanOrEqual(b.from);
   });
   it("changes its key with the plan, and tells of nothing that he cannot know", () => {

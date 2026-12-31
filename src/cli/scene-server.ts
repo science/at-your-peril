@@ -100,7 +100,8 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
     if (typeof line !== "string" || typeof after !== "string") return json(res, 400, { error: "not a thing that can be done" });
     if (!now) return json(res, 404, { error: "the chart of the bay is not open" });
     if (after !== now.key) return json(res, 409, now);
-    if (!now.says.includes(line)) return json(res, 400, { error: "that is not offered here" });
+    // In a week by hours a leg may be laid off in his own words (plan-said.ts); but the game is not left from here.
+    if (!now.says.includes(line) && !(now.typed && line.trim() && line.length <= 160 && !/^\s*quit\b/i.test(line))) return json(res, 400, { error: "that is not offered here" });
     await o.week!.say(line);
     // Null when the day is to be sailed, or the week is over: the chart is put away.
     json(res, 200, o.week!.at());
