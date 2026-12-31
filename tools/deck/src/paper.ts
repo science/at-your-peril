@@ -214,18 +214,21 @@ export class Sheet {
   private menu(sections: readonly MenuSection[]): HTMLElement {
     const all = el("div", undefined, "levels");
     const row = (l: MenuLevel): HTMLElement => {
-      const b = el("button", undefined, l.done ? "level done" : "level"), what = el("span", undefined, "what");
+      const b = el("button", undefined, `level${l.done ? " done" : ""}${l.next ? " next" : ""}`), what = el("span", undefined, "what");
       b.type = "button";
       what.append(el("b", l.name), ...(l.about ? [el("span", ` ${l.about}`, "about")] : []), ...(l.how ? [el("span", ` ${l.how}`, "how")] : []));
       b.append(el("span", `${l.n}`, "n"), what, ...(l.done ? [el("span", "✓ done", "tick")] : []));
       b.addEventListener("click", () => this.o.send(`${l.n}`));
       return b;
     };
-    for (const s of [...sections].sort((a, b) => Number(b.kind === "career") - Number(a.kind === "career"))) {
+    // The players' edition says what each of its three ways is, and has them in its own order.
+    const three = sections.some((s) => s.says);
+    all.classList.toggle("ways", three);
+    for (const s of three ? sections : [...sections].sort((a, b) => Number(b.kind === "career") - Number(a.kind === "career"))) {
       const counted = s.levels.filter((l) => l.done !== undefined), box = el("section", undefined, s.kind), head = el("h4", s.heading);
-      if (counted.length > 1) head.append(el("span", `${counted.filter((l) => l.done).length} of ${counted.length} done`, "count"));
+      if (counted.length > 1 && !three) head.append(el("span", `${counted.filter((l) => l.done).length} of ${counted.length} done`, "count"));
       // His own career comes before a mission of it played by itself.
-      box.append(head, ...(s.kind === "career" ? [...s.levels].reverse() : s.levels).map(row));
+      box.append(head, ...(s.says ? [el("p", s.says, "says")] : []), ...(s.kind === "career" ? [...s.levels].reverse() : s.levels).map(row));
       all.append(box);
     }
     return all;

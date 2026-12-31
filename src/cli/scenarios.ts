@@ -83,7 +83,7 @@ export interface ScenarioOptions {
  * What kind of level a scenario is, for the level menu (cli/levels.ts): free sailing has no
  * objective; a trial is completed when accomplished; working up when the Admiralty has written.
  */
-export type ScenarioKind = "sailing" | "trial" | "working-up" | "career";
+export type ScenarioKind = "sailing" | "trial" | "working-up" | "career" | "lesson";
 
 export interface Scenario {
   /** Its name in the level menu. */

@@ -134,6 +134,7 @@ import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../comman
 import type { JournalRow } from "./journal.ts";
 import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
 import { findTopic, helpFor, HELP_TOPICS, termAsked } from "./help.ts";
+import { playersHelp } from "./players-help.ts";
 import { placeIn, type Reading } from "../present/reading.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint } from "../exercise/orders.ts";
 import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
@@ -284,6 +285,8 @@ export interface Session {
   inFlight: number;
   /** Come to in a career, which goes on by itself when the level is left. */
   inCareer?: boolean;
+  /** The edition for players (players.ts): its own help, and no dev mode, recording or trace. */
+  players?: true;
   /** A bare "next" with no definite end to wait for was asked about: "yes" runs it, anything else drops it. */
   askedNext: boolean;
   /** When the whole of his aims was last told him (game time): asked again soon, he is told the step alone. */
@@ -825,7 +828,7 @@ function placed(s: Session, text: string): boolean {
   const world = s.clock.world, lower = text.toLowerCase();
   const [cmd, ...rest] = lower.split(" ");
   if (!cmd) return true;
-  if (cmd === "record" || ((cmd === "quit" || cmd === "exit") && !rest.length)) return true;
+  if ((cmd === "record" && !s.players) || ((cmd === "quit" || cmd === "exit") && !rest.length)) return true;
   if (s.askedBelay && readBelayAnswer(text, s.askedBelay)) return true;
   if (s.askedHoistIn && replyOffline(text)) return true;
   if (s.dayEnded) return true; // the day's end reads its own few words
@@ -1050,7 +1053,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       note(s, { kind: "command" });
       return councilAnswer(world, text);
     }
-    if (cmd === "record") { note(s, { kind: "command" }); return record(s, rest[0] === "off" ? null : arg); }
+    if (cmd === "record" && !s.players) { note(s, { kind: "command" }); return record(s, rest[0] === "off" ? null : arg); }
     if ((cmd === "quit" || cmd === "exit") && alone) {
       note(s, { kind: "command" });
       // The first command's day (T132): both escorts struck, quit ends it as making for the rendezvous does, the letter
@@ -1967,7 +1970,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if ((cmd === "next" || cmd === "wait") && count) return true;
   if (cmd === "wait" && waitMinutes(rest.join(" ")) !== null) return true;
   if (callWords(cmd, rest) !== null) return true;
-  if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
+  if (cmd === "dev" && !s.players && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
   if (cmd === "autopause" && (alone || (rest.length === 1 && ["on", "off", ...AUTO_PAUSE_MODES].includes(rest[0]!)))) return true;
   return s.dev && devHandles(s, cmd, arg);
 }
@@ -2009,7 +2012,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   }
   if (cmd === "course") return course(s);
   const day = endsTheDay(cmd, rest);
-  if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return [spoken("first-lieutenant", "There's no working-up board in these orders, sir. (npm start working-up)")];
+  if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return [spoken("first-lieutenant", "There's no working-up board in these orders, sir.") + (s.players ? "" : " (npm start working-up)")];
   if (day) return endTheDay(s);
   if (cmd === "letters") return letters(s, rest[0] === "all");
   if (cmd === "board") return boardList(s);
@@ -2088,7 +2091,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (ask) return belayLine(s, ask);
   const mine = takesOver([cmd, ...rest].join(" "));
   if (mine) return [spoken("master", takeOver(s.clock.world, mine))];
-  if (cmd === "dev") { s.dev = rest[0] !== "off"; return [`Dev mode ${s.dev ? "on" : "off"}.`]; }
+  if (cmd === "dev" && !s.players) { s.dev = rest[0] !== "off"; return [`Dev mode ${s.dev ? "on" : "off"}.`]; }
   return s.dev ? devCommand(s, cmd, rest, arg) : null;
 }
 
@@ -2242,8 +2245,8 @@ function eraseWords(cmd: string, rest: string[]): Rub | null {
 
 /** Help, to be read: the topics it names may be opened from it, and the list of them from any. */
 function helpRead(s: Session, arg: string): string[] {
-  const body = helpFor(arg), topic = findTopic(arg);
-  const topics = HELP_TOPICS.map((t) => t.id).filter((id) => !topic || new RegExp(`\\bhelp ${id}\\b`).test(body));
+  const theirs = s.players ? playersHelp(arg) : null, body = theirs?.body ?? helpFor(arg), topic = theirs ? theirs.topic : findTopic(arg);
+  const topics = (theirs?.topics ?? HELP_TOPICS).map((t) => t.id).filter((id) => !topic || new RegExp(`\\bhelp ${id}\\b`).test(body));
   return reading(s, { title: topic ? `Help: ${topic.title.charAt(0).toLowerCase()}${topic.title.slice(1)}` : "Help", lines: [body], ...(topics.length ? { topics } : {}), ...(topic ? { buttons: [{ words: "All the topics", line: "help" }] } : {}) });
 }
 

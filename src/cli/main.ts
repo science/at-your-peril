@@ -31,6 +31,7 @@ import { papers } from "../exercise/papers.ts";
 import { wrap } from "../exercise/intro.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
+import { playersChoice, playersMenu } from "./players.ts";
 import { roundsFor } from "./landing-level.ts";
 import { startLevel } from "./game.ts";
 import { betweenPaper } from "./between.ts";
@@ -138,6 +139,12 @@ async function main(argv: string[]): Promise<void> {
 
   const showMenu = (before: string[] = []) => {
     rl.setPrompt(MENU_PROMPT);
+    if (args.players) {
+      // What is told before the menu (the end of the story so far) is a paper of its own, or is said above it.
+      const { lines, paper, lost } = playersMenu(args.save), above = [...before.filter((l) => !/^\(Not counted/.test(l)), ...lost];
+      print([...above, ...lines], false, false, { drawn: { ...paper, menuAt: above.length } });
+      return;
+    }
     const { lines, problems, sections } = readMenu(args.save), above = [...before, ...problems.map((p) => `(Could not read ${p})`)];
     print([...above, ...lines], false, false, { drawn: { menu: sections, menuAt: above.length } });
   };
@@ -200,8 +207,8 @@ async function main(argv: string[]): Promise<void> {
   /** The career saved under --save, opened at the step it stands at (the-career-frame.md, "The career flow"). */
   const toCareer = async (before: string[] = [], ended?: Reading): Promise<boolean> => {
     let r: ReturnType<typeof openCareer>;
-    try { r = openCareer(args.save ? careerStore(args.save) : null, { own: !!ask }); } catch (err) {
-      print([`(Could not read the career: ${(err as Error).message})`]);
+    try { r = openCareer(args.save ? careerStore(args.save) : null, { own: !!ask, players: args.players }); } catch (err) {
+      print([args.players ? "(Your career could not be read.)" : `(Could not read the career: ${(err as Error).message})`]);
       return false;
     }
     flow = r.flow;
@@ -269,7 +276,7 @@ async function main(argv: string[]): Promise<void> {
     const { seed, drawn } = fromCareer && !replay ? careerLevelSeed(args.save ? careerStore(args.save) : null, args.seed) : gameSeed(args.seed);
     // --damage overrides the level's (real-damage.md); a replay plays under the mode its log names, else under --damage.
     const rounds = roundsFor(name, args);
-    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, officerMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(args.nerve ? { nerve: true as const } : {}), ...(args.company ? { company: args.company } : {}), ...(args.skills ? { skills: args.skills } : {}), ...(args.attention !== undefined ? { pickup: { attention: args.attention } } : {}), ...(args.royalists ? { royalists: args.royalists } : {}), ...(args.alarmed && name.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(args.night && name === "pilots-channel" ? { night: args.night } : {}), ...(service ? { service: true as const } : {}) });
+    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, officerMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(args.nerve ? { nerve: true as const } : {}), ...(args.company ? { company: args.company } : {}), ...(args.skills ? { skills: args.skills } : {}), ...(args.attention !== undefined ? { pickup: { attention: args.attention } } : {}), ...(args.royalists ? { royalists: args.royalists } : {}), ...(args.alarmed && name.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(args.night && name === "pilots-channel" ? { night: args.night } : {}), ...(service ? { service: true as const } : {}), ...(args.players ? { players: true } : {}) });
     if ("error" in started) {
       print([started.error, ""]);
       return false;
@@ -288,7 +295,7 @@ async function main(argv: string[]): Promise<void> {
       print(replayCommands(session, replay), false, true);
       execute(session, "pause");
       print([...execute(session, "status"), "", "Replay done. The game waits here: carry on with any order (or resume)."], false, true);
-    } else print([...execute(session, "status"), "", `Type help for the orders${session.inCareer ? "" : ", quit to go back to the levels"}. The clock starts with your first order (or resume).`], false, true);
+    } else print([...execute(session, "status"), "", `Type help for the orders${session.inCareer ? "" : `, quit to go back to the ${args.players ? "beginning" : "levels"}`}. The clock starts with your first order (or resume).`], false, true);
     if (args.dev) print(execute(session, "dev on"), false, true);
     level = { session, timer: setInterval(() => print(tick(session, TICK_MS / 1000)), TICK_MS), career: started.career ?? null };
     return true;
@@ -315,6 +322,14 @@ async function main(argv: string[]): Promise<void> {
       else print(r.lines, false, false, { here: sceneLines() });
       return;
     }
+    if (!level && args.players) {
+      const choice = playersChoice(line);
+      if ("level" in choice) { if (!(await go(choice.level.name))) showMenu(); }
+      else if ("papers" in choice) print(papersAtMenu());
+      else if ("error" in choice) print([choice.error]);
+      else showMenu();
+      return;
+    }
     if (!level) {
       const choice = chooseLevel(line);
       if ("quit" in choice) { print([GAME_ENDED]); rl.close(); }
@@ -333,7 +348,7 @@ async function main(argv: string[]): Promise<void> {
       level = null;
       const ended = session.readings.find((x) => x.unasked); // told as he quit, and not before
       for (const l of out) console.log(l);
-      viz?.log(keeper ? out : [...out, LEVEL_ENDED], true, { typed });
+      viz?.log(keeper || args.players ? out : [...out, LEVEL_ENDED], true, { typed });
       viz?.use(null); // ashore: the ship just left is not shown behind the menu
       // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
       const after = keeper?.quit();

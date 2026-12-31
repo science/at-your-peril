@@ -255,6 +255,16 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 #paper .levels .career .level:first-of-type { padding: 5px 9px; border-color: #b9a77a; background: #f6efd9; font-size: 18px; }
 #paper .levels .career .level:first-of-type:hover, #paper .levels .career .level:first-of-type:focus-visible { border-color: #8a6d2c; background: #fffaea; }
 @media (max-width: 1000px) { #paper.wide { left: 50%; width: calc(100vw - 40px); } }
+/* The players' edition: three ways on, side by side; the next lesson, or the commission, stands out. */
+#paper .levels.ways { grid-template-columns: 1.15fr 1.15fr 0.8fr; gap: 0 22px; }
+#paper .levels.ways section.career, #paper .levels.ways section.trial { grid-column: auto; grid-row: auto; display: block; }
+#paper .levels.ways h4 { margin: 4px 0 6px; padding: 0 0 3px; font-size: 18px; letter-spacing: 0.02em; }
+#paper .levels.ways .says { margin: 0 0 8px; font-size: 14px; font-style: italic; line-height: 1.35; color: #4c4232; }
+#paper .levels.ways .level { padding: 3px 7px; }
+#paper .levels.ways .level .n { display: none; }
+#paper .levels.ways .level .about { font-size: 13px; line-height: 1.25; }
+#paper .levels.ways .career .level:first-of-type { padding: 7px 10px; font-size: 16px; border-color: #b9a77a; background: #f6efd9; }
+#paper .levels.ways .level.next, #paper .levels.ways .career .level.next:first-of-type { border-color: #6b4a1c; background: #fffaea; box-shadow: 0 1px 3px rgba(60, 40, 10, 0.25); }
 @media (max-width: 760px) { #paper .levels, #paper .levels section.career { display: block; } }
 #paper .foot { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 9px 28px 11px; border-top: 1px solid #b9a77a; }
 #paper .foot button { padding: 4px 11px; font: 14px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }

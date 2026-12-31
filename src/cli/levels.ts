@@ -17,7 +17,7 @@ import type { MenuLevel, MenuSection } from "../present/reading.ts";
 export interface Level { name: string; title: string; kind: ScenarioKind }
 
 const KIND_ORDER: readonly ScenarioKind[] = ["sailing", "trial", "working-up", "career"];
-const HEADINGS: Record<ScenarioKind, string> = { sailing: "Free sailing", trial: "Sea trials", "working-up": "Working up", career: "The career" };
+const HEADINGS: Record<ScenarioKind, string> = { sailing: "Free sailing", trial: "Sea trials", "working-up": "Working up", career: "The career", lesson: "Learn the ropes" };
 
 /** The menu's entry that continues the career from where it stands (the-career-frame.md, "The menu"): not a scenario. */
 export const CAREER_ENTRY = "career";

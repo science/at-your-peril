@@ -19,6 +19,7 @@ export const LAYER_RANK: Record<string, number> = {
   time: 5,
   present: 6,
   inspect: 6,
+  learn: 6,
   cli: 7,
   command: 7,
 };

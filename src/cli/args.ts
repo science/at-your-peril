@@ -38,6 +38,8 @@ export interface Args {
   calm: boolean;
   /** The ship's company in action (--nerve; T111, the-ships-company-plan.md): off by default. */
   nerve: boolean;
+  /** The edition for players (--players; docs/design/learning-the-ropes.md): its own opening menu, and nothing of the terminal, of files or of what is there for testing. */
+  players: boolean;
   /** Our company's quality and belief for UAT (--company q,b; T111); absent unless given. */
   company?: { quality: number; belief: number };
   /** Our officers' skills by role for UAT (--skills surgeon=1,second-lieutenant=-1; K6a); absent unless given. */
@@ -88,7 +90,7 @@ export function parseSkills(s: string): Record<string, number> {
 }
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false, players: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {
@@ -118,6 +120,7 @@ export function parseArgs(argv: string[]): Args {
     }
     else if (a === "--calm") args.calm = true;
     else if (a === "--nerve") args.nerve = true;
+    else if (a === "--players") args.players = true;
     else if (a === "--attention") args.attention = parseAttention(argv[++i]);
     else if (a === "--royalists") args.royalists = parseRoyalists(argv[++i]);
     else if (a === "--alarmed") args.alarmed = true;
@@ -145,7 +148,7 @@ export function parseArgs(argv: string[]): Args {
  * looked for, so a setting in the user's .npmrc (offline, save) is not mistaken for one.
  */
 export function npmKept(env: Record<string, string | undefined>, scenario: string | null): string | null {
-  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "officers_by_jev", "journal", "damage", "royalists", "alarmed", "night"]
+  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "officers_by_jev", "journal", "damage", "royalists", "alarmed", "night", "players"]
     .filter((k) => env[`npm_config_${k}`] !== undefined)
     // npm sets a --no-x option to the empty string, a --x one to "true".
     .map((k) => (k === "journal" || env[`npm_config_${k}`] === "" ? `--no-${k}` : `--${k.replaceAll("_", "-")}`));

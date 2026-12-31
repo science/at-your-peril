@@ -7,7 +7,7 @@
  * choices. `papers` at any of its prompts shows the career page.
  */
 import { personIn, BACKGROUNDS, DEFAULT_NAME, newCareer, serviceDate, type Background, type Career } from "../exercise/career.ts";
-import { introPages, wrap } from "../exercise/intro.ts";
+import { introPages, paragraphs, wrap } from "../exercise/intro.ts";
 import { MISSIONS, isMission, type MissionId } from "../exercise/missions.ts";
 import { applyEffects, type Beat } from "../exercise/scenes.ts";
 import { eveningKept, eveningOpened, eveningText, heard, playEvening, sayEvening, toAsk, typed, type Evening } from "../exercise/evening.ts";
@@ -25,6 +25,7 @@ import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
+import { NO_MORE_YET } from "./players-words.ts";
 import { dayInHand, inHandLevel, landingSkipped, lieAtGorey, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { weekOver } from "../exercise/week-three.ts";
@@ -79,6 +80,8 @@ export interface CareerFlow {
   stage: Stage;
   /** Somebody can read what the captain writes himself (a key for Jev): else his letter is written from the clerk's wordings. */
   own?: boolean;
+  /** The edition for players (players.ts): the pilot's channel in the second mission, and the end of what is built told kindly. */
+  players?: true;
   /** The book that was played last, as it stood when it was over: for its page, which said the last thing in it. */
   played?: SceneAt;
   /** The letter or the inn that was played last, as it was when it was over, for its page (all-on-the-page.md, P5). */
@@ -124,7 +127,7 @@ function playLines(f: CareerFlow, p: Play, did?: string): string[] {
 const upTo = (n: number): string => (n === 1 ? "1" : `1 to ${n}`);
 /** Where he may say his own words: that he may, and who reads them; or, with nobody to read them, what is wanted. */
 const ownWords = (f: CareerFlow, n: number): string => wrap(f.own ? `(${upTo(n)}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
-  : `(Choose ${upTo(n)}; papers to read your papers. Your own words need a key for Jev: help letter.)`).join("\n");
+  : `(Choose ${upTo(n)}; papers to read your papers.${f.players ? "" : " Your own words need a key for Jev: help letter."})`).join("\n");
 
 /** The scene in paintings that is open just now, for its page (scene-server.ts); null, if none is. */
 export function bookOpen(f: CareerFlow): SceneAt | null {
@@ -284,7 +287,7 @@ function proceed(f: CareerFlow): FlowResult {
       ...choices("What now?", [!night ? "Play the day again, from where it began." : part === "landing" ? "Play the night again, from the afternoon of the 28th." : `Play that ${part === "pickup" || from!.service?.pending?.night ? "night" : "day"} again, from where it began.`, skipOffer(from ?? c, night ? SERVICE : "first-command"), "Begin a new career.", "Go back to the levels."])] };
   }
   const head = c.path[0];
-  if (!head) { f.stage = { kind: "done" }; return { lines: ["", "There is no more of the career yet."], then: MENU }; }
+  if (!head) { f.stage = { kind: "done" }; return { lines: f.players ? ["", "THE STORY SO FAR", "", ...paragraphs(...NO_MORE_YET)] : ["", "There is no more of the career yet."], then: MENU }; }
   if (head === "inn") {
     f.stage = { kind: "talk" };
     if (!c.talk) keep(f, { ...c, talk: innOpened(c) });
@@ -368,7 +371,7 @@ function eveningOn(f: CareerFlow, e: Evening): FlowResult {
 function talkLines(f: CareerFlow, s: TalkAt): string[] {
   const n = s.talk.offered.length;
   return ["", ...asText(s), ...(s.talk.end ? [] : ["", ...wrap(f.own ? `(${upTo(n)}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
-    : `(Choose ${upTo(n)}; papers to read your papers. Your own words need a key for Jev: help letter.)`)])];
+    : `(Choose ${upTo(n)}; papers to read your papers.${f.players ? "" : " Your own words need a key for Jev: help letter."})`)])];
 }
 
 /** The talk moved on by a line, and kept; once it is over its end is written into the career, and the next step begun. */
@@ -403,9 +406,13 @@ export async function flowSaid(f: CareerFlow, line: string, ask: Ask = askNobody
 const isPapers = (f: CareerFlow, line: string) => line.trim().toLowerCase() === "papers" && !!f.career;
 
 /** Open the career: a new one asked for, or the step it stands at. `own`: he may write his own words, there being somebody to read them. */
-export function openCareer(store: CareerStore | null, o: { own?: boolean } = {}): { flow: CareerFlow } & FlowResult {
-  const career = store?.load() ?? null;
-  const flow: CareerFlow = { store, career, stage: { kind: "background" }, ...(o.own ? { own: true } : {}) };
+const same = (c: Career): Career => c;
+/** The second mission's night by the pilot's channel (the-night-joined.md), in the edition for players; a career past that night is left as it is. */
+const withChannel = (c: Career): Career => (servicePart(c) === "landing" && !c.service?.channel ? { ...c, service: { ...c.service, channel: true } } : c);
+
+export function openCareer(store: CareerStore | null, o: { own?: boolean; players?: boolean } = {}): { flow: CareerFlow } & FlowResult {
+  const was = store?.load() ?? null, career = was && o.players ? withChannel(was) : was;
+  const flow: CareerFlow = { store, career, stage: { kind: "background" }, ...(o.own ? { own: true } : {}), ...(o.players ? { players: true as const } : {}) };
   if (!career) return { flow, lines: backgroundLines() };
   return { flow, ...after([`The career of ${career.name}, ${career.rank}.`], proceed(flow)) };
 }
@@ -423,7 +430,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       return { lines: ["", `${BACKGROUNDS[k]!.title}.`, "", NAME_Q] };
     }
     case "name":
-      keep(f, newCareer(said.replace(/\s+/g, " ") || DEFAULT_NAME, st.background));
+      keep(f, (f.players ? withChannel : same)(newCareer(said.replace(/\s+/g, " ") || DEFAULT_NAME, st.background)));
       return proceed(f);
     case "pages": {
       if (said.toLowerCase() !== "skip" && st.page < introPages(f.career!).length - 1) {

@@ -2712,10 +2712,12 @@ export function findTopic(query: string): HelpTopic | null {
   const q = query.trim().toLowerCase();
   if (!q) return null;
   const names = (t: HelpTopic) => [t.id, ...t.aliases];
-  return HELP_TOPICS.find((t) => names(t).includes(q)) ?? HELP_TOPICS.find((t) => names(t).some((n) => n.startsWith(q))) ?? null;
+  return HELP_TOPICS.find((t) => t.id === q) ?? HELP_TOPICS.find((t) => names(t).includes(q)) ?? HELP_TOPICS.find((t) => names(t).some((n) => n.startsWith(q))) ?? null;
 }
 
-const topicList = () => HELP_TOPICS.map((t) => `  ${t.id.padEnd(10)} ${t.summary}`).join("\n");
+/** Topics in a list, each with what it is about. */
+export const topicsIn = (topics: readonly HelpTopic[]): string => topics.map((t) => `  ${t.id.padEnd(10)} ${t.summary}`).join("\n");
+const topicList = () => topicsIn(HELP_TOPICS);
 
 /** What `help` shows: the orders used most, and the topics. */
 export function helpIndex(): string {

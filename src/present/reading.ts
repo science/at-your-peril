@@ -28,8 +28,8 @@ export interface Reading {
 }
 
 /** A heading of the level menu, and its levels: each by its number, its name, what it is and what is done of it (`done` absent where nothing is counted). */
-export interface MenuSection { heading: string; kind: string; levels: MenuLevel[] }
-export interface MenuLevel { n: number; name: string; about?: string; done?: boolean; how?: string }
+export interface MenuSection { heading: string; kind: string; levels: MenuLevel[]; /** A line under the heading (the players' edition). */ says?: string }
+export interface MenuLevel { n: number; name: string; about?: string; done?: boolean; how?: string; /** The one he would do well to take next: drawn plainer to see. */ next?: true }
 
 export type Block =
   | { kind: "head"; text: string }

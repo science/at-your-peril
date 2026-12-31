@@ -100,6 +100,8 @@ export interface LevelOptions {
   nextTaught?: true;
   /** He has been told that his officers may be asked what to do (T262), likewise. */
   askTold?: true;
+  /** The edition for players (players.ts): the help without the terminal's part, no dev mode, and nothing said of where things are saved. */
+  players?: boolean;
   /** Her officers, where a career has changed them (shipsOfficers). */
   people?: Officer[];
 }
@@ -122,6 +124,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
       levels.load(); // a record that cannot be read is found now, not at the first result
     }
   } catch (err) {
+    if (o.players) return { error: "(What was saved could not be read, so this cannot be begun.)" };
     return { error: `${(err as Error).message}\nMove the file aside, or start with --save <another name> or --no-save.` };
   }
 
@@ -223,6 +226,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     ...(replay ? (replay.header.judged ? { judged: true as const } : {}) : o.officerMind ? { officerMind: o.officerMind } : {}),
   });
   if (serviceStore || officers) session.inCareer = true;
+  if (o.players) session.players = true;
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);
   const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : serviceStore;
@@ -239,6 +243,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (!replay && !o.askTold && (taskAnswer(world) ?? trialAdvice(world) ?? nextStepAdvice(world)) !== null && !askTold(keeper?.practice ? null : career)) lines.push(ASK_HINT, "");
   const opening = world.board ? [] : trialOpening(world);
   if (opening.length) lines.push(...opening, "");
+  if (o.players) return { session, lines, ...(keeper ? { career: keeper } : {}) };
   if (source.store) lines.push(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);
   else if (levels) lines.push(`Progress: ${levels.where} (the menu marks the trial done once accomplished; --no-save keeps none)`);
   else if (replay && world.board) lines.push("Progress: from the recording; a replay saves nothing.");
