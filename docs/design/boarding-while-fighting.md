@@ -659,6 +659,17 @@ B1 pretends. Two lashings part by dice, and the *Hermine* is put back in her pla
 
 **The time.** In the record a bow in the quarter lay fast for 15 to 30 minutes. By B1's dice two lashings that nobody renews are gone in about a quarter of an hour, and with axes at them in three or four minutes. By real ropes it will be whatever it is. One reason for a short time may be that nobody works the sails to stay. If the ropes part early, that is to be looked at first, as something the captain can order, and no strength of rope is to be moved.
 
+**Measured before the join was built** (2026-12-31; the two brigs as the level lays them, one lashing, nobody cutting, nobody passing another; 8 seeds of each). **The sails decide it, and not the rope.**
+
+- *Her topsails left drawing, ours backed:* clear in 1 to 4 minutes in seven of eight. The lashing is torn at its full strength.
+- *Both hove to:* fast after 40 minutes in eight of eight. The lashing never bears more than 64 in 100 of what it can.
+
+The record's 15 to 30 minutes lies between the two, as it would if ships lay fast until one of them made sail. Three things follow for the join, written before it is built:
+
+- The *Hermine* begins hove to, as we are. Until now it did not matter what her sails did, for she was put back in her place.
+- B1's dice for a lashing that parts in the swell (0.03 a minute) are dropped where the ropes are real. The sea and the ropes do that now.
+- **Cutting is not enough to part two ships that are hove to.** Whoever cuts to get clear must also fill and stand off. So a captain who has had enough fills his topsails as his people take axes to the lashings, and "cut her clear" does the same for us. Making sail while she is still lashed is then a way to tear loose, for either ship.
+
 **To be measured:** how long the ships stay fast with nobody cutting; then the plans above, with the whole world stepped.
 
 ## Steps
