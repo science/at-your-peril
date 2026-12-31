@@ -228,6 +228,8 @@ are touching.
 - **Jolts:** a place lost 0.15, a leader down 0.15, friends breaking 0.1 (`CONTAGION`), the colours down 0.2. **Lifts:** a leader on his feet 0.1, a place taken 0.1. Each minute hand to hand tires them by 0.04.
 - **Following.** Men cross at the full rate at a nerve of 0.8 and not at all at 0.2, and at half of that if their leader is down (`FOLLOW`).
 
+**Passing off.** A jolt, a lift and a man's weariness pass off over five minutes, as in `nerve.ts` (`JOLT_S`).
+
 **What breaking means.** Boarders go home by the way they came, at that way's rate, and those who cannot are taken. Those who defend go back to the next place that is theirs, once; the second time, or with nowhere to go, below.
 Fifteen seconds to go from one place to the next, and to form (`FORM_S`).
 
@@ -238,6 +240,9 @@ Fifteen seconds to go from one place to the next, and to form (`FORM_S`).
 **What her people do.** Each party begins at its place. When one is attacked, the next goes to help after 25 seconds (`HELP_S`), but her captain keeps somebody forward while a way there lies open.
 
 **The lashings (`PART`).** Two, one forward and one aft. Each parts at 0.03 a minute by the swell, and at 0.1 more while her people stand by it with nobody to stop them cutting. With both gone the ships are apart in a minute. A new one takes 75 seconds and four hands.
+
+**For the cases only.** Side by side: waist to waist 25 a minute, forecastle and quarterdeck 10 each. Our bowsprit over her quarter 12; hers in our rigging 8; our quarter to her bow 20. Three in ten of a ship's people
+are aft, nine in twenty amidships, the rest forward, one in five with a musket; marines aft. A second rush four minutes after the first, made up to its number. The cases as they are set up, written before the first measure: `scripts/boarding-cases.ts`.
 
 **The cases to correct by (odd):** *Antelope*, *Lord Nelson*, *Hippomenes*, *Phaéton*, *Cherokee*, *Phipps*, *Rosario*, *Guadeloupe*, *Frolic*, *Reindeer*. **Held back (even):** *Speedy*, *Pasley*, *Lilly*, *Phosphorus*, *Windsor Castle*, *Carnation*, *Briseis*, *Rinaldo*,
 *Laura*, *Dominica*. The list of outcomes above names cases of both kinds; this one is the one that counts.

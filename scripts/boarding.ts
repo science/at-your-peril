@@ -1,0 +1,78 @@
+/**
+ * The deck fight measured by hundreds against the accounts (docs/design/boarding-while-fighting.md, B1). Only the odd-numbered cases are played unless --held-back is given:
+ * those are to correct by, and the even ones are to judge by, once, when B1 is done.
+ *
+ *   scripts/gate.sh --mb 400 --cores 1 --label "boarding" -- npx tsx scripts/boarding.ts [--seeds 200] [--held-back] [--case 51]
+ */
+import { Rng } from "../src/core/rng.ts";
+import { PAR_TEMPER } from "../src/crew/company.ts";
+import { across, createFight, lash, partyBy, send, stepFight, type DeckFight, type Party, type Place, type Way } from "../src/orders/deck-fight.ts";
+import { CASES, type Band, type Case, type Lie } from "./boarding-cases.ts";
+
+const flag = (n: string, or: string) => { const i = process.argv.indexOf(n); return i < 0 ? or : process.argv[i + 1]!; };
+const seeds = Number(flag("--seeds", "200")), one = flag("--case", ""), held = process.argv.includes("--held-back");
+
+const way = (id: string, ours: Place, hers: Place, perMin: number): Way => ({ id, name: id, ours, hers, perMin });
+const WAYS: Record<Lie, Way[]> = {
+  side: [way("gangway", "waist", "waist", 25), way("fore", "forecastle", "forecastle", 10), way("after", "quarterdeck", "quarterdeck", 10)],
+  "our-bow-on-her-quarter": [way("bowsprit", "forecastle", "quarterdeck", 12)],
+  "her-bow-on-us": [way("bowsprit", "waist", "forecastle", 8)],
+  "our-fore-chains": [way("chains", "forecastle", "waist", 10), way("bowsprit", "forecastle", "forecastle", 8)],
+  "her-bow-on-our-quarter": [way("quarter", "quarterdeck", "forecastle", 20)],
+};
+
+/** Her people at quarters: the soldiers aft with their muskets, and the rest three parts in ten aft, nine in twenty amidships, a quarter forward. */
+function people(side: "ours" | "hers", b: Band, fit: number, more: Partial<Party> = {}): Party[] {
+  const soldiers = Math.min(b.soldiers ?? 0, fit), rest = fit - soldiers, temper = { ...PAR_TEMPER, quality: b.quality ?? 0 };
+  const share: [Place, number][] = [["quarterdeck", 0.3], ["waist", 0.45], ["forecastle", 0.25]];
+  const out = share.map(([place, x]) => ({ id: `${side}:${place}`, side, name: place, men: Math.max(1, Math.round(rest * x)), arms: "cutlass", muskets: Math.round(rest * x * 0.2), temper, at: { deck: side, place }, ...(place === "quarterdeck" ? { leader: { name: "the lieutenant", up: b.captain !== false } } : {}), ...more }) as unknown as Party);
+  if (soldiers) out.push({ id: `${side}:soldiers`, side, name: "the marines", men: soldiers, arms: "bayonet", muskets: soldiers, temper, at: { deck: side, place: "quarterdeck" } } as unknown as Party);
+  return out;
+}
+
+function play(c: Case, seed: number) {
+  const rng = new Rng(seed * 7919 + Math.round(c.n * 10)), ways = WAYS[c.lie], from = ways[0]!;
+  const fit = c.att.company - c.att.before, parties = people("hers", c.def, c.def.company - c.def.before, c.def.surprised ? { arms: "tools", guns: true } : {});
+  const party = (id: string, men: number): Party => ({ id, side: "ours", name: id, men, arms: "cutlass", muskets: Math.round(men * 0.3), temper: { ...PAR_TEMPER, quality: c.att.quality ?? 0 }, at: { deck: "ours", place: from.ours }, leader: { name: "the leader", up: true } }) as unknown as Party;
+  parties.push(party("first", c.att.first));
+  if (c.att.second) parties.push(party("second", c.att.second.men));
+  parties.push(...people("ours", c.att, Math.max(3, fit - c.att.first - (c.att.second?.men ?? 0))));
+  const f: DeckFight = createFight({ decks: { ours: c.att, hers: c.def }, ways, parties, coded: ["hers"], ...(c.def.grape ? { guns: [{ id: "g", side: "hers", at: "quarterdeck", bears: { deck: "ours", place: from.ours }, party: "hers:quarterdeck", need: 3, ready: 0 }] } : {}) });
+  if (c.def.grape) partyBy(f, "hers:quarterdeck")!.guns = true;
+  const target = { deck: "hers", place: from.hers } as const, first = partyBy(f, "first")!, downAt = { ours: c.att.before, hers: c.def.before };
+  let rushes = 0, went = -1, beaten = false, over = false, ended = 0, again = 0;
+  for (let t = 0; t < 45 * 60 && !f.over; t++) {
+    if (c.att.second && t === c.att.second.after) send(partyBy(f, "second")!, target, { on: true });
+    if (t >= again && rushes < (c.att.rushes ?? 1) && !first.gone && first.at.deck === "ours" && first.task.kind === "hold") {
+      if (rushes > 0) { // those who will come again, made up from the rest of her people
+        const more = Math.min(c.att.first - first.men, Math.max(0, (partyBy(f, "ours:waist")?.men ?? 0) - 3)); first.men += more; first.began = first.men; if (more) partyBy(f, "ours:waist")!.men -= more; if (!first.leader?.up) first.leader = { name: "another", up: true };
+      }
+      rushes++; again = t + 240; send(first, target, { on: true }); over = false; if (went < 0) went = t;
+      if (first.at.place !== from.ours) first.at = { deck: "ours", place: from.ours };
+    }
+    if (f.lashings.length < 2 && !f.apart) lash(f, "ours");
+    stepFight(f, 1, rng);
+    const on = f.parties.filter((p) => p.side === "ours").reduce((n, p) => n + across(p), 0);
+    if (on > 0) over = true;
+    if (over && on === 0 && !f.over && rushes === 1 && !beaten) beaten = true;
+    // Those who went are home, or will not go; and nobody is to go again: it is over.
+    if (on === 0 && rushes >= (c.att.rushes ?? 1) && t > again - 180 && !f.parties.some((p) => p.side === "ours" && p.crossing)) break;
+    ended = t;
+  }
+  const carried = !!f.over && f.over.side === "hers";
+  return { carried, first: carried && !beaten, minutes: (ended - went) / 60, ours: f.decks.ours.down - downAt.ours, hers: f.decks.hers.down - downAt.hers };
+}
+
+const mid = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)]! : NaN; };
+const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length);
+const all: { c: Case; beat: number; carried: number }[] = [];
+for (const c of CASES) {
+  if (one ? String(c.n) !== one : Math.floor(c.n) % 2 === 0 && !held) continue;
+  const r = Array.from({ length: seeds }, (_, i) => play(c, i + 1)), won = r.filter((x) => x.carried), lost = r.filter((x) => !x.carried);
+  const p = (x: number) => `${Math.round((100 * x) / seeds)}`.padStart(3);
+  all.push({ c, beat: 1 - r.filter((x) => x.first).length / seeds, carried: won.length / seeds });
+  console.log(`${String(c.n).padStart(4)} ${c.name.padEnd(38)} first rush beaten ${p(seeds - r.filter((x) => x.first).length)} (it was ${c.first}); carried in the end ${p(won.length)} (it was ${c.end}); ${mid(won.map((x) => x.minutes)).toFixed(1)} min when carried; ` +
+    `down when beaten ${mean(lost.map((x) => x.ours)).toFixed(0)} of the boarders' ship, ${mean(lost.map((x) => x.hers)).toFixed(0)} of the other`);
+}
+const f = all.filter((x) => x.c.first === "beaten"), g = all.filter((x) => x.c.first === "carried"), pc = (x: number) => Math.round(100 * x);
+console.log(`Where the first rush was beaten, the model beats it ${pc(mean(f.map((x) => x.beat)))} in 100 (${f.length} cases); where it carried her, the model carries her at the first ${pc(1 - mean(g.map((x) => x.beat)))} in 100 (${g.length}). Over all, beaten ${pc(mean(all.map((x) => x.beat)))} in 100.`);

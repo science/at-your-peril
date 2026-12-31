@@ -9,7 +9,7 @@
  */
 import type { Rng } from "../core/rng.ts";
 import { breakShare, type ShockKind, type Temper } from "../crew/company.ts";
-import { CONTAGION, OWN_WEIGHT, SHIP_WEIGHT, shockOdds, wearCurve } from "./nerve.ts";
+import { CONTAGION, JOLT_S, OWN_WEIGHT, SHIP_WEIGHT, shockOdds, wearCurve } from "./nerve.ts";
 
 export type Side = "ours" | "hers";
 /** From the bow aft. */
@@ -220,6 +220,8 @@ export function stepFight(f: DeckFight, dt: number, rng: Rng): FightEvent[] {
   const ev: FightEvent[] = [];
   f.t += dt;
   for (const side of f.coded) think(f, side);
+  // What a moment did to them passes off, and men who are let alone get their breath again, both over JOLT_S.
+  for (const p of f.parties) { p.jolts -= (p.jolts * dt) / JOLT_S; if (p.tired && !engaged(f, p)) p.tired -= (p.tired * dt) / JOLT_S; }
   move(f, dt, rng, ev);
   cross(f, dt, rng, ev);
   fire(f, dt, rng, ev);
