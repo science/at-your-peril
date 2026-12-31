@@ -441,6 +441,21 @@ Three things in the model are not as the accounts have it. **None of them needs 
 
 *How it will be decided.* Each alone, then all together. A stays because it is one rule for both sides, and B because its reason was false, unless one of them makes the whole plainly worse. C stays only if it helps both kinds of case.
 
+**Measured** (200 fights a case, all 24; "carried" is at the first rush where that is what happened, "beaten" likewise, and "over all" is first rushes beaten, which the record has at 62 in 100 and the plan asks to be somewhat more):
+
+- the cases set up again, the model as it was: carried 34, beaten 74, over all 71;
+- A alone: carried 43, beaten 72, over all 66;
+- B alone: carried 45, beaten 64, over all 60;
+- C alone: carried 40, beaten 66, over all 64;
+- A and B: carried 52, beaten 62, over all 56;
+- all three: carried 60, beaten 58, over all 50.
+
+**A stays.** It tells the two kinds of case apart better than before, at the cost of 2 in 100 on the beaten ones. **C is out,** by the rule above: it harms the beaten cases. **B is out:** it gives with one hand what it takes with the other, and it takes the whole below the record, which this plan calls wrong ("Checked by the record").
+I had said B would stay unless it made the whole plainly worse, and I call that plainly worse. It was also charged twice by the way I wrote it, once at the first man and again over the ten minutes, which was half of the reason for change 3. The three together have the best score on the carried cases, and that is not a reason to take them.
+
+- **D. The crews' quality** (written before it was measured; in the cases only). Every crew has been "ordinary" where the account does not speak of it. That is a thing we do not know, played as if we knew it, and it leaves out the few very good and very bad ones that a history remembers. Each side is now a band poorer, ordinary or a band better, with equal odds, in each fight.
+  This is kept whatever it does to the figures.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
