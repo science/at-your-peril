@@ -58,10 +58,24 @@ export function dressed(f: Fighter): { trunk: "shirt" | "coat"; belts: boolean; 
   return { trunk: "shirt", belts: false, head: pick(["bare", "round", "kerchief", "cap", "round", "bare"], f.seed, 37), coat: shirt, sleeve: f.seed * 53 % 1 < 0.35 ? skin : shirt, legs: pick(TROUSERS, f.seed, 71), skin };
 }
 
+/** What they hold, one mesh to each kind: for both views. */
+export class Weapons {
+  readonly root = new THREE.Group(); readonly mat = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false }); private readonly meshes = new Map<string, THREE.InstancedMesh>();
+  constructor(private readonly o: { shadows?: boolean } = {}) {}
+  begin(): void { for (const x of this.meshes.values()) x.count = 0; }
+  put(name: string, m: THREE.Matrix4): void {
+    let x = this.meshes.get(name); if (!x) { x = new THREE.InstancedMesh(PIECES[name]!(), this.mat, ROOM); x.geometry.computeVertexNormals(); x.count = 0; x.frustumCulled = false; x.castShadow = !!this.o.shadows; x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.meshes.set(name, x); this.root.add(x); }
+    if (x.count < ROOM) x.setMatrixAt(x.count++, m);
+  }
+  end(): void { for (const x of this.meshes.values()) { x.visible = x.count > 0; x.instanceMatrix.needsUpdate = true; } }
+  dispose(): void { for (const x of this.meshes.values()) { x.geometry.dispose(); x.dispose(); } this.mat.dispose(); }
+}
+
 export class Band {
   readonly root = new THREE.Group();
   private readonly mat = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false }); private readonly meshes = new Map<string, THREE.InstancedMesh>(); private readonly c = new THREE.Color();
-  constructor(private readonly o: { shadows?: boolean } = {}) {}
+  private readonly weapons: Weapons;
+  constructor(private readonly o: { shadows?: boolean } = {}) { this.weapons = new Weapons(o); this.root.add(this.weapons.root); }
 
   private put(name: string, m: THREE.Matrix4, colour: number): void {
     let x = this.meshes.get(name);
@@ -70,16 +84,17 @@ export class Band {
     x.setMatrixAt(x.count, m); x.setColorAt(x.count, this.c.setHex(colour)); x.count++;
   }
 
-  update(men: readonly Fighter[], clock: number): void {
-    for (const x of this.meshes.values()) x.count = 0;
+  update(men: readonly Fighter[], clock: number, _eye?: { x: number; y: number }): void {
+    for (const x of this.meshes.values()) x.count = 0; this.weapons.begin();
     for (const f of men) {
       const l = limbs(f, clock), d = dressed(f);
       this.put(d.trunk, l.trunk, d.coat); if (d.belts) this.put("belts", l.trunk, WHITE); this.put(d.head, l.trunk, d.skin);
       for (const m of l.legs) this.put("leg", m, d.legs); for (const m of l.arms) this.put("arm", m, d.sleeve);
-      if (l.weapon) this.put(f.arms, l.weapon, WHITE);
+      if (l.weapon) this.weapons.put(f.arms, l.weapon);
     }
     for (const x of this.meshes.values()) { x.visible = x.count > 0; x.instanceMatrix.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; }
+    this.weapons.end();
   }
-  fade(air: number, toward: THREE.Color): void { this.mat.color.set(WHITE).lerp(toward, 1 - Math.max(0, Math.min(1, air))); }
-  dispose(): void { for (const x of this.meshes.values()) { x.geometry.dispose(); x.dispose(); } this.mat.dispose(); }
+  fade(air: number, toward: THREE.Color): void { for (const m of [this.mat, this.weapons.mat]) m.color.set(WHITE).lerp(toward, 1 - Math.max(0, Math.min(1, air))); }
+  dispose(): void { this.weapons.dispose(); for (const x of this.meshes.values()) { x.geometry.dispose(); x.dispose(); } this.mat.dispose(); }
 }

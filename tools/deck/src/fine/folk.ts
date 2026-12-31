@@ -20,11 +20,11 @@ import type { Sides } from "../oars.ts";
 
 interface Made { stride: number; bones: { name: string; parent: number; at: [number, number, number] }[]; faces: Record<string, [number, number, number, number]>; pieces: Record<string, [number, number, number, number][]> }
 /** Texels to a man: three to a bone, one to each stuff, his face, and his beard and hair. */
-const TONES = BONES * 3, WIDE = TONES + STUFFS.length + 2;
+export const TONES = BONES * 3, WIDE = TONES + STUFFS.length + 2;
 /** The height (m) from which a man's skin may be the shoulders his head was modelled with, and so under his clothes: hands and feet are lower. */
 export const SHOULDERS = 1.24;
 /** How far off (m) each making of him is good for. */
-const NEAR = 5.5, MIDDLE = 17;
+export const NEAR = 5.5, MIDDLE = 17;
 
 /**
  * Which way each corner of the cloth faces (four numbers to a corner, of 127), put right where it says the opposite of the faces round it: when the cloth was thinned
@@ -102,6 +102,38 @@ const HEAD = /* glsl */ `
   }`;
 const PLACE = "mat4 held_ = heldBy(); transformed = blown((held_ * vec4(position, 1.0)).xyz, normalize(mat3(held_) * normal));";
 
+/** What everyone is drawn with: the men's texture, the wind and the clock it reads, and the stuffs, for the picture and for the shadow. */
+export function folkStuff() {
+  const u = { uMen: { value: null as THREE.DataTexture | null }, uBlow: { value: new THREE.Vector3() }, uNow: { value: 0 } }, mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, fog: false }), shade = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+  mat.userData.folk = true;
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${HEAD}\nvarying vec3 vRest; varying float vStuff, vShut, vBeard; varying vec4 vTone, vFace, vSkin; varying vec3 vHair;`)
+      .replace("#include <beginnormal_vertex>", "vec3 objectNormal = normalize(mat3(heldBy()) * normal);")
+      .replace("#include <begin_vertex>", `vec3 transformed; ${PLACE}\n { int y = int(aMan + 0.5); vRest = position; vStuff = aOf.x; vShut = aOf.y / 255.0; vTone = texelFetch(uMen, ivec2(${TONES} + int(aOf.x), y), 0); vFace = texelFetch(uMen, ivec2(${TONES + STUFFS.length}, y), 0); vec4 h_ = texelFetch(uMen, ivec2(${TONES + STUFFS.length + 1}, y), 0); vHair = h_.rgb; vSkin = texelFetch(uMen, ivec2(${TONES}, y), 0); vBeard = h_.a;
+   // What is worn under a coat takes the coat's colour, but for the breast and the cuffs: a sleeve that gapes shows no white.
+   if ((y >= 0) && (abs(aOf.x - ${STUFFS.indexOf("vest")}.0) < 0.5 || abs(aOf.x - ${STUFFS.indexOf("shirt")}.0) < 0.5) && texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.5 && (position.x < 0.06 || abs(position.z) > 0.10) && position.y < 1.42 && (position.y > 1.0 || abs(position.z) < 0.19)) vTone = vec4(texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("top")}, y), 0).rgb, 0.0);
+   // A head is modelled with its shoulders: under the cloth they take its colour, but for the breast where the shirt is open.
+   // And a neckerchief where it goes round under the collar.
+   if (y >= 0 && abs(aOf.x - ${STUFFS.indexOf("neck")}.0) < 0.5 && position.x < 0.045) vTone = texelFetch(uMen, ivec2(texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.5 ? ${TONES + STUFFS.indexOf("top")} : ${TONES + STUFFS.indexOf("shirt")}, y), 0);
+   // So does a forearm within a sleeve that is not rolled.
+   bool sleeve = y >= 0 && aOf.x < 0.5 && position.y > 0.94 && position.y < 1.30 && abs(position.z) > 0.13 && texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.1;
+   if (sleeve || y >= 0 && aOf.x < 0.5 && position.y > ${SHOULDERS} && position.y < 1.46 && abs(position.z) < 0.2 && (abs(position.z) > 0.075 || position.x < -0.045 || (position.y < 1.40 && position.x < 0.07))) {
+   bool coat = texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.5; vStuff = coat ? ${STUFFS.indexOf("top")}.0 : ${STUFFS.indexOf("shirt")}.0; vTone = coat ? texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("top")}, y), 0) : texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("shirt")}, y), 0);
+   } }`);
+  };
+  mat.customProgramCacheKey = () => "folk";
+  shade.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${HEAD}`).replace("#include <begin_vertex>", `vec3 transformed; ${PLACE}`); };
+  shade.customProgramCacheKey = () => "folk-shade";
+  return { u, mat, shade };
+}
+/** A man's colours, his face and his hair, in his row of the men's texture. */
+export function painted(data: Float32Array, row: number, m: Man, w: Wardrobe): void {
+  const o = (row * WIDE + TONES) * 4, f = w.face(m.head); STUFFS.forEach((n, i) => data.set(m.tones[n], o + i * 4)); if (m.pieces.some((x) => x === "coat" || x === "redcoat" || x === "jacket")) data[o + STUFFS.indexOf("hose") * 4 + 3] = 1;
+  else if (!m.pieces.includes("rolled")) data[o + STUFFS.indexOf("hose") * 4 + 3] = 0.25;
+  data.set(f, o + STUFFS.length * 4); data.set([m.tones.hair[0], m.tones.hair[1], m.tones.hair[2], m.beard], o + STUFFS.length * 4 + 4);
+}
+
 /** A hand posted where the boat stands on her booms stands beside it instead. */
 export function besideBoat(shape: ShipShape, p: Post): Post {
   const fore = shape.masts.find((m) => m.id === "fore"), main = shape.masts.find((m) => m.id === "main");
@@ -121,8 +153,7 @@ const ELBOW = 0.9;
 /** The ship's people in the new view: the same interface as the plain figures', which stand in until the tailor's work has come. */
 export class Folk implements Crew {
   readonly root = new THREE.Group();
-  private readonly u = { uMen: { value: null as THREE.DataTexture | null }, uBlow: { value: new THREE.Vector3() }, uNow: { value: 0 } };
-  private readonly mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, fog: false }); private readonly shade = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+  private readonly stuff = folkStuff(); private readonly u = this.stuff.u; private readonly mat = this.stuff.mat; private readonly shade = this.stuff.shade;
   private men: (Placed & Man & { row: number; way: number; phase: number; stride: number; work: number; ready: number; look: number; was: { x: number; y: number }; hands: [THREE.Vector3, THREE.Vector3] | null })[] = [];
   private readonly meshes = new Map<string, { mesh: THREE.Mesh<THREE.InstancedBufferGeometry>; who: THREE.InstancedBufferAttribute }>();
   private data = new Float32Array(0); private key = ""; private plain: Crew | null; private readonly bone = new Float32Array(BONES * 12);
@@ -138,26 +169,6 @@ export class Folk implements Crew {
     this.drum = capstanPlace(shape);
     this.root.add(this.falls.mesh);
     this.plain = w.ready ? null : buildCrew(shape, o); if (this.plain) this.root.add(this.plain.root);
-    this.mat.userData.folk = true;
-    this.mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, this.u);
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${HEAD}\nvarying vec3 vRest; varying float vStuff, vShut, vBeard; varying vec4 vTone, vFace, vSkin; varying vec3 vHair;`)
-        .replace("#include <beginnormal_vertex>", "vec3 objectNormal = normalize(mat3(heldBy()) * normal);")
-        .replace("#include <begin_vertex>", `vec3 transformed; ${PLACE}\n { int y = int(aMan + 0.5); vRest = position; vStuff = aOf.x; vShut = aOf.y / 255.0; vTone = texelFetch(uMen, ivec2(${TONES} + int(aOf.x), y), 0); vFace = texelFetch(uMen, ivec2(${TONES + STUFFS.length}, y), 0); vec4 h_ = texelFetch(uMen, ivec2(${TONES + STUFFS.length + 1}, y), 0); vHair = h_.rgb; vSkin = texelFetch(uMen, ivec2(${TONES}, y), 0); vBeard = h_.a;
-   // What is worn under a coat takes the coat's colour, but for the breast and the cuffs: a sleeve that gapes shows no white.
-   if ((y >= 0) && (abs(aOf.x - ${STUFFS.indexOf("vest")}.0) < 0.5 || abs(aOf.x - ${STUFFS.indexOf("shirt")}.0) < 0.5) && texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.5 && (position.x < 0.06 || abs(position.z) > 0.10) && position.y < 1.42 && (position.y > 1.0 || abs(position.z) < 0.19)) vTone = vec4(texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("top")}, y), 0).rgb, 0.0);
-   // A head is modelled with its shoulders: under the cloth they take its colour, but for the breast where the shirt is open.
-   // And a neckerchief where it goes round under the collar.
-   if (y >= 0 && abs(aOf.x - ${STUFFS.indexOf("neck")}.0) < 0.5 && position.x < 0.045) vTone = texelFetch(uMen, ivec2(texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.5 ? ${TONES + STUFFS.indexOf("top")} : ${TONES + STUFFS.indexOf("shirt")}, y), 0);
-   // So does a forearm within a sleeve that is not rolled.
-   bool sleeve = y >= 0 && aOf.x < 0.5 && position.y > 0.94 && position.y < 1.30 && abs(position.z) > 0.13 && texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.1;
-   if (sleeve || y >= 0 && aOf.x < 0.5 && position.y > ${SHOULDERS} && position.y < 1.46 && abs(position.z) < 0.2 && (abs(position.z) > 0.075 || position.x < -0.045 || (position.y < 1.40 && position.x < 0.07))) {
-     bool coat = texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("hose")}, y), 0).a > 0.5; vStuff = coat ? ${STUFFS.indexOf("top")}.0 : ${STUFFS.indexOf("shirt")}.0; vTone = coat ? texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("top")}, y), 0) : texelFetch(uMen, ivec2(${TONES + STUFFS.indexOf("shirt")}, y), 0);
-   } }`);
-    };
-    this.mat.customProgramCacheKey = () => "folk";
-    this.shade.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, this.u); sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${HEAD}`).replace("#include <begin_vertex>", `vec3 transformed; ${PLACE}`); };
-    this.shade.customProgramCacheKey = () => "folk-shade";
   }
 
   /** What a boat's people are doing (the frame's `boat`): set for an open boat before each update. */
@@ -171,11 +182,7 @@ export class Folk implements Crew {
     this.men = posts.map((p, i) => { const w = had.get(p.id), a = (p.facing * Math.PI) / 180; return { ...dressed[i]!, post: p, row: i, x: w?.x ?? p.x, y: w?.y ?? p.y, aside: w?.aside ?? false, fresh: !w, low: w?.low ?? 0, way: w?.way ?? a, phase: w?.phase ?? dressed[i]!.seed, stride: w?.stride ?? 0, work: 0, ready: 0, look: 0, was: { x: w?.x ?? p.x, y: w?.y ?? p.y }, hands: null }; });
     this.data = new Float32Array(WIDE * 4 * Math.max(1, this.men.length)); this.u.uMen.value?.dispose();
     const t = new THREE.DataTexture(this.data, WIDE, Math.max(1, this.men.length), THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; this.u.uMen.value = t;
-    for (const m of this.men) {
-      const o = (m.row * WIDE + TONES) * 4, f = this.w.face(m.head); STUFFS.forEach((n, i) => this.data.set(m.tones[n], o + i * 4)); if (m.pieces.some((x) => x === "coat" || x === "redcoat" || x === "jacket")) this.data[o + STUFFS.indexOf("hose") * 4 + 3] = 1;
-      else if (!m.pieces.includes("rolled")) this.data[o + STUFFS.indexOf("hose") * 4 + 3] = 0.25;
-      this.data.set(f, o + STUFFS.length * 4); this.data.set([m.tones.hair[0], m.tones.hair[1], m.tones.hair[2], m.beard], o + STUFFS.length * 4 + 4);
-    }
+    for (const m of this.men) painted(this.data, m.row, m, this.w);
     for (const x of this.meshes.values()) { this.root.remove(x.mesh); x.mesh.geometry.dispose(); } this.meshes.clear();
   }
 

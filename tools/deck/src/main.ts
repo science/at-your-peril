@@ -57,6 +57,7 @@ import { fadeStep, seeThroughHole, wantsFade, REST_S, type Hole } from "./sail-f
 import { buildCrew, type Crew } from "./figures.ts";
 import { Folk, Wardrobe } from "./fine/folk.ts";
 import { Band } from "./band.ts";
+import { FineBand } from "./fine/band.ts";
 import { LIMITS, Melee, type Noise } from "./melee.ts";
 import { sinksBy } from "./fine/boatmen.ts";
 import { asideOf, dwellStep, roomAt } from "./crew.ts";
@@ -239,7 +240,7 @@ let run = { east: 0, north: 0, t: -1 };
 /** Her people, the wakes (ours and each vessel's, kept in the water), and the deck's sounds (the-deck-drawn.md). */
 let crew: Crew | null = null;
 /** The people of a fight on deck, ours and hers (`PovFrame.fight`, B9): the men (melee.ts), and what draws them on each deck. Null: there is none. */
-let fray: { enemy: string; men: Melee; ours: Band; hers: Band } | null = null;
+let fray: { enemy: string; men: Melee; ours: Band | FineBand; hers: Band | FineBand } | null = null;
 let dwell = { gaze: 0, held: 0 };
 /** The captain's eye last drawn, in her body axes (x forward, y starboard). */
 let eyeAt = { x: 0, y: 0 };
@@ -799,12 +800,14 @@ function endFray(): void { if (!fray) return; for (const b of [fray.ours, fray.h
 function drawFray(f: PovFrame, shape: ShipShape, eye: { x: number; y: number } | null): void {
   const t = f.fight && f.things.find((x) => x.id === f.fight!.enemy), v = t && vessels.get(t.id);
   if (!f.fight || !t || !v || !own || !crew) { endFray(); return; }
-  if (fray?.enemy !== t.id) { endFray(); fray = { enemy: t.id, men: new Melee({ ours: shape, hers: v.model.shape }, fine ? LIMITS.fine : LIMITS.plain), ours: new Band({ shadows: true }), hers: new Band({ shadows: true }) }; own.root.add(fray.ours.root); }
+  const band = () => (wardrobe?.ready ? new FineBand({ shadows: true }, wardrobe) : new Band({ shadows: true }));
+  if (fray?.enemy !== t.id) { endFray(); fray = { enemy: t.id, men: new Melee({ ours: shape, hers: v.model.shape }, fine ? LIMITS.fine : LIMITS.plain), ours: band(), hers: band() }; own.root.add(fray.ours.root); }
   if (fray.hers.root.parent !== v.model.root) v.model.root.add(fray.hers.root);
   const at = aboutHer(t, f.own.heading), kept = Object.values(crew.where());
   fray.men.step(f.fight, { ahead: at.ahead, right: at.right, turned: ((t.heading - f.own.heading + 540) % 360) - 180 }, f.t, eye, kept);
-  fray.ours.update(fray.men.on("ours"), pace.motion); fray.hers.update(fray.men.on("hers"), pace.motion); fray.hers.fade(Math.sqrt(t.air), fogColour);
-  own.root.updateMatrixWorld(true); v.model.root.updateMatrixWorld(true);
+  // His eye in her own axes, for how nearly each man is drawn.
+  own.root.updateMatrixWorld(true); v.model.root.updateMatrixWorld(true); const his = own.root.worldToLocal(camera.position.clone()), hers = v.model.root.worldToLocal(camera.position.clone());
+  fray.ours.update(fray.men.on("ours"), pace.motion, { x: his.x, y: his.z }); fray.hers.update(fray.men.on("hers"), pace.motion, { x: hers.x, y: hers.z }); fray.hers.fade(Math.sqrt(t.air), fogColour);
   for (const n of fray.men.noises()) frayNoise(n, n.deck === "ours" ? own.root : v.model.root, f);
 }
 function frayNoise(n: Noise, on: THREE.Object3D, f: PovFrame): void {
@@ -815,6 +818,7 @@ function frayNoise(n: Noise, on: THREE.Object3D, f: PovFrame): void {
     if (fine) fine.smoke.gun({ x: p.x + run.east, y: p.y, z: p.z - run.north }, d, 0.13, f.t); else puffs.fire({ dx: at.dx + d.x + run.east, dy: at.dy - d.z + run.north, z: p.y }, f.t, 0.55);
     return;
   }
+  sound.fray(n.kind, off, q, latestRate); if (n.kind === "steel") sound.fray("cries", off, q, latestRate);
   if (n.kind === "musket" || n.kind === "pistol") {
     const long = n.kind === "musket" ? 1.2 : 0.5; if (!fine) puffs.fire({ dx: at.dx + d.x * long + run.east, dy: at.dy - d.z * long + run.north, z: p.y }, f.t, n.kind === "musket" ? 0.13 : 0.09);
   }

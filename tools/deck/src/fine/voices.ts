@@ -28,8 +28,8 @@ export function low(x: Float32Array, hz: number, rate: number, turns = 1): Float
 export function high(x: Float32Array, hz: number, rate: number, turns = 1): Float32Array { const k = 1 - Math.exp((-TAU * hz) / rate); for (let t = 0; t < turns; t++) { let y = 0; for (let i = 0; i < x.length; i++) { y += k * (x[i]! - y); x[i] = x[i]! - y; } } return x; }
 /** Bring its loudest point to `to`, and its last hundredth of a second to nothing. */
 export function level(x: Float32Array, to: number, rate: number): Float32Array { let m = 1e-9; for (const v of x) m = Math.max(m, Math.abs(v)); const e = Math.min(x.length, rate * 0.01); for (let i = 0; i < x.length; i++) x[i] = (x[i]! * to / m) * Math.min(1, (x.length - 1 - i) / e); return x; }
-function burst(n: number, r: Chance, at: (t: number) => number, rate: number): Float32Array { const x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = (r() * 2 - 1) * at(i / rate); return x; }
-function add(to: Float32Array, x: Float32Array, at = 0, k = 1): void { for (let i = Math.max(0, -at); i < x.length && i + at < to.length; i++) to[i + at] = to[i + at]! + x[i]! * k; }
+export function burst(n: number, r: Chance, at: (t: number) => number, rate: number): Float32Array { const x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = (r() * 2 - 1) * at(i / rate); return x; }
+export function add(to: Float32Array, x: Float32Array, at = 0, k = 1): void { for (let i = Math.max(0, -at); i < x.length && i + at < to.length; i++) to[i + at] = to[i + at]! + x[i]! * k; }
 
 /** What the air leaves of a sound: the pitch (Hz) above which it is lost, by how far it has come (m). */
 export function airOf(distance: number): number { return Math.max(170, 15000 / (1 + Math.max(0, distance) / 130)); }
@@ -55,7 +55,7 @@ export function gunshot(rate: number, distance: number, r: Chance): Float32Array
 }
 
 /** Things struck or rubbed ring at pitches of their own, soon gone: so many (Hz), each dying in so long (s). */
-function ring(n: number, rate: number, modes: readonly (readonly [number, number, number])[]): Float32Array { const x = new Float32Array(n); for (const [f, d, a] of modes) { const w = (TAU * f) / rate, k = Math.exp(-1 / (d * rate)); let e = a; for (let i = 0; i < n; i++) { x[i] = x[i]! + Math.sin(w * i) * e; e *= k; } } return x; }
+export function ring(n: number, rate: number, modes: readonly (readonly [number, number, number])[]): Float32Array { const x = new Float32Array(n); for (const [f, d, a] of modes) { const w = (TAU * f) / rate, k = Math.exp(-1 / (d * rate)); let e = a; for (let i = 0; i < n; i++) { x[i] = x[i]! + Math.sin(w * i) * e; e *= k; } } return x; }
 
 /** Timber working: two pieces pressed together stick, and slip, thirty times in a second, faster and slower as she leans on them; each slip knocks the wood. */
 export function creak(rate: number, r: Chance): Float32Array {

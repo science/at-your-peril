@@ -18,9 +18,9 @@ const mix = (a: V, b: V, k: number): V => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** What he does with himself, in his own axes: his hips' height, how far he leans and has stepped forward, his legs' swing (rad), which way his arms point, and his weapon. */
-interface Hold { hip: number; lean: number; on: number; legs: [number, number]; arms: [V, V]; weapon: V; /** Both hands are on it. */ both?: boolean }
+export interface Hold { hip: number; lean: number; on: number; legs: [number, number]; arms: [V, V]; weapon: V; /** Both hands are on it. */ both?: boolean }
 
-function hold(f: Fighter, wall: number): Hold {
+export function hold(f: Fighter, wall: number): Hold {
   const s = f.seed, t = wall + s * 50, long = f.arms === "musket" || f.arms === "pike" || f.arms === "handspike", idle = 0.03 * Math.sin(t * 0.9), hang: [V, V] = [[0.08 + idle, -1, -0.12], [0.08 - idle, -1, 0.12]];
   const carry: V = f.arms === "cutlass" ? [0.75, -0.25, 0.1] : f.arms === "pistol" ? [0.6, 0.5, 0] : [0.12, 1, 0.05];
   switch (f.act) {
@@ -46,21 +46,29 @@ function hold(f: Fighter, wall: number): Hold {
   }
 }
 
+/** Down, he goes over about his feet: on his face the way his head lies, or on his back. Where he is and how he is turned, in the ship's axes. */
+export function wholeOf(f: Fighter): { at: Vector3; turn: Quaternion } {
+  const prone = f.act === "lie" || f.seed < 0.5, flat = f.down * (Math.PI / 2), yaw = f.act === "fallen" || f.act === "lie" ? (prone ? f.facing : f.facing + Math.PI) : f.facing;
+  return { at: new Vector3(f.x, f.z + 0.17 * f.down, f.y), turn: new Quaternion().setFromAxisAngle(Y, -yaw).multiply(new Quaternion().setFromAxisAngle(Z, prone ? -flat : flat)) };
+}
+/** Has he his weapon in his hands? Not when he is down, or has given up. */
+export const armed = (f: Fighter): boolean => f.arms !== "none" && !["fallen", "lie", "sit", "yield"].includes(f.act);
+/** Which way what he holds points, so that none of it goes through the deck, with his hand at `grip` m above it. */
+export function pointed(f: Fighter, weapon: V, grip: number): Vector3 {
+  const along = v(weapon).normalize(); if (f.arms === "none") return along;
+  const w = WEAPONS[f.arms], low = Math.min(grip + along.y * w.to, grip + along.y * w.from); if (low < 0.05) { along.y += (0.05 - low) / (grip + along.y * w.to < 0.05 ? w.to : w.from); along.normalize(); } return along;
+}
+
 const turn = (a: Vector3, b: Vector3) => new Quaternion().setFromUnitVectors(a, b);
 /** Where every piece of him is, in the axes of the ship he is aboard: each made with its joint at its origin, the legs and the arms hanging down, the weapon pointing ahead. */
 export function limbs(f: Fighter, wall: number): Limbs {
-  const h = hold(f, wall), prone = f.act === "lie" || f.seed < 0.5, whole = new Matrix4();
-  // Down, he goes over about his feet: on his face the way his head lies, or on his back.
-  const flat = f.down * (Math.PI / 2), yaw = f.act === "fallen" || f.act === "lie" ? (prone ? f.facing : f.facing + Math.PI) : f.facing;
-  whole.compose(new Vector3(f.x, f.z + 0.17 * f.down, f.y), new Quaternion().setFromAxisAngle(Y, -yaw).multiply(new Quaternion().setFromAxisAngle(Z, prone ? -flat : flat)), ONE);
+  const h = hold(f, wall), w = wholeOf(f), whole = new Matrix4().compose(w.at, w.turn, ONE);
   const lean = new Quaternion().setFromAxisAngle(Z, -h.lean), hips = new Vector3(h.on, h.hip, 0), trunk = new Matrix4().compose(hips, lean, ONE);
   const leg = (k: 0 | 1): Matrix4 => { const z = k ? 0.1 : -0.1; return new Matrix4().compose(new Vector3(h.on, h.hip, z), new Quaternion().setFromAxisAngle(Z, h.legs[k]), ONE); };
   const shoulder = (k: 0 | 1) => new Vector3(0, SHOULDER.y, k ? SHOULDER.z : -SHOULDER.z).applyQuaternion(lean).add(hips);
-  let right = v(h.arms[1]).normalize(), left = v(h.arms[0]).normalize(); const grip = shoulder(1).addScaledVector(right, ARM), along = v(h.weapon).normalize();
+  let right = v(h.arms[1]).normalize(), left = v(h.arms[0]).normalize(); const grip = shoulder(1).addScaledVector(right, ARM), along = pointed(f, h.weapon, grip.y);
   let weapon: Matrix4 | null = null;
-  if (f.arms !== "none" && !["fallen", "lie", "sit", "yield"].includes(f.act)) {
-    // Nothing he holds goes through the deck: it is held the higher.
-    const w = WEAPONS[f.arms], low = Math.min(grip.y + along.y * w.to, grip.y + along.y * w.from); if (low < 0.05) { along.y += (0.05 - low) / (grip.y + along.y * w.to < 0.05 ? w.to : w.from); along.normalize(); }
+  if (armed(f)) {
     weapon = new Matrix4().compose(grip, turn(AHEAD, along), ONE);
     if (h.both) left = grip.clone().addScaledVector(along, 0.42).sub(shoulder(0)).normalize();
   }

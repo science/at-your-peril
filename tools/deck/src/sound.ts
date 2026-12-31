@@ -10,6 +10,9 @@
  * tested; the noise and its scheduling is the browser's.
  */
 
+import { fraySounds, heardOf, Sparing, type FrayKind } from "./fray-sound.ts";
+import { chanceFrom } from "./fine/voices.ts";
+
 /** Sound's speed over the sea (m/s). */
 export const SOUND_SPEED = 343;
 
@@ -53,10 +56,10 @@ export function soundsWanted(search: string): { flogging: boolean } {
   return { flogging: new URLSearchParams(search).get("sounds") === "all" };
 }
 
-/** What the sound is told of each picture; the last four are for the new view's (fine/sound.ts). */
+/** What the sound is told of each picture; the last four are for the new view's, and `yaw` for both (fine/sound.ts). */
 export interface Heard { wind: number; speed: number; waveHeight: number; period: number; flogging: boolean; t: number; running: boolean; below: boolean; wall: number; roll: number; pitch?: number; yaw?: number; force?: number }
 /** What the page asks of its sounds, today's or the new view's. */
-export interface Sounds { muted: boolean; start(): void; setMuted(m: boolean): void; update(o: Heard): void; gun(key: string, distance: number, rate?: number, at?: { ahead: number; right: number }, loud?: number): void; fall?(kind: string, ahead: number, right: number): void }
+export interface Sounds { muted: boolean; start(): void; setMuted(m: boolean): void; update(o: Heard): void; gun(key: string, distance: number, rate?: number, at?: { ahead: number; right: number }, loud?: number): void; fall?(kind: string, ahead: number, right: number): void; /** The noise of a fight on deck (fray-sound.ts), so far off (m, her own axes). */ fray(kind: FrayKind, distance: number, at: { ahead: number; right: number }, rate: number): void }
 
 /** The deck's sounds, played in the page's browser. */
 export class DeckSound implements Sounds {
@@ -121,7 +124,7 @@ export class DeckSound implements Sounds {
   update(o: Heard): void {
     const ctx = this.ctx, n = this.nodes;
     if (!ctx || !n) return;
-    const now = ctx.currentTime, k = o.below ? 0.25 : 1, tc = 0.4;
+    const now = ctx.currentTime, k = o.below ? 0.25 : 1, tc = 0.4; this.yaw = ((o.yaw ?? 0) * Math.PI) / 180;
     const w = windLevel(o.wind), s = seaLevel(o.speed, o.waveHeight);
     // The sea's wash swells and falls with the waves.
     const swell = 0.75 + 0.25 * Math.sin((2 * Math.PI * o.wall) / Math.max(3, o.period));
@@ -171,6 +174,16 @@ export class DeckSound implements Sounds {
     og.gain.exponentialRampToValueAtTime(0.001, when + 0.7);
     o.connect(og); og.connect(this.master!);
     o.start(when); o.stop(when + 0.8);
+  }
+
+  private readonly frayBank = new Map<FrayKind, AudioBuffer[]>(); private readonly sparing = new Sparing(); private readonly chance = chanceFrom(1796); private yaw = 0;
+  fray(kind: FrayKind, distance: number, at: { ahead: number; right: number }, rate: number): void {
+    const ctx = this.ctx; if (!ctx || !this.sparing.may(kind, ctx.currentTime)) return;
+    // Three of each, made the first times each is wanted.
+    const bank = this.frayBank.get(kind) ?? []; if (bank.length < (kind === "shout" ? 2 : 3)) { const x = fraySounds[kind](ctx.sampleRate, this.chance), b = ctx.createBuffer(1, x.length, ctx.sampleRate); b.copyToChannel(x as Float32Array<ArrayBuffer>, 0); bank.push(b); this.frayBank.set(kind, bank); }
+    const h = heardOf(kind, distance, rate), s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner();
+    s.buffer = bank[Math.floor(this.chance() * bank.length)]!; s.playbackRate.value = 0.9 + 0.2 * this.chance(); f.type = "lowpass"; f.frequency.value = h.hz; g.gain.value = h.loud;
+    p.pan.value = 0.8 * Math.sin(Math.atan2(at.right, at.ahead) - this.yaw); s.connect(f); f.connect(g); g.connect(p); p.connect(this.master!); s.onended = () => p.disconnect(); s.start(ctx.currentTime + h.late);
   }
 
   /** The ship's bell: `count` strokes, in pairs. */

@@ -2,6 +2,8 @@
 import { readFileSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
+import { heldBy } from "../../tools/deck/src/fine/band.ts";
+import type { Fighter } from "../../tools/deck/src/melee.ts";
 import { BONES, Bones, pose, type Stance } from "../../tools/deck/src/fine/pose.ts";
 
 const made = JSON.parse(readFileSync(new URL("../../tools/deck/public/people/people.json", import.meta.url), "utf8")) as { bones: { name: string; parent: number; at: [number, number, number] }[] };
@@ -33,6 +35,16 @@ describe("a man on deck", () => {
       expect(at(s, "root").y).toBeGreaterThan(0.48); expect(at(s, "root").y).toBeLessThan(0.56);
       for (const k of ["shinL", "shinR"]) { expect(at(s, k).x).toBeGreaterThan(0.25); expect(at(s, k).y).toBeGreaterThan(0.45); }
       expect(at(s, "fingL").distanceTo(l)).toBeLessThan(0.08); expect(at(s, "fingR").distanceTo(r)).toBeLessThan(0.08);
+    }
+  });
+  it("fights as he is told: his hips where they are to be, his palms on his weapon, a foot on the deck and neither under it (B9)", () => {
+    const man = (o: Partial<Fighter>): Fighter => ({ id: "a", side: "ours", look: "seamen", officer: false, x: 0, y: 0, z: 0, facing: 0, act: "fight", arms: "pike", seed: 0.3, speed: 0, gone: 0, down: 0, beat: 0.6, ...o });
+    for (const act of ["fight", "guard", "aim", "load", "axe", "kneel", "gun", "haul", "stand", "yield", "sit", "over", "climb"] as const) for (const arms of ["pike", "cutlass", "musket", "none"] as const) for (const beat of [0, 0.4, 0.7]) {
+      const f = man({ act, arms, beat }), h = heldBy(f, 3), s: Partial<Stance> = { held: h, hands: h.hands };
+      const feet = [at(s, "footL").y, at(s, "footR").y], rest = new Vector3(...made.bones.find((b) => b.name === "footL")!.at).y;
+      expect(Math.min(...feet), `${act} ${arms} ${beat}`).toBeGreaterThan(rest - 0.05); if (act !== "over" && act !== "climb") expect(Math.min(...feet), `${act} ${arms} ${beat}`).toBeLessThan(rest + 0.09);
+      if (act !== "sit") expect(at(s, "fingR").distanceTo(h.hands[1]), `${act} ${arms} ${beat}`).toBeLessThan(0.16);
+      if (act === "kneel") expect(at(s, "root").y).toBeLessThan(0.62);
     }
   });
   it("keeps his bones the length they are", () => {

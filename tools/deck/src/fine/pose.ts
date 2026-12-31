@@ -26,6 +26,8 @@ export interface Stance {
   work: number;
   /** Sitting: how high his hips are above his feet's floor (m), and how far he leans forward (rad). Absent: on his feet. */
   sit?: { height: number; lean: number };
+  /** In a fight on deck (../band-pose.ts, B9): his hips' height (m), how far he has stepped forward, his lean (rad) and how far each leg is swung before him (rad). Absent: not in one. */
+  held?: { hip: number; on: number; lean: number; legs: readonly [number, number] };
   /** Where he turns his head (rad, + to his right). */
   look: number;
   /** Where his wrists are to be, left and right, if on something. */
@@ -90,12 +92,15 @@ export function pose(b: Bones, s: Stance, out: Float32Array, o: number): void {
   const work = s.work * (1 - low), ready = (s.ready ?? 0) * (1 - low) * (1 - s.work) * (1 - walk), heave = 0.5 + 0.5 * Math.sin(t * 2.1), beat = 2 * Math.PI * s.phase;
   const height = mix(hip.y - 0.012 - 0.010 * Math.abs(shift) / 0.028 - 0.05 * work - 0.03 * ready, 0.335, low) - walk * (0.018 - 0.016 * Math.cos(2 * beat));
   const at = v(mix(hip.x + 0.012 * drift(t * 0.7, s.seed + 0.3), -0.13, low) + work * mix(0.10, -0.14, heave), height, shift);
+  if (s.held) at.set(s.held.on, Math.min(hip.y - 0.012, hip.y + (s.held.hip - 0.86) - (walk ? walk * (0.018 - 0.016 * Math.cos(2 * beat)) : 0)), 0);
   if (s.sit) at.set(0, s.sit.height, 0); else { at.x += (up.x / up.y) * height * 0.95; at.z += (up.z / up.y) * height * 0.95; }
 
   // --- His feet: planted, or stepping.
   const foot = (l: Limb, side: -1 | 1): { at: Vector3; pitch: number } => {
     const f = b.at[l.c]!.clone(); let pitch = 0;
     if (s.sit) return { at: v(0.50 + side * 0.03 * s.seed, f.y + 0.02, side * (0.10 + 0.03 * s.seed)), pitch: 0.2 };
+    // His feet as his legs are swung from his hips, bent if they will not go under him straight.
+    if (s.held) { const w = s.held.legs[side < 0 ? 0 : 1]; f.x = mix(f.x + 0.86 * Math.sin(w), f.x, walk); f.z = side * 0.12; f.y = Math.max(f.y, f.y + (s.held.hip - 0.86 * Math.cos(w)) * (1 - walk)); }
     f.x += side * 0.035 * (s.seed - 0.5) * 2 * still; f.z += side * 0.02 * s.seed;
     f.lerp(v(0.03 + side * 0.05, f.y + 0.035, side * 0.15), low); pitch -= 0.45 * low;
     f.x += side * (work + 0.7 * ready) * -0.2; f.z += side * (work + ready) * 0.03;
@@ -111,7 +116,7 @@ export function pose(b: Bones, s: Stance, out: Float32Array, o: number): void {
   const feet = [foot(L, -1), foot(R, 1)] as const;
 
   // --- His trunk. It stoops to the gun and to the work, and turns a little against his legs as he walks.
-  const stoop = s.sit ? s.sit.lean : low * 0.62 + work * mix(0.42, -0.10, heave) + ready * (0.10 + 0.14 * s.seed) + walk * 0.05 + (s.kind === "wheel" ? 0.05 : 0) + 0.015 * drift(t, s.seed + 0.7) * still, twist = walk * 0.10 * Math.sin(beat) + still * 0.05 * drift(t * 0.6, s.seed + 0.9);
+  const stoop = s.sit ? s.sit.lean : s.held ? s.held.lean : low * 0.62 + work * mix(0.42, -0.10, heave) + ready * (0.10 + 0.14 * s.seed) + walk * 0.05 + (s.kind === "wheel" ? 0.05 : 0) + 0.015 * drift(t, s.seed + 0.7) * still, twist = walk * 0.10 * Math.sin(beat) + still * 0.05 * drift(t * 0.6, s.seed + 0.9);
   const stand = new Quaternion().setFromUnitVectors(Y, up), turn = (stoopBy: number, twistBy: number, roll: number) => stand.clone().multiply(new Quaternion().setFromAxisAngle(Y, twistBy)).multiply(new Quaternion().setFromAxisAngle(Z, -stoopBy)).multiply(new Quaternion().setFromAxisAngle(X, roll));
   const roll = -1.6 * shift; // the hip he stands on is the higher
   const whole = (name: string, r: Quaternion) => { const i = b.of(name); q[i] = r; };
@@ -181,7 +186,7 @@ export function pose(b: Bones, s: Stance, out: Float32Array, o: number): void {
       const all = hold.clone().multiply(q[l.b]!.clone().invert()), about = arm.dot(v(all.x, all.y, all.z)), roll = 2 * Math.atan2(about, all.w), turn = Math.atan2(Math.sin(roll), Math.cos(roll));
       q[on].slerp(hold, rope); q[l.b]!.premultiply(new Quaternion().setFromAxisAngle(arm, turn * 0.5 * rope));
     }
-    const hinge = b.hinge[i]!, close = mix(s.curl, 1.15, Math.max(work, ready, s.kind === "wheel" || s.kind === "aloft" || (s.sit && s.hands) ? 1 : 0)), bent = (r: Quaternion, a: number) => r.clone().multiply(new Quaternion().setFromAxisAngle(hinge, a));
+    const hinge = b.hinge[i]!, close = mix(s.curl, 1.15, Math.max(work, ready, s.kind === "wheel" || s.kind === "aloft" || s.held || (s.sit && s.hands) ? 1 : 0)), bent = (r: Quaternion, a: number) => r.clone().multiply(new Quaternion().setFromAxisAngle(hinge, a));
     for (const [name, k] of [[`fing${S}`, 1], [`tips${S}`, 2.1], [`thum${S}`, 0.35]] as const) { q[b.of(name)] = bent(q[on]!, close * k); joint(b.of(name)); }
   });
 

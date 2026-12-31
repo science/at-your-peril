@@ -4,6 +4,7 @@
  * deck, her way, her roll and pitch, the guns and the fall of shot. It begins with a key or a press, and F9 silences it.
  */
 import { bellsAt, soundDelay, type Heard, type Sounds } from "../sound.ts";
+import { fraySounds, heardOf, Sparing, type FrayKind } from "../fray-sound.ts";
 import * as v from "./voices.ts";
 
 /** Forward, to starboard and up from him (m, her own axes). */
@@ -81,6 +82,13 @@ export class FineSound implements Sounds {
     const band = distance < 60 ? 0 : distance < 220 ? 1 : distance < 650 ? 2 : distance < 1900 ? 3 : 4;
     // Guns of a side are never fired quite together.
     this.once(`gun${band}`, loud * Math.min(1.7, 3.2 * v.carry(distance)), [at.ahead, at.right, 0], soundDelay(distance) / Math.max(1, rate) + 0.22 * this.chance(), 0.88 + 0.26 * this.chance(), v.airOf(distance));
+  }
+  private readonly sparing = new Sparing();
+  /** The noise of a fight on deck: its voices are made the first times each is wanted, as most days have none. */
+  fray(kind: FrayKind, distance: number, at: { ahead: number; right: number }, rate: number): void {
+    const c = this.ctx; if (!c || !this.sparing.may(kind, c.currentTime)) return;
+    const all = this.bank.get(kind) ?? []; if (all.length < (kind === "shout" ? 2 : 3)) { const x = fraySounds[kind](c.sampleRate, this.chance), b = c.createBuffer(1, x.length, c.sampleRate); b.copyToChannel(x as Float32Array<ArrayBuffer>, 0); this.bank.set(kind, [...all, b]); }
+    const h = heardOf(kind, distance, rate); this.once(kind, h.loud, [at.ahead, at.right, 0], h.late, 0.9 + 0.2 * this.chance(), h.hz);
   }
   /** A ball going by, `late` seconds from now. */
   passed(at: { ahead: number; right: number }, late: number): void { this.once("passing", 0.75 * Math.min(1, 7 / Math.max(3, Math.hypot(at.ahead, at.right, 2))), [at.ahead, at.right, 2], Math.max(0, late - 0.30) + 0.25 * this.chance(), 0.85 + 0.3 * this.chance()); }
