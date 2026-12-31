@@ -55,6 +55,12 @@ class ThePlan(Case):
         self.assertTrue(all("/n1.2/" in o for s in man for o in s.out))
     def test_a_picture_that_was_cut_short_is_not_taken_for_one_that_is_done(self):
         self.list("one"); self.do("coat", "try"); self.say("tries", "one"); self.do("room", "man"); f = f"{self.p.stills}/n1/man/one.away.exr"; self.assertTrue(plan.whole(f)); put(f, exr(3)); self.assertFalse(plan.whole(f)); self.assertIn("man Old in supper (n1): one", self.keys())
+    def test_the_big_plain_pictures_are_made_on_the_card_when_the_night_is_told_so(self):
+        import unittest.mock as mock
+        self.list(plain={"how": "scene", "set": "week", "seen": "A beach."}); put(self.p.night + "/try/1/plain.png"); self.say("tries", "plain")
+        def scene(where):
+            with mock.patch.dict(os.environ, {"NIGHT_SCENES": where}): return next(s for s in self.n.look()[1] if s.kind == "scene")
+        self.assertEqual(scene("").lane, "cpu"); s = scene("card"); self.assertEqual((s.lane, s.run[0][1].get("CARD"), "CUDA_VISIBLE_DEVICES" in s.run[0][1]), ("card", "1", False)); self.assertIn("/tmp/ayp-unreal.lock", s.run[0][0])
     def test_a_picture_is_whole_though_unreal_writes_its_own_notes_behind_the_end_of_it(self):
         chunk = lambda k, d: len(d).to_bytes(4, "big") + k + d + b"\0\0\0\0"; png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", b"0" * 13) + chunk(b"IDAT", b"1" * 5000); f = self.d + "/a.png"
         put(f, png + chunk(b"IEND", b"")); self.assertTrue(plan.whole(f)); put(f, png + chunk(b"IEND", b"") + b"n\0e\0x\0t\0" * 9); self.assertTrue(plan.whole(f)); put(f, png); self.assertFalse(plan.whole(f)); put(f, png[:-900]); self.assertFalse(plan.whole(f))

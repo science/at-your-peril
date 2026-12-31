@@ -223,7 +223,7 @@ def stages(night, book, p, w):
         todo.append(Stage("worn", f"{who} {x}", "cpu", .5, 3000, [f"{p.work}/{who}-{x}-coat.fbx"], [f"{p.work}/{who}-joints.json"], [wrap(p, "cpu", 1500, 3, f"blender: {x} for {who}", [BLENDER, "-b", "--factory-startup", "-t", "4", "-P", "coat/worn.py", "--", who, x], {"WORK": p.work})], ns, "tries"))
 
     def shoot(lane, run, steps, names, raw=p.stills, **env):      # shoot.py takes the gate, and the card's lock, for itself
-        return (["python3", "shoot.py", run, steps, *names], {"RAW": raw, "CORES": "4", "THREADS": "12" if lane == "card" else "4", "CPU": "0" if lane == "card" else "1", **{k: str(v) for k, v in env.items()}}, unreal_dir)
+        return (["python3", "shoot.py", run, steps, *names], {"RAW": raw, "CORES": "2" if lane == "card" else "4", "THREADS": "12" if lane == "card" else "4", "CPU": "0" if lane == "card" else "1", **{k: str(v) for k, v in env.items()}}, unreal_dir)
     groups = {}
     for n, (how, s, men, more) in live.items():
         small = p.night + "/try"
@@ -245,7 +245,9 @@ def stages(night, book, p, w):
                 todo.append(Stage("head", f"{who} ({a})", "card", 3.5, UNREAL, exrs, [bp(who), coat(who, None)] + [f"{p.work}/{who}-{x}-coat.fbx" for x in wears(s)], [(["mkdir", "-p", c], {}, p.code), unreal(p, f"{who}'s head", "portrait.py", 900, {"MAN": who, "LOOK": "plain", "OUT": c, "SIZE": "1080", "WAYS": "traced", "SPP": "320", "LIGHT": "studio", "ROUND": ",".join(turns), "FRAMES": "1", "MOST": "400", "COATS": p.work, "COAT": who})], [n]))
                 todo.append(Stage("port", f"{who} ({a})", "cpu", .5, 3000, [f"{c}/{who}-plain.{q}.png" for q in turns], exrs, [wrap(p, "cpu", 1500, 2, f"blender: {who}'s head developed", [BLENDER, "-b", "--factory-startup", "-t", "4", "-P", "port.py", "--", e, f"{c}/{who}-plain.{q}.png"]) for q, e in zip(turns, exrs)], [n]))
                 continue
-            if how == "scene": todo.append(Stage("scene", f"{n} ({a})", "cpu", 8, 6500, [png], [], [wrap(p, "cpu", 6000, 6, f"blender: {n}", ["./week.sh", n, d, "96", ".75"], {"THREADS": "6", "SET": s["room"]}, scene + "/blender")], [n])); continue
+            if how == "scene": 
+                card = os.environ.get("NIGHT_SCENES") == "card"      # half a minute there and eight on the processor, but nothing of Unreal's beside it: for a night when the card would only wait for memory
+                todo.append(Stage("scene", f"{n} ({a})", "card" if card else "cpu", 1.5 if card else 8, 6500, [png], [], [wrap(p, "card" if card else "cpu", 6000, 2 if card else 6, f"blender: {n}", ["./week.sh", n, d, "96", ".75"], {"THREADS": "12" if card else "6", "SET": s["room"], **({"CARD": "1"} if card else {})}, scene + "/blender", lock=card)], [n])); continue
             if how == "blocks": todo.append(Stage("scene", f"{n} ({a})", "card", 2.0, 7000, [png], [], [shoot("card", r, "try", [n], SCALE=SCALE, SPP=SPP)], [n])); continue
             L = book.lights[s["room"]]; ks = [layer(n, s, m) for m in men]; room = [f"{d}/room/{n}.exr"]; him = [f"{d}/him/{k}.exr" for k in ks] if s.get("front") else []; far = [f"{d}/beyond/{n}.exr"] if s["room"] == "castle" else []
             hdr = {m["man"]: [f"{p.stills}/probes/{probe_of(s['room'], m)}.{g}.hdr" for g in L] for m in men}; steps = [k for k, o in (("probe", sum(hdr.values(), [])), ("room", room), ("him", him), ("beyond", far)) if not all(map(w.has, o))]

@@ -2,7 +2,8 @@
 # One of the week's pictures photographed (shots/week.py, or another set by SET), on the processor alone, so that it may run beside Unreal: week.sh <name> <folder for the pngs> [spp] [scale] [lights] [exposure]
 #   scripts/gate.sh --mb 6000 --cores 6 --label "week bases" -- tools/scene/blender/week.sh cutting-dark raw/jersey/stills/w1 48 0.5
 set -eu
-export CUDA_VISIBLE_DEVICES="" DENOISE=cpu
+[ "${CARD:-0}" = 1 ] || export CUDA_VISIBLE_DEVICES=""      # CARD=1: on the graphics card after all, under /tmp/ayp-unreal.lock and while Unreal is shut (../night/plan.py)
+export DENOISE=cpu
 cd "$(dirname "$0")"
 B="${BLENDER:-$HOME/.local/opt/blender-4.5.9/blender}"; OUT="$(realpath -m "$2")"; T="$(mktemp -d)"; mkdir -p "$OUT"
 L="${5:-sky=2.0:.84,.93,1;lantern=9:1,.55,.22;lamp=14:1,.58,.26;fire=1:1,1,1;town=1:1,1,1;sun=1:1,1,1;candle=10:1,.56,.24}"

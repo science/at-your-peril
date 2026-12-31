@@ -293,10 +293,10 @@ def lifting():
 
 def tended():
     """What the doctor and the eldest sister have about them (`doctor-sisters`, a film picture in deck.py): the man they have begun on, another who waits, the second sister with a bucket, and the youngest, who looks for a dry plank."""
-    e, _ = breton(2, {**folk.POSES["lies"], "arm_r": ((0.70, 0.25, -0.60), (0.20, 0.90, 0.10)), "turn": 14, "nod": 14}, (-2.98, 3.02), math.pi * 0.42, DECK, hat=False, laid="back", more=("bound:leg_l:0.5",)); blanket(e, 0.9, 0.95, -0.05, DECK, (0.115, 0.10, 0.085), 5); breton(5, "sits-ground", (-1.75, 4.05), -0.4, DECK, hat=False, more=("bound:arm_l:0.5",))
-    person("Corlay", {**folk.POSES["walks"], "arm_r": ((0.16, 0.05, -0.99), (0.04, 0.12, -0.99)), "bend": 8, "nod": 12}, (-2.02, 3.35), face(-0.9, 0.5), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.050, 0.050, 0.060)}, seed=1, tall=1.07)
-    wood_ = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6); group([lathe("bucket", [(0, 0), (0.105, 0), (0.135, 0.26), (0.125, 0.26), (0.10, 0.02), (0, 0.02)], mat=wood_, seg=40), curve("bail", [(-0.13, 0, 0.25), (0, 0, 0.42), (0.13, 0, 0.25)], 0.007, iron(0.2), res=4)], (-2.20, 3.24, DECK + 0.30), (0, 0, 0.6), "bucket")
-    person("Corlay", {**folk.POSES["stands"], "arm_l": ((0.20, 0.40, -0.88), (-0.60, 0.60, 0.20)), "nod": 24, "turn": -26}, (-3.55, 4.15), face(-0.3, -1), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.085, 0.060, 0.045)}, seed=2, tall=1.0)
+    breton(2, {**SITS, "arm_r": ((0.42, 0.55, -0.70), (0.25, 0.90, 0.05)), "leg_l": ((0.16, 0.99, 0.04), (0.02, 1.0, -0.04)), "bend": -8, "nod": 8, "turn": 14}, (-2.62, 3.22), face(-0.55, -1), DECK, hat=False, more=("bound:leg_l:0.5",)); breton(5, DOES["looks"], (-1.15, 3.95), face(-0.5, -1), DECK, hat=False, more=("bound:arm_l:0.5",))
+    person("Corlay", {**folk.POSES["walks"], "arm_r": ((0.16, 0.05, -0.99), (0.04, 0.12, -0.99)), "bend": 8, "nod": 12}, (-4.45, 3.35), face(0.9, 0.6), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.050, 0.050, 0.060)}, seed=1, tall=1.07)
+    wood_ = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6); group([lathe("bucket", [(0, 0), (0.105, 0), (0.135, 0.26), (0.125, 0.26), (0.10, 0.02), (0, 0.02)], mat=wood_, seg=40), curve("bail", [(-0.13, 0, 0.25), (0, 0, 0.42), (0.13, 0, 0.25)], 0.007, iron(0.2), res=4)], (-4.32, 3.16, DECK + 0.30), (0, 0, 0.6), "bucket")
+    person("Corlay", {**folk.POSES["stands"], "arm_l": ((0.20, 0.40, -0.88), (-0.60, 0.60, 0.20)), "nod": 24, "turn": -26}, (-3.42, 4.05), face(-0.3, -1), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.085, 0.060, 0.045)}, seed=2, tall=1.0)
 
 
 def _wounded_deck():
