@@ -278,6 +278,7 @@ export function manPrize(world: World, vessel: string, men: number, boat?: strin
   const me = ours(world);
   if (boat && workParty(me, boatParty(boat))) putPrizeCrew(world, me, boat, vessel, men);
   else if (!boat && men > 0) drawCrew(world, me, prizeParty(vessel), men, true);
+  else if (men > 0) drawParty(world, me, prizeParty(vessel), men, "watch"); // missed from their stations when she is at quarters (one-job.ts)
 }
 
 /**

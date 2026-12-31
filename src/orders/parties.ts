@@ -30,6 +30,8 @@ export interface Party {
   last?: Drawn | { ok: false; why: string } | { ok: true; from: string; men: number };
   /** Men put into gun crews in place of men away (T138: the MADE_UP party), by crew: they count against `menAway`. */
   fills?: Record<string, number>;
+  /** A boat's people who went away in her before the drum beat, missed from their stations since (one-job.ts): gone back to them when she is aboard or towed empty. */
+  missed?: true;
 }
 
 /** The men a draw from the guns took that the idlers and the hands to spare will make up (T138). */

@@ -55,6 +55,7 @@ import {
 } from "./signals.ts";
 import type { GameEvent } from "./types.ts";
 import { casualtiesOf, loseFrom } from "./damage.ts";
+import { menOut } from "./rulings.ts";
 import { prizesInHand, stepFlags, type PrizeStep } from "./prizes.ts";
 import { struckState } from "./struck-known.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -1078,7 +1079,7 @@ export function swampBoat(world: World, boat: Vessel): Said[] {
   if (!o) return [];
   const dice = rngOf(world, boat);
   let lost = 0;
-  for (let i = 0; i < boat.cls.complement; i++) if (dice.chance(MAN_LOST, "man lost from a swamped boat")) lost++;
+  for (let i = menOut(boat); i < boat.cls.complement; i++) if (dice.chance(MAN_LOST, "man lost from a swamped boat")) lost++;
   if (lost) {
     casualtiesOf(ours(world)).killed += lost;
     // Gone from their stations too (T297); with the umpires, `out` is the men they rule out, and these are counted by themselves.

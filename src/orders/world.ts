@@ -32,6 +32,7 @@ import { stepYawFire } from "./yaw-fire.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
 import { hoistWaiting, holdBoat, landWhenAlongside, stepBoatWork, type BoatRope } from "./boats.ts";
 import { stepBacking, stepStopping, type Backing } from "./deck.ts";
+import { boatsLosses, eachOneJob } from "./one-job.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
 import { followChase, watchLosing } from "./chase.ts";
@@ -971,6 +972,7 @@ export function stepWorld(world: World): GameEvent[] {
     const fired = new Map([[me.id, gunsIn(events)], ...others.map(({ v }) => [v.id, gunsIn(aboard.get(v.id)!)] as [string, number])]);
     for (const e of coursesNearGuns(world, fired)) (e.data!.ship === me.id ? events : aboard.get(String(e.data!.ship)))?.push(e);
   }
+  if (!noGuns) events.push(...eachOneJob(world)); // the watch's men at any work, missed from their stations at quarters (T299)
   // Each shot's fall and strikes are told to the ship that fired it.
   const shot = noGuns ? [] : stepShot(world, DT);
   // What arrives at our ship of the enemy's shot: its kind and where it was aimed (T106).
@@ -986,6 +988,7 @@ export function stepWorld(world: World): GameEvent[] {
   const ruled = stepRulings(world, shot);
   events.push(...ruled.ours);
   for (const [id, list] of ruled.aboard) aboard.get(id)?.push(...list);
+  events.push(...boatsLosses(world)); // those struck in our boats are the ship's loss (T300)
   if (world.boarding) events.push(...stepMusketry(world, DT)); // the marines' muskets (musketry.ts)
   // Each ship's people at quarters: worn by their losses, broken at a shock (--nerve; the-ships-company-plan.md, K2).
   if (world.nerve) { events.push(...stepNerve(world)); stepRemedies(world); }

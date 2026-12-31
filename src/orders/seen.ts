@@ -55,7 +55,7 @@ export interface SeenOfHer {
 /** In the fight the first lieutenant says how she looks this often (s; T81, 11 a: "the fight is blind"). */
 export const LOOKS_EVERY_S = 600;
 /** Men seen falling on her deck within this (m). ESTIMATE. */
-const MEN_SEEN_RANGE = 2 * 185.2;
+export const MEN_SEEN_RANGE = 2 * 185.2;
 
 /** Her fire told slackening by one officer is not told again by another within this (s; T81, 7: twice in a minute). */
 export const FIRE_TOLD_S = 300;

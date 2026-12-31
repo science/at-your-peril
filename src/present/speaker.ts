@@ -143,7 +143,7 @@ export const spokenAll = (who: Speaker, lines: string[]): string[] => lines.map(
 const EVENT_SPEAKERS: Record<string, Speaker> = {
   // The officer of the watch: she is about to touch something, or has (officers.md); what he sees of the enemy (gunnery.md, D10).
   CloseQuarters: "officer-of-the-watch", ContactStarted: "officer-of-the-watch", ShipsFoul: "officer-of-the-watch", BowspritFoul: "first-lieutenant", BlowHarm: "boatswain", HoldFast: "boatswain", HoldParted: "boatswain", HoldsCut: "boatswain", HoldsGivenUp: "boatswain", Grounded: "officer-of-the-watch", Floated: "master", Bilged: "carpenter", WaterStarted: "first-lieutenant", GunsOverboard: "first-lieutenant", Sounding: "leadsman", LeadTooFast: "leadsman", LeadGoing: "master", DeepSounding: "master", DeepSeaGivenUp: "master", Struck: "officer-of-the-watch",
-  BoatFouled: "officer-of-the-watch", SweepsShotAway: "first-lieutenant", NerveChanged: "first-lieutenant", SweepsToQuarters: "first-lieutenant", HerSailsLetFly: "officer-of-the-watch", HerFireSlackens: "officer-of-the-watch",
+  BoatFouled: "officer-of-the-watch", SweepsShotAway: "first-lieutenant", NerveChanged: "first-lieutenant", SweepsToQuarters: "first-lieutenant", DrawnAtQuarters: "first-lieutenant", BoatMenDown: "first-lieutenant", HerSailsLetFly: "officer-of-the-watch", HerFireSlackens: "officer-of-the-watch",
   // The master hauls up the courses unasked (T137, Q6); the second lieutenant, the officer of the watch's voice, sees the sails wetted (Q8).
   FightingSailTaken: "master", SailsWetted: "officer-of-the-watch",
   // The first lieutenant: quarters, the guns, the powder, the boats, the grapnels and the boarders.
