@@ -163,7 +163,7 @@ function raidWays(flow: WeekFlow, c: Choice): { way: "play" | "settle" | "chance
     { way: "back", label: leaves(flow) },
   ];
   return [
-    ...(flow.inHand?.(c) ? [{ way: "play" as const, label: "Play it yourself, by day or by night." }] : []),
+    ...(flow.inHand?.(c) ? [{ way: "play" as const, label: "Play it yourself, by day or by night: you know that ground, and you command it from the deck." }] : []),
     { way: "chance", label: `Leave it to chance: ${leads(flow)}, the dice decide, and you hear of it this evening.` },
     { way: "back", label: leaves(flow) },
   ];
@@ -208,6 +208,7 @@ function raidAsked(flow: WeekFlow, c: Extract<Choice, { kind: "raid" | "take" }>
   if (c.kind !== "raid") return [];
   return [
     ...warned,
+    ...(played && c.battery === "erquy" ? [`${who}: You've been up to those guns yourself, sir, in March, and nobody else in the ship has. I'd have you tell us where to land, and how to go up.`] : []),
     `(Outside the story) How is the raid on ${BATTERY_NAMES[c.battery] ?? c.battery} to be done?`,
     ...(played ? [] : [flow.inHand ? `It can't be played yet: only the raid on ${erquy} can.` : `It can't be played from the week by itself. In your career the raid on ${erquy} can.`]),
     ...(force >= NO_LANDING_FORCE ? [`It blows a ${beaufortName(force)}, force ${force}. In force ${NO_LANDING_FORCE} or more no boat can land a party on this coast, or cut a vessel out: left to chance, they come back with nobody sent and nobody hurt.${played ? " Play it, and you will find the same sea on the beach." : ""}`] : []),

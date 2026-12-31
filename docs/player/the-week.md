@@ -162,7 +162,7 @@ In force 6 or more no boats are sent. Until the boats have gone, `leave` puts it
 Choosing a raid never settles it. Of the battery on the Cap d'Erquy the game asks you, outside the story, how it is to be done; of any other, the first lieutenant asks
 whether you will settle it with him:
 
-- **Play it yourself**, by day or by night. She stands in, and you command the raid as a level. For now only the battery
+- **Play it yourself**, by day or by night. You were at Erquy in March, as a volunteer with Sir Sidney Smith, and went up to those guns, so this raid is yours. She stands in, and you command the raid as a level: you settle where they land, the hour, how many go and what is done to the guns, and you stay on deck while an officer leads the party by your plan. For now only the battery
   on the Cap d'Erquy can be played, and only in your career.
 - **Leave it to chance.** Your first lieutenant leads the party, the dice decide, and you hear of it that evening. The
   report says who led it, so that you can tell it from one you played.

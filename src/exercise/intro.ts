@@ -51,8 +51,9 @@ function commission(c: Career): IntroPage {
         + "may fail as you will answer the contrary at your peril. And for so doing this shall be your Warrant.",
       `Given under our hands and the seal of the Office of Admiralty, ${COMMISSIONED}.`,
       `You were first lieutenant of a seventy-four in Lord Howe's fleet on the First of June, 1794, and were made commander, `
-        + `${c.seniority}, with the other first lieutenants of the fleet. Like most new commanders you have waited ashore on half `
-        + `pay ever since. Now the ${c.ship.name}'s commander has been made post, and the vacancy is yours.`,
+        + `${c.seniority}, with the other first lieutenants of the fleet. Like most new commanders you have been ashore on half `
+        + `pay since then. In March of this year you went for a month as a volunteer in the Diamond frigate. You landed at Erquy with `
+        + `Sir Sidney Smith's people, and went up with them to the battery on the cape and saw its guns spiked. Now the ${c.ship.name}'s commander has been made post, and the vacancy is yours.`,
     ),
   };
 }

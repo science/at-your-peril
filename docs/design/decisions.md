@@ -11,6 +11,13 @@ The user: "I think we should limit this ship to 3 boats. Launch, cutter, jolly b
 - **What a boat holds is one rule** (`src/ship/boat-holds.ts`), from May's figures, which are totals and are taken to count the crew: the launch 30, the cutter 23, the jolly boat 14. The pool and the raid go over to it in later landings.
 - **The raid's seventy stands for the present,** though three boats land fifty-seven by the rule. The figures are with the user.
 
+## 2026-12-30: the captain had been at Erquy, and commands that raid from the deck
+
+The user: "for the mission the captain leads himself, we need to indicate that he is going to lead. I think the story should be that he has been there himself before, both onto the landing and up to the fort."
+
+- **He went as a volunteer in the *Diamond* in March 1796** (the user, by interview), with the people whom Sir Sidney Smith landed there. The commission's page said that he had been ashore on half pay since 1794; it now has the one month's exception. D'Auvergne's orders for the raid say that he knows the ground, and the first lieutenant says so when the raid is chosen.
+- **He settles the plan and stays on deck,** and an officer leads the party. It was so already, and was told to the user when asked.
+
 ## 2026-12-30: a boat with only her crew in her goes in at the plain word
 
 The user, playing: "I seem to be fighting Ashby to send the cutter manned to shore without the passengers. He won't allow it, and that's not what you and I agreed to for the rules, I think?" It was not. The rule (T287) is that the four wait for the light; a boat with her crew alone may go when the captain likes.
