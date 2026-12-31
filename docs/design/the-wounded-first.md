@@ -1,6 +1,29 @@
 # The Wounded First: the Landing Night, Jersey and the Raids
 
-Status: proposed by the user, 2026-12-30, and assessed the same day. Nothing is built. Four questions are with the user (the end of this page).
+Status: the user's, 2026-12-30; settled the same evening, and being built.
+
+## Settled by the user (2026-12-30, evening)
+
+This overrules what is proposed further down where they differ.
+
+1. **No sound men with the wounded.** "The sailors are responsible for this." "The royalist captain will not send fit men, and the fit men will not go themselves, until the wounded are across." So there is a point before which no soldier fit to fight has been brought off. That is meant.
+2. **A doctor and three nurses** "go over early and help the ship's surgeon with the wounded".
+3. **It is slow.** The first lieutenant "can report that it's slow going getting the wounded out of the boats onto the ship". "Possibly it takes twice as long to load an injured man as a fit one", at both ends. The boats go back to their usual times when the sound men come. So there may be fewer wounded than was said at first. "Adding more wounded is the easy knob to slow things down."
+4. **The captain cannot insist,** "b/c he is not in charge of the soldiers on the beach".
+5. **How it is told:** "this can be poignant in how it is relayed in the story of the men loading the comrades into the boat ahead of themselves."
+6. **The council** "now happens after leaving Jersey early on the following morning, at sea, so cramped in the cabin (rather than in luxury at some location in Jersey)". The captain is always in a hurry.
+7. **Twelve hours' rest** is "required or the consequences are dire of pushing the men (soldiers, marines, sailors) too hard".
+8. **The same battery twice** "is warned as reckless and yields severe casualties and failure".
+9. **The launch's gun** waits on research (`docs/references/boat-guns.md`).
+
+**Decided here, for the user to overrule:**
+
+- **What Captain d'Auvergne says of them stays as it is:** a hundred and twenty men in the wood. It was so when he had it. A column found them since, and other bands have carried their hurt to that beach. M. de Kergoat says so, and begs the captain's pardon, as soon as he is aboard with the first load. He goes back in the next boat.
+- **The nurses are hospital sisters** whose house was closed in 1792, in plain clothes, and the doctor an army surgeon.
+- **The numbers** are measured before they are chosen, by "hard but do-able, as 120 men was with 2 boats". A captain who does everything at once gets nearly all of them; one who only does as he is told gets the wounded and few others.
+- **The week begins as it does,** at eight in the morning of the 30th, but off Jersey and not in the offing. She has weighed from Gorey before light. The 29th, which the game passes over now, is the day at Jersey.
+- **Rest and the same battery** are not forbidden. An officer says plainly what will come of it, when it is laid off and once more before they go, and it does come of it, as with a landing by daylight.
+- **Older saves** keep the hundred and twenty, all sound, and the week that they have.
 
 ## The user's proposal
 
@@ -33,10 +56,3 @@ So what sets the difficulty is how many are hurt and how long they take. With 13
 7. **To stay there** is one choice. The four are still to be fetched on the 6th.
 
 What it takes away: a hundred and twenty men living on her deck for a week, and what is said of it. The week by hours (T290) stays as it is, begun from Jersey and later. A save made before keeps its hundred and twenty.
-
-## Asked of the user, 2026-12-30
-
-1. A few sound men with every load?
-2. May the captain have the sound men first, or does their officer refuse?
-3. One night at Jersey?
-4. Is it to be built?
