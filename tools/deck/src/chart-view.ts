@@ -33,6 +33,8 @@ const OWN_INK = "#6b3410";
 const WARN = "#8a2b1a";
 /** The orders panel's width and margin (style.css): the sheet is fitted clear of it. */
 const ORDERS_WIDTH = 370;
+/** The sheet is fitted this far from the window's head and foot (px): the longitudes are written under it, and the order line lies under them. */
+const SHEET_PAD = 68;
 /** A vessel's region of doubt is drawn once she has gone unseen this long (s). */
 const REGION_AFTER = 120;
 
@@ -717,7 +719,7 @@ export class ChartPage {
       g.fillText("The chart is blank.", w / 2, h / 2);
       return;
     }
-    const v = (this.view ??= fit(sheet, w, h, 60, ORDERS_WIDTH));
+    const v = (this.view ??= fit(sheet, w, h, SHEET_PAD, ORDERS_WIDTH));
     const at = (p: LatLon) => toScreen(v, w, h, local(sheet, p));
     drawGrid(g, sheet, v, h, at, this.coast?.graticule ?? { dLat: 0, dLon: 0 });
     // What is drawn on the sheet stays within its neat line.
@@ -732,8 +734,8 @@ export class ChartPage {
     const names: LabelBox[] = [];
     // Every printed dot first, so that no name is written over another place's dot.
     names.push(...chart.printed.map((m) => dotBox(at(m))));
-    const along = this.legs.flatMap((l) => alongLine(at(l.a), at(l.b)));
-    for (const m of chart.printed) names.push(drawPrinted(g, m, at(m), m.kind === "marked" ? [...names, ...along] : names));
+    const along = this.legs.flatMap((l) => alongLine(at(l.a), at(l.b))), points = coursePoints(chart).map(at), course = points.slice(1).flatMap((p, i) => alongLine(points[i]!, p));
+    for (const m of chart.printed) names.push(drawPrinted(g, m, at(m), [...names, ...(m.kind === "marked" ? along : course)]));
     // His own waypoints, their names clear of the lines that meet at them and of the words along those.
     const waypoints = chart.waypoints ?? [], waypointBoxes = new Map<string, LabelBox>();
     names.push(...waypoints.map((m) => dotBox(at(m), 8)));
@@ -1030,15 +1032,19 @@ function drawNightWords(g: CanvasRenderingContext2D, chart: ChartFrame, night: N
   g.restore();
 }
 
-function drawCourse(g: CanvasRenderingContext2D, chart: ChartFrame, at: (p: LatLon) => { px: number; py: number }): void {
-  const c = chart.course;
-  if (!c) return;
-  const mark = (id: string) => chart.printed.find((p) => p.id === id);
+function coursePoints(chart: ChartFrame): LatLon[] {
+  const c = chart.course, mark = (id: string) => chart.printed.find((p) => p.id === id);
+  if (!c) return [];
   const mid = (ends: readonly [string, string] | null) => {
     const a = ends && mark(ends[0]), b = ends && mark(ends[1]);
     return a && b ? { lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2 } : null;
   };
-  const points = [mid(c.start), ...c.legs.map((l) => (l.kind === "mark" ? mark(l.mark) ?? null : mid(l.ends))), mid(c.finish)].filter((p): p is LatLon => !!p);
+  return [mid(c.start), ...c.legs.map((l) => (l.kind === "mark" ? mark(l.mark) ?? null : mid(l.ends))), mid(c.finish)].filter((p): p is LatLon => !!p);
+}
+function drawCourse(g: CanvasRenderingContext2D, chart: ChartFrame, at: (p: LatLon) => { px: number; py: number }): void {
+  const c = chart.course;
+  if (!c) return;
+  const mark = (id: string) => chart.printed.find((p) => p.id === id), points = coursePoints(chart);
   g.save();
   g.strokeStyle = INK; g.lineWidth = 1; g.setLineDash([6, 5]);
   g.beginPath();

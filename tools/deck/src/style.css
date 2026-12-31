@@ -65,7 +65,9 @@ body.at-chart #log { top: auto; bottom: 60px; width: 380px; }
 body.at-chart #words { max-height: 24vh; }
 #chart-tools { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; background: var(--paper); border: 1px solid var(--brass); border-radius: 4px; font: 13px Georgia, serif; }
 #chart-tools[hidden] { display: none; }
-#chart-tools button, #chart-tools select { padding: 3px 9px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
+/* Safari gives a button a margin of its own, and the bar ran under the clock. */
+#chart-tools button, #chart-tools select { margin: 0; padding: 3px 9px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
+#chart-tools select { max-width: 120px; }
 #chart-tools button.on { background: var(--ink); color: var(--paper); }
 #chart-tools button { white-space: nowrap; }
 #chart-tools { width: max-content; }
@@ -107,7 +109,7 @@ body.at-chart #words { max-height: 24vh; }
 #log-bar { display: flex; gap: 2px; margin-bottom: 2px; }
 #log-fold { flex: 0 0 auto; padding: 2px 6px; border: 0; border-radius: 4px 4px 0 0; background: rgba(28, 34, 38, 0.5); color: var(--brass); font: 12px Georgia, serif; cursor: pointer; }
 #log-tabs { display: flex; flex: 1 1 auto; gap: 2px; min-width: 0; }
-#log-tabs button { flex: 1 1 auto; min-width: 0; padding: 3px 6px; border: 0; border-radius: 4px 4px 0 0; background: rgba(28, 34, 38, 0.5); color: var(--dim); font: 12px Georgia, serif; cursor: pointer; overflow: hidden; white-space: nowrap; }
+#log-tabs button { flex: 1 1 auto; min-width: 0; margin: 0; padding: 3px 4px; border: 0; border-radius: 4px 4px 0 0; background: rgba(28, 34, 38, 0.5); color: var(--dim); font: 12px Georgia, serif; cursor: pointer; overflow: hidden; white-space: nowrap; }
 #log-tabs button.on { background: rgba(28, 34, 38, 0.62); color: var(--brass); }
 #log-tabs .short { display: none; }
 #log.narrow #log-tabs .long { display: none; }
@@ -160,6 +162,8 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 
 #cmd { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(720px, 90vw); z-index: 2; }
 #cmd-input { width: 100%; padding: 7px 11px; font: 15px Georgia, serif; color: var(--ink); background: var(--paper); border: 1px solid var(--brass); border-radius: 4px; }
+/* One grey in every browser: Safari's own is too faint on the paper to be read. */
+#cmd-input::placeholder { color: #757575; opacity: 1; }
 
 /* The dusk at the picture's edges while time runs fast (pace.ts): steady, deeper the faster the clock. */
 #dusk { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(8, 10, 14, 0.95) 100%); }
@@ -257,6 +261,7 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 @media (max-width: 1000px) { #paper.wide { left: 50%; width: calc(100vw - 40px); } }
 /* The players' edition: three ways on, side by side; the next lesson, or the commission, stands out. */
 #paper .levels.ways { grid-template-columns: 1.15fr 1.15fr 0.8fr; gap: 0 22px; }
+#paper .levels.ways:not(:has(> :nth-child(3))) { grid-template-columns: 1.15fr 1fr; }
 #paper .levels.ways section.career, #paper .levels.ways section.trial { grid-column: auto; grid-row: auto; display: block; }
 #paper .levels.ways h4 { margin: 4px 0 6px; padding: 0 0 3px; font-size: 18px; letter-spacing: 0.02em; }
 #paper .levels.ways .says { margin: 0 0 8px; font-size: 14px; font-style: italic; line-height: 1.35; color: #4c4232; }
@@ -267,6 +272,8 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 #paper .levels.ways .level.next, #paper .levels.ways .career .level.next:first-of-type { border-color: #6b4a1c; background: #fffaea; box-shadow: 0 1px 3px rgba(60, 40, 10, 0.25); }
 @media (max-width: 760px) { #paper .levels, #paper .levels section.career { display: block; } }
 #paper .foot { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 9px 28px 11px; border-top: 1px solid #b9a77a; }
+/* With nothing to press there and no hour told, there is no foot to it. */
+#paper .foot:not(:has(button)):has(> .clock:empty) { display: none; }
 #paper .foot button { padding: 4px 11px; font: 14px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
 #paper .foot .clock { flex: 1 1 auto; text-align: right; font-size: 13px; font-style: italic; }
 /* A long reading put away: its title among the officers' words, to be opened again. */
