@@ -9,6 +9,8 @@ export interface BookWays {
   fill: (line: string) => void;
   /** Sends a line as if typed. */
   send: (line: string) => void;
+  /** Takes up one of the chart's tools for him. */
+  take: (tool: string) => void;
   /** Turns his eye to a thing in sight. */
   look: (id: string) => void;
   /** The keyboard back to the order line: a page turned has taken away the button that had it, and what he types next is an order. */
@@ -66,7 +68,7 @@ export class Book {
       b.title = "Put this in the order line. Enter gives the order.";
       page.append(b, el("p", "Press it, and it goes into the line below. Enter gives the order.", "how"));
     }
-    if (f.key) { const k = f.key; const b = button(k.words, () => this.ways.fill(k.line), "line"); b.title = `Or write: ${k.line}`; page.append(b, el("p", `Or write “${k.line}”.`, "how")); }
+    if (f.key) { const k = f.key; page.append(button(k.words, () => this.ways.take(k.key), "line"), el("p", `Or write “${k.line}”, and be told.`, "how")); }
     const foot = el("div", "", "foot");
     if (this.more && f.more) page.append(el("p", f.more, "more"));
     if (f.look) { const { id, name } = f.look; foot.append(button(`Look at ${name}`, () => { this.ways.look(id); this.ways.back(); })); }

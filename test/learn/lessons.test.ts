@@ -1,6 +1,7 @@
 /** Every lesson sailed to its end by a captain who does what the book says and nothing else (learning-the-ropes.md, "It must never be wrong"): from its beginning, and from where he has spoilt it. */
 import { describe, expect, it } from "vitest";
-import { execute, tick, type Session } from "../../src/cli/session.ts";
+import { execute, ruledLines, tick, type Session } from "../../src/cli/session.ts";
+import { toLatLon } from "../../src/core/geo.ts";
 import { rangeTo } from "../../src/core/relative.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { knownOf } from "../../src/orders/known.ts";
@@ -135,5 +136,46 @@ describe("the great guns: she is turned till they bear", () => {
     until(s, () => !!page(s).amiss);
     expect(page(s).amiss).toMatch(/other side/);
     expect(byTheBook(s).over).toBe(true);
+  });
+});
+
+describe("a place with nothing at it: the rule, and what it is good for", () => {
+  const page = (s: Session) => pageOf(s.learn!, s.clock);
+  const marked = (seed = 1) => { const s = lesson("chart", seed); byTheBook(s, { done: () => s.learn!.met.has("mark") }); return s; };
+  const world = (s: Session) => s.clock.world;
+  const line = (s: Session, to = world(s).waypoints!.at(-1)!) => ({ id: "1", a: toLatLon(world(s).origin, ours(world(s)).ship), b: toLatLon(world(s).origin, to) });
+  it("the place marked, he is shown the rule, and the words that ask the same of the master", () => {
+    const p = page(marked());
+    expect(p.line).toBeUndefined();
+    expect(p.key).toMatchObject({ words: "Take up “Rule from the ship”", key: "rule-ship", line: "how long to waypoint P?" });
+  });
+  it("a line ruled from her to the place, the clock stopped or not: he has the course and the time, and may send her by either", () => {
+    const s = marked();
+    s.clock.paused = true;
+    ruledLines(s, [line(s)]);
+    expect([...s.learn!.met]).toContain("rule");
+    expect(page(s).say).toMatch(/S(?:SE|E by S|outh).*\b(?:minutes)\b/);
+    expect(page(s).line).toBe("make for waypoint P");
+    const course = /“(steer [^”]+)”/.exec(page(s).say)![1]!;
+    execute(s, course);
+    expect(page(s).say).toContain("on her way");
+    until(s, () => s.learn!.over);
+  });
+  it("a line to somewhere else is not it", () => {
+    const s = marked();
+    ruledLines(s, [line(s, { ...world(s).waypoints![0]!, x: 4000, y: 4000 })]);
+    expect([...s.learn!.met]).not.toContain("rule");
+    expect(page(s).amiss).toMatch(/somewhere else/);
+  });
+  it.each(["how long to waypoint P?", "how long will it take to get to waypoint P?", "what is the course to waypoint P?", "when shall we be at waypoint P?", "how far is it to the waypoint?"])("“%s”: the master has it off the chart, with the time", (ask) => {
+    const s = marked();
+    expect(execute(s, ask).join()).toMatch(/Waypoint P bears .*, by account, sir\. About .* minutes at seven/);
+    expect([...s.learn!.met]).toContain("rule");
+  });
+  it("sent there without it, he is not kept back for the want of a line", () => {
+    const s = marked();
+    execute(s, "make for waypoint P");
+    until(s, () => s.learn!.over);
+    expect(s.learn!.over).toBe(true);
   });
 });

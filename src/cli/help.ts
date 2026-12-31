@@ -1735,7 +1735,8 @@ of your ruled lines cross you need no tool: point there, and click when the blue
 waypoint stays when the lines are rubbed out. A right click, or the eraser, takes it.
 
 It is a place in your orders like any other:
-  make for waypoint P           (where is the gap?)
+  make for waypoint P
+  how long to waypoint P?       which way it lies, how far, and how long as she goes now
   how do we beat up to the gap? the two boards to a place too near the wind for her to lie: the
                                 course, length and time of each, and which tack to begin on, clear
                                 of shoal water by the chart; or that no two boards are

@@ -6,6 +6,7 @@ import { lessonFrame, lessonPage, trialFrame, trialPage } from "../learn/book.ts
 import { LESSONS, lessonLevel, type Lesson } from "../learn/lessons.ts";
 import type { Mind } from "../learn/fight.ts";
 import type { BookFrame, Eye, Heard, Page } from "../learn/types.ts";
+import type { Pt } from "../core/relative.ts";
 import type { Clock } from "../time/controller.ts";
 import type { JournalRow } from "./journal.ts";
 
@@ -14,6 +15,8 @@ export interface Learning {
   lesson: Lesson | null;
   heard: Heard[];
   met: Set<string>;
+  /** The lines ruled at the chart (`ruledLines` in session.ts). */
+  ruled: { a: Pt; b: Pt }[];
   /** What the book last wanted him to order, without its figures; null while it wants nothing. */
   asked?: string | null;
   /** The clock has just been stopped for him, and it is not yet said. */
@@ -28,9 +31,9 @@ export interface Learning {
   passed?: (id: string) => void;
 }
 
-export const learning = (lesson: Lesson | null, passed?: (id: string) => void): Learning => ({ lesson, heard: [], met: new Set(), mind: { captain: null, at: -1, said: null }, over: false, ...(passed ? { passed } : {}) });
+export const learning = (lesson: Lesson | null, passed?: (id: string) => void): Learning => ({ lesson, heard: [], met: new Set(), ruled: [], mind: { captain: null, at: -1, said: null }, over: false, ...(passed ? { passed } : {}) });
 
-export const eyeOf = (l: Learning, clock: Clock): Eye => ({ w: clock.world, heard: l.heard, paused: clock.paused, rate: clock.rate, met: l.met, mind: l.mind, over: l.over });
+export const eyeOf = (l: Learning, clock: Clock): Eye => ({ w: clock.world, heard: l.heard, paused: clock.paused, rate: clock.rate, met: l.met, ruled: l.ruled, mind: l.mind, over: l.over });
 
 const NOTHING: ReadonlySet<string> = new Set(["not-understood", "clarify", "error"]);
 /** A line he has typed, and what was made of it. */
@@ -64,7 +67,7 @@ const TOO_QUICK = 5;
 /** Hurried on, and something is wanted of him that was not wanted before: true, once, and the clock is to be stopped for him. An officer's own question stops it already. */
 export function wanted(l: Learning, clock: Clock): boolean {
   if (!l.lesson || l.over || clock.paused || clock.world.officers.inquiry) return false;
-  const line = pageOf(l, clock).line, now = line && !/^(?:x\d+|resume|next)$/.test(line) ? line.replace(/\d+/g, "") : null, fresh = !!now && now !== l.asked;
+  const p = pageOf(l, clock), line = p.line ?? p.key?.line, now = line && !/^(?:x\d+|resume|next)$/.test(line) ? line.replace(/\d+/g, "") : null, fresh = !!now && now !== l.asked;
   l.asked = now;
   return fresh && clock.rate >= TOO_QUICK;
 }

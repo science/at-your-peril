@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { fromLatLon, type LatLon } from "../core/geo.ts";
 import * as Maths from "../core/maths.ts";
 import { aimsInHand } from "../present/aims-in-hand.ts";
 import { onSand, shutIn } from "../orders/channel-sand.ts";
@@ -781,6 +782,13 @@ function learnt(s: Session, line: string, t: number): string[] {
   if (!lookAt(s.learn, s.clock)) return [];
   pause(s.clock);
   return lessonDone(s);
+}
+/** The lines that he has ruled at the chart, as the page has them now: for a lesson in which that is a thing to be done, whether or not her clock runs. */
+export function ruledLines(s: Session, legs: readonly { a: LatLon; b: LatLon }[]): void {
+  if (!s.learn || s.quit) return;
+  const at = (p: LatLon) => fromLatLon(s.clock.world.origin, p);
+  s.learn.ruled = legs.map((l) => ({ a: at(l.a), b: at(l.b) }));
+  if (lookAt(s.learn, s.clock)) { pause(s.clock); s.pending.push(...lessonDone(s)); }
 }
 /** The lesson's last page, with the ways on from it. */
 function lessonDone(s: Session): string[] {

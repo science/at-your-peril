@@ -13,7 +13,7 @@ export const WRONG: Readonly<Record<string, readonly string[]>> = {
   sail: ["set all sail", "take in all sail", "steer south", "heave to"],
   tack: ["steer north", "tack", "wear", "steer south", "make for the mark boat"],
   stop: ["bring to by the mark boat", "take in all sail", "make for the mark boat", "steer south", "get her under way"],
-  chart: ["mark a waypoint a mile north of the mark boat", "make for the mark boat", "steer south", "come on deck", "how far is it to the mark boat?"],
+  chart: ["mark a waypoint a mile north of the mark boat", "make for the mark boat", "steer south", "come on deck", "how far is it to the mark boat?", "make for the waypoint"],
   strange: ["hoist French colours", "hoist our colours", "beat to quarters", "steer south", "heave to", "steer north east"],
   guns: ["run out the larboard guns", "fire a broadside", "fire as they bear", "make for the cask", "steer east", "steer west", "house the guns", "cease firing", "steer north"],
 };

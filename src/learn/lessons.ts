@@ -7,6 +7,7 @@ import * as Maths from "../core/maths.ts";
 import { courseName, norm180, norm360, POINT, toRad } from "../core/angles.ts";
 import type { Pt } from "../core/relative.ts";
 import { knots, toKnots } from "../core/units.ts";
+import { aboutWords } from "../core/words.ts";
 import { createObject } from "../objects/objects.ts";
 import { underWay } from "../objects/motion.ts";
 import { bears, setGunTarget, wantedOut } from "../orders/firing.ts";
@@ -277,6 +278,14 @@ const right = (e: Eye) => waymarks(e).find((p) => apart(p, placeOf(e)) <= NEAR_P
 const below = (e: Eye): boolean => stationOf(e.w).at === "below" && !stationOf(e.w).moving;
 const called = (name: string): string => (name.length === 1 ? `waypoint ${name}` : name);
 
+/** He has it off the chart: a line ruled from the ship to the place, or the master asked. Come there without it, he is not to be kept back for it. */
+const ruledTo = (e: Eye): boolean => {
+  const p = right(e);
+  if (!p) return false;
+  return e.ruled.some((l) => apart(l.b, p) <= NEAR_PLACE && apart(l.a, me(e.w).ship) <= 4 * CABLE) || apart(me(e.w).ship, placeOf(e)) <= NEAR_PLACE
+    || e.heard.some((h) => h.asked && /\b(?:how (?:far|long|soon)|when|which way|where|course|bearing|distance)\b/i.test(h.line) && !/mark boat/i.test(h.line));
+};
+
 const CHART: Lesson = {
   id: "chart", seek: "boat", title: "A place with nothing at it", about: "Where the sea looks the same all round, there is the chart.",
   opening: [
@@ -288,6 +297,7 @@ const CHART: Lesson = {
   aims: [
     { id: "below", words: "Go below to the chart", met: below },
     { id: "mark", words: "Mark the place: a mile south of the mark boat", met: (e) => !!right(e) },
+    { id: "rule", words: "Find the course to it, and how long it will take", met: ruledTo },
     { id: "there", words: "Take her there", met: (e) => apart(me(e.w).ship, placeOf(e)) <= NEAR_PLACE },
   ],
   book: (e) => {
@@ -308,10 +318,22 @@ const CHART: Lesson = {
       more: "Or do it by hand, on the chart. The Rule measures: press on the mark boat, pull straight down the sheet, and it tells you the bearing and the miles as you go. Then take Waypoint and click at the end of your line. A mark that you do not want goes under the eraser.", topic: "waypoints",
       officer: { who: "master", words: "A mile due south of the boat, sir. Shall we have a pencil mark there? (mark a waypoint a mile south of the mark boat)" },
     };
-    if (making(e.w, p.id) || pointedAt(e.w, p)) return waitFor(e, `She is on her way to ${called(p.name)}, ${far(e.w, p)} off.${at.at === "below" ? " Go on deck, if you like, and look at the sea where there is nothing. (F6)" : ""}`);
+    const course = courseName(Math.round(bearing(e.w, p) / POINT) * POINT), minutes = aboutWords(away(e.w, p) / Math.max(me(e.w).ship.u, 0.5)), going = making(e.w, p.id) || pointedAt(e.w, p);
+    if (!e.met.has("rule") && !going) {
+      // A line laid off to somewhere that is not the place.
+      const amiss = e.ruled.length ? { amiss: "The line that you have ruled goes somewhere else. Begin it at the ship, and end it on your mark." } : {};
+      if (at.at !== "below") return { say: "Before she goes: which way is it, and how long will it take? The chart has that, and so has the master, who has been looking at it.", line: `how long to ${called(p.name)}?`, more: "The chart is below, on your table (go below, or F6). The rule is there, and does the same for any place on the sheet.", topic: "chart" };
+      return {
+        ...amiss, say: "Before she goes: which way is it, and how long will it take? Take up the rule, and lay the pointer on your mark. The course, the distance and the time stand beside it. Click there, and the line is pencilled.",
+        key: { words: "Take up “Rule from the ship”", key: "rule-ship", line: `how long to ${called(p.name)}?` },
+        more: "One end of that rule is held to the ship, at the place where the master reckons her to be. The time is the distance at the speed that she has now, so it is wrong as soon as she goes faster or slower. The other tools can wait until you want them. Rest the pointer on one and it says what it does.", topic: "chart",
+        officer: { who: "master", words: `I can tell you how far it is, sir, and how long. (how long to ${called(p.name)}?)` },
+      };
+    }
+    if (going) return waitFor(e, `She is on her way to ${called(p.name)}, ${far(e.w, p)} off.${at.at === "below" ? " Go on deck, if you like, and look at the sea where there is nothing. (F6)" : ""}`);
     return {
-      say: "Now it is a place like any other. Send her to it.", line: `make for ${called(p.name)}`,
-      more: "You could steer it yourself by what the rule told you: its bearing from the ship is the course to it, if the wind allows. The master does the same, and minds the wind and the drift for you.", topic: "waypoints",
+      say: `It lies ${course} of her, ${minutes} off as she goes now. Send her to it by its name. Or give the course that you have found: “steer ${course}”.`, line: `make for ${called(p.name)}`,
+      more: "By its name, the master minds the wind and the drift for you, and says when she is there. By the course, that is your business. A captain who knows how long a thing will take knows whether there is time for it, and that is most of what the chart is for.", topic: "waypoints",
       officer: { who: "master", words: `I have your mark, sir. Shall we make for it? (make for ${called(p.name)})` },
     };
   },

@@ -19,6 +19,17 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
   const text = (sel: string) => page.evaluate((s) => { const e = document.querySelector(s) as HTMLElement | null; return e && !e.hidden ? e.innerText : ""; }, sel);
   const press = (sel: string, words: string) => page.evaluate(([s, w]) => { const b = [...document.querySelectorAll(`${s} button`)].find((x) => (x as HTMLElement).innerText.includes(w!)) as HTMLElement | undefined; b?.click(); return !!b; }, [sel, words]);
   const until = async (what: string, so: () => Promise<boolean>, most = 60) => { for (let i = 0; i < most * 4; i++) { if (await so()) return; await page.waitForTimeout(250); } await shot("stuck"); throw new Error(`never came: ${what}; the book: ${await text("#book")}`); };
+  /** The rule taken up from the book, he lays it on his mark: the course and the time stand there, and a click has the order ready in the line. */
+  const onTheRule = async (pictures?: string) => {
+    type Deck = { __deck: { chart(): { waypoints?: { lat: number; lon: number }[]; pencil: { kind: string; lat: number; lon: number }[] }; chartAt(at: { lat: number; lon: number }): { px: number; py: number } | null } };
+    const at = await page.evaluate(() => { const d = (window as unknown as Deck).__deck, w = d.chart().waypoints!.at(-1)!, p = d.chartAt(w)!, r = document.querySelector("#chart")!.getBoundingClientRect(); return { x: r.x + p.px, y: r.y + p.py }; });
+    await page.mouse.move(at.x - 20, at.y - 20); await page.mouse.move(at.x, at.y); await page.waitForTimeout(400);
+    expect(await text("#chart-readout")).toMatch(/minutes? at her speed now/);
+    if (pictures) await shot(`${pictures}-rule`);
+    await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(600);
+    expect(await page.evaluate(() => (document.querySelector("#cmd-input") as HTMLInputElement).value)).toMatch(/^make for (waypoint )?P$/);
+    await until("the rule ticked", async () => (await text("#book")).includes("It lies"));
+  };
   /** Presses the book's words, as they come, and gives each as an order; true once the lesson's last page is before him. */
   const byTheBook = async (most: number, pictures?: string) => {
     let last = "", since = Date.now(), n = 0;
@@ -29,6 +40,7 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
         last = line; since = Date.now();
         if (pictures) await shot(`${pictures}-${String(++n).padStart(2, "0")}`);
         await page.click("#book .line");
+        if (line.startsWith("Take up")) { await onTheRule(pictures); return false; }
         expect(await page.evaluate(() => (document.querySelector("#cmd-input") as HTMLInputElement).value)).toBe(line);
         await page.keyboard.press("Enter");
         await page.waitForTimeout(1200);
@@ -122,7 +134,7 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
     expect(errors).toEqual([]);
   }, 60000);
   /** With DECK_SHOTS, a picture of each page of these lessons as he meets it, for somebody to look at. */
-  for (const id of ["guns"]) it(`${id}, by the book's own words, on the page`, async () => {
+  for (const id of ["chart", "guns"]) it(`${id}, by the book's own words, on the page`, async () => {
     const l = LESSONS.find((x) => x.id === id)!;
     await page.fill("#cmd-input", "another lesson"); await page.press("#cmd-input", "Enter");
     await until("the menu", async () => (await text("#paper")).includes("Take command"));

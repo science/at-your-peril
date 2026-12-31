@@ -134,10 +134,11 @@ first mission's advice.
    and the next step done first, and nothing at all. Each must be brought on. It found these, all mended: a lesson whose last step was taken
    with the clock stopped never ended; a thing left miles behind was still spoken of as if it were in sight; with no sail set she was sent places
    for hours; and "set all sail" in a rising wind was answered with "the hands are taking it in".
+3. **The chart's rule.** The place marked, he takes up "Rule from the ship" (the book's button takes it up for him), lays it on his mark, and has the
+   course, the distance and the time. With no page to do it on, "how long to waypoint P?" has the same from the master, who now gives the
+   time as well.
 
 ## Still proposed
 
 1. **A ninth lesson, "Alongside":** chase, lay aboard, grapple, board. *Board the hoy* is that already, but it is a trial
    with half an hour on it, and it comes to a person who has not been told that the thing exists.
-2. **The chart's other tools** as a second page in the chart lesson: the rule, and what it says. The user's
-   own words for these lessons were "open the chart, use the tools".

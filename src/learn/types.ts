@@ -4,6 +4,7 @@
  */
 import type { Inquiry } from "../orders/officers.ts";
 import type { World } from "../orders/world.ts";
+import type { Pt } from "../core/relative.ts";
 import type { Mind } from "./fight.ts";
 
 /** A line that the captain has typed. */
@@ -27,6 +28,8 @@ export interface Eye {
   rate: number;
   /** The aims met so far, by id: once met, an aim stays met. */
   met: ReadonlySet<string>;
+  /** The lines that he has ruled at the chart, on the page (m, x east and y north). */
+  ruled: readonly { a: Pt; b: Pt }[];
   /** The lesson is ended and he has been told so; its last aim may have been met some moments before, with something to be seen. */
   over: boolean;
   /** In a fight, the judgement that the book goes by, kept from one look to the next. */
@@ -43,7 +46,7 @@ export interface Page {
   line?: string;
   /** What there is to look at (an object's id, and its name): the page turns his eye to it when he asks. */
   look?: { id: string; name: string };
-  /** Or what is done on the page and not by typing: its words, the key that does it, and the line that comes to the same. */
+  /** Or what is done on the page and not by typing: its words, the chart's tool that they take up, and the line that comes to the same. */
   key?: { words: string; key: string; line: string };
   /** Asked again: the reason behind it. */
   more?: string;

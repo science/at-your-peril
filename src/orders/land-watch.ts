@@ -15,7 +15,8 @@ import { ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
 import { markInTheDark } from "./channel-sight.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { byEye, distanceWords } from "../core/distance.ts";
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { aboutWords, knotsWords } from "../core/words.ts";
 import { chartedAtLeast, depthAt, tideHeight } from "../coast/coast.ts";
 import { BAY_OF_SAINT_BRIEUC, PLACES, placeAt } from "../coast/places.ts";
 import type { Battery } from "./battery.ts";
@@ -169,8 +170,19 @@ export function whereAnswer(world: World, of: string): string {
   // "Where are the batteries?": each of them.
   const all = /^(?:batteries|guns)$/.test(of) ? batteriesAsked(world, of, at)! : [p];
   const said = `${all.map((q, i) => `${i ? q.name : cap(q.name)} bears ${compassWords(bearingTo(at, q))}, ${away(Maths.hypot(q.x - at.x, q.y - at.y))}`).join("; ")}, by account, sir.`;
+  // A mark of the captain's own is a place to be sailed to: how long it is, as she goes now, and as the rule on the chart has it.
+  const w = all.length === 1 && "id" in p ? world.waypoints?.find((x) => x.id === p.id) : undefined;
+  if (w) return [said, howLong(world, at, w), world.coast ? doubtWords(world, false) : ""].filter(Boolean).join(" ");
   // How far he would trust it, on a coast (the coordinator's follow-up, 2026-12-17).
   return world.coast ? `${said} ${doubtWords(world, false)}` : said;
+}
+
+/** The time to a place at her speed now, if she can lie the course for it; or that she cannot. Nothing with no way on her. */
+function howLong(world: World, from: { x: number; y: number }, to: { x: number; y: number }): string {
+  const v = ours(world), way = Maths.hypot(v.ship.u, v.ship.v), kn = toKnots(way);
+  if (kn < 0.5) return "";
+  if (Math.abs(norm180(bearingTo(from, to) - world.wind.meanDir)) < v.crew.weatherliness.closeHauledTwa) return "She can't lie it with the wind where it is, and must beat up to it.";
+  return `${cap(aboutWords(Maths.hypot(to.x - from.x, to.y - from.y) / way))} at ${knotsWords(Math.round(kn * 2) / 2)}, as she goes now.`;
 }
 
 /** Words that ask after a battery, and those that name none in particular. */

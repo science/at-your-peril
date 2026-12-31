@@ -882,7 +882,7 @@ const FRAMES: Frame[] = [
       const headOf = (n: string) => normalise(n).text.replace(/^the /, "").split(/ (?:below|under|above|on|at|by|of|in|off|near) /)[0]!;
       for (const p of places) {
         const name = normalise(p.name).text.replace(/^the /, ""), head = headOf(p.name);
-        const names = head !== name && places.filter((q) => headOf(q.name) === head).length === 1 ? [name, head] : [name];
+        const names = [...(head !== name && places.filter((q) => headOf(q.name) === head).length === 1 ? [name, head] : [name]), ...(p.aliases ?? []).filter((x) => /^way ?point$/.test(x))]; // "the waypoint": the one marked last
         if (names.some((n) => new RegExp(WHERE_IS.source.replaceAll(`(${WHERE_WHAT})`, `(${n})`)).test(rest))) return { kind: "ask", about: "bearing", of: p.id };
       }
       return null;

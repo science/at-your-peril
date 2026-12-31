@@ -51,7 +51,7 @@ import { pageBuilt } from "./page-age.ts";
 import { predict } from "../inspect/predict.ts";
 import { CROSSES } from "../orders/marks.ts";
 import { bookOf } from "./learning.ts";
-import { alertsOf, studyFromPage, submit, type Session } from "./session.ts";
+import { alertsOf, ruledLines, studyFromPage, submit, type Session } from "./session.ts";
 
 /** What a deck page may send as a study: "study <vessel> [harm] [steady]". */
 const STUDY_LINE = /^study [\w-]+( harm| steady)*$/;
@@ -330,6 +330,8 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
         const ruled = legsIn(msg.legs);
         if (!ruled) return;
         legs = ruled;
+        ruledLines(session, legs);
+        dirty = true;
         for (const other of pov.clients) if (other !== ws) send(other, { type: "legs", legs });
       }
       // The glass held on a vessel (the-captains-view.md, "Studying a ship through the glass"): a game control kept in
