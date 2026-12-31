@@ -130,7 +130,7 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 
 `night-pictures.md` has the storyboard, the list of twenty-eight and the line for the first night. They are made by the night runner (`how-a-picture-is-made.md`) when the machine is idle, and wait for the user's judgement as every picture does. Then the paper with a picture at its head, and the scene "From the beach to Jersey".
 
-### T292. The boats' guns (the user, 2026-12-30) *Next, when a worker is free.*
+### T292. The boats' guns (the user, 2026-12-30) *Built 2026-12-30 (`boat-guns.md`).*
 
 The user: "yes, you can build the 12 pdr carronade at the bow of the launch and two swivel guns on the launch and the cutter. That can "clear the beach" to make raids safer on retreat." Taken to mean two swivels in each of the two boats. The research is `docs/references/boat-guns.md`: the carronade is sourced for a large sloop's launch; the number of swivels to a boat is not, and is an ESTIMATE.
 
