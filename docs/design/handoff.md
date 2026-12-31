@@ -22,7 +22,7 @@ it once after the rebase, because where both sides changed the same lines both v
 ## From the beach to Jersey, and a picture at the head of a paper (T293, 2026-12-30)
 
 - **The scene** is `src/exercise/books/hurt.ts`, played before Gorey's: `Career.service.jersey` goes `passage`, `due`, then `sailed` or `lay`. A save that stood at `due` gets Gorey alone. It is told by the event `at-gorey` (`toGorey` in `service.ts`), whose `all` and `hurt` are one fewer than were brought off, for one has died (`diedOf`); `aboard` is everybody. `ChannelNight.launch` and `.cutter` are optional: without them nobody is in the launch, and the second lieutenant had the cutter.
-- **The picture:** `Reading.shows`, and `Beat.shows` for a page of the career (`pictureNow` in `career-flow.ts`), drawn by `pictureOf` in `tools/deck/src/paper.ts`. A name with no file shows nothing.
+- **The picture:** `Reading.shows`, and `Beat.shows` for a page of the career (`pictureNow` in `career-flow.ts`), drawn by `pictureOf` in `tools/deck/src/paper.ts`. A name with no file shows nothing. M. de Kergoat's news in the pool is the one reading that comes in the middle of a night and unasked (`FerryStory`, `onEvent` in `session.ts`).
 - **Tests:** `test/exercise/from-the-beach.test.ts`, `test/deck/paper.test.ts`; on the pages, `./scripts/test.sh deck test/deck/e2e-gorey.test.ts` and `test/deck/e2e-paper.test.ts`.
 
 ## Jersey on the 29th, and the week begun from Gorey (`the-wounded-first.md`, 2026-12-30)

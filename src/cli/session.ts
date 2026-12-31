@@ -475,7 +475,11 @@ function onEvent(s: Session, e: GameEvent): void {
     return;
   }
   if (e.type === "ShutIn" && e.data?.what === "lost") { s.pending.push(...shipLost(s, e.data.how as "filled" | "daylight")); return; }
-  if (text) s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] ${text}`);
+  if (text) {
+    const line = `[${shipsTime(e.t).slice(0, 5)}] ${text}`;
+    // What M. de Kergoat has to tell is laid before him, with the picture of him at the head of it (docs/design/night-pictures.md).
+    s.pending.push(...(e.type === "FerryStory" && e.data?.what === "kergoat" ? reading(s, { title: "M. de Kergoat", lines: [line], shows: "kergoat-news", unasked: true }) : [line]));
+  }
   if (e.type === "ConvoyEnded") {
     // The day over, however it ended, nothing more happens (T79, the agent's UAT: her people went on bending a new
     // main course with the sloop taken; T83: the escorts went on firing into her an hour after the fog).

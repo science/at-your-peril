@@ -45,14 +45,14 @@ describe("the night over", () => {
     const c = career(), r = night(c.dir); landed(r.session, 32); execute(r.session, "wait 1"); expect(c.load().service!.part).toBeUndefined();
     brought(r.session.clock.world, 134); execute(r.session, "stand out to sea"); expect(r.session.dayEnded).toBe(true);
     expect(r.career!.quit()).toBe("written"); expect(c.load().service).toMatchObject({ part: "week", week: { royalists: { came: 14, hurt: 120 } } }); expect(c.load().service!.week!.alarmed).toBeUndefined();
-    expect(openCareer(careerStore("hale", c.dir)).lines.join(" ")).toMatch(/M\. de Kergoat|royalists/);
+    expect(openCareer(careerStore("hale", c.dir)).lines.join(" ")).toMatch(/a hundred and thirty-four men in her who are not her own/);
   });
   it("on the sand at daybreak and away, or with nobody brought off, the career goes on to the week, and is told so (the user, 2026-12-30)", () => {
     const seen = career(), a = night(seen.dir); landed(a.session, 54); a.session.clock.world.channel!.seen = true; execute(a.session, "wait 1"); execute(a.session, "stand out to sea"); expect(a.career!.quit()).toBe("written");
-    expect(seen.load().service!.week!.alarmed).toBe(true); expect(openCareer(careerStore("hale", seen.dir)).lines.join(" ")).toMatch(/the whole of that shore has had a look at her by daylight/);
+    expect(seen.load().service!.week!.alarmed).toBe(true); expect(openCareer(careerStore("hale", seen.dir)).lines.join(" ")).toMatch(/By ten in the forenoon of the 29th/);
     const none = career(), b = night(none.dir); landed(b.session, 0); execute(b.session, "wait 1"); const said = execute(b.session, "stand out to sea").join(" "); expect(said).toMatch(/none of the royalists brought off/); expect(said).not.toMatch(/failed/);
     expect(b.career!.quit()).toBe("written"); expect(none.load().service).toMatchObject({ part: "week", week: { royalists: { came: 0 } } });
-    const week = openCareer(careerStore("hale", none.dir)).lines.join(" "); expect(week).toMatch(/Gorey.*there is nobody to come/); expect(week).not.toMatch(/failed|Play it again|skip/i);
+    const week = openCareer(careerStore("hale", none.dir)).lines.join(" "); expect(week).toMatch(/FROM THE BEACH TO JERSEY.*nobody in her but her own people/s); expect(week).not.toMatch(/failed|Play it again|skip/i);
   });
   it("quit before the four are landed, the career waits at it; given up, the service has failed, and may be played again or skipped", () => {
     const c = career(), r = night(c.dir); expect(r.career!.quit()).toBe("not-counted"); expect(c.load().missions["a-particular-service"]?.attempts ?? 0).toBe(0);
@@ -72,7 +72,7 @@ describe("the night over", () => {
   it("the four landed and nobody brought off, she still goes to Gorey, and it is told there that none came (the-wounded-first.md)", () => {
     const c = career(), r = night(c.dir), w = r.session.clock.world; w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; w.service!.ended = "landed"; r.session.dayEnded = true;
     expect(channelNight(r.session)).toMatchObject({ landed: true, brought: 0, hurt: 0 }); expect(r.career!.quit()).toBe("written");
-    expect(c.load().service).toMatchObject({ part: "week", jersey: "due", week: { gorey: true, royalists: { came: 0, hurt: 0, left: 180 } } });
+    expect(c.load().service).toMatchObject({ part: "week", jersey: "passage", week: { gorey: true, royalists: { came: 0, hurt: 0, left: 180 } } });
   });
   it("her bottom stove in on that shore, she is lost, whether or not he plays the night out", () => {
     const c = career(), r = night(c.dir), v = ours(r.session.clock.world); landed(r.session, 54); expect(channelNight(r.session)).toMatchObject({ landed: true });

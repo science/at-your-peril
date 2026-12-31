@@ -31,6 +31,11 @@ describe("M. de Kergoat", () => {
     expect(all).toMatch(/beg your pardon, Captain.*a hundred and twenty sound men.*that was true.*a column.*a hundred and eighty.*a hundred and twenty of us are hurt or sick.*sixty.*the hurt.*first.*I will not order it otherwise.*an army surgeon and three sisters.*in your next boat.*midnight/is);
     expect(all).not.toMatch(/lieutenant.*: M\. de Kergoat comes/i);
   }, 120_000);
+  it("is laid before the captain on a paper with the picture of him at its head, once (docs/design/night-pictures.md)", () => {
+    const { s, w } = down(); say(s, "bring off the soldiers"); const papers: { title: string; shows?: string; unasked?: true; lines: string[] }[] = [];
+    for (let i = 0; i < 40 && ferried(w).aboard < 26; i++) { say(s, "wait 2"); papers.push(...s.readings); }
+    expect(papers.map((p) => [p.title, p.shows, p.unasked])).toEqual([["M. de Kergoat", "kergoat-news", true]]); expect(papers[0]!.lines.join(" ")).toMatch(/beg your pardon, Captain/);
+  }, 120_000);
   it("goes back in the next boat that goes in, and it is said with the count; the doctor and the sisters are with our surgeon", () => {
     const { s, w } = down();
     say(s, "bring off the soldiers");
