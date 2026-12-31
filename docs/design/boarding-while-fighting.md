@@ -1,6 +1,6 @@
 # Boarding a Ship That Still Fights: the Plan
 
-**Status (2026-12-31): B1, B2 and B3 are built,** as prototypes by name or behind an option; what came out is under "B1 as built", "B2 as built" and "B3 as built". B4 is next. The user asked for it that night: "it's
+**Status (2026-12-31): B1 to B7 are built, and the first parts of B9,** as prototypes by name or behind an option; what came out of each is under its "as built". B8, soldiers, is next. The user asked for it that night: "it's
 inevitably needed ... even if we don't use it in the larger mission 3 context" (`decisions.md`).
 The history is `docs/references/boarding-cases.md`, 86 cases counted, and `boarding-in-action.md`.
 Mission 3's first step (`mission-3-plan.md`, "By boarding") is one use of it.
@@ -818,7 +818,7 @@ Forty fights each, in the hundred; two plans must differ by about twenty before 
 - **You may be struck down.** On your own quarterdeck in the fight on deck you run the risk her captain runs on his. You are carried below, and the first lieutenant does what he would have advised, until you send up an order. An order to cut her clear given before you fell stands.
 - **Asked what to do,** the first lieutenant names orders to give, and not the aim alone (`gunsAdvice`): the guns first, a berth to keep, grape as she comes, the moment to board, or hauling off when we have had the worst of it.
 - **A ship with three in four of her people down is lost,** whatever her captain says (`NOBODY_LEFT`, ESTIMATE).
-- **Left out:** you do not lead the boarders yourself (question 1). Her captain chooses no place to lay you aboard: he comes up on your quarter. He does not manage to lie alongside a ship that is hove to with no way on; he rakes her instead, which is no worse for him.
+- **Left out:** you do not lead the boarders yourself (question 1). Her captain chooses no place to lay you aboard: he comes up on your quarter. He does not manage to lie alongside a ship that is hove to with no way on; he rakes her instead, which is no worse for him (mended in B7).
 
 ### What it came to
 
@@ -872,6 +872,44 @@ only by chance, once in ten minutes.
 
 **Measured** by `scripts/hand-to-hand.ts`, forty fights a plan as before, and forty in which both captains judge for themselves, against the same with neither thinking of it. **What the record would lead one to expect,** and is not to be fitted: he who chooses to board is mostly beaten at the first rush; a ship that can steer with sea room
 mostly avoids it; losing at the guns, numbers, and finishing her are why it is chosen.
+
+## B7 as built, and what it came to (2026-12-31)
+
+As written above, in `src/orders/boarding-mind.ts`, with `minds` in `laying-on.ts` to make him look and `hers` in `boarding-ropes.ts` for the ropes. No figure was moved after the first measure. What differs from the plan:
+
+- **A bowsprit foul over the other's deck is a way across.** It was not in the plan. A ship that ran her bowsprit over the other's stern lay there held for ten minutes and more, four or five metres off, and nobody could cross, because the sides did not touch. Now the fight on deck begins there too, whoever meant it.
+- **He comes round to her quarter first, when she lies stopped,** and runs in from there on her own course. To run straight in from where he was, as the plan had it, took him past her at three knots and more. Under her lee he cannot edge up to windward, so he lies close there and she drives down on him. If touching her throws him into the wind's eye he boxes off and begins again.
+- **He weighs whether to let her come at every look,** and not every ten seconds, because at eighty metres ten seconds is long.
+- **Our first lieutenant still goes by his own rule** (`shaken`, `chance`), and not by this one.
+- **The `boarders` levels are unchanged,** and so are their figures.
+
+### An enemy lying hove to
+
+Twenty-four trials, she beginning 300 metres off all round us, and we doing nothing about it: alongside within forty minutes in 17 before and 23 now; within a quarter of an hour in 11 before and 14 now. From right ahead the old way was the quicker, when it touched in passing.
+
+### Forty fights a plan, with it and without it
+
+`npx tsx scripts/hand-to-hand.ts --seeds 40`, and the same with `--without`, where nobody thinks of boarding but the player's plan. "Lost" is our ship.
+
+- **The guns alone.** With: she struck in 36, we were lost in 4. Without: 34 and 6. She meant to board in 34 cases, gave it up in 24, and got alongside in 2; both rushes were beaten. About 42 of ours down, 41 without.
+- **Aboard at once.** With: struck 22, carried 10, lost 7, parted 1; about 51 of ours down. Without: struck 12, carried 7, lost 21; about 63 down. Before B7, with her old captain: struck 15, carried 6, lost 19; about 62 down.
+- **Aboard when a quarter of hers are down.** With: struck 34, lost 4, carried 1, parted 1. Without: struck 33, lost 4, carried 2, parted 1. About 41 and 38 down.
+- **Each captain by his own judgement.** With: struck 30, carried 6, lost 4; about 33 of ours down, 42 minutes in the middle. We boarded in 16 and she in 2. Without (it is then the guns alone): struck 34, lost 6; about 41 down, 53 minutes.
+
+**What made boarding at once so much less dangerous** is that he cuts. The same forty fights with everything but his answer once fast: struck 17, carried 7, lost 16. A captain who wants to be rid of us rids us of him as well, before his people can follow ours back. It may be thought that he throws away a winning fight.
+
+### Beside the record
+
+- **A ship that can steer mostly avoids it.** She meant to board us 34 times at the guns and touched twice. The record has some 18 refused by the helm, and counts no failures that nobody wrote down.
+- **The first rush.** Of the record's 72, 27 succeeded (38 in 100), 17 of them on a crew already broken. Here what can be counted is times alongside, with every rush made in each: on a fresh crew at once, 10 of 47 carried (21 in 100); by the captains' own choice of the moment, 6 of 16 (38 in 100). The last is few, and proves little.
+- **Beaten, and then carried himself.** The record has 6 of the 45 beaten rushes (13 in 100). Here at most 7 of the 37 times that we did not carry her (19 in 100), and before B7 at most 19 of 41 (46 in 100): at most, because a ship lost to the guns afterwards is counted in it. This is the plainest gain, and nothing was moved to get it.
+- **Too rare here:** the ship boarded by a weaker enemy who is losing. He tries it, and seldom gets there in the open sea.
+- *How little it proves:* by B6's reckoning twenty fights differ from the next twenty by as much as most of these plans do. Only "at once" stands out.
+
+### Found, and for the user
+
+- **Should he keep us when our rush is broken?** He made up his mind to cut before we touched, and does not change it when he sees our people beaten. The record has defenders who lashed the other ship to them. *Recommended: leave it,* as the share carried after a beaten rush is near the record's.
+- **She gives up two attempts in three.** She means to in 34 fights, gives it up in 24 and touches in 2. The record would lead one to expect that she seldom gets there, but it can look like dithering. *Recommended: judge it by playing.*
 
 ## Steps
 
@@ -1005,7 +1043,7 @@ All of it is in `src/orders/holds.ts`.
 - `madeFast(world, a, b)`: whether anything holds these two.
 - `holdsOf(world, a, b?)`: each hold, with its `kind`, `strain`, `peak` and `strength`. `holding(h)` is false for a bowsprit that only presses.
 - `world.holds.work`: the men throwing, lashing or cutting. `by` is whose they are, `what` is what they do, and `at` is where they stand on their own deck. They stand up to do it, so they are to be hit there.
-- `throwGrapnels`, `lash`, `cutClear` and `stopWork` take either ship. No enemy captain uses them yet. When he does is B7.
+- `throwGrapnels`, `lash`, `cutClear` and `stopWork` take either ship. The enemy captain of an open-sea fight uses them (B7).
 
 **To be joined to B1.** The deck fight of B1 has lashings of its own (`world.handToHand.fight.lashings`), which stand in for these, and its own "keep her fast" and "cut her clear". There is no clash of words: B1's are read first, and only while its fight is going on. When a fight can begin between ships that sail, "fast" should be `madeFast`, and those two orders should be `lash` and `cutClear` here.
 
@@ -1058,7 +1096,7 @@ Eighteen of the odd-numbered cases say how long the ships lay foul. Thirteen lay
 - The bowsprit does not bend before it breaks, and masts do not lean when their shrouds go. A mast with parted shrouds is only the weaker, as when a stay is shot away.
 - Ships do not heel or pitch together, and the swell works along each hold only.
 - Musketry did not hit the men at the ropes. It does since B1's join to these holds (`hitAtRopes` in `musketry.ts`).
-- No captain but the player throws, lashes or cuts (B7).
+- No captain but the player throws, lashes or cuts, except in an open-sea fight (B7).
 
 ## B9, the first part, as built: the fight seen from the deck page (2026-12-31)
 

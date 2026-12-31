@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-31: how a captain judges boarding (B7; the worker's choices, open to the user)
+
+- **He goes by what he sees and what he is told.** He counts the people on her deck within two cables, with an error of up to a fifth, and only those fall for him whom he sees fall. Of his own ship he knows what has been reported.
+- **A man with a musket counts for two.** It is the only thing that makes soldiers count, and is to serve B8.
+- **His boarders are taken from his guns** as he comes near. Until now they cost him nothing.
+- **He makes up his mind before the ships touch whether he keeps her or cuts,** and goes from keeping to cutting if his people fail, but not back.
+- **A bowsprit foul over the other's deck is a way across,** though the sides do not touch.
+- **The figures were written into the plan before the first measure and were not moved after it.**
+
 ## 2026-12-31: "then" means when that is done
 
 For every order, on deck or for the helm: a part of a line begins when the part before it is done, and not at once. A part that is not taken up is always told, with its words. Another order for the helm ends what was to follow, and
