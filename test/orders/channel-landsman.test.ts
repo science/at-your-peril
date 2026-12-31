@@ -53,8 +53,8 @@ describe("the anchor coming up, and her head ordered out already", () => {
   it("he is not asked again to have her steer the way out", () => {
     const { s, w } = inPool(at(18, 30));
     ashore(w); w.officers.inquiry = null; ours(w).ship.heading = OUT;
+    say(s, "wait 15"); say(s, "turn her head to north by west"); say(s, "wait 3"); w.officers.inquiry = null;
     say(s, "weigh anchor");
-    ours(w).crew.helm.order = { kind: "course", heading: OUT }; delete ours(w).afterWeigh;
     expect(ours(w).anchors!.some((a) => a.work?.kind === "heave")).toBe(true);
     expect(outOrders(w, false)).toEqual([]);
   });
