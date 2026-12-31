@@ -21,6 +21,7 @@ import { armedEnemy } from "./enemies.ts";
 import { reachOf } from "./tactics.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 import { menOut, type Ruling, type Rulings } from "./rulings.ts";
+import { toldOf } from "./strike.ts";
 import { CARPENTER_S, noteHoles } from "./water.ts";
 
 /** Seen from the quarterdeck: told within this (s), a broadside's harm together. */
@@ -71,6 +72,11 @@ export const SURGEON_STEP = 0.05;
 export const QUIET_S = 300;
 /** Men down in one broadside before the first lieutenant speaks of it (fewer go below unremarked; ESTIMATE). */
 const ROUGH_MEN = 3;
+/**
+ * Another ship's captain knows of every man down on his own deck within this (s; T301), singly or not: the officers at the guns and the surgeon's mates send word aft, and in a
+ * small vessel he sees his empty places for himself. ESTIMATE: twice as long as a midshipman takes to come aft (MESSENGER_S), and "within a few minutes".
+ */
+export const TALLY_S = 120;
 /** "A good many" from this many (ESTIMATE). */
 const MANY_MEN = 8;
 
@@ -176,6 +182,16 @@ export function noteStruck(world: World, v: Vessel, men: number): void {
     else r.wounded = (r.wounded ?? 0) + 1;
   }
   if (men > 0) r.harmed = world.t;
+  // Ours is told in words, by her first lieutenant and her surgeon; another's captain has the tally of them (T301).
+  if (men > 0 && v !== world.ships[0]) (r.tally ??= []).push({ due: world.t + TALLY_S, men: menOut(v) });
+}
+
+/** The tally of her men down come due: whatever her captain has not been told of already, he knows now. */
+function tellTally(t: number, r: Rulings): void {
+  while (r.tally?.length && r.tally[0]!.due <= t + 1e-9) {
+    const men = r.tally.shift()!.men - toldOf(r).men;
+    if (men > 0) (r.told ??= []).push({ t, items: [{ what: "men", by: "first-lieutenant", after: TALLY_S, men }] });
+  }
 }
 
 /**
@@ -265,6 +281,7 @@ export function lossesAnswer(world: World, v: Vessel = world.ships[0]!): string[
 export function tellFindings(world: World, v: Vessel): GameEvent[] {
   const r = v.rulings;
   if (!r) return [];
+  tellTally(world.t, r);
   // The action over, the surgeon's count of the men struck since he last gave one.
   const men = (r.killed ?? 0) + (r.wounded ?? 0);
   const count: GameEvent[] = men > (r.counted ?? 0) && actionOver(world, r, v)

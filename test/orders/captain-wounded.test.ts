@@ -140,8 +140,14 @@ describe("with the captain in the cockpit, the deck does not put to him what is 
     w.ships.find((v) => v.id === "target")!.officer = createCaptain(ours(w).id);
     woundCaptain(w, "target");
     const said: GameEvent[] = [];
-    for (let i = 0; i < 20 * 60 * 2; i++) said.push(...stepWorld(w));
-    expect(captainOf(ours(w))?.enemy).toBe("target");
+    // Till she strikes, or for twenty minutes: her captain hears of every man he loses, and gives in within the time (T301).
+    const from = w.t, her = w.ships.find((v) => v.id === "target")!;
+    while (w.t < from + 20 * 60 && !her.rulings?.beaten) {
+      said.push(...stepWorld(w));
+      if (!her.rulings?.beaten) expect(captainOf(ours(w))?.enemy).toBe("target");
+    }
+    expect(w.t - from).toBeGreaterThan(5 * 60);
+    expect(her.rulings?.beaten?.why ?? "men").toBe("men");
     expect(said.filter((e) => e.type === "HandsChanged" || e.type === "Inquiry").map((e) => describeEvent(e, w))).toEqual([]);
   });
 });

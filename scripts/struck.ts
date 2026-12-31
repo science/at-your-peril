@@ -31,7 +31,7 @@ export const FIGHTS = ["demo", "coded", "sham"] as const;
 export type FightName = (typeof FIGHTS)[number];
 const LIMIT = 360;
 
-export interface Side { complement: number; out: number; killed: number; wounded: number; guns: number; why: string | null }
+export interface Side { complement: number; out: number; killed: number; wounded: number; guns: number; why: string | null; /** When she struck, in minutes from the first shot. */ at?: number }
 export interface Fought { fight: FightName; seed: number; ended: "won" | "lost" | "unfinished"; minutes: number; firstShot: number | null; order: string[]; sides: Record<string, Side>; note?: string }
 
 const beaten = (w: World, id: string) => !!w.ships.find((v) => v.id === id)?.rulings?.beaten;
@@ -72,11 +72,12 @@ export function fightOne(fight: FightName, seed: number, each?: (w: World) => vo
       while (!over() && w.t < end) execute(s, "wait 1");
     }
   }
+  const shots = w.ships.flatMap((v) => v.rulings?.log.map((x) => x.t) ?? []);
+  const first = shots.reduce((x, y) => Math.min(x, y), Infinity);
   const sides = Object.fromEntries([ours(w).id, ...foes].map((id) => {
     const v = w.ships.find((x) => x.id === id)!, x = v.rulings;
-    return [id, { complement: v.cls.complement, out: menOut(v), killed: x?.killed ?? 0, wounded: x?.wounded ?? 0, guns: x?.dismounted.length ?? 0, why: x?.beaten?.why ?? null }];
+    return [id, { complement: v.cls.complement, out: menOut(v), killed: x?.killed ?? 0, wounded: x?.wounded ?? 0, guns: x?.dismounted.length ?? 0, why: x?.beaten?.why ?? null, ...(x?.beaten ? { at: Math.round((x.beaten.t - first) / 6) / 10 } : {}) }];
   }));
-  const shots = w.ships.flatMap((v) => v.rulings?.log.map((x) => x.t) ?? []);
   return {
     fight, seed, ended: foes.every((id) => beaten(w, id)) ? "won" : fight !== "sham" && (sloopBeaten(w) || w.convoy?.ended === "taken") ? "lost" : "unfinished",
     minutes: Math.round(w.t / 60), firstShot: shots.length ? Math.round(shots.reduce((a, b) => Math.min(a, b)) / 60) : null, order, sides, ...(note ? { note } : {}),
@@ -87,7 +88,7 @@ const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.l
 const f1 = (x: number) => (Number.isFinite(x) ? x.toFixed(1) : "-");
 
 export function fightLine(g: Fought): string {
-  const sides = Object.entries(g.sides).map(([id, s]) => `${id} ${s.killed}k ${s.wounded}w of ${s.complement}${s.out > s.complement ? " BEYOND HER COMPANY" : ""}, ${s.guns} guns${s.why ? `, struck (${s.why})` : ""}`);
+  const sides = Object.entries(g.sides).map(([id, s]) => `${id} ${s.killed}k ${s.wounded}w of ${s.complement}${s.out > s.complement ? " BEYOND HER COMPANY" : ""}, ${s.guns} guns${s.why ? `, struck (${s.why}) at ${s.at} min` : ""}`);
   return `  seed ${String(g.seed).padStart(2)}: ${g.ended.padEnd(10)} [${g.order.join(", ")}] ${g.minutes - (g.firstShot ?? g.minutes)} min of it; ${sides.join("; ")}${g.note ? ` (${g.note})` : ""}`;
 }
 

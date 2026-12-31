@@ -6,8 +6,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
-import { rulingsOf, stepRulings, BEATEN_MEN } from "../../src/orders/rulings.ts";
-import { ALONE, RESOLVE, resolveOf, strikesWhy } from "../../src/orders/strike.ts";
+import { noteFindings, TALLY_S } from "../../src/orders/damage.ts";
+import { menOut, rulingsOf, stepRulings, BEATEN_MEN, type Ruling } from "../../src/orders/rulings.ts";
+import { ALONE, RESOLVE, resolveOf, strikesWhy, toldOf } from "../../src/orders/strike.ts";
 import { tonsPerFoot, DISABLED_FEET, DRY_FEET } from "../../src/orders/water.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -60,5 +61,42 @@ describe("striking by decision", () => {
     (r.told ??= []).push({ t: 0, items: [{ what: "men", by: "first-lieutenant", after: 0, men: us.cls.complement }] });
     run(w, 2);
     expect(r.beaten).toBeUndefined();
+  });
+
+  it("every man down on his own deck comes to him within a few minutes, though they fall one at a time (T301)", () => {
+    const w = createFirstCommand(1), brig = ship(w, "vigilante"), r = rulingsOf(brig);
+    w.damage = "real";
+    const fall = (n: number) => { r.out["sail-trimmers"] = (r.out["sail-trimmers"] ?? 0) + n; noteFindings(w, brig, [{ t: w.t, by: ours(w).id, kind: "through", men: n } as Ruling]); };
+    fall(1);
+    run(w, 5);
+    expect(toldOf(r).men).toBe(0); // not at once: nobody runs aft for one man
+    run(w, TALLY_S);
+    expect(toldOf(r).men).toBe(1);
+    for (let i = 0; i < 6; i++) { fall(1); run(w, 20); }
+    fall(4); // several at one moment are told within seconds, and not again after
+    run(w, TALLY_S + 5);
+    expect(toldOf(r).men).toBe(11);
+    expect(toldOf(r).men).toBe(menOut(brig));
+  });
+
+  it("losing his people by ones and twos he strikes for his men, where he once fought on with nobody left (T301)", () => {
+    const w = createFirstCommand(1), brig = ship(w, "vigilante"), r = rulingsOf(brig);
+    w.damage = "real";
+    while (!r.beaten && menOut(brig) < brig.cls.complement) {
+      r.out["sail-trimmers"] = (r.out["sail-trimmers"] ?? 0) + 2;
+      noteFindings(w, brig, [{ t: w.t, by: ours(w).id, kind: "through", men: 2 } as Ruling]);
+      run(w, 30);
+    }
+    expect(r.beaten?.why).toBe("men");
+    expect(menOut(brig) / brig.cls.complement).toBeLessThan(0.6);
+  });
+
+  it("our own first lieutenant still says nothing of a man or two: the captain is told as before", () => {
+    const w = createFirstCommand(1), us = ours(w), r = rulingsOf(us);
+    w.damage = "real";
+    r.out["sail-trimmers"] = 1;
+    noteFindings(w, us, [{ t: w.t, by: "vigilante", kind: "through", men: 1 } as Ruling]);
+    run(w, TALLY_S + 5);
+    expect(toldOf(r).men).toBe(0);
   });
 });

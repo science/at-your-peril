@@ -278,6 +278,8 @@ export interface Rulings {
   /** Real damage: the men struck killed and wounded (damage.ts), how many the surgeon has counted, and when harm last came. */
   killed?: number;
   wounded?: number;
+  /** Another ship's: how many of her men were down in all, and when her captain knows of it (damage.ts, TALLY_S). */
+  tally?: { due: number; men: number }[];
   /** A boat of ours: how many of her people struck are already in the ship's own count (one-job.ts). */
   reckoned?: { men: number; killed: number; wounded: number };
   counted?: number;
