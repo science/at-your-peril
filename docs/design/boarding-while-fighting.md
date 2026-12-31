@@ -1,6 +1,6 @@
 # Boarding a Ship That Still Fights: the Plan
 
-**Status (2026-12-30): a plan, and nothing built.** The user asked for it that night: "it's
+**Status (2026-12-30): a plan; B1 is being built.** The user asked for it that night: "it's
 inevitably needed ... even if we don't use it in the larger mission 3 context" (`decisions.md`).
 The history is `docs/references/boarding-cases.md`, 86 cases counted, and `boarding-in-action.md`.
 Mission 3's first step (`mission-3-plan.md`, "By boarding") is one use of it.
@@ -193,6 +193,55 @@ Mission 3's sixty royalists are one more group in the company, armed with musket
 - **A ship that can steer** with sea room mostly avoids it.
 
 The list leaves out failures, so the model ought to fail *somewhat more often* than the list. If it fails less, it is wrong.
+
+## B1's figures, written down before the first measure (2026-12-30)
+
+All are ESTIMATES unless a source is named. Each is a constant in `src/orders/deck-fight.ts` under the name given here. A later change is written under
+"What the measure changed", with the odd-numbered case that asked for it.
+
+**How the ships lie in B1.** She ran in on the enemy's larboard quarter and has swung alongside, a third of a length astern of her. So there are three ways across:
+
+- **the gangway,** our waist to her quarterdeck: 25 men a minute. A man every two or three seconds, in a single place wide enough for two (`hulk-drift-and-boarding.md`'s figure);
+- **the fore chains,** our forecastle to her waist: 10 a minute, for they climb;
+- **the bowsprit,** our forecastle to her forecastle: 8 a minute, one behind another.
+
+**The front (`FRONT`).** A man wants about a metre to use a cutlass. Quarterdeck 0.9 men to each metre of beam, forecastle 0.8, waist 0.65, for the boats and guns take the middle of it. In the *Pelican*, of 9.3 metres,
+that is 8, 7 and 6. At most two can set upon one man at once (`UPON_ONE` 2).
+
+**Hand to hand (`CUT_DOWN`): 0.25 a minute.** A man who faces an armed man puts him out of the fight in four minutes, on the average. The *Shannon*'s boarders lost some 37 in four to ten minutes, with
+eight or ten abreast, which would be 0.4 to 0.9; but most of that was musketry and one gun. So less than half of it. By arms: cutlass and pistol 1; bayonet, for men who are drilled to it, 1.2; a gun's crew with
+rammers and handspikes, not called to arms, 0.5.
+
+**Coming over the side (`AT_THE_SIDE`): 0.2.** One in five is struck as he comes over a bulwark that is fully manned by men with pikes, and in proportion if it is less manned. One in fifty falls between in a moderate swell (`BETWEEN` 0.02).
+
+**The first volley (`VOLLEY`): 0.15.** The share of loaded muskets that hit at a few paces, once, as men first close. **Musketry after that (`SHOT_HITS`)**, from men not themselves engaged, at the next place along or across the
+rail: 1.5 rounds a minute, and 3 in the hundred hit a man behind a bulwark, 6 one in the open, 1 one lying down. Battle figures at fifty yards and more are 1 to 5 in the hundred; this is ten to twenty.
+
+**Grape (`GRAPE`): 0.2** of those who stand crowded in a place, for one round, and never over 24 men: the *Phoenix*'s one gun put down 24 of a mass. Men at their guns, spread out, 0.08. Men lying down 0.04. A gun is served in 100 seconds, for the sides
+are touching.
+
+**Nerve.** By `nerve.ts`'s own rules, so that nothing is new: the strain is a third the party's own losses and two thirds the ship's (`OWN_WEIGHT`, `SHIP_WEIGHT`), over what men of that temper will bear (`breakShare`), through `wearCurve`. Added here:
+
+- **Hand to hand is a shock that goes on.** Each minute of it a party breaks at the odds that `nerve.ts` gives for being boarded (`shockOdds("boarded")`: 18 in the hundred when fresh, 39 when half worn), times how hard it is pressed: the men
+  against it over its own, between 0.4 and 2.5 (`PRESS`).
+- **The first enemy on the deck** is that same shock once, for those who stand in that place.
+- **Jolts:** a place lost 0.15, a leader down 0.15, friends breaking 0.1 (`CONTAGION`), the colours down 0.2. **Lifts:** a leader on his feet 0.1, a place taken 0.1. Each minute hand to hand tires them by 0.04.
+- **Following.** Men cross at the full rate at a nerve of 0.8 and not at all at 0.2, and at half of that if their leader is down (`FOLLOW`).
+
+**What breaking means.** Boarders go home by the way they came, at that way's rate, and those who cannot are taken. Those who defend go back to the next place that is theirs, once; the second time, or with nowhere to go, below.
+Fifteen seconds to go from one place to the next, and to form (`FORM_S`).
+
+**A leader (`LEADER_FALLS`)** is struck at three times the rate of a man in the front. He is in front, and is aimed at.
+
+**She is carried** when no party of hers holds any place on deck. Whoever holds her quarterdeck unopposed for a minute has her colours down (`COLOURS_S` 60).
+
+**What her people do.** Each party begins at its place. When one is attacked, the next goes to help after 25 seconds (`HELP_S`), but her captain keeps somebody forward while a way there lies open.
+
+**The lashings (`PART`).** Two, one forward and one aft. Each parts at 0.03 a minute by the swell, and at 0.1 more while her people stand by it with nobody to stop them cutting. With both gone the ships are apart in a minute. A new one takes 75 seconds and four hands.
+
+**The cases to correct by (odd):** *Antelope*, *Lord Nelson*, *Hippomenes*, *Phaéton*, *Cherokee*, *Phipps*, *Rosario*, *Guadeloupe*, *Frolic*, *Reindeer*. **Held back (even):** *Speedy*, *Pasley*, *Lilly*, *Phosphorus*, *Windsor Castle*, *Carnation*, *Briseis*, *Rinaldo*,
+*Laura*, *Dominica*. The list of outcomes above names cases of both kinds; this one is the one that counts.
+Each is begun with the men, the losses and the officers that its account gives at the moment of boarding. Where it gives only the total, half of the loser's men and a third of the winner's are taken to have fallen before.
 
 ## Steps
 
