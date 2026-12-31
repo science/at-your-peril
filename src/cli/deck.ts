@@ -74,7 +74,9 @@ import { reckonedOf, doubtWords, pointName } from "../orders/dead-reckoning.ts";
 import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
 import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type BackGroup, type ShiverGroup } from "../orders/deck.ts";
 import { noTimeToShorten } from "../orders/reckoning.ts";
-import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
+import { boardersAway, castOff, grapple, GRAPPLE, type DeckAnswer } from "../orders/grapnels.ts";
+import { cutClear, holdsOf, lash, throwGrapnels } from "../orders/holds.ts";
+import { gapBetween, solid } from "../orders/solids.ts";
 import type { World } from "../orders/world.ts";
 import { isSet, isSpilled, presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
@@ -334,6 +336,34 @@ const GRAPPLE_SAYS: Record<string, string> = {
   throwing: "The grapnels are going across now, sir.",
   "fast already": "She's fast already, sir.",
 };
+/** What stands in the way of the ropes between two ships (holds.ts). */
+const HOLDS_SAY: Record<string, string> = {
+  "none near": "There's no ship near enough, sir.",
+  "too far": "She's too far off for the grapnels, sir.",
+  "at it already": "They're at it now, sir.",
+  "not touching": "She's not close enough to lash, sir: her side must be within a yard of ours.",
+  "no bowsprit": "There's no bowsprit lying over the rail to lash, sir.",
+  "mast gone": "That mast's gone, sir.",
+  "mast too far": "The bowsprit lies too far from the mast, sir.",
+  "nothing holds": "Nothing holds us to her, sir.",
+};
+/** The ship meant by an order about the ropes: the one named, else the one that holds or touches us, else the nearest within a cable. */
+function ropesTo(world: World, id?: string): Vessel | null {
+  const me = ours(world), ships = world.ships.slice(1).filter((v) => solid(world, v));
+  if (id) return ships.find((v) => v.id === id) ?? null;
+  const fast = ships.find((v) => holdsOf(world, me.id, v.id).length);
+  const near = ships.map((v) => ({ v, gap: gapBetween(me, v) })).filter((x) => x.gap < 185).sort((a, b) => a.gap - b.gap)[0];
+  return fast ?? near?.v ?? null;
+}
+/** With --boarding: grapnels, lashings and cutting between two ships. The hoy keeps her own (grapnels.ts). */
+function ropesAnswer(world: World, order: Extract<DeckIntent, { kind: "grapple" | "lash" | "cut-clear" | "cast-off" }>): string[] {
+  const me = ours(world), other = ropesTo(world, "target" in order ? order.target : undefined);
+  if (!other) return [HOLDS_SAY["none near"]!];
+  if (order.kind === "grapple") return answer(throwGrapnels(world, me, other), gapBetween(me, other) > GRAPPLE.reach ? "Aye aye, sir. They'll throw as she comes within reach." : "Grapnels away, sir!", HOLDS_SAY);
+  if (order.kind === "lash") return answer(lash(world, me, other, { ...(order.what ? { what: order.what } : {}), ...(order.mast ? { mast: order.mast } : {}) }), "Pass the lashing, aye aye, sir. It'll take a minute.", HOLDS_SAY);
+  return answer(cutClear(world, me, other), "Cut her clear, aye aye, sir!", HOLDS_SAY);
+}
+const NO_ROPES = "We've no gear ready for that, sir.";
 const BOARD_SAYS: Record<string, string> = {
   "not fast": "She's not fast yet, sir.",
   "not at quarters": "We're not at quarters, sir: the boarders aren't called.",
@@ -1414,6 +1444,9 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "make-of") return [order.sail ? `${makeOf(world, order.vessel)} ${sailOf(world, order.vessel)}` : makeOf(world, order.vessel)];
   // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
   if (order.kind === "grapple" && order.boat) return [offerRecall(world, order.boat, "own-boat") ? lieutenantAsks(world) : OWN_BOAT];
+  if (order.kind === "cut-clear" && world.grapple) return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
+  if (order.kind === "lash" || order.kind === "cut-clear") return world.boarding ? ropesAnswer(world, order) : [NO_ROPES];
+  if (world.boarding && (order.kind === "grapple" || order.kind === "cast-off") && !world.grapple && (order.kind === "cast-off" ? holdsOf(world, ours(world).id).length > 0 : order.target || world.exercise?.kind !== "board")) return ropesAnswer(world, order);
   if (order.kind === "grapple") return answer(grapple(world), "Grapnels away, sir!", GRAPPLE_SAYS);
   // A struck vessel named is taken possession of, not boarded (T62): the boat sent if one can go, else the offer of hers.
   if (order.kind === "boarders" && order.what === "away" && order.target && struckPrizes(world).some((v) => v.id === order.target)) {

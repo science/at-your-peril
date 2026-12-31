@@ -87,7 +87,7 @@ export function shipToScreen(c: Camera, pose: Pose, drawScale: number, bx: numbe
 }
 
 // The hull's outline is defined once, in the ship model, because collisions use it too.
-export { bodyToWorld, hullOutline, hullHalf } from "../../../src/ship/outline.ts";
+export { bodyToWorld, hullOutline, hullHalf, hullPolygon } from "../../../src/ship/outline.ts";
 
 /** A square yard: the line across the mast at the brace angle (90 = square). */
 export function yardEnds(mastX: number, brace: number, length: number): [BodyPt, BodyPt] {

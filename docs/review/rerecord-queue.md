@@ -27,6 +27,12 @@ Only the three prototypes, whose verbs wait until the user joins them to a missi
 
 **The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
 
+**Ropes between two ships (2026-12-30), behind `--boarding`, not in the career.** To be taught to Jev only when `--boarding` is to be played by the user. Two intents. Intent `{ kind: "lash"; what?: "bowsprit" | "side"; mast?: "fore" | "main" | "mizzen"; target?: string }`:
+a lashing passed round a bowsprit that lies over the rail, or from side to side. The lexicon reads "lash her bowsprit to the mainmast", "lash her alongside", "lash the ships together", "pass a lashing" (fixture groups `lash-*`). Jev: one verb `lash`
+("lash another ship's bowsprit to one of our masts, or lash her side to ours, so that she cannot get away"), the mast and which of the two read from the words. Intent `{ kind: "cut-clear"; target?: string }`: every grapnel, lashing and fouled
+spar between us cut. The lexicon reads "cut her clear", "cut us free", "cut the lashings" (group `cut-clear`). Jev: one verb `cut_clear` ("cut the grapnels, lashings and tangled gear that hold us to another ship"). And "grapnels", "throw the grapnels into the brig": the verb
+`grapple` there is, with a vessel named (groups `grapple-any`, `grapple-brig`).
+
 **The cliff path (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if it joins mission 2. Intent `{ kind: "draw-off"; side?: "east" | "west"; ready?: true }`: the jolly boat sent along the shore
 to draw soldiers off. The lexicon reads "draw them off (to the westward)", "make a noise to the westward", "send the jolly boat to the west point to wait for a light" (fixture groups `draw-off*`). Jev: one verb `draw_off`
 ("send a boat along the shore to make a noise and draw the soldiers away from the beach"), the side and whether she waits read from the words. New wordings of `show-light` (one light): "call the boat off", "call her off", "tell the cutter to come off" (`CALL_OFF`).

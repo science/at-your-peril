@@ -301,10 +301,36 @@ itself it breaks.
 
 The harm grows with the square of the speed, so four knots is sixteen times as bad as one:
 
-- **At a knot,** coming in square, you lose the jib-boom.
-- **At two knots** the bowsprit goes too if you come in square. At a slant, into her quarter, it may hold.
-- **At three or four knots** her bulwark is stove in, the chains that hold her shrouds may go, and
-  the mast they held may be sprung.
+- **At a knot,** coming in square, you will probably lose the jib-boom, and at two knots certainly.
+- **The bowsprit** goes into her shrouds, which stretch as hemp does and bring you up over some
+  seconds. At one or two knots it mostly holds. At four her shrouds usually part and let it through;
+  now and then it breaks.
+- **At three or four knots** her bulwark may be stove in, and along her side the chains that hold her
+  shrouds may go and the mast they held be sprung.
 
 Her hull is hardly ever stove. The boatswain tells you what is broken, on both ships. The officer of
 the watch tells you when two others have run aboard of each other.
+
+### Holding her, and getting clear
+
+Ships that meet may foul: a bowsprit's gear hooks in the shrouds, an anchor catches, yards lock. The
+sea works at whatever holds you, and any of it may part. You can hold her better, or cut:
+
+- `grapnels` (or `throw the grapnels`, `throw the grapnels into the brig`): the men throw every
+  twenty seconds from wherever she can be reached, about eight metres, and haul in. They hold best
+  close to and at her speed; at a knot faster or slower none hold. Too far off yet, but near, they
+  stand by and throw as she comes within reach. One grapnel will not stop two ships that are parting
+  at two knots.
+- `lash her bowsprit to the mainmast` (or `lash her bowsprit`): when a bowsprit lies over the rail,
+  hers over you or yours over her. It takes a minute, and holds seven times what a grapnel does.
+- `lash her alongside` (or `lash the ships together`): when her side is within a yard of yours. The
+  same minute. `pass a lashing` does whichever can be done.
+- `cut her clear` (or `cut the lashings`, `cut us free`): everything that holds you is cut, one piece
+  after another: ten seconds for a grapnel's line, forty for a lashing, a minute and a half for fouled
+  gear. `cast off` does the same. It also stops the throwing and lashing.
+
+The hoy's exercise keeps its own grapnels, described above.
+
+In the god view the layer "ships touching, bowsprits, holds and strain" shows both hulls, the
+bowsprit's line, and each hold from end to end: green while easy, amber past half of what it bears, red
+past four fifths. The panel "Close aboard" says it in words.

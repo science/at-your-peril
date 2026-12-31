@@ -10469,6 +10469,149 @@
       ]
     },
     {
+      "id": "grapple-any",
+      "section": "deck",
+      "status": "active",
+      "canonical": "grapnels",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "grapple"
+        }
+      },
+      "lexicon": [
+        "grapnels",
+        "throw the grapnels at her",
+        "get the grapnels into her"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "grapple-brig",
+      "section": "deck",
+      "status": "active",
+      "canonical": "throw the grapnels into the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "grapple",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "throw the grapnels into the hoy",
+        "heave the grapnels aboard the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lash-bowsprit",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lash her bowsprit to the mainmast",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lash",
+          "what": "bowsprit",
+          "mast": "main"
+        }
+      },
+      "lexicon": [
+        "lash her bowsprit to the mainmast",
+        "lash her bowsprit to our mainmast",
+        "secure her bowsprit to the main rigging",
+        "make her bowsprit fast to the mainmast"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lash-bowsprit-any",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lash her bowsprit",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lash",
+          "what": "bowsprit"
+        }
+      },
+      "lexicon": [
+        "lash her bowsprit",
+        "lash her bowsprit fast",
+        "lash her bowsprit to our rigging"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lash-side",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lash her alongside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lash",
+          "what": "side"
+        }
+      },
+      "lexicon": [
+        "lash her alongside",
+        "lash her to us",
+        "lash the ships together",
+        "lash us together"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "lash-any",
+      "section": "deck",
+      "status": "active",
+      "canonical": "pass a lashing",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lash"
+        }
+      },
+      "lexicon": [
+        "pass a lashing",
+        "pass the lashings",
+        "lash her fast"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "cut-clear",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cut her clear",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "cut-clear"
+        }
+      },
+      "lexicon": [
+        "cut her clear",
+        "cut us clear",
+        "cut clear",
+        "cut us free",
+        "cut away the grapnels",
+        "cut the lashings",
+        "cut the grapnel lines"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "boarders-away",
       "section": "deck",
       "status": "active",

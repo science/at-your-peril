@@ -5,7 +5,7 @@
 import type { CoastGrid } from "./land.ts";
 import type { BottomError, ChartError } from "../../../src/inspect/coast-grid.ts";
 import { mindPanelShown, pageParams, shownLayers, shownShip } from "./eye.ts";
-import { alertItems, hudAlertLines, tackleLines } from "./words.ts";
+import { alertItems, closeLines, hudAlertLines, tackleLines } from "./words.ts";
 import type { Alert } from "../../../src/present/alerts.ts";
 import GUI from "lil-gui";
 import { Application } from "pixi.js";
@@ -39,7 +39,7 @@ const dur = (t: number) => {
 const store = createStore();
 const layers: Layers = {
   grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
-  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true, watch: true, mind: true, fog: true, night: true, land: true, coast: true, batteries: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true, watch: true, mind: true, fog: true, night: true, land: true, coast: true, batteries: true, close: true,
 };
 const params = pageParams(location.search);
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2, captainsEye: params.captainsEye };
@@ -224,7 +224,7 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight", watch: "watch on vessels", mind: "her captain's mind (god view only)", fog: "fog banks and horizons", night: "night: sky, lights, lanterns, the beach", land: "the land and shoal water (the coast)", coast: "the coast: tide, stream, under her keel, aground, the chart's errors, the master's shoals", batteries: "batteries and the raid (god view only)",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight", watch: "watch on vessels", mind: "her captain's mind (god view only)", fog: "fog banks and horizons", night: "night: sky, lights, lanterns, the beach", land: "the land and shoal water (the coast)", coast: "the coast: tide, stream, under her keel, aground, the chart's errors, the master's shoals", batteries: "batteries and the raid (god view only)", close: "ships touching, bowsprits, holds and strain",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);
@@ -250,8 +250,9 @@ function buildLegend(): void {
     ["sails", COLORS.forces.sails!], ["hull lift", COLORS.forces.hullLift!], ["cross-flow", COLORS.forces.crossflow!],
     ["resistance", COLORS.forces.resistance!], ["induced", COLORS.forces.inducedDrag!], ["rudder", COLORS.forces.rudder!],
     ["start", COLORS.start], ["finish", COLORS.finish], ["gate", COLORS.gate], ["next mark", COLORS.rounding], ["done", COLORS.done], ["master's aim", COLORS.aim], ["current", COLORS.current], ["master's reckoning", COLORS.reckoning], ["station kept", COLORS.station],
+    ["hold: easy", 0x8ce99a], ["over half", 0xffa94d], ["near parting", 0xff6b6b], ["bowsprit across", 0xffd43b],
   ];
-  $("legend").innerHTML = items.map(([n, c], i) => `${i === 4 || i === 11 || i === 17 ? "<br>" : ""}<i style="background:${hex(c)}"></i>${n}`).join("");
+  $("legend").innerHTML = items.map(([n, c], i) => `${i === 4 || i === 11 || i === 17 || i === 29 ? "<br>" : ""}<i style="background:${hex(c)}"></i>${n}`).join("");
 }
 
 function wireControls(app: Application): void {
@@ -579,6 +580,11 @@ function panels(frame: Frame): void {
   const tackle = $("tackle"), lines = tackleLines(s.anchors);
   tackle.innerHTML = lines.map((x) => `<div>${esc(x)}</div>`).join("");
   (tackle.parentElement as HTMLElement).hidden = !lines.length;
+
+  // Ships that touch and what holds them (B4). Hidden when there are none.
+  const aboard = $("close"), near = closeLines(frame.close, frame.t, (id) => frame.ships.find((x) => x.id === id)?.name ?? id);
+  aboard.innerHTML = near.map((x) => `<div>${esc(x)}</div>`).join("");
+  (aboard.parentElement as HTMLElement).hidden = !near.length;
 
   // Signals: every hoist going up or flying, whose it is, where, and what it says. Hidden when there are none.
   const signals = $("signals");

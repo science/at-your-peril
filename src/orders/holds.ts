@@ -80,8 +80,11 @@ export interface Holds {
   list: Hold[];
   work: Work[];
   next: number;
-  /** A bowsprit gone through a mast's shrouds, or that has been through and out: "<whose>:<in whose>:<mast>". It is not caught by them again till it is clear. */
-  through: Record<string, true>;
+  /**
+   * Each meeting of a bowsprit with a mast's shrouds, by "<whose>:<in whose>:<mast>", till it has been clear of them: said once, however often it works
+   * out and in again. `hooks`: whether its gear hooks, drawn once; torn or cut out, it does not hook again. `through`: the shrouds have parted and let it by.
+   */
+  met: Record<string, { hooks: boolean; through?: true }>;
   /** The phase of the sea's swing between two ships, "<id>|<id>" (rad), drawn when something first holds them. */
   phase: Record<string, number>;
 }
@@ -101,7 +104,8 @@ const SLICES = 10;
 /** Yards lock when ships touch this near parallel (deg); a bow's anchors hang within so far of the stem (m). */
 const PARALLEL = 30, CATHEADS = 5;
 
-const holdsIn = (world: World): Holds => (world.holds ??= { list: [], work: [], next: 1, through: {}, phase: {} });
+const holdsIn = (world: World): Holds => (world.holds ??= { list: [], work: [], next: 1, met: {}, phase: {} });
+const meetingOf = (hs: Holds, h: Hold) => (hs.met[`${h.a}:${h.b}:${h.press!.mast}`] ??= { hooks: false });
 const shipOf = (world: World, id: string): Vessel | undefined => world.ships.find((v) => v.id === id);
 const gearOf = (v: Vessel): number => GEAR * (v.cls.hull.beam / BRIG_BEAM) ** 2;
 
@@ -227,9 +231,10 @@ function pressing(world: World, h: Hold, va: Vessel, vb: Vessel, A: Moving, B: M
   pr.aside = Math.max(0, deep);
   const u = speedAt(A, p), v = speedAt(B, p), rate = d > 1e-6 ? ((u[0] - v[0] + ix * sea.rate) * dx + (u[1] - v[1] + iy * sea.rate) * dy) / d : 0;
   if (deep <= 0) {
-    if (!pr.hooked) { if (deep < -0.2) over.add(h); return null; }
+    // Let go by where the ships lie, and not by the sea working it out and in.
+    if (!pr.hooked) { if (deep - sea.by < -0.2) over.add(h); return null; }
     const pull = h.stiffness * Math.max(0, d - h.length);
-    if (pull > h.strength && hurts(world)) { over.add(h); told.push(partedOf(world, h)); return null; }
+    if (pull > h.strength && hurts(world)) { over.add(h); meetingOf(world.holds!, h).hooks = false; told.push(partedOf(world, h)); return null; }
     h.strain = Math.max(h.strain, pull); h.peak = Math.max(h.peak, pull);
     const f = pull > 0 ? Math.max(0, pull + 2 * ROPE_DAMPING * Math.sqrt(h.stiffness * common(A, B)) * rate) : 0;
     return d > 1e-6 ? [(-f * dx) / d, (-f * dy) / d] : null;
@@ -252,7 +257,7 @@ function pressing(world: World, h: Hold, va: Vessel, vb: Vessel, A: Moving, B: M
     }
     if (k.parts) {
       over.add(h);
-      world.holds!.through[`${h.a}:${h.b}:${pr.mast}`] = true;
+      meetingOf(world.holds!, h).through = true;
       told.push(...shroudsPart(world, h, vb, pr.mast, side));
       return null;
     }
@@ -293,8 +298,8 @@ export function stepCatches(world: World, met: Met): Told[] {
       const own = m.of === "a" ? a : b, other = m.of === "a" ? b : a, key = `${own.id}:${other.id}:${m.mast}`;
       const A = moving(world, a), B = moving(world, b);
       const t = touch(a.ship, m.pair.a, b.ship, m.pair.b, 1.5);
-      if (!t) { if (world.holds?.through[key]) delete world.holds.through[key]; continue; }
-      if (world.holds?.through[key] || world.holds?.list.some((h) => h.press && h.a === own.id && h.b === other.id && h.press.mast === m.mast)) continue;
+      if (!t) { if (world.holds) delete world.holds.met[key]; continue; }
+      if (world.holds?.met[key]?.through || world.holds?.list.some((h) => h.press && h.a === own.id && h.b === other.id && h.press.mast === m.mast)) continue;
       const u = speedAt(A, t.at), v = speedAt(B, t.at), closing = (u[0] - v[0]) * t.n.x + (u[1] - v[1]) * t.n.y;
       if (t.gap > Math.max(0.02, closing * DT)) continue;
       // From the spar's owner toward the other.
@@ -302,11 +307,12 @@ export function stepCatches(world: World, met: Met): Told[] {
       const spar = sparsOf(own.cls, own.ship.sectionsLost)!, on = worldToBody(own.ship, { x: t.at.x - n.x * half, y: t.at.y - n.y * half });
       const at = worldToBody(other.ship, { x: t.at.x + n.x * half, y: t.at.y + n.y * half }), side = at.y >= 0 ? "starboard" : "larboard";
       if ((world.solids?.hurt[other.id]?.shrouds?.[`${m.mast}:${side}`] ?? 0) >= shroudsOf(other.cls, m.mast!).legs) continue;
-      const hd = (other.ship.heading * Math.PI) / 180, hs = holdsIn(world), hooked = hurts(world) && diceOf(world).next() < HOOKS.bowsprit;
+      const hd = (other.ship.heading * Math.PI) / 180, hs = holdsIn(world), first = !hs.met[key], { hooks: hooked } = (hs.met[key] ??= { hooks: hurts(world) && diceOf(world).next() < HOOKS.bowsprit });
       hs.list.push({
         id: hs.next++, kind: "bowsprit", a: own.id, b: other.id, onA: [Math.min(spar.end, on.x), 0], onB: [at.x, at.y], length: 0.5, strength: gearOf(own), stiffness: gearOf(own),
         since: world.t, strain: 0, peak: 0, press: { mast: m.mast!, into: [n.x * Math.sin(hd) + n.y * Math.cos(hd), n.x * Math.cos(hd) - n.y * Math.sin(hd)], hooked, aside: 0 },
       });
+      if (!first) continue;
       const o = liesOver(lying(own), lying(other)), lies = o ? o.enters : placeOn(other.cls, at.x, at.y);
       told.push({ to: [own.id, other.id], event: { t: world.t, type: "BowspritFoul", significance: 2, data: { of: own.id, over: other.id, mast: m.mast, spar: spar.spar, place: lies.place, side: lies.side } } });
     }
@@ -513,7 +519,7 @@ function stepWork(world: World, hs: Holds): Told[] {
       say(w, "HoldFast", 2, { kind: "lashing", ...(where.bowsprit ? { bowsprit: where.bowsprit, mast: where.mast } : {}) });
     } else {
       const h = hs.list.find((x) => x.id === w.hold);
-      if (h) { if (h.press) { h.press.hooked = false; } else hs.list = hs.list.filter((x) => x !== h); }
+      if (h) { if (h.press) { h.press.hooked = false; meetingOf(hs, h).hooks = false; } else hs.list = hs.list.filter((x) => x !== h); }
       const left = holdsOf(world, by.id, other.id).filter(holding);
       if (!left.length) { done(); say(w, "HoldsCut", 2, {}); continue; }
       const next = nextToCut(left);

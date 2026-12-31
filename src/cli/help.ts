@@ -2594,7 +2594,7 @@ ${more("nerve.md")}`,
     examples: { orders: ["how are the people?"], commands: ["lay the hatches", "give them a cheer", "send a midshipman to the forward guns", "nail the colours to the mast"] },
   },
   {
-    id: "collision", title: "Ships that run aboard of each other (--boarding)", aliases: ["collisions", "ramming", "fall aboard", "foul"],
+    id: "collision", title: "Ships that run aboard of each other (--boarding)", aliases: ["collisions", "ramming", "fall aboard", "foul", "lash", "lashing", "cut clear"],
     summary: "with --boarding, ships that meet shove, turn and hurt each other",
     guide: "boarding.md",
     body: `SHIPS THAT RUN ABOARD OF EACH OTHER
@@ -2610,14 +2610,23 @@ The harm grows with the square of the speed: four knots is sixteen times as bad 
 jib-boom goes first, then the bowsprit; then the bulwark of the ship that is struck, the chains
 that hold her shrouds, and the mast they held. A hull is hardly ever stove.
 
-  a knot            a jib-boom, if you come in square
-  two knots         the bowsprit too, square on; at a slant it may hold
-  three or four     her bulwark, her chains, and a mast sprung
+  a knot            a jib-boom, more often than not
+  two knots         a jib-boom; the bowsprit mostly holds, for her shrouds stretch
+  four knots        her shrouds part, or your bowsprit breaks; her bulwark; along her side,
+                    her chains, and a mast sprung
 
 The boatswain tells you what is broken, and the officer of the watch if two others are foul.
 
+Ships that meet may foul and hold: a bowsprit hooked, an anchor, yards. To hold her, or get clear:
+
+  grapnels                         thrown every 20 seconds while she is within 8 m and near your
+                                   speed ("throw the grapnels into the brig")
+  lash her bowsprit to the mainmast  when a bowsprit lies over the rail; a minute's work
+  lash her alongside               when her side is within a yard of yours; a minute's work
+  cut her clear                    cut all that holds you, one piece after another
+
 ${more("boarding.md")}`,
-    examples: { orders: [], commands: [] },
+    examples: { orders: ["grapnels", "lash her bowsprit to the mainmast", "lash her alongside", "cut her clear"], commands: [] },
   },
   {
     id: "aboard", title: "Words aboard: a landsman's word, and the sea's", aliases: ["words aboard", "landsman", "landsman's", "left", "right", "modern", "kitchen", "bedroom", "upstairs", "downstairs"],

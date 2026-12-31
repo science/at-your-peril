@@ -12,6 +12,14 @@ The user, before going to bed: "I think you can put on your immediate roadmap bu
 - **The plan** is `boarding-while-fighting.md`: a fight on deck that moves from place to place, before any physics of the ships. It waits on the user's six questions, none of which stops its steps B1 to B5.
 - **Decided in the writing of it:** realism first. Every estimate is written down before it is measured. Half the small-ship cases are held back as a check, and nothing is moved to make boarding quicker for mission 3.
 
+## 2026-12-30: shrouds stretch, and a bowsprit in them may hold (B3 and B4 of boarding)
+
+Decided by the coordinating session on the user's standing word, realism first; all of it behind `--boarding`.
+
+- **Shrouds give by 8 in the hundred before they part,** from the *Book of Allowances*, Steel and a modern test. The figure was written down before it was measured, and what came of it was kept: bowsprits now survive two knots.
+- **A bowsprit in the shrouds is a hold like a grapnel,** if its gear hooks, and that is drawn once a meeting.
+- **The hoy and the prize keep their old rules.**
+
 ## 2026-12-30: the game on a public page
 
 The user: "I'd like you to build a system for play remotely - likely through github.io as a site - science.github.io/at-your-peril which would load the game locally for anyone who visits it, and loads assets from there or the github repo directly as it needs them? So I just point players there and they can play the game? If so, then a simple build process and landing page will be needed. [...] You have authorization from me to deploy to that github.io domain/url path from this repo if you can get that far. Try to play through the initial experience fully online [...] try to figure out how to develop this into a playable 2 mission demo in public as I think we're close to that stage (with a training set of learning levels in advance)."

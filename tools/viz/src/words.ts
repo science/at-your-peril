@@ -4,7 +4,7 @@
  * close action can be laid out clear of each other (src/core/labels.ts). Pure: tested in test/viz.
  */
 import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
-import type { AnchorFrame, ShipFrame } from "../../../src/inspect/frame.ts";
+import type { AnchorFrame, Frame, ShipFrame } from "../../../src/inspect/frame.ts";
 
 type Words = Pick<ShipFrame, "name" | "tag" | "struck" | "colours" | "nation" | "convoy" | "prize" | "holding" | "going" | "patrol">;
 const GOING: Record<NonNullable<ShipFrame["going"]>, string> = { sail: "under sail", oars: "under oars", lying: "lying on her oars", tow: "in tow" };
@@ -142,4 +142,37 @@ export function hudAlertLines(alerts: readonly Alert[]): string[] {
 /** The log's Alerts list (T145): every open alert as a line with its answers, the urgent first and marked. */
 export function alertItems(alerts: readonly Alert[]): { text: string; answers: string[]; urgent: boolean }[] {
   return byUrgency(alerts).map((a) => ({ text: `${a.urgent ? "⚑ " : ""}${alertLine(a)}`, answers: [...a.answers], urgent: a.urgent }));
+}
+
+// ---- Ships that touch and what holds them (boarding-while-fighting.md, B4) ----
+
+type Close = NonNullable<Frame["close"]>;
+const HOLD_NAMES: Record<Close["holds"][number]["kind"], string> = { grapnel: "grapnel", lashing: "lashing", bowsprit: "bowsprit in the shrouds", anchor: "anchor hooked", yards: "yards locked" };
+const kn = (n: number) => Math.round(n / 1000);
+
+/** How hard a hold is strained: easy, past half its strength, past four fifths; or pressing only, and holding nothing. */
+export function holdState(h: Close["holds"][number]): "easy" | "hard" | "parting" | "pressing" {
+  if (!h.strength) return "pressing";
+  const share = h.strain / h.strength;
+  return share > 0.8 ? "parting" : share > 0.5 ? "hard" : "easy";
+}
+
+/** "lashing: 40 of 209 kN, most 120"; "bowsprit in the shrouds (main): pressing 18 kN, 1.4 m aside". */
+export function holdText(h: Close["holds"][number]): string {
+  const name = `${HOLD_NAMES[h.kind]}${h.mast ? ` (${h.mast})` : ""}`;
+  if (h.aside) return `${name}: pressing ${kn(h.strain)} kN, ${h.aside.toFixed(1)} m aside${h.strength ? ", hooked" : ""}`;
+  return h.strength ? `${name}: ${kn(h.strain)} of ${kn(h.strength)} kN, most ${kn(h.peak)}` : `${name}: clear of them`;
+}
+
+/** The panel: each two that touch, each bowsprit across, each hold, the men at the ropes, and the harm. */
+export function closeLines(close: Close | undefined, t: number, name: (id: string) => string): string[] {
+  if (!close) return [];
+  const doing = { grapnels: "throwing grapnels at", lash: "passing a lashing to", cut: "cutting clear of" } as const;
+  return [
+    ...close.touching.map((x) => `${name(x.a)} and ${name(x.b)} touch, ${Math.round(t - x.since)} s`),
+    ...close.bowsprits.map((b) => `${name(b.of)}'s ${b.bridge ? "bowsprit" : "jib-boom"} over ${name(b.over)}'s ${b.place}, ${b.above.toFixed(1)} m above the rail${b.against ? `, in the ${b.against} shrouds` : ""}${b.bridge ? "; men can cross" : ""}`),
+    ...close.holds.map((h) => `${name(h.by)} to ${name(h.other)}: ${holdText(h)}`),
+    ...close.work.map((w) => `${name(w.by)}: ${doing[w.what]} ${name(w.other)}, ${Math.ceil(w.left)} s`),
+    ...close.hurt.map((h) => `${name(h.ship)}: ${[...(h.bulwarks ? [`bulwark stove in ${h.bulwarks} place${h.bulwarks > 1 ? "s" : ""}`] : []), ...h.chains.map((c) => `${c} chains gone`), ...Object.entries(h.shrouds).map(([k, n]) => `${n} ${k.replace(":", " ")} shrouds parted`)].join(", ")}`),
+  ];
 }

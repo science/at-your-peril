@@ -70,6 +70,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
         && (i.any === undefined || (i.any === true && i.how === "as-they-bear" && i.target === undefined)) && (i.within === undefined || (i.within === "effective" && i.how === "as-they-bear"));
     case "aim": return i.aim === "hull" || i.aim === "rigging" || i.aim === "decks";
     case "cease-fire": case "grapple": case "cast-off": return true;
+    case "lash": case "cut-clear": return i.target === undefined || mark(i.target) || known(i.target);
     case "hail-boat": return (i.vessel === undefined || mark(i.vessel) || known(i.vessel)) && (i.strike === undefined || i.strike === true);
     case "repel-boarders": return true;
     case "sweeps": return ["out", "half", "in", "relieve", "ready", "stop"].includes(i.work) && (i.run === undefined || (i.run > 0 && i.run < 50)) && (i.turn === undefined || i.turn === "out" || i.turn === "about" || (i.turn >= 0 && i.turn <= 360)) && (i.to === undefined || (i.to === "line" && i.work === "out")); // `alone` is only ever true

@@ -92,7 +92,7 @@ describe("a player's own way of saying it", () => {
     ["fire on all enemies as the guns bear", { kind: "fire", how: "as-they-bear", any: true }],
     ["fire guns as they bear on any warship", { kind: "fire", how: "as-they-bear", any: true }],
     ["give the boatswain idlers to mend the sails", { kind: "repair", what: "sails", from: "idlers" }],
-    ["grapple the vigilante", { kind: "grapple" }],
+    ["grapple the vigilante", { kind: "grapple", target: "vigilante" }],
     ["board the vigilante", { kind: "boarders", what: "away", target: "vigilante" }],
     ["send the boarders to the hoy", { kind: "boarders", what: "away", target: "hoy" }],
     ["signal the prizes to close to us", { kind: "signal-vessel", to: "prizes", steps: [{ kind: "close" }] }],

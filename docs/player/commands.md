@@ -2686,7 +2686,7 @@ More: docs/player/nerve.md
 
 ## help collision: Ships that run aboard of each other (--boarding)
 
-Also found by: collisions, ramming, fall aboard, foul. The guide's page: [Ships that run aboard of each other (--boarding)](boarding.md).
+Also found by: collisions, ramming, fall aboard, foul, lash, lashing, cut clear. The guide's page: [Ships that run aboard of each other (--boarding)](boarding.md).
 
 ```text
 SHIPS THAT RUN ABOARD OF EACH OTHER
@@ -2702,11 +2702,20 @@ The harm grows with the square of the speed: four knots is sixteen times as bad 
 jib-boom goes first, then the bowsprit; then the bulwark of the ship that is struck, the chains
 that hold her shrouds, and the mast they held. A hull is hardly ever stove.
 
-  a knot            a jib-boom, if you come in square
-  two knots         the bowsprit too, square on; at a slant it may hold
-  three or four     her bulwark, her chains, and a mast sprung
+  a knot            a jib-boom, more often than not
+  two knots         a jib-boom; the bowsprit mostly holds, for her shrouds stretch
+  four knots        her shrouds part, or your bowsprit breaks; her bulwark; along her side,
+                    her chains, and a mast sprung
 
 The boatswain tells you what is broken, and the officer of the watch if two others are foul.
+
+Ships that meet may foul and hold: a bowsprit hooked, an anchor, yards. To hold her, or get clear:
+
+  grapnels                         thrown every 20 seconds while she is within 8 m and near your
+                                   speed ("throw the grapnels into the brig")
+  lash her bowsprit to the mainmast  when a bowsprit lies over the rail; a minute's work
+  lash her alongside               when her side is within a yard of yours; a minute's work
+  cut her clear                    cut all that holds you, one piece after another
 
 More: docs/player/boarding.md
 ```

@@ -70,7 +70,16 @@ The paper is `docs/review/mission-2-newcomer-3.md`. What was built, and where:
 - **Events:** `BlowHarm` (the boatswain), `BowspritFoul` (the first lieutenant), `ShipsFoul` (two others; the officer of the watch). Our own touches are still `ContactStarted`.
 - **Measures:** `npx tsx scripts/collide.ts`; bench cases `false-lights-solid`, `two-brigs`, `two-brigs-solid`. The figures are in the plan's "B3 as built".
 - **Found:** `solids.ts` and `world.ts` import each other, so nothing at the top of `solids.ts` may use a value of `world.ts`. A constant made from `DT` there was undefined under vitest and stopped every contact, with no error.
-- **Not done:** shrouds that give, holding by a fouled bowsprit (B4), a god-view layer.
+
+## What holds two ships together (B4 of `boarding-while-fighting.md`, 2026-12-30), behind `--boarding`
+
+- **Where:** `src/contact/shrouds.ts` (Steel's shrouds by class, hemp's stretch and strength, a spar bent), `src/orders/holds.ts` (`stepHolds`, called with the tows before the ships are stepped; `stepCatches`, after `stepSolids`). A bowsprit in shrouds is no longer a blow in `solids.ts` but a spring here.
+- **State:** `world.holds`: `list`, `work` (men throwing, lashing, cutting), `met` (each bowsprit's meeting with a mast's shrouds). The dice are `solids.ts`'s own. Shrouds parted are in `world.solids.hurt[id].shrouds` and weaken the mast through `rulings.stays`.
+- **Orders:** intents `lash` and `cut-clear`, and `grapple` with a `target` (`readHolds` in `deck-lexicon.ts`, `ropesAnswer` in `deck.ts`). With a hoy to board, "grapple" and "cast off" are hers as before.
+- **Events:** `HoldFast`, `HoldParted`, `HoldsCut`, `HoldsGivenUp` (the boatswain; `holdWords` in `text.ts`).
+- **God view:** `Frame.close`, the layer `close` (`drawClose` in `render.ts`), the panel "Close aboard" (`closeLines` in `words.ts`).
+- **Measures:** `npx tsx scripts/holds.ts [--sail "bare poles"] [--then part] [-v]`; the figures are in the plan's "B4 as built".
+- **Found:** a message repeated every wave showed only in a played game, because the tests' sea was smooth. Try a new hold in a sea.
 
 ## What mission 2 is worth, in levels (T295, 2026-12-30)
 

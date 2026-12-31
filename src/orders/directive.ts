@@ -149,9 +149,13 @@ export type DeckIntent =
   | { kind: "fire"; how: "chasers"; port?: "bow" | "stern"; target?: string }
   | { kind: "aim"; aim: Aim }
   | { kind: "cease-fire" }
-  | { kind: "grapple"; boat?: string } // `boat`: one of our own boats, named ("grapple the cutter"): not done, and the recall offered (recalling-the-boat.md, R7)
+  | { kind: "grapple"; boat?: string; /** Another vessel named ("throw the grapnels into the brig"; holds.ts). */ target?: string } // `boat`: one of our own boats, named ("grapple the cutter"): not done, and the recall offered (recalling-the-boat.md, R7)
   /** Let go the grapnels. */
   | { kind: "cast-off" }
+  /** "Lash her bowsprit to the mainmast", "lash her alongside" (holds.ts): with no `what`, whichever can be done. */
+  | { kind: "lash"; what?: "bowsprit" | "side"; mast?: "fore" | "main" | "mizzen"; target?: string }
+  /** "Cut her clear": the grapnels, lashings and fouled gear between us cut (holds.ts). */
+  | { kind: "cut-clear"; target?: string }
   /** Boarders away, or the question whether they are mustered ("prepare boarders"). */
   /** `target`: the vessel named ("board the Vigilante"); one that has struck is taken possession of, not boarded (T62). */
   | { kind: "boarders"; what: "away" | "muster"; target?: string }
@@ -334,7 +338,7 @@ export type DepartureBy =
 // Every kind of DeckIntent, as a record so that a new one left out is a type error (the chase guns and the tow,
 // 2026-12-11, were left out of a list and never reached the deck through the session).
 const DECK_SET: Record<DeckKind, true> = {
-  quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
+  quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, lash: true, "cut-clear": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,

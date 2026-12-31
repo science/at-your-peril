@@ -35,7 +35,7 @@ const SHIVER_GROUPS: readonly ShiverGroup[] = ["fore", "main", "mizzen", "spanke
 /** The words of a normalised clause, without "the". */
 const wordsOf = (text: string) => text.split(" ").filter((w) => w && w !== "the");
 
-const GRAPPLE_WORDS = ["grapple", "grapple her", "grapple hoy", "throw grapnels", "grapnels away", "away grapnels", "heave grapnels"];
+const GRAPPLE_WORDS = ["grapnels", "grapple", "grapple her", "grapple hoy", "throw grapnels", "grapnels away", "away grapnels", "heave grapnels"];
 const BOARD_WORDS = ["boarders away", "away boarders", "boarders", "send boarders", "send away boarders"];
 /** Asking after the boarders: no order to board, and none to lay her aboard (the user's journals; A7). */
 const MUSTER_WORDS = ["prepare boarders", "prepare to board", "stand by to board", "stand by boarders", "boarders stand by", "muster boarders",
@@ -58,7 +58,7 @@ const STOP_WORDS = ["lay all aback", "all aback", "lay her all aback", "lay ever
 const AT_ONCE = ["at once", "now", "instantly", "this instant"];
 /** What may follow the masts named in an order to shiver, fill or back. */
 const YARD_WORDS = ["", "topsail", "topsails", "top sail", "top sails", "yards", "yard", "sail", "topsail yard", "topsail yards"];
-const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off grapnels", "let her go"];
+const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off grapnels", "let her go", "cut us loose", "cut her loose"];
 /** Said with quarters: without the drum (the-convoy-and-the-summons.md, 3b). Before or after the order. */
 const QUIET_BEFORE = ["quietly"];
 const QUIET_AFTER = ["quietly", "and quietly", "but quietly", "without the drum", "without drum", "without the drums", "no drum", "and no drum"];
@@ -356,6 +356,33 @@ const STORM_OFF = [
   /^(?:unbend|send down|shift from|shift out of|take off) (?:the )?storm (?:canvas|sails|staysails)$/,
   /^(?:bend|shift (?:back )?to|go back to) (?:the |our )?(?:ordinary|usual|working|plain) (?:canvas|sails|staysails)(?: again)?$/,
 ];
+
+// ---- Grapnels at a vessel named, lashings, and cutting clear (holds.ts; boarding-while-fighting.md, B4) ----
+
+const GRAPPLE_AT = [/^grapple (.+)$/, /^(?:throw|heave|get) (?:our )?grapnels (?:at|into|in to|onto|on to|on|aboard|over to|across to) (.+)$/];
+/** "Lash her bowsprit to our mainmast": whose bowsprit is found by which lies over which, so "our" and "her" are both read. */
+const LASH_SPAR = /^(?:lash|secure|make fast|bind) (.+?)(?:'s)? (?:bowsprit|jib ?boom) (?:to|round|around) (?:our |her )?(?:(fore|main|mizzen) ?(?:mast|rigging|shrouds)|mast|rigging|shrouds)$|^(?:lash|secure|make fast|bind) (.+?)(?:'s)? (?:bowsprit|jib ?boom)(?: fast)?$|^make (.+?)(?:'s)? (?:bowsprit|jib ?boom) fast(?: to (?:our |her )?(?:(fore|main|mizzen) ?(?:mast|rigging|shrouds)|mast|rigging|shrouds))?$/;
+const LASH_SIDE = /^(?:lash|bind) (.+?)(?: fast)?(?: (?:to us|to our side|alongside|to ship|side to side|fast alongside))$|^(?:lash|bind) (?:two )?ships together$|^(?:lash|bind) us together$/;
+const LASH_ANY = /^pass (?:a )?lashings?(?: (?:to|round|around) (.+))?$|^lash (.+?)(?: fast)?$/;
+const CUT_CLEAR = /^cut (?:us |her |ship |ourselves )?(?:clear|free)$|^cut (?:us |her |ship )?(?:clear|free|loose) (?:of|from) (.+)$|^cut (?:away )?(?:(?:our|her|their|all) )?(?:grapnels?|grapnel lines|lashings?)$|^cut (.+?) clear$/;
+
+function readHolds(said: string, ctx: ParseContext): DeckIntent | null {
+  const whose = (name: string | undefined): { target?: string } | null => {
+    if (!name || HER.has(name) || name === "our" || name === "their") return {};
+    const id = readTarget(name, ctx);
+    return id === null || BOAT_IDS.has(id) ? null : id === "her" ? {} : { target: id };
+  };
+  for (const re of GRAPPLE_AT) { const m = re.exec(said), t = m && whose(m[1]); if (t) return { kind: "grapple", ...t }; }
+  const spar = LASH_SPAR.exec(said);
+  if (spar) { const t = whose(spar[1] ?? spar[3] ?? spar[4]), mast = spar[2] ?? spar[5]; return t && { kind: "lash", what: "bowsprit", ...(mast ? { mast: mast as "fore" | "main" | "mizzen" } : {}), ...t }; }
+  const side = LASH_SIDE.exec(said);
+  if (side) { const t = whose(side[1]); return t && { kind: "lash", what: "side", ...t }; }
+  const any = LASH_ANY.exec(said);
+  if (any) { const t = whose(any[1] ?? any[2]); if (t) return { kind: "lash", ...t }; }
+  const cut = CUT_CLEAR.exec(said);
+  if (cut) { const t = whose(cut[1] ?? cut[2]); if (t) return { kind: "cut-clear", ...t }; }
+  return null;
+}
 
 // ---- Towing (towing.md) ----
 
@@ -1901,6 +1928,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
   const grappled = boatIn(said, GRAPPLE_FRAMES);
   if (grappled) return { kind: "grapple", boat: grappled };
+  const holds = readHolds(said, ctx);
+  if (holds) return holds;
   if (BOARD_WORDS.includes(said)) return { kind: "boarders", what: "away" };
   // "Board the Sainte-Anne" (T62): the vessel named; struck, she is taken possession of (the deck decides).
   const boardHer = /^(?:board|board away) (.+)$/.exec(said), boarded = boardHer ? readTarget(boardHer[1]!, ctx) : null;
@@ -2542,6 +2571,7 @@ export function deckLexiconWords(): string[] {
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"],
     // The possession and warning-shot frames are patterns, not lists: their words (UAT, 2026-12-11: "posession" was not mended).
+    ["lash", "lashing", "bowsprit", "jib", "boom", "mainmast", "foremast", "mizzenmast", "rigging", "shrouds", "round", "together", "alongside", "cut", "clear", "free", "grapnel", "lines"],
     ["possession", "possess", "prize", "crew", "warning", "shot", "across", "bows", "ahead"], PUMP_WORDS,
     ["signal", "prizes", "plymouth", "falmouth", "portsmouth", "port", "home", "follow", "wake", "company", "close", "hail", "rejoin", "annul", "miles", "distance", "clear", "away", "steer", "head", "course"], BEND_WORDS, ["topsails", "tops", "got", "swayed", "roused"], ["strike", "struck", "down", "below", "spares", "lower", "taken"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));

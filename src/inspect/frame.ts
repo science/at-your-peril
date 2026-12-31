@@ -9,6 +9,10 @@
 import { hurtThere } from "../orders/hurt-first.ts";
 import { consortWords } from "../orders/consort.ts";
 import { endOf } from "../orders/tow.ts";
+import { bodyToWorld } from "../ship/outline.ts";
+import { sparsOf } from "../contact/bowsprit.ts";
+import { across, touching } from "../orders/solids.ts";
+import { endsOf, type HoldKind } from "../orders/holds.ts";
 import { HAWSE_HEIGHT, cableStrengthNow, leadOf, quarterOf, swingRoom, tackleOf, type AnchorState } from "../orders/anchors.ts";
 import { anchorName } from "../ship/ground-tackle.ts";
 import { prizeWords } from "../orders/prizes.ts";
@@ -135,6 +139,8 @@ export interface Frame {
   events: FrameEvent[];
   /** Tow lines between ships (towing.md): from the tower's stern to the tow's bow, the tension and strength (N). Absent with none. */
   tows?: TowFrame[];
+  /** With --boarding (boarding-while-fighting.md, B4): ships that touch, bowsprits over another's deck, what holds them, and the men at the ropes. Absent when there is none of it. */
+  close?: CloseFrame;
   /** What the officers have noticed, their clocks, and the master's judgement of sail (added 2026-12-03; absent in older recordings). */
   officers?: OfficersFrame;
   /** Working up: the stations, how each stands, and the Port Admiral's orders; null off the board (added 2026-12-04). */
@@ -551,6 +557,20 @@ export interface AnchorFrame {
   to?: { x: number; y: number };
   /** The work at it: "heave", "bend", "lay-out". */
   work?: string;
+}
+
+/** Two ships that touch or are held together, as it truly is (solids.ts, holds.ts). */
+export interface CloseFrame {
+  /** Hulls that touch: whose, where, and since when (s). */
+  touching: { a: string; b: string; at: { x: number; y: number }; since: number }[];
+  /** Bowsprits over another ship's deck: whose and over whom, from her stem to its end, and where it comes in over the rail. `bridge`: men can cross by it. */
+  bowsprits: { of: string; over: string; from: { x: number; y: number }; to: { x: number; y: number }; enters: { x: number; y: number }; place: string; bridge: boolean; above: number; against?: string }[];
+  /** Each hold, from its place on the one to its place on the other. `strength` is what it parts at, `strain` what it bears now, `peak` the most yet (N). A bowsprit's `aside`: how far it presses the shrouds (m); then `strength` is absent, unless its gear is hooked. */
+  holds: { kind: HoldKind; by: string; other: string; from: { x: number; y: number }; to: { x: number; y: number }; strain: number; peak: number; strength?: number; mast?: string; aside?: number }[];
+  /** Men throwing, lashing or cutting: whose, what at, and how long till the next throw or till it is done (s). */
+  work: { by: string; other: string; what: "grapnels" | "lash" | "cut"; left: number; at: { x: number; y: number }[] }[];
+  /** What the meeting has done to each ship: bulwarks stove (how many places), chains gone, shrouds parted. */
+  hurt: { ship: string; bulwarks: number; chains: string[]; shrouds: Record<string, number> }[];
 }
 
 export interface TowFrame {
@@ -974,6 +994,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     effects: (world.gunnery?.effects ?? []).map((e): EffectFrame => ({ kind: e.kind, x: e.x, y: e.y, age: world.t - e.t, ...(e.part ? { part: e.part } : {}) })),
     ...(world.visibility ? { visibility: visibilityFrame(world, world.visibility) } : {}),
     ...(world.tows?.length ? { tows: towFrames(world) } : {}),
+    ...closeFrame(world),
     ...beliefFrame(world),
     ...(world.reckoned ? { reckoned: { x: world.reckoned.x, y: world.reckoned.y, fix: world.reckoned.fix } } : {}),
     ...(world.epoch !== undefined ? { sky: skyFrame(world) } : {}),
@@ -1742,6 +1763,27 @@ function anchorFrames(world: World, v: Vessel): Pick<ShipFrame, "anchors"> {
       ...(w ? { work: w.kind } : {}),
     };
   }) };
+}
+
+/** Ships that touch and what holds them (B4), when there is any of it. */
+function closeFrame(world: World): Pick<Frame, "close"> {
+  if (!world.boarding) return {};
+  const ship = (id: string) => world.ships.find((v) => v.id === id), at = (id: string, x: number, y: number) => bodyToWorld(ship(id)!.ship, x, y);
+  const touches = touching(world).filter((x) => ship(x.a) && ship(x.b)).map((x) => ({ a: x.a, b: x.b, at: at(x.a, x.onA.x, x.onA.y), since: x.since }));
+  const bowsprits = across(world).map((x) => {
+    const own = ship(x.of)!, spar = sparsOf(own.cls, own.ship.sectionsLost)!;
+    return { of: x.of, over: x.over, from: at(x.of, spar.from, 0), to: at(x.of, spar.end, 0), enters: at(x.over, x.enters.x, x.enters.y), place: x.enters.place, bridge: x.bridge, above: x.above, ...(x.against ? { against: x.against } : {}) };
+  });
+  const holds = (world.holds?.list ?? []).flatMap((h) => {
+    const ends = endsOf(world, h);
+    if (!ends) return [];
+    const mast = h.press?.mast ?? h.mast;
+    return [{ kind: h.kind, by: h.a, other: h.b, from: ends[0], to: ends[1], strain: h.strain, peak: h.peak, ...(!h.press || h.press.hooked ? { strength: h.strength } : {}), ...(mast ? { mast } : {}), ...(h.press ? { aside: h.press.aside } : {}) }];
+  });
+  const work = (world.holds?.work ?? []).filter((w) => ship(w.by)).map((w) => ({ by: w.by, other: w.other, what: w.what, left: Math.max(0, w.next - world.t), at: w.at.map((p) => at(w.by, p.x, p.y)) }));
+  const hurt = Object.entries(world.solids?.hurt ?? {}).filter(([id, h]) => ship(id) && (h.bulwarks.length || h.chains.length || Object.keys(h.shrouds ?? {}).length))
+    .map(([id, h]) => ({ ship: id, bulwarks: h.bulwarks.length, chains: h.chains.map((c) => `${c.mast} ${c.side}`), shrouds: { ...h.shrouds } }));
+  return touches.length || bowsprits.length || holds.length || work.length || hurt.length ? { close: { touching: touches, bowsprits, holds, work, hurt } } : {};
 }
 
 /** The tow lines (towing.md): each from the tower's stern to the tow's bow. */

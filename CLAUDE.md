@@ -209,7 +209,8 @@ entry there, and here change only the line it changes.
   crews' nerve from their drawn crews, a French captain counting men gone below as men lost (`strike.ts`), her people
   seen leaving the guns, boarders who will not cross.
 - **Being built, boarding a ship that still fights** (`boarding-while-fighting.md`, behind `--boarding`, off by default): B3, ships that are solid
-  (`src/orders/solids.ts`: every pair by the outlines, shoves, turns, harm, the bowsprit a body), built 2026-12-30; `npx tsx scripts/collide.ts` measures it.
+  (`src/orders/solids.ts`: every pair by the outlines, shoves, turns, harm, the bowsprit a body), built 2026-12-30; `npx tsx scripts/collide.ts` measures it. B4, what holds them
+  (`src/orders/holds.ts`: shrouds that give, grapnels, lashings, fouled gear, cutting; a god-view layer), built the same day; `npx tsx scripts/holds.ts`.
 - **A prototype, 2026-12-26, the patrol lugger** (`the-patrol-lugger.md`): `npm start landing-patrol`, by name only: the landing with an armed
   lugger beating along the shore by night, begun at dusk with the captain choosing where she lies. Not in the career; the user decides.
 - **A prototype, 2026-12-26, lanterns on the cliff path** (`the-cliff-path.md`): `npm start cliff-path`, by name only: who comes along the cliff while the boat is on the sand, and whether to leave her, call her off or draw them away. Not in the career; the user decides. Its plans: `npx tsx scripts/cliff-plans.ts`.

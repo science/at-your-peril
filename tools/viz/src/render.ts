@@ -2,7 +2,7 @@
  * Draws a god-view frame with PixiJS. Everything is computed in screen space through the pure
  * geometry module, then drawn into one Graphics per layer group, cleared and redrawn each frame.
  */
-import { bodyToWorld } from "./geometry.ts";
+import { bodyToWorld, hullPolygon } from "./geometry.ts";
 import { Container, Graphics, Sprite, Text, Texture, type Application } from "pixi.js";
 import { landPixels, landPlacement, tideKey, type CoastGrid } from "./land.ts";
 import type { ExerciseFrame, Frame, ObjectFrame, ShipFrame } from "../../../src/inspect/frame.ts";
@@ -13,7 +13,7 @@ import {
   vesselDrawScale, alongsidePose, stationSpan } from "./geometry.ts";
 import type { Place, PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
-import { anchorShare, anchorText, coloursText, herBoatText, lowWaterText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
+import { anchorShare, anchorText, coloursText, herBoatText, holdState, holdText, lowWaterText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
 import { errandText, lanternLook, signalMarks, skyText, tideText, SKY_COLOR } from "./night.ts";
 import { agroundText, bottomErrorText, coastText, errorLook } from "./coast.ts";
 import { arcPoints, batteryText, raidText, BATTERY_COLOR } from "./batteries.ts";
@@ -38,6 +38,8 @@ export interface Layers {
   /** The shot fired in the last seconds, to where the gunner's table says it grazes (absent in older saved settings: drawn). */
   shots?: boolean;
   flight?: boolean;
+  /** Ships that touch, bowsprits across, and what holds them (B4; absent in older saved settings: drawn). */
+  close?: boolean;
   /** Working up: each station's place and how it stands (absent in older saved settings: drawn). */
   board?: boolean;
   /** Keeping station: the point the master steers for and his reckoning of her (absent in older saved settings: drawn). */
@@ -299,6 +301,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.flight !== false) drawFlight(s, c, frame);
   drawTows(s, c, frame);
   drawAnchors(s, c, frame);
+  if (L.close !== false) drawClose(s, c, frame);
 
   // Every other vessel (a boat hoisted out): her hull and rig at our ship's scale, and her name.
   for (const other of frame.ships.slice(1)) {
@@ -1013,6 +1016,40 @@ function drawTows(s: Scene, c: Camera, frame: Frame): void {
     label(s, t.passing ? "tow: passing the hawser" : `tow: ${Math.round(t.tension / 1000)} of ${Math.round(t.strength / 1000)} kN`, m.x + 8, m.y + 8, color, 9);
   }
 }
+
+/**
+ * Ships that touch and what holds them (B4), at their true places and true size, whatever size the ships are drawn: the outlines of two that touch,
+ * a ring where they do; a bowsprit's line from her stem to its end, thick where men could cross by it, with a dot where it comes in over
+ * the rail; each hold from end to end, coloured by its strain as the tow line is; and the men at the ropes as small open squares.
+ */
+function drawClose(s: Scene, c: Camera, frame: Frame): void {
+  const k = frame.close;
+  if (!k) return;
+  const close = new Set([...k.touching.flatMap((t) => [t.a, t.b]), ...k.holds.flatMap((h) => [h.by, h.other])]), touch = new Set(k.touching.flatMap((t) => [t.a, t.b]));
+  for (const v of frame.ships) if (close.has(v.id)) {
+    const o = hullPolygon(v.dims.lwl, v.dims.beam, v.pose).map((p) => worldToScreen(c, p));
+    s.overlay.poly(o).stroke({ width: 1.5, color: touch.has(v.id) ? 0xff8787 : 0x74c0fc, alpha: 0.9 });
+  }
+  for (const t of k.touching) { const p = worldToScreen(c, t.at); s.overlay.circle(p.x, p.y, 6).stroke({ width: 2, color: 0xff6b6b }); }
+  for (const b of k.bowsprits) {
+    const a = worldToScreen(c, b.from), z = worldToScreen(c, b.to), e = worldToScreen(c, b.enters);
+    s.overlay.moveTo(a.x, a.y).lineTo(z.x, z.y).stroke({ width: b.bridge ? 4 : 2, color: 0xffd43b, alpha: 0.9 });
+    s.overlay.circle(e.x, e.y, 3).fill({ color: 0xffd43b });
+  }
+  k.holds.forEach((h) => {
+    const a = worldToScreen(c, h.from), b = worldToScreen(c, h.to), color = HOLD_COLORS[holdState(h)];
+    s.overlay.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: h.kind === "lashing" ? 4 : 2, color, alpha: 0.95 });
+    for (const p of [a, b]) s.overlay.circle(p.x, p.y, 2.5).fill({ color });
+  });
+  // Their words in a column to the right of all of it, the hardest strained first; a bowsprit that presses nothing is in the panel only.
+  if (c.scale > 1.5) {
+    const said = k.holds.filter((h) => h.strain > 0 || h.kind !== "bowsprit").sort((a, b) => b.strain / (b.strength ?? Infinity) - a.strain / (a.strength ?? Infinity));
+    const at = k.holds.flatMap((h) => [worldToScreen(c, h.from), worldToScreen(c, h.to)]), x = Math.max(...at.map((p) => p.x)) + 6 * c.scale, y = Math.min(...at.map((p) => p.y));
+    said.forEach((h, i) => label(s, holdText(h), x, y + i * 13, HOLD_COLORS[holdState(h)], 10));
+  }
+  for (const w of k.work) for (const at of w.at) { const p = worldToScreen(c, at); s.overlay.rect(p.x - 4, p.y - 4, 8, 8).stroke({ width: 1.5, color: 0xffffff, alpha: 0.9 }); }
+}
+const HOLD_COLORS = { easy: 0x8ce99a, hard: 0xffa94d, parting: 0xff6b6b, pressing: 0xadb5bd } as const;
 
 /**
  * Anchors (anchoring.md, A11): the anchor at its point, its cable from her hawse (or stern port) coloured by strain

@@ -343,6 +343,7 @@ Two brigs of 400 tonnes, one lying stopped, twenty seeds each. The plan's figure
 - **Straight up her stern:** 24, 85 and 329 thousand joules. The rest went to the water. I balanced the four-knot case step by step: 898 at the start, 329 in blows, 334 to the water, 235 left. The bowsprit breaks first, and she then runs on 17 metres more slowly before the hulls meet.
 - **Square into her side abreast the main chains:** 23, 57 and 269. Less is lost because the struck ship turns away from the blow: 8 degrees in a quarter of a minute at one knot, 25 at four.
 - **Thirty degrees along her side:** 25, 102 and 363. Both ships are turned.
+- **These figures, and what broke, were with shrouds that did not give.** B4 changed that: see "B4 as built".
 - **What broke, square on.** At one knot, the jib-boom. At two, the bowsprit too. At three, the other's bulwark, and her main chains one time in four. At four, the bulwark and chains every time, with her mainmast sprung.
 - **At sixty degrees into her quarter** the bowsprit held at two knots every time, and lay over her quarterdeck as a bridge. At four it broke three times in four.
 - **A brig into a frigate:** the brig always loses her jib-boom and, except along the side at two knots, her bowsprit. The frigate loses a bulwark, and struck in the quarter at four knots her mizzen chains too, with the mizzenmast sprung.
@@ -352,12 +353,9 @@ Two brigs of 400 tonnes, one lying stopped, twenty seeds each. The plan's figure
 
 ### What differs from the plan, and what is left out
 
-- **The shrouds do not give.** They are a solid block. Real shrouds stretch and let a bowsprit through between them. So a bowsprit that comes in square breaks at two knots every time, perhaps oftener than it did.
-- **A bowsprit in the shrouds does not hold the ships together yet.** It stops them, and they may slide off. Holding is B4.
-- **The bowsprit does no harm to the shrouds it lies in.** Only the hulls carry away chains.
+- **Mended in B4:** shrouds that did not give, a bowsprit that could not hold, no harm to the shrouds it lay in, and no layer in the god view.
 - **Boats keep the rules they had,** and so do buoys and the hoy. A prize lashed alongside is not pushed off.
 - **Left out:** yards and stays catching, one bowsprit against another, heel and pitch, and a bow riding up on a low side.
-- **No layer in the god view.** It shows the ships where they lie, but not the blows or the harm.
 
 ## B4's figures, written down before the first measure (2026-12-30)
 
@@ -381,3 +379,77 @@ Written before anything was run, and before the odd-numbered cases were read for
 - **Yards** may lock when ships touch within thirty degrees of parallel: three chances in ten. They hold until 31 kN, for a brig.
 - **Cutting** goes hold by hold, one party: ten seconds for a grapnel's line, forty for a lashing, ninety to clear fouled gear.
 - **The sea (added later, and it matters when).** The six lines above were committed before I read the odd-numbered cases. This one was written after I had read them, and after the first run of `scripts/collide.ts`, but before anything was measured of how long ships stay together. Two of those cases, the *Dido* and the *Penguin*, had a bowsprit broken by the swell, and I had left the swell out. No new figure is chosen for it. The swing is the tow's (`tow.ts`): the waves' orbital speed at their period, in groups, and 0.6 of it, which is the tow's figure for a ship that is not a hulk and has little sail drawing. The tow's rope is soft and takes the whole swing. A lashing is stiff, and the ships' own weight cannot force the whole swing on it, so a hold takes the share M w² / (k + M w²): M is what the two ships weigh as they work against each other, w the sea's pace, k the stiffness of all that holds them.
+
+## B4 as built: what holds two ships (2026-12-30)
+
+All of it is behind `--boarding`. With it off, all 31 golden scenarios are the same to the last bit. The hoy keeps her own grapnels.
+
+**What happens now.** A bowsprit that comes into a mast's shrouds presses them aside, and they bring the ship up over some ten seconds. Then one of three things happens: the shrouds part and let it through, or it breaks by bending, or the way comes off and the ships lie so. Its gear may hook, and then it holds them as they draw apart. Anchors may hook and yards may lock. Men throw grapnels, pass lashings and cut. Every hold is a spring that parts, the sea works at all of them, and the ships go on being sailed against them.
+
+**Where it is.** `src/contact/shrouds.ts` has the shrouds and the bending. `src/orders/holds.ts` has the rest. `scripts/holds.ts` measures how long two ships stay together.
+
+**The orders.** "Grapnels", "throw the grapnels into the brig". "Lash her bowsprit to the mainmast", "lash her alongside", "pass a lashing". "Cut her clear". The two new verbs, `lash` and `cut_clear`, wait in the re-record queue, so for now they are read by the lexicon only.
+
+**The god view.** The layer "ships touching, bowsprits, holds and strain" draws both hulls at their true size, a ring where they touch, the bowsprit's line, each hold coloured by its strain, and the men at the ropes. The panel "Close aboard" says it in words, with the harm.
+
+### What B1, B5 and B7 read
+
+All of it is in `src/orders/holds.ts`.
+
+- `madeFast(world, a, b)`: whether anything holds these two.
+- `holdsOf(world, a, b?)`: each hold, with its `kind`, `strain`, `peak` and `strength`. `holding(h)` is false for a bowsprit that only presses.
+- `world.holds.work`: the men throwing, lashing or cutting. `by` is whose they are, `what` is what they do, and `at` is where they stand on their own deck. They stand up to do it, so they are to be hit there.
+- `throwGrapnels`, `lash`, `cutClear` and `stopWork` take either ship. No enemy captain uses them yet. When he does is B7.
+
+**To be joined to B1.** The deck fight of B1 has lashings of its own (`world.handToHand.fight.lashings`), which stand in for these, and its own "keep her fast" and "cut her clear". There is no clash of words: B1's are read first, and only while its fight is going on. When a fight can begin between ships that sail, "fast" should be `madeFast`, and those two orders should be `lash` and `cutClear` here.
+
+### Two corrections made after a first measure
+
+I give both, because the figures moved.
+
+- **Whether a bowsprit's gear hooks is now drawn once a meeting.** The written estimate is a half. The first code drew again each time the spar worked out of the shrouds and in, so nearly every one hooked in the end. With both ships steering away, that had 35, 38 and 25 in the hundred still together after ten minutes by fouling alone, at one, two and four knots. Now it is 23, 27 and 19.
+- **A spar is let go by where the ships lie, not by the swell.** Before, it was let go and caught again every wave, and the officer told of it each time.
+
+No figure in "B4's figures" was changed.
+
+### Shrouds that give: what came of it
+
+Two brigs, one lying stopped, twenty seeds.
+
+- **At two knots the bowsprit now holds every time,** square on, in the quarter and up the stern. Before, it broke every time square on. At four it broke four times in twenty at most.
+- **The jib-boom is as weak as it was.** It goes in most meetings at one knot and in all at two.
+- **At four knots the shrouds part instead,** twelve to eighteen times in twenty, and the ships' sides then meet. Slantwise along her side the hulls meet first, as before.
+
+### How long they stay together
+
+Two brigs, force 4, twelve seeds for each of four ways of meeting, the wind drawn from all round. The figures are how many in the hundred are still together after ten minutes: by fouling alone, then with grapnels, then with grapnels and a lashing. Nobody backed a sail to stay, and nobody cut.
+
+- **Under topsails, both steering away as they meet.** One knot: 23, 35, 35. Two knots: 27, 35, 38. Four knots: 19, 23, 27.
+- **Under topsails, both keeping their courses.** One knot: 46, 44, 54. Two knots: 42, 44, 54. Four knots: 44, 44, 52. The ship that came in slantwise goes on pressing on the other here, so this measures the helm as much as the ropes.
+- **Under bare poles.** One knot: 69, 94, 96. Two knots: 81, 94, 96. Four knots: 67, 94, 94. Little pulls them apart.
+
+With twelve seeds a way, a difference of ten in the hundred between two of these figures may be chance.
+
+**What it says.**
+
+- **How they meet matters more than how fast.** At thirty degrees along her side, 67 to 100 in the hundred stay under sail, at any speed. At sixty degrees into her quarter none do.
+- **At four knots a bowsprit run in square seldom stays:** none to 8 in the hundred.
+- **Grapnels help a little, and nearly all of them part.** A lashing holds, but takes a minute, and by then a third to two thirds of the ships have already parted.
+
+### Against the odd-numbered cases
+
+Eighteen of the odd-numbered cases say how long the ships lay foul. Thirteen lay ten minutes or more: small ships 1, 3 and 29, and frigates and larger 1, 3, 5, 7, 9, 15, 17, 19, 23 and 27. Five parted sooner: small ships 21, 23, 49 and 53, and the larger 11. That is 72 in the hundred.
+
+- **It cannot be checked by speed.** None of these cases says how fast the ships met.
+- **The total is not far off.** 72 lies between our figures under sail and under bare poles. In the record many had lost masts, and many were worked to stay. The list also leaves out failures, so the model should come out lower.
+- **Agreed:** anchors held longest, an hour to three hours, and in the model none has torn out. Lashings do part (small ships 21). The swell breaks a bowsprit (small ships 53).
+- **Not agreed: a bow in the quarter.** Larger ships 5, 7 and 17 lay so for a quarter to half an hour. Under sail, ours at sixty degrees are clear within three minutes. I think it is because nobody here works the sails to stay, and the struck ship sails on out of it; under bare poles 42 to 58 in the hundred stay by fouling alone. I have not proved it. B7, where captains choose to stay, will show it.
+
+**A slip to know of.** The even-numbered cases are held back. While looking for how shrouds behave I printed one of them, the larger ships' number 14 (a bowsprit in mizzen shrouds). Nothing was set by it, but it is no longer unseen.
+
+### Left out
+
+- The bowsprit does not bend before it breaks, and masts do not lean when their shrouds go. A mast with parted shrouds is only the weaker, as when a stay is shot away.
+- Ships do not heel or pitch together, and the swell works along each hold only.
+- Musketry does not yet hit the men at the ropes (B5).
+- No captain but the player throws, lashes or cuts (B7).

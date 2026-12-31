@@ -64,6 +64,32 @@ describe("a bowsprit in the shrouds", () => {
     throw new Error("never at four knots, in eleven seeds");
   });
 
+  it("whether her gear hooks is drawn once for a meeting, however often the spar works out of them and in again", () => {
+    let seen = 0;
+    for (let seed = 1; seed < 9; seed++) {
+      const w = two({ at: [-6, -4.65], heading: 90, off: 14, kn: 1, seed }), drawn = new Set<boolean>();
+      sail(w, 25, () => { for (const h of holdsOf(w, "brig")) if (h.press) drawn.add(h.press.hooked); });
+      if (drawn.size !== 1 || drawn.has(true)) continue; // one that did not hook
+      for (let n = 0; n < 6; n++) {
+        w.holds!.list = []; her(w).ship.u = 0.5 * KNOT; // drawn out a hand's breadth, and in again
+        sail(w, 6, () => { for (const h of holdsOf(w, "brig")) if (h.press) { drawn.add(h.press.hooked); seen++; } });
+      }
+      expect([...drawn]).toEqual([false]);
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it("is told of once while it lies there, though the sea works it out and in", () => {
+    for (let seed = 1; seed < 7; seed++) {
+      const w = two({ at: [-6, -4.65], heading: 90, off: 14, kn: 1, seed }), events: GameEvent[] = [];
+      her(w).ship.sectionsLost.jibboom = true; // the bowsprit alone, so nothing is told of twice for a new spar
+      for (let i = 0; i < 180; i++) { w.sea.waveHeight = 1.2; events.push(...stepWorld(w)); }
+      const said = events.filter((e) => e.type === "BowspritFoul");
+      expect(said.length).toBeGreaterThan(0);
+      expect(said.length).toBeLessThanOrEqual(2); // again only if it has been a fathom clear
+    }
+  });
+
   it("the push on one is the push on the other: together they gain no momentum by it", () => {
     const w = two({ at: [-6, -4.65], heading: 90, off: 14, kn: 1 });
     let worst = 0;
