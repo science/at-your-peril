@@ -17,6 +17,17 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+
+### T294. The pictures of mission 2 judged (the user, 2026-12-30) *39 of 54 accepted and in the game; thirteen being made again, one dropped.*
+
+The user: "Overall great work - there are a few that confused me probably b/c I don't know the story they are depicting." Settled then by interview:
+
+1. **The harbour by night is seen through the captain's night glass** (`cutting-light`, `-shore`, `-sails`, `-muskets`): "Round view, dark edges, with potentially some visual artifact information signals [...] Just a touch of "I'm looking through an old lens/glass" signal?" A guard boat with a man holding up a lantern; "a man's shadow at the window in front of the lantern behind him"; the prize's deck, with "a midshipman at the side facing us with his arm in the air waving and happy"; a few flashes round the vessel, and nothing burning. The words name the glass. From three miles off the light is not made out, and the picture there is the dark.
+2. **`battery-road` is dropped,** and the wall with its lanterns is shown when there are lights on the lane.
+3. **The two lanterns stand side by side on the wall,** in the words too.
+4. **Asked for again:** Mr Ashby in the evening (kinder, his head level), the master calling to the topmen (pointing, leaning forward, worried), the pilot's chart (no printed title), the boats going (one boat), the men going down into the boats (a gun properly lashed), the battery's flash (one, behind the wall), the battery dark (no telescope, an unlit lantern), and the report at the gangway (men at work, no footprints).
+5. **On the passage to Jersey one of the hurt dies in the night:** "Yes, one, told plainly". The surgeon or the doctor says so in the morning. It happens whatever the captain did, and nobody is blamed.
+
 ### T282. The user's evening of 29 December in the pilot's channel: 116 of the 120 *Built 2026-12-29, all eleven; waiting on the user's play of the whole mission.*
 
 Journal `2026-12-30T01-55-54-pilots-channel.jsonl`, seed 48143. The user: "I left only 4 soldiers on the beach, and if I hadn't had to fight with the master about sails and heading, I probably could have gotten them all."

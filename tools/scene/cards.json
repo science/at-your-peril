@@ -496,21 +496,21 @@
    "title": "The boats go",
    "place": "nightdeck",
    "who": [],
-   "seen": "From the ship's rail looking down and out: three open boats full of seated men in dark blue, close together on black water, pulling away from us, only the nearest one plain. The oars are wrapped in canvas where they rest. A faint grey line of sea beyond, and the land.",
+   "seen": "From the ship's rail looking down and out: one open boat full of seated men in dark blue, pulling away from us over black water. The oars are wrapped in canvas where they rest. The others are gone into the dark already. A faint grey line of sea beyond, and the land.",
    "size": "3840x2160"
   },
   "cutting-light": {
    "title": "A light on the water",
    "place": "nightdeck",
    "who": [],
-   "seen": "The dark shore a mile off over black water, and one small yellow light low down close to the water in front of it, with a short broken reflection. Everything else is almost nothing: the loom of the land, two or three roofs. The ship's rail at the bottom edge.",
+   "seen": "Through the captain's night glass: a round view with soft dark edges and a touch of an old lens, black all about it, the words on the black at the right. A rowing boat on black water, and a man standing in the bow of it who holds up a lantern and peers into the dark; one or two others at the oars. The village is only a dim shape behind. He might be a guard, or a fisherman.",
    "size": "3840x2160"
   },
   "cutting-shore": {
    "title": "A window is lit",
    "place": "nightdeck",
    "who": [],
-   "seen": "The same dark shore, nearer: a stone quay and a few low houses climbing behind it, all dark, and one small window lit high up among them. On the end of the quay, no larger than a grain, a dog standing.",
+   "seen": "Through the captain's night glass: a round view with soft dark edges and a touch of an old lens, black all about it, the words on the black at the right. One stone house above a quay, a shutter pushed open, and a man at the window: a shadow, with one weak lantern behind him in the room. Everything else is dark.",
    "size": "3840x2160"
   },
   "cutting-dark": {
@@ -524,14 +524,14 @@
    "title": "A sail comes out",
    "place": "nightdeck",
    "who": [],
-   "seen": "Out of the black shape of the land a two-masted lugger is coming away, one tall lugsail set and another half up, grey on black, with two boats close under her side. No flash, no lights. Quiet: the sight of a thing nobody was sure of.",
+   "seen": "Through the captain's night glass: a round view with soft dark edges and a touch of an old lens, black all about it, the words on the black at the right. The deck of a two-masted lugger coming out of the dark: our men hauling up a sail that is not yet full, one at the tiller looking back at the shore, one of our boats ahead of her with the tow. At her side a midshipman of about fourteen faces us, waving, and is happy.",
    "size": "3840x2160"
   },
   "cutting-muskets": {
    "title": "Muskets under the land",
    "place": "nightdeck",
    "who": [],
-   "seen": "The dark shore a mile off with twenty or thirty small orange flashes of muskets in one place at the water's edge, lighting their own smoke from inside, and in front of it for a moment the masts of a small vessel. The light reaches the water halfway to us.",
+   "seen": "Through the captain's night glass: a round view with soft dark edges and a touch of an old lens, black all about it, the words on the black at the right. Three or four musket flashes along a small vessel's side and on the quay, each lighting a little smoke and a man or two for an instant. Everything else is dark, and nothing burns.",
    "size": "3840x2160"
   },
   "cutting-back": {
@@ -566,28 +566,21 @@
    "title": "Two lanterns on the wall",
    "place": "nightdeck",
    "who": [],
-   "seen": "The dark shore a mile off: a low stone battery on a headland, hardly to be told from the rock, and on the wall of it two small lanterns, one above the other. Behind it the land is quite black. Their light does not reach the water.",
-   "size": "3840x2160"
-  },
-  "battery-road": {
-   "title": "Lights on the lane",
-   "place": "nightdeck",
-   "who": [],
-   "seen": "The same shore and the same two lanterns on the wall, small. To the left of them and inland, five or six other lights, very small and yellow, one behind another, following the line of a lane that cannot be seen.",
+   "seen": "The dark shore a mile off: a low stone battery on a headland, hardly to be told from the rock, and two small lanterns standing on the wall of it, side by side. Behind it the land is quite black. Their light does not reach the water.",
    "size": "3840x2160"
   },
   "battery-muskets": {
    "title": "Firing at the battery",
    "place": "nightdeck",
    "who": [],
-   "seen": "The battery on its headland a mile off, lit from behind by musketry, the wall black against its own smoke, and on the top of it the figures of men, no larger than pins.",
+   "seen": "The battery on its headland a mile off, whole and black, against one bright flash behind the wall. No fire, and nobody to be seen.",
    "size": "3840x2160"
   },
   "battery-dark": {
    "title": "Nothing to be seen",
    "place": "nightdeck",
    "who": [],
-   "seen": "The headland a mile off by starlight, one long black shape with the low line of a wall at the top of it, no light anywhere. The sea in front of it is a little paler than the land. In the near corner the ship's rail, and a night-glass lying on it.",
+   "seen": "The headland a mile off by starlight, one long black shape with the low line of a wall at the top of it, no light anywhere. The sea in front of it is a little paler than the land. The ship's rail in the near corner, and a lantern hanging over it that is not lit.",
    "size": "3840x2160"
   },
   "battery-fire": {
@@ -608,7 +601,7 @@
    "title": "The report",
    "place": "nightdeck",
    "who": [],
-   "seen": "The ship's gangway from inside, by a lantern on the deck: wet boot-marks and sand on the planking, a canvas bag dropped in the middle of it with a hammer half out, and beyond the rail the heads and shoulders of men waiting below in a boat, each with the white strip on his arm. Nobody is near enough to be known.",
+   "seen": "The ship's gangway from inside, by a lantern on the deck: one man coming in over the side with a hand on the side rope, another below him handing up a bag, and in the boat the others each at something of his own. The white strip is on every arm. Nobody is near enough to be known.",
    "size": "3840x2160"
   }
  },

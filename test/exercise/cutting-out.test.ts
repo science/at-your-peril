@@ -94,6 +94,12 @@ describe("the scene of it", () => {
     for (let s = 1; s <= 120; s++) { const n = night(s), { book } = cuttingOut(n, company(), "Thursday 1 December"); let p = begin(book); for (const a of actsOf(PLAN).slice(0, -1)) p = say(p, sayingsOf(p).findIndex((x) => x.act === a) + 1); const words = frameOf(p).lines.map((l) => l.words).join(" "); by.set(words, (by.get(words) ?? new Set()).add(comes(n, PLAN).seen)); }
     expect(by.size).toBe(3); for (const [w, both] of by) expect(both.size, w).toBe(2);
   });
+  it("shows the harbour through the night glass where the words speak of it, and the dark where the captain cannot tell what he sees (the user, 2026-12-30)", () => {
+    const seen: Record<string, string> = {};
+    for (let s = 1; s <= 60; s++) for (const [id, m] of Object.entries(cuttingOut(night(s), company(), "Thursday 1 December").book.moments)) seen[id] = `${m.shows}: ${JSON.stringify(m.lines)}`;
+    for (const id of ["light-near", "dog-near", "quiet-near", "quiet-far"]) expect(seen[id], id).toMatch(/^cutting-(light|shore|sails): .*glass/);
+    expect(seen["light-far"]).toMatch(/^cutting-dark: /);
+  });
   it("sends nobody when a corvette is found there, and nobody when he thinks better of it", () => {
     const { book } = cuttingOut(night(1), company(), "Thursday 1 December", { guarded: true }), a = through(book, actsOf(PLAN)), b = through(book, ["not-tonight"]);
     expect(a.p.end).toBe("guarded"); expect(planOf(a.p)).toBeNull(); expect(a.told).toMatch(/corvette/); expect(b.p.end).toBe("cancelled"); expect(planOf(b.p)).toBeNull();

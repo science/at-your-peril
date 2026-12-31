@@ -90,6 +90,10 @@ describe("the scene of it", () => {
     for (let s = 1; s <= 300; s++) { const n = night(s), sign = signOf(n, p), c = comesOf(n, p); by.set(sign, (by.get(sign) ?? new Set()).add(sign === "muskets" ? c.state === "standing" : sign === "nothing" ? c.went === "lost" : c.chased)); }
     expect([...by.keys()].sort()).toEqual(["lights", "muskets", "nothing", "quiet"]); for (const [w, both] of by) expect(both.size, w).toBe(2);
   });
+  it("has its two lanterns side by side on the wall, and shows the wall when there are lights on the lane (the user, 2026-12-30)", () => {
+    const told = Array.from({ length: 40 }, (_, s) => JSON.stringify(storming(night(s + 1), company(), DATE).book)).join("");
+    expect(told).toContain("side by side"); expect(told).not.toContain("one above the other"); expect(told).not.toContain("battery-road"); expect(told).not.toContain("stern windows");
+  });
   it("sends nobody when a corvette is found there, and nobody when he thinks better of it", () => {
     const { book } = storming(night(1), company(), DATE, { guarded: true }), a = through(book, actsOf(PLAN)), b = through(book, ["not-tonight"]);
     expect(a.p.end).toBe("guarded"); expect(planOf(a.p)).toBeNull(); expect(a.told).toMatch(/corvette/); expect(b.p.end).toBe("cancelled"); expect(planOf(b.p)).toBeNull();

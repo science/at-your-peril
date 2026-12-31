@@ -83,7 +83,7 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   /** The marines that he was lent for this service (interlude.ts): seen as they go, and heard of when they are back. They are told off among our own who land, or stay in the ship when there are royalists enough (royalists.ts), and alter nothing in the table; but those of them who fall are Sir Edmund's, and are named (lost-men.ts), and only those who are left go in again. */
   const { marines: lent = 0, corporal } = company.lent ?? {}, marines = marinesLanded(lent, party), sergeant = corporal ? "corporal" : "sergeant", redcoats = lent < MARINES_LENT ? `marines, ${numberWords(lent)} of them now,` : "marines";
   /** In a week by hours (T290) the hour is settled when they sit down to it, and the ship lies off the place in the dark. */
-  const set = n.at !== undefined, laid = set ? "under the lamp, with the stern windows covered, for the ship is close in with the land" : "by three in the afternoon, while there is still daylight to read it by";
+  const set = n.at !== undefined, laid = set ? "under the lamp, with the skylight covered, for the ship is close in with the land" : "by three in the afternoon, while there is still daylight to read it by";
   // Where they land, and so how far they walk.
   moments.beach = {
     shows: "battery-chart",
@@ -201,7 +201,7 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
         : marines === 1 ? [line(t(`The one marine who is left of Sir Edmund's twelve goes down after the rest, and has a thwart to himself.`, `Sir Edmund's one marine had found his place before anybody else had found his hat.`))]
         : marines ? [line(t(`Sir Edmund's ${redcoats} go down in step, and have to be told that a ladder does not need it.`, `The ${sergeant} from the flagship had his ${redcoats} down the side before anybody else had found his hat.`))]
         : []),
-      line(t(`"Two lanterns on the wall, one above the other, when we have it, sir," says ${one}. "And two rockets from you, if you want us back before we've done."`, `"Lanterns from us, sir, and rockets from you, as it was last time," says ${one}, with one leg over the side.`)),
+      line(t(`"Two lanterns on the wall, side by side, when we have it, sir," says ${one}. "And two rockets from you, if you want us back before we've done."`, `"Lanterns from us, sir, and rockets from you, as it was last time," says ${one}, with one leg over the side.`)),
     ],
     says: [{ act: "lanterns", words: t(`I'll look for your lanterns, ${one}.`, `I'll be watching the wall, ${one}.`) }, { act: "be-quick", words: t(`Don't be long about it, ${one}.`, `Come straight back, ${one}.`) }],
     next: (["lights", "quiet", "muskets", "nothing"] as const).flatMap((s) => { const of = plans.filter((p) => signOf(n, p) === s); const when = only(NUMBER, of, plans); return of.length ? [{ to: s as string, ...(when ? { when } : {}) }] : []; }),
@@ -210,14 +210,14 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   act("be-quick", [line(t(`"I've told the cook to keep the coppers hot, sir," says ${one}, and goes down after his men.`, `"As quick as I can, sir," says ${one}, and is gone.`))]);
 
   const SIGNS: Readonly<Record<RaidSign, { shows: string; lines: string[] }>> = {
-    lights: { shows: "battery-road", lines: [
-      t(`You have given up looking at your watch when two lanterns show upon the wall, one above the other, and nobody has fired a shot. Then ${M} touches your arm, and points to the left of them, where there are other lights, five or six, coming one behind another along the lane.`, `The two lanterns go up, and are hardly there before the lookout says that there are more of them inland. You count six, strung out along the lane, and going no faster than a man walks.`),
+    lights: { shows: "battery-lantern", lines: [
+      t(`You have given up looking at your watch when two lanterns show upon the wall, side by side, and nobody has fired a shot. Then ${M} touches your arm, and points to the left of them, where there are other lights, five or six, coming one behind another along the lane.`, `The two lanterns go up, and are hardly there before the lookout says that there are more of them inland. You count six, strung out along the lane, and going no faster than a man walks.`),
       t(`"That's soldiers, sir, or it's fishermen going down to the tide," says ${M}. "They both carry lanterns, and neither of them hurries. ${One} can't see them from where he is."`, `"They're coming this way, sir, whoever they are," says ${M}. "So would anybody be, who lived here."`)] },
     quiet: { shows: "battery-lantern", lines: [
-      t(`Two lanterns show upon the wall, one above the other, a little before you had begun to expect them, and there has not been a shot. After that there is nothing to look at but the lanterns, for the lane behind them is as dark as the sky.`, `The lanterns go up without a sound having come from the shore, and somebody in the waist begins to cheer, and is stopped.`),
+      t(`Two lanterns show upon the wall, side by side, a little before you had begun to expect them, and there has not been a shot. After that there is nothing to look at but the lanterns, for the lane behind them is as dark as the sky.`, `The lanterns go up without a sound having come from the shore, and somebody in the waist begins to cheer, and is stopped.`),
       t(`"I'd be happier if I could hear something, sir," says ${M}.`, `"There's nobody on the road that I can see, sir," says ${M}, "and I can't see the road."`)] },
     muskets: { shows: "battery-muskets", lines: [
-      t(`${Where} comes up out of the dark all at once, lit from behind by musketry, with men upon the wall no larger than pins. It goes on for some minutes and leaves off, and then there is neither a sound nor a lantern.`, `You hear this one before you see it: somebody is beating a drum, a little way inland, and then muskets begin at the battery, by twos and threes at first. When they leave off you look for the lanterns, and there are none.`),
+      t(`There is a flash behind the wall, and for as long as it lasts you see the whole of ${where} standing up black against it. Then there are muskets. They go on for some minutes and leave off, and then there is neither a sound nor a lantern.`, `You hear this one before you see it: somebody is beating a drum, a little way inland, and then muskets begin at the battery, by twos and threes at first. When they leave off you look for the lanterns, and there are none.`),
       t(`"One side or the other has had enough, sir," says ${M}, "and I can't tell you which."`, `"They may have broken the lanterns, sir," says ${M}. It is kindly meant.`)] },
     nothing: { shows: "battery-dark", lines: [
       t(`They have had an hour more than they asked for, by your watch and by the master's, and ${where} is as dark as it was when they went.`, `The hour goes by at which there should have been lanterns, and another half-hour after it, and nothing whatever has happened at ${where}.`),
