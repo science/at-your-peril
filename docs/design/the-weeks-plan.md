@@ -54,12 +54,13 @@ The user: "Maybe for one of the raids, the french royalist leader should have kn
 - It costs gold, and a night: somebody must be landed to speak with the fishermen before the soldiers come.
 - A stone jetty takes the whole party ashore dry and quickly, near the battery, at any state of the tide that has water beside it.
 - The risk is the fisherman. What he was paid, and who else has paid him, is not known until the boats are alongside.
-- Whether there was such a jetty in 1796 is to be looked up. If not, another place on the bay is chosen that had one.
+- **There was one** (looked up 2026-12-30, from search extracts of the regional heritage inventory and a local society's page). The old causeway of Le Portrieux, in the parish of Saint-Quay, was built in 1726, or 1724 by another account, with money from the shipowners and the Estates of Brittany. It is called the first masonry jetty of the bay of Saint-Brieuc. It stood until about 1824. The harbour dries, and sent ships to the Newfoundland fishery. So it lies by the battery of Saint-Quay, as proposed. Sources: [inventory of Brittany's heritage](https://patrimoine.bzh/gertrude-diffusion/dossier/IA22009114), [casqp.fr](https://casqp.fr/port-construction/).
+- **Since the harbour dries, the jetty serves only about high water.** That gives the raid its hour.
 
 ## A carronade
 
 - **Her own are too heavy.** A 32-pounder carronade is about 17 hundredweight (860 kg) without its slide, and the battery at Erquy stands 50 to 70 m up.
-- **A boat's carronade is another thing.** Launches were fitted to carry a 12- or 18-pounder in the bow. A 12-pounder is about 6 hundredweight (300 kg; to be sourced). On a wheeled carriage a score of men might drag it up a road, slowly and with noise.
+- **A boat's carronade is another thing.** Launches were fitted to carry a 12- or 18-pounder in the bow. A 12-pounder was 6 to 8½ hundredweight (300 to 430 kg; the second figure is of an East India Company gun, at second hand, and the first is unsourced). On a wheeled carriage a score of men might drag it up a road, slowly and with noise.
 - **What it would be good for** is not the battery, which is taken by surprise and from behind. It is the garrison's soldiers, who come down on the party as it leaves. A load of grape on the track or the beach holds them off.
 - **Proposed:** the launch's own carronade, in her bow, covers the beach as the party comes off. It costs the seats of the men who serve it. Whether to land it on wheels is a second question, for the user.
 
