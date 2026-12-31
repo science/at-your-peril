@@ -8,9 +8,8 @@
  * no order is ever dropped here without a word.
  */
 import type { ParseContext } from "./context.ts";
+import { HABITS, type Row } from "./habits.ts";
 import { normalise } from "./normalise.ts";
-
-type Row = readonly [RegExp, string];
 
 /** Words said before or after an order that add nothing to it. */
 const LEAD = /^(?:(?:yes|well|now|so|then|right|good|all right|alright|very well|and|but|or rather|i mean|i think|pilot|renouf|mr \w+|i want to|i want you to|i'd like to|i'd like you to|let us|let's|we'll|we will|can you|could you|will you|would you|you can|you may|just) )+/;
@@ -172,6 +171,17 @@ function rowOf(said: string, ctx: ParseContext): string | null {
   return row ? said.replace(row[0], row[1]) : null;
 }
 
+/** A habit of speech put right (habits.ts): the first that the lexicon then reads whole, and of a ship he can speak of where the row names one. */
+function habitOf(said: string, reads: (line: string) => boolean): string | null {
+  for (const [re, order, ship] of HABITS) {
+    const m = re.exec(said);
+    if (!m || (ship && !reads(`what do you make of ${m[ship]}`))) continue;
+    const put = said.replace(re, order);
+    if (reads(put)) return put;
+  }
+  return null;
+}
+
 /** One piece of the line, as an order the lexicon reads; null when it is none. */
 function pieceRead(text: string, ctx: ParseContext, reads: (line: string) => boolean): string | null {
   const said = bareOf(normalise(text).text);
@@ -184,6 +194,8 @@ function pieceRead(text: string, ctx: ParseContext, reads: (line: string) => boo
     if (course) return course;
     const row = rowOf(t, ctx);
     if (row && reads(row)) return row;
+    const habit = habitOf(t, reads);
+    if (habit) return habit;
     if (t !== said && reads(t)) return t;
   }
   return null;

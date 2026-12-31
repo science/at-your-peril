@@ -16,6 +16,12 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## The player's own ways of saying it, read without Jev (2026-12-30)
+
+- **Why:** a player on the public site has no Jev. Of 2,546 lines in the user's own journals, 257 different ones could be read by Jev alone; now 100 fewer or so, and most of those left name a ship not yet in sight where the scan opened the level, are the game's own controls, or are slips of the fingers.
+- **`src/command/habits.ts`** (`HABITS`): a table of whole wordings ("set all the sails she'll bear", "set speed 4 knots", "switch to grape", "put a shot over her bow") and the order each stands for. `freeWords` tries them last, and takes one only if the lexicon then reads it whole. A row that names a ship is taken only of a ship he can speak of. They are read before Jev is asked, so they cost nothing with Jev either.
+- **To add one:** a row there and a line in `test/command/habits.test.ts`.
+
 ## What mission 2 is worth, in levels (T295, 2026-12-30)
 
 `src/exercise/esteem.ts`: `beachLevel` and `raidsLevel` give each half of the mission one of four levels, and `esteems(week)` weighs them, three to one by the men for Captain d'Auvergne and Sir Edmund (whose level is the mission's result, with a new outcome `adequate`), and three to one by the raids for the rest of the service. `recordOutcome` takes the service's being spoken of (`esteem`) from there and not from its table. The words that show it are `channelBody`, `dauvergneHears` and `onTheStair` in `service-close.ts`. A landing skipped counts as 150 brought, so it is never the best result, whatever the week. The rule in full: `the-night-joined.md`, "The two esteems".

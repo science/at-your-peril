@@ -1,0 +1,90 @@
+/**
+ * The habits of a player who knows what he wants and has not the game's words for it: lines of the user's own play that only Jev could read (2026-12-30), put into orders
+ * the lexicon reads. A player on the public site has no Jev. Read by `freeWords` (free-words.ts), after the lexicon has failed: "the" is left out of the words, "into" is
+ * "in to", and a line put right here is taken only if the lexicon then reads it whole.
+ */
+export type Row = readonly [RegExp, string];
+/** A row whose words name a ship: the number of the words' group that names her. It is taken only of a ship he can speak of ("the hull of the church" is no aim). */
+export type HabitRow = readonly [RegExp, string, number?];
+
+const SHE = "(?:she|she'll|she'd|we|we'll|her)", WILL = "(?: (?:will|can|would|could|may))?", BEAR = "(?:bear|carry|hold|take|stand|support|handle|manage)";
+/** "All sails she'll bear", however it is led up to. */
+const ALL_SHE_BEARS = `all(?: of)?(?: (?:our|plain))? (?:sails?|canvas)(?: (?:that|which))? ${SHE}${WILL} ${BEAR}(?: safely)?`;
+const KN = "((?:about )?\\S+(?: and a half| and a quarter)?|(?:a )?(?:half|quarter)(?: of)?(?: an?)?) knots?";
+/** Half a knot, however he puts it: "a half knot", "half knot", "1/2 a knot". */
+const HALF = "(?:a )?half(?: of)?(?: an?)? knot";
+const SET = "(?:set|make|keep|hold|give|give me|give us|get|put)", SPEED = "(?:our |her |ship's )?speed";
+const FASTER = "(?:above|over|faster than|more than|quicker than|better than|up on)", SLOWER = "(?:below|under|slower than|less than)";
+const ROUND = "(?:round ?shot|ball ?shot|ball|solid shot|cannon ?balls?|roundshot)";
+const GUNS = "(?:(?:our |all |great )*(?:guns?|cannons?|broadside))";
+const PEOPLE = "(?:her|their|his) (?:captain|master|commander)";
+
+/** Said at any time, in any level. */
+export const HABITS: readonly HabitRow[] = [
+  // Sail.
+  [new RegExp(`^(?:set|steer) (\\d{1,3})(?: degrees?)?,? (?:with|under|and) ${ALL_SHE_BEARS}$`), "steer $1 then crack on"],
+  [new RegExp(`^(.+?),? (?:with|under|and) ${ALL_SHE_BEARS}$`), "$1 then crack on"],
+  [new RegExp(`^(?:(?:set|make|carry|put|put on|put up|hoist|give|give her|get|spread|increase|increase to|go to|raise|use|with|under)(?: (?:on|up|her))? )?${ALL_SHE_BEARS}$`), "crack on"],
+  [/^(?:set|make|get|put|reduce|change)(?: (?:our|her|ship))?(?: sails?)?(?: (?:to|down to|under))? ((?:.+ )?topsails|plain sail) (?:only|alone|and nothing else|and no more)$/, "set $1"],
+  [/^(?:repair|fix|patch|sew|mend) (?:our |her |torn |holed |damaged )*sails$/, "mend the sails"],
+  [/^top sails$/, "set topsails"],
+  [/^bar(?:e)? pol(?:e)?s$/, "bare poles"],
+  [/^back(?: (?:all|our))* (?:sails|yards)$|^(?:set|put|lay|throw|brace)(?: (?:all|our))* (?:sails|yards) (?:all )?a?back$/, "lay all aback"],
+  [/^(?:full and by|close hauled|by wind) (?:with|under) (?:all )?(.+)$/, "full and by then set $1"],
+  // Speed.
+  [new RegExp(`^(?:${SET} )?(?:${SPEED} )?(?:(?:to|at|of) )?${HALF} ${FASTER} (.+)$`), "half a knot faster than $1"],
+  [new RegExp(`^(?:${SET} )?(?:${SPEED} )?(?:(?:to|at|of) )?${HALF} ${SLOWER} (.+)$`), "half a knot slower than $1"],
+  [new RegExp(`^(?:${SET} )(?:${SPEED} )?(?:(?:to|at|of) )?${KN} ${FASTER} (.+)$`), "$1 knot faster than $2"],
+  [new RegExp(`^(?:${SET} )(?:${SPEED} )?(?:(?:to|at|of) )?${KN} ${SLOWER} (.+)$`), "$1 knot slower than $2"],
+  [new RegExp(`^${SET} ${SPEED} (?:(?:to|at|of) )?${KN}$`), "make $1 knots"],
+  [new RegExp(`^(?:give|get|let's have|we want|i want)(?: (?:me|us|her))? ${KN}(?: (?:out of|from|with|under|on) (?:her|sails?|canvas))?$`), "make $1 knots"],
+  // The course.
+  [/^(?:sail|steer|go|run|keep|stay|haul|lie|bring her|keep her)(?: (?:as|up))? close (?:by|to|on)(?: to)? (?:wind|it)(?: (?:as (?:she|we) (?:can|will)|as possible))?( on (?:larboard|starboard) tack)?$/, "full and by$1"],
+  [/^full?y and by( on (?:larboard|starboard)(?: tack)?)?$/, "full and by$1"],
+  [/^full and by (?:on|to) (larboard|starboard)(?: side)?$/, "full and by on $1 tack"],
+  [/^(?:make |put |plot )?(?:set|make)(?: (?:our|a|her|ship's))? (?:heading|course|bearing)(?: (?:to|of|at|for))? (\S+)(?: degrees?)?$/, "steer $1"],
+  [/^set (\d{1,3})(?: degrees?)?$/, "steer $1"],
+  [/^(?:tack|go about)(?: (?:on)?to| on)? (?:port|larboard|starboard)(?: tack| side)?$/, "tack"],
+  [/^veer (?:away|off)$/, "bear away"],
+  [/^(?:hove|heave|bring) (?:us|her|ship) to$|^(?:we'll |we will |go |now )?hove to$/, "heave to"],
+  // The guns.
+  [/^(?:fire|open fire|open up|shoot)(?: (?:our|all|guns?|with guns?))* (?:at|on|upon) (.+?)(?: with (?:our |all )?guns?)?(?: (?:as (?:they|guns|our guns) bear|when they bear))$/, "fire on $1 as they bear"],
+  [/^(?:fire|shoot|give (?:her|them))(?: (?:our|all|guns))*(?: (?:in|as|by))? (?:a |1 |full )*broadside$/, "fire a broadside"],
+  [/^(?:fire|shoot|aim)(?: guns)? (?:at|for|on|in to) (hull|rigging|masts|sails|decks?) of (.+)$/, "aim at $1", 2],
+  [new RegExp(`^(?:switch|change|go|shift)(?: (?:over|guns|back|shot))* to ${ROUND}$|^(?:use|give (?:her|them)|fire)(?: ${ROUND})$|^load(?: ${GUNS})?(?: with)? ${ROUND}(?: (?:in to|in) ${GUNS})?$`), "load with round shot"],
+  [new RegExp(`^(?:(?:switch|change|go|shift)(?: (?:over|guns|back|shot))* to|use|load|load ${GUNS}(?: with)?|load with) (grape|grape ?shot|chain|chain ?shot|canister|case ?shot|bar ?shot)(?: (?:in to|in) ${GUNS})?$`), "load with $1"],
+  [new RegExp("^(?:run|push|haul|get) (?:our |great )?guns out$"), "run out the guns"],
+  [/^(?:move|put|shift|take|bring|run)(?: (?:our|2|some))* (?:chasers|chase guns|bow chasers|bow guns)(?: (?:to|up to|in to))? ?(?:forward|bow|bows|bow ports|ahead)$/, "shift guns to the bow ports"],
+  [/^(?:have|let|get|tell|order) (?:men|people|crew|hands|them)(?: to)? (?:give (?:her |them |us )?(?:a |3 |some )?)?cheers?$/, "give them a cheer"],
+  [/^(?:put|fire|send|place) (?:a |1 )?shot (?:over|across|ahead of|past|in front of)(?: bows? of)? (.+?)(?:'s?)?(?: bows?)?$|^give (.+?) (?:a |1 )?(?:warning shot|shot across (?:her|its) bows?)$/, "fire a warning shot at $1$2"],
+  [/^(?:fire|open fire|shoot)(?: (?:our|all|guns?))* (?:at|on|upon) (?:any|all|every)(?: of)? (?:enemy|enemies|targets?|warships?|ships?|frenchm[ae]n)(?: with (?:our |all )?guns?)?(?: (?:as (?:they|guns|our guns) bear|when they bear))$|^(?:fire|open fire|shoot)(?: (?:our|all|guns?))* as (?:they|guns) bear (?:at|on|upon) (?:any|all|every)(?: of)? (?:enemy|enemies|targets?|warships?|ships?|frenchm[ae]n)$/, "fire on any enemy as they bear"],
+  [/^(?:give boatswain|send|put|set|use)(?: (?:up|our))* idlers(?: up)? (?:to|on) (?:mend|repair|fix|mending|repairing) (sails|rigging)$/, "mend $1 with idlers"],
+  // Another ship.
+  [/^(?:bring|lay|put|get|take)(?: (?:us|her|ship))? (?:alongside|aboard)(?: of)? (.+?)(?: (?:for boarding|to board(?: her)?|ready to board|so we can board(?: her)?))?$/, "lay aboard $1"],
+  [/^make (?:us |her )?fast (?:to|alongside) (.+)$/, "lay aboard $1"],
+  [/^(?:plot|set|steer|lay|make|work out)(?: (?:a|our))? course to (?:intercept|cut off|catch) (.+)$/, "intercept $1"],
+  [new RegExp(`^(?:order|tell|signal|hail|have|ask|call) (.+?)(?: to)? (?:send|bring) ${PEOPLE}(?: (?:over|across|aboard|on board|to us|to me|here|to ship))*$`), "hail $1 to send her captain across"],
+  [/^(?:order|tell|signal|hail|have|ask|call) (.+?)'s (?:captain|master|commander)(?: to)? (?:come|report|row|be|over|across|aboard|on board|to us|to me| )+$/, "hail $1 to send her captain across"],
+  [/^(?:what about|how about|what of|how is|how's) (.+)$|^(?:what|how) (?:distance|far|range|bearing)(?: (?:off|away))? (?:is|to|of) (.+)$/, "what do you make of $1$2"],
+  [/^(?:grapple|throw grapnels (?:at|on|to|in to)|grapnels on) (.+)$/, "grapple", 1],
+  [/^(?:board|send boarders (?:to|on to|on|aboard|over to)|boarders (?:on to|to|aboard)) (.+)$/, "board $1", 1],
+  [/^(?:set|send|call|send in|send over|let go|release) boarders(?: (?:away|over|across))?$/, "away boarders"],
+  [/^signal prizes to close (?:to|with|on|up on|up to) (?:us|me|ship)$/, "signal the prizes to close"],
+  [/^signal (.+?) to (?:take|make|set|hold|keep|follow)(?: up)?(?: a)? (?:course|heading)(?: (?:of|to))? (\S+)$/, "signal $1 to steer $2"],
+  [/^follow (.+?),? (?:in )?line astern$/, "follow $1"],
+  // Our boats.
+  [/^(?:send|dispatch|order|signal|tell)(?: (?:our|away))? (.+?)(?: (?:away|off|out|over))? to (?:take|seize|capture|secure)(?: (?:possession|posession|charge|hold) of)? (?:ship |brig |prize )?(.+)$/, "send the $1 to take possession of the $2", 2],
+  [/^(?:put|get|drop|lower|set|let) (?:our |a )?(.+?)(?: (?:free|down|loose))? in(?: to)? water(?: (?:on|to) .* side)?$/, "hoist out the $1"],
+  [/^(?:put|get|drop|lower|set)(?: down)? (?:our |a )?(.+?) in(?: to)? water and (?:tow|drag|pull) (?:her|it)(?: (?:astern|behind|behind us))?$/, "hoist out the $1 and tow her"],
+  // What he asks.
+  [/^(?:what(?:'s| is)|give me|tell me|show me|i want) (?:our |a |full )?(?:damage (?:report|status)|state of ship|status of ship)$/, "what's the damage"],
+  [/^(?:what(?:'s| is) )?(?:our )?guns?(?:'| )?(?:s )?status$|^(?:what(?:'s| is)|how(?:'s| is| are)) (?:status|state) of (?:our )?guns$|^how are (?:our )?guns$/, "how are the guns loaded"],
+  [/^what(?:'s| is) (?:our )?depth(?: (?:of water|here|now|under us|under her|under keel))*$/, "what water have we"],
+  [/^(?:what(?:'s| is)|how(?:'s| is)) (?:(?:status|state) of )?(?:our )?anchor(?: (?:doing|holding|status))?$/, "how does she ride"],
+  [/^(?:what(?:'s| is)|how(?:'s| is)) (?:our )?tide(?: (?:and (?:current|stream|set)|setting|now|at|like|here))*$/, "what's the tide doing"],
+  [/^(?:are we|is she|is ship) grounded$/, "are we aground"],
+  [/^(?:do|will|can) (?:our )?guns bear on (.+?)(?: (?:yet|now))?$/, "do the guns bear on the $1"],
+  [/^(?:what(?:'s| is)) (?:our )?quarters status$|^(?:what(?:'s| is)|how(?:'s| is)) (?:status|state) of quarters$/, "are we at quarters"],
+  [/^what(?:'s| is) (?:our )?(?:draught|draft)(?: (?:on|of|in|aboard) .+)?$/, "what's our draught"],
+  [/^what(?:'s| is) (?:our )?(?:bearing|distance|range|course|speed|bearing and distance|bearing and range|distance and bearing|range and bearing|course and speed|speed and course)(?: (?:from|to|of)) (.+)$|^what(?:'s| is) (.+?)'s? (?:bearing|distance|range|course|speed|course and speed|speed and course|bearing and distance)$/, "what do you make of $1$2"],
+];
