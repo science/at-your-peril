@@ -429,6 +429,8 @@ killed, the wounded and the fit are the company she began with.
 - *Coded matches with the umpires, 20 seeds:* the Circe beaten in 20 and 20; three of the twenty fights went a little otherwise.
 - *The fight measures* (`./scripts/test.sh escorts demo straight hunt --escorts coordinated`, 20 seeds each): with the umpires all 60 fights are the same to the man. With real damage 9 of the 60 differ. Hunting the
   lugger first won 19 and 19 (one lost day won, one won day lost); going straight at the brig won 5 and 4, the fifth not ended in its time; the demo's captain there won none and none. Our own loss is the same within a tenth of a man in all three.
+- *The prototype hand to hand* (`npx tsx scripts/hand-to-hand.ts`, 20 seeds a plan, won being struck or carried): the guns alone won 14 and now 11, aboard at once 13 and 11, aboard when a quarter are down 15 and 15;
+  ours down 57 and 58, 65 and 64, 50 and 54. All within chance at twenty. Its losses on deck (`lose`, `boarding-guns.ts`) are now taken from where the men stood, and it no longer needs its total held to her company.
 
 **Found, and not mended here:**
 

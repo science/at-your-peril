@@ -28,7 +28,7 @@ function lose(v: Vessel, n: number): void {
   const { out } = rulingsOf(v), at = billFor(v.cls).groups.map((g) => ({ id: g.id, men: menAt(v, g.id) })), all = at.reduce((s, g) => s + g.men, 0), more = Math.max(0, n - menOut(v));
   let left = more;
   for (const g of at) for (let k = Math.min(g.men, left, Math.round((Math.min(more, all) * g.men) / Math.max(1, all))); k > 0 && strikeMan(v, out, g.id); k--) left--;
-  for (const g of at) while (left > 0 && strikeMan(v, out, g.id)) left--; // what the rounding left
+  for (const g of [...at].reverse()) while (left > 0 && strikeMan(v, out, g.id)) left--; // what the rounding left
   for (const p of v.parties ?? []) while (left > 0 && strikeOf(p, out)) left--;
 }
 
