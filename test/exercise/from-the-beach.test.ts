@@ -1,0 +1,66 @@
+/** The passage from the pilot's beach to Jersey (books/hurt.ts; docs/design/the-wounded-first.md): told by what the night left, for every kind of night, with nothing of it told again at Gorey. */
+import { describe, expect, it } from "vitest";
+import { newCareer, type Career } from "../../src/exercise/career.ts";
+import { channelNightEnded, pickupEnded, type ChannelNight } from "../../src/exercise/service.ts";
+import { broughtOff } from "../../src/exercise/esteem.ts";
+import { SCENES } from "../../src/exercise/interlude.ts";
+import { dauvergneAs } from "../../src/exercise/jersey.ts";
+import { BOOKS } from "../../src/exercise/books/index.ts";
+import { beginIn, careerAfter, frameOf, say, sayingsOf } from "../../src/exercise/lightbox.ts";
+import { bookEnded, bookOpen, flowLine, openCareer } from "../../src/cli/career-flow.ts";
+
+const SERVICE = "a-particular-service" as const;
+const atNight = (): Career => { const c = newCareer("Thomas Hale"); return { ...c, path: [SERVICE], ashore: [...c.ashore, dauvergneAs(1)], service: { channel: true, pilot: "smuggler", berth: "cabin", nephew: "put-off", told: "some" } }; };
+const over = (brought: number, hurt: number, o: Partial<ChannelNight> = {}): Career => channelNightEnded(atNight(), { landed: true, brought, hurt, ...o }, 7);
+/** A book of it played, and all that is told and offered. */
+function scene(c: Career, book = "hurt", acts: string[] = []): { told: string; after: Career } {
+  let p = beginIn(BOOKS[book]!, c), told = "";
+  for (let i = 0; i < 20; i++) { const f = frameOf(p); told += ` ${[f.answer?.words ?? "", ...f.lines.map((l) => l.words), ...f.says.map((s) => s.words)].join(" ")}`; if (p.end) return { told, after: careerAfter(p, c) }; const n = sayingsOf(p).findIndex((s) => acts.includes(s.act)); p = say(p, n < 0 ? 1 : n + 1); }
+  throw new Error("it does not end");
+}
+const NIGHTS: Record<"none" | "few" | "hurt" | "some" | "all", [brought: number, hurt: number]> = { none: [0, 0], few: [22, 22], hurt: [120, 120], some: [143, 120], all: [180, 120] };
+
+describe("the passage from the beach to Jersey", () => {
+  it("the officer tells of the man who put another into the boat in his own place, and what became of him by who was brought off", () => {
+    const t = (k: keyof typeof NIGHTS) => scene(over(...NIGHTS[k])).told;
+    for (const k of ["few", "hurt", "some", "all"] as const) expect(t(k)).toMatch(/He came back with another of them upon his back/);
+    expect(t("all")).toMatch(/under the fore shrouds, asleep/); expect(t("some")).toMatch(/He isn't here/); for (const k of ["few", "hurt"] as const) { expect(t(k)).toMatch(/in the water yet when I came away/); expect(t(k)).not.toMatch(/sound men/); }
+    expect(t("none")).toMatch(/men under the trees/); expect(t("none")).not.toMatch(/upon his back|sister|doctor|Kergoat|died/);
+  });
+  it("she is crowded or not by how many there are", () => { expect(scene(over(143, 120)).told).toMatch(/a hundred and forty-three men in her/); expect(scene(over(22, 22)).told).toMatch(/twenty-two in all, are below/); expect(scene(over(0, 0)).told).toMatch(/nobody in her but her own people/); });
+  it("one of the hurt dies, whatever he did, and is told of once and plainly; none, if there were none, or only the one", () => {
+    for (const k of ["few", "hurt", "some", "all"] as const) for (const o of [{}, { seen: true, shelled: true }] as Partial<ChannelNight>[]) { const { told } = scene(over(...NIGHTS[k], o)); expect(told.match(/has died/g)).toHaveLength(1); expect(told).not.toMatch(/fault|blame|if we had|sooner/); }
+    for (const [b, h] of [[0, 0], [1, 1]] as const) expect(scene(over(b, h)).told).not.toMatch(/died|Goff|sailmaker/);
+    expect(scene(over(143, 120), "hurt", ["name"]).told).toMatch(/Le Goff/); expect(scene(over(143, 120), "hurt", ["kergoat"]).told).toMatch(/against his name/);
+  });
+  it("after a night among the sands it is by day", () => {
+    const day = scene(over(143, 120, { seen: true, afloat: true })).told; expect(day).toMatch(/forenoon of the 29th/); expect(day).toMatch(/salt has dried/); expect(day).not.toMatch(/that night|a little before eight|two in the morning/);
+    const night = scene(over(143, 120)).told; expect(night).toMatch(/that night/); expect(night).not.toMatch(/forenoon|afternoon|noon\b/);
+  });
+  it("those in the launch are told of where there were any, and others to change with them", () => {
+    expect(scene(over(180, 120, { launch: 25 })).told).toMatch(/the launch is hauled up/); for (const o of [{}, { launch: 60 }]) expect(scene(over(180, 120, o)).told).not.toMatch(/launch/);
+  });
+  it("he is told by whoever had the cutter: the officer of the night, or the second lieutenant, or a midshipman", () => {
+    expect(scene(over(143, 120, { cutter: "Mr Hext" })).told).toMatch(/Presently Mr Hext comes aft/); expect(scene(over(143, 120)).told).toMatch(/Presently Mr Lisle comes aft/);
+    const c = atNight(); c.people = c.people.filter((p) => p.role !== "second-lieutenant"); expect(scene(channelNightEnded(c, { landed: true, brought: 143, hurt: 120 }, 7)).told).toMatch(/Presently a midshipman comes aft/);
+  });
+  it("whichever way it is come to there is nothing in it that is not filled in", () => { for (const n of Object.values(NIGHTS)) for (const o of [{}, { seen: true }, { launch: 9 }] as Partial<ChannelNight>[]) expect(scene(over(...n, o)).told).not.toMatch(/\{|undefined|score/); });
+});
+
+describe("the one who died", () => {
+  it("is not landed at Gorey, nor counted there or upon the stair at the end; what is thought of the captain goes by all whom he brought off", () => {
+    const c = over(143, 120), gorey = scene(c, "gorey").told; expect(broughtOff(c)).toBe(143); expect(gorey).toMatch(/a hundred and forty-two/); expect(gorey).not.toMatch(/a hundred and forty-three|a hundred and twenty\b(?! men)/);
+    c.service!.jersey = "sailed"; c.service!.part = "pickup"; const close = SCENES["service-close"](pickupEnded(c, "taken-off")).beats.map((b) => b.lines.join(" ")).join(" ").replace(/\s+/g, " "); expect(close).toMatch(/You put a hundred and forty-two men on that pier/);
+  });
+});
+
+describe("in the career", () => {
+  const kept = (c: Career) => { let now = c; return { where: "", load: () => now, save: (x: Career) => { now = structuredClone(x); } }; };
+  it("it is played before the day at Gorey, once, and the day follows it", () => {
+    const store = kept(over(143, 120)), { flow } = openCareer(store as never); expect(bookOpen(flow)?.book).toBe("hurt");
+    for (const n of ["1", "1", "1"]) flowLine(flow, n); expect(bookOpen(flow)?.book).toBe("hurt"); expect(store.load().service!.jersey).toBe("passage");
+    const r = flowLine(flow, "1"); expect(r.told).toBeGreaterThan(0); expect(bookEnded(flow)?.book).toBe("hurt"); expect(bookOpen(flow)?.book).toBe("gorey"); expect(store.load().service!.jersey).toBe("due"); expect(store.load().path).toEqual([SERVICE]);
+    expect(bookOpen(openCareer(store as never).flow)?.book).toBe("gorey");
+  });
+  it("a night that did not tell the hurt apart has none of it", () => { const c = channelNightEnded(atNight(), { landed: true, brought: 88 }, 7); expect(c.service!.jersey).toBeUndefined(); expect(bookOpen(openCareer(kept(c) as never).flow)?.book).not.toBe("hurt"); });
+});

@@ -481,8 +481,8 @@ export interface Service {
    * How the landing ended, and the week as it stands between days (plain data, kept in the save).
    */
   part?: "landing" | "week" | "pickup";
-  /** The day at Jersey between the landing and the week (docs/design/the-wounded-first.md): still to be played; or how he left it, to sea before light, or lying at Gorey till the 6th. Absent in a career whose night did not tell the hurt apart. */
-  jersey?: "due" | "sailed" | "lay";
+  /** The day at Jersey between the landing and the week (docs/design/the-wounded-first.md): the passage there still to be played (books/hurt.ts), or the day itself; or how he left it, to sea before light, or lying at Gorey till the 6th. Absent in a career whose night did not tell the hurt apart. */
+  jersey?: "passage" | "due" | "sailed" | "lay";
   /** What he has given out of his own pocket for the jetty at Saint-Quay, in louis (week-jetty.ts): it has been taken from his money. */
   jettyPaid?: number;
   landed?: "landed" | "boat-out";

@@ -128,7 +128,7 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 
 ### T293. The pictures of the wounded, of Jersey and of the end, and the cards that have none (the user, 2026-12-30) *Being made.*
 
-`night-pictures.md` has the storyboard, the list of twenty-eight and the line for the first night. They are made by the night runner (`how-a-picture-is-made.md`) when the machine is idle, and wait for the user's judgement as every picture does. Then the paper with a picture at its head, and the scene "From the beach to Jersey".
+`night-pictures.md` has the storyboard, the list of twenty-eight and the line for the first night. They are made by the night runner (`how-a-picture-is-made.md`) when the machine is idle, and wait for the user's judgement as every picture does. The paper with a picture at its head, and the scene "From the beach to Jersey", are built (2026-12-30; `the-wounded-first.md`). Their pictures are still to be made, and stand as cards in the scene.
 
 ### T292. The boats' guns (the user, 2026-12-30) *Built 2026-12-30 (`boat-guns.md`).*
 

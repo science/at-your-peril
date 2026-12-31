@@ -1,5 +1,5 @@
 /**
- * Jersey on the 29th, on the pages alone (docs/design/the-wounded-first.md): after the night in the pilot's channel the scene is played on its own page, and the week is come to on the chart, with her under way from Gorey.
+ * Jersey on the 29th, on the pages alone (docs/design/the-wounded-first.md): after the night in the pilot's channel the passage there (books/hurt.ts) and the day are played, each on its own page, and the week is come to on the chart, with her under way from Gorey.
  * Slow; skipped unless DECK_E2E=1 (./scripts/test.sh deck e2e-gorey). DECK_SHOTS=<folder> saves a picture of each thing that he is offered.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -13,10 +13,10 @@ describe.skipIf(!RUN)("the day at Jersey, on the pages alone", () => {
   beforeAll(async () => { g = await onThePageAlone(channelNightEnded(careerAt(careerAtService("James Darrow", { channel: true }), "a-particular-service"), { landed: true, brought: 158, hurt: 120 }, 3), { shots: "gorey" }); }, 300_000);
   afterAll(async () => { await g?.end(); });
 
-  it("whom he brought is told, and he sails, and the chart has her to the south of Jersey", async () => {
+  it("what was seen upon the beach is told, and that one of them died, and then whom he brought, and he sails, and the chart has her to the south of Jersey", async () => {
     let words = "";
     const o = await g.pressOn((x) => { words += ` ${x.words} ${x.choices.join(" ")}`; return x.path === "/scene/week.html"; });
-    expect(o.path).toBe("/scene/week.html"); expect(words).toMatch(/the hundred and twenty is on shore/); expect(words).toMatch(/I shall lie here until the 6th/); expect(words).toMatch(/thirty-eight can march/);
+    expect(o.path).toBe("/scene/week.html"); expect(words).toMatch(/He came back with another of them upon his back/); expect(words).toMatch(/One of them has died, sir/); expect(words.indexOf("has died")).toBeLessThan(words.indexOf("lets go her anchor")); expect(words).toMatch(/the hundred and nineteen is on shore/); expect(words).toMatch(/I shall lie here until the 6th/); expect(words).toMatch(/thirty-eight can march/);
     await g.page.waitForFunction(() => /Gorey/.test(document.querySelector("#day")?.textContent ?? ""), undefined, { timeout: 60_000 });
     await g.shot("the-chart");
     expect(g.store.load()!.service).toMatchObject({ jersey: "sailed", part: "week" });

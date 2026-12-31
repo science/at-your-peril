@@ -1537,8 +1537,9 @@ npm start the-week -- --royalists 50              0 to 120 sound men aboard, out
 npm start the-week -- --royalists 16 --alarmed    and every battery warned beforehand
 
 A trial of the rules, by name only. In a career they follow the night in the pilot's channel.
-Then she goes to Jersey first. The hurt are landed there on the 29th, and those who can march are
-yours till the 6th. You choose there: to sea before light, or to lie at Gorey till the 6th. That is
+Then she goes to Jersey first. On the way there you hear what was seen upon the beach, and find how
+it is with those aboard. The hurt are landed on the 29th, and those who can march are yours till the
+6th. You choose there: to sea before light, or to lie at Gorey till the 6th. That is
 safe, and costs you the good opinion of Captain d'Auvergne, the Admiralty and your own people. The
 week begins at eight on the 30th, under way to the south of Jersey.
 

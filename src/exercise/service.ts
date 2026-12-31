@@ -4,7 +4,7 @@
  * career out.
  */
 import { counselJudged } from "./council-regard.ts";
-import { derivedSeed, pilotOf, serviceDate, type Career } from "./career.ts";
+import { derivedSeed, personIn, pilotOf, serviceDate, type Career } from "./career.ts";
 import { spent } from "./scenes.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome, SERVICE_ESTEEM } from "./standing.ts";
@@ -24,7 +24,7 @@ import { happened, moveRegard } from "./career-log.ts";
 import { GOLD_LOST_COST } from "./gold-lost.ts";
 import { marinesCost, marinesLeft, promised } from "./promises.ts";
 import { broughtOff, esteems } from "./esteem.ts";
-import { HURT, royalistsOf, soundOf } from "./royalists.ts";
+import { HURT, MANY, royalistsOf, soundOf } from "./royalists.ts";
 import { countWords } from "../core/words.ts";
 
 export const SERVICE = "a-particular-service" as const;
@@ -82,7 +82,7 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
     return shipLost({ ...out, service }, "channel");
   }
   if (night.landed) {
-    const { hurt } = night, gorey = hurt !== undefined, royalists = gorey ? soundOf(night.brought, hurt) : royalistsOf(night.brought);
+    const { hurt } = night, gorey = hurt !== undefined, royalists = gorey ? { ...soundOf(night.brought, hurt), ...(diedOf(hurt) ? { died: diedOf(hurt) } : {}) } : royalistsOf(night.brought);
     out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, gorey ? AT_GOREY : date, { hours: true, royalists, ...(night.seen ? { alarmed: true } : {}), ...(gorey ? { gorey } : {}) }) };
     if (gorey) toGorey(out, night, royalists.left);
     if (night.seen && night.afloat) out.service.week!.afloat = true;
@@ -96,14 +96,18 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
 
 /** The day that she lies at Gorey, in November: the week begins on the morning after it. */
 const AT_GOREY = 29;
-/** She has gone to Jersey with whoever was brought off, and what is to be seen there of the night is written down for the scene (books/gorey.ts), which is still to be played. */
-function toGorey(c: Career, { brought, hurt = 0, seen, shelled }: ChannelNight, left: number): void {
-  const n = (x: number) => countWords(x), sound = brought - hurt;
+/** One of the hurt dies on the passage, whatever the captain did, and nobody is to blame for it (the user, 2026-12-30: "Yes, one, told plainly"); none, where there was only the one. */
+const diedOf = (hurt: number): number => (hurt > 1 ? 1 : 0);
+/** She has gone to Jersey with whoever was brought off, and what is to be seen there of the night is written down for the two scenes of it, which are still to be played: the passage (books/hurt.ts), and the day there (books/gorey.ts), by when there is one fewer of the hurt. */
+function toGorey(c: Career, { brought, hurt = 0, launch = 0, cutter, seen, shelled }: ChannelNight, left: number): void {
+  const n = (x: number) => countWords(x), sound = brought - hurt, died = diedOf(hurt), yes = (x: boolean) => (x ? "yes" : "no");
   happened(c, { when: SERVICE, kind: "at-gorey", facts: {
     came: !brought ? "none" : sound <= 0 ? "hurt" : left ? "some" : "all", hour: seen ? "afternoon" : "morning", gun: shelled ? "yes" : "no", marines: marinesLeft(c) ? "lent" : "none",
-    all: n(brought), hurt: n(hurt).replace(/^a /, ""), sound: n(sound), left: n(left),
+    all: n(brought - died), hurt: n(hurt - died).replace(/^a /, ""), sound: n(sound), left: n(left),
+    // Those in the launch change places with others only where there are others.
+    aboard: n(brought), died: yes(!!died), crowded: yes(brought >= MANY), launch: yes(launch > 0 && launch < sound), cutter: cutter ?? personIn(c, "second-lieutenant")?.short ?? "a midshipman",
   } });
-  c.service!.jersey = "due";
+  c.service!.jersey = "passage";
 }
 
 /** What it costs him to have lain at Gorey while the week went by ("playing it safe", the user, 2026-12-30): with d'Auvergne, with the Admiralty, and with his own officers and people, and nothing else. ESTIMATES: with each of them a step, which is less than the gun cost him with d'Auvergne. */

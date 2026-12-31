@@ -39,7 +39,7 @@ const board = (c: Career): string => { const w = weekOf(c); return `${hoursLines
 describe("the night over, with the hurt told apart", () => {
   it("they are landed at Jersey on the 29th, and the week begins on the 30th with the sound men alone, in her way from Gorey", () => {
     const c = over(143, 120), w = weekOf(c);
-    expect(w.royalists).toMatchObject({ came: 23, fit: 23, wounded: 0, hurt: 120, left: 37 }); expect(broughtOff(c)).toBe(143); expect(c.service!.jersey).toBe("due"); expect(servicePart(c)).toBe("week");
+    expect(w.royalists).toMatchObject({ came: 23, fit: 23, wounded: 0, hurt: 120, left: 37 }); expect(broughtOff(c)).toBe(143); expect(c.service!.jersey).toBe("passage"); expect(servicePart(c)).toBe("week");
     expect(dayName(1, false, w.first)).toBe("Wednesday 30 November"); expect(weekDays(w)).toBe(6); expect(w.gorey).toBe(true); expect(w.hours).toMatchObject({ at: 8, legs: [] });
   });
   it("she is to the south of Jersey at eight, on the sheet of the chart, with something of the way still to go", () => {
@@ -51,21 +51,21 @@ describe("the night over, with the hurt told apart", () => {
     expect(w.royalists).toEqual({ came: 88, fit: 88, wounded: 0, dead: 0, missing: 0, left: 32 }); expect(w.gorey).toBeUndefined(); expect(w.hours!.here).toBeUndefined(); expect(c.service!.jersey).toBeUndefined(); expect(w.first).toBe(29); expect(c.log.events.some((e) => e.kind === "at-gorey")).toBe(false);
   });
   it("not landed, she goes to no Jersey, and the night has failed", () => { const c = channelNightEnded(atNight(), { landed: false, brought: 0, hurt: 0 }, 7); expect(c.service!.week).toBeUndefined(); expect(c.service!.jersey).toBeUndefined(); expect(c.service!.evening).toMatch(/hundred and eighty/); });
-  it("skipped, it is taken for an ordinary good one, and she goes to Jersey all the same", () => { const c = atNight(); c.missions[SERVICE] = { attempts: 1, honest: true }; const s = landingSkipped(c); expect(s.service!.jersey).toBe("due"); expect(weekOf(s).royalists).toMatchObject({ hurt: 120, came: 30 }); });
+  it("skipped, it is taken for an ordinary good one, and she goes to Jersey all the same", () => { const c = atNight(); c.missions[SERVICE] = { attempts: 1, honest: true }; const s = landingSkipped(c); expect(s.service!.jersey).toBe("passage"); expect(weekOf(s).royalists).toMatchObject({ hurt: 120, came: 30 }); });
 });
 
 describe("the scene at Gorey", () => {
   it("is told by whom he brought: nobody, the hurt alone, some sound men, or all of them", () => {
     const none = scene(over(0, 0)).told, hurt = scene(over(22, 22)).told, some = scene(over(143, 120)).told, all = scene(over(180, 120)).told;
     expect(none).toMatch(/[Nn]obody/); expect(none).not.toMatch(/stretcher|Kergoat's people|at your disposal/);
-    expect(hurt).toMatch(/twenty-two/); expect(hurt).toMatch(/own seamen/); expect(hurt).not.toMatch(/at your disposal/);
-    expect(some).toMatch(/a hundred and twenty/); expect(some).toMatch(/twenty-three/); expect(some).toMatch(/at your disposal/); expect(some).toMatch(/Kergoat/);
-    expect(all).toMatch(/a hundred and eighty/); expect(all).toMatch(/sixty/); expect(all).toMatch(/every/);
+    expect(hurt).toMatch(/twenty-one/); expect(hurt).not.toMatch(/twenty-two/); expect(hurt).toMatch(/own seamen/); expect(hurt).not.toMatch(/at your disposal/);
+    expect(some).toMatch(/a hundred and forty-two/); expect(some).toMatch(/the last of the hundred and nineteen/); expect(some).toMatch(/twenty-three/); expect(some).toMatch(/at your disposal/); expect(some).toMatch(/Kergoat/);
+    expect(all).toMatch(/a hundred and seventy-nine/); expect(all).toMatch(/sixty/); 
     for (const t of [none, hurt, some, all]) { expect(t).not.toMatch(/\{|undefined|not a moment|score|esteem/); expect(t).toMatch(/the 6th/); }
   });
   it("in the evening of the 29th, if she was kept in the pool by daylight; and he is told what is thought of the gun", () => {
     const day = scene(over(143, 120)).told, late = scene(over(143, 120, { seen: true, afloat: true, shelled: true })).told;
-    expect(day).toMatch(/before daylight/); expect(late).not.toMatch(/before daylight/); expect(late).toMatch(/afternoon/); expect(late).toMatch(/gun/); expect(day).not.toMatch(/gun upon|a gun down/);
+    expect(day).toMatch(/nine in the morning/); expect(late).not.toMatch(/in the morning/); expect(late).toMatch(/afternoon/); expect(late).toMatch(/gun/); expect(day).not.toMatch(/gun upon|a gun down/);
   });
   it("has the one choice in it, and to lie at Gorey must be said twice", () => {
     const c = over(143, 120), sail = scene(c), stay = scene(c, ["lies", "holds"]), thought = scene(c, ["lies", "sails"]);
@@ -90,13 +90,15 @@ describe("to lie at Gorey till the 6th", () => {
 
 describe("in the career", () => {
   const kept = (c: Career) => { let now = c; return { where: "", load: () => now, save: (x: Career) => { now = structuredClone(x); } }; };
+  /** The passage there, played before it (from-the-beach.test.ts). */
+  const past = (flow: ReturnType<typeof openCareer>["flow"]) => { for (let i = 0; i < 9 && bookOpen(flow)?.book === "hurt"; i++) flowLine(flow, "1"); };
   it("the scene is played as he opens it, once; and its page has the end of it, with the chart come to", () => {
-    const store = kept(over(143, 120)), { flow } = openCareer(store as never); expect(bookOpen(flow)?.book).toBe("gorey");
+    const store = kept(over(143, 120)), { flow } = openCareer(store as never); past(flow); expect(bookOpen(flow)?.book).toBe("gorey");
     for (const n of ["1", "1"]) flowLine(flow, n); const r = flowLine(flow, "1"); expect(flow.stage.kind).toBe("week"); expect(r.told).toBeGreaterThan(0); expect(bookEnded(flow)?.book).toBe("gorey"); expect(bookOpen(flow)).toBeNull();
     expect(openCareer(store as never).flow.stage.kind).toBe("week"); expect(store.load().path).toEqual([SERVICE]);
   });
   it("lying there, the pickup's night is what comes next", () => {
-    const store = kept(over(143, 120)), { flow } = openCareer(store as never); for (const n of ["1", "1", "2"]) flowLine(flow, n);
+    const store = kept(over(143, 120)), { flow } = openCareer(store as never); past(flow); for (const n of ["1", "1", "2"]) flowLine(flow, n);
     expect(flowLine(flow, "2").then).toEqual({ level: "pickup-bay", service: true }); expect(servicePart(store.load())).toBe("pickup");
   });
 });

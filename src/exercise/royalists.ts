@@ -9,8 +9,8 @@ import type { Week } from "./week.ts";
 import { HURT, SOUND } from "../orders/on-the-beach.ts";
 import { marinesAmong, MOST_ROYALISTS, OURS_WITH_THEM } from "../orders/raid.ts";
 
-/** How many came aboard, how they stand now, and how many were left on the beach: `came` is the sum of the four after it. `hurt`: so many besides, who were hurt when they were brought off, and were landed at Jersey on the 29th (docs/design/the-wounded-first.md); absent in a week from before there were any, in which `came` is everybody. */
-export interface Royalists { came: number; fit: number; wounded: number; dead: number; missing: number; left: number; hurt?: number }
+/** How many came aboard, how they stand now, and how many were left on the beach: `came` is the sum of the four after it. `hurt`: so many besides, who were hurt when they were brought off, and were landed at Jersey on the 29th (docs/design/the-wounded-first.md); absent in a week from before there were any, in which `came` is everybody. `died`: so many of the hurt died on the passage there (books/hurt.ts), and were not landed alive. */
+export interface Royalists { came: number; fit: number; wounded: number; dead: number; missing: number; left: number; hurt?: number; died?: number }
 export const THEIR_OFFICER = "M. de Kergoat";
 /** So many wait on the beach (the-royalists.md, "Settled from that"; ESTIMATE). */
 export const ON_THE_BEACH = 120;
@@ -22,6 +22,8 @@ export { HURT, SOUND };
 export const soundOf = (brought: number, hurt: number): Royalists => ({ ...royalistsOf(brought - hurt, Math.max(0, HURT + SOUND - brought)), hurt });
 /** Everybody who was brought off that beach, the hurt among them. */
 export const allBrought = (r: Pick<Royalists, "came" | "hurt">): number => r.came + (r.hurt ?? 0);
+/** Of those, the ones who were put on shore alive at Gorey. */
+export const landedAtGorey = (r: Pick<Royalists, "came" | "hurt" | "died">): number => allBrought(r) - (r.died ?? 0);
 
 /** How the officers think of their number: with fewer than twenty of them our own people fall as often as they do; and fifty brought off the beach is many (the user, 2026-12-28). */
 export const FEW = 20, MANY = 50;

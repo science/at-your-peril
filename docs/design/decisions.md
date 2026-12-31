@@ -18,6 +18,15 @@ The user's words are in `the-weeks-plan.md`, "The fishing jetty". Decided in the
 - **A boat may look first,** and may miss what is there. To be sold is costly and not certain ruin.
 - **The figures were not changed after they were measured,** though five louis turn out to buy nothing. It is left so: he is warned that the man may be bought, and is told that he asked twice whether there was more.
 - **A party may land over dry sand, if the tide will have floated the boats by the time that it is back.** A seaman would think of it. The officers propose it and the master says it, with the hours. It was a fault in the plan until then.
+- **The figures were not changed after they were measured,** though five louis turn out to buy nothing.
+## 2026-12-30: the passage from the beach to Jersey
+
+The user: "This can be poignant in how it is relayed in the story of the men loading the comrades into the boat ahead of themselves"; and of a death on the passage, "Yes, one, told plainly". Decided in the building of it:
+
+- **It is told of one man,** by the officer who saw him, and nobody says what is to be thought of it.
+- **One of the hurt dies on every night that brought two or more of them,** whatever the captain did, so that nobody can take it for a judgement on him. No opinion of him moves by it.
+- **She anchors at Gorey at nine in the morning,** not before daylight: a sunrise off Jersey was wanted, and the landing by day.
+- **A picture at the head of a paper that is not made yet is left out,** and no card stands for it. In a scene of paintings the card does stand there, for the scene is nothing without its pictures.
 
 ## 2026-12-30: she goes to Jersey between the landing and the week
 

@@ -14,6 +14,7 @@ its weather, and what lies in the harbours. Without `--seed` a new one is drawn 
 to 120. This is a trial of the rules, by name only. In a career they come after the night in [the pilot's channel](landing.md), and nowhere else.
 Their officer is M. de Kergoat, a Breton gentleman, who sits at your council.
 
+- **On the way to Jersey** the officer who had the cutter tells you what he saw upon the beach, for you could not see it from the ship. Nothing that you say there changes anything.
 - **First she goes to Jersey.** Most of those who come off that beach are hurt, and they are landed at Gorey on the 29th of November. Captain d'Auvergne
   sees whom you have brought, and those who can march are at your disposal until the 6th of December. If there are none, the raids must be made by your own people alone.
 - **You have one choice there.** Sail again before it is light, or lie at Gorey until the four are to be fetched. To lie there is safe, and nobody is

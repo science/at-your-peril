@@ -66,7 +66,7 @@ describe("the night over", () => {
       const f = openCareer(careerStore("hale", c.dir)), said = f.lines.join(" ").replace(/\s+/g, " ");
       expect(said).toMatch(/court martial.*sword.*Your career has ended: you were dismissed the service.*Play the night again, from the afternoon of the 28th.*Skip that night.*Begin a new career/); expect(said).not.toMatch(/Play the day|par letter/);
       const on = flowLine(f.flow, choice); expect(c.load().ended).toBeUndefined(); expect(c.load().missions["a-particular-service"]!.attempts).toBe(1);
-      if (choice === "1") expect(on.then).toEqual({ level: "pilots-channel", service: true }); else expect(c.load().service).toMatchObject({ part: "week", jersey: "due", week: { royalists: { came: ORDINARY_NIGHT - HURT, hurt: HURT } } });
+      if (choice === "1") expect(on.then).toEqual({ level: "pilots-channel", service: true }); else expect(c.load().service).toMatchObject({ part: "week", jersey: "passage", week: { royalists: { came: ORDINARY_NIGHT - HURT, hurt: HURT } } });
     }
   });
   it("the four landed and nobody brought off, she still goes to Gorey, and it is told there that none came (the-wounded-first.md)", () => {
@@ -107,9 +107,9 @@ describe("the night over", () => {
     const r = flowLine(flow, "2"), now = c.load(), m = now.missions["a-particular-service"]!, told = r.lines.join(" ").replace(/\s+/g, " ");
     expect(m).toEqual({ attempts: 1, honest: true }); expect(now.path[0]).toBe("a-particular-service"); expect(now.letters).toHaveLength(0);
     expect(now.service).toMatchObject({ part: "week", landed: "landed", landingNight: 28, week: { day: 1, killed: 0, wounded: 0, royalists: { came: ORDINARY_NIGHT - HURT, fit: ORDINARY_NIGHT - HURT, hurt: HURT } } });
-    expect(told).toMatch(/passed over/); expect(told).toMatch(/a hundred and fifty men off the beach, a hundred and twenty of them hurt/); expect(told).toMatch(/THE TWENTY-NINTH OF NOVEMBER/); expect(flow.stage.kind).toBe("scene");
-    // The day at Jersey, and then the week, in the same sitting; the path stands where it is until the mission is over.
-    for (const n of ["1", "1", "1"]) flowLine(flow, n); expect(flow.stage.kind).toBe("week"); expect(c.load().path[0]).toBe("a-particular-service"); expect(c.load().service!.jersey).toBe("sailed");
+    expect(told).toMatch(/passed over/); expect(told).toMatch(/a hundred and fifty men off the beach, a hundred and twenty of them hurt/); expect(told).toMatch(/FROM THE BEACH TO JERSEY/); expect(flow.stage.kind).toBe("scene");
+    // The passage and the day at Jersey, and then the week, in the same sitting; the path stands where it is until the mission is over.
+    for (let i = 0; i < 7; i++) flowLine(flow, "1"); expect(flow.stage.kind).toBe("week"); expect(c.load().path[0]).toBe("a-particular-service"); expect(c.load().service!.jersey).toBe("sailed");
     // The hurt brought off are what was asked, and an idle week after them is only enough (esteem.ts; the user, 2026-12-30); a battery is wanted for the mission to be approved.
     expect(pickupEnded(weekDone(now), "taken-off").missions["a-particular-service"]!.outcome).toBe("adequate");
     const done = structuredClone(now); done.service!.week!.targets.brehat = "destroyed"; done.service!.week!.targets.roselier = "destroyed"; expect(pickupEnded(weekDone(done), "taken-off").missions["a-particular-service"]!.outcome).toBe("approved");

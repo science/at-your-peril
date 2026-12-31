@@ -134,7 +134,7 @@ export function bookOpen(f: CareerFlow): SceneAt | null {
 }
 const bookAt = (f: CareerFlow, p: Play, said: readonly Said[]): SceneAt => ({ book: p.book.id, facts: p.facts, names: p.names, said: [...said], ...(f.own ? { own: true } : {}) });
 /** The scene that was played last, as it ended; null, if none has been since the career was opened. */
-export const bookEnded = (f: CareerFlow): SceneAt | null => (f.stage.kind === "week" ? f.stage.flow.sat ?? (f.played?.book === "gorey" ? f.played : undefined) : f.played) ?? null;
+export const bookEnded = (f: CareerFlow): SceneAt | null => (f.stage.kind === "week" ? f.stage.flow.sat ?? (["hurt", "gorey"].includes(f.played?.book ?? "") ? f.played : undefined) : f.played) ?? null;
 
 /** The chart of the bay, if a morning of the week is open just now, for its page (scene-server.ts); null, if none is. */
 export const chartOpen = (f: CareerFlow): WeekAt | null => (f.stage.kind === "week" ? weekOpen(f.stage.flow) : null);
@@ -218,9 +218,10 @@ function service(f: CareerFlow): FlowResult {
     return { lines: [...title, ...wrap(`The cutter capsized in the surf on the night of the 28th. ${personIn(c, "second-lieutenant")?.short ?? "The midshipman in her"} got everyone out, and the passengers are aboard again, wet and silent; the gold is at the bottom of the cove. The friends ashore needed it to pay their people and to buy the help the passengers came to rally: without it there is nothing to land them for, and the service has failed.`),
       ...choices("What now?", ["Play the night of the 28th again, from the evening.", "Let it stand: the service has failed."])] };
   }
-  // The day at Jersey between the night and the week (docs/design/the-wounded-first.md).
-  if (servicePart(c) === "week" && c.service?.jersey === "due") {
-    const st = { kind: "scene" as const, beat: 0, beats: [{ title: "Gorey", lines: [], book: "gorey" }], place: "Gorey, November 1796", within: true as const };
+  // The passage to Jersey, and the day there, between the night and the week (docs/design/the-wounded-first.md).
+  const jersey = servicePart(c) === "week" ? c.service?.jersey : undefined;
+  if (jersey === "passage" || jersey === "due") {
+    const book = jersey === "due" ? "gorey" : "hurt", st = { kind: "scene" as const, beat: 0, beats: [{ title: BOOKS[book]!.title, lines: [], book }], place: BOOKS[book]!.place, within: true as const };
     f.stage = st; return { lines: beatBegun(f, st) };
   }
   if (servicePart(c) === "week" && c.service?.week) {
