@@ -811,7 +811,7 @@ Each can be played or measured, and none touches the career.
 - **B6. The whole of it.** `npm start hand-to-hand`: an open-sea fight against a brig of your own size, with the refusal lifted behind the option. "Board her on the quarter"; the master's approach; the warning of the officers. Played from the page alone.
 - **B7. The captains.** `board` as a plan and as a fear. Twenty seeded coded fights with and without. The demo to par.
 - **B8. Soldiers,** none to sixty, ours or theirs. This gives mission 3 what it needs for `npm start picket`, and the honest measure of both ways of winning.
-- **B9. The page in full:** figures fighting, sounds, a wounded officer brought back; then the captain's own eye going across, if the user wants it.
+- **B9. The page in full** (the first part is built, at the end of this page): figures fighting, sounds, a wounded officer brought back; then the captain's own eye going across, if the user wants it.
 - **B10. Swivels, grenades, nettings, fire.** Only what the play shows to be missed.
 - **Then the user's word** on where it is on by default: the first command, and what replaces `press.ts`.
 
@@ -985,3 +985,35 @@ Eighteen of the odd-numbered cases say how long the ships lay foul. Thirteen lay
 - Ships do not heel or pitch together, and the swell works along each hold only.
 - Musketry did not hit the men at the ropes. It does since B1's join to these holds (`hitAtRopes` in `musketry.ts`).
 - No captain but the player throws, lashes or cuts (B7).
+
+## B9, the first part, as built: the fight seen from the deck page (2026-12-31)
+
+Until now a captain read of the fight in the panels, and nobody on either deck moved. Now the people of both ships are on their decks, in both views of the page. Nothing in the game changes: the golden check came out the same in all 41 scenarios after what is sent to the page was added, and all that came after it is the page's.
+
+**What he can see** (`deckSeen` in `src/present/deck-seen.ts`, sent as `PovFrame.fight`). Each party is a body of so many people, on a part of a deck, doing one thing: at the guns, massing at the rail, crossing, fighting, lying down, going back, running, giving up. With them go the fallen, the men in the tops, the men at the ropes, and each gun just fired. A place he cannot make out, by smoke, by night or behind her bulwark, is left out or is rough. The page draws people where he last saw them for a while, and then nobody.
+
+**A man in the frame is a man on the deck** (`tools/deck/src/melee.ts`), up to 200 in the older view and 220 in the new one, with 24 and 30 of the fallen. Each is kept from one frame to the next. He has a place of his own (`ground.ts`), clear of guns, boats, hatches, masts and of the captain. The place where the ships touch is worked out from how they really lie, so it moves as they swing. The fight's line moves as the parties win and lose ground. When the enemy has our quarterdeck, our helmsmen are driven from the wheel.
+
+**How they look.** Red coats for our marines, blue with white crossbelts for French soldiers, dark coats and cocked hats for officers. The seamen of both sides wear what they please, and nothing was invented to tell them apart.
+
+**The noise** (`fray-sound.ts`): steel, muskets, pistols, the shout as they go, voices in the press, a man falling. Each is worked out as samples in the manner of `fine/voices.ts`, comes late by its distance, and is held to so many in a second. When nobody strikes there is nothing to hear. **No person has judged it by ear yet.**
+
+**The two things decided for now** are each in one place. The fallen stay where they fell: `DECIDED` in `melee.ts`, which takes a number of seconds instead. The captain's view stays aboard his own ship.
+
+**What it costs.** Measured with some 200 men on the decks, the same moment drawn with them and without.
+
+- With no graphics card at all, everything drawn by the processor, the older view goes from about 570 to 640 thousandths of a second a picture from the quarterdeck, and from about 500 to 560 from the shrouds: an eighth more. The page was already far too slow there to be played.
+- With this machine's card the older view holds 60 pictures a second with them and without, and the new view falls from 60 to 57 or 58. The page draws no faster than the screen, so what they cost beneath that is not seen in these figures.
+- No weak card has been measured, and the graphics bench was not used, as its recorded game has no boarding in it. Working out where the men stand takes about two and a half thousandths of a second each time.
+
+`LIMITS` in `melee.ts` is the one place to lower the numbers.
+
+**What was found by looking at it.**
+
+- From the far side of his own quarterdeck the captain sees mostly the backs of his own people. From the side she lies on, and best of all from the weather shrouds, he sees both decks. The player's page says so. Nobody is moved out of his way who has something to do there.
+- When she boards us he stands at the very rail she comes against, and looks into the faces of her people. That needed nothing.
+- The marines in our tops are mostly hidden from the deck by our own sails, so what he has of them is the sound.
+- The level stops at the moment she gives up, so her people are seen with their arms down and many of them still in the middle of a step.
+- In the thick of it our seamen and hers cannot be told apart but by which way they face. It was so. It is a question for the user.
+
+**Not built:** the lashings and grapnels as ropes in the picture, the wounded carried below, an officer brought back, names over our leaders, and the captain's eye going across.
