@@ -163,6 +163,13 @@ sent early are one question (`send-early` with `also`). Test: `both-boats-belaye
 - **A chart's figures:** photograph it at the full 3840 pixels, and give `chart-back.py` the photograph's own ink as `INK=` (the photograph divided by itself with its thin dark lines closed over). Then the paint's creases stay.
 - **Her cabin has no stern windows.** Two of the week's cards say that it has.
 
+**Thirteen of them mended (the evening of the same day):**
+- **A gun of hers lashed for sea is `tools/scene/blender/gun.py`:** `rearm()` puts it on week.py's deck, and `rope()` lays round three-strand rope anywhere. The ropes follow a plate of a carronade fitted to a ship's side, and Falconer (1780) under CANNON: the breeching bound together, the tackles made fast about it with turns of rope. It is lit well, or the paint loses the tackles. `deck-morning` and `cutting-back`, both accepted, still have the old flat ropes.
+- **The night glass is `tools/scene/nightglass.py`,** laid over a finished square painting; its scenes are `blender/shots/nightglass.py`. The paint is told nothing of it. The script can also bring a painting nearer and lighten it. A real night glass showed all upside down; left out on purpose.
+- **A pose is a figure in the photograph, not words:** the master leans and points because a model did (`shots/again.py`, `folk.py`'s people). For one wrong hand or rope, paint that part alone (`part.py`), and lay back only what was wrong.
+- **What needs no paint:** a pole or a printed block taken away, lanterns moved, a face turned level (`nine-mends.py`).
+- `shots/again.py` and `shots/nightglass.py` need `folk.py`: until it has landed, `FOLK=<the folder it is in>`.
+
 ## The boats before the light (T287, 2026-12-30)
 
 `the-pilots-channel.md` has the rules. What to know before changing this ground:

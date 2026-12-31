@@ -1,0 +1,119 @@
+"""
+The four pictures of the cutting-out that are seen through the captain's night glass (2026-12-30, T286): `SET=nightglass ../week.sh <name> <folder>`. Square, for the glass's round is cut out of them and its marks laid on by
+../../nightglass.py when they are painted. What they are made of is week.py's, the people ../folk.py's, the ropes ../gun.py's.
+"""
+import math
+
+import again
+import week
+from again import BLUE, GREY, BROWN, folk, gun, hand, firelock
+from week import *  # noqa: F403
+
+GROUPS = week.GROUPS
+def glass(at, look, across):
+    """A square view so many metres across at the thing looked at."""
+    return {"at": at, "look": look, "lens": 36 / (across / (Vector(look) - Vector(at)).length), "size": (2048, 2048)}
+
+
+VIEWS = {"cutting-light": glass((-60, 0, 3.2), (-65.3, 45, 1.35), 6.6), "cutting-shore": glass((0, 0, 3.4), (-0.32, 60, 8.12), 4.7), "cutting-sails": glass((0, 0, 5.0), (-0.55, 90, 2.75), 12.4), "cutting-muskets": glass((0, 0, 4.4), (0.2, 62, 3.4), 15.5)}
+NIGHT = (0.040, 0.044, 0.052)
+
+
+def build(state, name):
+    bpy.context.scene.render.threads = int(os.environ.get("THREADS", 3)); globals()["_" + name.replace("-", "_")](); return {}
+
+
+def hang(p, power=1.0):
+    """The horn lantern hanging with its ring at a point, lit."""
+    was = set(bpy.data.objects); deck.lantern((0, 0), 0.6); new = set(bpy.data.objects) - was; bpy.context.view_layer.update(); top = max((o.matrix_world @ Vector(c)).z for o in new if o.type == "MESH" for c in o.bound_box) - DECK
+    for o in new:
+        if o.parent is None: o.location = Vector((o.location.x + p[0], o.location.y + p[1], o.location.z - DECK - top + p[2]))
+        if o.type == "LIGHT": o.data.energy *= power
+
+
+def sheet(at, turn):
+    """From her own places to the sea's: x toward her bow, y to her left hand; and how a man there is turned who looks some way of hers."""
+    c, s = math.cos(turn), math.sin(turn); return (lambda x, y: (at[0] + c * x - s * y, at[1] + s * x + c * y)), (lambda way: turn + way + math.pi / 2)
+
+
+def vessel(at, turn, half, sails=True):
+    """The lugger with nobody in her yet."""
+    was = week.man; week.man = lambda *a, **k: None; e = lugger(at, turn, half); week.man = was
+    if not sails: [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.split(".")[0] in ("lug", "yard")]
+    return e
+
+
+def _cutting_light():
+    """The guard boat: a man on his feet in her bow holds up a lantern and looks into the dark, and two lie on their oars. The village is a dim shape a long way behind."""
+    night(NIGHT); sea(0.10, 0.05); harbour(); at, turn = (-65.2, 45.0), math.pi + 0.55; boat(at, turn, 5.4, 0); p, q = sheet(at, turn); wood_ = deck.stuff("7d5c38")
+    for x in (0.55, -0.75): box("thwart", (0.20, 1.3, 0.035), (*p(x, 0), 0.30), (0, 0, turn), mat=wood_, bev=0.004)
+    e, a = folk.person("Penhallow", dict(folk.POSES["holds-high"], arm_r=((0.40, 0.55, 0.30), (0.10, 0.45, 0.92)), arm_l=((0.20, 0.30, -0.92), (-0.05, 0.60, -0.78)), leg_l=((0.08, 0.35, -0.93), (0.02, 0.0, -1.0)), bend=15, nod=-10, turn=10), p(1.65, 0.0), q(0.55), -0.12, wear=("jacket", "breeches", "hat:breton"), seed=2)
+    h = a("hand_r"); hang((h.x, h.y, h.z - 0.05), 2.2)
+    for k, (x, who, lean, tone) in enumerate(((0.35, "Renouf", 14, GREY), (-0.95, "Ashby", 26, BROWN))):
+        e, b = folk.person(who, dict(folk.POSES["pulls"], bend=lean, turn=(-22, 12)[k]), p(x, (-0.12, 0.10)[k]), q(math.pi), 0.40, wear=("jacket", "breeches", ("hat:cap", "hat:breton")[k]), tone={"coat": tone}, seed=3 + k, ground=False); m = b("hand_l").lerp(b("hand_r"), 0.5); s = (1, -1)[k]
+        out = Vector((*p(x - 0.45, s * 3.3), (0.55, 0.12)[k])); d = (out - m).normalized(); curve("oar", [tuple(m - d * 0.35), tuple(m), tuple(out)], 0.024, wood_, radii=[0.8, 1.1, 0.8], res=4); o = box("blade", (0.13, 0.85, 0.018), tuple(out), mat=wood_, bev=0.004); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("Y", "Z")
+    folk.person("AbbeTwo", folk.POSES["sits"], p(-2.05, 0.0), q(0.2), 0.42, wear=("jacket", "breeches", "hat:round"), seed=6, ground=False)
+
+
+def _cutting_shore():
+    """One house near, its upper window: a shutter open, a lantern on a table in the room, dim, and a man before it who looks out."""
+    night(NIGHT); sea(0.10, 0.05); wall, wood_, black = deck.granite_far((0.17, 0.16, 0.145)), oldpaint((0.045, 0.062, 0.070), (0.09, 0.06, 0.035), "Z", 0.5, 0.45, 0.5), plain((0.004, 0.004, 0.005), 0.5); y, g = 60.0, 4.4; x0, x1, z0, z1 = -0.52, 0.52, 7.55, 8.95; L, H = -2.55, 10.15
+    for w, h, x, z in ((x0 - L, H - g, (x0 + L) / 2, (H + g) / 2), (8.0, H - g, x1 + 4.0, (H + g) / 2), (x1 - x0, z0 - g, 0, (z0 + g) / 2), (x1 - x0, H - z1, 0, (H + z1) / 2)): deck.rough_box((w, 0.55, h), (x, y + 0.275, z), wall)
+    block = deck.granite_far((0.24, 0.225, 0.20)); deck.rough_box((1.7, 0.60, 0.30), (0, y + 0.26, z1 + 0.13), block); deck.rough_box((1.4, 0.72, 0.16), (0, y + 0.22, z0 - 0.07), block)
+    for s in (-1, 1): [deck.rough_box((0.30 + 0.12 * (k % 2), 0.60, 0.33), (s * (x1 + 0.13 + 0.06 * (k % 2)), y + 0.26, z0 + 0.18 + 0.35 * k), block) for k in range(4)]
+    slate = plain((0.040, 0.044, 0.050), 0.7); mesh("roof", [(L - 0.25, y - 0.35, H - 0.2), (9, y - 0.35, H - 0.2), (9, y + 3.3, H + 3.4), (L - 0.25, y + 3.3, H + 3.4)], [(0, 1, 2, 3)], slate); [box("slates", (11.7, 0.02, 0.012), (3.1, y - 0.35 + 0.33 * k, H - 0.19 + 0.33 * k), mat=slate, bev=0) for k in range(9)]
+    deck.rough_box((0.55, 6.0, H - g), (L + 0.275, y + 3.2, (H + g) / 2), wall)
+    plaster = plain((0.34, 0.29, 0.22), 0.95); [box("room", d, p_, mat=plaster, bev=0) for d, p_ in (((5, 0.1, 3), (0.6, y + 3.7, 8.4)), ((0.1, 3.2, 3), (-1.9, y + 2.1, 8.4)), ((0.1, 3.2, 3), (3.1, y + 2.1, 8.4)), ((5, 3.2, 0.1), (0.6, y + 2.1, 6.55)), ((5, 3.2, 0.1), (0.6, y + 2.1, 9.35)))]; [box("beam", (5, 0.2, 0.22), (0.6, y + 1.2 + k, 9.2), mat=deck.stuff("2e2419"), bev=0.01) for k in range(3)]
+    box("table", (1.1, 0.7, 0.05), (0.42, y + 2.7, 7.42), mat=deck.stuff("7d5c38"), bev=0.005); hang((0.26, y + 2.75, 7.96), 1.0)
+    for x in (0.0,): box("bar", (0.055, 0.05, z1 - z0), (x, y + 0.20, (z0 + z1) / 2), mat=wood_, bev=0.004)
+    for z in (z0 + 0.03, z0 + 0.48, z0 + 0.93, z1 - 0.03): box("bar", (x1 - x0, 0.04, 0.035), (0, y + 0.20, z), mat=wood_, bev=0.003)
+    for s, a in ((-1, 0.12), (1, 1.05)):             # one shutter back against the wall, and the other half way
+        c = (s * (x1 + 0.27 * math.cos(a)), y - 0.03 - 0.27 * math.sin(a), (z0 + z1) / 2); [box("shutter", (0.125, 0.03, z1 - z0), (c[0] + s * (k - 1.5) * 0.132 * math.cos(a), c[1] - (k - 1.5) * 0.132 * math.sin(a), c[2]), (0, 0, -s * a), mat=wood_, bev=0.004) for k in range(4)]; [box("ledge", (0.50, 0.025, 0.09), (c[0], c[1] - 0.03, c[2] + k), (0, 0, -s * a), mat=wood_, bev=0.004) for k in (-0.45, 0.45)]
+    folk.person("Penhallow", dict(arm_l=((0.55, 0.45, 0.10), (-0.10, 0.62, 0.78)), arm_r=((0.20, 0.10, -1.0), (0.05, 0.30, -0.95)), bend=12, nod=2, turn=-16), (-0.25, y + 0.95), 0.10, 6.74, wear=("jacket", "breeches"), tone={"coat": (0.10, 0.085, 0.065)}, seed=5)
+    deck.rough_box((0.95, 0.10, 1.9), (2.2, y - 0.02, 5.3), black)                                       # her door below, shut, and a dark window by it
+    house(-8.6, y + 9, 3.2, 8, 6, 4.2, None, 0.1)
+
+
+def _cutting_sails():
+    """The lugger under our own people: three haul up her foresail, one has the tiller and looks back at the shore, the boy waves from her side, and one of our boats has her in tow."""
+    night(NIGHT, star=0.55); sea(0.12, 0.05); harbour(); at, turn = (0.2, 90.0), math.radians(245); vessel(at, turn, 0.55); p, q = sheet(at, turn); D = 0.80; hemp = gun.hemp()
+    # the halyard comes down the mast to them: one has it above his head, one lies back upon it, one takes in what comes
+    spots = []
+    for who, x, y, coat, hat, pose in (("Armand", 6.6, 0.90, BLUE, None, dict(arm_l=((0.16, 0.45, 0.88), (-0.05, 0.25, 0.97)), arm_r=((0.16, 0.55, 0.70), (-0.05, 0.40, 0.90)), leg_l=((0.08, 0.35, -0.93), (0.02, 0, -1.0)), bend=4, nod=-22)), ("Ashby", 5.3, 1.30, GREY, "cap", dict(arm_l=((0.10, 0.90, 0.10), (0.0, 0.95, 0.25)), arm_r=((0.10, 0.85, -0.25), (0.0, 0.97, 0.15)), leg_l=((0.10, 0.62, -0.78), (0.02, 0.35, -0.94)), leg_r=((0.08, 0.10, -1.0), (0.02, -0.10, -1.0)), bend=-14, nod=6)), ("Renouf", 4.0, 1.75, BLUE, "round", dict(arm_l=((0.10, 0.75, -0.45), (0.0, 0.90, 0.0)), arm_r=((0.14, 0.30, -0.90), (0.0, 0.70, -0.55)), leg_l=((0.12, 0.50, -0.85), (0.02, -0.10, -1.0)), bend=18, turn=-14))):
+        e, a = folk.person(who, pose, p(x, y), q(0.0), D, wear=("jacket", "breeches") + ((f"hat:{hat}",) if hat else ()), tone={"coat": coat, "breeches": (0.09, 0.085, 0.08)}, seed=len(spots) + 1); spots += [a("hand_l").lerp(a("hand_r"), 0.5)]
+    gun.rope([(*p(8.62, 0.25), 9.0), tuple(spots[0]), tuple(spots[1]), tuple(spots[2]), (*p(3.4, 1.7), D + 0.05)], 0.016)
+    # the tiller, and the man who has it
+    curve("tiller", [(*p(-9.1, 0), 1.75), (*p(-7.7, 0.25), 1.80)], 0.045, deck.stuff("7d5c38"), res=4); folk.person("Penhallow", dict(folk.POSES["looks-back"], arm_r=((0.30, 0.15, -0.90), (0.15, 0.35, -0.80))), p(-7.9, 0.75), q(2.0), D, wear=("jacket", "breeches", "hat:round"), tone={"coat": BLUE}, seed=4)
+    # the boy, at her side with one hand upon the rail and the other in the air
+    folk.person("Lisle", dict(arm_l=((0.38, 0.12, 0.92), (0.22, 0.05, 0.97)), arm_r=((0.30, 0.35, -0.88), (0.05, 0.60, -0.70)), bend=4, nod=-6, turn=6), p(1.0, 1.72), 0.05, D + 0.28, wear=("jacket", "breeches"), tone={"coat": BLUE, "breeches": (0.30, 0.28, 0.24), "hair": (0.20, 0.13, 0.06)}, tall=0.84, seed=5); box("chest", (1.0, 0.5, 0.28), (*p(1.0, 1.6), D + 0.14), (0, 0, turn), mat=deck.stuff("2e2419"), bev=0.01)
+    # one lantern, hung at the foremost shroud to find the ropes by
+    l = p(2.9, 1.95); hang((l[0], l[1], 2.70), 3.0)
+    c = (at[0] - 3.5, at[1] - 18.5); bow = p(9.4, 0); boat(c, math.radians(268), 6.6, 6, True, seed=6); gun.rope([(c[0], c[1] + 3.2, 0.70), (0.5 * (c[0] + bow[0]), 0.5 * (c[1] + 3.2 + bow[1]), 0.72), (*bow, 1.75)], 0.022)
+
+
+def flash(muzzle, way, k=1.0, power=120):
+    """One musket gone off: a short tongue of fire, a ball of smoke that it lights, and its light on whoever stands near."""
+    d = Vector(way).normalized(); m = Vector(muzzle); o = lathe("flash", [(0, 0), (0.05 * k, 0.05), (0.15 * k, 0.28 * k), (0.09 * k, 0.55 * k), (0, 0.85 * k)], at=tuple(m), mat=deck.emit((1.0, 0.60, 0.22), 40), seg=12, wobble=0.15); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("Z", "Y"); o.lightgroup = "fire"
+    q = point("flashlight", tuple(m + d * 0.25 + Vector((0, -0.25, 0.1))), power, 0.15, "fire"); q.data.color = (1.0, 0.56, 0.22); smoke(tuple(m + d * 0.9 + Vector((0, 0.1, 0.15))), (0.95 * k, 0.6, 0.6 * k), 0.9, 80.0 + m.x)
+
+
+def fires(who, at, face, floor, coat, hat, up=0.0, seed=0, k=1.0, shows=True):
+    """A man with his musket to his shoulder, and what comes out of it. `up`: how far he points it above the level."""
+    e, a = folk.person(who, dict(arm_l=((0.05, 0.85, 0.05 + up), (-0.22, 0.95, 0.25 + up)), arm_r=((0.55, 0.45, -0.10 + up), (-0.75, 0.45, 0.42)), leg_l=((0.08, 0.38, -0.92), (0.02, -0.02, -1.0)), leg_r=((0.08, -0.12, -1.0), (0.02, -0.30, -0.95)), bend=8, nod=4), at, face, floor, wear=("jacket", "breeches", f"hat:{hat}"), tone={"coat": coat}, seed=seed)
+    l, r = a("hand_l"), a("hand_r"); d = (l - r).normalized(); d.z = up; d.normalize(); s = r - d * 0.32 + Vector((0, 0, 0.03)); firelock(tuple(s), tuple(s + d * 1.45))
+    if shows: flash(tuple(s + d * 1.47), d, k)
+
+
+def _cutting_muskets():
+    """The vessel at the quay, her sails not loosed: four muskets in one instant, two from her and two from the quay, each showing a man or two. Nothing burns."""
+    night((0.030, 0.033, 0.040)); sea(0.17, 0.06); at, turn = (0.5, 62.0), math.pi + 0.10; vessel(at, turn, 0.02, False); p, q = sheet(at, turn); D = 0.80; wall = deck.granite_far((0.15, 0.14, 0.125)); r = random.Random(3)
+    for j in range(5):
+        x = -14.0 + r.uniform(-1, 0)
+        while x < 15: w = r.uniform(0.9, 1.7); deck.rough_box((w - 0.03, 7, 0.68), (x + w / 2, 69.4 + r.uniform(-0.03, 0.03) - 0.05 * j * 0, 0.1 + 0.70 * j), wall); x += w
+    T_ = 3.24; house(-7.5, 82, 3.2, 9, 6, 3.2, None, 0.05); house(4.5, 84, 3.2, 12, 6, 5.2, None, -0.06); harbour()
+    for x in (-3.1, 6.2): lathe("bollard", [(0, 0), (0.16, 0), (0.15, 0.6), (0.20, 0.7), (0, 0.78)], at=(x, 66.6, T_), mat=wall, seg=14)
+    lathe("cask", [(0, 0), (0.28, 0), (0.36, 0.45), (0.28, 0.9), (0, 0.9)], at=(5.0, 67.4, T_), mat=deck.stuff("7d5c38"), seg=20); lathe("cask", [(0, 0), (0.28, 0), (0.36, 0.45), (0.28, 0.9), (0, 0.9)], at=(5.75, 67.7, T_), mat=deck.stuff("7d5c38"), seg=20)
+    fires("Armand", p(2.2, 0.3), 2.35, D, BLUE, "cap", 0.32, 1); fires("Renouf", p(-6.0, 0.4), 0.75 + math.pi / 2, D, GREY, "round", 0.22, 2)
+    fires("Ashby", (-5.6, 67.2), 1.10, T_, BROWN, "breton", -0.18, 3); fires("Penhallow", (7.0, 66.9), -1.50, T_, GREY, "breton", -0.15, 4)
+    # others whom the flashes catch: one stoops at the cable with an axe's work to do, one crouches behind the casks, one runs
+    folk.person("AbbeTwo", folk.POSES["stoops"], p(3.6, 0.8), q(0.2), D, wear=("jacket", "breeches", "hat:cap"), tone={"coat": BLUE}, seed=5); folk.person("Lisle", folk.POSES["kneels"], (5.4, 68.4), -1.2, T_, wear=("jacket", "breeches", "hat:breton"), seed=6); folk.person("Armand", folk.POSES["walks"], (-7.4, 68.4), -1.3, T_, wear=("jacket", "breeches", "hat:breton"), tone={"coat": BROWN}, seed=7)
