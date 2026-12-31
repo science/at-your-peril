@@ -156,7 +156,7 @@ def wrap(p, lane, mb, cores, label, args, env=None, cwd="", lock=False):
     return ([*(["flock", "/tmp/ayp-unreal.lock"] if lock else []), "nice", "-n", "10", p.code + "/scripts/gate.sh", "--mb", str(mb), "--cores", str(cores), "--label", label, "--", *args], {**(env or {}), **({} if lane == "card" else {"CUDA_VISIBLE_DEVICES": ""})}, cwd or p.code + "/tools/scene/unreal")
 
 
-def unreal(p, who, script, seconds, env, mb=12000, cores=6):
+def unreal(p, who, script, seconds, env, mb=12000, cores=2):      # measured 2026-12-30: a head takes 175 s of the processor in 165 s
     return wrap(p, "card", mb, cores, "unreal: " + who, ["./job.sh", script, str(seconds)], {"AYP_PROJECT": f"{p.ue}/projects/Portrait/Portrait.uproject", **env}, lock=True)
 
 
