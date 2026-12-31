@@ -41,7 +41,7 @@ describe.skipIf(!RUN)("mission 2 on the pages alone: the week", () => {
     await press("Land the party", "#here"); await legs(2);
     expect(await g.page.textContent("#leg-2")).toMatch(/broad day/);
     await press("Carry it out."); await asked();
-    await press("Play it yourself, by daylight.");
+    await press("Play it yourself, by daylight");
     await g.pressOn((o) => o.title === "Your orders");
     const over = await g.doAsTold();
     await g.shot("the-raid-over");

@@ -22,7 +22,7 @@ import { callCouncil, CALL, canCall, councilLine } from "./council-flow.ts";
 import { boatsLine, canSettle, openBoats } from "./night-flow.ts";
 import { readPlan } from "./plan-said.ts";
 import type { FlowResult } from "./career-flow.ts";
-import { chanceNote, does, forewarned, hisName, leads, type WeekAt, type WeekFlow } from "./week-flow.ts";
+import { beenThere, chanceNote, does, forewarned, HIS_GROUND, hisName, leads, type WeekAt, type WeekFlow } from "./week-flow.ts";
 
 const MENU: FlowResult["then"] = { menu: true };
 type Going = Extract<Choice, { kind: "raid" | "take" }>;
@@ -81,7 +81,7 @@ type Way = "play" | "settle" | "chance" | "anyway" | "dark" | "back";
 /** What may be answered with the boats alongside: how it is to be done, or by daylight whether it is to be done at all. */
 function waysOf(flow: WeekFlow): { way: Way; label: string }[] {
   const { week } = flow, c = flow.asking!, day = daylight(week, week.hours!.at) >= 0.5, boats = c.kind === "take", back = { way: "back" as const, label: "Not yet. Back to the chart." }, played = flow.inHand?.(c);
-  const play = played ? [{ way: "play" as const, label: `Play it yourself, ${day ? "by daylight" : "in the dark"}.` }] : [];
+  const play = played ? [{ way: "play" as const, label: `Play it yourself, ${day ? "by daylight" : "in the dark"}${HIS_GROUND}` }] : [];
   if (day) return [{ way: "dark", label: "Stand off until it is dark." }, ...play, { way: "anyway", label: "Go in all the same." }, back];
   if (c.kind === "raid" && !isStormed(c.battery)) return [...play, { way: "chance", label: `Leave it to chance: ${leads(flow)}, the dice decide, and you hear of it when it is over.` }, back];
   return [...(canSettle(flow) ? [{ way: "settle" as const, label: "Settle with your officers how it is to be done, and be on deck for it." }] : []), { way: "chance", label: `Leave all of it to them: ${hisName(flow)} leads the ${boats ? "boats" : "party"} in his own way, and you hear of it when it is over.` }, back];
@@ -92,7 +92,7 @@ function questionOf(flow: WeekFlow): { of: string; words: string[]; answers: str
   const what = c.kind === "raid" ? BATTERY_NAMES[c.battery] ?? c.battery : legWords(week, leg).replace(/^Send in the boats for /, ""), settle = canSettle(flow);
   return {
     of: `${legWords(week, leg)}.`, answers: waysOf(flow).map((w) => w.label),
-    words: [...(day ? [beforeTheyGo(week, leg), ...rest] : [...rest, c.kind === "raid" && !isStormed(c.battery) ? `(Outside the story) How is the raid on ${what} to be done?${flow.inHand ? "" : " It can't be played from the week by itself. In your career it can."}`
+    words: [...(c.kind === "raid" && c.battery === "erquy" && flow.inHand?.(c) ? [beenThere(reporter(week))] : []), ...(day ? [beforeTheyGo(week, leg), ...rest] : [...rest, c.kind === "raid" && !isStormed(c.battery) ? `(Outside the story) How is the raid on ${what} to be done?${flow.inHand ? "" : " It can't be played from the week by itself. In your career it can."}`
       : `${reporter(week)}: We're off the place, sir, and it's time that the ${c.kind === "raid" ? "party" : "boats"} went. ${settle ? "Will you settle with us how it's to be done?" : "There's no lieutenant on his legs to settle it with, and the master's mate must have them. Is it to be done?"}`])],
   };
 }

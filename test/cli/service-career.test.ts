@@ -84,6 +84,8 @@ describe("mission 2 in the career", () => {
     const { flow } = openCareer(store);
     for (const l of ["sail to erquy", "wait till dark", "raid erquy"]) flowLine(flow, l);
     const ask = flowLine(flow, "go"), before = store.load()!.service!.week!.hours!.at;
+    // He was there in March (T290, WP6), and by hours he is told so as he was.
+    expect(ask.lines.join(" ").replace(/\s+/g, " ")).toMatch(/You've been up to those guns yourself, sir, in March.*Play it yourself, in the dark: you know that ground, and you command it from the deck\./);
     expect(flowLine(flow, choiceNumber(ask.lines, /Play it yourself/)!).then).toEqual({ level: "raid-night", service: true });
     const r = startLevel("raid-night", { seed: 2, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
     if ("error" in r) throw new Error(r.error);
