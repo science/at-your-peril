@@ -223,7 +223,7 @@ export interface RaidFrame {
 }
 
 /** Men brought off by loads (ferry.ts, T252): those in this boat, aboard us, still on the beach, and what the jolly boat is about. */
-export interface FerryFrame { inBoat: number; aboard: number; beach: number; jolly?: { stage: string; load: number } }
+export interface FerryFrame { inBoat: number; aboard: number; beach: number; jolly?: { stage: string; load: number }; launch?: { stage: string; load: number } }
 
 export interface SkyFrame {
   lux: number;
@@ -1082,7 +1082,7 @@ function beachFrame(world: World, p: ShorePlace): BeachFrame {
 function ferryFrame(world: World, l: { party: string; load?: number }): { ferry?: FerryFrame } {
   const p = soldiersOf(world), f = p?.ferried;
   if (!f || p.id !== l.party) return {};
-  return { ferry: { inBoat: l.load ?? 0, aboard: f.aboard, beach: onBeach(world), ...(f.jolly ? { jolly: { stage: f.jolly.stage, load: f.jolly.load ?? 0 } } : {}) } };
+  return { ferry: { inBoat: l.load ?? 0, aboard: f.aboard, beach: onBeach(world), ...(f.jolly ? { jolly: { stage: f.jolly.stage, load: f.jolly.load ?? 0 } } : {}), ...(f.launch ? { launch: { stage: f.launch.stage, load: f.launch.load ?? 0 } } : {}) } };
 }
 
 function errandFrame(world: World, v: Vessel): { errand?: NonNullable<ShipFrame["errand"]> } {

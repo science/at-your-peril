@@ -26,7 +26,7 @@ const long = (s: number): string => aboutWords(Math.ceil(s / 300) * 300);
 const each = (boats: BoatTrips[]): string => boats.map((b, i) => (i ? `the ${b.name} ${numberWords(b.holds)}, in ${long(b.takes)}` : `The ${b.name} takes ${numberWords(b.holds)} at a time, sir, and is ${long(b.takes)} there and back`)).join("; ");
 
 /** Outside the sands with the men to be fetched from the pool: what the trip is from here, and what it would be from there. */
-const fromThePool = (world: World): BoatTrips[] | null => (channelStage(world) === "offing" ? tripsFor(world, PILOTS_POOL)!.boats : null);
+const fromThePool = (world: World): BoatTrips[] | null => (channelStage(world) === "offing" ? tripsFor(world, PILOTS_POOL, true)!.boats : null);
 
 /** "How many trips can we make?" */
 export function tripsAnswer(world: World): string {

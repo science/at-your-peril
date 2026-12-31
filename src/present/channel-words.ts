@@ -19,7 +19,7 @@ import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts
 import { aimAbout } from "../orders/kept.ts";
 import { hisLine, LINE, lineFirst } from "../orders/to-the-line.ts";
 import { boatName } from "../orders/boats.ts";
-import { flatDries, GETTING_OUT, onBeach, soldiersOf } from "../orders/ferry.ts";
+import { flatDries, GETTING_OUT, onBeach, shuttles, soldiersOf } from "../orders/ferry.ts";
 import { rangeWords } from "../core/distance.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { levelStep } from "../orders/level-orders.ts";
@@ -161,9 +161,12 @@ export function meetOutQuestion(world: World): string {
   return `They can, sir: there's water on the bar for the boats after it has shut on the ship. But there'll be none for them to come to the beach by after ${tillWords(dry)}, and they must have their men in them and be off it before that. It's a long pull for them in the dark, with the boats full. (have the boats meet us outside)`;
 }
 
+/** "The cutter, the jolly boat and the launch". */
+const listWords = (names: readonly string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "");
+
 /** How the boats are told of it: those alongside by word of mouth, those away by two lanterns, which they find her by after (the user, 2026-12-29). */
 function toldOf(r: Meets & { ok: true }): string {
-  const both = (n: string[]) => `the ${n.join(" and the ")}`, own = r.away.length > 1 ? "their officers" : "her officer", they = r.away.length > 1 ? "they" : "she";
+  const both = (n: string[]) => listWords(n.map((x) => `the ${x}`)), own = r.away.length > 1 ? "their officers" : "her officer", they = r.away.length > 1 ? "they" : "she";
   const near = r.near.length ? `I'll tell ${both(r.near)}${r.away.length ? "" : `, and ${r.near.length > 1 ? "they'll" : "she'll"} come out to us over the bar`}.` : "";
   if (!r.away.length) return `${near} ${r.night ? "While they're away" : "After dark"} I'll have two lanterns over the stern, hooded to seaward, for them to find us by.`.trim();
   if (r.night) return `${near} I'll show ${both(r.away)} two lanterns over the stern, hooded to seaward: I settled it with ${own} that two lights would mean we're going out, and ${they}'d come after us over the bar. They'll stay up for ${r.away.length > 1 ? "them" : "her"} to find us by.`.trim();
@@ -186,10 +189,10 @@ export function meetOutsideWords(world: World, r: Meets): string {
 /** Who would be left by going now: a boat of ours away, or the men on the beach that the tide still serves for. Null when it is nobody. The jolly boat gone ahead with her light is left by nobody: she leads. */
 export function leftBehind(world: World): string | null {
   if (soldiersOf(world)?.ferried?.outside) return null; // they are to come out after her, by his order
-  const p = soldiersOf(world), b = p?.ferried?.jolly, boat = errandBoat(world), away = [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...(b ? ["jolly boat"] : [])];
+  const p = soldiersOf(world), boat = errandBoat(world), away = [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...shuttles(p?.ferried).map((id) => boatName(ours(world).cls, id))];
   const men = p?.where === "ashore" && p.place && p.ferried!.held !== "told" && p.ferried!.toldLeft !== onBeach(world) && !tripsFor(world)?.boats.every((t) => t.trips === 0) ? onBeach(world) : 0; // none could be off in time: he has been told that
   if (!away.length && !men) return null;
-  const boats = away.length ? `The ${away.join(" and the ")}${away.length > 1 ? " are" : "'s"} not back yet, sir` : "", there = men ? `there are ${countWords(men)} of the soldiers on the beach yet` : "";
+  const boats = away.length ? `The ${listWords(away.map((n, i) => (i ? `the ${n}` : n)))}${away.length > 1 ? " are" : "'s"} not back yet, sir` : "", there = men ? `there are ${countWords(men)} of the soldiers on the beach yet` : "";
   return boats && there ? `${boats}, and ${there}.` : boats ? `${boats}.` : `There are ${there.slice("there are ".length)}, sir.`;
 }
 

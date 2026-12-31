@@ -12,7 +12,7 @@
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { boatVessel, shoreBoat } from "./boats.ts";
 import { rockLit } from "./channel.ts";
-import { flatDries, JOLLY, onFlat, soldiersOf } from "./ferry.ts";
+import { atFerry, flatDries, onFlat, shuttleOf, shuttles, soldiersOf } from "./ferry.ts";
 import { friendsGone } from "./lanterns.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
@@ -34,7 +34,7 @@ export function askRockLight(world: World): RockAnswer {
   if (friendsGone(world) || !p || (p.where !== "ashore" && !world.shoreParties?.some((x) => x.kind === "passengers" && x.where === "ship"))) return "nobody";
   c.rock = { asked: world.t, with: [] };
   const f = p.ferried;
-  return { goes: f?.boat || f?.jolly ? "boat" : "none-going" };
+  return { goes: atFerry(f) ? "boat" : "none-going" };
 }
 
 /** Each step: the lantern into a boat alongside, and out of her at the beach; and the light when it is first seen. */
@@ -42,8 +42,8 @@ export function stepRock(world: World): GameEvent[] {
   const r = world.channel?.rock;
   if (!r || r.seen) return [];
   if (r.burns === undefined) {
-    const me = ours(world).ship, jolly = soldiersOf(world)?.ferried?.jolly, id = shoreBoat(world), vessel = boatVessel(world, id);
-    for (const b of [...(vessel ? [{ id, x: vessel.ship.x, y: vessel.ship.y }] : []), ...(jolly ? [{ id: JOLLY, x: jolly.x, y: jolly.y }] : [])]) {
+    const me = ours(world).ship, f = soldiersOf(world)?.ferried, id = shoreBoat(world), vessel = boatVessel(world, id);
+    for (const b of [...(vessel ? [{ id, x: vessel.ship.x, y: vessel.ship.y }] : []), ...shuttles(f).map((x) => ({ id: x, x: shuttleOf(f, x)!.x, y: shuttleOf(f, x)!.y }))]) {
       if (Math.hypot(b.x - me.x, b.y - me.y) <= ALONGSIDE) { if (!r.with.includes(b.id)) r.with.push(b.id); }
       else if (r.with.includes(b.id) && onFlat(world, b)) { r.burns = world.t + ROUND_TO_IT; break; }
     }

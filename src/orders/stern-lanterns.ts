@@ -2,14 +2,17 @@
 import { lightsShow } from "../weather/light.ts";
 import { boatName } from "./boats.ts";
 import { lightNow } from "./clarity.ts";
-import { soldiersOf } from "./ferry.ts";
+import { shuttleOf, shuttles, soldiersOf, type Ferried } from "./ferry.ts";
 import { errandBoat } from "./landing.ts";
 import { ours, type World } from "./world.ts";
 
+/** Of the jolly boat and the launch, those away from the side for the soldiers. */
+export const awayAtFerry = (f: Ferried | undefined): string[] => shuttles(f).filter((id) => { const b = shuttleOf(f, id)!; return b.stage !== "emptying" && b.stage !== "lowering"; });
+
 /** The boats that are at the beach, or on their way to it or from it: by name. */
 export function boatsAway(world: World): string[] {
-  const me = ours(world), f = soldiersOf(world)?.ferried, boat = errandBoat(world), jolly = f?.jolly;
-  return [...(boat && me.boatRope?.vessel !== boat.id ? [boatName(me.cls, boat.id)] : []), ...(jolly && jolly.stage !== "emptying" && jolly.stage !== "lowering" ? ["jolly boat"] : [])];
+  const me = ours(world), f = soldiersOf(world)?.ferried, boat = errandBoat(world);
+  return [...(boat && me.boatRope?.vessel !== boat.id ? [boatName(me.cls, boat.id)] : []), ...awayAtFerry(f).map((id) => boatName(me.cls, id))];
 }
 
 /**

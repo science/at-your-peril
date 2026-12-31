@@ -11,7 +11,7 @@ import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
 import { barLeft, channelStage } from "./channel.ts";
-import { soldiersOf, tooLateForFour } from "./ferry.ts";
+import { shuttles, soldiersOf, tooLateForFour } from "./ferry.ts";
 import { seatedIn } from "./seats.ts";
 import { counselUnanswered, mayComeAgain, oneNight } from "./surf-counsel.ts";
 import { answerReminder, friendsGone, lastSeenLantern } from "./lanterns.ts";
@@ -112,7 +112,7 @@ function channelStep(world: World, id: string, boat: string): LevelStep | null {
   const away = f.boat === id || f.emptied !== undefined || onErrand(world, "take-off") || boatOfficerOf(boatVessel(world, id))?.duty === "returning";
   if (tooLateForFour(world, id, four.count, sits?.left ?? 0)) return {
     aim: "There isn't the water left on that beach to land the passengers, and there is no other night for it.",
-    ...(away || f.jolly || !(channelStage(world) === "offing" || barLeft(world)) ? {} : { remind: "There isn't the water left on that beach to land the passengers, sir, and there's no other night for it. Shall we stand out to sea? (stand out to sea)" }),
+    ...(away || shuttles(f).length || !(channelStage(world) === "offing" || barLeft(world)) ? {} : { remind: "There isn't the water left on that beach to land the passengers, sir, and there's no other night for it. Shall we stand out to sea? (stand out to sea)" }),
   };
   if (b.landAfter?.how === "land") return { aim: `Wait for the ${boat}: the passengers go in with her as soon as she's ready.` };
   const aim = `Send the passengers in to the cove in the ${boat}.`, asked = world.officers.inquiry?.kind === "four-next";

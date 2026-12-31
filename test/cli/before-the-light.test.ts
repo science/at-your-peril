@@ -122,11 +122,11 @@ describe("our boat meets the friends", () => {
     expect(heard).toMatch(/1st Lieut.*cutter.*met our friends.*soldiers/s);
     expect(w.officers.inquiry?.kind).toBe("four-next");
     expect(say(s, "yes")).toMatch(/four.*cutter/s);
-    until(s, () => soldiers(w).ferried!.aboard === 16, 25);
+    until(s, () => soldiers(w).ferried!.aboard === 13, 25);
     until(s, () => four(w).where === "boat", 25);
     until(s, () => four(w).where === "ashore", 25);
     expect(four(w).met).toBe(true);
-    until(s, () => soldiers(w).ferried!.aboard >= 32, 25);
+    until(s, () => soldiers(w).ferried!.aboard >= 26, 25);
   }, 240_000);
 
   it("the jolly boat may be the one that meets them", () => {
@@ -135,7 +135,7 @@ describe("our boat meets the friends", () => {
     until(s, () => soldiers(w).ferried!.contact !== undefined, 60);
     expect(say(s, "yes")).toMatch(/four/);
     until(s, () => four(w).where === "boat", 20);
-    until(s, () => soldiers(w).ferried!.aboard >= 6, 25);
+    until(s, () => soldiers(w).ferried!.aboard >= 9, 25);
   }, 240_000);
 });
 

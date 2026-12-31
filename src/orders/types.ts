@@ -167,7 +167,7 @@ export type OrderSpec =
   /** The boat risked in the surf (T178 part 2, surf-counsel.ts): the order to land waiting on the answer, if one was given. */
   | { kind: "risk-boat"; order?: Extract<DeckIntent, { kind: "land" | "take-off" }> }
   /** The passengers ordered in with no light seen (T187, 2): the order waiting on whether to wait for it. */
-  | { kind: "send-early"; order: Extract<DeckIntent, { kind: "land" | "take-off" }>; /** The other boat, sent by the same order. */ also?: Extract<DeckIntent, { kind: "take-off" }> }
+  | { kind: "send-early"; order: Extract<DeckIntent, { kind: "land" | "take-off" }>; /** The other boats, sent by the same order. */ also?: Extract<DeckIntent, { kind: "take-off" }>[] }
   | { kind: "wait-for-light"; order: Extract<DeckIntent, { kind: "land" | "take-off" }> }
   /** Both boats in the water before the light (boats-ready.ts): the first lieutenant's offer. */
   | { kind: "boats-ready" }

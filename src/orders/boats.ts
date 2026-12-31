@@ -15,12 +15,12 @@
 import { eraseOf } from "./chart.ts";
 import { rangeTo } from "../core/relative.ts";
 import { boatOfficerOf, clearRope, mayHaulUp, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
-import { jollyDoing, nextFor, seatsWords } from "./boat-errand.ts";
+import { atWork, nextFor, seatsWords, workDoing } from "./boat-errand.ts";
 import { seatedIn } from "./seats.ts";
-import { jollyAfloat, pulledAtWork } from "./boat-at-work.ts";
+import { afloatAtWork, pulledAtWork } from "./boat-at-work.ts";
 import { oarsOf, strokesOf, type Sides } from "./oars.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
-import { keptForWater, soldiersOf } from "./ferry.ts";
+import { keptForWater, mannedForWork, shuttleOf, soldiersOf } from "./ferry.ts";
 import { friendsKnown } from "./before-light.ts";
 import { offerSurfCounsel } from "./surf-counsel.ts";
 import { drawInOrder, drawMarines, drawParty, gunsLeftWords, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
@@ -550,11 +550,11 @@ export function putInWater(world: World, id: string, rope: BoatRope): Vessel {
 }
 
 /**
- * The jolly boat, home from her work (boat-at-work.ts), left in the water: alongside if there is room there, else astern
+ * The jolly boat or the launch, home from her work (boat-at-work.ts), left in the water: alongside if there is room there, else astern
  * on her painter, to be hauled up when there is (`then`).
  */
 export function leftAfloat(world: World, id: string, then: "tow" | "alongside"): void {
-  const me = ours(world), here = jollyAfloat(world), rope = ropeFor(world, id);
+  const me = ours(world), here = afloatAtWork(world, id), rope = ropeFor(world, id);
   if (here) {
     // From where she lies at the side, if she does: she is not seen to leap to the other.
     const side = boatOfficerOf(here)!.work!.side;
@@ -647,6 +647,8 @@ export function stepBoatWork(world: World): GameEvent[] {
         return { t, type: "BoatInWater", significance: 0, data };
       // Hoisted out to be towed (T36): rigged, she is veered astern rather than manned and reported hoisted out.
       case "BoatManned":
+        // For the soldiers (T289): to a place of her own at the side, and in.
+        if (mannedForWork(world, e.boat)) { me.boats.towOut = null; return { t, type: "BoatHoistedOut", significance: 2, data: { ...data, landing: "take-off", party: soldiersOf(world)!.name, place: placeOf(world, soldiersOf(world)!.place ?? "")?.name ?? "the beach", officer: boatOfficerName(me.cls, e.boat) } }; }
         if (me.boats.towOut === e.boat) return { t, type: "BoatVeered", significance: 2, data };
         return { t, type: "BoatHoistedOut", significance: 2, data };
       case "BoatOutOfWater":
@@ -760,9 +762,9 @@ export function boatsReportRoutine(world: World, report: string | null): boolean
 }
 
 export function boatsReport(world: World, minutes: (seconds: number) => string): string | null {
-  const me = ours(world), work = workLine(world, minutes), jolly = jollyDoing(world);
+  const me = ours(world), work = workLine(world, minutes);
   const lines = Object.keys(me.boats.boats).map((id) => (work && me.boats.work?.boat === id ? null : boatLine(world, id, !!work)));
-  const all = [work, ...lines, jolly ? `The ${boatName(me.cls, "jolly-boat")} is ${jolly}${nextFor(world, "jolly-boat")}` : null].filter((l): l is string => !!l);
+  const all = [work, ...lines, ...atWork(world).map((id) => (work && me.boats.work?.boat === id ? null : `The ${boatName(me.cls, id)} is ${workDoing(world, id)}${nextFor(world, id)}`))].filter((l): l is string => !!l);
   return all.length ? [...new Set(all)].map((l, i) => (i ? l.replace(/^The /, "the ") : l)).join("; ") : null;
 }
 
@@ -775,14 +777,15 @@ function workLine(world: World, minutes: (seconds: number) => string): string | 
     // Held swayed out for the way to come off the ship (the play of seed 27205): not "two minutes more" for an hour.
     if (me.boats.work?.held && work.kind === "hoist-out") return `The ${name} swayed out ready, waiting for ${tackleOf(me).some((a) => a.where === "down" && !a.lead) ? "the stream to ease" : "the way to come off the ship"}`;
     // The boat waiting her turn (T58), and what for where it is not what the hands are at now.
+    const forWhat = (x: { boat: string; tow?: boolean }) => (shuttleOf(soldiersOf(world)?.ferried, x.boat) ? ", to go in for the soldiers" : x.tow ? ", to tow astern" : "");
     const [nx, ...rest] = waiting(me.boats), clearing = work.kind === "clear-away";
     const then = (!nx ? "" : nx.boat === work.boat ? (nx.clear ? "; then to be cleared away again" : `; then out again${nx.tow ? ", to tow astern" : ""}`)
-      : `; the ${boatName(me.cls, nx.boat)}${!!nx.clear === clearing ? "" : nx.clear ? " to be cleared away" : " to be hoisted out"} after her${nx.tow ? ", to tow astern" : ""}`)
-      + rest.map((x, i) => `, and the ${boatName(me.cls, x.boat)}${!!x.clear === clearing ? "" : x.clear ? " to be cleared away" : " to be hoisted out"} after the ${boatName(me.cls, (rest[i - 1] ?? nx!).boat)}${x.tow ? ", to tow astern" : ""}`).join("");
+      : `; the ${boatName(me.cls, nx.boat)}${!!nx.clear === clearing ? "" : nx.clear ? " to be cleared away" : " to be hoisted out"} after her${forWhat(nx)}`)
+      + rest.map((x, i) => `, and the ${boatName(me.cls, x.boat)}${!!x.clear === clearing ? "" : x.clear ? " to be cleared away" : " to be hoisted out"} after the ${boatName(me.cls, (rest[i - 1] ?? nx!).boat)}${forWhat(x)}`).join("");
     if (clearing) return `Clearing away the ${name}, ${left} more${then}`;
     // Hoisted out to be towed (T36): her last stage rigs her, and nobody stays in her.
-    const tow = work.kind === "hoist-out" && me.boats.towOut === work.boat;
-    const stage = tow && /^man\b/.test(work.stage) ? "rigging her" : STAGE_WORDS[work.stage] ?? work.stage, towing = tow ? " to tow astern" : "";
+    const tow = work.kind === "hoist-out" && me.boats.towOut === work.boat && !shuttleOf(soldiersOf(world)?.ferried, work.boat);
+    const stage = tow && /^man\b/.test(work.stage) ? "rigging her" : STAGE_WORDS[work.stage] ?? work.stage, towing = tow ? " to tow astern" : shuttleOf(soldiersOf(world)?.ferried, work.boat) ? ", to go in for the soldiers" : "";
     const after = work.kind === "hoist-out" ? nextFor(world, work.boat) : "";
     // A boat at davits is lowered and hoisted up to them, not hoisted out and in (T35).
     if (me.boats.boats[work.boat]?.stowage !== "booms") {
@@ -814,7 +817,7 @@ function boatIs(world: World, id: string, busy: boolean): string | null {
   if (b.stage === "cleared away") return `The ${name} is cleared away, ready to hoist out${b.readied ? `, her crew mustered at the side, ${boatOfficerName(me.cls, id)} to command` : ""}`;
   if (b.stage !== "afloat") return null;
   const bo = boatOfficerOf(boatVessel(world, id)), duty = bo?.duty;
-  if (duty === "at-work") return null; // the jolly boat at her work: `jollyDoing` says it (boat-errand.ts)
+  if (duty === "at-work") return null; // at her work: `workDoing` says it (boat-errand.ts)
   // Hauled up from tow to be sent (T36): along the side, then manned.
   if (me.boatRope?.vessel === id && me.boatRope.to && bo?.hauled) return `The ${name} is being hauled up alongside from astern, to be manned`;
   if (me.boatRope?.vessel === id && bo?.hauled) return `The ${name} lies alongside under our lee, her people going down into her`;

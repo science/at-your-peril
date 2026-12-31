@@ -6,10 +6,10 @@
 import { aboutTimeWords } from "../core/clock.ts";
 import { numberWords } from "../core/words.ts";
 import { aboard, boatWorkInHand, waitsFor } from "../crew/boats.ts";
-import { jollyDoing, nextFor } from "../orders/boat-errand.ts";
+import { nextFor, workDoing } from "../orders/boat-errand.ts";
 import { boatOfficerOf, mayHaulUp, whereSeen } from "../orders/boat-officer.ts";
 import { boatName, boatOfficerName, boatVessel, landingErrand } from "../orders/boats.ts";
-import { JOLLY, soldiersOf } from "../orders/ferry.ts";
+import { shuttleOf, soldiersOf } from "../orders/ferry.ts";
 import { friendsKnown } from "../orders/before-light.ts";
 import { seatedIn, type Seated } from "../orders/seats.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -36,8 +36,8 @@ export function boatNow(world: World, id: string): string | null {
   const me = ours(world), name = boatName(me.cls, id), st = me.boats.boats[id], v = boatVessel(world, id), o = boatOfficerOf(v), next = nextFor(world, id);
   if (!st) return `We carry no ${name}, sir.`;
   if (st.stage === "stove") return `The ${name}'s stove, sir.`;
-  const jolly = id === JOLLY ? jollyDoing(world) : null;
-  if (jolly) return `The ${name}'s ${jolly.replace(/,|$/, (c) => `, sir${c}`)}${next}.`;
+  const works = workDoing(world, id);
+  if (works) return `The ${name}'s ${works.replace(/,|$/, (c) => `, sir${c}`)}${next}.`;
   const work = me.boats.work?.boat === id ? boatWorkInHand(me.boats)! : null;
   if (work) {
     const left = minutesWords(Math.max(60, work.left));
@@ -73,7 +73,7 @@ export function boatNow(world: World, id: string): string | null {
  * says it already (alongside, aboard, or in sight with men in her).
  */
 export function whoInHer(world: World, id: string): string | null {
-  const l = boatOfficerOf(boatVessel(world, id))?.landing ?? world.landingsDue?.find((x) => x.boat === id)?.landing, b = id === JOLLY ? soldiersOf(world)?.ferried?.jolly : undefined;
+  const l = boatOfficerOf(boatVessel(world, id))?.landing ?? world.landingsDue?.find((x) => x.boat === id)?.landing, b = shuttleOf(soldiersOf(world)?.ferried, id);
   if (!l) return b?.stage === "in" ? "Nobody but her crew, sir." : null;
   if (ours(world).boatRope?.vessel === id) return null;
   const her = `${boatOfficerName(ours(world).cls, id)} and her crew`, Her = her.charAt(0).toUpperCase() + her.slice(1), out = l.stage === "clearing" || l.stage === "pulling" || l.stage === "lying-off";

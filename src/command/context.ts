@@ -2,6 +2,7 @@
  * What the parser may refer to: the sail plans the ship's class has, and the marks the captain
  * can see. Built from the captain's perceived situation, never from the truth.
  */
+import { atWork } from "../orders/boat-errand.ts";
 import { waypointName } from "../orders/waypoints.ts";
 import { quarterOf, relativeBearing } from "../core/angles.ts";
 import { alikeOf, baseNameOf, knownByName, knownOf, likeliestFor, madeWords, nameOf, type Known } from "../orders/known.ts";
@@ -225,7 +226,7 @@ export function contextFor(world: World): ParseContext {
   if (carries.length) ctx.carries = carries;
   if (boats.length || prizes.length) ctx.ours = { boats, prizes };
   if (soldiersOf(world)?.ferried?.jolly || guideAway(world)) ctx.jollyOut = true;
-  if (boats.length && !ctx.jollyOut && !errandBoat(world)) ctx.boatsIn = true;
+  if (boats.length && !ctx.jollyOut && !atWork(world).length && !errandBoat(world)) ctx.boatsIn = true;
   const struck = world.convoy?.vessels.filter((x) => x.state === "struck").map((x) => x.id) ?? [];
   if (struck.length) ctx.struck = struck;
   if (me.guns?.fire === "held") ctx.heldForWord = true;

@@ -16,7 +16,7 @@ import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { BAR_FROM, barWater, channelStage, OUT, ridesToAny, sailsSet, WELL_OUT, guideAway } from "./channel.ts";
 import { noticed, type FindingKind } from "./findings.ts";
-import { flatDries, GETTING_OUT, soldiersOf, tooLateForFour } from "./ferry.ts";
+import { atFerry, flatDries, GETTING_OUT, soldiersOf, tooLateForFour } from "./ferry.ts";
 import { errandBoat, onErrand } from "./landing.ts";
 import { aimAbout } from "./kept.ts";
 import { tableSpeed } from "./objectives.ts";
@@ -26,7 +26,7 @@ import { friendsGone } from "./lanterns.ts";
 import { gunServed } from "./field-gun.ts";
 import { boatName, shoreBoat } from "./boats.ts";
 import { whereSeen } from "./boat-officer.ts";
-import { sternLanterns } from "./stern-lanterns.ts";
+import { awayAtFerry, sternLanterns } from "./stern-lanterns.ts";
 import { draughtOf, riseOf, waterAboard } from "./lighten.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
@@ -190,7 +190,7 @@ function timeToWeigh(world: World): Seen[] {
   const v = ours(world), bar = barWater(world), f = soldiersOf(world)?.ferried, meet = !!f?.outside;
   // With no boat gone down to light the bar he waits so long for one to be sent, and then asks all the same.
   if (!bar || !v.crew.moored || channelStage(world) !== "pool" || (!guideAway(world) && !meet && bar.until - world.t > GETTING_OUT - LIGHT_AWAITED) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
-  if (!meet && (f?.boat || f?.jolly || f?.emptied !== undefined || onErrand(world, "take-off")) || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
+  if (!meet && (atFerry(f) || f?.emptied !== undefined || onErrand(world, "take-off")) || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
   if (tooLateToWeigh(world)) return [noticed("time-to-weigh", { grace: 0, matter: "late", facts: { until: String(Math.round(bar.until)), late: "yes" }, proposal: null })];
   return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)), ...whyNow(world) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
 }
@@ -233,9 +233,9 @@ export const sandCloseAboard = (world: World): boolean => world.officers.finding
  * was last seen. It was said only to a captain who asked what to do, and a ship that ran on was missed in the dark by her own cutter (2026-12-28).
  */
 function boatsToCome(world: World): Seen[] {
-  const v = ours(world), m = v.crew.manoeuvre?.kind, jolly = soldiersOf(world)?.ferried?.jolly;
+  const v = ours(world), m = v.crew.manoeuvre?.kind;
   if (!world.channel || v.crew.moored || v.ship.aground || byTheLine(v.ship).along > WELL_OUT || sandCloseAboard(world) || v.ship.u < HAS_WAY || m === "heave-to" || v.stopping || !landingDone(world)) return [];
-  const boat = errandBoat(world), out = [...(boat ? [`the ${boatName(v.cls, boat.id)}`] : []), ...(guideAway(world) || jolly && jolly.stage !== "emptying" && jolly.stage !== "lowering" ? ["the jolly boat"] : [])];
+  const boat = errandBoat(world), out = [...(boat ? [`the ${boatName(v.cls, boat.id)}`] : []), ...(guideAway(world) ? ["the jolly boat"] : []), ...awayAtFerry(soldiersOf(world)?.ferried).map((id) => `the ${boatName(v.cls, id)}`)];
   if (!out.length) return [];
   const seen = boat && whereSeen(world, boat);
   return [noticed("boats-to-come", {

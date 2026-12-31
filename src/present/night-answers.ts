@@ -12,10 +12,10 @@ import { barLeft, barWater, channelStage, nearPool, knownInPool, marksSeen, mark
 import { ENTRY, entryUnlaid, POOL, POOL_ANGLE, poolWrong } from "../orders/channel-entry.ts";
 import { bringingUpOutside, meansToLieOut } from "../orders/channel-lie-outside.ts";
 import { setToLeeward, tooFarForLight } from "../orders/channel-set.ts";
-import { ferryLeft, flatDries, inTheWood, onBeach, soldiersGone, soldiersOf, tooShoalFor, tripTakes } from "../orders/ferry.ts";
+import { atFerry, ferryLeft, flatDries, inTheWood, LAUNCH, onBeach, soldiersGone, soldiersOf, tooShoalFor, tripTakes } from "../orders/ferry.ts";
 import { onErrand } from "../orders/landing.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
-import { backWithFour, tripsFor } from "../orders/trips.ts";
+import { backWithFour, sendThem, tripsFor, wouldSend } from "../orders/trips.ts";
 import { ours, type World } from "../orders/world.ts";
 import type { Speaker } from "./speaker.ts";
 import { poolWords } from "./channel-words.ts";
@@ -92,7 +92,7 @@ export function wayOffAnswer(world: World): string {
   const left = ferryLeft(world), beach = onBeach(world), wood = inTheWood(world);
   if (!left && wood) return `Not from out here, sir. All who came down to the beach are aboard, ${countWords(f.aboard)} of them. The other ${countWords(wood)} are in the wood, and their officer won't put them on the open sand without a ship in the pool.${shipIn(world)}`;
   if (!beach) return `They're off the beach, sir: the last ${numberWords(left)} of them are in our boats now.${have}`;
-  if (f.boat || f.jolly || onErrand(world, "take-off")) return `We're at it now, sir. ${there(beach)}${f.outside && !outsideTheBar(world) ? ", and the boats are to come out to us over the bar, as you ordered" : ", and the boats are going to and fro for them"}.${have} (how many trips can we make?)`;
+  if (atFerry(f) || onErrand(world, "take-off")) return `We're at it now, sir. ${there(beach)}${f.outside && !outsideTheBar(world) ? ", and the boats are to come out to us over the bar, as you ordered" : ", and the boats are going to and fro for them"}.${have} (how many trips can we make?)`;
   return `${stillThere(world, beach)}${have}`;
 }
 
@@ -121,11 +121,11 @@ function shipIn(world: World): string {
 /** Men on the beach, and no boat at the work. */
 function stillThere(world: World, beach: number): string {
   const p = soldiersOf(world)!, f = p.ferried!, me = ours(world), t = tripsFor(world), out = outsideTheBar(world), bar = barWater(world);
-  const boats = t?.boats ?? [], able = boats.filter((b) => b.trips === undefined || b.trips > 0);
+  const boats = (t?.boats ?? []).filter((b) => wouldSend(world, b.id)), able = boats.filter((b) => b.trips === undefined || b.trips > 0);
   if (!out && !me.boatRope && !me.crew.moored && !me.ship.aground && !me.anchors?.some((a) => a.where === "down")) return `${there(beach)}, sir. But I can't put a boat in the water for them with way on the ship, and there's no lying to in the channel: she'd have to come to an anchor again first.`;
   if (!boats.length) return `${there(beach)}, sir, and we've no boat here to send for them.${guideAway(world) ? " (recall the jolly boat)" : ""}`;
   if (able.length) {
-    const order = able.length > 1 ? "send both boats for the soldiers" : `send the ${able[0]!.id === "jolly-boat" ? "jolly boat" : able[0]!.name} for the soldiers`;
+    const order = able.length > 1 ? (able.some((b) => b.id === LAUNCH) ? "send all the boats for the soldiers" : "send both boats for the soldiers") : `send the ${able[0]!.id === "jolly-boat" ? "jolly boat" : able[0]!.name} for the soldiers`;
     const counted = able.every((b) => b.trips !== undefined), room = able.reduce((n, b) => n + (b.trips ?? 0) * b.holds, 0);
     const some = counted && room < beach ? `There's time for some of them yet, sir, but not for all: ${countWords(room)}, at the most, of ${theCount(beach)} on the beach.` : `There's time for it yet, sir. ${there(beach)}.`;
     return `${some}${t!.shut ? " The bar has shut on us, and they needn't hurry back for the tide." : ""} (${order})`;
@@ -133,7 +133,7 @@ function stillThere(world: World, beach: number): string {
   const first = boats[0]!;
   if (tooShoalFor(world, p, first.id)) return `${there(beach)}, sir. ${flatDries(world) < world.t ? "But there's too little water now" : `But by ${aboutTimeWords(flatDries(world))} there'll be too little water`} for a boat to come to them, and one sent now would be too late.`;
   // By the captain's own order they come out to the ship: her tide is no matter to them.
-  if (f.outside && !out) return `There's time for it yet, sir, since they're to come out to us over the bar. ${there(beach)}. (send both boats for the soldiers)`;
+  if (f.outside && !out) return `There's time for it yet, sir, since they're to come out to us over the bar. ${there(beach)}. (${sendThem(world)})`;
   if (out || !bar) return `${there(beach)}, sir, and there's no time for a boat to be in and out again before the water leaves that beach.`;
   // Inside, and the tide is what ends it: what his own way costs. One boat more goes at the captain's word (ferry.ts, `heldFor`).
   const back = world.t + tripTakes(world, p, first.id), lost = back > bar.until;

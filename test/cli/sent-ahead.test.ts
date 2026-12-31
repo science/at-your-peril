@@ -34,7 +34,7 @@ describe("the jolly boat sent in ahead of the soldiers", () => {
     soldiers(w).ferried!.parley = w.t;
     until(s, () => jolly(w)?.stage === "loading", 10);
     expect(four(w).where).toBe("ship");
-    until(s, () => soldiers(w).ferried!.aboard >= 6, 25);
+    until(s, () => soldiers(w).ferried!.aboard >= 9, 25);
   }, 120_000);
 
   it("may be called back as she waits", () => {
@@ -61,10 +61,10 @@ describe("the cutter told of the soldiers before they are down", () => {
   it("with the four in her, she waits on the sand and brings back a load of them", () => {
     const { s, w } = start();
     say(s, "send the cutter ashore");
-    expect(say(s, "send both boats for the soldiers")).toMatch(/cutter has the four to land first, sir\. When they're out of her she'll wait on the sand, and take in the first sixteen.*jolly boat for the soldiers, aye aye/s);
+    expect(say(s, "send both boats for the soldiers")).toMatch(/cutter has the four to land first, sir\. When they're out of her she'll wait on the sand, and take in the first thirteen.*jolly boat for the soldiers, aye aye/s);
     until(s, () => (boatOfficerOf(cutter(w))?.landing?.load ?? 0) > 0, 50);
     expect(four(w).where).toBe("ashore");
-    until(s, () => soldiers(w).ferried!.aboard >= 16, 20);
+    until(s, () => soldiers(w).ferried!.aboard >= 13, 20);
   }, 120_000);
 
   it("with the four gone in another boat, she lies off the beach for them, afloat, and runs in when they come", () => {

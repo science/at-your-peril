@@ -11,7 +11,7 @@ import type { Session } from "../../src/cli/session.ts";
 import { keptWorld } from "../support/kept.ts";
 import { at, bothOut, cutter, four, lightAnswered, say, sessionOf, soldiers, until } from "../support/pool.ts";
 
-/** The cutter at the beach with sixteen of the soldiers in her, and the ship weighed. */
+/** The cutter at the beach with thirteen of the soldiers in her, and the ship weighed. */
 const kept = keptWorld(() => {
   const { w } = bothOut(at(17, 0)), s = sessionOf(w);
   lightAnswered(w);
@@ -54,7 +54,7 @@ describe("the most way a boat hooks on at", () => {
 describe("the cutter coming off full to a ship standing out", () => {
   it.each([1.5, 2, 2.5, 3])("at %s knots hooks on, is emptied and goes in again, and nobody asks to stop for her", (kn) => {
     const g = standingOut(kn), men = soldiers(g.w).ferried!;
-    const said = on(g, kn, () => men.aboard >= 16, 25);
+    const said = on(g, kn, () => men.aboard >= 13, 25);
     expect(said).not.toMatch(/heave to|no room to lie|can't hook on/i);
     const more = say(g.s, "send her back for more");
     expect(more).toMatch(/at it, sir|aye aye/);
@@ -69,7 +69,7 @@ describe("the cutter coming off full to a ship standing out", () => {
     const heard = on(g, 4, () => boatOfficerOf(cutter(g.w))?.standingOff === true, 10);
     expect(heard).toMatch(/cutter's coming off, sir.*can't hook on to us with this way on\. At three knots she could, as we go.*\(make three knots\)/);
     expect(heard).not.toMatch(/[Ss]hall we heave to/);
-    on(g, 2.5, () => soldiers(g.w).ferried!.aboard >= 16, 25);
+    on(g, 2.5, () => soldiers(g.w).ferried!.aboard >= 13, 25);
   }, 120_000);
 });
 
@@ -77,7 +77,7 @@ describe("the bar and the tide", () => {
   it("do not keep the boat alongside when the ship is standing out: she comes after us", () => {
     const g = standingOut(2.5), men = soldiers(g.w).ferried!;
     g.w.t = at(18, 5);
-    const said = on(g, 2.5, () => men.aboard >= 16, 25);
+    const said = on(g, 2.5, () => men.aboard >= 13, 25);
     expect(said).not.toMatch(/bar shuts|kept her alongside/);
   }, 120_000);
 

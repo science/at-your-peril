@@ -59,7 +59,7 @@ import { struckState } from "./struck-known.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
-import { commandAtWork, heldAtSide, JOLLY, type AtWork } from "./boat-at-work.ts";
+import { AT_WORK, type AtWork, commandAtWork, heldAtSide } from "./boat-at-work.ts";
 import { longPull, row, setOf } from "./oars.ts";
 import { breakOff, carriesNow, MUFFLED, partyOf, stepLanding, type Landing } from "./landing.ts";
 import { boatByNight, type BoatNight } from "./patrol-boat.ts";
@@ -830,7 +830,7 @@ export function holdInTow(world: World): Said[] {
     }
     if (o?.duty !== "in-tow") continue;
     if (o.towedBy === me.id) {
-      if (o.send && !me.boatRope && !jollyInTheWay(world) && mayHaulUp(me)) { haulUp(world, boat, o); continue; }
+      if (o.send && !me.boatRope && !inTheWay(world, boat.id) && mayHaulUp(me)) { haulUp(world, boat, o); continue; }
       if (swamps(world, boat, o)) {
         me.boats.boats[boat.id]!.stage = "stove";
         removeVessel(world, boat.id);
@@ -1344,16 +1344,16 @@ export function clearRope(world: World, comer: string): boolean {
   return true;
 }
 
-/** The jolly boat lies under the lee, where a boat on the boat rope has her place: manned to go away, or her people coming up out of her (boat-at-work.ts). */
-function jollyInTheWay(world: World): boolean {
-  const v = boatVessel(world, JOLLY);
+/** The jolly boat or the launch lies under the lee, where a boat on the boat rope has her place: manned to go away, or her people coming up out of her (boat-at-work.ts). */
+const inTheWay = (world: World, comer: string): boolean => AT_WORK.some((id) => {
+  const v = id === comer ? null : boatVessel(world, id);
   return heldAtSide(v) && Math.sign(boatOfficerOf(v)!.work!.side!.y) === lying(world).lee;
-}
+});
 
 /** Whether the boat on the boat rope is one that cannot be moved: taking people in, or with people sitting in her, making sail to go, or still being hauled in. */
 export const ropeBusy = (world: World, comer: string): boolean => {
   const me = ours(world), rope = me.boatRope;
-  return (comer !== JOLLY && jollyInTheWay(world)) || !!rope && rope.vessel !== comer && (!!rope.to || !!boatOfficerOf(boatVessel(world, rope.vessel)) || me.boats.work?.boat === rope.vessel || me.boats.seats?.boat === rope.vessel);
+  return inTheWay(world, comer) || !!rope && rope.vessel !== comer && (!!rope.to || !!boatOfficerOf(boatVessel(world, rope.vessel)) || me.boats.work?.boat === rope.vessel || me.boats.seats?.boat === rope.vessel);
 };
 
 /** The line is hove and caught: she is hauled in from where she lies to her place, and her sails come down. */

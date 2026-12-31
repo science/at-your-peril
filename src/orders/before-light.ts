@@ -11,7 +11,7 @@ import type { Said } from "./boat-officer.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { boatInPlace, boatName, shoreBoat } from "./boats.ts";
 import type { DeckIntent } from "./directive.ts";
-import { JOLLY, soldiersOf } from "./ferry.ts";
+import { shuttleOf, shuttles, soldiersOf } from "./ferry.ts";
 import { noticed } from "./findings.ts";
 import { onErrand, partyFor, type ShoreParty } from "./landing.ts";
 import { goneHome, lastSeenLantern } from "./lanterns.ts";
@@ -44,7 +44,7 @@ export const hasFour = (world: World, boat: string): boolean => {
 export function meetFriends(world: World): Said[] {
   const p = soldiersOf(world), f = p?.ferried, l = world.lanterns?.[0];
   if (!p || !f || !l || !world.channel || p.place || p.where !== "ashore" || f.downAt !== undefined) return [];
-  const cutter = world.ships.slice(1).find((v) => boatOfficerOf(v)?.landing?.early), id = cutter?.id ?? (f.jolly?.waits ? JOLLY : undefined);
+  const cutter = world.ships.slice(1).find((v) => boatOfficerOf(v)?.landing?.early), id = cutter?.id ?? shuttles(f).find((x) => shuttleOf(f, x)!.waits);
   if (!id || world.t < l.from || goneHome(l, world.t)) { delete f.parley; return []; }
   f.parley ??= world.t + PARLEY;
   if (world.t < f.parley) return [];

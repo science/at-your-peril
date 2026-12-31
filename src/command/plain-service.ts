@@ -480,6 +480,12 @@ const TOGETHER: readonly (readonly [RegExp, string])[] = [
   [/^(?:tow|veer) (?:both |all |our )*boats(?: astern| behind| behind us| astern of us)?$|^(?:take|put|get|have) (?:both |all |our )*boats (?:in tow|towed|astern|towing)(?: astern| behind us)?$|^(?:hoist|get|put|swing|lower|launch|have) (?:out )?(?:both |all |our )*boats(?: (?:out|over|over side|down|in water|in to water))*(?: and| to)? (?:tow|veer|towed|be towed|veered)(?: (?:them|all))*(?: (?:astern|behind|behind us|astern of us))?$/, "tow"],
 ];
 const BOATS_FOR = new RegExp(`^send (?:both |all |our |in )*boats (?:(?:in|ashore|back|again|out) )*(?:for|to (?:get|fetch|bring off|bring back|take off|collect|pick up)) (?:all (?:of )?)?${MORE}(?: (?:off|back|aboard|up))*$`);
+/** Every boat for the soldiers, before they are down as after; and the launch with another, by name. */
+const MEN_THERE = "(?:our )?(?:soldiers|royalists|frenchmen|men)(?: (?:off|back|aboard|on beach))*";
+const FOR_SOLDIERS = new RegExp(`^(?:(?:send|put|get|use) )?all boats (?:(?:in|ashore|back|again|out|on|go|to) )*(?:for|to (?:get|fetch|bring off|bring back|take off|collect|pick up)|after) ${MEN_THERE}$|^(?:bring off|fetch|get|take off) ${MEN_THERE} (?:with|in|using) all boats$`);
+const ONE = "(?:launch|cutter|jolly boat)", NAMED_FOR = new RegExp(`^(?:(?:send|put|get|use) )?((?:${ONE} (?:and )?)*launch(?: (?:and )?${ONE})*) (?:(?:in|ashore|back|again|out|to work) )*(?:for|to (?:get|fetch|bring off|bring back|take off|collect|pick up)) ${MEN_THERE}$`);
+/** "Send all the boats in", bare. */
+const ALL_IN = /^(?:send|have|get|order|let) all boats(?: (?:go|in|ashore|to|at|beach|cove|shore|now|again|back))+$/;
 const PULLING = ["first-cutter", "jolly-boat"];
 /** All that she has, the launch last: she takes longest to get out. */
 const EVERY = [...PULLING, "launch"];
@@ -488,7 +494,13 @@ const EVERY = [...PULLING, "launch"];
 export function boatsEach(clause: string, ctx: ParseContext): string[] | null {
   const said = plainWords(clause).replace(EVERY_BOAT, "all boats"), all = /\ball boats\b/.test(said), has = ctx.carries ?? EVERY, hers = EVERY.some((id) => has.includes(id)) ? EVERY.filter((id) => has.includes(id)) : PULLING;
   const name = (id: string) => (id === "jolly-boat" ? "jolly boat" : id === "launch" ? "launch" : "cutter");
-  if (ctx.service === "take-off" && BOATS_FOR.test(said)) return PULLING.map((id) => `send the ${name(id)} for them`);
+  // The launch first if she is in the water: she leaves the boat rope to the cutter, if she lies there.
+  const sends = !all || !hers.includes("launch") ? PULLING : ctx.ours?.boats.includes("launch") ? ["launch", ...PULLING] : hers;
+  if (all && ctx.soldiers && FOR_SOLDIERS.test(said)) return sends.map((id) => `send the ${name(id)} for the soldiers`);
+  const named = ctx.soldiers ? NAMED_FOR.exec(said) : null;
+  if (named) return (ctx.ours?.boats.includes("launch") ? ["launch", ...PULLING] : EVERY).filter((id) => named[1]!.includes(name(id))).map((id) => `send the ${name(id)} for the soldiers`);
+  if (ctx.service === "take-off" && BOATS_FOR.test(said)) return sends.map((id) => `send the ${name(id)} for them`);
+  if (ctx.soldiers && ALL_IN.test(said) && ctx.marks.some((m) => m.place && m.id === "entry")) return sends.map((id) => (id === "launch" ? "send the launch in" : `send the ${name(id)}`));
   const verb = TOGETHER.find(([re]) => re.test(said))?.[1];
   if (!verb) return null;
   // Recalled together, the jolly boat with them: the cutter was called back alone, and the other went on for the soldiers (T284).

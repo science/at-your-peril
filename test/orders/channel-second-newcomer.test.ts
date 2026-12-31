@@ -57,7 +57,7 @@ describe("a boat coming back to the ship fast on the sand", () => {
       said += say(s, "wait 0.5");
       if (boat()?.duty === "returning" && boat()!.oars) pulled = true;
     }
-    expect(said).toMatch(/Sixteen of them up the side/);
+    expect(said).toMatch(/Thirteen of them up the side/);
     expect(pulled).toBe(true);
   }, 60_000);
 });
@@ -69,7 +69,7 @@ describe("the jolly boat sent for, with soldiers in her", () => {
     expect(say(s, "wait 16")).toMatch(/lie at the bar.*Shall I send her\?/s);
     expect(say(s, "yes")).toMatch(/as soon as she has put her soldiers aboard/);
     const said = say(s, "wait 8");
-    expect(said).toMatch(/Six of them up the side/);
+    expect(said).toMatch(/Nine of them up the side/);
     expect(said).not.toMatch(/Shall I send her\?/);
   }, 60_000);
 

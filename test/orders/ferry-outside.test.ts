@@ -43,7 +43,7 @@ describe("from outside the sands", () => {
     const s = outside(at(18, 20)), w = s.clock.world;
     say(s, "send both boats for the soldiers");
     const said = until(s, (x) => x.t > at(20, 30) && !ferryLeft(x), 180);
-    expect(aboard(w)).toBeGreaterThanOrEqual(16); expect(aboard(w)).toBeLessThanOrEqual(38);
+    expect(aboard(w)).toBeGreaterThanOrEqual(13); expect(aboard(w)).toBeLessThanOrEqual(38);
     expect(onBeach(w)).toBe(0); expect(ferryLeft(w)).toBe(0);
     // Neither boat is sent to an empty beach.
     expect(said).not.toMatch(/brought nobody/);
@@ -60,7 +60,7 @@ describe("from outside the sands", () => {
 
   it("the trips there is time for are counted till the water leaves the beach", () => {
     const t = tripsFor(outside(at(18, 20)).clock.world)!;
-    expect(t.boats[0]).toMatchObject({ holds: 16, trips: expect.any(Number) as number });
+    expect(t.boats[0]).toMatchObject({ holds: 13, trips: expect.any(Number) as number });
     expect(t.boats.map((b) => b.trips)).toEqual([1, 1]);
     expect(tripsAnswer(outside(at(18, 20)).clock.world)).toMatch(/no water for a boat to come to them after .*half past seven/);
   });
@@ -126,7 +126,7 @@ describe("how many come down", () => {
   });
   it("to a ship outside, as many as her two boats hold; with an hour and a half in hand still no more come off, and he says where the rest are", () => {
     const s = outside(at(18, 0)), w = s.clock.world; say(s, "wait 1"); expect(onBeach(w)).toBe(22); expect(ferryLeft(w)).toBe(22);
-    expect(say(s, "send both boats for the soldiers")).toMatch(/sixteen of them.*rest.*wood/s);
+    expect(say(s, "send both boats for the soldiers")).toMatch(/thirteen of them.*rest.*wood/s);
     const said = until(s, (x) => aboard(x) >= 22 && !soldiersOf(x)!.ferried!.jolly, 170);
     expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(20, 45)); expect(said).toMatch(/ninety-eight in the wood/); expect(said).not.toMatch(/last of them, sir|away again/);
     expect(soldiersOf(w)!.where).toBe("ashore"); expect(soldiersOf(w)!.ferried!.boat).toBeUndefined();
@@ -159,7 +159,7 @@ describe("standing out from there", () => {
   });
   it("he sends for a load, and does not speak of having them all", () => {
     const s = done(at(18, 20)), said = say(s, "send both boats for the soldiers");
-    expect(said).not.toMatch(/till we have them all|for the pilot/); expect(said).toMatch(/sixteen of them/);
+    expect(said).not.toMatch(/till we have them all|for the pilot/); expect(said).toMatch(/thirteen of them/);
   });
   it("those left are named without a slip", () => {
     const s = done(at(20, 50)); soldiersOf(s.clock.world)!.ferried!.aboard = 16;

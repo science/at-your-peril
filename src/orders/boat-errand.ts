@@ -8,11 +8,11 @@
  * her before is left, and he can say so.
  */
 import { numberWords } from "../core/words.ts";
-import { dropHoistIn, strikeOff, toHoistIn, turnHoistIn, waitsFor } from "../crew/boats.ts";
+import { boatWorkInHand, dropHoistIn, laterOf, setHoistIn, setLater, strikeOff, toHoistIn, turnHoistIn, waitsFor } from "../crew/boats.ts";
 import { boatOfficerOf, holdInTowOnly, officerOf } from "./boat-officer.ts";
 import { boatVessel, leftAfloat } from "./boats.ts";
-import { jollyAfloat } from "./boat-at-work.ts";
-import { endFerry, ferryLeft, fourEmbark, JOLLY, sendJolly, soldiersGone, soldiersOf } from "./ferry.ts";
+import { afloatAtWork, AT_WORK, LAUNCH } from "./boat-at-work.ts";
+import { endFerry, endShuttle, ferryLeft, fourEmbark, JOLLY, sendShuttle, shuttleOf, soldiersGone, soldiersOf, wantedForAnchor } from "./ferry.ts";
 import { dropAim } from "./kept.ts";
 import { partyOf } from "./landing.ts";
 import { lastSeenLantern } from "./lanterns.ts";
@@ -28,11 +28,14 @@ export type BoatWant = "man" | "bring" | "hoist" | "tow" | "load" | "ashore" | "
 /** What was left for it. `hoist`: she was to be hoisted in, `unhooked` or `back` in the water from the tackles for it. */
 export type GivenUp = "hoist" | "unhooked" | "back" | "tow" | "haul" | "ashore" | "soldiers" | "bar" | "prize" | "seats" | "out";
 
-/** The jolly boat at her work (boat-at-work.ts), from when she is manned for it till she is done with it: her trips for the soldiers, or the light at the bar. */
-export function jollyAt(world: World): "soldiers" | "bar" | null {
-  const g = world.channel?.guide;
-  return g && g.stage !== "alongside" ? "bar" : soldiersOf(world)?.ferried?.jolly ? "soldiers" : null;
+/** The jolly boat or the launch at her work (boat-at-work.ts), from when she is manned for it till she is done with it: her trips for the soldiers, or the jolly boat's light at the bar. */
+export function workAt(world: World, id: string): "soldiers" | "bar" | null {
+  const g = id === JOLLY ? world.channel?.guide : undefined;
+  return g && g.stage !== "alongside" ? "bar" : shuttleOf(soldiersOf(world)?.ferried, id) ? "soldiers" : null;
 }
+export const jollyAt = (world: World): "soldiers" | "bar" | null => workAt(world, JOLLY);
+/** Those of our boats that are at such work. */
+export const atWork = (world: World): string[] => AT_WORK.filter((id) => workAt(world, id));
 
 /** Everything that a boat's orders are kept in, for one refused to be put back as it was. */
 function kept(world: World, id: string) {
@@ -93,69 +96,80 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
     // Those in her come up again, unless she is only to lie there; and those going down into her, when that is what is belayed.
     if ((want === "nothing" ? (seatedIn(world, id)?.going ?? 0) > 0 : want !== "bring") && leaveSeats(world, id)) out.push("seats");
   }
-  const called = b.later?.boat === id && b.later.then !== "ashore"; // called home from her work already, for something else
+  const was = laterOf(b, id), called = !!was && was.then !== "ashore"; // called home from her work already, for something else
   const men = soldiersOf(world)?.ferried;
   if (men?.stays === id && want !== "ashore" && want !== "load") delete men.stays;
-  if (b.later?.boat === id) { if (b.later.then === "ashore") { if (!goesIn) out.push("soldiers"); } if (!(goesIn && b.later.then === "ashore")) delete b.later; }
+  if (was) { if (was.then === "ashore" && !goesIn) out.push("soldiers"); if (!(goesIn && was.then === "ashore")) setLater(b, id); }
   if (want === "tow" && o?.duty === "in-tow" && o.send) { delete o.send; dropAim(world, id); out.push("haul"); }
   if (want === "nothing" && holdInTowOnly(world, id)) out.push("haul");
   if (want === "hoist" && waitsFor(b, id)?.clear === undefined && strikeOff(b, id)) out.push("out");
-  // The jolly boat at her work: called off it, and what is wanted of her is done when she is home.
-  const at = id === JOLLY ? jollyAt(world) : null;
+  // The jolly boat or the launch at her work: called off it, and what is wanted of her is done when she is home.
+  const at = workAt(world, id);
   if (at === "soldiers" && want === "bar") {
     // Not away for them yet, she goes down to the bar at once; away, she puts whom she has aboard first (channel-lead.ts).
-    const j = soldiersOf(world)!.ferried!.jolly!;
-    if (j.stage === "lowering") { delete soldiersOf(world)!.ferried!.jolly; if (jollyAfloat(world)) leftAfloat(world, id, "alongside"); }
+    const f = soldiersOf(world)!.ferried!;
+    if (shuttleOf(f, id)!.stage === "lowering") { endShuttle(f, id); if (afloatAtWork(world, id)) leftAfloat(world, id, "alongside"); }
     if (!called) out.push("soldiers");
-  } else if (at === "soldiers" && want === "ashore" && called && turnsBack(world)) {
-    delete b.later; // on her way home with nobody in her, she turns round where she is
+  } else if (at === "soldiers" && want === "ashore" && called && turnsBack(world, id)) {
+    setLater(b, id); // on her way home with nobody in her, she turns round where she is
   } else if (at && goesIn && called) {
     // Called home, and now wanted for this: "man her" is to lie alongside, and "send her in" that she goes on.
-    if (want !== "ashore") b.later = { boat: id, then: "alongside", at: world.t };
-    else if (at === "bar") b.later = { boat: id, then: "ashore", at: world.t };
+    if (want !== "ashore") setLater(b, id, "alongside", world.t);
+    else if (at === "bar") setLater(b, id, "ashore", world.t);
   } else if (at && !(at === "soldiers" ? goesIn : want === "man" || want === "load")) {
     const f = soldiersOf(world)?.ferried, g = world.channel?.guide;
     // Not away from the side yet: she is as she was before it.
-    const here = (at === "soldiers" ? f?.jolly?.stage === "lowering" : g?.stage === "lowering") && { afloat: !!jollyAfloat(world) };
+    const j = shuttleOf(f, id), here = (at === "soldiers" ? j?.stage === "lowering" : g?.stage === "lowering") && { afloat: !!afloatAtWork(world, id) };
+    // The launch in her turn at the tackles, or in them: struck off, or she comes out to lie alongside, or astern if that is what is wanted.
+    if (j?.tackles && want !== "tow") { if (b.towOut === id) b.towOut = null; if (want === "nothing" || want === "bring") strikeOff(b, id); }
     out.push(at);
     if (here) {
-      if (at === "soldiers") delete f!.jolly; else g!.stage = "alongside";
+      if (at === "soldiers") endShuttle(f!, id); else g!.stage = "alongside";
       if (here.afloat) leftAfloat(world, id, "alongside");
     } else {
-      if (at === "soldiers") f!.jolly!.then = "home"; else if (g!.stage !== "coming") g!.stage = "coming";
-      b.later = { boat: id, then: want === "hoist" ? "stowed" : want === "tow" ? "tow" : goesIn ? "ashore" : "alongside", at: world.t };
+      if (at === "soldiers") j!.then = "home"; else if (g!.stage !== "coming") g!.stage = "coming";
+      setLater(b, id, want === "hoist" ? "stowed" : want === "tow" ? "tow" : goesIn ? "ashore" : "alongside", world.t);
     }
-  } else if (id !== JOLLY && !goesIn && endFerry(world, id)) out.push("soldiers");
+  } else if (!at && id !== JOLLY && !goesIn && endFerry(world, id)) out.push("soldiers");
   return out;
 }
 
-/** The jolly boat, called home and not there yet with nobody in her, goes in again. False if she has people to put aboard, or is at the ship. */
-function turnsBack(world: World): boolean {
-  const j = soldiersOf(world)?.ferried?.jolly;
+/** A boat at such work, called home and not there yet with nobody in her, goes in again. False if she has people to put aboard, or is at the ship. */
+function turnsBack(world: World, id: string): boolean {
+  const j = shuttleOf(soldiersOf(world)?.ferried, id);
   if (!j || j.then !== "home" || (j.stage !== "in" && j.stage !== "out") || j.load) return false;
   delete j.then; delete j.flat; delete j.over; delete j.waits;
   j.stage = "in"; j.early = true;
   return true;
 }
 
-/** After each step: the jolly boat home from the work she was called off, does what was wanted of her next. */
+/** After each step: a boat home from the work she was called off, does what was wanted of her next. */
 export function stepLater(world: World): void {
-  const b = ours(world).boats, l = b.later;
-  if (!l || jollyAt(world)) return;
-  if (l.then === "ashore") {
-    const p = soldiersOf(world);
-    if (!p || p.where !== "ashore" || soldiersGone(world) || !ferryLeft(world)) { delete b.later; return; }
-    delete b.later;
-    sendJolly(world, !p.place);
-    return;
+  const b = ours(world).boats;
+  for (const l of [b.later, b.laterToo]) {
+    if (!l || workAt(world, l.boat) || (l.then === "ashore" && wantedForAnchor(world, l.boat))) continue; // the anchor first
+    setLater(b, l.boat);
+    if (l.then === "ashore") {
+      const p = soldiersOf(world);
+      if (p && p.where === "ashore" && !soldiersGone(world) && ferryLeft(world)) sendShuttle(world, l.boat, !p.place);
+    } else if (l.then !== "stowed") leftAfloat(world, l.boat, l.then);
+    else if (l.boat === LAUNCH) hoistFromSide(world, l.boat);
   }
-  delete b.later;
-  if (l.then !== "stowed") leftAfloat(world, l.boat, l.then);
+}
+/** The launch, home to be hoisted in: it is the work of the yard tackles, and she is not at her davits at once as the jolly boat is. */
+function hoistFromSide(world: World, id: string): void {
+  leftAfloat(world, id, "alongside");
+  const b = ours(world).boats;
+  setHoistIn(b, [...toHoistIn(b).filter((x) => x !== id), id]);
+}
+/** The launch done with the soldiers, and nothing more wanted of her: she drops astern on her painter, for nobody has ordered her in. */
+export function launchDone(world: World): void {
+  if (!workAt(world, LAUNCH) && afloatAtWork(world, LAUNCH)) leftAfloat(world, LAUNCH, "tow");
 }
 
-/** What the jolly boat is about at her work (after "the jolly boat is"); null when she is at none. */
-export function jollyDoing(world: World): string | null {
-  const g = world.channel?.guide;
+/** What the jolly boat or the launch is about at her work (after "the jolly boat is"); null when she is at none. */
+export function workDoing(world: World, id: string): string | null {
+  const g = id === JOLLY ? world.channel?.guide : undefined;
   switch (g?.stage) {
     case "lowering": return `being manned, to go ${g.want === "lie" ? "down to the bar with the lantern" : "ahead of us with the lantern"}`;
     case "going": return `pulling ${g.want === "lie" ? "down to the bar" : "to her place ahead of us"}, and will show her light when she's there`;
@@ -164,16 +178,21 @@ export function jollyDoing(world: World): string | null {
     case "coming": return "on her way back to us";
     default: break;
   }
-  const p = soldiersOf(world), b = p?.ferried?.jolly;
+  const p = soldiersOf(world), b = shuttleOf(p?.ferried, id);
+  if (b?.tackles) return `${waitsFor(ours(world).boats, id) ? "waiting her turn at the tackles" : `being hoisted out${minutesTo(boatWorkInHand(ours(world).boats)?.left)}`}, to go in for the soldiers`;
   switch (b?.stage) {
     case undefined: return null;
-    case "lowering": return world.t >= b!.until! && !b!.early && fourEmbark(world) ? "alongside and manned, to go in for the soldiers when the cutter's away" : `being ${jollyAfloat(world) ? "manned" : "lowered and manned"}, to go in for the soldiers`;
+    case "lowering": return world.t >= b!.until! && !b!.early && fourEmbark(world) ? "alongside and manned, to go in for the soldiers when the cutter's away" : `being ${afloatAtWork(world, id) ? "manned" : "lowered and manned"}, to go in for the soldiers`;
     case "in": return p!.place ? "pulling in to the beach for the soldiers" : b!.waits ? "lying off the beach till the soldiers come down to it" : "pulling in, to lie off the beach till the soldiers come down to it";
     case "loading": return "at the beach, taking the soldiers in";
     case "out": return `coming off to us${b!.load ? `, with ${numberWords(b!.load)} of them in her` : ""}`;
     case "emptying": return "alongside, and her people coming up the side";
   }
 }
+
+export const jollyDoing = (world: World): string | null => workDoing(world, JOLLY);
+/** ", four minutes yet"; nothing where it is not known. */
+const minutesTo = (s?: number): string => { const n = s === undefined ? 0 : Math.max(1, Math.round(s / 60)); return n ? `, ${n === 1 ? "a minute" : `${numberWords(n)} minutes`} yet` : ""; };
 
 /** What is to be done with a boat after what she is at now, as the captain last ordered (", to be hoisted in when she's alongside"); "" for nothing. */
 export function nextFor(world: World, id: string): string {
@@ -189,11 +208,12 @@ export function nextFor(world: World, id: string): string {
   if (b.seatAfter?.boat === id) return `, and ${party(b.seatAfter.party)} to get down into her as soon as she's alongside`;
   const bar = id === JOLLY ? soldiersOf(world)?.ferried?.jolly?.then : undefined;
   if (bar === "lie" || bar === "lead") return `, to go ${bar === "lie" ? "down to the bar" : "ahead of us"} with the lantern when she's back`;
-  if (b.later?.boat === id) switch (b.later.then) {
+  switch (laterOf(b, id)?.then) {
     case "ashore": return ", to go in for the soldiers when she's back";
     case "tow": return ", to be veered astern when she's back";
     case "stowed": return ", to be hoisted in when she's back";
     case "alongside": return ", to lie alongside when she's back";
+    default: break;
   }
   return "";
 }

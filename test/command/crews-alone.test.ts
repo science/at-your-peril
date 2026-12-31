@@ -37,6 +37,15 @@ describe("with their crews alone", () => {
   });
 });
 
+describe("the launch with the others (T289)", () => {
+  const boats = (line: string) => read(line).map((x) => (x as { kind: string; boat: string }).kind === "take-off" ? (x as { boat: string }).boat : JSON.stringify(x));
+  it.each(["send all the boats for the soldiers", "send every boat for the soldiers", "send all three boats in to fetch the soldiers", "bring off the soldiers with all the boats", "send all the boats in without the passengers",
+    "send the launch, the cutter and the jolly boat for the soldiers"])("all three: %s", (line) => { expect(boats(line)).toEqual(["first-cutter", "jolly-boat", "launch"]); });
+  it.each(["send both boats for the soldiers", "send both boats in without the passengers"])("both are the two smaller: %s", (line) => { expect(boats(line)).toEqual(["first-cutter", "jolly-boat"]); });
+  it.each(["send the launch for the soldiers", "use the launch for the soldiers", "send the launch in for the soldiers", "send the launch in to wait for the soldiers"])("the launch alone: %s", (line) => { expect(boats(line)).toEqual(["launch"]); });
+  it.each(["launch the boats", "launch the cutter"])("and to launch a boat is to put her in the water: %s", (line) => { expect(words(line)).not.toMatch(/take-off|"launch"/); });
+});
+
 describe("sent to wait, and sent for the soldiers", () => {
   it.each([["send the cutter to the cove and have her lie off till the soldiers come down", "first-cutter"], ["row the jolly boat to the cove and have her wait there", "jolly-boat"], ["send the cutter in and let her wait for the soldiers", "first-cutter"]])("%s", (line, boat) => {
     expect(read(line)).toEqual([expect.objectContaining({ kind: "take-off", boat })]);

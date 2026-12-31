@@ -274,6 +274,8 @@ export const FINDINGS = {
   "call-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
   // Time in hand before their light, and the jolly boat still aboard (boats-ready.ts): once in the night.
   "boats-ready": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity },
+  // The cutter cast off with the four, and the launch idle (launch-offer.ts): once in the night.
+  "launch-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
   // The boat alongside, and nothing to wait for but the light (seats.ts): the passengers down into her now. Once in the night.
   "seats-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity },
   "stand-in-offered": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },

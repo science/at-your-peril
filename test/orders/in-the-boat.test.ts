@@ -13,7 +13,7 @@ const boatSeen = (w: World, id: string) => captainFrame(w).things.find((t) => t.
 const steps = (s: Session, minutes: number, done: () => boolean, look: () => void) => { for (let i = 0; i < minutes * 12 && !done(); i++) { say(s, "wait 0.0834"); look(); } expect(done()).toBe(true); };
 
 describe("who is in a boat beside her crew", () => {
-  it("the soldiers get into the jolly boat one after another, are six on the way off, and go up the side one after another", () => {
+  it("the soldiers get into the jolly boat one after another, are nine on the way off, and go up the side one after another", () => {
     const { s, w } = inPool(at(16, 30));
     Object.assign(four(w), { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.place = "cove";
     say(s, "send the jolly boat for the soldiers");
@@ -22,8 +22,8 @@ describe("who is in a boat beside her crew", () => {
     steps(s, 30, () => j()?.stage === "loading", () => expect(now()).toBe(0));
     steps(s, 5, () => j()?.stage === "out", () => { if (j()?.stage === "loading") { filling.push(now()); const g = boatSeen(w, "jolly-boat")?.boat; if (g?.getting) getting.add(`${g.getting} ${g.who}`); } });
     expect(new Set(filling).size).toBeGreaterThan(4); expect(filling).toEqual([...filling].sort((a, b) => a - b)); expect(getting).toEqual(new Set(["in soldiers"]));
-    steps(s, 30, () => j()?.stage === "emptying", () => { if (j()?.stage === "out") expect(now()).toBe(6); });
-    steps(s, 6, () => soldiersOf(w)!.ferried!.aboard === 6, () => { if (j()?.stage === "emptying") emptying.push(now()); });
+    steps(s, 30, () => j()?.stage === "emptying", () => { if (j()?.stage === "out") expect(now()).toBe(9); });
+    steps(s, 6, () => soldiersOf(w)!.ferried!.aboard === 9, () => { if (j()?.stage === "emptying") emptying.push(now()); });
     expect(new Set(emptying).size).toBeGreaterThan(4); expect(emptying).toEqual([...emptying].sort((a, b) => b - a));
   }, 120_000);
 

@@ -16,8 +16,8 @@ import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
 import { hisLine, LINE, lineFirst } from "./to-the-line.ts";
 import { boatName } from "./boats.ts";
-import { ferryLeft, JOLLY, soldiersGone, soldiersOf, tripsTillGone } from "./ferry.ts";
-import { backWithFour, tripsFor } from "./trips.ts";
+import { atFerry, ferryLeft, JOLLY, LAUNCH, shuttles, soldiersGone, soldiersOf, tripsTillGone } from "./ferry.ts";
+import { backWithFour, sendThem, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { setTowards } from "./tide-set.ts";
@@ -91,8 +91,9 @@ function fromOutside(world: World): LevelStep | null {
 /** Which boats are at the ferrying, and which lies idle that might be. "The boats are" was said with the cutter empty alongside (T284). */
 function atTheWork(world: World): string {
   const f = soldiersOf(world)!.ferried!, cls = ours(world).cls;
-  if (f.boat && f.jolly) return "The boats are";
-  const at = f.boat ?? JOLLY, idle = tripsFor(world)?.boats.find((b) => b.id !== at && (b.trips ?? 1) > 0);
+  if ((f.boat ? 1 : 0) + shuttles(f).length > 1) return "The boats are";
+  // Of the launch on the booms he speaks at one moment (launch-offer.ts), and not here.
+  const at = f.boat ?? shuttles(f)[0] ?? JOLLY, idle = tripsFor(world)?.boats.find((b) => b.id !== at && b.id !== LAUNCH && (b.trips ?? 1) > 0);
   return idle ? `The ${idle.name} lies idle, and could be sent for the soldiers too. The ${boatName(cls, at)} is` : `The ${boatName(cls, at)} is`;
 }
 
@@ -188,35 +189,35 @@ export function channelStep(world: World): LevelStep | null {
     const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world), time = tripsFor(world)?.boats.filter((b) => b.trips) ?? [];
     const lies = channelStage(world) === "offing" || (outsideTheBar(world) && !!me.crew.moored);
     // Out by the channel with a boat in yet for them: she is not to sail away from it.
-    const atIt = men?.where === "ashore" && left > 0 && !!(f!.boat || f!.jolly || onErrand(world, "take-off"));
+    const atIt = men?.where === "ashore" && left > 0 && !!(atFerry(f) || onErrand(world, "take-off"));
     if (atIt && lies && !sand && !me.crew.moored && me.crew.manoeuvre?.kind !== "heave-to" && !me.stopping && me.ship.u >= 0.5) return byTheLine(me.ship).along > WELL_OUT ? { aim: `She is over the bar. Hold on ${out} till she is clear of the sands, and lie to there for the boats.` }
       : { aim: "She is over the bar, and clear of the sands: take the way off her, and lie to for the boats.", remind: "We're clear of the sands, sir, and the boats are coming out after us. Shall we heave to for them? (heave to)" };
     if (lies && !sand && men?.where === "ashore" && left && soldiersGone(world)) return { aim: `The boats are out yet with the last of ${men.name}. Wait for them, and then stand out to sea.` };
-    if (lies && !sand && men?.where === "ashore" && left && (f!.boat || f!.jolly)) return { aim: `The boats are bringing off a load of ${men.name}. There will be no water for another after it: then stand out to sea.` };
+    if (lies && !sand && men?.where === "ashore" && left && atFerry(f)) return { aim: `The boats are bringing off a load of ${men.name}. There will be no water for another after it: then stand out to sea.` };
     if (lies && !sand && men?.where === "ashore" && time.length && me.ship.u < 0.5) return {
       aim: `Bring off a load of ${men.name} from here, while there is water for a boat to come to them. Then stand out to sea.`,
-      remind: `The soldiers are on the beach, sir, and there's water yet for the boats to bring some of them off from here. It's ${aboutWords(time[0]!.takes)} there and back. Shall we send for them? (send both boats for the soldiers; or stand out to sea)`,
-      yes: "send both boats for the soldiers", task: true,
+      remind: `The soldiers are on the beach, sir, and there's water yet for the boats to bring some of them off from here. It's ${aboutWords(time[0]!.takes)} there and back. Shall we send for them? (${sendThem(world)}; or stand out to sea)`,
+      yes: sendThem(world), task: true,
     };
     // Those yet on the beach are not passed over (T277).
     const lost = men?.where === "ashore" && !f!.left && left > 0 ? " There's no time from here for a boat to come to the soldiers who are left before the water goes from that beach." : "";
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: `The four are ashore, sir, and she's clear of the sands.${lost} There's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)` };
     // On the sand with men yet on the beach: the boats float where she does not, and nobody said so (played on the page, 2026-12-29).
-    if (sand && !sand.lifts && men?.where === "ashore" && left && !f!.held && !f!.boat && !f!.jolly && tripsFor(world)?.boats.some((b) => tripsTillGone(world, b.takes, b.id) > 0)) return {
+    if (sand && !sand.lifts && men?.where === "ashore" && left && !f!.held && !atFerry(f) && tripsFor(world)?.boats.some((b) => tripsTillGone(world, b.takes, b.id) > 0)) return {
       aim: `She is on the sand till the morning tide. Bring off ${men.name} meanwhile, ${countWords(left)} of them: the boats float where she does not.`,
-      remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are on the beach, sir, ${countWords(left)} of them, and the boats can go in from where she lies, sand or no sand. Shall we send for them? (send both boats for the soldiers)`, task: true,
+      remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are on the beach, sir, ${countWords(left)} of them, and the boats can go in from where she lies, sand or no sand. Shall we send for them? (${sendThem(world)})`, task: true,
     };
     if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `${staysOn(world)}${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}.${inMorning(world) ? "" : world.channel?.night?.readied ? " The first lieutenant has it in hand to heave her off then." : " The first lieutenant will see to her for it at your word."}` };
     // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
     const weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh), leaves = atIt && (f!.outside || weighing);
-    if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && (f!.boat || f!.jolly)) && me.crew.moored && !shut && !leaves) {
-      if (f!.boat || f!.jolly) return withTide(world, { aim: `${atTheWork(world)} bringing off ${men.name}, ${countWords(left)} to come. ${turning ? `Keep the sweeps to her head meanwhile${guideAway(world) ? "" : ", and have the jolly boat back in time to go down to the bar with a light"}` : `Have her head turned to ${out} meanwhile${guideAway(world) ? "" : ", and the jolly boat back in time to go down to the bar with a light"}`}.` });
+    if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && atFerry(f)) && me.crew.moored && !shut && !leaves) {
+      if (atFerry(f)) return withTide(world, { aim: `${atTheWork(world)} bringing off ${men.name}, ${countWords(left)} to come. ${turning ? `Keep the sweeps to her head meanwhile${guideAway(world) ? "" : ", and have the jolly boat back in time to go down to the bar with a light"}` : `Have her head turned to ${out} meanwhile${guideAway(world) ? "" : ", and the jolly boat back in time to go down to the bar with a light"}`}.` });
       // One trip more and no other: another matter than when there was time for several, and he is told of it once, whatever he said to that.
       const trips = Math.max(0, ...(tripsFor(world)?.boats.map((b) => b.trips ?? Infinity) ?? [])), last = trips === 1, aim = `Bring off ${men.name} from the beach, ${countWords(left)} of them, ${last ? "as many as one trip will hold" : "in as many trips as the tide allows"}.`;
       return withTide(world, {
         aim, task: true, ...(last ? { atOnce: true as const } : {}),
         remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are to be brought off, sir, ${countWords(left)} of them, and ${last ? "there's time for one trip more, and no other, before the bar shuts" : "every trip is twenty minutes"}. Shall we send the boats? (bring off the soldiers; send the jolly boat for the soldiers)`,
-        ...(guideAway(world) ? {} : { yes: "send both boats for the soldiers" }),
+        ...(guideAway(world) ? {} : { yes: sendThem(world) }),
       });
     }
     // Over the bar already, though not yet in the clear.

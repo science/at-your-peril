@@ -21,10 +21,18 @@ const FRIENDS = "(?:(?:our|their|his|those|any) )*(?:friends|royalists|soldiers|
 const MEETS = new RegExp(`(?: |^)(?:(?:to|and|go|then) )*(?:(?:meet|find|look for|search for|make contact with|get in touch with|speak to|speak with|hail|contact)(?: with)? ${FRIENDS}|see (?:if|whether) ${FRIENDS} (?:are|have|is))(?: (?:there|come|down|on beach|at (?:beach|cove)|on shore|waiting|ashore|yet))*(?= |$)`);
 
 /** What a boat sent in may be told besides, and nothing else. */
-const OF_IT = new Set(("send take launch pull row go goes going get have let order tell to in into ashore both of all our boat boats cutter jolly now at once beach cove shore and then for soldiers royalists men frenchmen "
+const OF_IT = new Set(("send take launch pull row go goes going get have let order tell to in into ashore both of all our boat boats cutter jolly launch now at once beach cove shore and then for soldiers royalists men frenchmen "
   + "is are away off shove over down early ahead lie lies wait waits there till until they come fetch bring will can shall should must her be with mr lisle straight again on").split(" "));
-const BOTH = /\bboth\b|\bboats\b|\bcutter\b.*\bjolly\b|\bjolly\b.*\bcutter\b/, NAMED = /\b(?:boats?|cutter|jolly|lisle|both)\b/, PULLS = /\b(?:shove|pull|row)\b/;
-const boatsIn = (said: string): string[] => (BOTH.test(said) ? ["cutter", "jolly boat"] : /\bjolly\b/.test(said) ? ["jolly boat"] : ["cutter"]);
+const BOTH = /\bboth\b|\bboats\b|\bcutter\b.*\bjolly\b|\bjolly\b.*\bcutter\b/, NAMED = /\b(?:boats?|cutter|jolly|lisle|both)\b|(?<=\S )launch\b/, PULLS = /\b(?:shove|pull|row)\b/;
+/** All of them, or the launch by name: as a word for putting a boat in the water it begins the order. */
+const EVERY = /\ball (?:of )?(?:our )?boats\b/, LAUNCHES = /(?<=\S )launch\b/;
+/** The launch first if she is in the water, for she leaves the boat rope to the cutter; or else last, for she takes longest to get out. */
+function boatsIn(said: string, ctx: ParseContext): string[] {
+  const two = BOTH.test(said) ? ["cutter", "jolly boat"] : /\bjolly\b/.test(said) ? ["jolly boat"] : ["cutter"], every = EVERY.test(said) && (ctx.carries ?? ["launch"]).includes("launch");
+  if (!every && !LAUNCHES.test(said)) return two;
+  const rest = every ? ["cutter", "jolly boat"] : [...(/\bcutter\b/.test(said) ? ["cutter"] : []), ...(/\bjolly\b/.test(said) ? ["jolly boat"] : [])];
+  return ctx.ours?.boats.includes("launch") ? ["launch", ...rest] : [...rest, "launch"];
+}
 
 const BOATS = "(?:(?:both|all|our|2|of) )*(?:boats|cutter and(?: our)? jolly boat|jolly boat and(?: our)? cutter|cutter|jolly boat|boat)|both";
 const THERE = "(?:in|ashore|over|to|beach|shore|cove|now|there)";
@@ -46,9 +54,9 @@ export function crewsAlone(text: string, ctx: ParseContext): string[] | null {
   const share = SHARED.exec(said);
   if (share && share[1] !== share[3]) return [errand(share[1]!, share[2]!), errand(share[3]!, share[4]!)];
   const wait = TO_WAIT.exec(said);
-  if (wait) return boatsIn(wait[1]!).map((b) => `send the ${b} in to wait for the soldiers`);
+  if (wait) return boatsIn(wait[1]!, ctx).map((b) => `send the ${b} in to wait for the soldiers`);
   let rest = said, out = false;
   for (const re of [MEETS, ...LEFT_OUT]) { const cut = rest.replace(re, " ").trim(); if (cut !== rest) { rest = cut; out = true; } }
   if (!out || !rest || !(NAMED.test(rest) || PULLS.test(rest)) || !rest.split(/\s+/).every((w) => OF_IT.has(w))) return null;
-  return boatsIn(rest).map((b) => `send the ${b} in without the passengers`);
+  return boatsIn(rest, ctx).map((b) => `send the ${b} in without the passengers`);
 }

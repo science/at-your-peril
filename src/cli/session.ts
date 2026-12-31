@@ -100,7 +100,7 @@ import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, CALM, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { raidOpen, runsOn, runsPast, withinPull } from "../orders/run-on.ts";
-import { ferryLeft, onBeach, soldiersOf } from "../orders/ferry.ts";
+import { ferryLeft, onBeach, shuttleOf, shuttles, soldiersOf } from "../orders/ferry.ts";
 import { tripsFor } from "../orders/trips.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, takeOver, takesOver, type BelayAsk } from "./belay.ts";
@@ -1257,8 +1257,9 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
           deckSaid.push(...turned);
           continue;
         }
-        const open = world.officers.inquiry, both = open?.facts.both, said = carryOutDeck(world, a);
-        if (open && !both && open.facts.both) deckSaid.pop(); // asked of the one boat, and now of the two: one question (asksBeforeLight)
+        const asked = () => { const p = world.officers.inquiry?.proposal; return p?.kind === "send-early" ? p.also?.length ?? 0 : 0; };
+        const open = world.officers.inquiry, had = asked(), said = carryOutDeck(world, a);
+        if (open && world.officers.inquiry === open && asked() > had) deckSaid.pop(); // asked of the one boat, and now of the others too: one question (asksBeforeLight)
         // The order does what an officer has just asked about: it is his answer (T193). Refused, the question stands.
         if (open && !open.orders && world.officers.inquiry === open && settles(a, open.proposal) && said.some((l) => DONE.test(l))) closeInquiry(world);
         deckSaid.push(...said);
@@ -1417,10 +1418,10 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       s.boatLeft = true;
       return [...deckSaid, spoken("first-lieutenant", "The jolly boat's pulling after us yet, sir, with five men in her. Shall we leave them? (heave to picks them up; stand out to sea leaves them, and ends the night)")];
     }
-    const jolly = soldiersOf(world)?.ferried?.jolly;
+    const at = shuttles(soldiersOf(world)?.ferried)[0], jolly = at && shuttleOf(soldiersOf(world)!.ferried, at);
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && jolly && !s.boatLeft) {
       s.boatLeft = true;
-      return [...deckSaid, spoken("first-lieutenant", `The jolly boat's not back yet, sir${jolly.load ? `, and she has ${countWords(jolly.load)} of the soldiers in her` : ""}. Shall we leave her? (stand out to sea leaves her, and ends the night; next waits for her)`)];
+      return [...deckSaid, spoken("first-lieutenant", `The ${boatName(ours(world).cls, at!)}'s not back yet, sir${jolly.load ? `, and she has ${countWords(jolly.load)} of the soldiers in her` : ""}. Shall we leave her? (stand out to sea leaves her, and ends the night; next waits for her)`)];
     }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && errandBoat(world) && !s.boatLeft) {
       s.boatLeft = true;
@@ -1795,7 +1796,7 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
   },
   "early-for-men": {
     say: ["send her in", "keep her here"],
-    yes: /^(?:yes )?(?:(?:send|let) (?:her|it|them(?: both)?|both(?: of them)?|the (?:boats?|cutter|jolly boat))(?: go)?(?: in)?(?: now| all the same| anyway)?|(?:go |let her )?(?:in |go )?(?:all the same|anyway|and wait)|(?:she'?s|she is) to (?:go|wait)(?: .*)?)$/,
+    yes: /^(?:yes )?(?:(?:send|let) (?:her|it|them(?: both| all)?|(?:both|all)(?: of them)?|the (?:boats?|cutter|jolly boat|launch))(?: go)?(?: in)?(?: now| all the same| anyway)?|(?:go |let her )?(?:in |go )?(?:all the same|anyway|and wait)|(?:she'?s|she is) to (?:go|wait)(?: .*)?)$/,
     no: /^(?:no )?(?:keep her(?: here)?|(?:we'?ll |let'?s )?wait(?: .*)?|not yet)$/,
     when: () => true,
   },
@@ -1879,8 +1880,9 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   // Called when their light shows (call-offer.ts): it is "wait for the light", said for him.
   if (asked?.kind === "call-offered" && answer === "yes") return waitFor(s, { kind: "wait-for", what: "light" });
   // A boat for the soldiers before anybody has shown (2026-12-29): yes sends her in to wait for them.
-  if (asked?.kind === "early-for-men" && asked.proposal.kind === "send-early") return drain(s, answer === "yes" ? [asked.proposal.order, ...(asked.proposal.also ? [asked.proposal.also] : [])].flatMap((x) => carryOutDeck(world, { ...x, ...(asked.facts.four ? { without: true as const } : {}) } as typeof x))
+  if (asked?.kind === "early-for-men" && asked.proposal.kind === "send-early") return drain(s, answer === "yes" ? [asked.proposal.order, ...(asked.proposal.also ?? [])].flatMap((x) => carryOutDeck(world, { ...x, ...(asked.facts.four ? { without: true as const } : {}) } as typeof x))
     : [spoken("first-lieutenant", `Aye aye, sir. ${asked.facts.both ? "They'll stay as they are" : "She'll stay as she is"} till they show.`)]);
+  if (asked?.kind === "launch-offered" && answer === "yes" && asked.proposal.kind === "send-early") return drain(s, carryOutDeck(world, asked.proposal.order));
   // The light not seen (T187, 2): not to wait carries out the order he gave; to wait keeps it till the light shows (T247).
   if (asked?.kind === "no-light" && asked.proposal.kind === "wait-for-light") {
     if (answer === "no" && world.service) world.service.lightAsked = true;
@@ -2034,7 +2036,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // Among the French fleet by night he waits for what is seen, not for a course to be steadied on or a sail set (the-false-lights.md).
     if (rest[0] === undefined && ((world.nightFleet && !world.nightFleet.ended) || (world.sortie && !world.sortie.watch.over))) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
-    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || soldiersOf(world)?.ferried?.jolly || anchorInHand(world) || (world.service && !world.service.ended)) return rest[0] !== undefined ? compress(s, Number(rest[0]) * 60, true) : runOn(s);
+    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || shuttles(soldiersOf(world)?.ferried).length || anchorInHand(world) || (world.service && !world.service.ended)) return rest[0] !== undefined ? compress(s, Number(rest[0]) * 60, true) : runOn(s);
     s.askedNext = true;
     // Typed again from habit, it is no answer (the rule of 2026-12-03), and he says what is (T187, 8).
     // The night's work done, there is nothing to wait for but the run out to sea (T226).
@@ -2428,7 +2430,7 @@ function status(s: Session): string[] {
 
 /** The night's work over, however it went, no boat still away, and the ship free to go: standing out ends it (T187, 3). */
 function nightDone(world: World): boolean {
-  return !!world.service?.ended && !errandBoat(world) && !soldiersOf(world)?.ferried?.jolly && !ours(world).ship.aground;
+  return !!world.service?.ended && !errandBoat(world) && !shuttles(soldiersOf(world)?.ferried).length && !ours(world).ship.aground;
 }
 
 /** The night's work over, however it went, and the ship fast ashore: nothing more is to be done of it tonight (T218). */
@@ -2492,7 +2494,8 @@ function shipLost(s: Session, how: "filled" | "daylight"): string[] {
 function leftUndone(world: World): string[] {
   const boat = errandBoat(world), sv = world.service;
   if (boat) return [spoken("first-lieutenant", `The ${boatName(ours(world).cls, boat.id)}'s not back to us, sir.`)];
-  if (soldiersOf(world)?.ferried?.jolly) return [spoken("first-lieutenant", "The jolly boat's not back to us, sir.")];
+  const works = shuttles(soldiersOf(world)?.ferried)[0];
+  if (works) return [spoken("first-lieutenant", `The ${boatName(ours(world).cls, works)}'s not back to us, sir.`)];
   if (!sv || sv.ended) return [];
   if (sv.how === "take-off") return [spoken("first-lieutenant", "We've not got them off yet, sir.")];
   return [spoken("first-lieutenant", `We've ${world.shoreParties?.find((p) => p.id === sv.party)?.name ?? "them"} aboard still, sir. (${oneNight(world) ? "call off the landing gives it up: there is no other night" : "come back tomorrow leaves it for tonight"})`)];

@@ -85,7 +85,7 @@ describe("the boats told to come out to her", () => {
     expect(say(s, "what do I do now?")).not.toMatch(/outside/);
     const told = say(s, "send both boats for one more load and meet them outside the bar");
     expect(told).toMatch(/dark/); expect(told).toMatch(/no light/);
-    expect(told).toMatch(/sixteen/); expect(told).toMatch(/six/);
+    expect(told).toMatch(/thirteen/); expect(told).toMatch(/nine/);
     expect(told).not.toMatch(/ask you again|I don't understand|bar shuts/);
     expect(boatOfficerOf(boatVessel(s.clock.world, "first-cutter"))?.duty).toBe("landing");
     expect(say(s, "weigh anchor")).not.toMatch(/not back yet|belay weighing/);
@@ -175,7 +175,7 @@ function pastTheBar(along: number): Session {
   return s;
 }
 // Seed 2, both boats from the first (2026-12-28): the ship swung to her anchor outside, the way straight to her looked clear for a moment, and the cutter left the channel and went
-// round and round in the pool with sixteen men in her till the ebb left her dry.
+// round and round in the pool with thirteen men in her till the ebb left her dry.
 describe("a boat coming out to a ship that lies outside the sands", () => {
   it("keeps to the pilot's channel till she is over the bar, however the ship swings", () => {
     const s = goingOut(-2280), w = s.clock.world, cutter = boatVessel(w, "first-cutter")!, o = boatOfficerOf(cutter)!, wrong: string[] = [];
@@ -223,11 +223,11 @@ function played(first: string[], done: (w: World) => boolean): { w: World; said:
 describe("played from the pool", () => {
   // Whole nights, four of them each way: scripts/channel-smart-way.ts, and the figures in the-pilots-channel.md. It is won here: a load up the side outside, and the boat away again.
   it("the ship out over the bar, she has a load more than by weighing first, and there is no water by then to go in for another", () => {
-    const smart = played(["send the cutter for one more load and meet her outside the bar", "weigh anchor"], (w) => aboard(w) >= 32), t = smart.w.t;
-    expect(aboard(smart.w)).toBe(32); expect(outsideTheBar(smart.w)).toBe(true); expect(ours(smart.w).ship.aground).toBeFalsy();
+    const smart = played(["send the cutter for one more load and meet her outside the bar", "weigh anchor"], (w) => aboard(w) >= 26), t = smart.w.t;
+    expect(aboard(smart.w)).toBe(26); expect(outsideTheBar(smart.w)).toBe(true); expect(ours(smart.w).ship.aground).toBeFalsy();
     expect(boatOfficerOf(boatVessel(smart.w, "first-cutter"))?.duty).not.toBe("landing"); expect(smart.said.match(/waist/g)).toHaveLength(1);
     expect(smart.said).not.toMatch(/taken the ground|got no nearer|run down to her/);
     const told = played(["weigh anchor"], (w) => w.t >= t);
-    expect(aboard(told.w)).toBe(16);
+    expect(aboard(told.w)).toBe(13);
   }, 240_000);
 });

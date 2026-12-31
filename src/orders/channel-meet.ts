@@ -34,6 +34,6 @@ export function meetOutside(world: World): Meets {
   if (four) f.toldFour = true;
   delete f.held;
   const jolly = f.jolly && !f.jolly.then;
-  const away = boatsAway(world), near = [...(ours(world).boatRope ? [boatName(ours(world).cls, ours(world).boatRope!.vessel)] : []), ...(guideAway(world) ? [] : ["jolly boat"])].filter((n) => !away.includes(n));
+  const away = boatsAway(world), near = [...(ours(world).boatRope ? [boatName(ours(world).cls, ours(world).boatRope!.vessel)] : []), ...(guideAway(world) ? [] : ["jolly boat"]), ...(f.launch ? ["launch"] : [])].filter((n, i, all) => !away.includes(n) && all.indexOf(n) === i);
   return { ok: true, ...(four ? { four: true as const } : {}), nm: Math.hypot(at.x - to.x, at.y - to.y) / NAUTICAL_MILE, away, near, night: lightsShow(lightNow(world)), dark: !!jolly && !guideAway(world) };
 }

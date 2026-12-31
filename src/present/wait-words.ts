@@ -8,7 +8,7 @@ import { boatName } from "../orders/boats.ts";
 import { momentOf } from "../orders/clarity.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { moonAnswer } from "../orders/master-asks.ts";
-import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
+import { atFerry, ferryLeft, shuttles, soldiersOf } from "../orders/ferry.ts";
 import { mayComeAgain, whyNotAnotherNight } from "../orders/surf-counsel.ts";
 import { ours, type World } from "../orders/world.ts";
 import { waitLook, type WaitLook, type WaitThing } from "../orders/waits.ts";
@@ -92,8 +92,8 @@ export function thingLooked(world: World, what: WaitThing, told?: number): strin
 
 /** "the cutter's back", "both boats are back, and have done with the soldiers". */
 function boatsNamed(world: World): string {
-  const f = soldiersOf(world)?.ferried, b = errandBoat(world), both = !!f?.jolly && (!!b || !!f.boat), ferrying = ferryLeft(world) > 0 && (!!f?.jolly || !!f?.boat);
-  const who = both ? "both boats are back" : f?.jolly || (!b && !f?.boat && world.channel?.guide?.stage === "coming") ? "the jolly boat's back" : b ? `the ${boatName(ours(world).cls, b.id)}'s back` : f?.boat ? `the ${boatName(ours(world).cls, f.boat)}'s back` : "the boat's back";
+  const f = soldiersOf(world)?.ferried, b = errandBoat(world), work = shuttles(f), n = work.length + (b || f?.boat ? 1 : 0), ferrying = ferryLeft(world) > 0 && atFerry(f);
+  const who = n > 2 ? "all the boats are back" : n > 1 ? "both boats are back" : work[0] ? `the ${boatName(ours(world).cls, work[0])}'s back` : (!b && !f?.boat && world.channel?.guide?.stage === "coming") ? "the jolly boat's back" : b ? `the ${boatName(ours(world).cls, b.id)}'s back` : f?.boat ? `the ${boatName(ours(world).cls, f.boat)}'s back` : "the boat's back";
   return ferrying ? `${who} and done with the soldiers` : who;
 }
 

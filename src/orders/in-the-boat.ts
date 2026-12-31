@@ -4,7 +4,7 @@
  */
 import { boatOfficerOf, emptiesSlower } from "./boat-officer.ts";
 import { boatInPlace } from "./boats.ts";
-import { JOLLY, soldiersOf } from "./ferry.ts";
+import { shuttleOf, soldiersOf } from "./ferry.ts";
 import { partyOf, PER_HEAD } from "./landing.ts";
 import { seatedIn } from "./seats.ts";
 import type { Vessel, World } from "./world.ts";
@@ -18,7 +18,7 @@ export function inHer(world: World, v: Vessel): InHer {
   const o = boatOfficerOf(v), f = soldiersOf(world)?.ferried, l = o?.landing, each = PER_HEAD.armed;
   const soldiers = (count: number, getting?: "in" | "out"): InHer => ({ count, ...(count || getting ? { who: "soldiers" as const } : {}), ...(getting ? { getting } : {}) });
   if (o?.duty === "at-work") {
-    const b = v.id === JOLLY ? f?.jolly : undefined, load = (b ? b.load : o.work?.load) ?? 0;
+    const b = shuttleOf(f, v.id), load = (b ? b.load : o.work?.load) ?? 0;
     if (b?.stage === "loading") return soldiers(load - togo(world, b.until ?? world.t, each, load), "in");
     if (b?.stage === "emptying") return soldiers(togo(world, b.until ?? world.t, each * emptiesSlower(world), load), "out");
     return soldiers(load);

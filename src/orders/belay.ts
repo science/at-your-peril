@@ -29,12 +29,12 @@ import { stopHeaving, tackleOf } from "./anchors.ts";
 import { aimAbout, ANCHORS, dropAim } from "./kept.ts";
 import { mooring } from "./moor.ts";
 import { turningToWeigh } from "./turn-first.ts";
-import { belayBoatWork, toHoistIn, waiting, type BoatBelayed } from "../crew/boats.ts";
+import { belayBoatWork, laterOf, toHoistIn, waiting, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { boatName, boatParty, boatVessel, forgetErrand } from "./boats.ts";
-import { giveUp, jollyAt } from "./boat-errand.ts";
+import { giveUp, workAt } from "./boat-errand.ts";
 import { officerOf } from "./boat-officer.ts";
-import { JOLLY, soldiersOf } from "./ferry.ts";
+import { shuttleOf, soldiersOf } from "./ferry.ts";
 import { seatedIn } from "./seats.ts";
 import { partyOf } from "./landing.ts";
 import { releaseParty } from "./parties.ts";
@@ -184,7 +184,7 @@ export function boatsInHand(world: World, named?: string): BoatInHand[] {
   return out;
 }
 
-/** What is to be done with a boat, as the thing to belay; null for one with nothing to stop. The jolly boat away at her work is called off it only by her name. */
+/** What is to be done with a boat, as the thing to belay; null for one with nothing to stop. The jolly boat or the launch away at her work is called off it only by her name. */
 function errandLabel(world: World, id: string, named: boolean): string | null {
   const v = ours(world), b = v.boats, the = `the ${boatName(v.cls, id)}`, rope = v.boatRope, o = officerOf(world, id), l = b.landAfter?.boat === id ? b.landAfter : null;
   const party = (x: string) => partyOf(world, x)?.name ?? "the party";
@@ -195,8 +195,9 @@ function errandLabel(world: World, id: string, named: boolean): string | null {
   if (s?.sent) return `landing ${s.party.name}`;
   if (s && s.going) return `getting ${s.party.name} ${s.going > 0 ? "down into" : "up out of"} ${the}`;
   if (b.seatAfter?.boat === id) return `getting ${party(b.seatAfter.party)} down into ${the}`;
-  if (b.later?.boat === id) return b.later.then === "ashore" ? `sending ${the} for the soldiers` : b.later.then === "tow" ? `veering ${the} astern` : b.later.then === "stowed" ? `hoisting in ${the}` : null;
-  const at = id === JOLLY ? jollyAt(world) : null, j = soldiersOf(world)?.ferried?.jolly, g = world.channel?.guide;
+  const next = laterOf(b, id);
+  if (next) return next.then === "ashore" ? `sending ${the} for the soldiers` : next.then === "tow" ? `veering ${the} astern` : next.then === "stowed" ? `hoisting in ${the}` : null;
+  const at = workAt(world, id), j = shuttleOf(soldiersOf(world)?.ferried, id), g = world.channel?.guide;
   if (at === "soldiers" && (j!.then === "lie" || j!.then === "lead")) return `sending ${the} to the bar`;
   if (at && (at === "soldiers" ? j!.stage === "lowering" || (named && !j!.then) : g!.stage === "lowering" || (named && g!.stage !== "coming"))) return at === "soldiers" ? `sending ${the} for the soldiers` : `sending ${the} to the bar`;
   if ((o?.duty === "in-tow" && o.towedBy === v.id && o.send) || (rope?.vessel === id && rope.to && (rope.via || o?.hauled))) return `hauling up ${the}`;
@@ -224,7 +225,7 @@ const BOAT_AFTER: Record<BoatBelayed, string | undefined> = {
 /** A boat's errand stopped (boat-errand.ts, `giveUp`): how she lies then. She is not hoisted in for it, nor sent. */
 function errandStopped(world: World, id: string): string {
   const v = ours(world), the = `the ${boatName(v.cls, id)}`, sat = seatedIn(world, id), up = giveUp(world, id, "nothing"), sits = seatedIn(world, id);
-  if (v.boats.later?.boat === id) return "She'll come back alongside.";
+  if (laterOf(v.boats, id)) return "She'll come back alongside.";
   if (up.includes("back")) return "She's clear of the water, sir: we'll put her back into it, and she'll lie alongside, manned.";
   if (officerOf(world, id)?.duty === "in-tow") return "She'll tow astern as she is.";
   if (boatVessel(world, id) && v.boatRope?.vessel !== id) return "She goes on with what she's at.";

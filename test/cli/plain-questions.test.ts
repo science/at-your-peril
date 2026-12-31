@@ -38,7 +38,7 @@ describe("how many trips can we make?", () => {
   it("in the pool: what each boat takes and how long, when we must weigh, and how many trips there is time for", () => {
     const s = inPool(at(17, 45)), said = say(s, "how many trips can we make?");
     expect(said).toMatch(/1st Lieut\.\)|first lieutenant/);
-    expect(said).toMatch(/The cutter takes sixteen at a time, sir, and is about [a-z-]+ minutes there and back; the jolly boat six, in about [a-z-]+ minutes\. To be out over the bar we must weigh by .* in the evening, and till then there's time for .* of the cutter and .* of the jolly boat\./);
+    expect(said).toMatch(/The cutter takes thirteen at a time, sir, and is about [a-z-]+ minutes there and back; the jolly boat nine, in about [a-z-]+ minutes; the launch nineteen, in about [a-z-]+ minutes\. To be out over the bar we must weigh by .* in the evening, and till then there's time for .* of the cutter, .* of the jolly boat and .* of the launch\./);
     const t = tripsFor(s.clock.world)!, can = t.boats.reduce((n, b) => n + b.trips! * b.holds, 0);
     expect(said).toMatch(can >= SOLDIERS ? /time enough for the hundred and twenty still to come/ : /at the most, and there are a hundred and twenty still to come/);
   });
@@ -50,7 +50,7 @@ describe("how many trips can we make?", () => {
   });
   it("from outside the sands: what it is from there, and what it would be from the pool", () => {
     const said = say(session(bay(), "pilots-channel"), "how many trips can we make?");
-    expect(said).toMatch(/From out here the cutter would be about two hours upon each trip, sir\. From the pool the cutter takes sixteen.*eight trips for the cutter alone/);
+    expect(said).toMatch(/From out here the cutter would be about two hours upon each trip, sir\. From the pool the cutter takes thirteen.*ten trips for the cutter alone/);
   });
   it("four passengers go in one, and the raid's party in one", () => {
     expect(say(session(cove(), "landing"), "how many trips can we make?")).toMatch(/One's enough, sir: they'll all go in the cutter together/);
@@ -60,11 +60,11 @@ describe("how many trips can we make?", () => {
 
 describe("how long will the boats take, and how many can they carry?", () => {
   it("the pull in, and when her officer would be looked for", () => expect(say(session(cove(), "landing"), "how long will the boats take?")).toMatch(/pull to the cove from here, sir.*If Mr Lisle went now in the cutter, I'd look for him back by .* in the evening/));
-  it("in the pool, there and back", () => expect(say(inPool(at(18)), "how long will the boats take?")).toMatch(/The cutter takes sixteen at a time, sir, and is about .* there and back; the jolly boat six/));
+  it("in the pool, there and back", () => expect(say(inPool(at(18)), "how long will the boats take?")).toMatch(/The cutter takes thirteen at a time, sir, and is about .* there and back; the jolly boat nine, in about .*; the launch nineteen/));
   it("as many as the errand itself puts in them", () => {
     const w = bay(), cls = ours(w).cls;
-    expect([holdsOf(cls, "first-cutter"), holdsOf(cls, "jolly-boat")]).toEqual([16, 6]);
-    expect(say(session(w, "pilots-channel"), "how many can the boats carry?")).toMatch(/The cutter sixteen, sir, beside her own people, and the jolly boat six\./);
+    expect([holdsOf(cls, "first-cutter"), holdsOf(cls, "jolly-boat")]).toEqual([13, 9]);
+    expect(say(session(w, "pilots-channel"), "how many can the boats carry?")).toMatch(/The launch nineteen, sir, beside her own people, the cutter thirteen, and the jolly boat nine\./);
     expect(say(session(erquy(), "raid"), "how many can the boats carry?")).toMatch(/The cutter forty, sir/);
   });
 });

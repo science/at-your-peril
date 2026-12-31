@@ -58,7 +58,7 @@ describe("the men on the beach", () => {
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.place = "cove";
     say(s, "bring off the soldiers");
     let said = ""; for (let i = 0; i < 40 && soldiersOf(w)!.ferried!.aboard === 0; i++) said += say(s, "wait 1");
-    expect(said).toMatch(/Sixteen of them up the side, sir, and a hundred and four on the beach yet.*M\. de Kergoat/s);
+    expect(said).toMatch(/Thirteen of them up the side, sir, and a hundred and seven on the beach yet.*M\. de Kergoat/s);
     w.t = barWater(w)!.until - GETTING_OUT - 1100; said = "";
     for (let i = 0; i < 40 && !soldiersOf(w)!.ferried!.held; i++) said += say(s, "wait 1");
     expect(said).toMatch(/we might not get the ship out.*M\. de Kergoat/s);

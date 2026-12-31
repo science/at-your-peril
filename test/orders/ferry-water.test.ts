@@ -54,7 +54,7 @@ describe("shut in with the boats at it", () => {
     const s = lying(at(18, 50)), w = s.clock.world; soldiersOf(w)!.ferried!.outside = true; // by his order, no boat is kept for the ship's tide
     let said = say(s, "send both boats for the soldiers"), dry = false;
     for (let i = 0; i < 80; i++) { said += `\n${say(s, "wait 1")}`; dry ||= w.ships.slice(1).some((v) => boatOfficerOf(v)?.landing?.dry !== undefined); }
-    expect(aboard(w)).toBeGreaterThanOrEqual(16); expect(dry).toBe(false);
+    expect(aboard(w)).toBeGreaterThanOrEqual(13); expect(dry).toBe(false);
     expect(count(said, /to(?: a man's| the) waist/)).toBe(1); expect(said).toMatch(/too little water now to bring a boat in.*drowned/); expect(said).toMatch(/leave them|be left/);
     expect(said).not.toMatch(/\bnine o'clock|by nine/);
     expect(soldiersGone(w)).toBe(true); expect(ferryLeft(w)).toBe(0); expect(soldiersOf(w)!.ferried!.boat).toBeUndefined(); expect(soldiersOf(w)!.ferried!.jolly).toBeUndefined();
@@ -106,14 +106,14 @@ describe("from outside the sands", () => {
     expect(step.remind).toMatch(/water for this trip, and for no other.*both.*about twenty/); expect(step.remind).not.toMatch(/nine|meet us|outside the bar/);
     say(s, step.yes!); if (w.officers.inquiry) say(s, "yes");
     const said = until(s, (x) => aboard(x) >= 22, 150);
-    expect(said).toMatch(/passengers landed.*sixteen of the soldiers in her/s); expect(said).toMatch(/Twenty-two of the royalists are coming off in the boats/); expect(said).toMatch(/Sixteen of them up the side, sir, and six to come in the boats yet/); expect(said).toMatch(/Kergoat has left|he has left|ninety-eight in the wood/); expect(said).toMatch(/midnight/);
+    expect(said).toMatch(/passengers landed.*thirteen of the soldiers in her/s); expect(said).toMatch(/Twenty-two of the royalists are coming off in the boats/); expect(said).toMatch(/Thirteen of them up the side, sir, and nine to come in the boats yet/); expect(said).toMatch(/Kergoat has left|he has left|ninety-eight in the wood/); expect(said).toMatch(/midnight/);
     expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(20, 0)); expect(count(said, /waist/)).toBeLessThanOrEqual(1);
     expect(say(s, "send both boats for the soldiers")).not.toMatch(/aye aye/); until(s, () => false, 30); expect(aboard(w)).toBe(22);
   }, 120_000);
   it("the cutter sent alone brings back hers only", () => {
     const s = lit(), w = s.clock.world; say(s, "answer with one light, and land the passengers"); if (w.officers.inquiry) say(s, "yes");
     until(s, (x) => aboard(x) > 0, 150); until(s, () => false, 60);
-    expect(aboard(w)).toBe(16);
+    expect(aboard(w)).toBe(13);
   }, 120_000);
   it("in the pool the cutter lands the four, and the soldiers come down to be sent for", () => {
     const s = lying(at(17, 20), { landed: false }), w = s.clock.world; until(s, (x) => !!lastSeenLantern(x), 25);

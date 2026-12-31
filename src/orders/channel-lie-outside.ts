@@ -4,6 +4,7 @@
  * asked once what he means by it. He is told once what he gives up, and taken at his word: nobody has him stand off, weigh or go in after that, unless he makes for the
  * entry himself. She is brought up where she floats at low water, or he is asked. ESTIMATES are decided here.
  */
+import { soldiersOf } from "./ferry.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -81,6 +82,7 @@ export function goesIn(world: World): void {
 /** His answer to the first lieutenant's question of lying outside, or to the pilot's of weighing: he waits there for the water, or he lies there. Yes to lying there is the order itself. */
 export function answeredOutside(world: World, asked: { kind: string; facts: Record<string, string> }, yes: boolean): void {
   if (!world.channel || yes) return;
+  if (asked.kind === "launch-offered") soldiersOf(world)!.ferried!.launchNo = true;
   if (asked.kind === "lie-outside") world.channel.outside = "waits";
   if (asked.kind === "bar-water" && asked.facts.weigh) liesOut(world);
 }

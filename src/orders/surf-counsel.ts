@@ -210,10 +210,10 @@ export function asksBeforeLight(world: World, order: DeckIntent): boolean {
   if (order.kind !== "take-off" || order.without || !sv || !o.enabled || !men?.ferried || men.place || partyFor(world, "take-off", order.party)?.id !== men.id) return false;
   if (!world.lanterns?.length || friendsKnown(world) || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship")) return false;
   const boat = order.boat === "first-cutter" ? shoreBoat(world) : order.boat, four = !!world.channel && hasFour(world, boat);
-  // Both boats sent by one order: it is one question, and neither goes till it is answered.
+  // The boats sent by one order: it is one question, and none of them goes till it is answered.
   const open = o.inquiry;
-  if (open?.kind === "early-for-men" && open.at === world.t && open.proposal.kind === "send-early" && open.proposal.order.boat !== order.boat && !open.proposal.also) {
-    open.proposal.also = order; open.facts.both = "yes";
+  if (open?.kind === "early-for-men" && open.at === world.t && open.proposal.kind === "send-early" && open.proposal.order.boat !== order.boat) {
+    (open.proposal.also ??= []).push(order); open.facts.both = "yes";
     return true;
   }
   if (sv.earlyAsked && !four) return false;

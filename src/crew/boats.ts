@@ -134,7 +134,9 @@ export interface BoatsState {
   /** The first lieutenant has offered to have the passengers down into her before their light shows. */
   seatsAsked?: true;
   /** What the jolly boat is to do when she is home from the work she was at, or when the boat with the passengers is away (orders/boat-errand.ts). */
-  later?: { boat: string; then: "tow" | "alongside" | "stowed" | "ashore"; at: number };
+  later?: Later;
+  /** The same of another boat at such work (T289): read both by `laterOf`. */
+  laterToo?: Later;
 }
 
 interface StageSpec {
@@ -352,6 +354,17 @@ export function queueClearAway(boats: BoatsState, id: string, windKn: number, cr
   return queue(boats, id, { boat: id, clear: true }, false, windKn, crew);
 }
 
+/** What a boat called home from her work is wanted for when she is there. */
+export interface Later { boat: string; then: "tow" | "alongside" | "stowed" | "ashore"; at: number }
+export const laterOf = (b: BoatsState, id: string): Later | undefined => (b.later?.boat === id ? b.later : b.laterToo?.boat === id ? b.laterToo : undefined);
+/** Set for one boat, or struck out; the other's stands. */
+export function setLater(b: BoatsState, id: string, then?: Later["then"], at = 0): void {
+  const all = [b.later, b.laterToo].filter((l): l is Later => !!l && l.boat !== id);
+  if (then) all.push({ boat: id, then, at });
+  if (all[0]) b.later = all[0]; else delete b.later;
+  if (all[1]) b.laterToo = all[1]; else delete b.laterToo;
+}
+
 /** The boats to be hoisted in as soon as they lie alongside, in the order in which it was said. */
 export const toHoistIn = (boats: BoatsState): string[] => [...(boats.hoistWhenIn ? [boats.hoistWhenIn] : []), ...(boats.hoistAfter ?? [])];
 export function setHoistIn(boats: BoatsState, all: string[]): void {
@@ -399,6 +412,14 @@ function queue(boats: BoatsState, id: string, next: Waiting, more: boolean, wind
   const before = at < 0 ? all : all.slice(0, at);
   setWaiting(boats, [...before, next, ...(at < 0 ? [] : all.slice(at + 1))]);
   return { ok: true, seconds: before.reduce((sum, x) => sum + own(x), boatWorkInHand(boats)!.left + own(next)) };
+}
+
+/** An average crew's time in smooth water to get a boat out from how she lies aboard, manned (s); `cleared`, as if she were cleared away already. */
+export function secondsOut(boats: BoatsState, id: string, cleared = false): number {
+  const b = boats.boats[id];
+  if (!b) return 0;
+  const from = outFrom(b, cleared ? Infinity : clearedOf(b));
+  return secondsLeft(b, stagesOf("hoist-out", b.stowage), from.step, from.done);
 }
 
 /** "Hoist in the cutter": begin, or say why not. The caller sees that she is alongside. */

@@ -1,5 +1,5 @@
 /**
- * The jolly boat at her work, as a vessel (docs/design/our-boats.md; the user, 2026-12-30: "we need to develop the system for seeing the jolly boat as an object in the world").
+ * The jolly boat and the launch at their work, as vessels (docs/design/our-boats.md; the user, 2026-12-30: "we need to develop the system for seeing the jolly boat as an object in the world").
  *
  * What she is about is kept by the work: `Shuttle` (ferry.ts) for the soldiers, `Guide` (channel-lead.ts) for the light at the bar. They decide where she is to go, and call here to have
  * her go there. She is pulled there by her officer (`commandAtWork`, called in the world's step like any boat's officer), and the wind and the stream move her as they do the cutter.
@@ -7,6 +7,8 @@
  *
  * At the ship's side she is held where she lies (`side`), as a boat on the boat rope is: there is one place on the rope, and it is the cutter's, so she lies on the other side. At
  * the sand she is held by her people with her bow to it (`sand`).
+ *
+ * The launch goes for the soldiers in the same way (T289), with a place of her own at the side, forward of the jolly boat's.
  */
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
@@ -21,7 +23,11 @@ import { roundVessels } from "./clear-way.ts";
 import { row } from "./oars.ts";
 import { DT, ours, removeVessel, type Vessel, type World } from "./world.ts";
 
-export const JOLLY = "jolly-boat";
+export const JOLLY = "jolly-boat", LAUNCH = "launch";
+/** The boats that go to their work from a place of their own at the side, and not from the boat rope. */
+export const AT_WORK: readonly string[] = [JOLLY, LAUNCH];
+/** The launch lies so far forward of the main mast at the side (m), clear of the jolly boat abreast of it. ESTIMATE: half the length of each, and a fathom and a half between them. */
+const FORWARD = 8.5;
 
 /** How she is at her work (`BoatOfficer.work`). */
 export interface AtWork {
@@ -66,11 +72,14 @@ const SLEWS = 6;
 
 const workOf = (v: Vessel | null | undefined): AtWork | null => { const o = boatOfficerOf(v); return o?.duty === "at-work" ? o.work! : null; };
 
-/** The jolly boat, if she is in the water at her work. */
-export function jollyAfloat(world: World): Vessel | null {
-  const v = boatVessel(world, JOLLY);
+/** The boat, if she is in the water at her work. */
+export function afloatAtWork(world: World, id: string): Vessel | null {
+  const v = boatVessel(world, id);
   return workOf(v) ? v : null;
 }
+export const jollyAfloat = (world: World): Vessel | null => afloatAtWork(world, JOLLY);
+/** Those of our boats at their work, but for one. */
+const others = (world: World, but?: string): Vessel[] => AT_WORK.flatMap((id) => (id === but ? [] : afloatAtWork(world, id) ?? []));
 /** She lies held at the ship's side, manned or being emptied: no other vessel in sight, and nothing for the ship to run into. */
 export const heldAtSide = (v: Vessel | null | undefined): boolean => !!workOf(v)?.side;
 /** A boat lies at the ship's side: on the boat rope, or held there at her work. */
@@ -82,28 +91,32 @@ const newOfficer = (world: World, clear: boolean, work: AtWork, muffled: boolean
   kind: "boat", duty: "at-work", since: world.t, course: [], leg: 0, plan: "bare poles", clear, sheer: 0, standingOff: false, runIn: false, say: [], oars: true, work, ...(muffled ? { muffled: true } : {}),
 });
 
-/** Her place at the side: on the side away from the boat rope; with nobody there, the lee side of a ship at sea, and the weather side of one at anchor, whose lee is the cutter's. */
+/**
+ * Her place at the side: on the side away from the boat rope, or with the other boat at her work, for the rope's side to be free for the cutter; with nobody there, the lee side of a ship at sea, and
+ * the weather side of one at anchor, whose lee is the cutter's.
+ */
 function berthOf(world: World, boat: Vessel, chosen?: 1 | -1): Pt {
   const me = ours(world), rope = me.boatRope && me.boatRope.vessel !== boat.id ? me.boatRope : null;
   const lee = norm180(world.wind.meanDir - me.ship.heading) > 0 ? -1 : 1;
-  const hand = rope ? -Math.sign(rope.y) || 1 : chosen ?? (ridingToAnchor(me) ? -lee : lee);
-  return { x: 0, y: hand * (me.cls.hull.beam / 2 + (boat.cls.hull.beam * (boat.drawn ?? 1)) / 2 + ALONGSIDE_GAP) };
+  const with_ = others(world, boat.id).map((v) => { const w = workOf(v)!; return w.side ? Math.sign(w.side.to?.y ?? w.side.y) : w.hand ?? 0; }).find((h) => h !== 0);
+  const hand = rope ? -Math.sign(rope.y) || 1 : with_ ?? chosen ?? (ridingToAnchor(me) ? -lee : lee);
+  return { x: boat.id === LAUNCH ? FORWARD : 0, y: hand * (me.cls.hull.beam / 2 + (boat.cls.hull.beam * (boat.drawn ?? 1)) / 2 + ALONGSIDE_GAP) };
 }
 
 /** She is at the ship's side, wherever she lay before: hauled up from her painter, or where she lay on the boat rope, or come down from her davits; and her people are getting into her. */
-export function manAtSide(world: World, muffled: boolean): Vessel {
+export function manAtSide(world: World, muffled: boolean, id = JOLLY): Vessel {
   const me = ours(world), half = me.cls.hull.lwl / 2;
-  let v = boatVessel(world, JOLLY);
+  let v = boatVessel(world, id);
   if (!v) {
-    const davits = me.cls.boats?.find((b) => b.id === JOLLY)?.stowage === "stern-davit";
-    v = putInWater(world, JOLLY, { vessel: JOLLY, x: davits ? -(half + UNDER_STERN) : 0, y: 0 });
-    me.boats.boats[JOLLY]!.stage = "afloat";
+    const davits = me.cls.boats?.find((b) => b.id === id)?.stowage === "stern-davit";
+    v = putInWater(world, id, { vessel: id, x: davits ? -(half + UNDER_STERN) : 0, y: 0 });
+    me.boats.boats[id]!.stage = "afloat";
   }
   if (workOf(v)?.side) return v;
   const at = me.boatRope?.vessel === v.id ? { x: me.boatRope.x, y: me.boatRope.y } : worldToBody(me.ship, v.ship), onRope = me.boatRope?.vessel === v.id;
   if (onRope) me.boatRope = null;
-  // On the boat rope already she is manned where she lies.
-  v.officer = newOfficer(world, false, { side: onRope ? at : hauledFrom(at, berthOf(world, v), half) }, muffled);
+  // On the boat rope already she is manned where she lies; the launch is hauled forward out of the cutter's place.
+  v.officer = newOfficer(world, false, { side: onRope && id !== LAUNCH ? at : hauledFrom(at, berthOf(world, v, onRope && at.y < 0 ? -1 : onRope ? 1 : undefined), half) }, muffled);
   holdAtWork(world);
   return v;
 }
@@ -111,12 +124,12 @@ export function manAtSide(world: World, muffled: boolean): Vessel {
 const hauledFrom = (at: Pt, to: Pt, half: number): NonNullable<AtWork["side"]> => ({ x: at.x, y: at.y, to, ...(at.x < -half ? { via: { x: at.x, y: to.y } } : {}) });
 
 /** She is away from the ship on her work, wherever she lies; put there, if the level or a test has it that she is. */
-export function awayAtWork(world: World, at: Pt, muffled: boolean): Vessel {
-  const had = jollyAfloat(world);
+export function awayAtWork(world: World, at: Pt, muffled: boolean, id = JOLLY): Vessel {
+  const had = afloatAtWork(world, id);
   if (had) return had;
-  if (boatVessel(world, JOLLY)) removeVessel(world, JOLLY);
-  const v = putInWater(world, JOLLY, { vessel: JOLLY, x: 0, y: 0 });
-  ours(world).boats.boats[JOLLY]!.stage = "afloat";
+  if (boatVessel(world, id)) removeVessel(world, id);
+  const v = putInWater(world, id, { vessel: id, x: 0, y: 0 });
+  ours(world).boats.boats[id]!.stage = "afloat";
   Object.assign(v.ship, { x: at.x, y: at.y, u: 0, v: 0, r: 0 });
   v.officer = newOfficer(world, true, {}, muffled);
   return v;
@@ -238,9 +251,10 @@ function comeHome(world: World, v: Vessel, o: BoatOfficer, w: AtWork): void {
 
 /** After the ships have moved: she is where the ship's side or the sand holds her. */
 export function holdAtWork(world: World): void {
-  const v = jollyAfloat(world), w = workOf(v), me = ours(world);
-  if (!v || !w) return;
-  const s = v.ship;
+  for (const v of others(world)) hold(world, v, workOf(v)!);
+}
+function hold(world: World, v: Vessel, w: AtWork): void {
+  const me = ours(world), s = v.ship;
   if (w.side) {
     const side = w.side, goal = side.via ?? side.to;
     if (goal) {
