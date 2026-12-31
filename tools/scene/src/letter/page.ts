@@ -98,8 +98,8 @@ function officers(): HTMLElement {
   function set(): void { const who = on(); for (const b of boxes) b.disabled = !b.checked && who.length >= most; give.disabled = !who.length; give.lastChild!.textContent = who.length ? `Name ${who.map((b) => of.find((o) => o.role === b.value)!.name).join(" and ")}.` : "Name one of your officers, or two:"; }
   set(); const all = document.createElement("div"); all.className = "officers"; all.append(give, box); return all;
 }
-/** He reads his own words nowhere but here, and is told who does. */
-const READ = (): string => (live ? "What you write yourself is sent to Jev to be read." : "There is no key for Jev here, so what you write yourself is read by rule, as the nearest of the clerk's wordings.");
+/** What becomes of what he writes himself. */
+const READ = (): string => (live ? "Write it as you would have it stand." : "Write it as you would have it stand. Sir Edmund will take it for whichever of the clerk's drafts it comes nearest to.");
 function leave(): void { const now = frame.asks!.now!; paper.shut(); void say(reply(now, frame.choices ?? [])); }
 function write(): void { $("choices").replaceChildren(); $("hint").textContent = READ(); own.hidden = false; own.value = ""; own.focus(); onward("Let it stand", stand); }
 /** Gone back to: it is changed where it lies, on the paper, or another of the clerk's wordings is put in its place. */

@@ -37,7 +37,7 @@ body.writing #on { align-self: flex-start; padding-left: 0; }
 #card.gone { opacity: 0; pointer-events: none; }
 #card h1 { font-weight: normal; font-size: 2.7rem; margin: 0; letter-spacing: .02em; }
 #card p { margin: 0 0 2.2rem; font-style: italic; color: #b7a37f; }
-#card #notice { max-width: 34rem; margin: 2.4rem 1.5rem 0; font-size: .8em; text-align: center; min-height: 3em; opacity: .85; }
+#card #notice { max-width: 36rem; margin: 2.4rem 1.5rem 0; font-style: normal; font-size: .95em; line-height: 1.45; text-align: center; min-height: 3em; color: #d8c8a6; }
 #card #slow { max-width: 34rem; margin: .9rem 1.5rem 0; font-size: .8em; text-align: center; opacity: .85; }
 #card #slow a { color: #e9dcc2; }
 #card button { padding: .3rem 1.2rem; border-bottom: 1px solid rgba(233, 220, 194, .35); }
@@ -66,8 +66,9 @@ body.talking #choices { gap: .3rem; border-top: 1px solid rgba(233, 220, 194, .1
 .row:hover .change, .row:focus-within .change { opacity: .9; }
 @media (hover: none) { #choices .change { opacity: .9; } }
 #choices .change:hover, #choices .change:focus-visible { opacity: 1; background: none; }
-#own { pointer-events: auto; font: inherit; color: #f6ead0; background: none; border: 0; border-bottom: 1px solid rgba(233, 220, 194, .28); border-radius: 0; padding: .3rem .1rem .25rem .8rem; margin-top: .4rem; resize: none; width: 100%; }
-#own::placeholder { color: #a08e6c; font-style: italic; }
+#own { pointer-events: auto; font: inherit; color: #f6ead0; background: none; border: 0; border-bottom: 1px solid rgba(233, 220, 194, .6); border-radius: 0; padding: .3rem .1rem .25rem .8rem; margin-top: .4rem; resize: none; width: 100%; }
+/* As plain to be seen as the answers above it: a player took it that nothing of his own could be said (the user, 2026-12-31). */
+#own::placeholder { color: #dcc79c; opacity: 1; font-style: italic; }
 #own:focus { outline: none; border-color: #c9843a; background: linear-gradient(90deg, rgba(201, 132, 58, .10), transparent); }
 :is(#stand, #spy) { align-self: flex-start; font-size: .84em !important; font-style: italic; opacity: .72; padding: .2rem 0; border-bottom: 1px solid rgba(233, 220, 194, .25) !important; }
 #stand:hover, #stand:focus-visible, #spy:hover, #spy:focus-visible { opacity: 1; outline: none; }

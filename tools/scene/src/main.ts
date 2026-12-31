@@ -24,6 +24,7 @@ import { Flame, Lantern, Sea } from "./living.ts";
 import { type StrokeFont } from "./pen.ts";
 import { lamps, LIGHTS, Plate, type Light } from "./plate.ts";
 import { goingFrom } from "./going.ts";
+import { howToSpeak } from "../../../src/exercise/guidance.ts";
 import { photograph, type Place } from "./panes.ts";
 import { Album } from "./album.ts";
 import { OPENINGS } from "./openings.ts";
@@ -906,9 +907,6 @@ function placeOf(o: number): { x: number; y: number } {
   return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight };
 }
 
-/** Said once, on the title, and not in the scene: who reads what he writes himself. */
-const JEV = "What you write in your own words is sent to Jev, a service that reads it, so that it can be answered. The wordings you are offered are sent to nobody.";
-const NOBODY = "There is nobody here to read words of your own, so you will choose from what you are offered each time.";
 /** And why the harbour is not to be seen, with the way to have it all the same. */
 function slowly(): void {
   const p = document.createElement("p"), a = document.createElement("a"), q = new URLSearchParams(location.search); q.set("whole", "");
@@ -939,7 +937,8 @@ async function begin(): Promise<void> {
   requestAnimationFrame(tick);
   const b = $<HTMLButtonElement>("begin");
   if (inInn()) $("cardline").textContent = "At the Fountain";
-  $("notice").textContent = fromLetter ? "" : live ? JEV : NOBODY;
+  // Said once, on the title, and not in the scene.
+  $("notice").textContent = !fromLetter && inInn() ? howToSpeak(live) : "";
   if (bare) slowly();
   b.disabled = false; b.textContent = inInn() ? "Go up" : "Go below"; b.focus();
   b.onclick = () => {

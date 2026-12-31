@@ -221,7 +221,7 @@ describe.skipIf(process.env.SLIDES_E2E !== "1")("the letter by the keys alone", 
   it("offers nothing of his own in the inn when there is nobody to read it, and says so before the talk", async () => {
     await page.goto(`${address()}?talk=named&quick`);
     await page.getByText("Begin").waitFor();
-    expect(await page.evaluate(() => document.getElementById("title")!.innerText)).toMatch(/nobody here to read/);
+    expect(await page.evaluate(() => document.getElementById("title")!.innerText)).toMatch(/choose what you say to him/);
     await page.keyboard.press("Enter"); await offered();
     expect(await words()).not.toMatch(/own words|Jev/);
   });

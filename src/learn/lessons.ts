@@ -18,6 +18,7 @@ import { knownOf } from "../orders/known.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { canMakeOut } from "../orders/stages.ts";
 import { addVessel, type Vessel, type World } from "../orders/world.ts";
+import { HOW_YOU_COMMAND } from "../exercise/guidance.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import type { GunSide } from "../ship/guns.ts";
 import { LUGGER } from "../ship/classes/lugger.ts";
@@ -46,8 +47,8 @@ const UNDER_WAY: Page = {
 const TALK: Lesson = {
   id: "talk", title: "A word to your officers", about: "You write, they answer. Begin here.",
   opening: [
-    "You have come on deck in HMS Pelican, a sloop of eighteen guns, with Plymouth ten miles behind her and a good northerly breeze going by. She lies stopped, and the master stands by the wheel with his hat pulled down, waiting to hear what you mean to do with her.",
-    "Write to him in the line at the foot of the page, in plain English. Nothing happens while you think: her clock stands still until you give an order.",
+    ...HOW_YOU_COMMAND,
+    "You have come on deck in HMS Pelican, a sloop of eighteen guns, with Plymouth ten miles behind her and a good northerly breeze going by. She lies stopped, and the master stands by the wheel with his hat pulled down, waiting to hear what you mean to do with her. Nothing happens while you think: her clock stands still until you give an order.",
   ],
   create: (seed) => seaOf({ seed, heading: 65, wind: 0, kn: 13, hove: true }),
   aims: [
@@ -57,7 +58,7 @@ const TALK: Lesson = {
   ],
   book: (e) => {
     if (!e.met.has("ask")) return {
-      say: "You command by writing to your officers, as you would speak to them. They know their work, and will tell you what they would do if you ask it. Ask it now.", line: "what do I do now?",
+      say: "Your officers know their work, and will tell you what they would do if you ask it. Ask it now.", line: "what do I do now?",
       more: "You may ask anything that a captain might want to know: where is the wind? how fast are we going? what do you see? The master answers for the ship and her sails, and the first lieutenant for her people and her guns.", topic: "speech",
       officer: { who: "master", words: "She's lying to, sir, with the main topsail laid against the others to hold her. There's a good breeze going to waste. I'd get her under way." },
     };

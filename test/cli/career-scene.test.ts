@@ -33,7 +33,7 @@ const reads: Ask = (async (about: { captain_answers: string }) => { askedOf.push
 describe("the captain's own words in a scene of the career (T219)", () => {
   it("are offered where they are heard, and only there", async () => {
     const { flow, lines } = atCouncil(); expect(lines).toMatch(/3\. /); expect(lines).not.toMatch(/own words/);
-    expect((await flowSaid(flow, "1", reads)).lines.join(" ")).toMatch(/1 to 3, or say it in your own words, which are sent to Jev/); expect(bookOpen(flow)).toMatchObject({ own: true });
+    expect((await flowSaid(flow, "1", reads)).lines.join(" ")).toMatch(/1 to 3, or say it in your own words; papers/); expect(bookOpen(flow)).toMatchObject({ own: true });
   });
   it("are read, answered and written to the career as he said them", async () => {
     askedOf = []; const { store, flow } = atCouncil(); await flowSaid(flow, "1", reads); await flowSaid(flow, "I never pay a man twice", reads);
@@ -47,7 +47,7 @@ describe("the captain's own words in a scene of the career (T219)", () => {
   });
   it("lose nothing when nobody answers, and with no key the choices serve", async () => {
     const { flow } = atCouncil(); await flowSaid(flow, "1", reads); const at = bookOpen(flow); expect((await flowSaid(flow, "he is gone", reads)).lines.join(" ")).toMatch(/could not be read just now[\s\S]*1 to 3/); expect(bookOpen(flow)).toEqual(at);
-    askedOf = []; const none = atCouncil(false).flow; expect((await flowSaid(none, "1", reads)).lines.join(" ")).toMatch(/Choose 1 to 3[\s\S]*need a key for Jev/); expect((await flowSaid(none, "I never pay", reads)).lines.join(" ")).toMatch(/need a key/); expect(askedOf).toEqual([]); expect(bookOpen(none)!.own).toBeUndefined();
+    askedOf = []; const none = atCouncil(false).flow; expect((await flowSaid(none, "1", reads)).lines.join(" ")).toMatch(/Choose 1 to 3/); expect((await flowSaid(none, "I never pay", reads)).lines.join(" ")).toMatch(/Choose 1 to 3/); expect(askedOf).toEqual([]); expect(bookOpen(none)!.own).toBeUndefined();
   });
   it("are kept as they were read, so that the scene is come to again with nobody asked", async () => {
     const one = atCouncil(), two = atCouncil(), kept: string[] = []; for (const l of ["1", "I never pay a man twice", "fnord"]) kept.push((await flowSaid(one.flow, l, reads)).kept ?? l);

@@ -133,9 +133,9 @@ function playLines(f: CareerFlow, p: Play, did?: string): string[] {
 }
 /** The numbers he may choose: "1 to 3", or "1" where there is the one. */
 const upTo = (n: number): string => (n === 1 ? "1" : `1 to ${n}`);
-/** Where he may say his own words: that he may, and who reads them; or, with nobody to read them, what is wanted. */
-const ownWords = (f: CareerFlow, n: number): string => wrap(f.own ? `(${upTo(n)}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
-  : `(Choose ${upTo(n)}; papers to read your papers.${f.players ? "" : " Your own words need a key for Jev: help letter."})`).join("\n");
+/** Where he may say his own words: that he may; or, with nobody to read them, the numbers alone. */
+const ownWords = (f: CareerFlow, n: number): string => wrap(f.own ? `(${upTo(n)}, or say it in your own words; papers to read your papers.)`
+  : `(Choose ${upTo(n)}; papers to read your papers.)`).join("\n");
 
 /** The scene in paintings that is open just now, for its page (scene-server.ts); null, if none is. */
 export function bookOpen(f: CareerFlow): SceneAt | null {
@@ -397,8 +397,8 @@ function eveningOn(f: CareerFlow, e: Evening): FlowResult {
 /** The talk as it stands, and what he may type. */
 function talkLines(f: CareerFlow, s: TalkAt): string[] {
   const n = s.talk.offered.length;
-  return ["", ...asText(s), ...(s.talk.end ? [] : ["", ...wrap(f.own ? `(${upTo(n)}, or say it in your own words, which are sent to Jev to be read; papers to read your papers.)`
-    : `(Choose ${upTo(n)}; papers to read your papers.${f.players ? "" : " Your own words need a key for Jev: help letter."})`)])];
+  return ["", ...asText(s), ...(s.talk.end ? [] : ["", ...wrap(f.own ? `(${upTo(n)}, or say it in your own words; papers to read your papers.)`
+    : `(Choose ${upTo(n)}; papers to read your papers.)`)])];
 }
 
 /** The talk moved on by a line, and kept; once it is over its end is written into the career, and the next step begun. */

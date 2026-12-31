@@ -4,6 +4,7 @@
  * letter and `?talk=...` for the talk. `?quick` leaves out the fades and the waiting, for pictures of the page.
  */
 import type { EveningFrame, Thing } from "../../../src/exercise/evening.ts";
+import { howToSpeak } from "../../../src/exercise/guidance.ts";
 import type { Part } from "../../scene/src/hands.ts";
 import { hourOf } from "./hours.ts";
 import { layout, nearer, type Layout } from "./layout.ts";
@@ -677,8 +678,6 @@ function draw(now: number): void {
   if (now - aimed > 200) { aimed = now; aim(); }
 }
 
-const JEV = "What you write in your own words is sent to Jev, a service that reads it, so that it can be answered. The wordings you are offered are sent to nobody.";
-const NOBODY = "There is nobody here to read words of your own, so you will choose from what you are offered each time you speak.";
 async function begin(): Promise<void> {
   there = (await (await fetch("./pictures/there.json")).json()) as string[];
   await document.fonts.load("20px Fell"); await document.fonts.load("italic 20px Fell");
@@ -689,7 +688,7 @@ async function begin(): Promise<void> {
   void stage.fetch(first);
   document.title = `At Your Peril: ${where}`;
   let go = () => {};
-  const begun = new Promise<void>((r) => (go = r)), notice = live ? JEV : inn ? NOBODY : "";
+  const begun = new Promise<void>((r) => (go = r)), notice = inn ? howToSpeak(live) : "";
   title.append(el("h1", "", where!), el("p", "when", when.join(", ")), ...(notice ? [el("p", "notice", notice)] : []), deed("Begin", () => go(), "Enter"), el("p", "notice", "Whenever you would sooner not wait, Enter or a click brings what is coming."));
   // The street first, for the talk; for the letter his cabin comes up out of the dark.
   if (inn && there.includes("inn-outside")) { lay("inn-outside"); title.classList.add("over"); title.classList.add("shown"); void stage.show("inn-outside", place); }

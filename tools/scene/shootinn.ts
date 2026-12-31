@@ -39,7 +39,7 @@ if (play) {
     await page.click("#stand"); await page.waitForTimeout(3200); await snap("at-the-window"); check("he stands at the window", (await state()).view === "window");
     await page.click("#stand"); await page.waitForTimeout(3200); check("and sits down again", (await state()).view === "wide");
   }
-  if (!thorough) check("with nobody to read them he is not asked for his own words", (await page.$("#own")) === null && /nobody here to read/.test((await page.textContent("#notice"))!));
+  if (!thorough) check("with nobody to read them he is not asked for his own words", (await page.$("#own")) === null && /choose what you say to him/.test((await page.textContent("#notice"))!));
   else {
     const found = new Set<string>();
     for (let y = 0.25; y < 0.98; y += 0.035) for (let x = 0.03; x < 0.64; x += 0.03) { await page.mouse.move(w * x, h * y); await page.waitForTimeout(12); const l = await page.evaluate(() => { const e = document.getElementById("label")!; return e.style.opacity === "1" ? e.textContent! : ""; }); if (l) found.add(l); }

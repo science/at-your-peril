@@ -23,6 +23,8 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**One plain line (2026-12-31).** "get more sail on her" (`sail`, more) is not read offline. To try on Jev at the next run, and a row for the lexicon.
+
 **A word passed (2026-12-31), read by the lexicon.** Intent `{ kind: "word"; to: "surgeon" | "her-hand" }`: the surgeon told to be ready, or the boat's officer to wait for Mademoiselle Corlay's hand. Each does it already, and nothing is changed: he is told how it stands (`src/present/word-passed-words.ts`).
 Read by `src/command/word-passed.ts` (groups `word-surgeon`, `word-her-hand`). Jev: one verb `pass_word`: "Have the surgeon told to be ready for wounded, or the boat's officer told to wait for the young woman's hand before he puts the others ashore: 'warn the surgeon', 'tell him to wait for her hand'", which of the two read from the words. To try: "let the sawbones know there'll be work for him", "nobody else is to leave the boat before she waves".
 

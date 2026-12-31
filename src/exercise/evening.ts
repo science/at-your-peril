@@ -437,7 +437,7 @@ export function eveningText(e: Evening): string[] {
     for (const [i, w] of wordingsOf(matterOf(e), e.day, e.career).entries()) out.push(...wrap(`${i + 1}. ${w.gist}`, "   ", ""), ...(w.words ? wrap(w.words, "      ", "      ") : []));
     if (f.officers && !f.stop) out.push("", ...prose("1 alone names those two. To name one or two others, put them after it, as in: 1 penhallow rennie"), "", ...f.officers.flatMap((o) => wrap(`${o.name}. ${o.did}`, "      ", "   ")));
     if (f.asks!.now && !f.stop) out.push("", ...prose(`As it stands: ${f.asks!.now}`));
-    out.push("", ...prose(f.stop ? `(Say it another way, choose 1 to ${f.choices!.length}, or type = alone to let it stand.)` : f.own ? `(Choose 1 to ${f.choices!.length}, or write your own words. What you write yourself is sent to Jev to be read.)` : `(Choose 1 to ${f.choices!.length}. Your own words need a key for Jev, who reads them: help letter.)`));
+    out.push("", ...prose(f.stop ? `(Say it another way, choose 1 to ${f.choices!.length}, or type = alone to let it stand.)` : f.own ? `(Choose 1 to ${f.choices!.length}, or write your own words.)` : `(Choose 1 to ${f.choices!.length}. )`));
   } else if (f.choices) {
     out.push("", ...f.choices.map((c, i) => `${i + 1}. ${c.replace(/^\((.*)\)$/, "$1")}`), "", `(Choose 1 to ${f.choices.length}.)`);
   } else if (f.beat !== "done") out.push("", "(Enter to go on.)");

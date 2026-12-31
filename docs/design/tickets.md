@@ -18,6 +18,14 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 ## Underway (handed out 2026-12-19, during the UAT)
 
 
+### T303. Setting the game up, before the first page (the user, 2026-12-31) *Open: the words that assume it are built; the setting up itself is not.*
+
+The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We should assume prior to this, there's a setup phase where the player enters their API keys. Now we are explaining how the game works."
+
+- **Built:** `src/exercise/guidance.ts`: how a ship is commanded, told at the head of the first lesson, `learn-talk`. It stood a while on the card at the inn, until the user saw that the card is between two missions: "I think the explanation I gave should be in the training phase of the game." The card has now one line, on how a talk is carried on; and the line for his own words under the answers is drawn plainly, since the user took it that a talk has none. No prompt of the career, the letter or the inn names Jev, a key, or what is sent where.
+- **Not built:** the setting up. A page before the first: the two keys, each optional, what each is for, that what he writes in his own words is sent to the service whose key it is, and that the game plays without either. Today the terminal's game reads keys from the environment or `credentials/`, and the public site has none. **For the user:** is it wanted now, and is a player's key to be kept in his browser on the public site? A key kept there can be read by any script on the page, and calls made from it are paid by him.
+- The guide (`docs/player/understanding.md`, `help letter`) still says what is sent and to whom, for whoever wants to know.
+
 ### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *The good ones in the game; `wounded-side` and `wounded-sand` painted a third time and waiting; Mr Rennie, `wounded-gunwale` and M. de Kergoat's two portraits wait for the card.*
 
 Good, and in the game: `wounded-back`, `kergoat-news`, `wounded-deck`, `surgeon-below`, `gorey-landing`, `breakfast-rennie-plain`. Good, and to be given a place: `doctor-sisters`, `breakfast-kergoat-plain`. Good as portraits: the doctor, the eldest sister. The user's words on the rest:
