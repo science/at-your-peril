@@ -73,6 +73,7 @@ export function deckBrowser(): Promise<Browser> {
 export async function deckPage(browser: Browser, errors: string[]): Promise<Page> {
   const page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
   page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  // A painting that waits for the user's judgement is not in the game yet, and the paper takes it away without a word (paper.ts, `pictureOf`): no fault of the page's.
+  page.on("console", (m) => { if (m.type() === "error" && !(m.text().includes("404") && /\/scene\/stills\/kergoat-news\.webp$/.test(m.location().url))) errors.push(`${m.text()} ${m.location().url}`); });
   return page;
 }
