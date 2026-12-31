@@ -204,6 +204,42 @@ describe("the fight on deck", () => {
 });
 
 // B5: men in the tops, and picked shots (docs/design/boarding-while-fighting.md, "B5's figures").
+describe("when it stands still", () => {
+  it("a gun whose own place is empty is trained on the near end of the next, and strikes fewer there", () => {
+    const struck = (place: "waist" | "quarterdeck") => { let n = 0; for (let s = 1; s <= 60; s++) { const f = fight([man("guns", "hers", 30, "waist", { guns: true }), man("b", "ours", 40, place)], { coded: [], aim: { hers: { grape: "waist" } }, guns: [{ id: "g", side: "hers", at: "waist", bears: { deck: "ours", place: "waist" }, party: "guns", need: 5, ready: 0 }] }); run(f, 2, s); n += 40 - partyBy(f, "b")!.men; } return n; };
+    expect(struck("quarterdeck")).toBeGreaterThan(0);
+    expect(struck("quarterdeck")).toBeLessThan(struck("waist") / 2);
+  });
+
+  it("with nobody aboard her, her captain strikes when more fall than he will bear, and not while we are aboard, nor on none", () => {
+    const at = (more: Partial<DeckFight>, ours = "ours") => { const f = fight([man("after", "hers", 60, "quarterdeck"), man("a", "ours", 5, "waist", ours === "hers" ? { at: Q } : {})], { decks: { ours: { beam: 9.3, company: 121, before: 0 }, hers: { beam: 9.3, company: 100, before: 20 } } }); f.bears = { hers: 0.3 }; Object.assign(f, more); return f; };
+    const f = at({}); f.decks.hers.down = 31; run(f, 1);
+    expect(f.over).toEqual({ how: "struck", side: "hers" });
+    const g = at({}, "hers"); g.decks.hers.down = 31; run(g, 1);
+    expect(g.over).toBeUndefined();
+    // They are driven off: he has borne so much, and fights on till another falls.
+    partyBy(g, "a")!.at = { deck: "ours", place: "waist" }; run(g, 1);
+    expect(g.over).toBeUndefined();
+    g.decks.hers.down++; run(g, 1);
+    expect(g.over).toMatchObject({ how: "struck" });
+  });
+
+  it("a shaken crew walks over to a deck with hardly anybody on it, when nobody has fired on it for three minutes, and not to a manned one", () => {
+    // The Carnation (30): her attackers had not meant to board, and "took confidence" when they saw nobody ready.
+    const shaken = (men: number, more: Partial<DeckFight> = {}) => {
+      const f = fight([man("after", "hers", 50, "quarterdeck"), man("few", "ours", men, "waist")], { decks: { ours: { beam: 9.3, company: 121, before: 60 }, hers: { beam: 9.3, company: 121, before: 35 } } });
+      Object.assign(f, more); return f;
+    };
+    const f = shaken(3), ev = run(f, 170);
+    expect(nerveOf(f, partyBy(f, "after")!)).toBeLessThan(0.45);
+    expect(ev.some((e) => e.type === "over-first")).toBe(false);
+    expect(run(f, 120, 2).some((e) => e.type === "over-first" && e.party === "after")).toBe(true);
+    expect(run(shaken(30), 600).some((e) => e.type === "over-first")).toBe(false);
+    // Hands at the braces are people too.
+    expect(run(shaken(3, { hands: { ours: 47 } }), 600).some((e) => e.type === "over-first")).toBe(false);
+  });
+});
+
 describe("muskets from above, and at her officers", () => {
   const marines = (n = 18) => man("marines", "ours", n, "quarterdeck", { arms: "bayonet", muskets: n });
   const LONG = 600;

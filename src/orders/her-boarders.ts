@@ -41,6 +41,19 @@ export function planned(plan: "together" | "two-ends" | "forward", from: number)
 /** Where a body gathers for the place it is to take: at her end of the quickest way there. */
 export const gathersAt = (f: DeckFight, to: Place): Place => waysTo(f, { deck: "ours", place: to }).sort((a, b) => b.perMin - a.perMin)[0]!.hers;
 
+/** So long (s) with nobody of either in the other, and her captain does something. ESTIMATE: nobody in the record lay fast and did nothing, and the rushes come some minutes apart. */
+export const STILL_S = 600;
+/** He sends his people if they are so many times ours where they would come aboard: an eager man, and a careful one. ESTIMATES. */
+const WORTH_IT = { eager: 1, careful: 2 } as const;
+/** It has stood still so long: he sends the fullest body that will go, once, if he likes the look of it, and else cuts himself clear. Null while there is nothing to decide. */
+export function standsStill(f: DeckFight, careful: boolean, tried: boolean): Wave | "leaves" | null {
+  if (f.still === undefined || f.t - f.still < STILL_S || f.apart || f.parting !== undefined || f.cuts === "hard") return null;
+  const w = tried ? null : followers(f), men = (w && f.parties.find((p) => p.id === w.party && p.side === "hers")?.men) ?? 0;
+  if (w && men >= WORTH_IT[careful ? "careful" : "eager"] * sideIn(f, "ours", { deck: "ours", place: w.to })) return { ...w, at: f.t };
+  f.cuts = "hard";
+  return "leaves";
+}
+
 const fit = (f: DeckFight, p: Party | undefined, nerve: number): p is Party => !!p && !p.gone && !p.broken && !p.crossing && !across(p) && nerveOf(f, p) >= nerve;
 
 /** One step of what he does: the bodies that are due are sent, and a beaten one is sent again once. What there is to tell of it, if anything. */

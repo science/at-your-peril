@@ -94,6 +94,7 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
     case "keep-fast": switch (keepFast(world)) {
       case "passing": return say("Mr Coombe's mates are passing another lashing, sir. It'll take them a minute or more.");
       case "already": return say("They're passing one now, sir.");
+      case "no-hands": return say("There's nobody left on deck to pass it, sir.");
       case "enough": return say("She's held by all we can put on her, sir.");
       case "apart": return say("She's out of our reach, sir.");
       case "grapnels": return say("Grapnels, there! Haul her in, if they'll bite. She's not two boat's lengths off, sir.");

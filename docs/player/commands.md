@@ -1390,6 +1390,9 @@ Your gangway is against her quarterdeck, your bowsprit over her forecastle. Mr L
   cut her clear             everything cut, and your topsails filled: some four minutes. He asks
                             once if your people are in her. Then it is the great guns
 
+If nobody goes over for ten minutes or so, her captain comes to you or cuts himself clear; and a
+deck with hardly anybody on it will have them walk over to it.
+
 A beaten party comes back by itself. "Rally the boarders" makes it up again from the braces and
 the guns, with somebody to lead it, in a minute. Those called back in order bring their hurt home;
 those who break leave them there.

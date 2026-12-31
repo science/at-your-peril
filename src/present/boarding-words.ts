@@ -37,7 +37,8 @@ export function boardingWords(d: Record<string, unknown>, world: World): string 
     case "opening": return b.repels ? `She means to board, sir. They're leaving their after guns, and there's a crowd going forward with cutlasses.${b.fight.tops?.hers ? " There's men with muskets in her tops." : ""} She'll be into our larboard quarter in two or three minutes, her gangway to our quarterdeck and her bowsprit over our forecastle. (repel boarders; or load with grape and hold it; or marines to the waist)` : opening(b);
     case "gather": return gatherWords(d.plan as string | undefined);
     case "touches": return "She's into us, sir! They've grapnels in our mizen chains, and in the fore rigging.";
-    case "they-come": return `${theyCome(b, d)} ${sending(b, d.at as Place)}`;
+    case "still": return `We've lain here some while, sir, and neither of us has gone over. He'll come over to us, or he'll cut. I'd sooner it was our choice than his. ${boardingAdvice(world) ?? ""}`.trim();
+    case "they-come": return d.walks ? `They've seen how few we are, sir. They're coming aboard ${inOn(d.at as Place, "our")}, walking, as if it were a quay! ${sending(b, d.at as Place)}` : `${theyCome(b, d)} ${sending(b, d.at as Place)}`;
     case "lost-place": return `They have our ${at}, sir!${d.at === "quarterdeck" ? " We're all of us back at the mainmast." : ""} ${sending(b, d.at as Place)}`;
     case "cleared": return d.at === "quarterdeck" ? "We have the quarterdeck again, sir." : `The ${at} is clear of them, sir.`;
     case "we-give": return d.to ? `${givers(b, band)} are giving back from the ${PLACE[d.from as Place]}, sir.` : `${givers(b, band)} have run below, sir.`;
@@ -225,6 +226,7 @@ export function boardingAdvice(world: World): string | null {
     case "lash": return "I'd have another lashing on her, sir, whatever else. If she goes, they go with her. (keep her fast)";
     case "back-up": return `I'd back them up, sir, while they've a footing. ${sideIn(f, "ours", { deck: "hers", place: "forecastle" }) === 0 ? "By her forecastle, if you want her people looking two ways." : "Straight after them."} (second party after him; or take her forecastle with the second party)`;
     case "fight-on": return "They must fight it out now, sir. If they give, I'd have them back before she breaks away. (hold what you have; or recall the boarders)";
+    case "hopeless": return "There's hardly anybody left on this deck, sir, and they can see it as well as I can. If they come, we can't keep them out. I'd be rid of her while there are hands to cut. (cut her clear; or strike)";
     case "no-more": return "I'd not send any more, sir. There are too many of them for what we have left. The guns may do it yet, or we can be rid of her. (clear her quarterdeck with grape; or clear her waist with grape; or cut her clear)";
     case "soon": return `There's ${byEye(a.aft)} on her quarterdeck yet, sir. I'd keep the boarders down behind the hammocks and give her grape until it's thinner. (${[first === "stations" ? "stand by to board" : partyBy(f, "first")?.lying ? "" : "boarders lie down", laid === "quarterdeck" ? "" : "clear her quarterdeck with grape"].filter(Boolean).join("; or ") || "boarders away"})`;
     case "second": return "They're too few to go alone, sir. I'd have the boatswain's people up as well, and send them both. (call the second party)";

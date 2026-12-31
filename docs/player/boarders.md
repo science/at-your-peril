@@ -34,6 +34,8 @@ The people of both ships are drawn on the deck page where they stand, as many as
 - **Two places at once.** `Take her forecastle with the second party` sends the boatswain by the bowsprit while Mr Lisle is on her quarterdeck, and her people have to turn both ways.
 - **The lashings.** Both ships lie to, and while they do the ropes hold. What ends it is axes: her people cut wherever none of yours stands by. When nothing holds her she makes sail. `Keep her fast` passes another lashing in a minute, if the sides are close enough. If she has drawn off a few yards, `haul her in again` throws grapnels. If she gets away with your people in her, they fight on alone, or are taken.
 - **The yards** may lock as the ships roll together. That holds her too, and takes longer to cut.
+- **She will not lie there for ever.** If nobody goes over for some minutes, Mr Ashby tells you it cannot last. After about ten her captain sends his people, or cuts himself clear.
+- **Do not let your deck empty.** When they see hardly anybody on it, and nobody is firing at them, even a shaken crew will walk over. A lashing takes hands, too: with nobody on deck, none is passed.
 - **Coming back is the dangerous part.** `Recall the boarders` while they hold their ground, and most get home. Once they break they come back in a crowd.
 
 ## The orders

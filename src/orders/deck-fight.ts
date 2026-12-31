@@ -69,8 +69,19 @@ export const COLOURS_S = 60;
 export const HELP_S = 25;
 /** A lashing parts by the swell, and by men cutting it whom nobody stops, a minute; with none left they are apart in so long; a new one takes so long and so many hands. Men cutting under our muskets do so much of it; and our own people with axes have her clear in `axes` seconds. */
 export const PART = { swell: 0.03, cut: 0.1, apartS: 60, lashS: 75, lashMen: 4, covered: 0.3, axes: 20, leaves: 0.5 } as const;
-/** Her captain strikes with this share of her people down or below (strike.ts, MOST_MEN). */
+/** No captain fights on past this share of her people down or below (strike.ts, MOST_MEN): it holds alone while the enemy is aboard her; otherwise what he will bear (`bears`). */
 export const STRIKES = 0.6;
+
+/**
+ * A gun with nobody left before it is trained on the near end of the next place: round to 30 degrees either way, across eleven metres of deck, the gun nearest that end
+ * sweeps from nothing at the rail to six metres at the far bulwark, a third of the ten metres of the place. From the ships' measures, and not from a fight.
+ */
+export const REACH = 1 / 3;
+/**
+ * A crew too shaken to rush goes over at a walk to a deck with hardly anybody on it (the plan, "A deck with hardly anybody on it"; the Carnation, case 30): fewer than one
+ * there to `odds` of them, and nobody has fired on them for so long (s). ESTIMATES. Without the call of `walkOver` in stepFight nothing of it is left.
+ */
+export const EMPTY = { odds: 4, quietS: 180 } as const;
 
 export type Task =
   /** Take this place, and then every other of hers in turn (`on`), or hold it. */
@@ -90,6 +101,10 @@ export interface Party {
   men: number;
   /** With how many it began. */
   began: number;
+  /** Going over at a walk to a deck they see nobody ready on: they are not the rush that asks for nerve, till somebody meets them. */
+  walks?: true;
+  /** When it was last fired on (s of the fight). */
+  shotAt?: number;
   /** The share of its own people struck before the ships were fast (nerve.ts counts from the first gun). */
   lost?: number;
   arms: Arms;
@@ -170,6 +185,13 @@ export interface DeckFight {
   /** Sides that fight by the coded rules of this module (`think`). */
   coded: Side[];
   helpAt: Record<string, number>;
+  /** The share of her people down or below at which each side's captain strikes with no enemy aboard (strike.ts); absent, STRIKES. What he had borne when the last of them left her. */
+  bears?: Partial<Record<Side, number>>;
+  borne?: Partial<Record<Side, number>>;
+  /** Hands on deck who are in no party: at the braces. */
+  hands?: Partial<Record<Side, number>>;
+  /** Since when nobody of either side has been in the other's ship or on the way (s of the fight). */
+  still?: number;
   over?: { how: "carried" | "struck" | "parted"; side?: Side };
 }
 
@@ -225,7 +247,8 @@ export function join(p: Party, men: number, theirLoss: number): void {
 export function nerveOf(f: DeckFight, p: Party): number {
   const d = f.decks[p.side], ship = Math.min(1, d.down / Math.max(1, d.company)), own = ownLoss(p);
   const wear = wearCurve((OWN_WEIGHT * own + SHIP_WEIGHT * ship) / breakShare(p.temper));
-  return Math.min(1, Math.max(0, 1 - wear - p.jolts - p.tired + (p.leader?.up ? LIFT.leader : 0)));
+  const nerve = Math.min(1, Math.max(0, 1 - wear - p.jolts - p.tired + (p.leader?.up ? LIFT.leader : 0)));
+  return p.walks ? Math.max(FLAGGING, nerve) : nerve;
 }
 
 /** Whether both sides stand in a place. */
@@ -266,7 +289,8 @@ export function stepFight(f: DeckFight, dt: number, rng: Rng): FightEvent[] {
   if (f.over) return [];
   const ev: FightEvent[] = [];
   f.t += dt;
-  for (const side of f.coded) think(f, side);
+  for (const side of f.coded) { think(f, side); walkOver(f, side); }
+  if (f.parties.some((p) => !p.gone && (p.crossing || across(p) > 0))) delete f.still; else f.still ??= f.t;
   // What a moment did to them passes off, and men who are let alone get their breath again, both over JOLT_S.
   for (const p of f.parties) { p.jolts -= (p.jolts * dt) / JOLT_S; if (p.tired && !engaged(f, p)) p.tired -= (p.tired * dt) / JOLT_S; }
   move(f, dt, rng, ev);
@@ -567,6 +591,7 @@ function fire(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
       const n = Math.min(up.men, about(rounds * TOPS.drawn * TOPS.hit, rng));
       up.men -= n; f.decks[enemy].down += n;
     }
+    firedOn(f, enemy, s);
     musketry(f, p.side, s, rounds * hits * (up && up.men > 0 ? 1 - TOPS.drawn : 1), rng, ev);
   }
   for (const g of f.guns) {
@@ -577,20 +602,30 @@ function fire(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     if (told !== g.bears.place) continue;
     // Never into their own people, but by order.
     if (sideIn(f, g.side, g.bears) > 0 && !f.aim[g.side]!.regardless) continue;
-    if (sideIn(f, other(g.side), g.bears) === 0) continue;
+    const at = sideIn(f, other(g.side), g.bears) ? g.bears : besideIt(f, g);
+    if (!at) continue;
     g.ready = f.t + SERVE_S * Math.max(1, (g.full ?? 0) / p.men); // fewer hands, slower
-    grape(f, g.side, g.bears, rng, ev);
+    firedOn(f, other(g.side), at);
+    grape(f, g.side, at, rng, ev, at === g.bears ? 1 : REACH);
   }
 }
 
-/** One round of grape into a place: whoever stands there. */
-export function grape(f: DeckFight, by: Side, s: Spot, rng: Rng, ev: FightEvent[]): number {
+const firedOn = (f: DeckFight, side: Side, s: Spot): void => { for (const p of f.parties) if (p.side === side && menIn(p, s) > 0) p.shotAt = f.t; };
+
+/** The fullest place beside the one a gun bears on, with none of its own people there. */
+function besideIt(f: DeckFight, g: DeckGun): Spot | undefined {
+  const i = PLACES.indexOf(g.bears.place), enemy = other(g.side);
+  return [i - 1, i + 1].filter((j) => j >= 0 && j < PLACES.length).map((j): Spot => ({ deck: g.bears.deck, place: PLACES[j]! })).filter((s) => sideIn(f, enemy, s) > 0 && sideIn(f, g.side, s) === 0).sort((a, b) => sideIn(f, enemy, b) - sideIn(f, enemy, a))[0];
+}
+
+/** One round of grape into a place, or into so much of it as the gun can reach: whoever stands there. */
+export function grape(f: DeckFight, by: Side, s: Spot, rng: Rng, ev: FightEvent[], reach = 1): number {
   let struck = 0, own = 0;
   const came: FightEvent[] = []; // what it did is told after it
   for (const p of f.parties) {
     const here = menIn(p, s);
     if (!here) continue;
-    const share = p.lying ? GRAPE.lying : p.guns ? GRAPE.spread : GRAPE.crowded, n = Math.min(GRAPE_MOST - struck, about(here * share * (0.5 + rng.next()), rng));
+    const share = p.lying ? GRAPE.lying : p.guns ? GRAPE.spread : GRAPE.crowded, n = Math.min(GRAPE_MOST - struck, about(here * share * reach * (0.5 + rng.next()), rng));
     strike(f, p, s, n, rng, came);
     struck += n; if (p.side === by) own += n;
   }
@@ -720,7 +755,12 @@ function finish(f: DeckFight, ev: FightEvent[]): void {
     const d = f.decks[side], theirs = PLACES.some((place) => sideIn(f, other(side), { deck: side, place }) > 0);
     if (theirs && standing(f, side) === 0) return end(f, ev, "carried", side);
     const below = f.parties.reduce((n, p) => n + (p.side === side && p.gone === "below" ? p.men : 0), 0);
-    if (f.coded.includes(side) && d.down + below >= STRIKES * d.company) return end(f, ev, theirs ? "carried" : "struck", side);
+    if (!f.coded.includes(side)) continue;
+    // With us aboard her or coming he fights to the last that anybody does; and what he has borne then, he has borne: he thinks of striking when more fall.
+    const lost = d.down + below, beset = theirs || f.parties.some((p) => p.side !== side && !p.gone && p.crossing?.to.deck === side), borne = f.borne?.[side] ?? d.before;
+    if (lost >= STRIKES * d.company) return end(f, ev, theirs ? "carried" : "struck", side);
+    if (beset) (f.borne ??= {})[side] = lost;
+    else if (f.bears?.[side] !== undefined && lost > borne && lost >= f.bears[side]! * d.company) return end(f, ev, "struck", side);
   }
   if (f.apart && !f.onward && !f.parties.some((p) => across(p) > 0)) end(f, ev, "parted");
 }
@@ -728,6 +768,22 @@ function finish(f: DeckFight, ev: FightEvent[]): void {
 function end(f: DeckFight, ev: FightEvent[], how: "carried" | "struck" | "parted", side?: Side): void {
   f.over = side ? { how, side } : { how };
   ev.push({ type: "over", how, ...(side ? { side } : {}) });
+}
+
+/** A body that sees hardly anybody on the deck across a way from it, and has not been fired on for some time, goes over to it at a walk; and is a body like another once it is met. */
+function walkOver(f: DeckFight, side: Side): void {
+  for (const p of f.parties) if (p.walks && (p.gone || p.broken || engaged(f, p) || p.at.deck !== side || (!p.crossing && p.task.kind === "hold"))) delete p.walks;
+  if (f.apart || f.t < EMPTY.quietS || f.parties.some((p) => p.side === side && !p.gone && (p.crossing || across(p) > 0))) return;
+  const enemy = other(side), hands = (f.hands?.[enemy] ?? 0) / PLACES.length;
+  for (const p of f.parties) {
+    if (p.side !== side || p.gone || p.broken || p.moving || p.lying || p.at.deck !== side || p.task.kind !== "hold" || contested(f, p.at) || f.t - (p.shotAt ?? 0) < EMPTY.quietS) continue;
+    const way = f.ways.filter((w) => w[side] === p.at.place).sort((a, b) => b.perMin - a.perMin)[0];
+    if (!way || EMPTY.odds * (sideIn(f, enemy, { deck: enemy, place: way[enemy] }) + hands) >= p.men) continue;
+    p.walks = true; p.guns = false;
+    if (p.arms === "tools") p.arms = "cutlass";
+    send(p, { deck: enemy, place: way[enemy] }, { way: way.id, on: true });
+    return;
+  }
 }
 
 /**

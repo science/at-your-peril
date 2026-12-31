@@ -763,6 +763,18 @@ were whole. *The change:* a party begins with the share of its own people alread
 
 **How it is checked.** All the cases above have now been read several times. The fresh ones are from another war: the American war of 1775 to 1783, and the wars before it, in G. W. Allen's *Naval History of the American Revolution* (1913) and Clowes, volumes 3 and 4. They were fetched and not opened. When the model is closed they are searched for boardings, set up by the rules of this plan, and run once.
 
+**What came of it** (100 fights a case; first rushes beaten where beaten in truth, then carried where carried in truth):
+
+- *Before anything:* small ships 69 and 46; large ships 91 and 28.
+- *A party's losses from the first gun:* 66 and 44; 88 and 29. **It hardly matters.** It weakens the boarders as much as those who meet them. It stays because it is what `nerve.ts` says, and not for what it did.
+- *And the set-ups corrected* (large ships only): 88 and 33. The *Ambuscade* and the *Chesapeake* are now carried in most fights. The *Cléopâtre* (14) and the *Fougueux* (12) still are not.
+
+**How much of the gap is a gap.** These two figures are not meant to reach 100. In most of these fights either end was possible, and the record has only the one that came. What can be asked is whether as many are carried in all. Small ships: the model carries 38 in 100, the record 10 of 24. That agrees. Large ships: 19 in 100, against 8 of 23. By chance alone the record would lie so far off about one time in twenty.
+So the model is probably somewhat too hard on boarders in large ships, and these cases cannot prove it. **No figure was changed to close it,** because no reason was found in the record that would not be a reason for the small ships as well, and those agree.
+
+**The cases kept aside** (`ASIDE`, `npx tsx scripts/boarding.ts --aside`; run once, 200 fights each, nothing changed afterwards): six rushes of the American war. The *Margaretta* (carried in 24, and it was so), the *Bonhomme Richard* twice (beaten in 99 and 88, and it was so), the *Jack* (beaten in 46, and it was so), the *Flora* (beaten in 98, and it was so), and the *Nymphe* in her turn (carried in 34, and it was so).
+Beaten where beaten 83, carried where carried 29, over all 79 beaten, where the record has 4 of 6. It is the same picture as before, from books that had no part in making it. Six cases prove little.
+
 ### b. A fight that stands still
 
 **What they did in the record** when a rush had failed and the ships lay fast: they went on firing the great guns with the sides touching (*Blanche*, *Brunswick*, *Mars*, *Telegraph*, *Phosphorus*, *Briseis*, *Windsor Castle*), rushed again, or cut or threw off what held them (*Curieux*, *Antelope*); and it ended because one of them struck. In the two levels three of those four could not happen.
@@ -770,13 +782,22 @@ were whole. *The change:* a party begins with the share of its own people alread
 - **No great guns.** They have been silent while the ships are fast, but for one round of grape at a time into one place. When that place is empty nothing is fired at all.
 - **Her captain did not strike as he would have at the guns.** `STRIKES` in `deck-fight.ts` says that it is `MOST_MEN` of `strike.ts`. That is the *cap*, the share past which nobody fights on. The rule itself is `BEATEN_MEN` times his resolve: 30 in 100 for a careful man and 42 for an eager one. So a captain who would have struck under the guns fought on to 60 in 100 because a rope held him.
   Men with the enemy among them did fight on past a third (*Reindeer*, *Dominica*), so the cap is kept while we are aboard her or coming. *The change:* with nobody aboard her, he goes by the rule he has at the guns.
-- **Nobody decided anything.** *The change:* an officer on either side who has seen it stand still for some minutes says or does the next thing. See "what is built" below.
+- **Nobody decided anything.** *The change:* after five minutes with nobody of either in the other, the first lieutenant says that it cannot last, and what he would do. After ten (`STILL_S`, ESTIMATE) her captain acts: he sends his fullest body, once, if it will go and he likes the numbers, and otherwise he cuts everything and makes sail.
+- **Two faults showed when a dull fight was looked at from inside.** A lashing was passed forty-five times by nobody: our whole crew was below or down. It now takes hands on deck. And ninety Frenchmen stood in their waist for four hours without firing, because their guns bore on a place that was empty. A gun with nobody before it is now trained on the near end of the next place, and strikes a third as many there (`REACH`, from the ships' measures).
+
+**What came of it:** a captain who only keeps her fast (12 fights) has a median of 12 minutes, and 42 at the longest. It was three to five hours. In 11 of the 12 the ships parted and went back to the guns.
 
 ### c. A deck with hardly anybody on it
 
 The case is the *Carnation*, and James gives the reason in so many words. The *Palinure* was "greatly disabled" and had not meant to board. Then: "Finding that the British were not, as usual, ready to rush on board their vessel, the French took confidence, and became themselves the assailants." So yes: a crew that had been hurt, and that did not mean to come, came when it saw nobody ready. *The rule* (`EMPTY` in `deck-fight.ts`, one constant, and nothing happens if it is taken out): where a place across a way has had fewer than one of ours to four of theirs who could go, and nobody has fired on them for three minutes (ESTIMATE), they go over, and at a walk: by the rule for following, at a nerve of not less than `FLAGGING`.
 
 ### d. "Cut her clear", 40 where it was 73
+
+**It was a fault, and an older one than the ropes.** At the guns a captain strikes by the men he has been *told* are down (`strike.ts`). When the ships parted, the fight on deck wrote her losses into her quarter bill and told her captain nothing. So he had seen thirty of his people fall beside him, and began to count from none. He needed forty more, and whether forty fell before the hour ran out was mostly luck. That is why so small a change as the ropes could move it so far.
+
+It was found by trying each suspect alone, from the same fights (20 or 40 seeds). The order to load cramped, left on after parting, made no difference. The ships being under way and not hove to made none that 40 fights can show (21 against 24 of 40). Every "parted" was the hour running out, the ships still within gunshot. And when her captain was given his count, she struck in 36 of 40 with real ropes and in 35 of 40 with the stand-in ones.
+
+*The change:* he knows what he saw, as a share of her people. He has borne that much, so he does not strike on the instant the ships part: he thinks of it when more fall.
 
 ## Steps
 

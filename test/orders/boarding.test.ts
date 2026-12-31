@@ -1,6 +1,6 @@
 /** The fight on deck as the captain has it (src/orders/boarding.ts): the first lieutenant's counsel by what he can see, the parties made up from the guns, and the ship held while she is fast. */
 import { describe, expect, it } from "vitest";
-import { boardingWords } from "../../src/present/boarding-words.ts";
+import { boardingAdvice, boardingWords } from "../../src/present/boarding-words.ts";
 import { boardersLevel } from "../../src/cli/boarders-level.ts";
 import { bandState, boardingCost, callBand, CLOSES_S, counsel, cutClear, fighting, grapeAt, hurtThere, post, pressedAt, rally, sendBand, strikeToHer, marinesAloft } from "../../src/orders/boarding.ts";
 import { toTheGuns } from "../../src/orders/boarding-guns.ts";
@@ -144,6 +144,26 @@ describe("a rush of ours beaten", () => {
     }
     expect(n.eager).toBeGreaterThan(0);
     expect(n.careful).toBe(0);
+  });
+});
+
+describe("when it stands still", () => {
+  it("the first lieutenant says so once, before her captain does anything", () => {
+    const w = quiet(boardersLevel(2)), es: GameEvent[] = [];
+    for (let i = 0; i < 700 * 2 && !es.some((e) => ["leaves", "they-come"].includes(String(e.data?.what))); i++) { es.push(...stepWorld(w)); }
+    const still = es.filter((e) => e.data?.what === "still");
+    expect(still).toHaveLength(1);
+    expect(boardingWords(still[0]!.data!, w)).toMatch(/He'll come over to us, or he'll cut/);
+  });
+  it("with hardly anybody left on our deck he would be rid of her, and says why", () => {
+    const w = quiet(boardersLevel(1)), b = w.handToHand!;
+    b.trimmers = 0; for (const p of b.fight.parties) if (p.side === "ours" && p.id !== "aft") p.gone = "below";
+    expect(counsel(b)).toBe("hopeless");
+    expect(boardingAdvice(w)).toMatch(/cut her clear/);
+  });
+  it("men who walk over to an empty deck are told as that, and not as coming after our people", () => {
+    const w = boardersLevel(1);
+    expect(boardingWords({ what: "they-come", way: "gangway", at: "waist", walks: true }, w)).toMatch(/how few/);
   });
 });
 

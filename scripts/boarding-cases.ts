@@ -72,3 +72,19 @@ export const LARGE: Case[] = [
   { n: 32, name: "Chesapeake, by the Shannon", lie: "side", att: { gundecks: 1, company: 330, before: 28, beam: 12.2, first: 50, second: { men: 50, after: 60 } }, def: { gundecks: 1, company: 386, before: 75, beam: 12.5, captain: false, officers: true, raked: 1 }, first: "carried", end: "carried" },
   { n: 33.5, name: "Alcmene, by the Venerable", lie: "side", att: { gundecks: 2, company: 590, before: 2, beam: 14.6, first: 60 }, def: { gundecks: 1, company: 319, before: 41, beam: 12, captain: false }, first: "carried", end: "carried" },
 ];
+
+/**
+ * The last check (the plan, "The cases kept aside", 2026-12-31): the American war, from Allen's *Naval History of the American Revolution* (1913) and Clowes, volume 4, books not opened till the model was
+ * closed, and run once. By the rules above; a figure marked * is not in the account.
+ */
+export const ASIDE: Case[] = [
+  // "Six of us jumped on her quarter deck"; nine of ours were down, her captain mortally wounded. Both crews * at forty.
+  { n: 101, name: "Margaretta, by the Unity", lie: "our-bow-on-her-quarter", att: { company: 40, before: 9, beam: 6, first: 6 }, def: { company: 40, before: 5, beam: 6, captain: false }, first: "carried", end: "carried" },
+  // Early in the action, on the weather quarter.
+  { n: 102, name: "Bonhomme Richard, by the Serapis", lie: "our-bow-on-her-quarter", att: { gundecks: 1, company: 284, before: 5, beam: 11.5, first: 40 }, def: { gundecks: 1, company: 322, before: 20, beam: 12 }, first: "beaten", end: "beaten" },
+  // Two hours later: "a superior number laying under cover with pikes". Her people had come up from the guns below, which were silent.
+  { n: 103, name: "The same, the second time", lie: "side", att: { gundecks: 1, company: 284, before: 100, beam: 11.5, first: 40 }, def: { company: 322, before: 130, beam: 12 }, first: "beaten", end: "beaten" },
+  { n: 104, name: "Jack, by the Observer", lie: "her-bow-on-our-quarter", att: { company: 173, before: 10, beam: 8.5, first: 40 }, def: { company: 60, before: 10, beam: 7, captain: false }, first: "beaten", end: "beaten" },
+  { n: 105, name: "Flora, by the Nymphe", lie: "side", att: { gundecks: 1, company: 291, before: 68, beam: 11.5, first: 40, unled: true }, def: { gundecks: 1, company: 259, before: 9, beam: 11.6, soldiers: 30 }, first: "beaten", end: "beaten" },
+  { n: 105.5, name: "Nymphe, by the Flora", lie: "side", att: { gundecks: 1, company: 259, before: 15, beam: 11.6, first: 40 }, def: { gundecks: 1, company: 291, before: 68, rushed: 40, beam: 11.5, captain: false }, first: "carried", end: "carried" },
+];

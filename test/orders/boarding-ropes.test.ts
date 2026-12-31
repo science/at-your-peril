@@ -40,6 +40,17 @@ describe("two ships held by real ropes in the fight on deck", () => {
     expect(madeFast(w, ours(w).id, hers(w).id)).toBe(true);
     expect(w.handToHand!.fight.apart).toBeFalsy();
   });
+  it("nobody passes a lashing when there is nobody on deck to pass it", () => {
+    const w = still(boardersLevel(1)), b = w.handToHand!;
+    b.trimmers = 0; for (const p of b.fight.parties) if (p.side === "ours") p.gone = "below";
+    expect(keepFast(w)).toBe("no-hands");
+  });
+  it("her captain does not lie so for ever: after ten minutes with nobody aboard either he sends his people or cuts himself clear", () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const w = boardersLevel(seed), es = run(w, 1500, (x) => x.some((e) => ["they-come", "leaves", "ended"].includes(String(e.data?.what))));
+      expect(told(es).some((x) => ["they-come", "leaves", "ended"].includes(x))).toBe(true);
+    }
+  });
   it("cut clear, both fill, and there is water between them, and then the guns", () => {
     const w = still(boardersLevel(1)); run(w, 5);
     expect(cutClear(w).how).toBe("cutting");

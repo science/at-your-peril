@@ -9,7 +9,7 @@ import * as Maths from "../core/maths.ts";
 import type { Rng } from "../core/rng.ts";
 import { placeOn } from "../contact/bowsprit.ts";
 import type { HandToHand } from "./boarding.ts";
-import { PART, PLACES, sideIn, type FightEvent, type Place } from "./deck-fight.ts";
+import { PART, PLACES, sideIn, standing, type FightEvent, type Place } from "./deck-fight.ts";
 import { GRAPPLE } from "./grapnels.ts";
 import { cutClear, cutOne, type Hold, holding, holdsOf, lash, lashNow, madeFast, stopWork, throwGrapnels } from "./holds.ts";
 import { issueOrder } from "./orders.ts";
@@ -119,10 +119,11 @@ function hers(world: World, b: HandToHand, v: Vessel, me: Vessel, fast: boolean,
 }
 
 /** "Keep her fast": a lashing passed where the sides touch, or grapnels thrown to haul her in again. */
-export function holdHer(world: World, b: HandToHand): "passing" | "already" | "apart" | "enough" | "grapnels" {
+export function holdHer(world: World, b: HandToHand): "passing" | "already" | "apart" | "enough" | "grapnels" | "no-hands" {
   const me = ours(world), v = enemyOf(world, b);
   if (workOf(world, me.id, "lash")) return "already";
   if (ropesOf(world, b).length >= ENOUGH) return "enough";
+  if (b.trimmers + standing(b.fight, "ours") < PART.lashMen) return "no-hands";
   const near = gapBetween(me, v) <= GRAPPLE.reach;
   if (near && b.ropes!.filled[me.id]) { delete b.ropes!.filled[me.id]; issueOrder(world, { kind: "heave-to" }); }
   if (lash(world, me, v, { what: "side" }).ok) return "passing";

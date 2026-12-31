@@ -8,7 +8,7 @@ import { Rng } from "../src/core/rng.ts";
 import { BAND_WIDTH, CORE, PAR_TEMPER, type ShockKind } from "../src/crew/company.ts";
 import { shockOdds } from "../src/orders/nerve.ts";
 import { across, createFight, join, lash, nerveOf, ownLoss, partyBy, send, stepFight, type DeckFight, type Party, type Place, type Way } from "../src/orders/deck-fight.ts";
-import { CASES, LARGE, type Band, type Case, type Lie } from "./boarding-cases.ts";
+import { ASIDE, CASES, LARGE, type Band, type Case, type Lie } from "./boarding-cases.ts";
 
 const flag = (n: string, or: string) => { const i = process.argv.indexOf(n); return i < 0 ? or : process.argv[i + 1]!; };
 const seeds = Number(flag("--seeds", "200")), one = flag("--case", ""), held = process.argv.includes("--held-back");
@@ -103,8 +103,9 @@ const mid = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return 
 const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length);
 const all: { c: Case; beat: number; carried: number }[] = [];
 const large = process.argv.includes("--large");
-for (const c of large ? LARGE : CASES) {
-  if (one ? String(c.n) !== one : Math.floor(c.n) % 2 === 0 && !held && !large) continue;
+const aside = process.argv.includes("--aside");
+for (const c of aside ? ASIDE : large ? LARGE : CASES) {
+  if (one ? String(c.n) !== one : Math.floor(c.n) % 2 === 0 && !held && !large && !aside) continue;
   const r: NonNullable<ReturnType<typeof play>>[] = [];
   for (let s = 1; r.length < seeds && s < seeds * 20; s++) { const x = play(c, s); if (x) r.push(x); }
   const n = r.length;
