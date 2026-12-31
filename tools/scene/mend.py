@@ -69,3 +69,16 @@ if WHICH == "deck-count":
     write("deck-count.hair", lay(p, (p.mean(-1) ** 1.35)[..., None] * np.array([.50, .47, .47]), hair[..., None]))
 if WHICH == "council-sails-flag":      # .d put a little of the red back: the whole ensign of .c.flag is laid in it
     write("council-sails.d.flag", lay(read("council-sails.d"), read("council-sails.c.flag"), soft(inside([(852, 646), (1010, 694), (1132, 730), (1150, 848), (1060, 832), (868, 824)]), 3)))
+if WHICH == "beach-last":      # a square of it for the night glass (T298); the lamp's path on the water is dimmed first, for so long a light throws a green pillar into the trees through the glass
+    p = read("beach-last.b"); on = np.clip((Y - 1310) / 190, 0, 1) * np.exp(-((X - 1733) / 190) ** 4); p = p * ((1 - .72 * on) ** (1 / 2.2))[..., None]; write("beach-last.b.square", p[:, 590:2750])
+if WHICH == "wounded-sand":     # the lantern went forward with the man, and its long mark on the water had stayed behind him: the two strips of water change places (T298)
+    p = read("wounded-sand.c"); d = 372; q = p.copy()
+    for at, by in ((1190, -d), (1190 - d, d)):
+        m = np.clip((232 - np.abs(X - at)) / 130, 0, 1) * np.clip((Y - 1392) / 46, 0, 1); m = (m * m * (3 - 2 * m))[..., None]; q = q * (1 - m) + np.roll(p, -by, 1) * m
+    m = np.exp(-(((X - 1066) / 22) ** 4 + ((Y - 1080) / 15) ** 4))[..., None]; q = q * (1 - m) + np.roll(q, 34, 0) * m      # and the stump of a stick that had stayed in his other hand
+    write("wounded-sand.c.mark", q)
+if WHICH == "gorey-weighing":   # the bars go into the capstan's side: the four square holes that the paint had put in the top of it as well are filled with the planks beside them (T298)
+    q = read("gorey-weighing.c")
+    for x, y, rx, ry, dx, dy in ((1792, 1502, 44, 18, 112, -5), (2166, 1500, 34, 17, -100, 5), (1654, 1642, 30, 24, 92, -5), (2297, 1637, 29, 33, -88, 5)):
+        m = np.exp(-(((X - x) / rx) ** 6 + ((Y - y) / ry) ** 6))[..., None]; q = q * (1 - m) + np.roll(q, (-dy, -dx), (0, 1)) * m
+    write("gorey-weighing.c.head", q)
