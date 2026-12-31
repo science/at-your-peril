@@ -4,6 +4,7 @@ import { boardersLevel } from "../../src/cli/boarders-level.ts";
 import { cutClear, keepFast, sendBand, callBand, CLOSES_S } from "../../src/orders/boarding.ts";
 import { placeOn } from "../../src/contact/bowsprit.ts";
 import { holdsOf, madeFast } from "../../src/orders/holds.ts";
+import { toldByTheFight } from "../../src/orders/boarding-ropes.ts";
 import { gapBetween } from "../../src/orders/solids.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 
@@ -54,6 +55,22 @@ describe("two ships held by real ropes in the fight on deck", () => {
     w.holds!.list = []; const h = (ours(w).ship.heading * Math.PI) / 180; v.ship.x += 4 * Math.cos(h); v.ship.y -= 4 * Math.sin(h); run(w, 0.5);
     expect(keepFast(w)).toBe("grapnels");
     expect(w.holds!.work.some((x) => x.what === "grapnels" && x.by === ours(w).id)).toBe(true);
+  });
+  it("leaves off throwing grapnels when she is in again and held", () => {
+    const w = still(boardersLevel(1)), v = hers(w); run(w, 5);
+    w.holds!.list = []; const h = (ours(w).ship.heading * Math.PI) / 180; v.ship.x += 3 * Math.cos(h); v.ship.y -= 3 * Math.sin(h); run(w, 0.5);
+    expect(keepFast(w)).toBe("grapnels");
+    run(w, 600);
+    expect(gapBetween(ours(w), v)).toBeLessThan(1.5);
+    expect(w.holds!.work).toEqual([]);
+    expect(holdsOf(w, ours(w).id, v.id).filter((x) => x.kind === "grapnel").length).toBeGreaterThan(0);
+    // One of them cut: nobody throws another without the captain's word.
+    const n = holdsOf(w, ours(w).id, v.id).length; w.holds!.list = w.holds!.list.filter((x) => x.kind !== "grapnel"); run(w, 120);
+    expect(holdsOf(w, ours(w).id, v.id).filter((x) => x.kind === "grapnel")).toHaveLength(0); expect(n).toBeGreaterThan(0);
+  });
+  it("says once that the yards are locked, however often they work clear and lock again", () => {
+    const w = still(boardersLevel(1)), e = { type: "HoldFast", data: { kind: "yards" } };
+    expect(toldByTheFight(w, e)).toBe(false); expect(toldByTheFight(w, e)).toBe(true);
   });
   it("nobody goes over when there are two metres between them, and they go when the sides touch with nothing made fast", () => {
     const w = still(boardersLevel(1)), v = hers(w); callBand(w, "first"); run(w, 65);

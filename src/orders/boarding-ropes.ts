@@ -35,9 +35,18 @@ const isRope = (h: Hold): boolean => h.kind === "lashing" || h.kind === "grapnel
 const ropesOf = (world: World, b: HandToHand): Hold[] => holdsOf(world, ours(world).id, b.enemy).filter(isRope);
 const workOf = (world: World, by: string, what: "cut" | "lash" | "grapnels") => world.holds?.work.find((w) => w.by === by && w.what === what);
 
-/** The ropes' coming and going is told by the fight on deck while there is one, and not twice. */
-export const toldByTheFight = (world: World, e: { type: string; data?: Record<string, unknown> }): boolean =>
-  !!world.handToHand?.ropes && world.handToHand.guns === undefined && (e.type === "HoldsCut" || (/^Contact/.test(e.type) && e.data?.object === world.handToHand.enemy) || (/^Hold(Fast|Parted)$/.test(e.type) && /^(lashing|grapnel)$/.test(String(e.data?.kind))));
+/** The ropes' coming and going is told by the fight on deck while there is one, and not twice; and that the yards have locked, once. */
+export function toldByTheFight(world: World, e: { type: string; data?: Record<string, unknown> }): boolean {
+  const b = world.handToHand;
+  if (!b?.ropes || b.guns !== undefined) return false;
+  if (e.type === "HoldsCut" || (/^Contact/.test(e.type) && e.data?.object === b.enemy)) return true;
+  if (!/^Hold(Fast|Parted)$/.test(e.type)) return false;
+  if (/^(lashing|grapnel)$/.test(String(e.data?.kind))) return true;
+  const key = `${e.type}:${String(e.data?.kind)}`;
+  if (b.told[key] !== undefined) return true;
+  b.told[key] = world.t;
+  return false;
+}
 
 /** The ships fast, by two lashings where their sides are nearest: ours if we board, hers if she does. */
 export function makeFast(world: World, b: HandToHand): void {
@@ -78,6 +87,8 @@ export function stepRopes(world: World, b: HandToHand, dt: number, rng: Rng): Fi
   // What we cut ourselves is no news.
   if (!cutting && !b.ropes!.filled[me.id]) for (const lashing of went) ev.push({ type: "lashing-parted", lashing, left: f.lashings.length, ...(fast ? { fast } : {}) });
   if (came) ev.push({ type: "lashed", side: "ours" });
+  // She is in, and held: whoever was throwing grapnels leaves off, and no more are thrown without the word.
+  if (gap <= JUMP) for (const x of [me, v]) if (workOf(world, x.id, "grapnels") && holdsOf(world, me.id, v.id).some((h) => h.kind === "grapnel")) stopWork(world, x.id, "grapnels");
   if (f.over) return ev;
   hers(world, b, v, me, fast, gap, dt, rng);
   if (gap <= JUMP) { delete f.parting; delete f.apart; } else if (!f.apart && !fast) f.parting = gap >= APART ? 0 : 1;
