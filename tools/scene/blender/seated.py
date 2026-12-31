@@ -18,7 +18,7 @@ def sit(who, pose, at, turn, seen, down=0.0, bend=0.0):
     d = np.load(f)
     c, s = math.cos(turn), math.sin(turn)
     for part, mat in (("dark", plain((0.012, 0.018, 0.045), 0.9)), ("light", plain((0.62, 0.59, 0.51), 0.9)), ("skin", plain((0.42, 0.25, 0.18), 0.6))):
-        if part + "_v" not in d: continue
+        if part + "_v" not in d or not len(d[part + "_v"]): continue      # a man in his shirt has nothing dark on
         v = d[part + "_v"] * 0.01 + [0, 0, float(d["lift"]) * 0.01 - HIP]; k, b = math.cos(bend), math.sin(bend)
         v = v @ np.array([[1, 0, 0], [0, k, b], [0, -b, k]]) + [0, 0, HIP]
         v = v @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]]) + [at[0], at[1], -down]
