@@ -186,6 +186,9 @@ class TheBook(unittest.TestCase):
     def test_finds_the_rooms_people_and_cuts(self):
         b = plan.Book.read(CODE); self.assertEqual(b.lights["supper"], ("candle", "lamp")); self.assertIn("deck", b.lights); self.assertLessEqual({"Lisle", "Renouf"}, b.recipes); self.assertIn("standing-kneels", b.poses)
         for who, c in b.cast.items(): self.assertIn(c["cut"], b.cuts, who); self.assertIn(c["who"], {**b.cards["people"], **words.WHO, "carrow": 0}, who)
+    def test_tells_the_paint_what_the_plain_figures_have_wrong_and_only_where_there_are_none_but_them(self):
+        b = plan.Book.read(CODE); w = plan.World(); w.has = lambda f: True; say = lambda n, how: words.write(n, "/x/photo.png", {"pictures": {n: {"how": how, "place": "beach"}}, "people": {}}, b, w, "/main")["prompt"]
+        self.assertIn(words.DUMMIES, say("wounded-sand", "scene")); self.assertNotIn(words.DUMMIES, say("supper-count", None))
     def test_writes_the_words_for_a_picture_with_the_portraits_beside_it_and_what_was_wrong(self):
         b = plan.Book.read(CODE); w = plan.World(); w.has = lambda f: True; j = words.write("supper-count", "/x/photo.png", {"pictures": {"supper-count": {"light": "One candle."}}, "people": {}}, b, w, "/main", "The flag is wrong.")
         self.assertEqual(j["from"], ["/x/photo.png", "/main/raw/jersey/painted/supper-table.e.png", "/main/raw/jersey/painted/face-count.b.png"]); self.assertEqual(j["size"], b.cards["pictures"]["supper-count"].get("size", "2048x1152"))

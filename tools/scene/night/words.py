@@ -41,6 +41,11 @@ def who_they_are():
     return {**got["WHO"], **WHO}, {**got["TIED"], "rennie": "neatly", "kergoat": "loosely, and grey with wear", "kergoat-shaved": "with care"}
 
 
+# What the plain figures of Blender have wrong in every picture that is made of them alone (seen in the first two paintings of 2026-12-30).
+DUMMIES = ("The people in the first picture are the painter's jointed dummies, dressed in haste, and he knows better than they do. Hair: no man of 1796 is cropped at the sides or back; it is long to the collar, or tied behind, or hidden by a hat or a knitted cap, and a seaman's cap is of wool, close to the head, with no brim or peak. "
+           "Clothes: every coat and jacket is whole, thick and creased, and closes about the neck, with no hole in it and no bare skin at the shoulder; a shirt's collar is soft and small, with no torn edge. A blanket is heavy wool and falls in folds over what is under it. Faces: no two alike, in age, in nose or in beard. Hands that carry have hold of what they carry, and one sees the weight in the arm.")
+
+
 def write(name, photo, night, book, w, main, said="", portraits={}):
     """The job for paint.ts, without the picture's own name: {size, prompt, from}. `main` is the main checkout's tools/scene; `said` is why the last try was sent back; `portraits` those painted this same night (plan.portraits)."""
     more = night["pictures"][name]; cast = {**book.cast, **night["people"]}; card = book.cards["pictures"].get(name, {}); WHO, TIED = who_they_are(); face = more.get("how") == "head"
@@ -63,6 +68,7 @@ def write(name, photo, night, book, w, main, said="", portraits={}):
     if lines: t.append("WHO\n" + "\n".join(lines) + "\nThe expression of each is that of the first picture exactly: add none of your own, and make it no stronger. The dark does not make them older." + (" The neckcloths, smooth tubes in the photograph, are long strips of thin white linen wound twice about the neck, soft, in uneven folds, tied in a small flat knot: " + ", ".join(plain) + "." if plain else ""))
     if face: t.append("The ground behind is plain and dark, and stays so.")
     else: t.append("WHAT IS SEEN\n" + place[2] + " " + (more.get("seen") or card.get("seen", "")) + "\n" + HANDS)
+    if more.get("how") == "scene": t.append(DUMMIES)
     if more.get("words"): t.append(more["words"])
     if said: t.append("This was painted once already and was not right. What was wrong, and is to be right now: " + said)
     if beside: t.append("The second picture is by the same painter, and the two will hang near each other: take from it how its edges are lost, the depth of its darks, the warmth of its colour, and the thickness and the quiet of its paint. Take none of its people and nothing of its place.")
