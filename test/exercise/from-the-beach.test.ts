@@ -73,6 +73,19 @@ describe("the doctor and the three sisters among those on the deck (T298)", () =
   it("and not by day, nor when all the hurt are below, nor when there are none", () => { for (const c of [over(143, 120, { seen: true }), over(22, 22), over(0, 0)]) expect(deck(c)).toBeUndefined(); });
 });
 
+describe("M. de Kergoat goes back to his men, and they help to weigh her (T298)", () => {
+  const seen = (book: string, picture: string, c: Career) => frameOf(beginIn(BOOKS[book]!, c)).lines.find((l) => l.shows?.includes(picture))?.words;
+  it("the captain had seen him go down the side again, where more than one boat went in for them, and it is told by night", () => {
+    for (const k of ["hurt", "some", "all"] as const) expect(seen("hurt", "kergoat-down", over(...NIGHTS[k])), k).toMatch(/M\. de Kergoat .*down the side again into the empty boat/);
+    for (const c of [over(...NIGHTS.none), over(...NIGHTS.few), over(143, 120, { seen: true })]) expect(seen("hurt", "kergoat-down", c)).toBeUndefined();
+  });
+  it("his sound men are at the capstan beside her own when she weighs; with none of them aboard her own people weigh her", () => {
+    const weighs = (c: Career) => { let p = beginIn(BOOKS["gorey"]!, c); for (let i = 0; i < 20; i++) { const l = frameOf(p).lines.find((x) => /still quite dark when/.test(x.words)); if (l) return l; const n = sayingsOf(p).findIndex((s) => s.act === "sails"); p = say(p, n < 0 ? 1 : n + 1); } throw new Error("she never weighs"); };
+    for (const k of ["some", "all"] as const) { const l = weighs(over(...NIGHTS[k])); expect(l.shows, k).toEqual(["gorey-weighing"]); expect(l.words, k).toMatch(/Kergoat's people .*capstan/); expect(l.words, k).toMatch(/midshipm/); }
+    for (const k of ["none", "few", "hurt"] as const) { const l = weighs(over(...NIGHTS[k])); expect(l.shows ?? [], k).not.toContain("gorey-weighing"); expect(l.words, k).not.toMatch(/Kergoat|capstan/); }
+  });
+});
+
 describe("those who were left on the beach (T298)", () => {
   /** What is told with the picture of them, wherever in the book it comes. */
   const left = (c: Career): string[] => { let p = beginIn(BOOKS["hurt"]!, c); const out: string[] = []; for (let i = 0; i < 20; i++) { const f = frameOf(p); out.push(...f.lines.filter((l) => l.shows?.includes("beach-last")).map((l) => l.words)); if (p.end) break; p = say(p, 1); } return out; };

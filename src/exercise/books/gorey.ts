@@ -81,7 +81,8 @@ export const gorey: Book = {
       shows: "deck-evening",
       lines: [
         { words: "M. de Kergoat brings his men off at midnight in the castle's boats, and they lie down where the hurt were, and are no trouble to anybody.", when: SOUND },
-        { words: "It is still quite dark when the {ship} weighs, with half of her water in, and none of the cabbages for which the purser had bargained. The people have had one night in their hammocks. {ashby} has not had so much as that, and neither have you; and there are six days before she is to be off that beach again, and nobody aboard has been told yet where she is going." },
+        { words: "It is still quite dark when the {ship} weighs, with half of her water in, and none of the cabbages for which the purser had bargained. Some of M. de Kergoat's people have got up without being told and gone to the capstan bars among your own, and {ashby} has set the youngest of the midshipmen over the whole of them. Your people have had one night in their hammocks. {ashby} has not had so much as that, and neither have you; and there are six days before she is to be off that beach again, and nobody aboard has been told yet where she is going.", when: SOUND, shows: ["gorey-weighing"] },
+        { words: "It is still quite dark when the {ship} weighs, with half of her water in, and none of the cabbages for which the purser had bargained. The people have had one night in their hammocks. {ashby} has not had so much as that, and neither have you; and there are six days before she is to be off that beach again, and nobody aboard has been told yet where she is going.", when: OURS },
       ],
     },
     lay: {
