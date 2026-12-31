@@ -3,7 +3,7 @@
  * is by the wind that blows now, for nobody knows tomorrow's. The rule alone: what is told of it is in week-plan-words.ts, and it is carried out in week-carry.ts.
  */
 import type { LatLon } from "../core/geo.ts";
-import { waterAt } from "./cutting-out.ts";
+import { floatsIn, waterAt } from "./cutting-out.ts";
 import { shortOfHands } from "./royalists.ts";
 import { JETTY_BATTERY, jettyAt, SPEAK } from "./week-jetty.ts";
 import { beatenAt, lastBack, RESTED } from "./week-reckless.ts";
@@ -21,7 +21,8 @@ const SEARCH = 0.5;
 export const pullIn = (unseen: boolean): number => PULL + (unseen ? SEARCH : 0);
 const ASHORE_AT_ERQUY = 2.4;
 /** How long a look at the landing takes, from well out and from close in; a look into a harbour; and to stand in, be seen, and haul off (ESTIMATES). */
-const LOOK = { far: 0.5, near: 1.5 }, HARBOUR = 1.5, SHOW = 2;
+const LOOK = { far: 0.5, near: 1.5 }, HARBOUR = 1.5;
+export const SHOW = 2;
 /** The boats sent in for a vessel, from the time that they are lowered to the time that they are back: from a mile off, and from three (ESTIMATES, by cutting-words.ts). */
 const BOATS = { near: 1.5, far: 3 };
 
@@ -32,7 +33,7 @@ const upToHalf = (h: number): number => Math.ceil(h * 2 - 0.01) / 2;
 export const advised = (leg: Extract<Leg, { kind: "land" | "boats" }>, unseen = false): number => (leg.kind === "land" ? upToHalf(landingTakes(leg.battery, "far", unseen)) : BOATS.far);
 
 /** Everything that may be wrong with a leg, or that should be known of it. */
-export type Why = "daylight" | "dusk" | "light-back" | "too-dark" | "sea" | "hands" | "spent" | "again" | "down" | "no-water" | "boats-dry" | "sand" | "moon" | "late-home" | "late-there" | "past" | "unseen" | "jetty" | "jetty-dry" | "jetty-soon";
+export type Why = "daylight" | "dusk" | "light-back" | "too-dark" | "sea" | "hands" | "spent" | "again" | "down" | "no-water" | "boats-dry" | "sand" | "moon" | "late-home" | "late-there" | "past" | "unseen" | "jetty" | "jetty-dry" | "jetty-soon" | "on-sand";
 /** Those for which a thing is not to be done, or is not to be done then; the others he is told of. */
 const WRONG: readonly Why[] = ["daylight", "too-dark", "sea", "hands", "spent", "again", "down", "no-water", "late-home"];
 export const isWrong = (w: Why): boolean => WRONG.includes(w);
@@ -58,6 +59,10 @@ export const whereNow = (week: Week): LatLon => week.hours!.here ?? stationAt(we
 
 /** The water at a landing place at an hour of the week; undefined, where nothing is known of it. */
 function water(week: Week, battery: string, t: number) { const s = SITES[battery]; return s && waterAt(highOn(week, dayOf(t)), t, afloatIn(s.tide)); }
+/** From the time that the boats are sent in for a vessel until they are alongside of her (nightFor, week-day.ts). */
+const ALONGSIDE = 1;
+/** Whether a vessel that the boats are sent in for would be on the sand when they came to her, where the harbour dries: the master has it from the chart. */
+function onSand(week: Week, leg: Extract<Leg, { kind: "boats" }>, t: number): boolean { const h = week.temptations.find((x) => x.id === leg.temptation)?.harbour, at = t + ALONGSIDE; return !!h && waterAt(highOn(week, dayOf(at)), at, floatsIn(h)) === "aground"; }
 /** Whether the boats will be afloat for them when they come away, and will not be left by the tide; it may be dry when they land, for then they walk in over the sand, and the boats lie off and come in with the tide. And at Bréhat, where it runs like a mill-race, whether they come away as it turns. */
 export function tideServes(week: Week, battery: string, t: number, takes: number, unseen = false): boolean {
   const off = water(week, battery, t + takes - PULL); if (!off) return true;
@@ -112,8 +117,9 @@ function notes(week: Week, leg: Leg, from: number, to: number, back: number, uns
   if (!on && moonAt(week, from + pull)) out.push("moon");
   if (unseen) out.push("unseen");
   if (leg.kind === "land") { const at = water(week, leg.battery, from + pull), off = water(week, leg.battery, to - PULL); if (at === "aground") out.push(off === "aground" ? "no-water" : "sand"); else if (off === "aground") out.push("boats-dry"); }
-  // The jetty, once it has been arranged for: whether he may land there at that hour.
-  if (leg.kind === "land" && leg.battery === JETTY_BATTERY) { const j = jettyAt(week, from + pull); if (j) out.push(j === "serves" ? "jetty" : j === "dry" ? "jetty-dry" : "jetty-soon"); }
+  if (leg.kind === "boats" && onSand(week, leg, from)) out.push("on-sand");
+  // The jetty, once it has been arranged for: whether he may land there at that hour. In too much sea for a boat there is nothing to be said of it.
+  if (leg.kind === "land" && !out.includes("sea") && leg.battery === JETTY_BATTERY) { const j = jettyAt(week, from + pull); if (j) out.push(j === "serves" ? "jetty" : j === "dry" ? "jetty-dry" : "jetty-soon"); }
   return out;
 }
 
@@ -172,14 +178,14 @@ function legFor(c: Choice): Leg | undefined {
     case "raid": return { kind: "land", district: c.district, battery: c.battery }; case "take": return { kind: "boats", district: c.district, temptation: c.temptation }; case "speak": return { ...c }; default: return undefined;
   }
 }
-/** The hour at which the officers would have a party go, or the boats: rested, and late, when people are asleep, and yet to be off again before the first light; and an hour or two before that, if the tide or the moon is better then. Undefined, to go at once. */
+/** The hour at which the officers would have a party go, or the boats: rested, and late, when people are asleep, and yet to be off again before the first light; and an hour or two before that, if the tide or the moon is better then. A vessel that lies where it dries is gone for while she floats, at whatever hour of the night that is. Undefined, to go at once. */
 function lateHour(week: Week, leg: Extract<Leg, { kind: "land" | "boats" }>, now: number): Until | undefined {
   const from = Math.max(now, RESTED + Math.max(lastBack(week), ...reckon(week).legs.filter((r) => r.leg.kind === "land" || r.leg.kind === "boats").map((r) => r.to)));
   // What is laid off before it may be a look at the place.
   const unseen = leg.kind === "land" && !landingSeen(week, leg.district) && !reckon(week).legs.some((r) => (r.leg.kind === "look" || r.leg.kind === "harbour") && r.leg.district === leg.district && !r.why.includes("too-dark"));
   const takes = advised(leg, unseen), night = [dayOf(from), dayOf(from) + 1].map((d) => nightOn(week, d)).find((n) => n.first - takes > from); if (!night) return undefined;
   const latest = Math.floor((night.first - takes) * 2) / 2, earliest = Math.max(from, night.dark); let best = latest, worth = -Infinity;
-  for (let t = latest; t >= earliest && t > latest - 5; t -= 0.5) { const v = (leg.kind !== "land" || tideServes(week, leg.battery, t, takes, unseen) ? 0 : water(week, leg.battery, t + pullIn(unseen)) === "aground" ? -8 : -4) - (moonAt(week, t + PULL) ? 1.5 : 0) - (latest - t) / 2; if (v > worth) { worth = v; best = t; } }
+  for (let t = latest; t >= earliest && (leg.kind === "boats" || t > latest - 5); t -= 0.5) { const v = (leg.kind === "boats" ? (onSand(week, leg, t) ? -100 : 0) : tideServes(week, leg.battery, t, takes, unseen) ? 0 : water(week, leg.battery, t + pullIn(unseen)) === "aground" ? -8 : -4) - (moonAt(week, t + PULL) ? 1.5 : 0) - (latest - t) / 2; if (v > worth) { worth = v; best = t; } }
   return best > now + 0.25 ? { at: best } : undefined;
 }
 /** One thing after another laid off at the end of the plan, each at an hour that suits it: the late hours of the night for a party or the boats, and daylight for what is to see or be seen. */

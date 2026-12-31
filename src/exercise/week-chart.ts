@@ -15,11 +15,11 @@ import { compassWords } from "../core/angles.ts";
 import { numberWords } from "../core/words.ts";
 import { place } from "../coast/places.ts";
 import { beaufortName } from "../weather/beaufort.ts";
-import { BATTERY_PLACES, coveOf, DAY_HOURS, DISTRICTS, districtOf, passage, passageLine, stationAt, type District, type DistrictId, type Passage, type Station } from "./week-bay.ts";
+import { BATTERY_PLACES, coveOf, DAY_HOURS, DISTRICTS, districtOf, passage, passageFrom, passageLine, stationAt, type District, type DistrictId, type Passage, type Station } from "./week-bay.ts";
 import { BATTERY_NAMES, dayDone, dayName, GUARDS, morningChoices, morningReport, quietWords, temptationWords } from "./week-day.ts";
 import { patrolWords } from "./week-patrols.ts";
 import { choiceNumber, daysOfChoice, isChoice, newsFrom, whenDone, type Wait } from "./week-three.ts";
-import { isLeeShore, weekDays, type Choice, type DayLog, type Week } from "./week.ts";
+import { dateOf, isLeeShore, today, weekDays, type Choice, type DayLog, type Week } from "./week.ts";
 
 /** Something known of a place, and its source, so that the captain can weigh it (the-council.md, Decided 1): the printed chart, our own eyes, or what a fisherman or a paper told us. */
 export interface Fact {
@@ -144,7 +144,7 @@ function lastSeen(week: Week, harbour: string): Mark["seen"] {
   const l = week.log.filter((x) => (x.choice.kind === "look" && x.choice.harbour === harbour && x.outcome === "looked") || (x.outcome === "taken" && tookIn(week, x) === harbour)).at(-1);
   if (!l) return undefined;
   const t = week.temptations.find((x) => x.harbour === harbour && x.known !== undefined), short = t && { privateer: "a privateer", "gun-boat": "a gun-boat", convoy: "a convoy, a corvette" }[t.kind];
-  return { words: l.outcome === "taken" ? `${short} cut out` : !sawIn(week, l, harbour) ? "nothing armed" : short!, date: dayName(l.day, false, week.first) };
+  return { words: l.outcome === "taken" ? `${short} cut out` : !sawIn(week, l, harbour) ? "nothing armed" : short!, date: dayName(dateOf(l), false, week.first) };
 }
 /** The harbour a vessel was cut out of on a day. */
 const tookIn = (week: Week, l: DayLog) => { const c = l.choice; return c.kind === "take" ? week.temptations.find((t) => t.id === c.temptation)?.harbour : undefined; };
@@ -193,17 +193,17 @@ function doneThere(week: Week, l: DayLog): string {
 
 /** The jetty, once it has been spoken of: what it is, whether the man who keeps it has been paid, and when there is water at it. */
 function jettyFact(week: Week, j: Jetty): string {
-  const tonight = week.day, on = j.paid && dayOf(j.paid.at) >= tonight ? tonight + 1 : tonight, water = wetWords(week, on), hours = water ? ` There is water at it ${on > tonight ? "tomorrow night" : "tonight"} ${water}.` : "";
+  const tonight = week.day, on = j.paid && dayOf(j.paid.at) >= tonight ? tonight + 1 : tonight, water = wetWords(week, on), hours = water ? ` There is water at it ${on > today(week) ? "tomorrow night" : "tonight"} ${water}.` : "";
   if (j.done) return "The jetty at Le Portrieux can't be used again: they know of it.";
   if (j.paid) return `The man who keeps the jetty at Le Portrieux has been paid.${hours}`;
   return `${j.by === "pilot" ? "Renouf" : THEIR_OFFICER} knows of a stone jetty at Le Portrieux, ten minutes by the road from the guns, where a party might be landed if the fisherman who keeps it were spoken to and paid. A louis is most of a month's money to him. The harbour dries.${hours}`;
 }
 
 function knownOf(week: Week, d: District): Fact[] {
-  const dated = (day: number) => ({ day, date: dayName(day, false, week.first) });
-  const done = week.log.filter((l) => "district" in l.choice && l.choice.kind !== "stand" && l.choice.district === d.id).map((l): Fact => ({ from: "seen", ...dated(l.day), words: doneThere(week, l) }));
-  const told = week.known.filter((k) => k.how !== "looked" && k.about === d.id).map((k): Fact => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, ...dated(k.day), words: k.text }));
-  return [{ from: "chart", words: printed(d) }, ...[...done, ...told, ...(d.id === JETTY_DISTRICT && week.jetty ? [{ from: "seen" as const, ...dated(week.jetty.day), words: jettyFact(week, week.jetty) }] : [])].sort((a, b) => a.day! - b.day!)];
+  const dated = (l: { day: number; at?: number }) => ({ day: dateOf(l), date: dayName(dateOf(l), false, week.first) });
+  const done = week.log.filter((l) => "district" in l.choice && l.choice.kind !== "stand" && l.choice.district === d.id).map((l): Fact => ({ from: "seen", ...dated(l), words: doneThere(week, l) }));
+  const told = week.known.filter((k) => k.how !== "looked" && k.about === d.id).map((k): Fact => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, ...dated(k), words: k.text }));
+  return [{ from: "chart", words: printed(d) }, ...[...done, ...told, ...(d.id === JETTY_DISTRICT && week.jetty ? [{ from: "seen" as const, ...dated({ day: week.jetty.day, ...week.jetty.paid }), words: jettyFact(week, week.jetty) }] : [])].sort((a, b) => a.day! - b.day!)];
 }
 
 function unseenOf(week: Week, d: District): string | undefined {
@@ -222,11 +222,12 @@ export function weekChart(week: Week): WeekChart {
   const thing = (choice: Choice): Thing => { const when = week.three && whenDone(week, choice); return { choice, label: choiceLabel(week, choice), ...(when && when.day ? { note: WAITS[when.why] } : {}) }; };
   const places = DISTRICTS.map((d, i): ChartPlace => {
     const p = passage(week.station, d.id, today), reach = p.hours <= DAY_HOURS, unseen = unseenOf(week, d), { lat, lon } = seatOf(d), why = week.three ? whyThree(week, d, p) : reach ? undefined : whyNot(p);
-    const things = offered.filter((c) => "district" in c && c.district === d.id).map(thing), against = p.beating ? ", beating to windward" : "", hours = `${hoursWords(p.hours)}${against}`, from = p.hours ? `${hoursWords(p.hours)} from here${against}` : hours;
+    const things = offered.filter((c) => "district" in c && c.district === d.id).map(thing), // By hours she may be between two places, or on her way from Gorey.
+      way = week.hours?.here ? passageFrom(week.hours.here, stationAt(d.id), today) : p, against = way.beating ? ", beating to windward" : "", hours = `${hoursWords(way.hours)}${against}`, from = way.hours ? `${hoursWords(way.hours)} from here${against}` : hours;
     return {
       n: i + 1, id: d.id, name: d.name, at: { lat, lon }, off: stationAt(d.id), marks: marksOf(week, d),
       fromCove: bearingFrom(cove.at, { lat, lon }, "the cove"), fromShip: bearingFrom(here, stationAt(d.id), "the ship"),
-      hours: p.hours, hoursWords: hours, howFar: reach ? `${from}.` : things.some((t) => t.note) ? `${from}, and so not until tomorrow.` : "out of reach today.", reach, ...(why ? { why } : {}),
+      hours: way.hours, hoursWords: hours, howFar: reach ? `${from}.` : things.some((t) => t.note) ? `${from}, and so not until tomorrow.` : "out of reach today.", reach, ...(why ? { why } : {}),
       known: knownOf(week, d), ...(unseen ? { unseen } : {}),
       things,
     };
@@ -241,6 +242,6 @@ export function weekChart(week: Week): WeekChart {
     places,
     apart: offered.filter((c) => !("district" in c)).map(thing),
     told: week.known.filter((k) => k.how !== "looked" && !k.about).slice(-1).filter((k) => k.day < newsFrom(week) && k.day >= newsFrom(week) - NEWS_FOR).map((k) => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, day: k.day, date: dayName(k.day, false, week.first), words: k.text })),
-    track: week.log.map((l) => { const station: Station = "district" in l.choice ? l.choice.district : "offing"; return { day: l.day, date: dayName(l.day, false, week.first), station, at: stationAt(station) }; }),
+    track: week.log.map((l) => { const station: Station = "district" in l.choice ? l.choice.district : "offing"; return { day: dateOf(l), date: dayName(dateOf(l), false, week.first), station, at: stationAt(station) }; }),
   };
 }

@@ -15,7 +15,7 @@ import { COVE_DISTRICT } from "./week-attention.ts";
 import { weekChart, type WeekChart } from "./week-chart.ts";
 import { BATTERY_NAMES, dayName, GUARDS, NO_LANDING_FORCE, shelters, temptationWords } from "./week-day.ts";
 import { patrolWords } from "./week-patrols.ts";
-import { isLeeShore, weekDays, type DayWeather, type Known, type Temptation, type Week } from "./week.ts";
+import { dateOf, isLeeShore, today as thisDay, weekDays, type DayWeather, type Known, type Temptation, type Week } from "./week.ts";
 
 /**
  * A place at the table, which is a matter to know and not a post: the lieutenant who has the orders and the people, the one who speaks French like a Frenchman, the
@@ -120,14 +120,14 @@ const indexOf = (id: DistrictId) => DISTRICTS.findIndex((d) => d.id === id);
 
 /** Everything that anybody at the table knows this morning. */
 export function councilFacts(week: Week, company: Company, chart: WeekChart = weekChart(week)): CouncilFact[] {
-  const out: CouncilFact[] = [], today = week.weather[week.day - 1]!, dated = (day: number) => ({ day, date: dayName(day, false, week.first) }), here = (s: Seat) => company.sitters.some((x) => x.seat === s);
+  const out: CouncilFact[] = [], today = week.weather[week.day - 1]!, dated = (l: number | { day: number; at?: number }) => { const day = typeof l === "number" ? l : dateOf(l); return { day, date: dayName(day, false, week.first) }; }, here = (s: Seat) => company.sitters.some((x) => x.seat === s);
   // What the ship has seen is told by whoever is left to tell it.
   const by = (...seats: Seat[]): Seat => seats.find(here) ?? "master", eyes = by("french", "order"), orders = by("order", "french");
   const say = (f: CouncilFact): void => void out.push(f);
 
-  say({ id: "weather", by: "master", from: "seen", ...dated(week.day), words: `The wind is ${chart.wind.words}.` });
-  if (isLeeShore(today.from)) say({ id: "lee-shore", by: "master", from: "seen", ...dated(week.day), words: "It blows onto the land." });
-  if (shelters(today)) say({ id: "blow", by: "master", from: "seen", ...dated(week.day), words: coveOf(week).pilots ? "It will blow harder by the afternoon, and there is shelter from it close under the land." : "It will blow harder by the afternoon, and the cove under the land is shelter from it." });
+  say({ id: "weather", by: "master", from: "seen", ...dated(thisDay(week)), words: `The wind is ${chart.wind.words}.` });
+  if (isLeeShore(today.from)) say({ id: "lee-shore", by: "master", from: "seen", ...dated(thisDay(week)), words: "It blows onto the land." });
+  if (shelters(today)) say({ id: "blow", by: "master", from: "seen", ...dated(thisDay(week)), words: coveOf(week).pilots ? "It will blow harder by the afternoon, and there is shelter from it close under the land." : "It will blow harder by the afternoon, and the cove under the land is shelter from it." });
   if (today.force >= NO_LANDING_FORCE) say({ id: "no-landing", by: "master", from: "reckoning", words: "There is too much sea on the shore today for a boat to land." });
   say({ id: "days", by: orders, from: "orders", n: weekDays(week) - week.day + 1, words: `${weekDays(week) - week.day + 1} days are left, counting this one; she goes back to the cove on ${chart.cove.pickup}.` });
   say({ id: "noise", by: orders, from: "orders", words: "She is to show herself on the coast, as far from the cove as may be." });
@@ -147,24 +147,24 @@ export function councilFacts(week: Week, company: Company, chart: WeekChart = we
     say({ id: "from-the-cove", by: orders, about, from: "chart", miles: Math.round(p.fromCove.miles), far: apart >= 2, words: `It lies ${p.fromCove.words}.` });
     for (const battery of d.batteries) {
       const tries = week.log.filter((l) => l.choice.kind === "raid" && l.choice.battery === battery), last = tries.at(-1), what = BATTERY_NAMES[battery] ?? battery;
-      if (week.targets[battery] === "destroyed") say({ id: "broken", by: orders, about, battery, what, from: "seen", ...dated(tries.find((l) => l.outcome === "destroyed")?.day ?? 1), words: `We destroyed ${what}.` });
-      else if (last?.outcome === "beaten-off") say({ id: "beaten", by: orders, about, battery, what, from: "seen", ...dated(last.day), words: `We were beaten off from ${what}.` });
+      if (week.targets[battery] === "destroyed") say({ id: "broken", by: orders, about, battery, what, from: "seen", ...dated(tries.find((l) => l.outcome === "destroyed") ?? 1), words: `We destroyed ${what}.` });
+      else if (last?.outcome === "beaten-off") say({ id: "beaten", by: orders, about, battery, what, from: "seen", ...dated(last), words: `We were beaten off from ${what}.` });
     }
     for (const harbour of d.harbours) {
       const name = place(harbour).name, look = week.log.filter((l) => l.choice.kind === "look" && l.choice.harbour === harbour && l.outcome === "looked").at(-1), t = week.temptations.find((x) => x.harbour === harbour && x.known !== undefined);
       if (!look) say({ id: "unseen", by: eyes, about, harbour, from: "chart", words: `Nobody has looked into ${name}.` });
-      else if (t?.state === "there") say({ id: "lies", by: eyes, about, harbour, kind: t.kind, what: temptationWords(t), from: "seen", ...dated(look.day), words: `${temptationWords(t)} in ${name}.` });
-      else if (!t) say({ id: "quiet", by: eyes, about, harbour, from: "seen", ...dated(look.day), words: `Nothing armed in ${name}.` });
+      else if (t?.state === "there") say({ id: "lies", by: eyes, about, harbour, kind: t.kind, what: temptationWords(t), from: "seen", ...dated(look), words: `${temptationWords(t)} in ${name}.` });
+      else if (!t) say({ id: "quiet", by: eyes, about, harbour, from: "seen", ...dated(look), words: `Nothing armed in ${name}.` });
     }
     for (const l of week.log) if ("district" in l.choice && l.choice.district === p.id && l.met) {
-      if (l.met.corvette) say({ id: "corvette", by: eyes, about, from: "seen", ...dated(l.day), words: `A corvette was off ${p.name}.` });
-      if (l.met.patrols?.length) say({ id: "craft", by: eyes, about, what: patrolWords(l.met.patrols), from: "seen", ...dated(l.day), words: `${patrolWords(l.met.patrols)} off ${p.name}.` });
+      if (l.met.corvette) say({ id: "corvette", by: eyes, about, from: "seen", ...dated(l), words: `A corvette was off ${p.name}.` });
+      if (l.met.patrols?.length) say({ id: "craft", by: eyes, about, what: patrolWords(l.met.patrols), from: "seen", ...dated(l), words: `${patrolWords(l.met.patrols)} off ${p.name}.` });
     }
     const last = week.log.filter((l) => (l.choice.kind === "look" || l.choice.kind === "beach") && l.choice.district === p.id && l.saw !== undefined).at(-1);
-    if (last) say({ id: "guard", by: eyes, about, n: last.saw!, ...(last.saw ? { what: GUARDS[last.saw]! } : {}), from: "seen", ...dated(last.day), words: last.saw ? `${GUARDS[last.saw]!} turned out at ${p.name}.` : `No soldiers turned out at ${p.name}.` });
+    if (last) say({ id: "guard", by: eyes, about, n: last.saw!, ...(last.saw ? { what: GUARDS[last.saw]! } : {}), from: "seen", ...dated(last), words: last.saw ? `${GUARDS[last.saw]!} turned out at ${p.name}.` : `No soldiers turned out at ${p.name}.` });
     if (here("pilot")) say({ id: "inside", by: "pilot", about, from: "pilot", words: INSIDE[p.id] });
   }
-  for (const k of week.known) if (k.how === "fisherman") say({ id: k.about ? "soldiers" : "no-soldiers", by: eyes, ...(k.about ? { about: k.about } : {}), from: "fisherman", ...dated(k.day), words: k.text });
+  for (const k of week.known) if (k.how === "fisherman") say({ id: k.about ? "soldiers" : "no-soldiers", by: eyes, ...(k.about ? { about: k.about } : {}), from: "fisherman", ...dated(k), words: k.text });
   const told = here("pilot") ? pilotsWord(week) : null;
   if (told && !lookedInto(week, told.harbour)) say({ id: "told", by: "pilot", about: told.district, harbour: told.harbour, kind: told.kind, from: "pilot", words: `${told.kind === "privateer" ? "A privateer lugger" : "A gun-boat"} was in ${place(told.harbour).name} three weeks ago.` });
   return out;

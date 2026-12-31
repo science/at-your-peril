@@ -82,6 +82,7 @@ export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boole
     "late-there": () => `Master: We can't be there by that time, sir, with this wind.`,
     jetty: () => `Master: There'd be water at the jetty at that hour, sir, if you mean to use it.`,
     "jetty-dry": () => `Master: There'd be no water at the jetty at that hour, sir. That night there is some ${wetWords(week, dayOf(r.from))}.`,
+    "on-sand": () => `Master: She lies where it dries, sir, and at that hour she'd be on the sand. They'd not shift her.`,
     "jetty-soon": () => `${one}: The man at the jetty asked for a day to speak to the others, sir. It couldn't be by the jetty at that hour.`,
     past: () => `Master: That hour will be gone by then, sir.`,
   };

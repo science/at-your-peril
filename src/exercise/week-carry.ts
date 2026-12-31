@@ -12,7 +12,7 @@ import { reporter, turnDay } from "./week-day.ts";
 import { dayOf, daylight, eightOn, endOf, timeWords, type Leg } from "./week-hours.ts";
 import { deedOf, faults, reckon, waitEnds, whereNow } from "./week-legs.ts";
 import { maySpeak } from "./week-jetty.ts";
-import { hourWords, stationName, whyWords } from "./week-plan-words.ts";
+import { hourWords, stationName, weekday, whyWords } from "./week-plan-words.ts";
 import { weekDays, type Choice, type Week } from "./week.ts";
 
 /** Why it has stopped. `ask`: the party or the boats are to go in now. `dark`: there is nothing to be seen at this hour of what he would look at. */
@@ -28,7 +28,8 @@ function morning(week: Week): void {
   for (const l of deeds) if (l.dead === "brought") tell(week, burialWords({ ...week, log: week.log.slice(0, week.log.indexOf(l) + 1) }));
   tell(week, leftWords(week, reporter(week)));
   const w = week.weather[week.day - 1]!, round = Math.abs(((w.from - was.from + 540) % 360) - 180);
-  if (h.at < endOf(week) && (round >= 11 || w.force !== was.force)) tell(week, `Master: The wind's ${round >= 11 ? `gone round to ${compassWords(w.from)}` : `still ${compassWords(w.from)}`} this morning, sir, ${w.force === was.force ? "and" : "and it's"} a ${beaufortName(w.force)}.`);
+  // Two mornings may be told together, and so each has its day.
+  if (h.at < endOf(week) && (round >= 11 || w.force !== was.force)) tell(week, `Master: It's ${weekday(week, h.at)} morning, sir, and the wind's ${round >= 11 ? `gone round to ${compassWords(w.from)}` : `still ${compassWords(w.from)}`}: a ${beaufortName(w.force)}.`);
 }
 /** The hours told off until then. Every morning that comes in them is turned. `woken`: asked at each of them, and it stops there if it says so. */
 function pass(week: Week, until: number, woken: (at: number) => boolean = () => false): boolean {

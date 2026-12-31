@@ -74,6 +74,8 @@ export interface Temptation {
 /** Something the captain has learned (model 8): the day, the way it came, and its words. */
 export interface Known {
   day: number;
+  /** In a week that goes by hours: the hour at which it was learned. */
+  at?: number;
   /** `pilot`: what Renouf had heard in Gorey (council-facts.ts). */
   how: "looked" | "fisherman" | "papers" | "pilot";
   text: string;
@@ -193,6 +195,11 @@ export interface Week {
   /** The last day by whose result those who advised it have been judged. */
   judged?: number;
 }
+
+/** The day by the calendar on which a thing was done or learned, for its date: a day of the week runs from eight in the morning to eight the next, and what was done at seven was done on that morning's date (a newcomer's play, 2026-12-30: seen at seven on Saturday, and "on Friday" at breakfast). */
+export const dateOf = (l: { day: number; at?: number | undefined }): number => (l.at === undefined ? l.day : Math.floor(l.at / 24) + 1);
+/** Today's. */
+export const today = (week: Week): number => dateOf({ day: week.day, at: week.hours?.at });
 
 /** Where each kind of temptation may lie, by harbour (place ids); a gun-boat lies under a battery. */
 const TEMPTATION_PLACES: Readonly<Record<Temptation["kind"], readonly string[]>> = {

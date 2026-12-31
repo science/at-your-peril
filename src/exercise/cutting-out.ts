@@ -38,6 +38,8 @@ export interface Night {
 const DRIES: readonly string[] = ["le-legue", "erquy", "dahouet", "binic"];
 /** How near high water there must be, in hours, for one to float there (ESTIMATE). */
 const AFLOAT = 3.5;
+/** The same of a harbour: null, where there is water at all hours. */
+export const floatsIn = (harbour: string): number | null => (DRIES.includes(harbour) ? AFLOAT : null);
 
 /** High water at full and change in the bay, a little before six, and so much later for each day of the moon's age: the master's rule, fitted to the bay's own tide for this week (test/exercise/cutting-out.test.ts). */
 const FULL_AND_CHANGE = 17.8, LATER = 0.66, TIDE = 12.42;
@@ -53,7 +55,7 @@ export function waterAt(high: number, t: number, afloat: number | null): Water {
 
 /** What is so on the night. `roused`: how far the coast is above its ordinary watch, 0 to 1, and `armed` the craft that keep it, neither of which the captain is told; `strength`: what is left of her company, as a share; `battery`: whether the guns over the place still stand. */
 export function nightOf(o: { kind: Night["kind"]; harbour: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; battery: boolean; by?: { at: number; day: number } | undefined; /** The boats' crews have not slept (week-reckless.ts). */ weary?: number | undefined }, rng: Rng): Night {
-  const eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), dries = DRIES.includes(o.harbour) ? AFLOAT : null, at = place(o.harbour);
+  const eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), dries = floatsIn(o.harbour), at = place(o.harbour);
   let moon: number | null = null;
   if (moonPhase(eve).fraction > 0.1) for (let t = 18; t < 31; t += 0.25) if (skyPlace("moon", eve + (t - 20) * 3_600_000, at).altitude > 0) moon = t;
   const day = o.by?.day ?? 0, weary = o.weary ?? 0, water = (h: Hour) => waterAt(high, o.by?.at ?? HOURS[h], dries), die = (_what: string) => 1 + Math.floor(rng.next() * 100), times = (n: number, what: string) => Array.from({ length: n }, () => die(what));

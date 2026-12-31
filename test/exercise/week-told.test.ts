@@ -90,7 +90,7 @@ describe("a look into a harbour", () => {
   it("is used afterwards: at the council, and by those who go in at night", () => {
     const v = week({ station: "saint-quay" }); v.attention["saint-quay"] = 0.9; reportDay(v, BINIC); const co = companyOf(null, v), QUAY = { kind: "raid", district: "saint-quay", battery: "saint-quay" } as const;
     expect(councilFacts(v, co).some((f) => f.id === "guard" && f.n === 2 && f.from === "seen")).toBe(true); expect(objections(v, co, QUAY, "captain").some((o) => o.why === "awake")).toBe(true); expect(JSON.stringify(councilOf(v, co).book)).toMatch(/company of soldiers|soldiers drawn up/);
-    expect(JSON.stringify(storming(raidNightFor(v, QUAY), co, DATE, { looked: { date: "Wednesday", saw: 2 } }).book)).toMatch(/on Wednesday/);
+    expect(JSON.stringify(storming(raidNightFor(v, QUAY), co, DATE, { looked: { when: "on Wednesday", saw: 2 } }).book)).toMatch(/on Wednesday/);
   });
   it("answers the fisherman: soldiers whom he spoke of, and who were not there when we looked, are not held against the place", () => {
     const w = week({ station: "saint-quay", day: 1 }); w.known.push({ day: 1, how: "fisherman", about: "saint-quay", text: "soldiers" }); const co = companyOf(null, w), QUAY = { kind: "raid", district: "saint-quay", battery: "saint-quay" } as const;

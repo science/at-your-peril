@@ -6,7 +6,7 @@
  */
 import { place } from "../coast/places.ts";
 import type { ChartPlace, Thing, WeekChart } from "../exercise/week-chart.ts";
-import { dayName, firstLieutenantAway } from "../exercise/week-day.ts";
+import { agoWords, firstLieutenantAway } from "../exercise/week-day.ts";
 import { shortOfHands } from "../exercise/royalists.ts";
 import { patrolWords } from "../exercise/week-patrols.ts";
 import type { Week } from "../exercise/week.ts";
@@ -67,9 +67,9 @@ function noneToTake(p: ChartPlace, line: string, week: Week): string {
   if (/\b(coasters?|fishing boats?|boats)\b/.test(line) && !/\bgun ?boat\b/.test(line)) return `${says}: A coaster, sir? She'd have firewood in her, or cider, and there'd be a widow in it before we'd done. She isn't worth the men.`;
   if (named && week.temptations.some((t) => t.harbour === named.id && t.state === "taken")) return `${says}: We've had her out of ${at} already, sir, and there was nothing else lying there.`;
   const looks = week.log.filter((l) => l.outcome === "looked" && l.choice.kind === "look" && (named ? l.choice.harbour === named.id : l.choice.district === p.id)), met = week.log.filter((l) => l.met?.patrols?.length && "district" in l.choice && l.choice.district === p.id && (!named || l.choice.kind !== "look" || l.choice.harbour === named.id)).at(-1);
-  if (met) { const one = met.met!.patrols!.length === 1; return `${says}: We saw ${patrolWords(met.met!.patrols!)} off ${at} on ${dayName(met.day, false, week.first).split(" ")[0]}, sir, but ${one ? "she was" : "they were"} under sail, and not at anchor. The boats would never come up with ${one ? "her" : "them"}, and ${one ? "she" : "they"} would see us the whole way. Find me one asleep at her moorings, and I'll fetch her.`; }
+  if (met) { const one = met.met!.patrols!.length === 1; return `${says}: We saw ${patrolWords(met.met!.patrols!)} off ${at} ${agoWords(week, met)}, sir, but ${one ? "she was" : "they were"} under sail, and not at anchor. The boats would never come up with ${one ? "her" : "them"}, and ${one ? "she" : "they"} would see us the whole way. Find me one asleep at her moorings, and I'll fetch her.`; }
   if (!looks.length) return harbours.length ? `${says}: Nobody has looked into ${named ? at : harbours.map((h) => h.name).join(" or ")}, sir, and we can't cut out what we haven't seen.` : `${says}: There's no harbour at ${at} by the chart, sir, for anything to be lying in.`;
-  return `${says}: We looked into ${at} on ${dayName(looks.at(-1)!.day, false, week.first).split(" ")[0]}, sir, and nothing lay there that was worth the boats.`;
+  return `${says}: We looked into ${at} ${agoWords(week, looks.at(-1)!)}, sir, and nothing lay there that was worth the boats.`;
 }
 
 /** `strict`: only an order whose place is named, or that needs none; at the council, where a thing said by the way must not be taken for one. */

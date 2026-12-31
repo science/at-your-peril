@@ -63,6 +63,8 @@ export interface RaidNight {
   sitting?: { stoodOff: boolean };
   /** In a week that goes by hours (T290): the hour at which they land, on the same clock, but from eight in the morning to eight the next; how much of the day there is then, from one to nothing; and when it begins to be light. Absent in an older week, where he has three hours to choose from. */
   at?: number; day?: number; first?: number;
+  /** And how long the boats are in getting there, from the hour at which they leave the ship. */
+  pull?: number;
   /** How weary the party is, from a half to one; and that it has been beaten off from here before in the week (week-reckless.ts). Absent, when it is not so. */
   weary?: number; again?: true;
   /** How well the landing is known to those who are sent, from having been looked at by day: not at all, from well out, or from close in (T290, WP4). Absent in an older week. */
@@ -77,7 +79,7 @@ export interface RaidNight {
 }
 
 /** What is so on the night; what is given is as in `nightOf` (cutting-out.ts). */
-export function raidNightOf(o: { battery: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; royalists?: number | undefined; /** Every battery has been told of her, and stands to its guns (`Week.alarmed`). */ warned?: boolean | undefined; /** They are sitting up for her after another raid (week-feint.ts). */ sitting?: boolean | undefined; /** The hour that he has laid it off for, and the light at it (T290). */ by?: { at: number; day: number; first: number } | undefined; /** How well the landing is known (T290). */ known?: Known | undefined; /** Against all advice (week-reckless.ts). */ weary?: number | undefined; again?: boolean | undefined; /** The fishermen's jetty (week-jetty.ts). */ jetty?: RaidNight["jetty"] | undefined }, rng: Rng): RaidNight {
+export function raidNightOf(o: { battery: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; royalists?: number | undefined; /** Every battery has been told of her, and stands to its guns (`Week.alarmed`). */ warned?: boolean | undefined; /** They are sitting up for her after another raid (week-feint.ts). */ sitting?: boolean | undefined; /** The hour that he has laid it off for, and the light at it (T290). */ by?: { at: number; day: number; first: number; pull?: number } | undefined; /** How well the landing is known (T290). */ known?: Known | undefined; /** Against all advice (week-reckless.ts). */ weary?: number | undefined; again?: boolean | undefined; /** The fishermen's jetty (week-jetty.ts). */ jetty?: RaidNight["jetty"] | undefined }, rng: Rng): RaidNight {
   const day = o.by?.day ?? 0, weary = o.weary ?? 0, again = o.again ? 1 : 0, less = (k: "quiet" | "hold" | "clear" | "danger") => TIRED[k] * weary + AGAIN[k] * again, site = SITES[o.battery]!, eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), at = place(BATTERY_PLACES[o.battery]!);
   let moon: number | null = null;
   if (moonPhase(eve).fraction > 0.1) for (let t = 18; t < 31; t += 0.25) if (skyPlace("moon", eve + (t - 20) * 3_600_000, at).altitude > 0) moon = t;

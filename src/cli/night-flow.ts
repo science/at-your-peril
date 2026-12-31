@@ -8,8 +8,9 @@ import type { Leader, Night } from "../exercise/cutting-out.ts";
 import { cuttingOut, leadersOf, planOf } from "../exercise/cutting-words.ts";
 import { isStormed, type RaidNight } from "../exercise/storming.ts";
 import { planOf as raidPlanOf, storming } from "../exercise/storming-words.ts";
-import { dayName, guardedTonight, nightFor, raidNightFor, tooLate, type Choice, type Settled } from "../exercise/week-day.ts";
+import { agoWords, dayName, guardedTonight, nightFor, raidNightFor, tooLate, type Choice, type Settled } from "../exercise/week-day.ts";
 import { playLines } from "./council-flow.ts";
+import { today } from "../exercise/week.ts";
 import type { WeekFlow } from "./week-flow.ts";
 
 export type ByNight = Extract<Choice, { kind: "take" | "raid" }>;
@@ -31,8 +32,8 @@ export function tonight(flow: WeekFlow, c: ByNight): Tonight | undefined {
 
 /** The officers come down to settle it. */
 export function openBoats(flow: WeekFlow, choice: ByNight): string[] {
-  const { week } = flow, now = tonight(flow, choice)!, company = companyOf(flow.career ?? null, week), date = dayName(week.day, true, week.first), guarded = guardedTonight(week, choice.district), home = tooLate(week, choice.district);
-  const last = week.log.filter((l) => (l.choice.kind === "look" || l.choice.kind === "beach") && l.choice.district === choice.district && l.saw !== undefined).at(-1), looked = last && { date: dayName(last.day, false, week.first).split(" ")[0]!, saw: last.saw! };
+  const { week } = flow, now = tonight(flow, choice)!, company = companyOf(flow.career ?? null, week), date = dayName(today(week), true, week.first), guarded = guardedTonight(week, choice.district), home = tooLate(week, choice.district);
+  const last = week.log.filter((l) => (l.choice.kind === "look" || l.choice.kind === "beach") && l.choice.district === choice.district && l.saw !== undefined).at(-1), looked = last && { when: agoWords(week, last), saw: last.saw! };
   const { book } = "night" in now ? cuttingOut(now.night, company, date, { guarded, home, again: week.log.some((l) => l.night?.settled) })
     : storming(now.raid, company, date, { guarded, home, looked, again: week.log.filter((l) => l.raid?.settled).length, been: week.log.some((l) => l.raid?.settled && l.choice.kind === "raid" && choice.kind === "raid" && l.choice.battery === choice.battery) });
   const play = begin(book);

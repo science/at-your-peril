@@ -63,19 +63,21 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
   moments.stayed = { shows: "cutting-cabin", lines: [line(`"She'll keep, sir," says ${master}, "or she won't."`)] };
 
   // When she is boarded: the tide and the moon by the master's reckoning, and who will be awake.
-  const moonWords = n.moon === null ? "There'll be no moon to speak of." : `There's a slip of a moon, until about ${hourOf(n.moon)}.`;
+  const moonWords = n.moon === null || (n.at !== undefined && n.moon <= n.at) ? "There'll be no moon to speak of." : `There's a slip of a moon, until about ${hourOf(n.moon)}.`;
+  // By hours it may be any hour of the night when they sit down to it: the turn of the tide that is past, and the one that is to come.
+  const k = n.at === undefined ? 0 : Math.floor((n.at - n.high) / 6.21), turn = (i: number) => ({ name: i % 2 ? "low" : "high", at: clock(n.high + 6.21 * i) }), tides = n.at === undefined ? `High water at about ${clock(n.high)}, sir," says ${master}, "and low water at about ${clock(n.low)}.` : `${cap(turn(k).name)} water was at about ${turn(k).at}, sir," says ${master}, "and it will be ${turn(k + 1).name} water at about ${turn(k + 1).at}.`;
   moments.hour = {
     shows: "cutting-chart",
     lines: [
-      line(`"High water at about ${clock(n.high)}, sir," says ${master}, "and low water at about ${clock(n.low)}. ${dries ? "And she lies where it dries. When the tide's gone you may walk round her, and you'll not shift her." : "She'll float at any hour, where she lies. With the ebb under her she'd come out almost by herself, and against the flood they'll have to tow her."} ${moonWords}"`),
+      line(`"${tides} ${dries ? "And she lies where it dries. When the tide's gone you may walk round her, and you'll not shift her." : "She'll float at any hour, where she lies. With the ebb under her she'd come out almost by herself, and against the flood they'll have to tow her."} ${moonWords}"`),
       ...(n.at !== undefined ? [] : [line(`"If we go as soon as it's dark, sir, half the place will be up, with candles in the windows," says ${one}. "At one they'll be asleep. At five they'll be asleep and cold besides, but then we've two hours to be ${n.battery ? "out from under the battery" : "well clear of the land"} before it's light."`)]),
       ...(pilot ? [again ? line(`"You will remember the dog, Captain," says ${pilot}.`) : line(`"There is a dog on every quay along this coast, Captain," says ${pilot}, "and not one of them sleeps. In my own business we used to carry a sausage."`)] : []),
     ],
-    says: n.at !== undefined ? [{ act: `at-${nearestHour(n.at)}`, words: `Be alongside of her at ${clock(n.at)}, as we settled it.` }] : [{ act: "at-evening", words: "As soon as it's dark. Be alongside of her by eight." }, { act: "at-middle", words: "In the middle watch. One o'clock." }, { act: "at-morning", words: "At five, before the day." }], next: [{ to: "pull" }],
+    says: n.at !== undefined ? [{ act: `at-${nearestHour(n.at)}`, words: `Be alongside of her at ${clock(n.at)}, then, an hour from now.` }] : [{ act: "at-evening", words: "As soon as it's dark. Be alongside of her by eight." }, { act: "at-middle", words: "In the middle watch. One o'clock." }, { act: "at-morning", words: "At five, before the day." }], next: [{ to: "pull" }],
   };
   const water = (h: Hour): string => ({
     ebb: `"Then you'll have the ebb to bring her out, sir," says ${master}, and marks it on the slate.`, flood: `"Then they'll be towing her out against the flood, sir," says ${master}, "and that's slow work."`,
-    slack: `"There'll be no tide then to help them or to hinder them, sir," says ${master}, and marks it on the slate.`, aground: `"At that hour you'll find her on the sand, sir," says ${master}. "I say it now, so that nobody need say it afterwards."`,
+    slack: `"There'll be no tide then to help them or to hinder them, sir," says ${master}, and marks it on the slate.`, aground: n.at !== undefined ? `"She'll be on the sand then, sir," says ${master}, and marks it on the slate.` : `"At that hour you'll find her on the sand, sir," says ${master}. "I say it now, so that nobody need say it afterwards."`,
   })[n.water[h]];
   (["evening", "middle", "morning"] as const).forEach((h, i) => act(`at-${h}`, [line(water(h))], by("hour", i + 1), ...odds(byHour(n, h))));
 

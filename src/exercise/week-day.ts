@@ -14,7 +14,7 @@ import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
 import { coveOf, DAY_HOURS, DISTRICTS, districtOf, passage, passageHours, reachable, type District, type DistrictId, type Station } from "./week-bay.ts";
 import { COVE_DISTRICT, NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
-import { dayEpoch, isLeeShore, NO_LANDING_FORCE, weekDays, type Choice, type DayLog, type DayWeather, type Known, type Outcome, type Temptation, type Week } from "./week.ts";
+import { dateOf, dayEpoch, isLeeShore, NO_LANDING_FORCE, weekDays, type Choice, type DayLog, type DayWeather, type Known, type Outcome, type Temptation, today, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 import { choiceMornings, daysOfChoice, isChoice, STAND_HOURS, whenDone } from "./week-three.ts";
 import type { PilotsWord } from "./council-facts.ts";
@@ -23,7 +23,7 @@ import { alarmWords, burialWords, COMPANY, costApart, deadOf, deadWords, homeWor
 import { alongsideAt, comes, didBoats, hisPlan, HOURS, lostInBoats, nightOf, type BoatsDid, type Came, type Leader, type Night, type NightPlan } from "./cutting-out.ts";
 import { drawnTo, noiseCounted, sitUpFor } from "./week-feint.ts";
 import { clockOf, dayOf, daylight, endOf, nightOn, timeWords } from "./week-hours.ts";
-import { deedTook, isUnseen, landingSeen, PULL, pullIn } from "./week-legs.ts";
+import { deedTook, isUnseen, landingSeen, PULL, pullIn, SHOW } from "./week-legs.ts";
 import { bargain, JETTY_BATTERY, jettyTonight, maySpeak, PURSES } from "./week-jetty.ts";
 import { comesOf, didOf, hisRaid, isStormed, landedIn, landsBy, lostAshoreBy, seenAtJetty, SITTING_COSTS, type RaidCame, type RaidDid, type RaidNight, raidNightOf, type RaidPlan, tollOf } from "./storming.ts";
 
@@ -162,9 +162,9 @@ export const guardedTonight = (week: Week, d: DistrictId): boolean => !!week.cor
 const whoMayLead = (week: Week): readonly [Leader, Leader] => (firstLieutenantAway(week) ? ["second-lieutenant", "master's-mate"] : ["first-lieutenant", "second-lieutenant"]);
 
 /** By hours: the time at which they land, or are alongside of her, half an hour or an hour from now, and what light there is then (T290). */
-const byHours = (week: Week, after: number): { by?: { at: number; day: number; first: number } } => {
+const byHours = (week: Week, after: number): { by?: { at: number; day: number; first: number; pull: number } } => {
   const h = week.hours; if (!h) return {};
-  const t = h.at + after; return { by: { at: clockOf(t), day: daylight(week, t), first: clockOf(nightOn(week, dayOf(t)).first) } };
+  const t = h.at + after; return { by: { at: clockOf(t), day: daylight(week, t), first: clockOf(nightOn(week, dayOf(t)).first), pull: after } };
 };
 /** What is so on the night that the boats go in for a vessel: on the day's own dice, which are thrown here, so that it is the same night however he settles it. */
 export function nightFor(week: Week, c: Extract<Choice, { kind: "take" }>, leaders: readonly [Leader, Leader] = whoMayLead(week)): Night {
@@ -292,10 +292,13 @@ const SEAMEN_LANDED = 30;
 const LAST_LIGHT = 7;
 /** When she is off a place, the ship having begun at eight: by the master's hours, and never before nine. */
 function arrives(week: Week, d: DistrictId): { late: boolean; at: string } {
-  if (week.hours) { const late = daylight(week, week.hours.at) < 1; return { late, at: `${late ? "with the last of the light, " : ""}at ${timeWords(week.hours.at)}` }; }
+  if (week.hours) { const { at } = week.hours, half = daylight(week, at) < 1, early = half && at % 24 < 12; return { late: half && !early, at: `${early ? "with the first of the light, " : half ? "with the last of the light, " : ""}at ${timeWords(at)}` }; }
   const h = passageHours(week.station, d, week.weather[week.day - 1]!), late = h >= LAST_LIGHT;
   return { late, at: `${late ? "with the last of the light, " : ""}at ${aboutTimeWords(Math.max(1, Math.round(h * 2) / 2) * 3600)}` };
 }
+
+/** The hour, in a week that goes by hours. */
+const atNow = (week: Week): { at?: number } => (week.hours ? { at: week.hours.at } : {});
 
 /** So many men, in words: "one man", "three men". */
 const men = (n: number) => (n === 1 ? "one man" : `${n ? numberWords(n) : "no"} men`);
@@ -380,7 +383,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       raise(att, d.id, "seen-by-day");
       alarmAlong(att);
       outcome = "seen";
-      said = `We stood in off ${d.name} ${there.at}, sir, and were seen: the smoke went up on ${post}, and along the coast after it. We hauled off ${there.late ? "as the light went" : "before the light went"}.`;
+      said = `We stood in off ${d.name} ${there.at}, sir, and were seen: the smoke went up on ${post}, and along the coast after it. We hauled off ${there.late ? "as the light went" : week.hours ? `again at ${timeWords(week.hours.at + SHOW)}` : "before the light went"}.`;
     } else if (choice.kind === "beach") {
       // How awake the place was, before she woke it. From well out she is seldom noticed, and nobody can be counted.
       const near = choice.from === "near", saw = turnedOut(roused(week, d.id)), noticed = !near && rng.chance(NOTICED, "week: she is noticed, well out"); outcome = "looked"; done = near ? { saw } : noticed ? { noticed } : {};
@@ -390,11 +393,11 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
     } else if (choice.kind === "look") {
       const says = rng.chance(FISHERMAN, "week: a fisherman questioned") ? fishermansWord(week) : null;
       const untrue = !!says && !says.about && rng.chance(INVENTS, "week: he says what is not so"), fisherman = untrue ? invented(rng, choice.district) : says;
-      if (fisherman) week.known.push({ day: week.day, how: "fisherman", ...fisherman, ...(untrue ? { false: true as const } : {}) });
+      if (fisherman) week.known.push({ day: week.day, ...atNow(week), how: "fisherman", ...fisherman, ...(untrue ? { false: true as const } : {}) });
       const lying = week.temptations.find((t) => t.harbour === choice.harbour && t.state === "there");
       if (lying && lying.known === undefined) {
         lying.known = week.day;
-        week.known.push({ day: week.day, how: "looked", text: `${temptationWords(lying)} in ${place(lying.harbour).name}` });
+        week.known.push({ day: week.day, ...atNow(week), how: "looked", text: `${temptationWords(lying)} in ${place(lying.harbour).name}` });
       }
       // How awake the place was, before she woke it.
       const saw = turnedOut(roused(week, d.id)); done = { saw };
@@ -402,7 +405,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       alarmAlong(att);
       outcome = "looked";
       const looks = week.log.filter((l) => l.outcome === "looked" && l.choice.kind === "look" && l.choice.district === d.id), before = looks.filter((l) => l.choice.kind === "look" && l.choice.harbour === choice.harbour).at(-1);
-      const same = before && !lying && !week.temptations.some((t) => t.harbour === choice.harbour && t.known !== undefined) ? `as we saw it on ${dayName(before.day, false, week.first).split(" ")[0]}${patrols.length ? "" : ", with nothing armed in it"}` : undefined;
+      const same = before && !lying && !week.temptations.some((t) => t.harbour === choice.harbour && t.known !== undefined) ? `as we saw it ${dateOf(before) === today(week) ? "before" : `on ${dayName(dateOf(before), false, week.first).split(" ")[0]}`}${patrols.length ? "" : ", with nothing armed in it"}` : undefined;
       const lies = lying ? `${temptationWords(lying)}${lying.known! < week.day ? ", still there" : ""}` : same ?? quietWords(choice.harbour, patrols.length > 0);
       // What the look was worth besides, the first time: the guns counted, and soundings of our own, for which the master has no more to say against going in there (council-plans.ts).
       const guns = d.batteries.find((b) => week.targets[b] === "standing"), first = looks.length ? "" : guns ? ` We counted ${GUNS(guns)} guns in ${BATTERY_NAMES[guns]}, and the master has soundings of his own now for the way in.` : " The master has soundings of his own now for the way in.";
@@ -682,6 +685,10 @@ export function dayName(day: number, year = false, first?: number): string {
   return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year ? ` ${d.getUTCFullYear()}` : ""}`;
 }
 
+/** A day that is past, as it is spoken of now: "this morning", "yesterday", "on Thursday". */
+export function agoWords(week: Week, l: { day: number; at?: number | undefined }): string {
+  const on = dateOf(l), now = today(week), at = l.at ?? week.hours?.at ?? 12; return on === now ? (at % 24 < 12 ? "this morning" : "today") : on === now - 1 ? "yesterday" : `on ${dayName(on, false, week.first).split(" ")[0]}`;
+}
 /** A day done, in a few words, for the week's end and the chart: "showed her off Bréhat", "destroyed Fort-la-Latte". */
 export function dayDone(log: DayLog, week: Week): string {
   const c = log.choice;
@@ -741,7 +748,7 @@ function threeHeads(week: Week): string[] {
 /** What was done in a week by hours, in order, each with the day of it; the days with nothing in them are not told over. */
 function deedHeads(week: Week): string[] {
   const deeds = week.log.filter((l) => !l.between); if (week.lay) return ["She lay in Gorey roads until the last day of it."];
-  return deeds.length ? [...new Set(deeds.map((l) => l.day))].map((d) => `${dayName(d, false, week.first)}: ${deeds.filter((l) => l.day === d).map((l) => dayDone(l, week)).join(", and then ")}.`) : ["She lay in the offing all the week."];
+  return deeds.length ? [...new Set(deeds.map(dateOf))].map((d) => `${dayName(d, false, week.first)}: ${deeds.filter((l) => dateOf(l) === d).map((l) => dayDone(l, week)).join(", and then ")}.`) : ["She lay in the offing all the week."];
 }
 
 /**

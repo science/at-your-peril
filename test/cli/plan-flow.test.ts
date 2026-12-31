@@ -46,7 +46,7 @@ describe("the week by hours, played", () => {
     let said = say(flow, "go"); expect(said).toMatch(/We lay well out off Saint-Quay/); expect(kinds(flow)).toEqual(["wait", "land"]);
     said = say(flow, "go"); expect(said).toMatch(/Will you settle with us how it's to be done\?/); expect(flow.week.hours!.at % 24).toBeGreaterThan(17);
     // Settled, in the cabin: no hour is asked, for it is laid off already.
-    said = say(flow, "1"); expect(said).toContain("THE BATTERY AT SAINT-QUAY"); expect(said).not.toContain("three in the afternoon"); said = say(flow, "1"); expect(said).toMatch(/1\. .* in the (afternoon|evening), then, as we settled it\./); expect(said).not.toContain("At midnight.");
+    said = say(flow, "1"); expect(said).toContain("THE BATTERY AT SAINT-QUAY"); expect(said).not.toContain("three in the afternoon"); said = say(flow, "1"); expect(said).toMatch(/1\. .* in the (afternoon|evening), then, (half )?an hour from now\./); expect(said).not.toContain("At midnight.");
     for (let i = 0; i < 20 && flow.boats; i++) said = say(flow, "1");
     expect(flow.week.log.at(-1)).toMatchObject({ choice: { kind: "raid", battery: "saint-quay" }, raid: { settled: true } }); expect(kinds(flow)).toEqual([]);
     say(flow, "home"); const end = weekLine(flow, "go"); expect(text(end.lines)).toContain("THE WEEK'S END"); expect(end.then).toEqual({ menu: true }); expect(flow.week.hours!.at).toBe(endOf(flow.week));
@@ -121,7 +121,7 @@ describe("the fishermen's jetty at Saint-Quay (T290, WP7)", () => {
     week.jetty!.paid = { at: week.jetty!.paid!.at, louis: 25, sold: true, tells: true };
     say(flow, "wait till daylight"); say(flow, "wait till dark"); expect(say(flow, "land")).toMatch(/water at the jetty/); for (let i = 0; i < 4 && !flow.asking; i++) say(flow, "go"); expect(flow.asking).toBeDefined(); expect(say(flow, "settle")).toContain("The jetty at Le Portrieux.");
     const pick = (re: RegExp) => { const f = frameOf(flow.boats!.play), k = f.says.findIndex((w) => re.test(typeof w === "string" ? w : (w as { words: string }).words)); expect(k, `${re} in ${JSON.stringify(f.says)}`).toBeGreaterThanOrEqual(0); return say(flow, String(k + 1)); };
-    pick(/jetty/i); pick(/as we settled/); pick(/look at it first/); pick(/Leave it/); pick(/ten men/); pick(/Burst/); expect(pick(/lanterns/)).toMatch(/bayonet/); expect(pick(/Call the boats back/)).toContain("nobody was landed");
+    pick(/jetty/i); pick(/an hour from now/); pick(/look at it first/); pick(/Leave it/); pick(/ten men/); pick(/Burst/); expect(pick(/lanterns/)).toMatch(/bayonet/); expect(pick(/Call the boats back/)).toContain("nobody was landed");
     expect(week.log.at(-1)).toMatchObject({ outcome: "withdrawn", raid: { went: "turned", settled: true } }); expect(week.killed + week.wounded).toBe(0); expect(week.jetty!.done).toBe(true); expect(say(flow, "saint-quay")).toContain("can't be used again");
   });
 });
