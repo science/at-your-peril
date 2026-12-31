@@ -254,6 +254,11 @@ describe("at anchor just past the pool, her stern swung on to the bank", () => {
     const got = g.said.join("\n"); expect(got).toMatch(/Pilot\)?: She's swung her stern on to the bank.*\(heave in to a short stay\)/); expect(got).not.toMatch(/whatever you do|bar's shut/);
     say(g.s, "heave in to a short stay"); g.run(8); expect(g.me.ship.aground).toBeFalsy(); expect(g.said.join("\n")).not.toMatch(/bar's shut/);
   }, 120_000);
+  it("and so says the first lieutenant, asked what to do, and not that she is there till the morning (played as told from the page, 2026-12-31: she lay there all night, and was fired into)", () => {
+    const g = swung(); const told = say(g.s, "what do I do now?");
+    expect(told).toMatch(/\(heave in to a short stay\)/); expect(told).not.toMatch(/morning tide/);
+    say(g.s, "heave in to a short stay"); expect(say(g.s, "what do I do now?")).not.toMatch(/morning tide|heave in to a short stay/); g.run(8); expect(g.me.ship.aground).toBeFalsy();
+  }, 120_000);
 });
 
 describe("shut in, with her anchor up", () => {

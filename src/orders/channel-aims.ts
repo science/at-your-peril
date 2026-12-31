@@ -1,5 +1,5 @@
 /** The aims of the evening in the pilot's channel (docs/design/the-pilots-channel.md, PC2): the way in, the landing's own while she lies in the pool, and the way out before the bar shuts. */
-import { onSand, sandCloseAboard, shutIn, TO_THE_BAR, tooLateToWeigh, type OnSand } from "./channel-sand.ts";
+import { mayHeaveOff, onSand, sandCloseAboard, shutIn, TO_THE_BAR, tooLateToWeigh, type OnSand } from "./channel-sand.ts";
 import { fieldPiece, gunsBearing, gunServed } from "./field-gun.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
@@ -205,6 +205,9 @@ export function channelStep(world: World): LevelStep | null {
     // Those yet on the beach are not passed over (T277).
     const lost = men?.where === "ashore" && !f!.left && left > 0 ? " There's no time from here for a boat to come to the soldiers who are left before the water goes from that beach." : "";
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: `The four are ashore, sir, and she's clear of the sands.${lost} There's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)` };
+    // Her stern only just swung on to the bank: what the pilot says must be done this minute is what there is to do, and nothing else is spoken of till it is done or too late (played as told, 2026-12-31).
+    if (sand && !sand.lifts && mayHeaveOff(world)) return { aim: "She has swung her stern on to the bank, and is only just on. Heave in on the cable at once, before the tide leaves her there.", remind: "She's only just on the bank, sir, and she may come off to her anchor if we heave in this minute. It won't serve in ten. (heave in to a short stay)", yes: "heave in to a short stay" };
+    if (sand && !sand.lifts && me.crew.moored && !shut && me.anchors?.some((a) => a.where === "down" && a.work?.kind === "heave" && !a.work.weigh)) return { aim: "The hands are heaving her off the bank to her anchor. We shall know in a few minutes whether she comes." };
     // On the sand with men yet on the beach: the boats float where she does not, and nobody said so (played on the page, 2026-12-29).
     if (sand && !sand.lifts && men?.where === "ashore" && left && !f!.held && !atFerry(f) && tripsFor(world)?.boats.some((b) => !tooShoalFor(world, men, b.id))) return {
       aim: `She is on the sand till the morning tide. Bring off ${men.name} meanwhile, ${countWords(left)} of them: the boats float where she does not.`,
