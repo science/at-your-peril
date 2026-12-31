@@ -2243,12 +2243,14 @@ A new career asks your birth, then your name:
 Your birth sets how the service and your officers first take you, and whom you know.
 
 Then the pages and the first command. When its day ends, or you quit after half an hour of it:
-  - A day that passes (gazetted, the escorts driven off, prizes taken, or the sloop lost and
-    you acquitted) leads on to the scenes between missions.
+  - A day that passes (gazetted, the escorts driven off, or prizes taken) leads on to the scenes
+    between missions. So does the sloop lost and you acquitted, or you may have the day again.
   - Nothing struck and nothing taken does not pass: play it again, or skip it.
   - Dismissed or superseded, or the ship lost in A particular service, the career ends: play the
     day or night again from its start, skip it, or begin a new career.
   A day played again goes straight to sea; the commission and your orders are in your papers.
+On the public site you may begin a new career whenever you like, at the foot of the levels. The old
+one is put by, under its captain's name and the date, and may be taken up again where it was.
 
 The skip: a mission tried honestly once (to the day's end, or for half an hour) may be skipped.
 It counts as par: the par letter, and nothing better. In A particular service a landing lost is
@@ -2269,11 +2271,9 @@ Your papers (type papers at the menu or in a scene): your commission, your name 
 the letters kept, your accounts, the people you know and how each stands with you, the yards
 that refit you, your people's spirits, and the ship. How people stand is never a number: you
 learn it from what they say and do. At sea, "how are the people?": the first lieutenant's word of
-the company, how they stand toward you and why (pay, food, punishment, the fights: each fading with
-the missions since), unless he stands ill with you himself. Numbers: career.ts show --save <name>.
+the company and why (pay, food, punishment, the fights), unless he stands ill with you himself.
 
-The first command chosen from the menu after your career has gone past it is practice:
-nothing is written to the career.
+The first command chosen from the menu, your career being past it, is practice: nothing is written.
 More: docs/player/career.md
 ```
 

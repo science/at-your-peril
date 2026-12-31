@@ -21,7 +21,8 @@ export function writeFileSync(p: string, data: string): void { files.set(p, data
 export function appendFileSync(p: string, data: string): void { writeFileSync(p, `${(files.get(p) as string | undefined) ?? ""}${data}`); }
 export const mkdirSync = (): void => {};
 export const rmSync = (p: string): void => { if (files.delete(p)) told(p, null); };
-export const readdirSync = (): never[] => [];
+/** The names of the files that are in the folder itself, as the careers put by are looked for (saves.ts). */
+export const readdirSync = (p: string): string[] => [...files.keys()].filter((k) => k.startsWith(`${p}/`) && !k.slice(p.length + 1).includes("/")).map((k) => k.slice(p.length + 1)).sort();
 export const statSync = () => ({ mtimeMs: 1, isFile: () => true, isDirectory: () => false });
 const no = (what: string) => (): never => { throw new Error(`${what} is not to be had in the browser`); };
 export const openSync = no("openSync"), closeSync = no("closeSync"), readSync = no("readSync"), writeSync = no("writeSync"), mkdtempSync = no("mkdtempSync");

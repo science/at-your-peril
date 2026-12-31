@@ -20,7 +20,7 @@ export function raidPlayedOf(w: World, ended: RaidPlayed["ended"]): RaidPlayed |
   const seen = (r as { seen?: boolean }).seen;
   return { ended, state: r.state, killed: r.killed, wounded: r.wounded, missing: r.missing, ...(seen === undefined ? {} : { seen }), lost: r.lost };
 }
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { migrateProgress, type Progress } from "../exercise/progress.ts";
 import { progressNow } from "../exercise/board.ts";
@@ -95,10 +95,56 @@ export interface CareerStore {
   where: string;
   load(): Career | null;
   save(c: Career): void;
+  /** The careers put by when another was begun; none, for a store in memory. */
+  shelf?: CareerShelf;
+}
+
+/** A career put by: the save it is kept as, and the day (as "2026-12-31") it was put there. */
+export interface CareerPutBy { save: string; on: string; career: Career }
+/**
+ * Careers put by when a new one is begun, and taken up again (docs/player/career.md, "A new career"). Each is a career's save like any other beside the one that stands,
+ * `<save>-put-by-<day>-<captain>.career.json`, so that it goes with the rest into the site's file of saves, and may be opened by its own name with --save. None is ever deleted: one
+ * taken up is moved into the place of the one that stands, and that one is put by.
+ */
+export interface CareerShelf {
+  /** The newest first; one that cannot be read is left where it is, and not listed. */
+  list(): CareerPutBy[];
+  /** The career that stands copied to the shelf; nothing, if none does. */
+  putBy(now: Date): void;
+  takeUp(save: string, now: Date): void;
 }
 
 export function careerStore(name: string, dir = SAVES_DIR): CareerStore {
-  return jsonFile(name, ".career.json", dir, migrateCareer);
+  const own = jsonFile(name, ".career.json", dir, migrateCareer);
+  return { ...own, shelf: careerShelf(name, dir, own) };
+}
+
+function careerShelf(name: string, dir: string, own: CareerStore): CareerShelf {
+  const file = (save: string) => join(dir, `${save}.career.json`), lead = `${name}-put-by-`;
+  const putBy = (now: Date): void => {
+    if (!existsSync(own.where)) return;
+    let text = readFileSync(own.where, "utf8"), whose = "unread";
+    // One that cannot be read is kept all the same, as a string within a file that can.
+    try { whose = own.load()!.name; } catch { text = `${JSON.stringify({ unread: text })}\n`; }
+    const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+    const captain = whose.normalize("NFKD").toLowerCase().replace(/[^a-z0-9 -]/g, "").trim().replace(/[ -]+/g, "-").slice(0, 40) || "captain";
+    let save = `${lead}${day}-${captain}`;
+    for (let n = 2; existsSync(file(save)); n++) save = `${lead}${day}-${captain}-${n}`;
+    writeFileSync(file(save), text);
+  };
+  return {
+    putBy,
+    list: () => (existsSync(dir) ? readdirSync(dir) : []).filter((f) => f.startsWith(lead) && f.endsWith(".career.json")).sort().reverse().flatMap((f) => {
+      const save = f.slice(0, -".career.json".length);
+      try { return [{ save, on: save.slice(lead.length, lead.length + 10), career: careerStore(save, dir).load()! }]; } catch { return []; }
+    }),
+    takeUp(save, now) {
+      const text = readFileSync(file(save), "utf8");
+      putBy(now);
+      writeFileSync(own.where, text);
+      rmSync(file(save)); // it is where the career stands now, whole
+    },
+  };
 }
 
 /**

@@ -63,21 +63,27 @@ export function playersLines(sections: readonly MenuSection[]): string[] {
 /** The menu for the save called `save`: its lines, and the paper that it is on the page. A save that cannot be read counts as empty; `lost` says so. */
 export function playersMenu(save: string | null, dir = SAVES_DIR): { lines: string[]; paper: Partial<Reading>; lost: string[] } {
   let record = newLevelRecord(), career: Career | null = null;
+  let unread = false, put = false;
   const lost: string[] = [];
   if (save !== null) {
     try { record = levelStore(save, dir).load(); } catch { lost.push("(What you had learnt could not be read, and is begun afresh.)"); }
-    try { career = careerStore(save, dir).load(); } catch { lost.push("(Your career could not be read.)"); }
+    try { career = careerStore(save, dir).load(); } catch { unread = true; lost.push("(Your career could not be read.)"); }
+    try { put = careerStore(save, dir).shelf!.list().length > 0; } catch { /* a name no save can have */ }
   }
-  const sections = playersSections(record, career), buttons: PaperButton[] = career ? [{ words: "Your papers", line: "papers" }] : [];
-  return { lines: playersLines(sections), lost, paper: { title: PLAYERS_TITLE, choose: "", menu: sections, menuAt: lost.length, buttons } };
+  const sections = playersSections(record, career);
+  const buttons: PaperButton[] = [...(career ? [{ words: "Your papers", line: "papers" }] : []), ...(career || unread ? [{ words: "Begin a new career", line: "new career" }] : []), ...(put ? [{ words: "Careers put by", line: "careers put by" }] : [])];
+  return { lines: [...playersLines(sections), ...(buttons.length ? [`(Or type ${buttons.map((b) => b.line).join(", or ")}.)`] : [])], lost, paper: { title: PLAYERS_TITLE, choose: "", menu: sections, menuAt: lost.length, buttons } };
 }
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/[-\s]+/g, " ").replace(/[.!?]+$/, "").replace(/^the /, "");
 /** His line at the menu: one of these levels, his papers, the menu again, or why it is none of them. */
-export function playersChoice(line: string): { level: Level } | { menu: true } | { papers: true } | { error: string } {
+export function playersChoice(line: string): { level: Level } | { menu: true } | { papers: true } | { shelf: "new" | "old" } | { error: string } {
   const said = norm(line);
   if (!said || /^(?:quit|exit|q|menu|levels|back)$/.test(said)) return { menu: true };
   if (said === "papers") return { papers: true };
+  // With no career to put by, "new career" is the first one: main.ts begins it.
+  if (/^(?:(?:begin|start) )?(?:a )?new (?:career|game|captain)$|^(?:begin|start|try)(?: (?:it|my career|the career|career))? (?:again|over|afresh)$|^restart$/.test(said)) return { shelf: "new" };
+  if (/^(?:my |old )?careers(?: put by)?$|^old career$/.test(said)) return { shelf: "old" };
   if (/^(?:take command|career|your career|commission)$/.test(said)) return { level: PLAYERS_LEVELS.at(-1)! };
   const level = /^\d+$/.test(said) ? PLAYERS_LEVELS[Number(said) - 1] : PLAYERS_LEVELS.find((l) => norm(l.name) === said || norm(l.title) === said);
   return level ? { level } : { error: "(Choose one of these by its number, or press it.)" };

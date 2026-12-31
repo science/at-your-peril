@@ -34,7 +34,10 @@ people who matter.
 
 - **A day that passes** leads on to the scenes between missions: the action in the *Gazette*, or
   the escorts driven off, or prizes taken while the escorts went unfought (a stain on your name:
-  the prize-hunter), or the sloop lost and you acquitted at the court martial.
+  the prize-hunter).
+- **The sloop lost and you acquitted** at the court martial passes too, and you may go on. Or you may play the day
+  again from where it began: nothing of the bad day is left in your career but that the day was tried. Once you go on, that
+  offer is gone.
 - **Nothing struck and nothing taken** does not pass. Your career offers to let you play it
   again, or skip it.
 - **Dismissed the service** (the sloop given up without a fight) or **superseded** (guns fired
@@ -43,6 +46,17 @@ people who matter.
 
 Playing a day again takes you straight to sea at daybreak; the commission and your orders are in
 your papers. Quitting the level after half an hour or more of the day counts as an attempt; sooner, it does not.
+
+## A new career, and the old one put by
+
+On the public site, the foot of the levels has **Begin a new career** as soon as there is one. You are asked again before
+it is done. The career that stands is not deleted. It is put by just as it is, under its captain's name and the day, once the new
+captain has given his name. **Careers put by**, beside it, lists them. Take one up and it goes on from the same place, and the
+one that stood is put by in its turn. What you have done in the lessons and trials belongs to no career, and stays done.
+
+They are kept with everything else, so **Saves**, at the head of the page, puts them all in its file and takes them back.
+Started from a terminal, the game has them with `--players`. Each is an ordinary save, `<save>-put-by-<day>-<captain>`,
+which `--save` opens by that name.
 
 ## Your letter to the Admiral
 

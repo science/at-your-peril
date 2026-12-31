@@ -92,6 +92,28 @@ describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
     await other.close(); await at.close();
   });
 
+  it("a new career puts the old one by, and both are there when the page is loaded again", async () => {
+    const at = await visitor(), page = await open(at), f = await up(page);
+    const press = (g: Frame, what: string) => g.locator("#paper").getByRole("button", { name: what }).click(LONG);
+    const named = async (g: Frame, name: string): Promise<void> => {
+      await g.locator("#paper").getByText("How were you born").waitFor(LONG);
+      await press(g, "A parson's son");
+      await g.locator("#paper form input").fill(name); await press(g, "That is my name");
+      await g.locator("#paper h3").getByText(/the commission/i).waitFor(LONG);
+      await page.waitForTimeout(800); // written a few times a second (keep.ts)
+    };
+    await press(f, "Read your commission"); await named(f, "Jack Hazard");
+    await page.reload(); const g = await up(page);
+    await press(g, "Begin a new career"); await g.locator("#paper").getByText("You are Jack Hazard").waitFor(LONG);
+    await press(g, "Begin a new career"); await named(g, "Edward Marlow");
+    await page.reload(); const h = await up(page);
+    await press(h, "Careers put by"); await press(h, "Jack Hazard, commander");
+    await h.locator("#paper h3").getByText(/the commission/i).waitFor(LONG); await page.waitForTimeout(800);
+    await page.reload(); const k = await up(page);
+    await press(k, "Careers put by"); await k.locator("#paper").getByText("Edward Marlow, commander").waitFor(LONG);
+    await at.close();
+  });
+
   it("one game is open at a time, and may be taken up in another tab", async () => {
     const at = await visitor(), one = await open(at); await up(one);
     const two = await open(at);

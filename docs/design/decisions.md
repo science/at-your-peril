@@ -180,6 +180,14 @@ The user, playing the pilot's channel: "we need to develop the system for seeing
 - **Decided here, all of them ESTIMATES** (`src/orders/oars.ts`): a long pull is three knots for eight oars and two and a half for four, by `ships-boats.md`. For more than that takes, an oar gives fifty watts of useful work, and eighty newtons at most. Backing gives six tenths of that. No period source with a measured figure was found.
 - **What followed was not fitted to anything.** Played as told (`scripts/channel-as-told.ts`, seeds 1 to 3) the ship in the pool brought off 48, 64 and 64 men before, and 64 each time after, because the cutter is a couple of minutes quicker on each trip. From outside the bar it was 22 each time, and is.
 
+## 2026-12-31: a new career whenever he likes, and the first command's day again when the sloop was lost
+
+Decided by the coordinating session, in the spirit of the user's ruling of 2026-12-30 ("All career ending issues should allow retrying the level"), after a stranger's plays of the first command (`docs/review/mission-1-newcomer.md`, question 1).
+
+- **The players' edition offers a new career as soon as there is one.** The old one is put by whole, under its captain's name and the date, and can be taken up again from the same place. Nothing is ever deleted by it.
+- **The sloop lost and he acquitted:** the career's next page offers the day again beside going on, at the terminal too. The career is then as it stood before the day, but that the attempt is counted, as for a career that ended. Once he goes on, the offer is gone.
+- **Not offered** for a day that stands: driven off, or the prize-hunter's stain. A day in which nothing was struck or taken was offered again already.
+
 ## 2026-12-30: fired into on the beach is a shame, and the ship lost there ends the career
 
 The user: "Yes - afloat in the pool at daybreak should warn the coast - the gun and soldiers represent coastal awareness. Getting shelled by a shore battery is a great shame, and if the ship is lost the career is over. Otherwise it's a loss of reputation everywhere (crew, officers, Jersey, Admirality who knows about it) -- that is if the ship is sailed away rather than sunk."

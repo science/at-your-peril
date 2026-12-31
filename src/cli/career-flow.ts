@@ -24,7 +24,7 @@ import type { SceneAt } from "./scene-server.ts";
 import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
-import type { CareerStore } from "./saves.ts";
+import type { CareerPutBy, CareerStore } from "./saves.ts";
 import { NO_MORE_YET } from "./players-words.ts";
 import { dayInHand, inHandLevel, landingSkipped, lieAtGorey, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
@@ -61,6 +61,11 @@ type Stage =
   | { kind: "pages"; level: string; page: number }
   | { kind: "decide"; mission: MissionId }
   | { kind: "ended" }
+  /** The sloop lost in the first command, and he acquitted: on, or the day again (the user's rule for a career that ends, 2026-12-30, taken for this too). */
+  | { kind: "lost" }
+  /** A new career asked for, and not yet said yes to; and the careers put by, to be taken up again (saves.ts, `CareerShelf`). */
+  | { kind: "new" }
+  | { kind: "shelf"; put: CareerPutBy[] }
   /** `play`: the book that the beat is played from, as far as it has gone, with what was said. `over`: the path has been moved on past this scene already. */
   | { kind: "scene"; beat: number; beats: Beat[]; place: string; play?: Play; said?: Said[]; over?: true; /** It is a day within a mission (Jersey on the 29th), and the path stands where it is when it is over. */ within?: true }
   | { kind: "week"; flow: WeekFlow }
@@ -82,6 +87,8 @@ export interface CareerFlow {
   own?: boolean;
   /** The edition for players (players.ts): the pilot's channel in the second mission, and the end of what is built told kindly. */
   players?: true;
+  /** The day by his own calendar, on which a career is put by; now, if not given. */
+  now?: Date;
   /** The book that was played last, as it stood when it was over: for its page, which said the last thing in it. */
   played?: SceneAt;
   /** The letter or the inn that was played last, as it was when it was over, for its page (all-on-the-page.md, P5). */
@@ -273,6 +280,17 @@ function atALoss(c: Career, mission: MissionId): boolean {
 /** Both missions done. It said only that there was no more, over the menu, and a newcomer could not tell whether he had finished it (2026-12-30). */
 const NO_MORE = "You have brought your second service to its end, and that is as far as your career goes for now. There is no more of the career yet. It is kept as it stands, and your letters and what is thought of you are in your papers (type papers at the levels). Any level on the menu may be played again by itself, and a new career goes differently for a captain who does it another way.";
 
+/** The sloop taken in the first command's day and he acquitted, and nothing done since: the day may be had again. Once he goes on, the career as it stood before it is let go. */
+const sloopLost = (c: Career): boolean => c.missions["first-command"]?.outcome === "lost" && c.path[0] === "letters" && c.checkpoint?.path[0] === "first-command";
+
+/** The career as it stood when the day began (the user's reload, decided 8): nothing of the day is left in it but that it was tried. */
+function asBefore(c: Career): Career {
+  const missions = structuredClone(c.missions), from: Career = { ...structuredClone(c.checkpoint ?? newCareer(c.name, c.background)), missions };
+  const mission = missions[from.path[0] as MissionId];
+  if (mission) delete mission.outcome;
+  return from;
+}
+
 /** The step at the head of the career's path, begun. */
 function proceed(f: CareerFlow): FlowResult {
   const c = f.career!;
@@ -288,6 +306,11 @@ function proceed(f: CareerFlow): FlowResult {
     const from = c.checkpoint as Career | undefined, night = from?.path[0] === SERVICE, part = night ? servicePart(from!) : null, told = night && c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
     return { lines: [...told, "", ...wrap(`Your career has ended: you were ${c.ended}.`),
       ...choices("What now?", [!night ? "Play the day again, from where it began." : part === "landing" ? "Play the night again, from the afternoon of the 28th." : `Play that ${part === "pickup" || from!.service?.pending?.night ? "night" : "day"} again, from where it began.`, skipOffer(from ?? c, night ? SERVICE : "first-command"), "Begin a new career.", "Go back to the levels."])] };
+  }
+  if (sloopLost(c)) {
+    f.stage = { kind: "lost" };
+    return { lines: ["", `THE LOSS OF THE ${c.ship.name.toUpperCase()}`, "", ...wrap(`The ${c.ship.name} was lost to the French, and a court martial has honourably acquitted you. You may go on from there, or have the day again as if it had never been.`),
+      ...choices("What now?", ["Go on.", "Play the day again, from where it began.", "Go back to the levels."])] };
   }
   const head = c.path[0];
   if (!head) { f.stage = { kind: "done" }; return { lines: f.players ? ["", "THE STORY SO FAR", "", ...paragraphs(...NO_MORE_YET)] : ["", ...wrap(NO_MORE)], then: MENU }; }
@@ -413,11 +436,37 @@ const same = (c: Career): Career => c;
 /** The second mission's night by the pilot's channel (the-night-joined.md), in the edition for players; a career past that night is left as it is. */
 const withChannel = (c: Career): Career => (servicePart(c) === "landing" && !c.service?.channel ? { ...c, service: { ...c.service, channel: true } } : c);
 
-export function openCareer(store: CareerStore | null, o: { own?: boolean; players?: boolean } = {}): { flow: CareerFlow } & FlowResult {
+const careerOf = (c: Career): string => `The career of ${c.name}, ${c.rank}.`;
+
+/** How far a career has come, in a few words: "the first command is behind him". */
+function howFar(c: Career): string {
+  if (c.ended) return `he was ${c.ended}`;
+  if (c.path.includes("first-command")) return "the first command is before him";
+  return c.path.includes(SERVICE) ? "the first command is behind him" : "the first command and the service on the Breton coast are behind him";
+}
+const dayPutBy = (on: string): string => new Date(`${on}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** Asked at the players' menu: a new career, which he is asked of again before it is begun; or the careers put by. */
+export function openShelf(store: CareerStore, what: "new" | "old", o: { own?: boolean; players?: boolean; now?: Date } = {}): { flow: CareerFlow } & FlowResult {
+  let career: Career | null = null;
+  try { career = store.load(); } catch { /* it cannot be read: it is put by as it is */ }
+  const flow: CareerFlow = { store, career, stage: { kind: "new" }, ...(o.own ? { own: true } : {}), ...(o.players ? { players: true as const } : {}), ...(o.now ? { now: o.now } : {}) };
+  if (what === "new") return { flow, lines: ["", "A NEW CAREER", "",
+    ...wrap(career ? `You are ${career.name}, ${career.rank}, of the ${career.ship.name}, and ${howFar(career).replace(/\bhim\b/, "you").replace(/^he was/, "you were")}. A new career is another captain's, from his birth and his commission.` : "The career that is kept here could not be read."), "",
+    ...wrap(`This one is not lost by it. It is put by just as it stands, under ${career ? "the captain's name and " : ""}today's date, and can be taken up again from the same place. The lessons and trials you have done stay done.`),
+    ...choices("What now?", ["Begin a new career.", "Go back to the levels."], "(Choose 1 or 2.)")] };
+  const put = store.shelf?.list() ?? [];
+  flow.stage = { kind: "shelf", put };
+  return { flow, lines: ["", "CAREERS PUT BY", "",
+    ...wrap(!put.length ? "There are none that can be read." : career ? `Take one up, and it goes on from where it was left. The career of ${career.name}, which stands now, is put by in its turn.` : "Take one up, and it goes on from where it was left."),
+    ...choices(put.length ? "Whose career?" : "What now?", [...put.map((p) => `${p.career.name}, ${p.career.rank}: ${howFar(p.career)}. Put by on ${dayPutBy(p.on)}.`), "Go back to the levels."], `(Choose ${upTo(put.length + 1)}.)`)] };
+}
+
+export function openCareer(store: CareerStore | null, o: { own?: boolean; players?: boolean; now?: Date } = {}): { flow: CareerFlow } & FlowResult {
   const was = store?.load() ?? null, career = was && o.players ? withChannel(was) : was;
-  const flow: CareerFlow = { store, career, stage: { kind: "background" }, ...(o.own ? { own: true } : {}), ...(o.players ? { players: true as const } : {}) };
+  const flow: CareerFlow = { store, career, stage: { kind: "background" }, ...(o.own ? { own: true } : {}), ...(o.players ? { players: true as const } : {}), ...(o.now ? { now: o.now } : {}) };
   if (!career) return { flow, lines: backgroundLines() };
-  return { flow, ...after([`The career of ${career.name}, ${career.rank}.`], proceed(flow)) };
+  return { flow, ...after([careerOf(career)], proceed(flow)) };
 }
 
 /** One line typed while the career flow is open. */
@@ -433,6 +482,8 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       return { lines: ["", `${BACKGROUNDS[k]!.title}.`, "", NAME_Q] };
     }
     case "name":
+      // The one that stands is put by only now, when there is another to take its place.
+      if (f.players) f.store?.shelf?.putBy(f.now ?? new Date());
       keep(f, (f.players ? withChannel : same)(newCareer(said.replace(/\s+/g, " ") || DEFAULT_NAME, st.background)));
       return proceed(f);
     case "pages": {
@@ -483,14 +534,38 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       const k = pick(said, 4);
       if (k === null) return { lines: ["(Choose 1 to 4.)"] };
       const c = f.career!;
-      // Played again from the career as it stood when the day began (the user's reload, decided 8); its attempts kept.
-      const from: Career = { ...structuredClone(c.checkpoint ?? newCareer(c.name, c.background)), missions: structuredClone(c.missions) };
+      const from = asBefore(c);
       const mission = isMission(from.path[0] ?? "first-command") ? (from.path[0] as MissionId) : "first-command";
       if (k === 0) { keep(f, from); return mission === SERVICE && servicePart(from) !== "landing" ? service(f) : again(f, mission); }
       if (k === 1) return skip(f, from, mission);
       if (k === 2) { f.career = null; f.stage = { kind: "background" }; return { lines: backgroundLines() }; }
       f.stage = { kind: "done" };
       return { lines: [], then: MENU };
+    }
+    case "lost": {
+      const k = pick(said, 3);
+      if (k === null) return { lines: ["(Choose 1 to 3.)"] };
+      if (k === 0) { const { checkpoint: _day, ...on } = f.career!; keep(f, on); return proceed(f); }
+      if (k === 1) { keep(f, asBefore(f.career!)); return again(f, "first-command"); }
+      f.stage = { kind: "done" };
+      return { lines: [], then: MENU };
+    }
+    case "new": {
+      const k = pick(said, 2);
+      if (k === null) return { lines: ["(Choose 1 or 2.)"] };
+      if (k === 1) { f.stage = { kind: "done" }; return { lines: [], then: MENU }; }
+      f.career = null; f.stage = { kind: "background" };
+      return { lines: backgroundLines() };
+    }
+    case "shelf": {
+      const k = pick(said, st.put.length + 1);
+      if (k === null) return { lines: [`(Choose ${upTo(st.put.length + 1)}.)`] };
+      const up = st.put[k];
+      if (!up) { f.stage = { kind: "done" }; return { lines: [], then: MENU }; }
+      f.store!.shelf!.takeUp(up.save, f.now ?? new Date());
+      f.career = f.store!.load();
+      if (f.players) f.career = withChannel(f.career!);
+      return after(["", careerOf(f.career!)], proceed(f));
     }
     case "scene": {
       const b = st.beats[st.beat]!;

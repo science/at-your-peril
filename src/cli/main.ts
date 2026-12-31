@@ -19,7 +19,7 @@ import { gameSeed, npmKept, parseArgs, seedLine, weekOptions } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
-import { bookEnded, bookOpen, roomEnded, roomOpen, chartOpen, flowSaid, openCareer, pictureNow, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { bookEnded, bookOpen, roomEnded, roomOpen, chartOpen, flowSaid, openCareer, openShelf, pictureNow, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { sceneHandler } from "./scene-server.ts";
 import { councilAt } from "./council-flow.ts";
 import { HURT, soundOf } from "../exercise/royalists.ts";
@@ -220,6 +220,15 @@ async function main(argv: string[]): Promise<void> {
     return follow({ ...r, lines: [...before, ...r.lines], ...(r.read ? { read: before.length + r.read } : {}) }, ended);
   };
 
+  /** A new career asked for at the players' menu, or the careers put by (saves.ts, `CareerShelf`). With none begun, the first is begun. */
+  const toShelf = async (what: "new" | "old"): Promise<boolean> => {
+    const store = args.save ? careerStore(args.save) : null;
+    if (!store || (what === "new" && !existsSync(store.where))) return toCareer();
+    const r = openShelf(store, what, { own: !!ask, players: true });
+    flow = r.flow;
+    return follow(r);
+  };
+
   /** Whether the career level `name` would be practice: a career is saved and has gone past it, or ended. */
   const practice = (name: string): boolean => {
     try {
@@ -342,6 +351,7 @@ async function main(argv: string[]): Promise<void> {
       const choice = playersChoice(line);
       if ("level" in choice) { if (!(await go(choice.level.name))) showMenu(); }
       else if ("papers" in choice) print(papersAtMenu());
+      else if ("shelf" in choice) { if (!(await toShelf(choice.shelf))) showMenu(); }
       else if ("error" in choice) print([choice.error]);
       else showMenu();
       return;

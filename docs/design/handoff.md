@@ -26,6 +26,8 @@ it once after the rebase, because where both sides changed the same lines both v
   vessel, sir?" and not refused (`inFreeWords` in `interpret.ts`, its second try).
 - **"Bring our broadside to bear on her" at sea** is the yaw; with an anchor down it is still the spring. "Get closer" with a ship engaged closes her. "90 degrees", in answer to "How far to larboard, sir?", is an amount and no compass course.
 - **What vessels are in sight?** gives each lost one where she was last seen. `what do you make of her?` adds what can be seen of the harm to the ship we are engaging.
+- **A new career, and the old one put by** (2026-12-31): `CareerShelf` in `saves.ts` (`list`, `putBy`, `takeUp`), `openShelf` in `career-flow.ts`, the buttons in `players.ts`. The sloop lost: the stage `lost` (`sloopLost`, `asBefore`) offers the day again until he goes on, which lets the
+  checkpoint go. Tests: `test/cli/careers-kept.test.ts`, `test/deck/e2e-new-career.test.ts`, and one in `test/site/e2e.test.ts`.
 - **Not mended:** the orders to go round a vessel, to ram her, to send boats to several prizes at once, and "turn to starboard and give her a broadside" are not understood.
 ## The pickup and the closing pages, played going badly (2026-12-30)
 

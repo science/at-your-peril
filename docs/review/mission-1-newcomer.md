@@ -39,7 +39,7 @@ The question was whether the first command is where a newcomer is lost. He can b
    taken wrongly: "bring our broadside to bear on her" got "There's no spring on the cable, sir", and "get closer!" got "Stand in to what, sir?". **Mended,** but for the few listed below.
 3. **The search was asked over and over.** A minute after his yes, Mr Ashby asked again, for another course, with no reason given, and once for the course she was on. **Mended.** It is asked once, says where they were last seen, and says so when we are steering for it already.
 4. **An answer in degrees turned her the wrong way.** **Mended.** "90 degrees" after "How far to larboard, sir?" is ninety degrees to larboard.
-5. **No way to try the day again once it has gone badly.** **Not mended:** it is a question, the first below. In the middle of a day, "start over" and "can I try this again?" now tell him what to type.
+5. **No way to try the day again once it has gone badly.** **Mended** on the 31st: the menu has "Begin a new career", with the old one put by and to be taken up again, and a day in which the sloop was lost may be played again. In the middle of a day, "start over" and "can I try this again?" now tell him what to type.
 
 ## Other things mended
 
@@ -91,8 +91,7 @@ The question was whether the first command is where a newcomer is lost. He can b
 
 ## Questions for the user
 
-1. **May a player whose day went badly play it again, or begin a new career?** A captain dismissed the service is offered both. One honourably acquitted, or one who only caught nothing, is offered neither. I recommend the same choice for all, at the menu under "Take command": "Begin
-   a new career", asked twice, with the old one kept aside.
+1. **May a player whose day went badly play it again, or begin a new career?** *Decided on the 31st, and built:* yes to both. The old career is kept.
 2. **"The evening fog" at two in the afternoon.** The day is six hours by design. I recommend calling it "the fog" everywhere: in the status, the officers' words and the letter. The recorded readings of the letter by Jev name it and would be made again, for a few cents.
 3. **Vessels that struck and were left.** Should the letter offer a sentence on them? I recommend one: that they struck, that no boat was sent, and that they were gone when the fog came down.
 4. **When everything is lost to sight, may he go home?** Today he may not until both warships have struck, and he can only wait for 14:00. I recommend letting him, with the day judged as it would be at the fog.
