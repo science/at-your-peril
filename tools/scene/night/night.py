@@ -127,7 +127,7 @@ def free_name(p, base, taken):
 def write_words(night, w, _, name, photo, job):
     lst = plan.read_list(night.path("list.json")); jobs = os.path.dirname(job); os.makedirs(jobs, exist_ok=True)
     taken = {n for f in os.listdir(jobs) for n in json.load(open(f"{jobs}/{f}"))["pictures"]}; last = w.verdict("paintings", name)[2]
-    j = words.write(name, photo, lst, night.book_ or plan.Book.read(night.p.code), w, night.main + "/tools/scene", last.get("why", "")); out = free_name(night.p, name, taken)
+    j = words.write(name, photo, lst, night.book_ or plan.Book.read(night.p.code), w, night.main + "/tools/scene", last.get("why", ""), plan.portraits(night.p, w, lst, {**(night.book_ or plan.Book.read(night.p.code)).cast, **lst["people"]})); out = free_name(night.p, name, taken)
     with open(job + ".part", "w") as f: json.dump({"out": "raw/jersey/painted", "quality": "high", "size": j["size"], "pictures": {out: {"prompt": j["prompt"], "from": j["from"]}}}, f, indent=1)
     os.rename(job + ".part", job); return out
 

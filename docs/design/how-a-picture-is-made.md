@@ -34,7 +34,7 @@ Write a list, `tools/scene/night/lists/<name>.json`: names in the order they mat
 
 - `how`: `people` (the common way, needs no word), `head` (a portrait), `scene` (plain figures, from `set` in `blender/shots`), `blocks` (a shot of `shots.json` with plain figures).
 - `light`, `words`: told to the paint; `beside`: another approved painting to hang beside; `seen`, `place`: for a picture that has no card.
-- A new person who has no portrait should be in the list as `face-<who>`. The scenes with him wait until it is painted.
+- A new person who has no portrait should be in the list as `face-<who>`. The scenes with him wait until you have found it good, and are painted beside that one.
 
 Then, from a worktree that will stay until morning (the runner reads its `shots.json` and scripts):
 

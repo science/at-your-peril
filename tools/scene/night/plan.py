@@ -259,7 +259,7 @@ def stages(night, book, p, w):
         # The painting. Its name is settled when its words are written, and is one that nothing has.
         b, said, _ = w.verdict("paintings", n); job = f"{p.night}/jobs/{n}.{a}.{b}.json"
         if said == "good": continue
-        if not w.has(job): todo.append(Stage("words", f"{n} ({a}.{b})", "cpu", 0, 0, [job], [f"{p.painted}/{x}.png" for x in portraits_wanted(n, men, cast, night, held, w)], [("words", n, png, job)], [n], "paintings")); continue
+        if not w.has(job): todo.append(Stage("words", f"{n} ({a}.{b})", "cpu", 0, 0, [job], [f"the portrait {x}, found good" for x in portraits_wanted(n, men, cast, night, held, w)], [("words", n, png, job)], [n], "paintings")); continue
         j = w.read(job); name = next(iter(j["pictures"])); out = f"{p.painted}/{name}.png"
         if w.has(out): look["paintings"].append((n, b, [out, png], more.get("look", "is it the same people; hands, eyes and spectacles counted at three times the size"))); continue
         big = j["size"] == "3840x2160"; todo.append(Stage("paint", name, "paint", 1.1 if big else .8, 0, [out], [job], [(["npx", "tsx", "paint.ts", job, "all"], {}, p.raw + "/..")], [n], "paintings", .20 if big else .11))
@@ -276,12 +276,21 @@ def stages(night, book, p, w):
     return sorted(kept, key=lambda s: RUNG[s.kind]), held, look
 
 
+def portraits(p, w, night, cast):
+    """{who: the painting in painted/} of those whose portrait was painted this night and found good."""
+    out = {}
+    for m, c in cast.items():
+        f = "face-" + c["who"]; b, said, _ = w.verdict("paintings", f); job = f"{p.night}/jobs/{f}.{w.verdict('stills', f)[0]}.{b}.json"
+        if f in night["pictures"] and said == "good" and w.has(job): out[c["who"]] = next(iter(w.read(job)["pictures"]))
+    return out
+
+
 def portraits_wanted(n, men, cast, night, held, w):
-    """A person with no approved portrait has one painted in the same night, if the list has it (`face-<who>`, how `head`), and the scenes wait for it."""
+    """A person with no approved portrait has one painted in the same night, if the list has it (`face-<who>`, how `head`), and the scenes wait until it is found good."""
     out = []
     for m in men:
         c = cast[m["man"]]; f = "face-" + c["who"]
-        if f != n and not c.get("portrait") and f in night["pictures"] and f not in held and w.verdict("paintings", f)[1] != "drop": out.append(f)
+        if f != n and not c.get("portrait") and f in night["pictures"] and f not in held and w.verdict("paintings", f)[1] not in ("good", "drop"): out.append(f)
     return out
 
 

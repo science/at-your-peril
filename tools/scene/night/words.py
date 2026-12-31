@@ -41,8 +41,8 @@ def who_they_are():
     return {**got["WHO"], **WHO}, {**got["TIED"], "rennie": "neatly", "kergoat": "loosely, and grey with wear", "kergoat-shaved": "with care"}
 
 
-def write(name, photo, night, book, w, main, said=""):
-    """The job for paint.ts, without the picture's own name: {size, prompt, from}. `main` is the main checkout's tools/scene; `said` is why the last try was sent back."""
+def write(name, photo, night, book, w, main, said="", portraits={}):
+    """The job for paint.ts, without the picture's own name: {size, prompt, from}. `main` is the main checkout's tools/scene; `said` is why the last try was sent back; `portraits` those painted this same night (plan.portraits)."""
     more = night["pictures"][name]; cast = {**book.cast, **night["people"]}; card = book.cards["pictures"].get(name, {}); WHO, TIED = who_they_are(); face = more.get("how") == "head"
     shot = {"man": more["man"]} if face else book.shots.get(name, {}); men = [] if more.get("how") == "scene" else men_of(shot); pics = [photo]; t = []
     here = lambda f: f"{main}/raw/jersey/painted/{f}.png"
@@ -54,7 +54,7 @@ def write(name, photo, night, book, w, main, said=""):
     if beside: pics.append(beside)
     lines = []; plain = []
     for m in men:
-        c = cast[m["man"]]; k = c["who"]; portrait = c.get("portrait") or (None if face else next((f"face-{k}" + x for x in more.get("faces", []) + [""] if w.has(here(f"face-{k}" + x))), None))
+        c = cast[m["man"]]; k = c["who"]; portrait = c.get("portrait") or (None if face else portraits.get(k))
         nm, is_, hair = WHO.get(k, (k.title(), book.cards["people"].get(k, ""), "")); line = f"{nm[0].upper()}{nm[1:]} is {is_.rstrip('.')}."
         if hair and not hair.startswith("nothing"): line += f" What the photograph has wrong here is {hair}."
         if portrait: pics.append(here(portrait)); line += f" The {ORDER[len(pics) - 2]} picture is the same person as already painted: the same features, hair, colouring and age, no older, no redder and no handsomer; the light, the look and the turn of the head are those of the first picture."

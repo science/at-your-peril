@@ -105,7 +105,7 @@ def people(plain_ones):
     _, q = person("Corlay", {"arm_l": ((0.15, 0.60, -0.70), (0.02, 0.80, 0.48)), "arm_r": ((0.10, 0.20, -0.95), (0.0, 0.5, -0.8)), "bend": 8}, (0.98, 0.62), hurt.face(-0.35, 1), 0.0, wear=("gown", "hat:coif"), tone={"gown": (0.075, 0.075, 0.080)}, seed=1, tall=0.95); h = q("middle_01_l"); wax_ = tallow()
     lathe("candle", [(0, -0.05), (0.011, -0.05), (0.0112, 0.085), (0.008, 0.090), (0, 0.088)], at=(h.x, h.y, h.z + 0.02), mat=wax_, seg=24); lathe("stick", [(0, -0.055), (0.045, -0.052), (0.047, -0.045), (0.016, -0.045), (0.015, -0.01), (0.0125, -0.01), (0, -0.05)], at=(h.x, h.y, h.z + 0.02), mat=oldbrass(0.5), seg=32); z = h.z + 0.02 + 0.105
     o = lathe("flame", [(0, -0.010), (0.0055, 0.0), (0.0045, 0.012), (0, 0.030)], at=(h.x, h.y, z), mat=deck.emit((1.0, 0.52, 0.17), 200), seg=12); o.lightgroup, o.visible_shadow = "candle", False; point("candlelight", (h.x, h.y, z + 0.005), 0.8, 0.008, "candle")
-    for k, (x, y, t) in enumerate(((-1.75, 1.75, 1.2), (-1.55, 3.0, 0.9), (1.75, 2.6, -1.1), (1.55, 3.75, -0.8), (0.75, 4.3, -0.2), (-0.7, 4.5, 0.4))): hurt.breton(k + 1, "sits-ground", (x, y), t, 0.0, hat=k % 2 == 0)
+    for k, (x, y, t) in enumerate(((-1.75, 1.75, 1.2), (-1.55, 3.0, 0.9), (1.75, 2.6, -1.1), (1.55, 3.75, -0.8), (0.75, 4.3, -0.2), (-0.7, 4.5, 0.4))): hurt.breton(k + 1, [hurt.DOES[w] for w in ("nurses", "drinks", "sleeps", "hears", "ties", "tells")][k], (x, y), t, 0.0, hat=k % 2 == 0)      # each at something of his own
 
 
 def build(state, view):

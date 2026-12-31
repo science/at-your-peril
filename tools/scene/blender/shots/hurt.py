@@ -65,8 +65,11 @@ def seaman(k, pose, at, turn, floor=0.0, hat=None, more=(), **kw):
 
 def gait(k, **more):
     """A step of his own: no two of them put a foot down at the same moment or carry their heads alike, and here and there one limps upon a stick's length of leg."""
-    r = random.Random(k * 31 + 7); q = r.choice((0.0, 0.15, 0.4, 0.6, 0.85, 1.0)); a, b = 0.42 - 0.62 * q, -0.20 + 0.62 * q; swing = r.uniform(-0.12, 0.30)
+    r = random.Random(k * 31 + 7); q = r.choice((0.0, 0.10, 0.24, 0.76, 0.90, 1.0)); a, b = 0.42 - 0.62 * q, -0.20 + 0.62 * q; swing = r.uniform(-0.12, 0.30)
     return {"leg_l": ((0.04, a, -0.92), (0.02, a - 0.40 if a < 0.2 else 0.02, -0.92)), "leg_r": ((0.04, b, -0.92), (0.02, b - 0.40 if b < 0.2 else 0.02, -0.92)), "arm_l": ((0.20, -swing, -0.97), (0.06, 0.22 - swing, -0.96)), "arm_r": ((0.20, swing, -0.97), (0.06, 0.25 + swing, -0.95)), "bend": r.uniform(4, 20), "nod": r.uniform(-8, 20), "turn": r.uniform(-38, 38), "lean": r.uniform(-6, 6), **more}
+
+
+def step(k): return {**folk.POSES["carries-end"], **{a: v for a, v in gait(k).items() if a in ("leg_l", "leg_r", "nod")}}      # with the end of a hurdle in his hands, and his own foot forward
 
 
 # What a man does who sits or stands about with a hurt of his own: nobody only sits there. Laid over `sits-ground` or `stands`.
@@ -162,7 +165,7 @@ def ground(y): return slope(y)
 def pair_with_hurdle(x, y, dx, dy, ks, laid=0, long=1.9, cover=True):
     """Two men with a hurdle between them and one of the hurt upon it, going one way."""
     d = Vector((dx, dy, 0)).normalized(); t = face(d.x, d.y); ends = []
-    for s, k in ((1, ks[0]), (-1, ks[1])): p = Vector((x, y, 0)) + d * s * (long / 2 + 0.24); _, q = breton(k, {**folk.POSES["carries-end"], **{a: v for a, v in gait(k + 2 if s > 0 else k).items() if a in ("leg_l", "leg_r", "nod")}}, (p.x, p.y), t, ground(p.y)); ends.append(middle(q("middle_01_l"), q("middle_01_r")))
+    for s, k in ((1, ks[0]), (-1, ks[1])): p = Vector((x, y, 0)) + d * s * (long / 2 + 0.24); _, q = breton(k, step(k + 2 if s > 0 else k), (p.x, p.y), t, ground(p.y)); ends.append(middle(q("middle_01_l"), q("middle_01_r")))
     a, b = ends[1] + d * 0.24, ends[0] - d * 0.24; hurdle(a, b); m = (a + b) / 2; e, _ = breton(laid, "lies", (m.x, m.y), t + math.pi, m.z + 0.02, hat=False, laid="back", more=("bound:leg_l:0.6",)); blankets = blanket(e, 0.62, 0.75, -0.20, m.z + 0.02, seed=laid) if cover else None; return a, b
 
 
@@ -206,9 +209,9 @@ def _wounded_back():
     d = Vector((0.80, 0.60, 0)); m = Vector((-1.45, 5.0, 0)); hands = []
     for i, k in ((-1, 0), (1, 5)): p = m + d * i * 0.80; _, q = breton(k, "shoulders", (p.x, p.y), face(d.x, d.y), ground(p.y)); hands.append(q("middle_01_l"))
     z = Vector((0, 0, -0.42)); h = hurdle(hands[0] + z - d * 0.35, hands[1] + z + d * 0.35, 0.62); h.rotation_quaternion = h.rotation_quaternion @ Quaternion((1, 0, 0), 1.20)
-    breton(3, {**folk.POSES["half-turned"], "arm_l": folk.HANG}, (1.35, 3.6), face(-0.2, 1), ground(3.6)); breton(4, {**folk.POSES["walks"], "arm_l": ((0.12, 0.45, -0.88), (-0.45, 0.80, 0.10)), "arm_r": ((0.12, 0.45, -0.88), (-0.55, 0.75, 0.05)), "nod": 14}, (-3.6, 6.4), face(0.35, 1), ground(6.4))
+    breton(3, {**folk.POSES["half-turned"], "arm_l": folk.HANG}, (1.35, 3.6), face(-0.2, 1), ground(3.6)); breton(4, {**gait(2), "turn": 0, "arm_l": ((0.12, 0.45, -0.88), (-0.45, 0.80, 0.10)), "arm_r": ((0.12, 0.45, -0.88), (-0.55, 0.75, 0.05)), "nod": 14}, (-3.6, 6.4), face(0.35, 1), ground(6.4))
     e, k = breton(1, {**folk.POSES["walks"], "arm_r": ((0.22, 0.10, -0.97), (0.10, 0.22, -0.97))}, (0.75, 9.6), face(-0.05, 1), ground(9.6)); h = k("middle_01_r"); light((h.x, h.y, h.z), 9.0, True)
-    for i, (x, y) in enumerate(((2.6, 9.8), (-1.5, 11.6), (2.0, 13.4), (-3.9, 9.4), (4.4, 7.0), (-0.3, 15.2))): breton(i + 6, gait(i + 6) if i != 1 else {**folk.POSES["half-turned"], "arm_l": folk.HANG}, (x, y), face(random.Random(i).uniform(-0.45, 0.45), 1), ground(y))
+    for i, (x, y) in enumerate(((2.6, 9.8), (-1.5, 11.6), (2.0, 13.4), (-3.9, 9.4), (3.5, 7.6), (-0.3, 15.2))): breton(i + 6, {**(g := gait(i + 6)), "turn": g["turn"] * 0.4, "bend": 10 + 0.7 * g["bend"], "nod": 6 + 0.5 * g["nod"]} if i != 1 else {**folk.POSES["half-turned"], "arm_l": folk.HANG}, (x, y), face(random.Random(i).uniform(-0.45, 0.45), 1), ground(y))
     aboard(0.15)
 
 
@@ -360,13 +363,13 @@ def _gorey_landing():
     top = 1.76; week.boat((6.2, 28.6, 0.0), 0.10, 6.6, 6, False, seed=21); week.boat((13.6, 25.0, 0.0), -0.35, 6.6, 6, True, seed=22); week.boat((3.4, 20.5, 0.12), 2.75, 5.8, 0, False)
     def carried(x, y, dx, dy, ks, z=None, red=False):
         d = Vector((dx, dy, 0)).normalized(); t = face(d.x, d.y); e = []; f = (lambda p: z) if z is not None else (lambda p: shore_at(p.x, p.y))
-        for s, k in ((1, ks[0]), (-1, ks[1])): p = Vector((x, y, 0)) + d * s * 1.18; _, q = (soldier if red else breton)(k, "carries-end", (p.x, p.y), t, f(p)); e.append(middle(q("middle_01_l"), q("middle_01_r")))
+        for s, k in ((1, ks[0]), (-1, ks[1])): p = Vector((x, y, 0)) + d * s * 1.18; _, q = (soldier if red else breton)(k, step(k + 2 if s > 0 else k), (p.x, p.y), t, f(p)); e.append(middle(q("middle_01_l"), q("middle_01_r")))
         hurdle(e[1] + d * 0.24, e[0] - d * 0.24); m = middle(*e); q, _ = breton(ks[0] + 2, "lies", (m.x, m.y), t + math.pi, m.z + 0.02, hat=False, laid="back"); blanket(q, 0.66, 0.80, -0.15, m.z + 0.02, (0.33, 0.30, 0.24) if ks[0] % 2 else (0.13, 0.10, 0.075), ks[0])
     carried(-4.2, 33.2, -1, -0.06, (0, 1), top, True); carried(-11.5, 32.2, -1, -0.10, (2, 5), top, True); carried(-9.5, 22.0, -1, 0.25, (4, 3)); carried(-23.0, 40.0, -1, 0.7, (1, 2), None, True)
     for k, (x, y, pose, t) in enumerate(((3.0, 33.0, "reaches-down", face(0.3, -1)), (4.6, 33.2, "stoops", face(0.2, -1)), (1.2, 32.6, "stands", face(1, -0.4)))): soldier(k + 5, pose, (x, y), t, top)
-    woman(0, {**folk.POSES["stoops"], "bend": 30}, (-5.0, 21.4), face(-0.9, 0.2), shore_at(-5.0, 21.4)); breton(7, "sits-ground", (-5.9, 21.6), face(0.4, -1), shore_at(-5.9, 21.6)); woman(1, "lifts", (-13.4, 25.5), face(1, -0.6), shore_at(-13.4, 25.5)); woman(2, "walks", (-17.5, 27.5), face(1, -0.5), shore_at(-17.5, 27.5)); woman(3, "stands", (-15.2, 30.6), face(0.8, -1), shore_at(-15.2, 30.6))
-    for k, (x, y) in enumerate(((-7.4, 25.2), (-8.6, 26.0), (-10.0, 26.6), (-12.0, 29.4), (-20.5, 33.0))): e, _ = breton(k + 8, "sits-ground", (x, y), face(r.uniform(-0.8, 0.8), -1), shore_at(x, y)); 
-    for k, (x, y, dx) in enumerate(((-2.6, 24.0, -1), (-19.0, 24.6, 1), (-27.0, 46.0, -1), (-30.0, 52.0, 1), (-14.6, 36.4, -1))): breton(k + 14, "walks", (x, y), face(dx, 0.3), shore_at(x, y) if y < 32 or x < -17 else top)
+    woman(0, {**folk.POSES["stoops"], "bend": 30}, (-5.0, 21.4), face(-0.9, 0.2), shore_at(-5.0, 21.4)); breton(7, DOES["nurses"], (-5.9, 21.6), face(0.4, -1), shore_at(-5.9, 21.6)); woman(1, "lifts", (-13.4, 25.5), face(1, -0.6), shore_at(-13.4, 25.5)); woman(2, "walks", (-17.5, 27.5), face(1, -0.5), shore_at(-17.5, 27.5)); woman(3, "stands", (-15.2, 30.6), face(0.8, -1), shore_at(-15.2, 30.6))
+    for k, (x, y) in enumerate(((-7.4, 25.2), (-8.6, 26.0), (-10.0, 26.6), (-12.0, 29.4), (-20.5, 33.0))): e, _ = breton(k + 8, [DOES[w] for w in ("ties", "tells", "hears", "sleeps", "drinks")][k], (x, y), face(r.uniform(-0.8, 0.8), -1), shore_at(x, y)); 
+    for k, (x, y, dx) in enumerate(((-2.6, 24.0, -1), (-19.0, 24.6, 1), (-27.0, 46.0, -1), (-30.0, 52.0, 1), (-14.6, 36.4, -1))): breton(k + 14, gait(k + 14), (x, y), face(dx, 0.3), shore_at(x, y) if y < 32 or x < -17 else top)
     person("Penhallow", {**folk.POSES["lifts"], "bend": 24}, (0.4, 20.0), face(1, 0.2), shore_at(0.4, 20.0) - 0.12, wear=("jacket", "breeches", "hat:cap", "beard"), tone={"coat": (0.05, 0.065, 0.085), "hair": (0.35, 0.33, 0.30)}, seed=3)      # a fisherman holds a boat in
     fx, fy, fz = -34.0, 392.0, 92.0; curve("staff", [(fx, fy, 60), (fx, fy, fz + 9)], 0.22, plain((0.30, 0.27, 0.2), 0.8), res=2); union(fx, fy, fz + 3.6, 8.6, 5.0)
     d = bpy.data.lights.new("sun", "SUN"); d.energy, d.angle, d.color = 5.2, 0.012, (1.0, 0.74, 0.46); o = link(bpy.data.objects.new("sun", d)); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = Vector((-0.34, 0.90, -0.21)).to_track_quat("-Z", "Y"); o.lightgroup, o.visible_camera = "sun", False

@@ -68,6 +68,11 @@ class ThePlan(Case):
         self.list("two", **{"face-new": {"how": "head", "man": "New"}}); put(self.p.content + "/Cine/New/BP_New.uasset"); put(self.p.work + "/New-joints.json")
         for k in ("coat", "worn", "try"): self.do(k)
         self.say("tries", "two"); [self.do(k) for k in ("room", "man", "still", "head", "port")]; self.say("stills", "two"); self.say("stills", "face-new"); w, todo, _, _ = self.n.look(); self.assertEqual([s.what for s in plan.ready(todo, w)], ["face-new (1.1)"])
+        # He is painted, and the scene still waits, until the eye has said that it is he; and then it is painted beside that one which was good, and not beside the first.
+        def ready(): w, todo, _, _ = self.n.look(); return [s.key for s in plan.ready(todo, w)]
+        def paint(job, name): put(f"{self.p.night}/jobs/{job}.json", json.dumps({"size": "1536x1536", "pictures": {name: {}}}).encode()); put(f"{self.p.painted}/{name}.png")
+        paint("face-new.1.1", "face-new"); self.assertEqual(ready(), []); self.say("paintings", "face-new", "again", why="too old"); self.assertEqual(ready(), ["words face-new (1.2)"])
+        paint("face-new.1.2", "face-new.b"); self.assertEqual(ready(), []); self.say("paintings", "face-new"); self.assertEqual(ready(), ["words two (1.1)"]); self.assertEqual(plan.portraits(self.p, self.n.look()[0], plan.read_list(self.n.path("list.json")), BOOK.cast), {"new": "face-new.b"})
 
 
 class Tonight(unittest.TestCase):
@@ -136,6 +141,8 @@ class OnPaper(Case):
     def test_plays_the_night_by_its_times_and_says_what_does_not_fit(self):
         said = []; at = time.mktime((2026, 12, 30, 21, 0, 0, 0, 0, -1)); r = night.on_paper(self.n, at, at + 36000, 5, 10, said.append); self.assertEqual(sorted(r["done"]), ["one", "two"]); self.assertEqual(r["count"]["film"], 1)
         r = night.on_paper(self.n, at, at + 2400, 5, 10, said.append); self.assertEqual(r["left"], ["two"]); self.assertTrue(r["short"]); r = night.on_paper(self.n, at, at + 36000, .25, 10, said.append); self.assertEqual(len(r["done"]), 1)
+    def test_goes_on_to_the_scenes_of_a_new_person_when_he_is_painted(self):
+        self.list("two", **{"face-new": {"how": "head", "man": "New"}}); at = time.mktime((2026, 12, 30, 21, 0, 0, 0, 0, -1)); self.assertEqual(sorted(night.on_paper(self.n, at, at + 36000, 5, 10, lambda *_: None)["done"]), ["face-new", "two"])
     def test_takes_all_of_one_person_in_one_room_at_a_sitting(self):
         self.list("one", "also"); at = time.mktime((2026, 12, 30, 21, 0, 0, 0, 0, -1)); self.assertEqual(night.on_paper(self.n, at, at + 36000, 5, 10, lambda *_: None)["count"]["man"], 1)
     def test_waits_out_the_backup_before_a_figure_is_built(self):

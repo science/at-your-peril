@@ -368,7 +368,7 @@ Fifty-six names are still drawn as cards in the game. Fifty of them have a paint
 ## Questions for the user
 
 1. **Mr Rennie's spectacles.** His card has steel ones pushed up on his forehead. Since then they were made Renouf's own mark, and taken from the abbé for that reason. Mr Rennie sits at the same table. *Taken unless told otherwise:* he has none, as in the painting of him that is in the game. His sheet and two cards are left as they were written until this is settled.
-2. **Is this M. de Kergoat?** 46, big-boned and gone thin, a wide face, a nose once broken, bearded on the landing night and shaved at the table, in a brown country coat with a white sash. The faces can be looked at before they are built.
+2. **M. de Kergoat** (answered, 2026-12-30: "sounds good. He should look tired and demoralized." So it is in his lids, his mouth and his shoulders, on the photograph and not only in the words; no lifted chin, no tears.) What was asked: 46, big-boned and gone thin, a wide face, a nose once broken, bearded on the landing night and shaved at the table, in a brown country coat with a white sash. The faces can be looked at before they are built.
 3. **Is it right that the beach is told by the officer who had the cutter,** that same night? The captain himself never sees it. *Taken unless told otherwise:* yes.
-4. **May one of them die in the night?** Nothing here shows it. *Taken unless told otherwise:* no.
+4. **May one of them die in the night?** Answered, 2026-12-30: one of the hurt dies on the passage to Jersey. No picture shows it, and nothing in the morning's pictures is cheerful (`sister-asleep`, `gorey-landing`).
 5. **Where the pictures are shown:** one page when M. de Kergoat comes aboard, and one short scene after the level. Is that enough, or already too much?
