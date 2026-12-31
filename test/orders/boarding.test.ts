@@ -1,5 +1,6 @@
 /** The fight on deck as the captain has it (src/orders/boarding.ts): the first lieutenant's counsel by what he can see, the parties made up from the guns, and the ship held while she is fast. */
 import { describe, expect, it } from "vitest";
+import { boardingWords } from "../../src/present/boarding-words.ts";
 import { boardersLevel } from "../../src/cli/boarders-level.ts";
 import { bandState, boardingCost, callBand, CLOSES_S, counsel, cutClear, fighting, grapeAt, hurtThere, post, pressedAt, rally, sendBand, stepBoarding, strikeToHer } from "../../src/orders/boarding.ts";
 import { partyBy, sideIn } from "../../src/orders/deck-fight.ts";
@@ -136,6 +137,7 @@ describe("after a beaten rush", () => {
     expect(said).toContain("rallied");
     expect(p.men).toBeGreaterThan(28);
     expect(p.leader).toMatchObject({ name: "Mr Coombe", up: true });
+    expect(boardingWords({ what: "over-all", band: "first" }, w)).toBe("Mr Coombe's people are all across, sir.");
     expect(b.trimmers).toBeLessThan(trims);
     expect(bandState(b, "first")).toBe("ready");
   });

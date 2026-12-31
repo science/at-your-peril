@@ -525,6 +525,17 @@ So there are two roads, and they differ: one is quicker and cheaper, and leaves 
 
 Different from what was written: the first lieutenant puts forward cutting clear in the first lull after a beaten rush, and not when he thinks it best. He does not judge between the roads.
 
+*Cut clear at once,* with no rush at all: she strikes in 65 and is lost sight of in 35, with 34 of ours down. The guns alone are a fair answer to a full crew, as they were in the record.
+
+**Played again from the page (2026-12-31), and is it better?** Yes, for the captain who acts. Two plays:
+
+- *Thrown back, rallied, and over again* (seed 1). Mr Lisle was hit going over. The rush was beaten in half a minute. Mr Coombe took his place and had thirty-six men in a minute, while one more round of grape cleared her quarterdeck and hit her captain. They went again, held the quarterdeck for four minutes, broke, and came back. The next round of grape made her strike. Nine minutes, with something to decide in each of them.
+- *Thrown back, cut clear, and fought with the guns* (seed 3). It is a real change of game, and it is long. She drew off to three cables and raked us from astern, and the master and the first lieutenant said what they always say in a gun fight.
+
+It is still dull for the captain who does nothing: grape is exchanged, a man or two falls each time, and the clock runs on. The first lieutenant says what he would do and then keeps silence. That is left as it is.
+
+Two faults of words were found and mended: when Mr Lisle came home unhurt the rally was not named to the captain, and Mr Coombe's men were still called Mr Lisle's.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.

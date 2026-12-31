@@ -4,6 +4,7 @@ import { boardersLevel } from "../../src/cli/boarders-level.ts";
 import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
 import { parseArgs } from "../../src/cli/args.ts";
 import { levelAim } from "../../src/orders/level-orders.ts";
+import { boardingWords } from "../../src/present/boarding-words.ts";
 import { ourDeckIsTheirs, overThere } from "../../src/orders/boarding.ts";
 
 const fresh = (seed: number) => createSession(boardersLevel(seed), { scenario: "boarders", seed, autoPause: "normal" });
@@ -104,6 +105,14 @@ describe("after a beaten rush, played", () => {
       return;
     }
     throw new Error("nobody came after our people in thirty fights");
+  });
+
+  it("names the order for it when a party home with its officer is short of its number", () => {
+    const s = fresh(3), w = s.clock.world, p = { id: "first", side: "ours", men: 24, gone: undefined, leader: { name: "Mr Lisle", up: true } };
+    w.handToHand!.fight.parties.push(p as never);
+    expect(boardingWords({ what: "home", band: "first", men: 24, lost: 8 }, w)).toMatch(/given a minute\. \(rally the boarders\)/);
+    p.men = 36;
+    expect(boardingWords({ what: "home", band: "first", men: 36, lost: 0 }, w)).not.toMatch(/rally/);
   });
 
   it("gives him the great guns again when she is cut clear, and the level goes on", () => {

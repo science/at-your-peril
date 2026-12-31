@@ -48,10 +48,10 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
     case "lie-down": { const n = lieDown(world, true); return say(n ? "Boarders, lie down! Get your heads down behind the hammocks!" : "They'll lie down as they come up, sir."); }
     case "stand-up": lieDown(world, false); return say("On your feet, boarders!");
     case "away": {
-      if (o.who === "marines") return say(sendWords(sendMarines(world, o.at), "marines"));
+      if (o.who === "marines") return say(sendWords(world.handToHand!, sendMarines(world, o.at), "marines"));
       // "Take her forecastle", nobody named: those who are waiting for an order, else those who are over there and may go on.
       const free = (x: Band) => ["ready", "back"].includes(bandState(b, x)), who: Band = o.who ?? (free("first") ? "first" : free("second") && bandState(b, "first") !== "stations" ? "second" : "first");
-      return say(sendWords(sendBand(world, who, o.at), who));
+      return say(sendWords(world.handToHand!, sendBand(world, who, o.at), who));
     }
     case "rally": {
       const r = rally(world);

@@ -77,6 +77,39 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
     await p.shot("called-back");
     await end("called-back");
   }, 400_000);
+
+  // After a beaten rush: the two roads ("After a beaten rush" in the plan).
+  it("thrown back, rallied, and over again", async () => {
+    await begin(1);
+    await p.press("stand by to board");
+    await p.until(/in the waist, sir/, 10, keepFast);
+    await p.press("boarders away");
+    await p.until(/are back aboard, sir/, 20, keepFast);
+    await p.press("rally the boarders");
+    await p.say("clear her quarterdeck with grape");
+    await p.say("boarders lie down");
+    await p.until(/together in the waist, sir/, 10, keepFast);
+    await p.say("boarders away");
+    await p.shot("rallied");
+    await end("rallied");
+  }, 400_000);
+
+  it("thrown back, cut clear, and fought with the guns", async () => {
+    await begin(3);
+    await p.press("stand by to board");
+    await p.until(/in the waist, sir/, 10, keepFast);
+    await p.press("boarders away");
+    await p.until(/are back aboard, sir/, 20, keepFast);
+    if (/lying hurt|stay there/.test(await p.say("cut her clear"))) await p.say("cut her clear");
+    await p.until(/the guns bear/, 20);
+    await p.press("fire at the Hermine as they bear");
+    await p.say("yes");
+    await p.until(/fired|firing|opened fire/i, 10);
+    await p.shot("at-the-guns");
+    await p.until(/The level is over/, 120, async () => { const b = (await p.alerts()).flatMap((a) => a.answers); if (!b.includes("yes")) return false; await p.press("yes"); return true; });
+    await p.shot("at-the-guns-end");
+    expect(p.errors).toEqual([]);
+  }, 600_000);
 });
 
 describe.skipIf(!RUN)("a brig that boards us, played from the page alone", () => {

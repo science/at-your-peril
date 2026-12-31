@@ -218,7 +218,10 @@ export function rally(world: World): RallyAnswer {
   b.rallies = { id: home[0]!, ready: world.t + MUSTER_S, leader };
   return { how: "rallies", leader, men: Math.min(FULL, men + spare) };
 }
-const FULL = FROM_THE_GUNS + TRIMMERS_FIRST;
+/** Who leads a party now: whoever has been put at its head, or the officer whose party it is. */
+export const leadOf = (b: HandToHand, id: Band): string => (bandOf(b, id)?.leader?.name ?? LEADS[id]).replace(/^a /, "the ");
+/** What a party is made up to. */
+export const FULL = FROM_THE_GUNS + TRIMMERS_FIRST;
 /** Hands who may be had yet: the trimmers, and half of what is at the guns. */
 const spareHands = (b: HandToHand): number => b.trimmers + Math.floor((partyBy(b.fight, "guns")?.men ?? 0) / 2);
 
@@ -654,6 +657,6 @@ export function partiesDoing(world: World, id: string): string | null {
   if (!b || !side || b.guns !== undefined) return null;
   return b.fight.parties.filter((p) => p.side === side && !p.gone && p.men > 0).map((p) => {
     const over = across(p), at = `${p.at.deck === side ? "own" : side === "ours" ? "her" : "our"} ${p.at.place}`;
-    return `${LEADS[p.id as Band] ?? p.id} ${p.men}${over && over < p.men ? ` (${over} across)` : ""}, ${at}, nerve ${nerveOf(b.fight, p).toFixed(1)}${p.broken ? ", broken" : p.lying ? ", lying down" : p.guns ? ", at the guns" : ""}`;
+    return `${LEADS[p.id as Band] ? leadOf(b, p.id as Band) : p.id} ${p.men}${over && over < p.men ? ` (${over} across)` : ""}, ${at}, nerve ${nerveOf(b.fight, p).toFixed(1)}${p.broken ? ", broken" : p.lying ? ", lying down" : p.guns ? ", at the guns" : ""}`;
   }).join("; ") || "nobody";
 }
