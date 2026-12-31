@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-31: soldiers aboard in a fight (B8; the worker's choices, open to the user)
+
+- **They are no part of the ship's company.** They have their own count, their own losses told in a sentence of their own, and no work at a gun or a rope.
+- **They are in one of three places at the guns, by order:** below, lying down on deck, or at the rail. It takes a minute to bring sixty up. They begin below.
+- **Her captain counts them only if he can see them,** and lying down he can't till the ships are within a hundred metres. He knows of his own.
+- **Ours never break; hers do.** The plan said so of the royalists. It is doubted, and everything was measured with ordinary men as well.
+- **The figures were written down before the first measure and not moved.** Two faults were mended before it, and only where there are soldiers: her marines had never fired on us between ships, and a hundred men were tired out by three.
+- **Boarding at once is not the smart way with sixty soldiers.** It wins 31 fights in 40 and the guns 37. It is ten minutes quicker, and costs 72 men to their 40. By the standing rule the mission is to change for that, and not the model.
+
 ## 2026-12-31: how a captain judges boarding (B7; the worker's choices, open to the user)
 
 - **He goes by what he sees and what he is told.** He counts the people on her deck within two cables, with an error of up to a fifth, and only those fall for him whom he sees fall. Of his own ship he knows what has been reported.

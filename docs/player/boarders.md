@@ -96,6 +96,19 @@ In the first level it can happen to you too. If your own rush is beaten, a bold 
 - **`Load with grape`** before you touch her, and it goes into the people who are waiting for you.
 - **Clear of each other again,** the guns are the guns, with whoever is left to serve them, and `board her` may be tried a second time. An officer who fell leading the boarders does not lead them again.
 
+## With soldiers aboard
+
+`npm start hand-to-hand -- --soldiers 60` puts sixty French royalist soldiers in your ship, on passage to Jersey, with an officer of their own. `--her-soldiers 30` puts thirty of the enemy's in hers. Any number from none to sixty will do, and `boarders` takes them too.
+
+- **They are not seamen.** They serve no gun and haul on no rope, and they stand badly on a deck that moves. While they are on deck your guns and braces are slower, because they are in the way.
+- **Below, she can't see them.** They begin there. Only a ball that comes in between decks finds them. `Soldiers on deck` brings them up in a minute, and they lie down behind the hammocks, where she can't see them unless she is very near.
+- **`Soldiers to the rail`** stands them up with their muskets. They fire when she is within a hundred yards. She can see them there from two cables off, and her captain counts them. He may decide that he will not have you alongside.
+- **What finds them.** At the rail her shot and grape find them as they find your seamen. Lying down, they lose about a fifth as many. `Soldiers below` takes as long as coming up did.
+- **`Soldiers over`**, once she is fast, sends them across after whoever went before them. `Soldiers to her forecastle` sends them by another way, if there is one. `Soldiers, fire at her waist` keeps them at your own rail with their muskets, and `soldiers to the quarterdeck` stands them where you want help. `Hold what you have` and `recall the boarders` are for them as well as for Mr Lisle.
+- **They will not give way.** Yours expect to be shot if they are taken. That is not always a mercy: sent over by a narrow way against a whole crew, they go on going over, a few at a time, till there are not many of them left.
+- **They are counted apart.** Mr Ashby tells you when several of them are down. `How are the soldiers?` asks where they are and how many, and at the end their dead and hurt are told in a sentence of their own.
+- **If you are carried below,** Mr Ashby keeps them out of sight till she is near, has them at the rail within musket shot, and sends them over after the boarders.
+
 ## The end of it
 
 It ends when one side has the other's deck, when one of you strikes, or, after you have parted, when she has got a mile and a half away or an hour has gone. Then you are told what it cost.

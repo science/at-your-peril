@@ -1377,11 +1377,40 @@ size, nobody hurt yet, and you may beat her with the guns or lay her aboard
                             reach. "Board her" alone is on the quarter
   stand by to board         told off now, and in the waist as you touch her
   repel boarders            the same, for wherever she touches you
+With soldiers aboard (-- --soldiers 60): help soldiers-aboard.
 She may come and board you, if she sees many of you fall, or is losing: you are told that she
 means to, and when her boarders leave her guns for it. Or she may not have you: she hauls off as you
 come, and cuts the ropes if you get hold of her. Hurt her masts first (aim at her rigging).
 Clear of each other again you are back at the guns, and may board her a second time.
 Once she is fast alongside, the orders are those of "help boarders".
+${more("boarders.md")}`,
+    examples: { orders: [], replies: [], commands: [] },
+  },
+  {
+    id: "soldiers-aboard", title: "Soldiers aboard in a fight", aliases: ["soldiers in a fight", "troops aboard", "soldiers over"],
+    summary: "a prototype: soldiers carried in your ship, or in hers, and what they are good for",
+    guide: "boarders.md",
+    body: `SOLDIERS ABOARD IN A FIGHT
+npm start hand-to-hand -- --soldiers 60                       sixty royalist soldiers in your ship
+npm start hand-to-hand -- --soldiers 60 --her-soldiers 30     and thirty of the enemy's in hers
+From none to sixty of either. "boarders" takes them as well. They are no part of your crew. They
+serve no gun and haul on nothing, and on deck they are in the way of those who do.
+
+  soldiers on deck          a minute coming up; then they lie down, where she can hardly see them
+  soldiers to the rail      on their feet to fire, within a hundred yards. She sees them, and counts
+  soldiers lie down         down again behind the hammocks
+  soldiers below            out of sight and out of the way; it takes as long as coming up
+  how are the soldiers?     where they are, and how many are down
+
+Once she is fast alongside:
+  soldiers over             after the boarders, or alone; "soldiers to her forecastle"
+  soldiers, fire at her waist
+  soldiers to the quarterdeck     to stand there on your own deck
+"Hold what you have" and "recall the boarders" are for them too.
+
+A captain who sees a crowd of soldiers at your rail may not let you near him. Lying down they lose
+few men to her guns, and at the rail they fall as your seamen do.
+Yours expect no quarter, and will not give way. Their dead and hurt are told apart from your own.
 ${more("boarders.md")}`,
     examples: { orders: [], replies: [], commands: [] },
   },
