@@ -73,6 +73,15 @@ describe("the doctor and the three sisters among those on the deck (T298)", () =
   it("and not by day, nor when all the hurt are below, nor when there are none", () => { for (const c of [over(143, 120, { seen: true }), over(22, 22), over(0, 0)]) expect(deck(c)).toBeUndefined(); });
 });
 
+describe("those who were left on the beach (T298)", () => {
+  /** What is told with the picture of them, wherever in the book it comes. */
+  const left = (c: Career): string[] => { let p = beginIn(BOOKS["hurt"]!, c); const out: string[] = []; for (let i = 0; i < 20; i++) { const f = frameOf(p); out.push(...f.lines.filter((l) => l.shows?.includes("beach-last")).map((l) => l.words)); if (p.end) break; p = say(p, 1); } return out; };
+  it("were seen by the captain himself, from the ship, through the night glass", () => { for (const k of ["few", "hurt", "some"] as const) { const l = left(over(...NIGHTS[k])); expect(l, k).toHaveLength(1); expect(l[0], k).toMatch(/You had looked .*night glass.* getting under way/); } });
+  it("before the ship could go, if she lay there till the day", () => { const l = left(over(143, 120, { seen: true, afloat: true })); expect(l).toHaveLength(1); expect(l[0]).toMatch(/night glass/); expect(l[0]).not.toMatch(/under way/); });
+  it("and there was nobody to see, if he brought them all, or none were ever told of", () => { expect(left(over(180, 120))).toEqual([]); expect(left(over(0, 0))).toEqual([]); });
+  it("what the officer says of the man is told with no picture of its own before it", () => { expect(scene(over(143, 120)).told).toMatch(/He isn't here.*You had looked/); expect(scene(over(120, 120)).told).toMatch(/I looked for him.*You had looked/); });
+});
+
 describe("the one who died", () => {
   it("is not landed at Gorey, nor counted there or upon the stair at the end; what is thought of the captain goes by all whom he brought off", () => {
     const c = over(143, 120), gorey = scene(c, "gorey").told; expect(broughtOff(c)).toBe(143); expect(gorey).toMatch(/a hundred and forty-two/); expect(gorey).not.toMatch(/a hundred and forty-three|a hundred and twenty\b(?! men)/);
