@@ -598,6 +598,20 @@ None of this touches the fight on deck of B1, which has its own guns. It matters
 
 **Played from the page with the marines aloft** (seed 2). Better than the plays before B5, though it is one play. There are more things to do in the first minute, and they pull against each other: men in the tops are not on the quarterdeck, and boarders formed are not at the guns. The first round of grape brought her captain down. Mr Lisle fell on her quarterdeck, his people held it for a minute and broke, and the next round of grape made her strike, after six minutes, with four killed and seven wounded. What is still wanting is to *see* it: the page shows no marines in the tops and nobody on her deck (B9).
 
+### A fight that never ended (found 2026-12-31, written before it is measured again)
+
+The play "by both ends" did not end from the page. The ships lay fast from half past ten until after half past eight at night, and Mr Ashby gave the same advice all day. The same plan without the page, seeds 1 to 8: **four of the eight never ended.**
+
+**The cause.** Her guns' crews give ground from her waist to her forecastle. No gun of either ship bears there, and no lashing is made fast there. The rule that sends gunners back to their guns when nobody is upon them looked only at men who stood in the waist. So some fifty of them stood on the forecastle for good. They fired nothing, cut nothing and did not give up, and our own grape was still going into an empty quarterdeck.
+
+**The mend.** Gunners driven to another part of their own deck, with nobody upon them and nobody of ours in the waist, go back to the waist after the same thirty seconds, and then to their guns as before. The rule is the same for our own guns' crews. No figure is changed.
+
+Some had been driven there while they were still told off to the guns, and the rule passed those over too. They are treated the same.
+
+**Not mended, and a question.** With the first half of the mend three fights in twelve still did not end in an hour and a half or more. One was the case just described. In the other two we are beaten: most of our gunners have run below, and in one of them ten men are left on deck with a hundred French fast alongside. The French do not come over, because by the game's rule for nerve their people are flagging too. The ships stay fast because the captain in that script passes a new lashing whenever one parts. Mr Ashby does tell him that he would send no more and that we could be rid of her. Whether a flagging crew would still walk aboard a ship with hardly anybody on her deck is a question about nerve. No rule is made for it here.
+
+**What this puts in doubt.** Every share of "still going on" given above for the two levels, and so every share beside it, was measured with this fault in. That is the figures after a beaten rush, B5's plans, and those for when she boards us. They are to be measured again, all of them, and the old ones marked. The measures against the accounts (`scripts/boarding.ts`) do not use this rule and stand.
+
 ## B1's lashings joined to B4's holds, written down before it is built (2026-12-31)
 
 B1 pretends. Two lashings part by dice, and the *Hermine* is put back in her place against us at every step. B4 has real ropes between ships that are free to move. The two `boarders` levels are to use them.

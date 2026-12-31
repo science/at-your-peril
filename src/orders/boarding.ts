@@ -600,8 +600,10 @@ function herPeople(b: HandToHand, tell: Tell): void {
   if (did === "again") tell({ what: "again", at: b.attack!.waves[0]!.to }, 2, true); else if (did === "leaves" && f.lashings.length) tell({ what: "leaves" }, 2, true);
   for (const id of ["guns", "their guns' crews"]) {
     const p = partyBy(f, id), key = `calm:${id}`;
-    if (!p || p.gone || p.guns || p.broken || p.crossing || p.moving || p.task.kind !== "hold" || p.at.deck !== p.side || p.at.place !== "waist" || contested(f, p.at) || (p.side === "hers" && (b.called || b.attack?.waves.some((w) => w.party === id)))) { delete b.told[key]; continue; }
-    if (f.t - (b.told[key] ??= f.t) >= BACK_TO_GUNS_S) { p.guns = true; p.arms = "tools"; }
+    if (!p || p.gone || (p.guns && p.at.place === "waist") || p.broken || p.crossing || p.moving || p.task.kind !== "hold" || p.at.deck !== p.side || contested(f, p.at) || sideIn(f, p.side === "ours" ? "hers" : "ours", { deck: p.side, place: "waist" }) > 0 || (p.side === "hers" && (b.called || b.attack?.waves.some((w) => w.party === id)))) { delete b.told[key]; continue; }
+    if (f.t - (b.told[key] ??= f.t) < BACK_TO_GUNS_S) continue;
+    // Driven to another part of their own deck, they come back to the waist first: on her forecastle there is no gun of theirs, and they stood there for good.
+    if (p.at.place !== "waist") send(p, { deck: p.side, place: "waist" }); else { p.guns = true; p.arms = "tools"; }
   }
 }
 

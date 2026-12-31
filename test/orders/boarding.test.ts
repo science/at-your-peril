@@ -25,6 +25,25 @@ describe("a ship fast alongside", () => {
     partyBy(w.handToHand!.fight, "first")!.men = 15; partyBy(w.handToHand!.fight, "second")!.men = 8;
     expect(counsel(w.handToHand!)).toBe("no-more");
   });
+  it("has gunners driven to her forecastle back at their guns when nobody is upon them", () => {
+    for (const id of ["their guns' crews", "guns"]) {
+      // Driven there with cutlasses in their hands, or while they were still told off to the guns.
+      for (const guns of [false, true]) {
+        const w = quiet(boardersLevel(1)), p = partyBy(w.handToHand!.fight, id)!;
+        p.at = { deck: p.side, place: "forecastle" }; p.guns = guns; p.task = { kind: "hold" };
+        run(w, 90);
+        expect(p.at.place, `${id} ${guns}`).toBe("waist");
+        expect(p.guns, `${id} ${guns}`).toBe(true);
+      }
+    }
+  });
+  it("does not send gunners back to a waist that the enemy holds alone", () => {
+    const w = quiet(boardersLevel(1)), f = w.handToHand!.fight, p = partyBy(f, "guns")!, theirs = partyBy(f, "their guns' crews")!;
+    for (const x of f.parties) if (x.side === "ours" && x !== p) x.gone = "below";
+    p.at = { deck: "ours", place: "forecastle" }; p.guns = false; p.task = { kind: "hold" };
+    theirs.at = { deck: "ours", place: "waist" }; theirs.guns = false; theirs.task = { kind: "hold" };
+    for (let i = 0; i < 80; i++) { run(w, 0.5); theirs.at = { deck: "ours", place: "waist" }; theirs.task = { kind: "hold" }; expect(p.task.kind, `at ${i / 2} s`).toBe("hold"); }
+  });
   it("takes the boarders from the guns", () => {
     const w = quiet(boardersLevel(1)), guns = partyBy(w.handToHand!.fight, "guns")!, before = guns.men;
     callBand(w, "first"); run(w, 62);
