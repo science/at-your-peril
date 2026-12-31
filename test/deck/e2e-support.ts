@@ -20,7 +20,7 @@ export const SHOTS = process.env.DECK_SHOTS ?? "";
 
 export interface Page {
   on(ev: "pageerror", fn: (e: Error) => void): void;
-  on(ev: "console", fn: (m: { type(): string; text(): string }) => void): void;
+  on(ev: "console", fn: (m: { type(): string; text(): string; location(): { url: string } }) => void): void;
   goto(url: string, o?: { timeout: number }): Promise<unknown>;
   waitForFunction<A>(fn: (arg: A) => unknown, arg?: A, opts?: { timeout: number }): Promise<unknown>;
   waitForSelector(sel: string, opts?: { timeout: number }): Promise<unknown>;
