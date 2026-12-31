@@ -79,7 +79,7 @@ export const STRIKES = 0.6;
 export const REACH = 1 / 3;
 /**
  * A crew too shaken to rush goes over at a walk to a deck with hardly anybody on it (the plan, "A deck with hardly anybody on it"; the Carnation, case 30): fewer than one
- * there to `odds` of them, and nobody has fired on them for so long (s). ESTIMATES. Without the call of `walkOver` in stepFight nothing of it is left.
+ * on the whole of it to `odds` of them, and nobody has fired on them for so long (s). ESTIMATES. Without the call of `walkOver` in stepFight nothing of it is left.
  */
 export const EMPTY = { odds: 4, quietS: 180 } as const;
 
@@ -774,11 +774,12 @@ function end(f: DeckFight, ev: FightEvent[], how: "carried" | "struck" | "parted
 function walkOver(f: DeckFight, side: Side): void {
   for (const p of f.parties) if (p.walks && (p.gone || p.broken || engaged(f, p) || p.at.deck !== side || (!p.crossing && p.task.kind === "hold"))) delete p.walks;
   if (f.apart || f.t < EMPTY.quietS || f.parties.some((p) => p.side === side && !p.gone && (p.crossing || across(p) > 0))) return;
-  const enemy = other(side), hands = (f.hands?.[enemy] ?? 0) / PLACES.length;
+  const enemy = other(side);
+  if (EMPTY.odds * (standing(f, enemy) + (f.hands?.[enemy] ?? 0)) >= standing(f, side)) return;
   for (const p of f.parties) {
     if (p.side !== side || p.gone || p.broken || p.moving || p.lying || p.at.deck !== side || p.task.kind !== "hold" || contested(f, p.at) || f.t - (p.shotAt ?? 0) < EMPTY.quietS) continue;
     const way = f.ways.filter((w) => w[side] === p.at.place).sort((a, b) => b.perMin - a.perMin)[0];
-    if (!way || EMPTY.odds * (sideIn(f, enemy, { deck: enemy, place: way[enemy] }) + hands) >= p.men) continue;
+    if (!way) continue;
     p.walks = true; p.guns = false;
     if (p.arms === "tools") p.arms = "cutlass";
     send(p, { deck: enemy, place: way[enemy] }, { way: way.id, on: true });

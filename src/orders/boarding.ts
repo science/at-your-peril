@@ -517,7 +517,7 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   const b = world.handToHand;
   if (!b) return [];
   const f = b.fight, t = world.t, out: GameEvent[] = [];
-  const tell = (data: Record<string, unknown>, significance: 1 | 2 | 3 = 1, stop = false, who = "first-lieutenant"): void => { if (stop || significance > 1) { b.told.last = t; if (data.what !== "lull") delete b.told.lulls; } out.push({ t, type: "DeckFight", significance, data: { who, ...data, ...(stop ? { stop } : {}) } }); };
+  const tell = (data: Record<string, unknown>, significance: 1 | 2 | 3 = 1, stop = false, who = "first-lieutenant"): void => { if (stop || significance > 1) { b.told.last = t; if (data.what !== "lull" && data.what !== "still") delete b.told.lulls; } out.push({ t, type: "DeckFight", significance, data: { who, ...data, ...(stop ? { stop } : {}) } }); };
   if (b.guns !== undefined) {
     const how = b.ended ? null : gunsEnd(world, b);
     if (how) { b.ended = { how, t }; tell({ what: "ended", how, guns: true, ...boardingCost(b) }, 3, true); }

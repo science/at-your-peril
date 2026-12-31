@@ -9,6 +9,7 @@ const man = (id: string, side: "ours" | "hers", men: number, place: "forecastle"
 const WAYS = [{ id: "gangway", name: "the gangway", ours: "waist", hers: "quarterdeck", perMin: 25 }, { id: "bowsprit", name: "the bowsprit", ours: "forecastle", hers: "forecastle", perMin: 8 }] as const;
 const fight = (parties: ReturnType<typeof man>[], more: Partial<Parameters<typeof createFight>[0]> = {}): DeckFight =>
   createFight({ decks: { ours: { beam: 9.3, company: 121, before: 10 }, hers: { beam: 9.3, company: 121, before: 10 } }, ways: WAYS.map((w) => ({ ...w })), parties, ...more });
+const FRESH = { decks: { ours: { beam: 9.3, company: 121, before: 0 }, hers: { beam: 9.3, company: 121, before: 0 } } };
 /** Runs on till it is over or the time is up. */
 function run(f: DeckFight, seconds: number, seed = 1, rng = new Rng(seed)): FightEvent[] {
   const ev: FightEvent[] = [];
@@ -18,7 +19,7 @@ function run(f: DeckFight, seconds: number, seed = 1, rng = new Rng(seed)): Figh
 
 describe("the fight on deck", () => {
   it("men cross one after another, at the way's rate, and not all at once", () => {
-    const f = fight([man("lisle", "ours", 30, "waist"), man("fore", "hers", 5, "forecastle")]);
+    const f = fight([man("lisle", "ours", 30, "waist"), man("fore", "hers", 5, "forecastle")], FRESH); // men who have lost nobody: who follows is another test's
     send(partyBy(f, "lisle")!, Q);
     run(f, 24);
     const over = across(partyBy(f, "lisle")!);
@@ -60,7 +61,7 @@ describe("the fight on deck", () => {
   });
 
   it("men called back come home by the way they went, and are counted", () => {
-    const f = fight([man("lisle", "ours", 20, "waist"), man("fore", "hers", 5, "forecastle")], { coded: [] });
+    const f = fight([man("lisle", "ours", 20, "waist"), man("fore", "hers", 5, "forecastle")], { coded: [], ...FRESH });
     const p = partyBy(f, "lisle")!;
     send(p, Q);
     run(f, 70);
@@ -235,6 +236,9 @@ describe("when it stands still", () => {
     expect(ev.some((e) => e.type === "over-first")).toBe(false);
     expect(run(f, 120, 2).some((e) => e.type === "over-first" && e.party === "after")).toBe(true);
     expect(run(shaken(30), 600).some((e) => e.type === "over-first")).toBe(false);
+    // One part of it empty and forty men about the rest of it is no empty deck.
+    const g = fight([man("after", "hers", 50, "quarterdeck"), man("aft", "ours", 40, "quarterdeck")], { decks: { ours: { beam: 9.3, company: 121, before: 60 }, hers: { beam: 9.3, company: 121, before: 35 } } });
+    expect(run(g, 600).some((e) => e.type === "over-first")).toBe(false);
     // Hands at the braces are people too.
     expect(run(shaken(3, { hands: { ours: 47 } }), 600).some((e) => e.type === "over-first")).toBe(false);
   });
