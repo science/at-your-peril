@@ -41,14 +41,15 @@ export function gunsBearAnswer(world: World, of?: string): string {
   const t = id ? targetOf(world, id) : null;
   if (!id || !t) return "Bear on which vessel, sir?";
   const name = spokenName(world, id) ?? "her";
+  const she = world.ships.some((x) => x.id === id) || world.objects.find((o) => o.id === id)?.motion ? "she's" : "it's"; // a cask, or a buoy
   const bearing = SIDES.filter((side) => broadside(v, side).some((g) => bears(v, g, t)));
   // Beyond the reach of every gun of ours, as a gun captain firing as they bear would judge it (the play of seed 27205).
   const range = rangeTo(v.ship, t), reach = (v.cls.armament ?? []).some((g) => withinWill(g, range));
   if (!reach) {
     const off = reachWords(range);
     return bearing.length
-      ? `The ${bearing[0]} guns bear on ${name}, sir, but she's ${off} off, beyond their reach.`
-      : `No, sir: she's ${describeRelative(relativeBearing(v.ship, t))}, ${off} off, beyond the reach of our guns.`;
+      ? `The ${bearing[0]} guns bear on ${name}, sir, but ${she} ${off} off, beyond their reach.`
+      : `No, sir: ${she} ${describeRelative(relativeBearing(v.ship, t))}, ${off} off, beyond the reach of our guns.`;
   }
   if (bearing.length) {
     const side = bearing[0]!;
@@ -61,7 +62,7 @@ export function gunsBearAnswer(world: World, of?: string): string {
     const head = norm360(heading + rel + (side === "larboard" ? 90 : -90));
     return { side, head, turn: Math.abs(norm180(head - heading)), lies: Math.abs(norm180(windFrom - head)) >= close };
   }).filter((h) => h.lies && broadside(v, h.side).length).sort((a, b) => a.turn - b.turn);
-  const where = `she's ${describeRelative(rel)}`;
+  const where = `${she} ${describeRelative(rel)}`;
   if (!heads.length) return `No, sir: ${where}, too near the wind for either broadside. We must bear away to bring a broadside to bear.`;
   const h = heads[0]!;
   return `No, sir: ${where}. Bring her head to ${compassName(Math.round(h.head / POINT) * POINT)} and the ${h.side} guns bear.`;

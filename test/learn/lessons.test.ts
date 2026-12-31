@@ -92,3 +92,48 @@ describe("what the lessons tell is so (docs/review/lessons-stranger.md)", () => 
     expect(s.learn!.lesson!.ending.join(" ")).not.toContain("upright");
   });
 });
+
+/** On at twenty times till it is so, or a quarter of an hour of his has gone. */
+const until = (s: Session, so: () => boolean) => { for (let i = 0; i < 900 && !so(); i++) { if (s.clock.paused) execute(s, "x20"); tick(s, 1); } };
+
+describe("the great guns: she is turned till they bear", () => {
+  const cask = (s: Session) => s.clock.world.objects.find((o) => o.id === "cask")!;
+  const page = (s: Session) => pageOf(s.learn!, s.clock);
+  const ran = (seed = 1): Session => { const s = lesson("guns", seed); byTheBook(s, { done: () => s.learn!.met.has("out") }); return s; };
+  it("they have leave to fire, and the cask is ahead, where no gun points: he is told to turn her, and the words for it do it", () => {
+    const s = ran();
+    until(s, () => page(s).line === "bring the guns to bear on the cask");
+    expect(s.learn!.met.has("fire")).toBe(false);
+    expect(execute(s, "do the guns bear?").join()).toMatch(/No, sir: it's .*(?:ahead|bow)/);
+    expect(execute(s, "bring the guns to bear on the cask").join()).toMatch(/I'll yaw her to E(SE| by S)? to bring the starboard broadside to bear, and/);
+    expect(page(s).say).toContain("She is turning");
+    expect(s.clock.rate, "slowly enough to be seen").toBeLessThan(5);
+    until(s, () => s.learn!.over);
+    expect(rangeTo(ours(s.clock.world).ship, cask(s))).toBeLessThan(4 * CABLE);
+  });
+  it.each(["steer east", "steer west", "yaw to bring the guns to bear", "turn so the guns point at the cask"])("“%s” will do it as well", (line) => {
+    const s = ran();
+    until(s, () => page(s).line === "bring the guns to bear on the cask");
+    if (line === "steer west") execute(s, "run out the larboard guns");
+    execute(s, line);
+    until(s, () => s.learn!.over);
+    expect(s.learn!.met.has("bear")).toBe(true);
+  });
+  it("turned before they may fire, he sees that they bear, and has only to say the word", () => {
+    const s = lesson("guns");
+    byTheBook(s, { done: () => pageOf(s.learn!, s.clock).line === "fire as they bear" });
+    until(s, () => rangeTo(ours(s.clock.world).ship, cask(s)) < 3 * CABLE);
+    execute(s, "steer east");
+    until(s, () => page(s).say.includes("They bear"));
+    expect(page(s).line).toBe("fire as they bear");
+    expect(byTheBook(s).over).toBe(true);
+  });
+  it("turned the wrong way, with the cask over the side whose guns are in, he is told so", () => {
+    const s = ran();
+    until(s, () => page(s).line === "bring the guns to bear on the cask");
+    execute(s, "steer west");
+    until(s, () => !!page(s).amiss);
+    expect(page(s).amiss).toMatch(/other side/);
+    expect(byTheBook(s).over).toBe(true);
+  });
+});

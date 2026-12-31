@@ -67,10 +67,14 @@ export interface Lesson {
   /** What the sea does when an aim is met, by its id: the wind gets up once the race is won. */
   then?: Record<string, (w: World) => void>;
   book: (e: Eye) => Page;
+  /** The thing that he is to find or to come to (an object's id, or a ship's): left miles behind, he may begin again. */
+  seek?: string;
   /** The answer to an officer's open question that serves here; yes, if this says nothing. */
   answer?: (q: Inquiry, e: Eye) => { line: string; say: string } | undefined;
   /** So long after the last aim is met (s), at the pace of life, before he is told that it is done: there is something to be seen. */
   rest?: number;
+  /** The most the clock may run at just now, when there is something to be seen that would be over in a moment (the cask going round to her side). */
+  slow?: (e: Eye) => number | undefined;
   /** What he can do now that he could not before: said as it ends. */
   ending: string[];
 }

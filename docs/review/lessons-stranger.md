@@ -125,12 +125,19 @@ first mission's advice.
 - In the first lesson the opening is on the page twice, in the book and in the officers' words.
 - For a moment as a lesson begins, the name of a ship of the lesson before is still on the picture.
 
-## Proposed
+## Built after it (the coordinator, 2026-12-31)
 
-1. **One more page in "The great guns":** the cask gone by, bring her round and fire at it from the other side, with
-   the words "yaw to bring the guns to bear". It is the thing most missed in the first fight. It was not built,
-   because it changes how that lesson ends and how long it takes.
-2. **A ninth lesson, "Alongside":** chase, lay aboard, grapple, board. *Board the hoy* is that already, but it is a trial
+1. **The great guns: the ship is turned until they bear.** The cask lies ahead, and the guns have leave to fire and nothing in front of them, which is what
+   happened to the visitor in the first fight. The book says why, and gives "bring the guns to bear on the cask". The master used to answer that he
+   could not see a cask that lay in front of him.
+2. **Every step of every lesson, got wrong.** `test/learn/astray.ts` holds what a person might plausibly do at each step instead of what the book says,
+   and the next step done first, and nothing at all. Each must be brought on. It found these, all mended: a lesson whose last step was taken
+   with the clock stopped never ended; a thing left miles behind was still spoken of as if it were in sight; with no sail set she was sent places
+   for hours; and "set all sail" in a rising wind was answered with "the hands are taking it in".
+
+## Still proposed
+
+1. **A ninth lesson, "Alongside":** chase, lay aboard, grapple, board. *Board the hoy* is that already, but it is a trial
    with half an hour on it, and it comes to a person who has not been told that the thing exists.
-3. **The chart's other tools** as a second page in the chart lesson: the rule, and what it says. The user's
+2. **The chart's other tools** as a second page in the chart lesson: the rule, and what it says. The user's
    own words for these lessons were "open the chart, use the tools".

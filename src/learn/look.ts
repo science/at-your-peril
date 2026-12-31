@@ -5,6 +5,7 @@ import { KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { objectiveInHand } from "../orders/orders.ts";
 import { sailPlanDone } from "../crew/sail-handling.ts";
+import { presetArea, setSailArea } from "../ship/ship.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import { ours, type World } from "../orders/world.ts";
 import type { Eye, Page } from "./types.ts";
@@ -28,6 +29,8 @@ export const hoveTo = (w: World): boolean => ours(w).crew.manoeuvre?.kind === "h
 export const goingAbout = (w: World): boolean => ["tack", "wear"].includes(ours(w).crew.manoeuvre?.kind ?? "");
 /** Her sails shivered, spilled or clewed up to take the way off her, and none told to fill them. */
 export const spilled = (w: World): boolean => !!ours(w).stopping || (!hoveTo(w) && TRIM_GROUPS.every((g) => ours(w).ship.trim[g].mode === "luff"));
+/** No sail set on her, and none being set. */
+export const bare = (w: World): boolean => { const v = ours(w), to = v.crew.sails.target; return to ? presetArea(v.cls, to) <= 0 : setSailArea(v.ship, v.cls) <= 0; };
 /** People are aloft, setting or taking in sail. */
 export const sailWork = (w: World): boolean => !sailPlanDone(ours(w).crew.sails);
 /** Something is in hand that comes to an end of itself. */

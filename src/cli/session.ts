@@ -172,7 +172,7 @@ import { tagsRead } from "../command/tags.ts";
 import { wayAnswered } from "../command/kinds.ts";
 import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
 import { inSeaWords } from "./sea-words.ts";
-import { after, hear, learning, lessonLine, look as lookAt, pageOf, wanted, type Learning } from "./learning.ts";
+import { after, hear, learning, lessonLine, look as lookAt, pageOf, resting, wanted, type Learning } from "./learning.ts";
 import { lessonLevel, type Lesson } from "../learn/lessons.ts";
 import { landsmanAsk, landsmanPlace, landsmanRow, seaLine } from "../command/landsman.ts";
 import type { Reply } from "../command/reply.ts";
@@ -642,6 +642,7 @@ function ticked(s: Session, wallSeconds: number): string[] {
   if (s.clock.world.council) return drain(s); // the raid's council sits: time stands still
   if (s.clock.waiting?.()) { const alert = s.desk ? waitingAlert(s.desk, s.clock.world) : null; return drain(s, alert ? [alert] : []); }
   if (s.resume) { const r = s.resume; s.resume = null; return compress(s, r.left, r.stopOnCompletion, r.quiet); }
+  if (resting(s.learn)) resume(s.clock);
   const wasPaused = s.clock.paused;
   advance(s.clock, wallSeconds);
   const extra = !wasPaused && s.clock.paused && s.clock.interrupt && !s.dayEnded ? [interruptPrompt(s)] : [];

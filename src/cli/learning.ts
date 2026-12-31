@@ -45,6 +45,8 @@ export function look(l: Learning, clock: Clock): boolean {
   if (!l.lesson || l.over) return false;
   const e = eyeOf(l, clock);
   for (const a of l.lesson.aims) if (!l.met.has(a.id) && a.met(e)) { l.met.add(a.id); l.lesson.then?.[a.id]?.(clock.world); }
+  const most = l.lesson.slow?.(e);
+  if (most) clock.rate = Math.min(clock.rate, most);
   if (l.met.size < l.lesson.aims.length) return false;
   if (l.lesson.rest) {
     if (l.doneAt === undefined) { l.doneAt = clock.world.t; clock.rate = Math.min(clock.rate, 1); }
@@ -54,6 +56,8 @@ export function look(l: Learning, clock: Clock): boolean {
   l.passed?.(l.lesson.id);
   return true;
 }
+/** All is done but the seeing of it: the clock is not to stand still now, whatever stopped it, or the lesson would never end. */
+export const resting = (l: Learning | undefined): boolean => l?.doneAt !== undefined && !l.over;
 
 /** Running at this rate or faster, he cannot read what is new and do it before it has gone by. */
 const TOO_QUICK = 5;

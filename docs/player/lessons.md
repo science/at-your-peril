@@ -16,7 +16,7 @@ menu. In the ordinary game each is begun by its name: `npm start learn-talk`.
 5. **Stop her there** (`learn-stop`): heaving to, and heaving to beside something.
 6. **A place with nothing at it** (`learn-chart`): going below to the chart, and marking a place on it to be made for.
 7. **What ship is that?** (`learn-strange`): a sail in the haze, what the officers make of her, and her colours.
-8. **The great guns** (`learn-guns`): quarters, a side run out, and a cask to fire at.
+8. **The great guns** (`learn-guns`): quarters, a side run out, a cask to fire at, and the ship turned until the guns point at it.
 
 ## The book
 

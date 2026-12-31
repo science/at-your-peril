@@ -14,7 +14,7 @@
 import * as Maths from "../core/maths.ts";
 import { compassName, courseName, norm180, norm360 } from "../core/angles.ts";
 import { dodgeWithin } from "../crew/station.ts";
-import { fireAsTheyBear, setGunTarget, withinWill } from "./firing.ts";
+import { fireAsTheyBear, setGunTarget, targetOf, withinWill } from "./firing.ts";
 import { reachWords } from "./gun-range.ts";
 import { gunsOf } from "./guns.ts";
 import type { GunSide } from "../ship/guns.ts";
@@ -74,14 +74,24 @@ function backTo(next: OrderSpec): { spec: OrderSpec; words: string } | null {
   return null;
 }
 
-/** Yaw to bring the broadside to bear on vessel `id`, the guns firing as they bear: the master's answer. */
+/** What she is yawed at: a vessel, or the mark that the guns are laid on (a cask at anchor is no vessel, and is turned to in the same way). */
+function yawedAt(world: World, id: string, us: Vessel): { x: number; y: number; mark?: true } | null {
+  const her = trackedVessel(world, id, us);
+  if (her) return her;
+  const at = gunsOf(us).target === id && world.objects.some((o) => o.id === id) ? targetOf(world, id) : null;
+  return at && { x: at.x, y: at.y, mark: true };
+}
+
+/** Yaw to bring the broadside to bear on vessel `id`, or on the mark the guns are laid on, the guns firing as they bear: the master's answer. */
 export function yaw(world: World, id: string): string {
   const us = ours(world);
   if (!atQuarters(world)) return "We're not at quarters, sir: the guns would not fire. Beat to quarters first.";
-  const her = trackedVessel(world, id);
+  const her = yawedAt(world, id, us);
   if (!her) return "I can't see her, sir.";
-  const rel = relOf(us, her), near: GunSide = rel >= 0 ? "starboard" : "larboard";
-  if (Math.abs(Math.abs(rel) - 90) <= BEARS_WITHIN) return `She bears on our ${near} broadside already, sir.`;
+  const rel = relOf(us, her), on: GunSide = rel >= 0 ? "starboard" : "larboard", off: GunSide = on === "starboard" ? "larboard" : "starboard";
+  // All but right ahead, it is the side whose guns are out, with no word of the other.
+  const near = Math.abs(rel) < NEARLY_AHEAD && !yawGuns(us, on).length && yawGuns(us, off).length ? off : on;
+  if (Math.abs(Math.abs(rel) - 90) <= BEARS_WITHIN) return `${her.mark ? "It" : "She"} bears on our ${near} broadside already, sir.`;
   // The side she lies on first; if that side cannot fire on her by a yaw, the other broadside, loaded and run out, by the
   // wider turn (the coordinator's default 3, from the agent's UAT, 2026-12-19). Refused only when neither will do.
   const first = yawFor(world, us, her, rel, near);
@@ -93,16 +103,21 @@ export function yaw(world: World, id: string): string {
   return begin(world, us, id, first, "");
 }
 
+/** So near ahead (deg), either side will do. */
+const NEARLY_AHEAD = 20;
+/** The guns of a side loaded and run out. */
+const yawGuns = (us: Vessel, side: GunSide): string[] => { const st = gunsOf(us); return (us.cls.armament ?? []).filter((g) => g.side === side && st.state[g.id]?.loaded && st.state[g.id]?.stage === "run-out").map((g) => g.id); };
+
 /** The yaw that brings `side`'s broadside to bear on her: the heading and the guns, or why it will not serve. */
-function yawFor(world: World, us: Vessel, her: { x: number; y: number }, rel: number, side: GunSide): { heading: number; side: GunSide; guns: string[] } | string {
+function yawFor(world: World, us: Vessel, her: { x: number; y: number; mark?: true }, rel: number, side: GunSide): { heading: number; side: GunSide; guns: string[] } | string {
   const heading = Math.round(norm360(us.ship.heading + rel - (side === "starboard" ? 90 : -90)));
   const twa = Math.abs(norm180(world.wind.meanDir + world.wind.veer - heading));
-  if (twa < us.crew.weatherliness.closeHauledTwa) return `She'll not lie ${compassName(heading)} with the wind where it is, sir: the ${side} broadside won't come to bear on her by a yaw.`;
-  const st = gunsOf(us), guns = (us.cls.armament ?? []).filter((g) => g.side === side && st.state[g.id]?.loaded && st.state[g.id]?.stage === "run-out").map((g) => g.id);
+  if (twa < us.crew.weatherliness.closeHauledTwa) return `She'll not lie ${compassName(heading)} with the wind where it is, sir: the ${side} broadside won't come to bear on ${her.mark ? "it" : "her"} by a yaw.`;
+  const guns = yawGuns(us, side);
   if (!guns.length) return `None of the ${side} guns is loaded and run out, sir: a yaw would fire nothing.`;
   // Beyond every gun of that side the gun captains would not fire (the agent's UAT, 2026-12-19): no yaw for nothing.
   const range = Maths.hypot(her.x - us.ship.x, her.y - us.ship.y), spec = (id: string) => us.cls.armament!.find((g) => g.id === id)!;
-  if (!guns.some((id) => withinWill(spec(id), range))) return `She's ${reachWords(range)} off, sir, beyond the reach of our ${side} guns: a yaw would fire nothing.`;
+  if (!guns.some((id) => withinWill(spec(id), range))) return `${her.mark ? "It's" : "She's"} ${reachWords(range)} off, sir, beyond the reach of our ${side} guns: a yaw would fire nothing.`;
   return { heading, side, guns };
 }
 
@@ -141,7 +156,7 @@ export function stepYaw(world: World, v: Vessel): GameEvent[] {
   if (!y) return [];
   const st = gunsOf(v);
   for (const id of y.guns) if (!y.fired.includes(id) && !st.state[id]?.loaded) y.fired.push(id);
-  const her = trackedVessel(world, y.target, v);
+  const her = yawedAt(world, y.target, v);
   if (her && Math.abs(Math.abs(relOf(v, her)) - 90) <= BEARS_WITHIN && (relOf(v, her) >= 0) === (y.side === "starboard")) y.abeamAt ??= world.t;
   const t = world.t;
   const why = !her ? "lost" : y.fired.length === y.guns.length ? "fired"

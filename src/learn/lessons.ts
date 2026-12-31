@@ -9,7 +9,7 @@ import type { Pt } from "../core/relative.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { createObject } from "../objects/objects.ts";
 import { underWay } from "../objects/motion.ts";
-import { setGunTarget, wantedOut } from "../orders/firing.ts";
+import { bears, setGunTarget, wantedOut } from "../orders/firing.ts";
 import { stationOf } from "../orders/cabin.ts";
 import { colours as shown, showColours } from "../orders/colours.ts";
 import { gunsOf } from "../orders/guns.ts";
@@ -18,6 +18,7 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { canMakeOut } from "../orders/stages.ts";
 import { addVessel, type Vessel, type World } from "../orders/world.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
+import type { GunSide } from "../ship/guns.ts";
 import { LUGGER } from "../ship/classes/lugger.ts";
 import { judgeSail } from "../orders/judgement.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
@@ -81,7 +82,7 @@ const TALK: Lesson = {
 // ---- 2. A mile to the buoy ----
 
 const BUOY: Lesson = {
-  id: "buoy", title: "A mile to the buoy", about: "Send her to a thing you can see, and hurry the clock.",
+  id: "buoy", seek: "buoy", title: "A mile to the buoy", about: "Send her to a thing you can see, and hurry the clock.",
   opening: [
     "The dockyard has laid a red buoy a mile to the southward, and would be obliged to any ship passing if she would look whether it has dragged in the gale. The Pelican is passing, or will be when you have told her to.",
   ],
@@ -146,9 +147,10 @@ const SAIL: Lesson = {
     const lost = perceive(e.w).damage.length > 0;
     if (hoveTo(e.w) || spilled(e.w)) return UNDER_WAY;
     if (e.met.has("ahead")) {
-      if (sailWork(e.w)) return waitFor(e, "The hands are out on the yards, fisting the canvas in.");
-      if (tooMuch(e)) return {
-        ...(lost ? { amiss: "She carried too much for the wind, and something has given way. The carpenter and the boatswain will see to it, in time." } : {}),
+      const more = sailWork(e.w) && !!me(e.w).crew.sails.target && presetArea(me(e.w).cls, me(e.w).crew.sails.target!) > presetArea(me(e.w).cls, fits(e)) * 1.03;
+      if (sailWork(e.w) && !more) return waitFor(e, "The hands are out on the yards, fisting the canvas in.");
+      if (more || tooMuch(e)) return {
+        ...(more ? { amiss: "You have told them to set more sail, and the wind is rising." } : lost ? { amiss: "She carried too much for the wind, and something has given way. The carpenter and the boatswain will see to it, in time." } : {}),
         say: "The wind is getting up, and a sail that drove her well an hour ago will break a mast now. Take some of it in before she does it for you.", line: `set ${fits(e)}`,
         more: "Sail comes off from the top: first the highest and lightest, then the big low ones, and last the topsails are made smaller, which is to reef them. The master will warn you when he fears for a mast. Believe him the first time.", topic: "sails",
         officer: { who: "master", words: `She has more on her than I like, sir, with the wind getting up. I'd have her under ${fits(e)}.` },
@@ -178,7 +180,7 @@ const SAIL: Lesson = {
 /** The nearest she lies to the wind and what she makes good: off it this much (deg), a mark can be fetched on the other tack. */
 const LAID = 76;
 const UP: Lesson = {
-  id: "tack", title: "Up the wind", about: "The place no ship can point at, and the zigzag that gets you there.",
+  id: "tack", seek: "boat", title: "Up the wind", about: "The place no ship can point at, and the zigzag that gets you there.",
   opening: [
     "The mark boat has your letters. She lies most of a mile off, and the wind is blowing straight from her to you.",
     "No ship can sail into the wind: the sails would only shake. The Pelican can point some seventy degrees away from it, and no nearer. So she goes up it crabwise, first with the wind on one cheek and then on the other.",
@@ -224,7 +226,7 @@ const UP: Lesson = {
 // ---- 5. Stop her there ----
 
 const STOP: Lesson = {
-  id: "stop", title: "Stop her there", about: "She has no brake. This is what she has.",
+  id: "stop", seek: "boat", title: "Stop her there", about: "She has no brake. This is what she has.",
   opening: [
     "The mark boat has a man in her who fell off the hoy last night, and would be glad to be rid of him. She lies the better part of a mile ahead. You are to stop by her for as long as it takes to hand a wet man up the side.",
     "A ship has no brake and no reverse. She is stopped by laying one of her sails against the others, so that they push against each other and she lies between them, going nowhere: that is to heave to. Try it here first, where there is nothing to hit.",
@@ -276,7 +278,7 @@ const below = (e: Eye): boolean => stationOf(e.w).at === "below" && !stationOf(e
 const called = (name: string): string => (name.length === 1 ? `waypoint ${name}` : name);
 
 const CHART: Lesson = {
-  id: "chart", title: "A place with nothing at it", about: "Where the sea looks the same all round, there is the chart.",
+  id: "chart", seek: "boat", title: "A place with nothing at it", about: "Where the sea looks the same all round, there is the chart.",
   opening: [
     "The boatswain has a new black buoy lashed on deck, and it is in everybody's way. The dockyard wants it laid one mile due south of the mark boat, over a rock that nobody has hit yet.",
     "One mile south of the mark boat there is nothing whatever to see. You cannot tell the master to make for that. You can put a pencil mark on the chart, and tell him to make for the mark.",
@@ -411,65 +413,84 @@ const STRANGE: Lesson = {
 
 // ---- 9. The guns ----
 
-/** Goes by the cask as near as this (m), or as wide. */
-const NEAR = 70, WIDE = 280, BY = 150;
-const shot = (e: Eye): boolean => Object.values(gunsOf(me(e.w)).state).some((g) => g.fired);
+/** Near enough to turn her and fire (m); and further than this the gun captains would hold their fire. */
+const TURN_AT = 3 * CABLE, CARRY = 4 * CABLE;
+/** One long gun tried from far off is not it. */
+const shot = (e: Eye): boolean => Object.values(gunsOf(me(e.w)).state).filter((g) => g.fired).length >= 3;
+/** The side whose guns bear on the cask, of those run out (or, with `any`, of either). */
+const bearSide = (e: Eye, any = false): GunSide | null => {
+  const v = me(e.w), cask = mark(e.w, "cask"), st = gunsOf(v).state;
+  return (v.cls.armament ?? []).find((g) => (any || st[g.id]?.want === "run-out") && bears(v, g, cask))?.side ?? null;
+};
+const HAND: Readonly<Record<GunSide, string>> = { starboard: "right", larboard: "left" };
+/** Whether she will lie the course that puts the cask square off that side. */
+const canTurnTo = (e: Eye, side: GunSide): boolean => offWind(e.w, squareTo(e, side)) > 70;
+const squareTo = (e: Eye, side: GunSide): number => norm360(bearing(e.w, mark(e.w, "cask")) + (side === "starboard" ? -90 : 90));
 const GUNS: Lesson = {
-  id: "guns", title: "The great guns", about: "Nine of them on a side, and a cask to fire at.",
+  id: "guns", seek: "cask", title: "The great guns", about: "Nine of them on a side, and a cask to fire at.",
   opening: [
     "There is a beef cask moored ahead of you with a flag on it. The first lieutenant has asked, twice and politely, whether the people might fire at something, and there are few things in the world less likely to fire back.",
-    "The guns point out of her sides and hardly turn at all. It is the ship that is aimed. Take her past the cask, near it, with the guns on that side run out and ready.",
+    "The guns point out of her sides and hardly turn at all. It is the ship that is aimed. Go down to the cask, turn her side to it, and let them fire.",
   ],
   create: (seed) => {
-    const w = seaOf({ seed, heading: 90, wind: 0, kn: 10, objects: [createObject("cask", { id: "cask", name: "the cask", ...at(97, 10), heading: 0, aliases: ["the mark", "target", "the target"] })] });
+    const w = seaOf({ seed, heading: 180, wind: 0, kn: 10, objects: [createObject("cask", { id: "cask", name: "the cask", ...at(183, 11), heading: 0, aliases: ["the mark", "target", "the target"] })] });
     w.practice = "cask";
     setGunTarget(w, "cask");
     return w;
   },
   aims: [
     { id: "quarters", words: "Send the people to their guns", met: (e) => atQuarters(e.w) },
-    { id: "out", words: "Run the guns out on the side the cask will be", met: (e) => wantedOut(me(e.w)) > 0 && clearedForAction(e.w) },
-    { id: "fire", words: "Fire at the cask as you go by", met: shot },
+    { id: "out", words: "Run the guns out on one side, and give them leave to fire", met: (e) => wantedOut(me(e.w)) > 0 && clearedForAction(e.w) && !!gunsOf(me(e.w)).fire },
+    { id: "bear", words: "Turn her until they point at the cask", met: (e) => clearedForAction(e.w) && !!bearSide(e) && away(e.w, mark(e.w, "cask")) <= CARRY },
+    { id: "fire", words: "Fire at it", met: shot },
   ],
   book: (e) => {
-    const cask = mark(e.w, "cask"), off = offBow(e.w, cask), d = away(e.w, cask), v = me(e.w);
-    if (hoveTo(e.w) || spilled(e.w)) return UNDER_WAY;
+    const cask = mark(e.w, "cask"), off = offBow(e.w, cask), d = away(e.w, cask), v = me(e.w), look = { id: "cask", name: "the cask" };
+    const out = wantedOut(v) > 0, side: GunSide = out ? (wantedOut(v, "starboard") ? "starboard" : "larboard") : canTurnTo(e, "starboard") ? "starboard" : "larboard", other: GunSide = side === "starboard" ? "larboard" : "starboard", on = bearSide(e);
+    if (shot(e)) return waitFor(e, "There.");
+    if ((hoveTo(e.w) || spilled(e.w)) && !(on && d <= CARRY)) return UNDER_WAY;
     if (!atQuarters(e.w)) return {
       say: "Every man has a place in a fight, and a drum sends him to it. It takes them six minutes to clear the ship and man the guns, so it is done in good time.", line: "beat to quarters",
       more: "Clearing for action is taking down the cabins, wetting the decks, putting out the fires and opening the magazine. Do it before you are sure that you need it. Nobody was ever dismissed the service for beating to quarters too early.", topic: "quarters",
       officer: { who: "first-lieutenant", words: "The people should be at quarters for this, sir." },
     };
-    // Where she would pass it if she held on, and on which side.
-    const wide = d * Math.abs(Maths.sin((off * Math.PI) / 180)), ahead = Math.abs(off) < 80, passes = ahead && wide > NEAR && wide < WIDE, out = wantedOut(v) > 0, side = out ? (wantedOut(v, "starboard") ? "starboard" : "larboard") : off >= 0 ? "starboard" : "larboard", hand = side === "starboard" ? "right" : "left";
-    if (!clearedForAction(e.w) && (passes || making(e.w, "cask")) && d > 4 * CABLE) return waitFor(e, "They are clearing for action. The cask is on her road, and will be there when they are ready.");
-    if (clearedForAction(e.w) && !out) return {
-      say: `The cask will pass on her ${hand} hand. Run out the guns on that side, which sailors call ${side}.`, line: `run out the ${side} guns`,
-      more: "Larboard is the left side as you look forward, and starboard the right. A gun run out is loaded, with its muzzle out of the port. It can fire then as soon as it points at something.", topic: "gunnery",
-      officer: { who: "first-lieutenant", words: `She'll pass it to ${side}, sir. Shall I run them out? (run out the ${side} guns)` },
+    if (!clearedForAction(e.w)) return waitFor(e, Math.abs(off) < 90 ? "They are clearing for action. The cask is on her road, and will be there when they are ready." : "They are clearing for action. The cask will wait for them.");
+    if (!out) return {
+      say: `Run out the guns on one side. Take the ${HAND[side]} side, which sailors call ${side}.`, line: `run out the ${side} guns`,
+      more: `Larboard is the left side as you look forward, and starboard the right. A gun run out is loaded, with its muzzle out of the port. It can fire then as soon as it points at something.${canTurnTo(e, other) ? "" : ` Not the ${other} side here: to turn that side to the cask she would have to lie nearer the wind than she can.`}`, topic: "gunnery",
+      officer: { who: "first-lieutenant", words: `Shall I run them out, sir? (run out the ${side} guns)` },
     };
-    if (clearedForAction(e.w) && !gunsOf(v).fire) return {
-      say: "Tell the first lieutenant to fire as they bear. Each gun will go off as it comes to point at the cask, and he will see to the rest.", line: "fire as they bear",
+    if (!gunsOf(v).fire) return {
+      say: on && d <= CARRY ? `They bear: the cask is out over the guns on her ${HAND[on]} side. Now tell the first lieutenant that they may fire.` : "Tell the first lieutenant to fire as they bear. Each gun will go off when it comes to point at the cask, and not before.", line: "fire as they bear",
       more: "You may keep them for one great broadside instead: “fire by broadsides”. It is slower, and very much louder.", topic: "gunnery",
       officer: { who: "first-lieutenant", words: "Loaded and run out, sir. May we fire as they bear?" },
     };
-    if (shot(e)) return waitFor(e, "There.");
-    if (!passes && d > 4 * CABLE) return making(e.w, "cask") ? waitFor(e, `She is standing for the cask, which is ${far(e.w, cask)} off.`) : {
-      ...(ahead ? {} : { amiss: "The cask has gone by, and is behind her. It will wait." }), say: "Go back toward it. When it is a few hundred yards off, you can turn aside to pass it.", line: "make for the cask", topic: "steering",
-    };
-    if (!passes && ahead) {
-      // Turned aside enough to leave it a cable off on the side whose guns are out.
-      const to = norm360(bearing(e.w, cask) + (side === "starboard" ? -1 : 1) * (Maths.asin(Math.min(0.9, BY / d)) * 180) / Math.PI), course = Math.round(to / 5) * 5;
-      return offWind(e.w, course) > 70
-        ? { say: `The cask is right ahead, where no gun points. Turn a little aside, to leave it on her ${hand} hand.`, line: `steer ${String(norm360(course)).padStart(3, "0")}`, more: "Courses may be given in degrees, from 0 at north round by east, or by the points of the compass.", topic: "steering" }
-        : { say: "There is no room to turn aside on that hand, with the wind where it is. Stand on past it, and come at it again from the other side.", line: "steer east", topic: "steering" };
+    if (on && d <= CARRY) return { ...waitFor(e, `They bear: the cask is out over the guns on her ${HAND[on]} side, and the gun captains are looking along them.`), look };
+    if (d > TURN_AT) {
+      if (making(e.w, "cask") || pointedAt(e.w, cask)) return { ...waitFor(e, `The cask is ${far(e.w, cask)} off, and ahead, where no gun points. Let her run down to it first. At three cables you can turn her.`), look };
+      return {
+        ...(on ? { amiss: `The guns point at it, but it is ${far(e.w, cask)} off, and most of them will not carry so far.` } : Math.abs(off) > 90 ? { amiss: "You are leaving the cask behind. It will wait." } : {}),
+        say: "Go down to the cask. Three cables off is near enough.", line: "make for the cask", look, topic: "steering",
+      };
     }
-    if (!passes) return waitFor(e, "It is too near, and behind the guns. Stand on a little, and then come about for it.");
-    if (e.rate > 5 && d < 3 * CABLE) return { say: "It is close now. Slow the clock, so as not to miss it.", line: "x5", topic: "time" };
-    return { ...waitFor(e, `The cask is ${far(e.w, cask)} off, and the gun captains are looking along their guns.`), look: { id: "cask", name: "the cask" } };
+    if (v.yaw) return { ...waitFor(e, "She is turning. Watch the cask go round to her side."), look };
+    // He turned her, and the cask is over guns that are not run out.
+    const wrong = bearSide(e, true);
+    if (!canTurnTo(e, side) && canTurnTo(e, other)) return { say: `With the wind where it is she cannot turn her ${HAND[side]} side to the cask. Run out the guns on the other.`, line: `run out the ${other} guns`, topic: "gunnery" };
+    return {
+      ...(wrong && wrong !== side ? { amiss: `You have the cask on her ${HAND[wrong]} hand, and the guns that are out are on the other side of her.` } : {}),
+      say: `The guns have leave to fire, and say nothing, because not one of them points at the cask. They point square out of her ${HAND[side]} side, and can be swung no more than two points (a quarter of the way) towards her head or her stern. So turn the ship: the cask must lie square off that side, or near it.`,
+      line: "bring the guns to bear on the cask", look,
+      more: `The master turns her, and brings her back to her course when the guns have fired. That is to yaw. To do it with your own hands, give a course that puts the cask square off her side: here it is “steer ${courseName(Math.round(squareTo(e, side) / POINT) * POINT)}”. You see that they bear when you look out over that side and the cask is there. Or ask the first lieutenant: “do the guns bear?”`, topic: "gunnery",
+      officer: { who: "first-lieutenant", words: `They've leave to fire, sir, and nothing to fire at: she must be turned till they bear. (bring the guns to bear on the cask)` },
+    };
   },
+  // She turns in less than a minute, and the guns go as the cask comes to them: at twenty times he would see none of it.
+  slow: (e) => (clearedForAction(e.w) && away(e.w, mark(e.w, "cask")) <= CARRY && (me(e.w).yaw || bearSide(e)) ? 2 : undefined),
   rest: 12,
   ending: [
     "The guns go with a noise that is felt more than heard, and the smoke rolls away to leeward with the cask somewhere behind it, or part of a cask. A dog is barking below. The gun crews are already swabbing out, and every man of them is grinning.",
+    "When your guns are silent in a fight, this is most often why: they have nothing in front of them. Say “bring the guns to bear on her”, and he will turn her.",
     "You have the whole of it now: where she is to go, how fast, and what she does when she is there. What remains is that other people have captains too.",
   ],
 };

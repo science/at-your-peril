@@ -9,7 +9,7 @@ import { nextWaypoint } from "../orders/objectives.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { counsel } from "./fight.ts";
 import { gunsOf } from "../orders/guns.ts";
-import { far, hoveTo, inHand, me, spilled, waitFor } from "./look.ts";
+import { away, bare, far, hoveTo, inHand, making, me, MILE, spilled, waitFor } from "./look.ts";
 import type { Aim, BookFrame, Eye, Lesson, Page } from "./types.ts";
 
 /** The aim of the moment: the first not yet met. */
@@ -17,6 +17,12 @@ export const aimNow = (lesson: Lesson, e: Eye): Aim | undefined => lesson.aims.f
 
 /** What stands before whatever the lesson has to say. */
 function first(e: Eye, lesson?: Lesson): Page | null {
+  // Left so far behind that it is hardly to be seen, and he is not on his way back to it.
+  const it = lesson?.seek ? e.w.objects.find((o) => o.id === lesson.seek) ?? e.w.ships.find((v) => v.id === lesson.seek) : undefined, at = it && ("ship" in it ? it.ship : it);
+  if (at && away(e.w, at) > STRAYED && !making(e.w, lesson!.seek!)) return {
+    amiss: `You have left ${"ship" in it! ? "her" : it!.name} behind, ${far(e.w, at)} off by now.`,
+    say: "You could work back to it, and it would take her an hour or more. It is quicker to begin again, and nothing is lost by it but the ground.", line: "begin again",
+  };
   const q = e.w.officers.inquiry;
   if (q) {
     const his = lesson?.answer?.(q, e);
@@ -27,8 +33,15 @@ function first(e: Eye, lesson?: Lesson): Page | null {
       topic: "officers",
     };
   }
+  if (!lesson) return null;
+  if (bare(e.w)) return {
+    say: "She has no sail set. She will drift before the wind like that, and the rudder can do little with her. Give her something to go by.", line: "set topsails",
+    more: "Taking everything in is no way to stop her: she goes on for a long while, and cannot then be turned. To stop her, heave to.", topic: "sails",
+  };
   return null;
 }
+/** So far from the thing (m), it is not worth the going back. */
+const STRAYED = 2.25 * MILE;
 
 /** The last thing he typed was made nothing of, and he has not said anything since. */
 function missed(e: Eye): string | undefined {
