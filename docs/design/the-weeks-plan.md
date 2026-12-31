@@ -60,7 +60,7 @@ The user: "Maybe for one of the raids, the french royalist leader should have kn
 ## A carronade
 
 - **Her own are too heavy.** A 32-pounder carronade is about 17 hundredweight (860 kg) without its slide, and the battery at Erquy stands 50 to 70 m up.
-- **A boat's carronade is another thing.** Launches were fitted to carry a 12- or 18-pounder in the bow. A 12-pounder was 6 to 8½ hundredweight (300 to 430 kg; the second figure is of an East India Company gun, at second hand, and the first is unsourced). On a wheeled carriage a score of men might drag it up a road, slowly and with noise.
+- **A boat's carronade is another thing.** James (vol. 1, p. 340) gives an Admiralty order of August 1795 for one in the launch of every ship down to the 18-gun brig: a 12-pounder for a large sloop. It weighed 297 kg (Adye, 1804), without its slide. On a wheeled carriage a score of men might drag it up a road, slowly and with noise. No case was found of a sloop's party doing so for a night's raid. (`docs/references/boat-guns.md`)
 - **What it would be good for** is not the battery, which is taken by surprise and from behind. It is the garrison's soldiers, who come down on the party as it leaves. A load of grape on the track or the beach holds them off.
 - **Proposed:** the launch's own carronade, in her bow, covers the beach as the party comes off. It costs the seats of the men who serve it. Whether to land it on wheels is a second question, for the user.
 
