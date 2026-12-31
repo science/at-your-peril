@@ -2,14 +2,14 @@
  * Has a staged still (shots.json, unreal/still.py) finished by OpenAI's image model, as the inn was (docs/design/the-stills.md).
  *   npx tsx tools/scene/paint.ts <job.json> <name,name | all>
  * The job: { "out": folder, "quality": "high", "size": "2048x1152", "pictures": { name: { "prompt": words, "from": [the still first, then what it is to be like] } } }
- * IT COSTS MONEY (about 7 cents a picture): the user, 2026-12-24, "now you can use the model regularly". It stops at LIMIT in all ($20; $10 more by the user on 2026-12-29; $5 more on 2026-12-30: "Your budget can increase by $5 for the ongoing paint work if you need it"), by the ledger in
+ * IT COSTS MONEY (about 7 cents a picture): the user, 2026-12-24, "now you can use the model regularly". It stops at LIMIT in all ($20; $10 more by the user on 2026-12-29; $5 more on 2026-12-30: "Your budget can increase by $5 for the ongoing paint work if you need it", and that evening: "can add $10 to your budget for photos and AI work"), by the ledger in
  * raw/stills/spent.jsonl; ask before raising that. Git ignores raw/, so the ledger is in the main checkout alone: run from there, and nowhere else will it paint (T215). The key is read from this folder's credentials/env.production, where the user put it, and is never printed or kept.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const LIMIT = 35;
+export const LIMIT = 45;
 /** More than any one picture should cost ($): kept back for each being painted, and what one costs that does not say. */
 export const WORST = 0.6;
 interface Usage { input_tokens_details?: { image_tokens?: number; text_tokens?: number }; output_tokens?: number }
