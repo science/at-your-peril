@@ -92,6 +92,8 @@ handoff for each picture made that way.
 - D'Auvergne was a real man. An engraving of him may be looked at for his likeness; none is to be copied.
 - The chart and the coast in it come from the game's own chart, and the ship from the game's own model. Left to itself the image model gave a sloop four masts.
 
+**The next pictures** (the wounded, Jersey on the 29th, the end of the mission; and Mr Rennie and Mr Lisle at breakfast) are planned in `night-pictures.md`. Their cards are in `cards.json`, the new ones under `planned`.
+
 **Try it:** `npm run scene`, then `scene.html?book=castle`, `?book=passengers` and `?book=council`; `tools/scene/shootscene.ts` plays a book with real keys and photographs each step. Then
 `./scripts/test.sh check test/scene test/exercise/books.test.ts`, commit the `.webp` files by path from a coord worktree, and `coord land`.
 

@@ -1,5 +1,5 @@
 {
- "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. Hands may be shown where they are doing something and are well made (the user, 2026-12-30; until then none was). Warm light is preferred everywhere but where the scene is about the cold. The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way. Those named cutting-... are the night when the boats go in for a vessel (T227, src/exercise/cutting-words.ts). Those named battery-... are the night of a raid that is left to chance (T227, src/exercise/storming-words.ts).",
+ "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. Hands may be shown where they are doing something and are well made (the user, 2026-12-30; until then none was). Warm light is preferred everywhere but where the scene is about the cold. The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way. Those named cutting-... are the night when the boats go in for a vessel (T227, src/exercise/cutting-words.ts). Those named battery-... are the night of a raid that is left to chance (T227, src/exercise/storming-words.ts). Those under `planned` are asked for by no scene yet (docs/design/night-pictures.md): the page and cards.py know nothing of them, and one is moved to `pictures` in the commit that gives it a scene and its painting.",
  "people": {
   "dauvergne": "Captain Philippe d'Auvergne, Prince de Bouillon, 42, a Jerseyman with the look of the old French court. A long pale fine-boned face, clean shaven; a narrow high-bridged nose, heavy eyelids, dark brows, a small exact mouth; his own hair, powdered and tied behind; a good listener's stillness. Nothing in him is to be taken for Mr Ashby. A post captain's undress coat of 1796, plain dark blue with blue lapels and gilt buttons, a gold epaulette on each shoulder, white waistcoat, white neckcloth. Civil, exact, tired about the eyes. He was a living man: an engraved portrait may be looked at for his likeness, and is not to be copied.",
   "count": "The Comte de Kerhallec, 68, a Breton landowner. White hair, his own, thin and tied; a big beaked nose and a high colour gone sallow with five years' poverty; heavy eyelids, humour in the mouth. A brown broadcloth coat cut for a stouter man, its velvet collar rubbed; a plain white neckcloth. No powder, no orders, nothing French to be seen on him.",
@@ -10,14 +10,26 @@
   "penhallow": "Mr Josiah Penhallow, the master, near sixty: stout, though not fat, and cheerful. A round lined face as red as a brick from a life at sea, clean shaven, full cheeks and a big red nose; thick curling hair nearly white; pale eyes creased with weather and with laughing. A plain long dark blue coat, no lapels, no lace, a grey knitted waistcoat under it, a white neckcloth tied anyhow. Indoors without his round hat, and the band of it has left a mark on his forehead.",
   "ashby": "Mr Robert Ashby, first lieutenant: Epic's figure as built for the inn, the same long oval face, clean shaven, brown hair parted and tied; blue coat with white lapels, white stock. Out of doors with a boat cloak over it; at the breakfast table without it.",
   "lisle": "Mr Lisle, second lieutenant, 22: the man of the paintings mem-lisle-boat and mem-lisle-guns. Thin and fair, a narrow face with a long upper lip and a pointed chin, light eyebrows that hardly show, a fair skin burnt pink at the nose; straw-coloured hair, badly tied, coming down over one ear. A plain blue lieutenant's coat edged with white, the cuffs too short for him, no epaulette; a black stock tied in a hurry.",
-  "rennie": "Mr Rennie, the surgeon, 45, a Scotsman: the man of the painting mem-surgeon. Long dry sallow face, hollow cheeks, sandy hair going grey and cut short, sandy lashes, steel spectacles pushed up on his forehead. A black waistcoat buttoned wrong by one, a plain blue coat put on over it for the occasion, a clean white neckcloth, and his linen sleeves just turned down."
+  "rennie": "Mr Rennie, the surgeon, 45, a Scotsman: the man of the painting mem-surgeon. Long dry sallow face, hollow cheeks, sandy hair going grey and cut short, sandy lashes, steel spectacles pushed up on his forehead. A black waistcoat buttoned wrong by one, a plain blue coat put on over it for the occasion, a clean white neckcloth, and his linen sleeves just turned down.",
+  "kergoat": "M. de Kergoat, about 46 (his age and looks are ESTIMATES: the game gives none), a Breton gentleman, once an officer in the King's regiment of Brittany, who has kept a hundred and eighty men together in the woods since the summer. Tall and big-boned, and grown thin on it, so that his coat hangs from the shoulders; a wide square face with high cheekbones, a short straight nose broken once and set a little to the left, deep-set grey eyes with dark hollows under them, a wide mouth that keeps still; pock-marked on one cheek. Dark hair gone grey at the temples, cut short with a knife. On the landing night three weeks of grizzled beard; at the council he is shaved, and paler where the beard was. A brown country coat to the knee, patched at one elbow, over a waistcoat that was a white uniform one; a white linen sash, a white cockade on his round hat, a plain sabre on a leather belt, gaiters to the knee. Good manners that he does not think about. He looks at the man he is speaking to, and his hands are never quite still.",
+  "doctor": "The doctor, 36, a surgeon of the royalist army, a Breton (invented, and not yet named). A big fair man, thick in the neck and shoulders like a baker; a round face, a short broad nose, small blue eyes with sandy lashes, a soft mouth; curling dark red hair and a fortnight's red beard. Nothing of Mr Rennie, who is long, dry and upright, nor of Renouf, who is broad and grey. A grey wool jacket, off as soon as he has work; a coarse shirt rolled above the elbow, a brown waistcoat, a linen apron made out of a sheet and washed many times. Big careful hands. He talks to the man under them all the time, in a low voice.",
+  "sister-elder": "The eldest of the three sisters, 61, for thirty years in the wards of a hospital house that was closed in 1792 (invented, and not yet named). Small and square; a broad flat brown face with deep lines from nose to mouth, black eyes, no brows to speak of, short strong hands red from water. A plain linen cap close about the face with no hair to be seen, a grey wool gown such as a farmer's widow wears, a dark blue apron with the corner tucked up, a brown knitted shawl crossed over and tied behind. No veil, no cross, nothing by which a patrol might know her. She gives orders as if they had been carried out already.",
+  "sister-second": "The second sister, about 43, tall, and stooping from low doors and low beds. She is seen only from behind or in the dark: a linen cap, a rusty black gown let down at the hem, a white kerchief, long arms, a lantern or a bucket always in her hand. No face is made for her.",
+  "sister-young": "The youngest sister, 24, who was a novice when the house was closed and had taken no vows. Slight and pale; a heart-shaped face, a short nose, a high round forehead, fair brows, chapped lips; light brown hair coming out from under her cap at one side. A brown stuff gown too large for her, with the sleeves turned back twice, a coarse apron, a man's wool stockings and wooden shoes. She looks younger than she is until she has something to do.",
+  "royalists": "The men from the wood, a hundred and eighty of them, Bretons of the country, of every age from sixteen to sixty. Broad black hats or knitted wool caps, long hair, unshaven; short jackets of brown or grey wool, some lined with sheepskin, short wide linen breeches, leather gaiters, wooden shoes with straw in them. A few have an old white soldier's coat, gone grey. A white cockade on a hat here and there, a rosary at a button, a small red cloth heart sewn on a jacket; no two are alike, and no red coats. The hurt have strips of torn shirt about a head, an arm in a neckcloth, a leg tied to a stick of the hedge, a blanket about the shoulders. No blood that must be looked at, and nobody looks at us.",
+  "sayle": "Mr William Sayle, 30, first or second lieutenant when Mr Ashby has gone (docs/design/mission-3-sketch.md; not to be made yet). Tall and stooping in low decks, a smooth careful oval face, fair, already a little stout from five years in a guardship; the best linen aboard. Civil to everybody, and slow to laugh."
  },
  "places": {
   "deck": "The quarterdeck of the brig-sloop Pelican at anchor in Gorey roads. Bulwarks inside dull red, pale planking, short black 32-pounder carronades on their slides, hammocks stowed in the nettings along the rail. Photograph the game's own model of her (moments.ts) for her shape. By night: the one light is a horn lantern standing on the deck, so that everything is lit from below, warm, and falls off to black by the height of a man's hat; a few lights of the town far off; no moon.",
   "cabin": "The captain's cabin of the Pelican, the room of the letter (the painting cabin-whole-none-lit). By night the deadlights are up over the stern windows, two candles and a hanging lamp; for the council, pale warm daylight from the stern windows.",
   "castle": "A room high in Mont Orgueil castle, Jersey: whitewashed rubble walls five feet thick, a deep window embrasure looking down on Gorey roads and the open sea to the east, a big stone hearth with a driftwood fire, a long oak table with a chart pinned flat on it, a camp desk with letters, a cot behind a screen. Late November, noon, thin white sunlight from the window at the left and the fire at the right.",
   "breakfast": "The captain's cabin of the Pelican at eight on a December morning, the same room as the letter's (the painting cabin-morning-whole): low beams, a man cannot stand upright. A table made for two, five people round it on stools and sea-chests, knees touching. The low winter sun just come in at the stern windows at the left, soft and warm-white, moving a little on the beams; one lamp still lit over the table, warm and weak. The panelling is the colour of cream. Bacon, a pewter coffee-pot, biscuit, and under all of it the chart of the bay. December 1796: the gilt buttons of a blue coat have an anchor on them and no crown.",
-  "nightdeck": "The quarterdeck of the brig-sloop Pelican hove to at night off the coast of Brittany, December 1796, every light in her put out. Black water, a sky a very little paler than the land, no moon. The low land is a long dark shape. Nothing in the picture is brighter than a candle except where it is said."
+  "nightdeck": "The quarterdeck of the brig-sloop Pelican hove to at night off the coast of Brittany, December 1796, every light in her put out. Black water, a sky a very little paler than the land, no moon. The low land is a long dark shape. Nothing in the picture is brighter than a candle except where it is said.",
+  "beach": "The beach at the head of the pilot's bay, on the evening of the 28th of November 1796, between five and a quarter past seven: no moon, a westerly breeze, cloud with a few stars in it. Hard wet sand, very flat, with a skin of water that gives back every light; small waves, for the bay is sheltered; at the head of the beach a black wood of oak and holm-oak that comes down to the sand. The only light is two or three horn lanterns, low down and warm, carried or set on the sand, their doors shut toward the land. The white rock, the mill, the spire and any other mark of the pilot's are never seen, and nothing in the picture tells where the entry is.",
+  "nightgangway": "The gangway of the Pelican at anchor in the pool the same evening: the deck of the painting cutting-back, with a part of her side unshipped between two guns, dull red bulwarks inside, hammocks in the nettings, the launch gone from the middle of the deck. One horn lantern on the planks and one held at the side, both warm and low; past them nothing but dark water.",
+  "surgeon": "The surgeon's place between decks in the Pelican: beams at the height of a man's chin, a post, a table made of four sea-chests with a sail over them, a hanging lantern and two candles in tin sconces, hammocks and men lying in the dark beyond. The room of the painting mem-surgeon, which is to be matched.",
+  "gorey": "The landing at Gorey on the morning of the 29th of November 1796, just after sunrise: the castle of Mont Orgueil on its rock over it, whole and lit gold from the sea side, a short old broken jetty of rough stones (the harbour of today is of 1816), a strip of shingle, a few low houses, boats. The sun is low over the sea behind us and warm; the shadows are long and blue. The union flag without Saint Patrick's cross, small, on the castle.",
+  "stair": "The turn of a stone stair in Mont Orgueil: whitewashed rubble, worn steps, a rope through iron rings for a rail, a narrow window in the thick of the wall with low winter sun coming in at it; below, out of the light, the shoulder and the musket of a sentry with his back to us."
  },
  "pictures": {
   "castle-room": {
@@ -597,6 +609,205 @@
    "place": "nightdeck",
    "who": [],
    "seen": "The ship's gangway from inside, by a lantern on the deck: wet boot-marks and sand on the planking, a canvas bag dropped in the middle of it with a hammer half out, and beyond the rail the heads and shoulders of men waiting below in a boat, each with the white strip on his arm. Nobody is near enough to be known.",
+   "size": "3840x2160"
+  }
+ },
+ "planned": {
+  "breakfast-kergoat-plain": {
+   "title": "M. de Kergoat at the table",
+   "place": "breakfast",
+   "who": [
+    "kergoat"
+   ],
+   "seen": "Head and shoulders and his hands, across the breakfast table, squeezed between two others of whom a blue sleeve is seen at each edge. He is shaved, which nobody else has had time for. Both hands are round a tin cup for the warmth of it, a folded list of names is under his wrist, and he has looked up to ask something for his men that he has asked before.",
+   "size": "2048x1152"
+  },
+  "kergoat-news": {
+   "title": "M. de Kergoat has something to tell",
+   "place": "nightgangway",
+   "who": [
+    "kergoat"
+   ],
+   "seen": "To the waist. He has just come over the side with the first boat, wet to the ribs, his hat in his right hand and the other open and held a little out, as a man does who must correct what somebody else has promised. He looks straight at us and is ashamed, and will not make it shorter. The lantern is on the deck at his left and lights him from below. Behind him, dark and not sharp, two seamen are lifting a man in over the side with his arms about their necks.",
+   "size": "2048x1152"
+  },
+  "wounded-wood": {
+   "title": "The light at the edge of the wood",
+   "place": "beach",
+   "who": [
+    "royalists"
+   ],
+   "seen": "From the bow of the boat as she comes in, low over the water: the black wall of the wood and one lantern at the foot of it. It lights the legs and the hems of a great many men, standing close, many more than it can reach, and some of them held up by others. Its light comes down the wet sand to us in a long broken line. The stem of the boat and a bowman's back are at the bottom, dark.",
+   "size": "3840x2160"
+  },
+  "wounded-sand": {
+   "title": "They bring their hurt down",
+   "place": "beach",
+   "who": [
+    "royalists"
+   ],
+   "seen": "From the side, across the wet sand: men going down to the water in ones and twos, bent under what they carry. Two have made a chair of their hands for a third, whose arms are about their necks. One has a boy upon his back. Four have a hurdle with a man on it under a blanket, and look at their feet. A man in front of them walks backwards with a lantern held low to show them the ground. Behind them others are coming out of the wood. Nobody runs, and nobody looks at the boats.",
+   "size": "3840x2160"
+  },
+  "wounded-gunwale": {
+   "title": "Not one of them got in",
+   "place": "beach",
+   "who": [
+    "royalists"
+   ],
+   "seen": "The bow of the cutter, afloat, the lantern standing in the bottom of her so that the light comes up out of the boat. Four men stand in the sea to the waist, two at each side of her stem, and hand a man in over the bow, one of them with a hand spread under his head. Two seamen in the boat lean out and take him under the arms. Those already in her have moved to make room and look up at him. Behind the four another pair waits in the water with the next. There is room for a man to climb in, and nobody does.",
+   "size": "3840x2160"
+  },
+  "wounded-back": {
+   "title": "They go up for the next",
+   "place": "beach",
+   "who": [
+    "royalists"
+   ],
+   "seen": "From the stern of the boat as she shoves off: the backs of the men who carried, going up the sand together to the wood again, wet, the empty hurdle on one man's shoulder, a lantern swinging in another's hand and all their shadows thrown long toward us. One has stopped and turned half about to see that the boat floats. The dark line of those who wait is in front of them, under the trees.",
+   "size": "3840x2160"
+  },
+  "beach-last": {
+   "title": "From the last boat",
+   "place": "beach",
+   "who": [
+    "royalists"
+   ],
+   "seen": "From the stern of the last boat, forty yards out and going: a strip of sand, one lantern set down on it, and the men for whom there was no more time, thirty or forty, small, standing at the edge of the water. Some have sat down. One has taken off his hat. The nearest has already turned to go up to the wood. Between them and us black water with the lantern's light in it, and two blades of an oar.",
+   "size": "3840x2160"
+  },
+  "wounded-boat": {
+   "title": "The boat comes back",
+   "place": "nightgangway",
+   "who": [],
+   "seen": "From the ship's rail, looking down: the cutter coming in to the side under oars, a lantern in the bottom of her. The seamen pull with their knees apart, for men are lying between them on the bottom boards with their heads on one another, and others sit back to back on the thwarts in blankets. Some have shut their eyes. One of the seamen has put his own jacket over the man at his feet and rows in his shirt.",
+   "size": "3840x2160"
+  },
+  "wounded-side": {
+   "title": "Up the side",
+   "place": "nightgangway",
+   "who": [],
+   "seen": "From the deck, close to the gangway: a man coming in at it sitting in a chair slung from a tackle, his leg bound to a stick and held straight before him, one hand tight on the rope. Two seamen with their backs to us have hold of the chair and of him and are bringing him in over the edge of the deck; a third, on his knees, guides the leg. The lantern on the planks lights the wet wood and the undersides of their arms. The heads of those who wait below in the boat are just to be seen.",
+   "size": "3840x2160"
+  },
+  "kergoat-down": {
+   "title": "He goes back",
+   "place": "nightgangway",
+   "who": [],
+   "seen": "From above, over the rail: a tall man in a brown coat going down the side with his back to us, a hand on each man-rope, his face not seen, a white cockade in the hat. Under him the boat lies empty but for her six oarsmen, who look up, with wet blankets left on the thwarts and one lantern in the stern. All round it black water. One of the oarsmen holds up an arm to steady him.",
+   "size": "3840x2160"
+  },
+  "doctor-sisters": {
+   "title": "The doctor and the three sisters",
+   "place": "nightgangway",
+   "who": [
+    "doctor",
+    "sister-elder",
+    "sister-second",
+    "sister-young"
+   ],
+   "seen": "Just inside the gangway, by the lantern on the deck. The doctor is on one knee already beside a man who has been set down against a gun, two fingers on his wrist, his head bent to hear him, and his jacket off. The eldest sister stands over him with her sleeves half rolled, saying something to a seaman, dark at the left, who has turned at once to go for it. The second, her back to us, takes a bucket from a man's hand. The youngest, half in the light, has a bundle of linen as large as herself in both arms and is looking for a dry place to put it.",
+   "size": "3840x2160"
+  },
+  "wounded-deck": {
+   "title": "There is nowhere to step",
+   "place": "nightgangway",
+   "who": [
+    "sister-second"
+   ],
+   "seen": "From the quarterdeck, looking forward along the ship, from a little above: the whole deck between the guns covered with men lying and sitting close, under blankets, hammocks and a spare sail, their feet to the middle, a lane between them no wider than a foot. A tall woman in a white cap goes along it with a lantern, stooping, and those whom she has reached are lit and the rest are dark. A seaman steps over somebody with a kettle. The masts go up out of the light.",
+   "size": "3840x2160"
+  },
+  "surgeon-below": {
+   "title": "Mr Rennie and the doctor",
+   "place": "surgeon",
+   "who": [
+    "rennie",
+    "doctor",
+    "sister-elder"
+   ],
+   "seen": "Between decks, by the hanging lantern. Mr Rennie and the doctor are bent over the same man from the two sides of the table, both in their shirts to the elbow, their heads almost touching. All that is seen of the man is his back and a hand that holds the edge of the chest. Mr Rennie has a bandage in his teeth and both hands on the arm; the doctor holds the arm for him, and says something to the man. They have no language in common but this. The eldest sister, her back to us, holds the candle where it is wanted. Beyond them men lie in the dark, and one of them is awake and watches.",
+   "size": "3840x2160"
+  },
+  "sister-cup": {
+   "title": "One of them drinks",
+   "place": "nightgangway",
+   "who": [
+    "sister-elder"
+   ],
+   "seen": "Close, on the deck: the eldest sister on her knees, one arm behind a man's shoulders and a tin cup at his mouth with the other hand. She looks at the cup and not at him. He is seen from behind, a bandaged head and a hand that has closed over her wrist. The lantern beside them lights her face from below, brown and gold, and the steam of the cup.",
+   "size": "2048x1152"
+  },
+  "sister-asleep": {
+   "title": "Morning",
+   "place": "deck",
+   "who": [
+    "sister-young"
+   ],
+   "seen": "On the deck in the first low sun off Jersey: the youngest sister asleep sitting up, her back against the slide of a gun, her mouth a little open, half a bandage rolled in her lap and her hand still on the roll. Somebody has put a seaman's jacket round her. The sun is on her cheek and on the brass of the gun's lock; beyond her, not sharp, the shapes of sleepers under a sail.",
+   "size": "2048x1152"
+  },
+  "gorey-landing": {
+   "title": "Under the castle",
+   "place": "gorey",
+   "who": [
+    "royalists"
+   ],
+   "seen": "Wide, a little after sunrise: boats at the end of the old jetty and men being carried up it, on hurdles, on doors, on a sail with poles through it, by soldiers in red, fishermen and seamen together, small under the great gold wall of the castle. Women have come down from the houses with blankets over their arms. The Pelican lies beyond, with more boats at her side.",
+   "size": "3840x2160"
+  },
+  "gorey-captain": {
+   "title": "Captain d'Auvergne among them",
+   "place": "gorey",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "On the jetty, from behind him: a captain in a blue coat with an epaulette on each shoulder, his powdered hair tied, his hat under his arm in the cold wind. He has stopped to let a hurdle go by and has bent to hear what the man on it is saying, and has laid a hand on the edge of it so that the bearers wait. His face is turned from us. The low sun is on the powder of his hair and on the hand of the man on the hurdle.",
+   "size": "3840x2160"
+  },
+  "gorey-shoes": {
+   "title": "Those who can still fight",
+   "place": "gorey",
+   "who": [
+    "kergoat",
+    "royalists"
+   ],
+   "seen": "In the lee of the castle's lower wall, the sun on it: sixty men sitting in a row along the foot of the wall with bread in their hands, trying on shoes out of an open cask. One stamps to see if his fit, one holds up a pair of different sizes, one has fallen asleep with a shoe on. M. de Kergoat goes along them from the left, three-quarters from behind, his hat pushed back and a list in his hand, and has stooped to feel with his thumb where a boy's toes come to.",
+   "size": "3840x2160"
+  },
+  "gorey-weighing": {
+   "title": "She sails before it is light",
+   "place": "nightdeck",
+   "who": [],
+   "seen": "On the deck behind the mainmast, by one lantern: a ring of men with their chests to the bars of the capstan, seamen and Bretons in broad hats next to one another, heads down, all leaning one way, a boy sitting on the top of it out of the way. Behind them, very black against a sky with a few stars, the castle on its rock, and high in it one yellow window.",
+   "size": "3840x2160"
+  },
+  "fetched-four": {
+   "title": "The four, brought off",
+   "place": "nightgangway",
+   "who": [
+    "count",
+    "abbe",
+    "corlay",
+    "armand"
+   ],
+   "seen": "Midnight, by one lantern on the deck: the four sit where they were first put down, on an arms-chest against the ship's side, in the clothes that they landed in, with mud to the knee. The count has his eyes shut and his stockings down, and is smiling a little. Mademoiselle Corlay has fallen asleep against his shoulder with her chin up. The abbé has no bag any longer, and does not know what to do with his hands. The Chevalier is the only one awake enough to eat, and is giving half of his biscuit to the abbé.",
+   "size": "3840x2160"
+  },
+  "castle-stair": {
+   "title": "On the stair",
+   "place": "stair",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "To the waist, from two steps below him: Captain d'Auvergne has stopped at the turn of the stair with one hand on the rope, and leans down a little so that he need not raise his voice. The narrow window lights one side of his face and his powdered hair. He is not smiling, and has seldom looked at anybody so kindly.",
+   "size": "2048x1152"
+  },
+  "sands-drill": {
+   "title": "They wave their hats",
+   "place": "gorey",
+   "who": [],
+   "seen": "From the ship's rail as she goes by, in the first gold of the morning: the wide sands under the castle, and on them, small as grains, two lines of men who were being taught to march in step. The nearer line has broken, and they are waving their broad hats at us, while a red-coated sergeant with his arms in the air walks up and down before them. The rail, a coil of rope and the elbow of somebody with a glass are in the corner, dark.",
    "size": "3840x2160"
   }
  }

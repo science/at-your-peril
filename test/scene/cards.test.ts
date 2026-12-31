@@ -11,7 +11,8 @@ import { judged, proposals, settled } from "../../src/exercise/council-plans.ts"
 import { morningChoices, nightFor, raidNightFor, reportDay } from "../../src/exercise/week-day.ts";
 import { createWeek, weekDays } from "../../src/exercise/week.ts";
 
-interface Cards { people: Record<string, string>; places: Record<string, string>; pictures: Record<string, { title: string; place: string; who: string[]; seen: string; size: string }> }
+interface Card { title: string; place: string; who: string[]; seen: string; size: string }
+interface Cards { people: Record<string, string>; places: Record<string, string>; pictures: Record<string, Card>; /** To be made, and asked for by no scene yet (docs/design/night-pictures.md). */ planned: Record<string, Card> }
 const cards = JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as Cards, there = new Set(readdirSync("tools/scene/public/stills"));
 
 const picturesOf = (b: Book) => [...Object.values(b.cast?.as ?? {}).flatMap((x) => Object.values(x)), ...Object.values(b.cast?.else ?? {}), b.opens, ...Object.values(b.gallery).flat(), ...Object.keys(b.moments).flatMap((m) => paintingsAt(b, m))];
@@ -36,5 +37,12 @@ describe("the pictures of mission 2's opening, and of the officers' council", ()
   it("are all that the three scenes, the council and the boats show, and none that nothing shows", () => {
     const shown = new Set([...["castle", "passengers", "council"].flatMap((b) => picturesOf(BOOKS[b]!)), ...atBreakfast(), ...byNight()]);
     expect([...shown].sort()).toEqual(Object.keys(cards.pictures).sort());
+  });
+  it("and those that are planned are described in the same way, stand in the plan, and are nowhere in the game yet", () => {
+    const plan = readFileSync("docs/design/night-pictures.md", "utf8"); expect(Object.keys(cards.planned).length).toBeGreaterThan(0);
+    for (const [name, p] of Object.entries(cards.planned)) {
+      expect(cards.pictures[name], name).toBeUndefined(); expect(there.has(`${name}.webp`), name).toBe(false); expect(plan, name).toContain(`\`${name}\``);
+      expect(cards.places[p.place], name).toBeTruthy(); for (const w of p.who) expect(cards.people[w], `${name}: ${w}`).toBeTruthy(); expect(p.title && p.seen, name).toBeTruthy(); expect(p.size, name).toMatch(/^(3840x2160|2048x1152)$/);
+    }
   });
 });
