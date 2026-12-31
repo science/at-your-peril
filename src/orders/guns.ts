@@ -162,8 +162,13 @@ export interface GunsState {
   powder?: Powder;
   /** Men at each gun crew's station where fewer than the quarter bill's, by crew id. */
   men?: Record<string, number>;
-  /** The crews the first lieutenant has made up (T19), with the men at each: what a shot among them can strike. */
+  /** The crews the first lieutenant has made up (T19), with the men at each. */
   madeUp?: Record<string, number>;
+  /**
+   * The men lent to those crews, by where each came from: another crew, or the hands to spare, the idlers, the marines and the sail
+   * trimmers of the party GUN_CREWS (T297). A shot among them strikes these, and they are gone from there.
+   */
+  lent?: Record<string, Record<string, number>>;
   /** The crews made up to none: too few to work their guns, and no men to make them up (T19). */
   silent?: string[];
   /**

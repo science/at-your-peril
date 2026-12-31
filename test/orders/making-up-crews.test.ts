@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { casualtiesOf } from "../../src/orders/damage.ts";
 import { gunPace, gunsOf, manGunsFrom } from "../../src/orders/guns.ts";
-import { drawSurplus, GUN_CREWS, idlersLeft, partyOf, surplusLeft } from "../../src/orders/parties.ts";
+import { drawSurplus, GUN_CREWS, idlersLeft, partyOf, strikeMan, surplusLeft } from "../../src/orders/parties.ts";
 import { beatRetreat } from "../../src/orders/quarters.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { enforce } from "../../src/orders/rulings.ts";
@@ -146,10 +146,13 @@ describe("the men drawn to a crew made up", () => {
     const w = engaged({ seed: 1 });
     down(w, { "upper-5": 10 });
     expect(gunsOf(ours(w)).madeUp?.["upper-5"]).toBe(7);
-    down(w, { "upper-5": 12 }); // two of the hands drawn to her struck
+    // Struck at the gun, they are counted out as hands to spare: her own ten were all she had (T297).
+    const struck = (n: number) => { for (let i = 0; i < n; i++) expect(strikeMan(ours(w), ours(w).rulings!.out, "upper-5")).toBe(true); enforce(w, ours(w)); };
+    struck(2);
+    expect(ours(w).rulings!.out).toMatchObject({ "upper-5": 10, surplus: 2 });
     expect(gunsOf(ours(w)).men?.["upper-5"]).toBe(5);
     expect(surplusLeft(ours(w))).toBe(0);
-    down(w, { "upper-5": 13 }); // one more: four left, under half, and none to draw
+    struck(1); // one more: four left, under half, and none to draw
     expect(gunsOf(ours(w)).men?.["upper-5"]).toBe(0);
     expect(workable(w, "upper-5")).toBe(false);
   });

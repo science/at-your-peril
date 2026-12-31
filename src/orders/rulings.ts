@@ -20,7 +20,7 @@ import { BELOW_HANDS } from "./disguise.ts";
 import { sweepStruck } from "./sweeps.ts";
 import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { strikesWhy } from "./strike.ts";
-import { GUN_CREWS, idlersLeft, MADE_UP, makeUpGuns, menAway, partyOf, setGunCrewsDraft, SURPLUS_SHARE, surplusLeft, TRIMMERS_TO_GUNS } from "./parties.ts";
+import { atHome, GUN_CREWS, idlersLeft, MADE_UP, makeUpGuns, menAt, menAway, partyOf, setGunCrewsDraft, strikeMan, SURPLUS_SHARE, surplusLeft, TRIMMERS_TO_GUNS } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { rigWorkSeconds, type RigWork } from "./rig-work.ts";
 import { rigFactor } from "./repairs.ts";
@@ -312,18 +312,13 @@ function umpire(world: World, v: Vessel): Rng {
 
 const totalOut = (r: Rulings) => Object.values(r.out).reduce((n, m) => n + m, 0);
 
-/** Put `n` men out of action, one by one, among the groups by weight, never more than a group has. */
+/** Put `n` men out of action, one by one, among those who stand at each group's station now (parties.ts, `menAt`), by weight. */
 function putOut(rng: Rng, v: Vessel, r: Rulings, weights: Record<string, number>, n: number): number {
-  const bill = billFor(v.cls), madeUp = v.guns?.madeUp;
-  // A crew made up (T19) has the men at it now, beside those already struck: what a shot can strike.
-  const men = Object.fromEntries(bill.groups.map((g) => [g.id, madeUp?.[g.id] !== undefined ? madeUp[g.id]! + (r.out[g.id] ?? 0) : g.men]));
   let done = 0;
   for (let i = 0; i < n; i++) {
-    const ids = Object.keys(weights).filter((id) => (men[id] ?? 0) - (r.out[id] ?? 0) > 0 && weights[id]! > 0);
+    const ids = Object.keys(weights).filter((id) => weights[id]! > 0 && menAt(v, id) > 0);
     if (!ids.length) break;
-    const id = ids[rng.weighted(ids.map((x) => weights[x]!))]!;
-    r.out[id] = (r.out[id] ?? 0) + 1;
-    done++;
+    if (strikeMan(v, r.out, ids[rng.weighted(ids.map((x) => weights[x]!))]!)) done++;
   }
   return done;
 }
@@ -616,9 +611,10 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
  * that cannot work a gun and then from the hands to spare (`spare`). Crews with men away in a work party
  * (parties.ts) take no part: the pumps' men are drawn from the after guns to leave them silent. The crews with most men left go
  * first, then the forward ones; a crew that cannot be brought to half gives its men to the others. Null
- * when no crew needs it. `men` is each crew's men after it, `spare` the hands to spare it took.
+ * when no crew needs it. `men` is each crew's men after it, `spare` the hands to spare it took, `lent` the men each has from
+ * other crews, by crew, and as "spare" those from the hands to spare (T297: each man is in one place).
  */
-export function makeUpCrews(v: Vessel, gone: (id: string) => number, spare: number): { men: Record<string, number>; spare: number; silent: string[] } | null {
+export function makeUpCrews(v: Vessel, gone: (id: string) => number, spare: number): { men: Record<string, number>; spare: number; silent: string[]; lent: Record<string, Record<string, number>> } | null {
   // A crew with men away in a work party is left as the party left it: the captain's order thinned it.
   const crews = billFor(v.cls).groups.filter((g) => g.kind === "gun-crew" && !menAway(v, g.id));
   const dismounted = new Set(v.rulings?.dismounted ?? []);
@@ -640,7 +636,20 @@ export function makeUpCrews(v: Vessel, gone: (id: string) => number, spare: numb
     pool -= n;
     given += n;
   }
-  return { men, spare: Math.max(0, given - own), silent: crews.filter((g) => silent.includes(g.id)).map((g) => g.id) };
+  // Whose they are: the men of the crews that work no gun first, then the hands to spare.
+  const lenders = [...idle, ...short.filter((g) => silent.includes(g.id))].map((g) => ({ id: g.id, men: left(g) }));
+  const lent: Record<string, Record<string, number>> = {};
+  for (const g of short) {
+    let want = men[g.id]! - left(g);
+    if (silent.includes(g.id) || want <= 0) continue;
+    const from: Record<string, number> = (lent[g.id] = {});
+    for (const l of lenders) {
+      const n = Math.min(want, l.men);
+      if (n > 0) { from[l.id] = n; l.men -= n; want -= n; }
+    }
+    if (want > 0) from.spare = want;
+  }
+  return { men, spare: Math.max(0, given - own), silent: crews.filter((g) => silent.includes(g.id)).map((g) => g.id), lent };
 }
 
 /**
@@ -655,6 +664,30 @@ function noteSilent(world: World, v: Vessel): void {
   const sum = (from: Record<string, number>) => Object.values(from).reduce((n, x) => n + x, 0);
   const free = { pumps: pumps ? sum(pumps.from) : 0, other: other.reduce((n, p) => n + sum(p.from), 0) };
   (r.found ??= []).push({ what: "crews", by: "first-lieutenant", after: SEEN_S, due: world.t + SEEN_S, crews: silent, free });
+}
+
+/** The men lent to each crew with those from the hands to spare named by where they came from: `from`, in that order. */
+function lentFrom(lent: Record<string, Record<string, number>>, from: Record<string, number>): Record<string, Record<string, number>> {
+  const left = Object.entries(from).map(([id, men]) => ({ id, men }));
+  return Object.fromEntries(Object.entries(lent).map(([crew, { spare = 0, ...crews }]) => {
+    const all: Record<string, number> = { ...crews };
+    for (const l of left) {
+      const n = Math.min(spare, l.men);
+      if (n > 0) { all[l.id] = n; l.men -= n; spare -= n; }
+    }
+    return [crew, all];
+  }));
+}
+
+/**
+ * The sail trimmers past the hands to spare who may be sent to the guns (T82), those there already among them: never more
+ * than are left at the braces when the `surplus` hands to spare have gone.
+ */
+function trimmersToGuns(v: Vessel, surplus: number): number {
+  const all = billFor(v.cls).groups.find((g) => g.id === "sail-trimmers")?.men ?? 0, party = partyOf(v, GUN_CREWS)?.from ?? {};
+  const there = party["sail-trimmers"] ?? 0;
+  const most = Math.floor(all * TRIMMERS_TO_GUNS) - Math.floor(all * SURPLUS_SHARE) - (v.rulings?.out["sail-trimmers"] ?? 0) - (menAway(v, "sail-trimmers") - there);
+  return Math.max(0, Math.min(most, atHome(v, "sail-trimmers") + there + (party.surplus ?? 0) - surplus));
 }
 
 /** Bring the ship into line with her rulings: the groups' numbers, her hands, her rigging, her steering. */
@@ -673,27 +706,23 @@ export function enforce(world: World, v: Vessel): void {
     // The crews thinned by parties made up from the idlers and the hands to spare (T138).
     if (v.parties) makeUpGuns(world, v);
     // At quarters the first lieutenant makes up the crews too few to work their guns (T19), the idlers first (T138).
-    // The hands to spare, less those already drawn to the guns and struck there (struck past a crew's own number).
-    const struck = bill.groups.reduce((n, g) => n + (g.kind === "gun-crew" ? Math.max(0, (r?.out[g.id] ?? 0) - g.men) : 0), 0);
     const party = partyOf(v, GUN_CREWS);
     const idlers = idlersLeft(v) + (party?.from.idlers ?? 0);
     const surplus = surplusLeft(v) + (party?.from.surplus ?? 0);
     // With the captain's leave (T82), the marines and the sail trimmers past the hands to spare too: those not struck or
     // in another party.
-    const free = (id: string, most: number) => Math.max(0, most - (r?.out[id] ?? 0) - (menAway(v, id) - (party?.from[id] ?? 0)));
-    const menOf = (id: string) => bill.groups.find((g) => g.id === id)?.men ?? 0;
-    const marines = st.hands?.marines ? free("marines", menOf("marines")) : 0;
-    const trimmersMen = menOf("sail-trimmers");
-    const trimmers = st.hands?.trimmers ? free("sail-trimmers", Math.floor(trimmersMen * TRIMMERS_TO_GUNS) - Math.floor(trimmersMen * SURPLUS_SHARE)) : 0;
-    const spare = idlers + surplus + marines + trimmers - struck;
+    const marines = st.hands?.marines ? atHome(v, "marines") + (party?.from.marines ?? 0) : 0;
+    const trimmers = st.hands?.trimmers ? trimmersToGuns(v, surplus) : 0;
+    const spare = idlers + surplus + marines + trimmers;
     const made = atQuarters(world, v) ? makeUpCrews(v, gone, spare) : null;
-    // The party holds the hands at the guns and those struck there: gone from the spare either way. The idlers go first
-    // (T138), then the hands to spare, then the marines, then the sail trimmers.
-    const drawn = (made?.spare ?? 0) + struck;
+    // The party holds the hands at the guns: the idlers go first (T138), then the hands to spare, then the marines, then the
+    // sail trimmers. Those struck there are gone from it (`strikeMan`), and from what is left to draw.
+    const drawn = made?.spare ?? 0;
     const fromIdlers = Math.min(drawn, idlers), fromSurplus = Math.min(drawn - fromIdlers, surplus);
     const fromMarines = Math.min(drawn - fromIdlers - fromSurplus, marines);
     const fromTrimmers = Math.min(drawn - fromIdlers - fromSurplus - fromMarines, trimmers);
     if (drawn || party) setGunCrewsDraft(world, v, fromSurplus, { idlers: fromIdlers, marines: fromMarines, "sail-trimmers": fromTrimmers });
+    if (made) st.lent = lentFrom(made.lent, { idlers: fromIdlers, surplus: fromSurplus, marines: fromMarines, "sail-trimmers": fromTrimmers }); else delete st.lent;
     if (made) st.madeUp = made.men; else delete st.madeUp;
     if (made?.silent.length) st.silent = made.silent; else delete st.silent;
     for (const g of bill.groups) if (g.kind === "gun-crew") {
@@ -707,7 +736,10 @@ export function enforce(world: World, v: Vessel): void {
   const outT = v.nerve ? trimmers - (trimmers - gone("sail-trimmers")) * nerveWork(v.nerve, "sail-trimmers") : gone("sail-trimmers");
   // Flagging trimmers work the braces slower, as flagging gunners serve the guns (the coordinator's default, 2026-12-19).
   // The people below for a disguise (T120): a dozen hands work her sails.
-  const share = (trimmers > 0 ? ((trimmers - outT) / trimmers) * nerveSkill(v.nerve, "sail-trimmers") : 1) * (v.disguise?.below ? BELOW_HANDS : 1);
+  // The hands to spare struck thin nothing (SURPLUS_SHARE) while there are still as many left as her sails need (T297).
+  const spareOut = r?.out.surplus ?? 0, needed = trimmers - Math.floor(trimmers * SURPLUS_SHARE);
+  const left = spareOut ? Math.min((trimmers - outT) / trimmers, Math.max(0, trimmers - outT - spareOut) / needed) : (trimmers - outT) / trimmers;
+  const share = (trimmers > 0 ? left * nerveSkill(v.nerve, "sail-trimmers") : 1) * (v.disguise?.below ? BELOW_HANDS : 1);
   if (share < 1) v.ship.crew.hands = Math.max(0.1, share);
   else delete v.ship.crew.hands;
   if (!r) return;
@@ -778,6 +810,11 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     if (id === world.ships[0]!.id) out.ours.push(e);
     else { const list = out.aboard.get(id) ?? []; list.push(e); out.aboard.set(id, list); }
   };
+  // Men drawn to work or sent back since the last step: at their new places before the shot is ruled (T297).
+  for (const id of new Set(struck.filter((e) => e.type === "ShotStruck").map((e) => e.data?.target))) {
+    const v = world.ships.find((x) => x.id === id);
+    if (v?.parties || v?.guns?.lent) enforce(world, v);
+  }
   const byShip = new Map<Vessel, Ruling[]>();
   for (const e of struck) {
     if (e.type !== "ShotStruck") continue;
@@ -889,7 +926,10 @@ export function liftRulings(world: World, v: Vessel): boolean {
   delete v.ship.crew.hands;
   if (v.guns) {
     for (const s of Object.values(v.guns.state)) if (!s.overboard) delete s.dismounted; // a gun over the side stays gone
-    if (v.guns.men) for (const id of Object.keys(r.out)) delete v.guns.men[id];
+    if (v.guns.men) for (const id of [...Object.keys(r.out), ...Object.keys(v.guns.madeUp ?? {})]) delete v.guns.men[id];
+    delete v.guns.madeUp;
+    delete v.guns.lent;
+    delete v.guns.silent;
   }
   delete v.rulings;
   void world;

@@ -8,7 +8,7 @@ import { billFor } from "../crew/quarter-bill.ts";
 import { gunsWait } from "./boarding.ts";
 import { casualtiesOf, noteStruck } from "./damage.ts";
 import { armedEnemy } from "./enemies.ts";
-import { menAway } from "./parties.ts";
+import { menAt, strikeMan } from "./parties.ts";
 import { atQuarters, enemiesInSight } from "./quarters.ts";
 import { gapBetween } from "./solids.ts";
 import type { GameEvent } from "./types.ts";
@@ -34,8 +34,8 @@ export function hitShare(gap: number): number {
 
 /** Those of her people who stand on the open deck, by group: the guns' crews too in a ship with no deck above them. */
 function onDeck(v: Vessel): [string, number][] {
-  const spar = (v.cls.armament ?? []).some((g) => g.deck !== "upper"), out = v.rulings?.out ?? {};
-  return billFor(v.cls).groups.filter((g) => g.kind !== "gun-crew" || !spar || !g.id.startsWith("upper")).map((g) => [g.id, Math.max(0, g.men - (out[g.id] ?? 0) - menAway(v, g.id))]);
+  const spar = (v.cls.armament ?? []).some((g) => g.deck !== "upper");
+  return billFor(v.cls).groups.filter((g) => g.kind !== "gun-crew" || !spar || !g.id.startsWith("upper")).map((g) => [g.id, menAt(v, g.id)]);
 }
 
 const muskets = (v: Vessel): number => onDeck(v).find(([id]) => id === "marines")?.[1] ?? 0;
@@ -71,7 +71,7 @@ export function stepMusketry(world: World, dt: number): GameEvent[] {
       const who = onDeck(near.o).filter(([, men]) => men > 0);
       if (!who.length) break;
       const [id] = who[st.dice.weighted(who.map(([, men]) => men))]!, r = casualtiesOf(near.o);
-      r.out[id] = (r.out[id] ?? 0) + 1;
+      strikeMan(near.o, r.out, id);
       noteStruck(world, near.o, 1);
       hitAtRopes(world, near.o, st.dice);
     }

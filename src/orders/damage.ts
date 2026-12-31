@@ -15,6 +15,8 @@ import * as Maths from "../core/maths.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { Rng } from "../core/rng.ts";
 import { numberWords } from "../core/words.ts";
+import { billFor } from "../crew/quarter-bill.ts";
+import { menAt, partyOf, strikeMan, strikeOf } from "./parties.ts";
 import { armedEnemy } from "./enemies.ts";
 import { reachOf } from "./tactics.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
@@ -174,6 +176,19 @@ export function noteStruck(world: World, v: Vessel, men: number): void {
     else r.wounded = (r.wounded ?? 0) + 1;
   }
   if (men > 0) r.harmed = world.t;
+}
+
+/**
+ * So many of her men lost out of a party (a boat's crew), counted out where they were drawn from, so that they do not come back
+ * to it (T297). A boat manned by the watch has no party while she is away: they are taken from where most men are.
+ */
+export function loseFrom(v: Vessel, party: string, men: number): void {
+  const out = casualtiesOf(v).out;
+  for (let i = 0; i < men; i++) {
+    if (strikeOf(partyOf(v, party), out)) continue;
+    const most = billFor(v.cls).groups.reduce((a, b) => (menAt(v, b.id) > menAt(v, a.id) ? b : a));
+    strikeMan(v, out, most.id);
+  }
 }
 
 /** The rulings just made on her, noted as findings to be told. */

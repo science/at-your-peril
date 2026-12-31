@@ -48,13 +48,13 @@ import type { ShipClass } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { roundVessels, type Clearing } from "./clear-way.ts";
-import { ALONGSIDE_GAP, boatName, boatOfficerName, boatVessel, crewToPut, FIRST_CUTTER, HAUL_IN, prizeCrewFor, prizeMenOf } from "./boats.ts";
+import { ALONGSIDE_GAP, boatName, boatOfficerName, boatParty, boatVessel, crewToPut, FIRST_CUTTER, HAUL_IN, prizeCrewFor, prizeMenOf } from "./boats.ts";
 import {
   answerTo, executeHoist, GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, MOST_POINTS, NOTICE_TIME, numberFor, READ_TIME,
   signalFor, type Hoist, type Signal,
 } from "./signals.ts";
 import type { GameEvent } from "./types.ts";
-import { casualtiesOf } from "./damage.ts";
+import { casualtiesOf, loseFrom } from "./damage.ts";
 import { prizesInHand, stepFlags, type PrizeStep } from "./prizes.ts";
 import { struckState } from "./struck-known.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -1079,7 +1079,11 @@ export function swampBoat(world: World, boat: Vessel): Said[] {
   const dice = rngOf(world, boat);
   let lost = 0;
   for (let i = 0; i < boat.cls.complement; i++) if (dice.chance(MAN_LOST, "man lost from a swamped boat")) lost++;
-  if (lost) casualtiesOf(ours(world)).killed += lost;
+  if (lost) {
+    casualtiesOf(ours(world)).killed += lost;
+    // Gone from their stations too (T297); with the umpires, `out` is the men they rule out, and these are counted by themselves.
+    if (world.damage === "real") loseFrom(ours(world), boatParty(boat.id), lost);
+  }
   for (const h of hoistsOf(boat)) if (h.kind === "signal") haulDown(world, h);
   delete o.signal;
   delete o.signalled;

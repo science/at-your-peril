@@ -50,6 +50,80 @@ export function menAway(v: Vessel, group: string): number {
   return n;
 }
 
+/**
+ * The men lent out of a group of the quarter bill under a name of their own: the hands to spare are sail trimmers, and the
+ * idlers are of the officers' group. They are counted by these names in a party (`from`) and among the struck (`out`).
+ */
+const LENT_AS: Record<string, string> = { "sail-trimmers": "surplus", officers: "idlers" };
+
+/** The men of a group in every party, whoever fills their places. */
+const inParties = (v: Vessel, id: string): number => (v.parties ?? []).reduce((n, p) => n + (p.from[id] ?? 0), 0);
+/** The men of this gun crew who are at other crews' guns (`lent`, rulings.ts `enforce`); the marines and the rest lent are in the party GUN_CREWS. */
+const atOtherGuns = (v: Vessel, id: string): number =>
+  v.guns?.lent && billFor(v.cls).groups.find((g) => g.id === id)?.kind === "gun-crew" ? Object.values(v.guns.lent).reduce((n, from) => n + (from[id] ?? 0), 0) : 0;
+
+/** The men put into a gun crew in place of men away in a party (T138). */
+const filling = (v: Vessel, crew: string): number => partyOf(v, MADE_UP)?.fills?.[crew] ?? 0;
+
+/** The men of a group fit and in no party: at their own station, or gun crews' men at another crew's guns. */
+function ownOf(v: Vessel, id: string): number {
+  const out = v.rulings?.out ?? {}, as = LENT_AS[id];
+  return Math.max(0, (billFor(v.cls).groups.find((g) => g.id === id)?.men ?? 0) - (out[id] ?? 0) - inParties(v, id) - (as ? (out[as] ?? 0) + inParties(v, as) : 0));
+}
+
+/**
+ * A man is in one place (T297): the men at a group's station now, fit, but for any lent to it by others too few to work
+ * their guns (`lentTo`): none of those gone from it to a party or to another crew's guns.
+ */
+export const atHome = (v: Vessel, id: string): number => Math.max(0, ownOf(v, id) + filling(v, id) - atOtherGuns(v, id));
+
+/** The men lent to a gun crew too few to work its gun (T19). */
+const lentTo = (v: Vessel, crew: string): number => Object.values(v.guns?.lent?.[crew] ?? {}).reduce((n, x) => n + x, 0);
+
+/** The men who stand at a group's station now, its own and those lent to it: whom a shot there can strike (rulings.ts). */
+export const menAt = (v: Vessel, id: string): number => atHome(v, id) + lentTo(v, id);
+
+/** One fewer in a party of the men counted there as `id`. */
+function leaves(p: Party | undefined, id: string): void {
+  if (p?.from[id]) p.from[id]!--;
+}
+
+/** A man of this group struck, wherever he stood: its own, or a hand filling the place of one of its men away in a party. */
+function struckOf(v: Vessel, out: Record<string, number>, id: string): void {
+  const made = partyOf(v, MADE_UP);
+  let home = id;
+  if (ownOf(v, id) <= 0 && made?.fills?.[id]) {
+    made.fills[id]!--;
+    home = made.from.idlers ? "idlers" : "surplus";
+    leaves(made, home);
+  }
+  out[home] = (out[home] ?? 0) + 1;
+}
+
+/**
+ * One man of those at a group's station struck (T297), and counted out where he belongs: a crew's own first, then the
+ * hands filling the places of men away, then those lent to it. Whoever he is, he is gone from the party or the crew that lent
+ * him too, so he is not to be struck, or sent anywhere, again. False if nobody is there.
+ */
+export function strikeMan(v: Vessel, out: Record<string, number>, id: string): boolean {
+  if (atHome(v, id) > 0) { struckOf(v, out, id); return true; }
+  const lent = v.guns?.lent?.[id], home = lent && Object.keys(lent).find((h) => lent[h]! > 0);
+  if (!lent || !home) return false;
+  lent[home]!--;
+  leaves(partyOf(v, GUN_CREWS), home);
+  struckOf(v, out, home);
+  return true;
+}
+
+/** One man of a party lost, and counted out where he belongs. False if the party has none of the quarter bill's men. */
+export function strikeOf(p: Party | undefined, out: Record<string, number>): boolean {
+  const home = p && Object.keys(p.from).find((h) => h !== "watch" && p.from[h]! > 0);
+  if (!home) return false;
+  leaves(p, home);
+  out[home] = (out[home] ?? 0) + 1;
+  return true;
+}
+
 /** A gun crew's place along her deck: its aftmost gun's number (they rise from the bow). */
 const aftOf = (cls: ShipClass, g: { guns?: string[] }) => Math.max(...(g.guns ?? []).map((id) => cls.armament?.find((x) => x.id === id)?.number ?? 0));
 
@@ -72,7 +146,7 @@ export function drawParty(world: World, v: Vessel, id: string, men: number, from
     take = {};
     let need = men;
     for (const g of billFor(v.cls).groups.filter((x) => x.kind === "sail-trimmers")) {
-      const n = Math.min(need, Math.max(0, g.men - (out[g.id] ?? 0) - menAway(v, g.id)));
+      const n = Math.min(need, atHome(v, g.id));
       if (n > 0) { take[g.id] = n; need -= n; }
     }
   }
@@ -151,7 +225,7 @@ export const IDLER_SHARE = 1 / 3;
 /** The idlers at quarters who could go to the guns and are not there yet (recorded as "idlers", no quarter-bill group). */
 export function idlersLeft(v: Vessel): number {
   const officers = billFor(v.cls).groups.filter((g) => g.kind === "officers").reduce((n, g) => n + g.men, 0);
-  return Math.max(0, Math.floor(officers * IDLER_SHARE) - menAway(v, "idlers"));
+  return Math.max(0, Math.min(Math.floor(officers * IDLER_SHARE) - (v.rulings?.out.idlers ?? 0) - menAway(v, "idlers"), atHome(v, "officers")));
 }
 
 /**
@@ -209,7 +283,7 @@ export const SURPLUS_SHARE = 1 / 3;
 /** The hands to spare not yet in a party: at quarters only (not at quarters, the watch does the work). */
 export function surplusLeft(v: Vessel): number {
   const trimmers = billFor(v.cls).groups.filter((g) => g.kind === "sail-trimmers").reduce((n, g) => n + g.men, 0);
-  return Math.max(0, Math.floor(trimmers * SURPLUS_SHARE) - menAway(v, "surplus"));
+  return Math.max(0, Math.min(Math.floor(trimmers * SURPLUS_SHARE) - (v.rulings?.out.surplus ?? 0) - menAway(v, "surplus"), atHome(v, "sail-trimmers")));
 }
 
 /**
@@ -242,7 +316,7 @@ export function trimmersFree(v: Vessel): number {
   const groups = billFor(v.cls).groups.filter((g) => g.kind === "sail-trimmers");
   const all = groups.reduce((n, g) => n + g.men, 0);
   const away = groups.reduce((n, g) => n + menAway(v, g.id), 0);
-  return Math.max(0, Math.floor(all * TRIMMERS_TO_GUNS) - Math.floor(all * SURPLUS_SHARE) - away);
+  return Math.max(0, Math.min(Math.floor(all * TRIMMERS_TO_GUNS) - Math.floor(all * SURPLUS_SHARE) - away, atHome(v, "sail-trimmers") - surplusLeft(v)));
 }
 
 /**
@@ -300,7 +374,7 @@ export function drawIdlers(world: World, v: Vessel, id: string, men: number): nu
 /** Draw up to `men` of the marines not struck or at other work to the party doing `id` (T138); how many came. */
 export function drawMarines(world: World, v: Vessel, id: string, men: number): number {
   const g = billFor(v.cls).groups.find((x) => x.kind === "marines");
-  const n = g ? Math.min(men, Math.max(0, g.men - (v.rulings?.out[g.id] ?? 0) - menAway(v, g.id))) : 0;
+  const n = g ? Math.min(men, atHome(v, g.id)) : 0;
   if (n <= 0) return 0;
   const parties = (v.parties ??= []);
   let p = parties.find((x) => x.id === id);
