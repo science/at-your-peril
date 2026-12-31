@@ -9,6 +9,7 @@ import * as Maths from "../core/maths.ts";
 import { deckFightAnswer } from "./boarding-deck.ts";
 import { boatGunAnswer } from "./boat-gun-deck.ts";
 import { hurtAshore, soundFirst } from "../present/wounded-words.ts";
+import { herHand, surgeonTold } from "../present/word-passed-words.ts";
 import { patrolVessel } from "../orders/patrol.ts";
 import { broughtBack, onErrand, errandBoat, PER_HEAD } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
@@ -1602,6 +1603,7 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "turn-away") return [world.officers.findings.some((f) => f.kind === "rake-coming") ? "I've no turn to clear us of it, sir. Give me a course, and I'll turn her." : "There's nobody raking us just now, sir. Give me a course, and I'll turn her."]; // raked, it is the answer to his offer (session.ts)
   if (order.kind === "rock-light") return [rockWords(order.mill ? (world.channel ? "asked" : "none") : askRockLight(world), order.mill)];
   if (order.kind === "sound-first") return [soundFirst(world)];
+  if (order.kind === "word") return [order.to === "surgeon" ? surgeonTold(world) : herHand(world)];
   if (order.kind === "meet-outside") return [meetOutsideWords(world, meetOutside(world))];
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
   if (order.kind === "lay-off") return [layOffAnswer(world, order)];

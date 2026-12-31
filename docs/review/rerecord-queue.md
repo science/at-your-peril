@@ -23,7 +23,10 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
-Only the prototypes, whose verbs wait until the user joins them to a mission.
+**A word passed (2026-12-31), read by the lexicon.** Intent `{ kind: "word"; to: "surgeon" | "her-hand" }`: the surgeon told to be ready, or the boat's officer to wait for Mademoiselle Corlay's hand. Each does it already, and nothing is changed: he is told how it stands (`src/present/word-passed-words.ts`).
+Read by `src/command/word-passed.ts` (groups `word-surgeon`, `word-her-hand`). Jev: one verb `pass_word`: "Have the surgeon told to be ready for wounded, or the boat's officer told to wait for the young woman's hand before he puts the others ashore: 'warn the surgeon', 'tell him to wait for her hand'", which of the two read from the words. To try: "let the sawbones know there'll be work for him", "nobody else is to leave the boat before she waves".
+
+The rest are the prototypes', whose verbs wait until the user joins them to a mission.
 
 **The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
 
@@ -54,7 +57,7 @@ the three items below and for what the strangers of `mission-1-newcomer.md` and 
 Of the fixture's 730 lines for Jev, by Jev alone, 621 are read right, 82 asked back rightly, 8 asked back wrongly, 19 not made out, and none carried out wrongly. As recorded, one was wrong: "have a word across the water with the hoy" called for her boat; mended in `decide.ts`.
 Of the 41 new lines 36 are right, 4 asked back with the right order among those offered, and one not made out ("heave to and lower the cutter when we are within two cables of the hoy": an order that waits on a distance, which the game has not).
 Only the commands were asked again: the letter, the captain's own words and the replies to officers do not read the verbs' descriptions, and their answers stand. Tests: `test/command/taught-plain.test.ts`.
-- **No such order in the game, and asked back:** "tell him to wait for Mademoiselle Corlay's hand" ("Wait for what, sir: the light, the dark, the boat, the tide, or an hour?"); "tell the surgeon to get ready" ("beat to quarters, or see to the repairs?").
+- **Asked back in the run, and read by the lexicon since the same day** (the word passed, above): "tell him to wait for Mademoiselle Corlay's hand" ("Wait for what, sir: the light, the dark, the boat, the tide, or an hour?"); "tell the surgeon to get ready" ("beat to quarters, or see to the repairs?").
 - **Asked, though Jev is sure:** "ram the hoy" (shall I lay her aboard?), "turn to starboard and give her a broadside" (shall I turn whichever way brings the guns to bear?), and a vessel told apart by where she lies or her size with several in sight (which vessel?).
 - **By the lexicon now:** "make for the beach", "get the hook up", "swing her bows through the wind", "haul in some of the sails", "catch that hoy up".
 

@@ -95,6 +95,10 @@ lieutenant passes on her officer's report:
 - "... landed, all four. No one was on the beach to meet them: they went up alone." (a landing
   unannounced, where the friends' light was not answered: met only about one time in three)
 
+`tell him to wait for Mademoiselle Corlay's hand` asks for what the boat's officer does already. She goes up
+the sand by herself, and he keeps the others in the boat till she shows him her hand. If nobody is there to
+meet them there is no hand to wait for, so wait for the light and answer it before you send the boat.
+
 While she is away, `status` gives her errand ("The cutter is away to land the passengers at the
 cove"), whether she is on the beach or coming back, for the ship cannot see which.
 

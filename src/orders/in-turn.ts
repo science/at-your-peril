@@ -40,7 +40,7 @@ const LET_GO = ["let-go", "come-to", "moor"];
 const BOATS = new Set<Intent["kind"]>(["hoist", "boat", "land", "take-off", "embark", "signal-vessel", "guide", "boat-gun"]);
 const GUNS = new Set<Intent["kind"]>(["quarters", "guns", "load", "fire", "aim", "cease-fire", "man-guns", "chasers", "yaw", "boarders", "grapple"]);
 /** Asked or noted, with nothing done in the ship: never waits, and nothing waits for it. */
-const ASKED = new Set<Intent["kind"]>(["ask", "belay", "make-of", "measure", "waypoint", "lay-off", "departure"]);
+const ASKED = new Set<Intent["kind"]>(["ask", "belay", "make-of", "measure", "waypoint", "lay-off", "departure", "word"]);
 /** Orders that stand till he gives another, or that go on beside the rest: nothing waits for them to end. */
 const STANDING = new Set<Intent["kind"]>(["make-sail", "shift-sail", "handle-sail", "keep-speed", "keep-station", "match-course", "discretion"]);
 

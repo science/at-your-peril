@@ -15873,33 +15873,46 @@
       ]
     },
     {
-      "id": "clarify-his-to-wait",
-      "section": "clarify",
+      "id": "word-her-hand",
+      "section": "deck",
       "status": "active",
       "canonical": "tell him to wait for Mademoiselle Corlay's hand",
       "expect": {
-        "kind": "clarify"
+        "kind": "directive",
+        "intent": {
+          "kind": "word",
+          "to": "her-hand"
+        }
       },
-      "lexicon": [],
-      "jev": [
-        "tell him to wait for Mademoiselle Corlay's hand"
+      "lexicon": [
+        "tell him to wait for Mademoiselle Corlay's hand",
+        "tell Mr Lisle to wait for her hand",
+        "keep the others in the boat till she shows her hand"
       ],
+      "jev": [],
       "model": [],
       "service": "land",
       "soldiers": true
     },
     {
-      "id": "clarify-surgeon",
-      "section": "clarify",
+      "id": "word-surgeon",
+      "section": "deck",
       "status": "active",
       "canonical": "tell the surgeon to get ready",
       "expect": {
-        "kind": "clarify"
+        "kind": "directive",
+        "intent": {
+          "kind": "word",
+          "to": "surgeon"
+        }
       },
-      "lexicon": [],
-      "jev": [
-        "tell the surgeon to get ready"
+      "lexicon": [
+        "tell the surgeon to get ready",
+        "warn the surgeon",
+        "have the surgeon stand by",
+        "send word to the surgeon"
       ],
+      "jev": [],
       "model": []
     },
     {

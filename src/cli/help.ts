@@ -1934,7 +1934,7 @@ A ship that has gone ashore is not always lost: help anchor says how to heave he
 off, come back tomorrow (or stand out to sea, given twice) leaves her to your officers.
 ${more("landing.md")}`,
     examples: { orders: ["what do I do now?", "when will they show the light?", "can they see us?", "how close can we get?", "take us to the cove", "turn off the lights", "take us closer", "stay here",
-      "wait for the light", "answer the light", "send the boat", "take us home", "where are the passengers?", "what time is it?", "what's the weather like?"] },
+      "wait for the light", "answer the light", "send the boat", "tell him to wait for her hand", "take us home", "where are the passengers?", "what time is it?", "what's the weather like?"] },
   },
   {
     id: "boat-guns", title: "The boats' guns", aliases: ["swivel", "swivels", "boat gun", "launch's carronade"],
@@ -2693,6 +2693,7 @@ The first lieutenant tells you as it happens:
 Ask him at any time:
   how are the people?     away from quarters, what kind of company she is and how they stand
                           toward you; at quarters, which guns stand and which do not
+  warn the surgeon        he is told, and you hear how he stands: it calls nobody to quarters
 
 An enemy beaten lifts them; men gone below come back up. Disengaged two minutes (no man struck,
 no gun within five cables fired) they rest, over an hour. Men who think the world of you hold
@@ -2712,7 +2713,7 @@ his second taking the deck. Her boarders won't cross with half her people below;
 yours below, she takes you for beaten. Within three cables the first lieutenant sees it all.
 
 ${more("nerve.md")}`,
-    examples: { orders: ["how are the people?"], commands: ["lay the hatches", "give them a cheer", "send a midshipman to the forward guns", "nail the colours to the mast"] },
+    examples: { orders: ["how are the people?", "warn the surgeon"], commands: ["lay the hatches", "give them a cheer", "send a midshipman to the forward guns", "nail the colours to the mast"] },
   },
   {
     id: "collision", title: "Ships that run aboard of each other (--boarding)", aliases: ["collisions", "ramming", "fall aboard", "foul", "lash", "lashing", "cut clear"],

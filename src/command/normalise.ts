@@ -26,7 +26,7 @@ const ROLES: Record<string, Role> = {
 const ADDRESS = "(master gunner|gunnery officer|gunnery lieutenant|first lieutenant|officer of the watch|signal midshipman|midshipman|master|helmsman|quartermaster|lieutenant|gunner|boatswain|bosun|mr\\.? [a-z]+|mister [a-z]+)";
 const LEADING = new RegExp(`^${ADDRESS}\\s*,\\s*`, "i");
 const TRAILING = new RegExp(`\\s*,\\s*${ADDRESS}\\s*[.!?]*$`, "i");
-const TOLD = new RegExp(`^(?:tell|order|have|ask|get|pass the word to)\\s+(?:the\\s+)?${ADDRESS}\\s+(?:to\\s+)?`, "i");
+const TOLD = new RegExp(`^(?:tell|order|have|ask|get|pass the word to)\\s+(?!mr\\.?\\s+rennie\\b)(?:the\\s+)?${ADDRESS}\\s+(?:to\\s+)?`, "i");
 
 const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
 const OPENERS = /^(very well|now then|right then|well then|right(?! (?:a (?:bit|little|touch)|\d+ (?:points?|degrees?))\b)|(?:ok|okay|alright|oh|actually|on second thoughts?|no wait|i(?:'ve| have) changed my mind)(?= (?!about\b)\S))\b/;

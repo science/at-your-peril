@@ -26,6 +26,7 @@ import { normalise } from "./normalise.ts";
 import { MEET_OUTSIDE } from "./meet-outside.ts";
 import { readRockLight } from "./rock-words.ts";
 import { readSoundFirst } from "./hurt-words.ts";
+import { readWordPassed } from "./word-passed.ts";
 import { readGuideWords } from "./guide-words.ts";
 import { moorFound, readMoor } from "./coming-to-words.ts";
 import { canonicalSails } from "../ship/groups.ts";
@@ -1993,6 +1994,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (TURN_AWAY.test(said)) return { kind: "turn-away" };
   const first = readSoundFirst(said, ctx);
   if (first) return first;
+  const word = readWordPassed(said, ctx);
+  if (word) return word;
   const rock = readRockLight(said, ctx);
   if (rock) return rock;
   if (said === MEET_OUTSIDE) return { kind: "meet-outside" };

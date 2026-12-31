@@ -23,6 +23,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Fire held sounds like a refusal** (`holdsFire`): let past the check on negations only for an order whose reading keeps the holding. `fire_broadside`, `fire_chasers` and `engage` do not keep "till we're close", so there he is asked; else she would fire at once.
 - **Found and mended:** "weigh anchor, then give me a shout as the two marks line up" weighed and dropped the rest in silence, the shout being taken for a word to the officer (`ASIDE`, `free-words.ts`). To be told of marks in line or of a bearing is an order (`OF_THE_MARKS`).
 - **One part of a line joined by "then"** that the lexicon reads whole by itself is not asked of Jev (`interpret.ts`).
+- **A word passed** (`{ kind: "word" }`; `src/command/word-passed.ts`, `src/present/word-passed-words.ts`; tests `test/orders/word-passed.test.ts`): "tell the surgeon to get ready" and "tell him to wait for Mademoiselle Corlay's hand" are answered by how it stands, and change nothing. The hurt on the pilot's beach are not spoken of before M. de Kergoat has told of them. Mr Rennie is not taken for the officer an order is given to (`TOLD`, `normalise.ts`).
 
 ## Each part of an order in its turn, and six plain lines (2026-12-31)
 

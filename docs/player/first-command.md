@@ -495,7 +495,8 @@ officer whose matter it is, when he would know it:
   no armed enemy lies within her guns' reach of you, the action is over, and the surgeon gives his
   count: "Two killed, sir, and five wounded." Ask "how many men have we lost?" at any time: in action
   the first lieutenant gives his rough word, or the surgeon's last count and whether more are down
-  since; after it the surgeon his count. Your letter to the Admiral gives the loss. Men struck in a boat of
+  since; after it the surgeon his count. `warn the surgeon` has him told to be ready, and you hear how he
+  stands; at quarters his place is below already, and it calls nobody else to quarters. Your letter to the Admiral gives the loss. Men struck in a boat of
   yours are in the count too, once it is known aboard: she is seen to be hit within two cables, or lies
   alongside again.
 - **How she looks.** In the fight, with both ships at quarters, the first lieutenant says every ten
