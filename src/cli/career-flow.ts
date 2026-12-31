@@ -27,7 +27,7 @@ import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
 import { dayInHand, inHandLevel, landingSkipped, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
-import { weekDays } from "../exercise/week.ts";
+import { weekOver } from "../exercise/week-three.ts";
 import { countWords } from "../core/words.ts";
 import { councilAt, councilHeard, UNREAD } from "./council-flow.ts";
 import { weekLine, weekLines, weekOpen, type WeekAt, type WeekFlow } from "./week-flow.ts";
@@ -218,10 +218,10 @@ function service(f: CareerFlow): FlowResult {
     // The chart of the bay tells of the day before; what else is told of it is read before the chart is come to.
     const read = !!evening.length && c.service.evening !== flow.week.log.at(-1)?.words;
     if (c.service.evening) { const { evening: _shown, ...rest } = c.service; keep(f, { ...c, service: rest }); }
-    if (flow.week.day > weekDays(flow.week)) return weekEnded(f, evening);
+    if (weekOver(flow.week)) return weekEnded(f, evening);
     // The days that pass by themselves, when what was in hand is done, are told and kept (T260); and the week may be over with them.
-    const lines = weekLines(flow), over = flow.week.day > weekDays(flow.week);
-    if (flow.week.day !== c.service.week.day) { keep(f, weekKept(f.career!, flow.week)); flow.career = f.career!; }
+    const lines = weekLines(flow), over = weekOver(flow.week);
+    if (flow.week.day !== c.service.week.day || flow.week.hours) { keep(f, weekKept(f.career!, flow.week)); flow.career = f.career!; }
     return over ? weekEnded(f, [...title, ...evening, ...lines]) : after([...title, ...evening], { lines }, read);
   }
   f.stage = { kind: "done" };
@@ -501,7 +501,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
         f.stage = { kind: "done" };
         return r;
       }
-      if (st.flow.week.day <= weekDays(st.flow.week)) { f.stage = { kind: "done" }; return r; }
+      if (!weekOver(st.flow.week)) { f.stage = { kind: "done" }; return r; }
       return weekEnded(f, r.lines);
     }
     case "done":

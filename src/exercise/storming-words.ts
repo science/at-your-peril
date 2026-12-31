@@ -14,7 +14,7 @@ import { goneOf, marinesWords } from "./lost-men.ts";
 import { MARINES_LENT } from "./promises.ts";
 import { costApart, deadOf, partyOf, THEIR_OFFICER } from "./royalists.ts";
 import { is, only, pruned, toldOf, type Numbers } from "./night-book.ts";
-import { ashore, byDaylight, comesOf, didOf, landedIn, LANDS, lostAshoreBy, moonUp, plansOf, signOf, strays, waterOff, type LandingHour, type RaidCame, type RaidNight, type RaidPlan, type RaidSign } from "./storming.ts";
+import { ashore, byDaylight, comesOf, didOf, hoursOf, landedIn, lostAshoreBy, moonUp, plansOf, signOf, strays, waterOff, type LandingHour, type RaidCame, type RaidNight, type RaidPlan, type RaidSign } from "./storming.ts";
 import { BATTERY_PLACES } from "./week-bay.ts";
 import { hoursWords } from "./week-chart.ts";
 
@@ -80,13 +80,15 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   ];
   /** The marines that he was lent for this service (interlude.ts): seen as they go, and heard of when they are back. They are told off among the seventy, and alter nothing in the table; but those of them who fall are Sir Edmund's, and are named (lost-men.ts), and only those who are left go in again. */
   const { marines = 0, corporal } = company.lent ?? {}, sergeant = corporal ? "corporal" : "sergeant", redcoats = marines < MARINES_LENT ? `marines, ${numberWords(marines)} of them now,` : "marines";
+  /** In a week by hours (T290) the hour is settled when they sit down to it, and the ship lies off the place in the dark. */
+  const set = n.at !== undefined, laid = set ? "under the lamp, with the stern windows covered, for the ship is close in with the land" : "by three in the afternoon, while there is still daylight to read it by";
   // Where they land, and so how far they walk.
   moments.beach = {
     shows: "battery-chart",
     lines: [
-      line(theirs ? t(`You have the chart of ${where} spread out by three in the afternoon, while there is still daylight to read it by, and ${one} has brought a list of the names of his own people, with a number at the foot of it for ${K}'s, whose names he has not tried to spell.`,
+      line(theirs ? t(`You have the chart of ${where} spread out ${laid}, and ${one} has brought a list of the names of his own people, with a number at the foot of it for ${K}'s, whose names he has not tried to spell.`,
         `${One} brings his list again, written out afresh, with ${K} behind him, and ${M} unrolls the chart of ${where} and stands the inkwell on the corner that will not lie flat.`)
-        : t(`You have the chart of ${where} spread out by three in the afternoon, while there is still daylight to read it by, and ${one} has brought a list of seventy names with a line ruled under the fiftieth.`,
+        : t(`You have the chart of ${where} spread out ${laid}, and ${one} has brought a list of seventy names with a line ruled under the fiftieth.`,
         `${One} brings his list of seventy names again, written out afresh, and ${M} unrolls the chart of ${where} and stands the inkwell on the corner that will not lie flat.`)),
       line(theirs ? t(`"${cap(numberWords(party.ours))} of ours to land, sir, and ${countWords(theirs)} of ${K}'s," he says, "and another twenty of our own to sit in the last boat alongside with their muskets, in case you should want them sent."`, `"The same rule, sir: ${numberWords(party.ours)} of ours to go, with ${countWords(theirs)} of ${K}'s, and twenty to be ready," says ${one}.`)
         : t(`"Fifty to land, sir," he says, "and the other twenty to sit in the last boat alongside with their muskets, in case you should want them sent."`, `"The same rule, sir: fifty to go, and twenty to be ready," says ${one}.`)),
@@ -116,9 +118,9 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     lines: [
       line(TIDE[n.battery]!),
       line(n.moon === null ? t(`"There's no moon to walk by, sir, nor for anybody to see them by."`, `"And no moon, sir, to speak of," he says.`) : t(`"They'll have a piece of a moon to walk by, until about ${clock(n.moon)}, and so will anybody who is looking for them."`, `"The moon's up until about ${clock(n.moon)}, so they'll see their way, and be seen."`)),
-      ...BEACHES.map((b) => line(t(`"We'll be ${long(b)} on shore, sir, from the boats to the boats, if nothing goes wrong," says ${one}. "At seven they'll hardly have finished their supper. By midnight I'd hope for nobody awake but the sentry, and at four he'll be half asleep."`, `"Reckon upon ${long(b)}, sir," says ${one}. "As to the hour, the later we are the sleepier they'll be, and the sooner it's day."`), is("beach", NUMBER.beach[b]))),
+      ...BEACHES.map((b) => line(t(`"We'll be ${long(b)} on shore, sir, from the boats to the boats, if nothing goes wrong," says ${one}.${set ? "" : ` "At seven they'll hardly have finished their supper. By midnight I'd hope for nobody awake but the sentry, and at four he'll be half asleep."`}`, `"Reckon upon ${long(b)}, sir," says ${one}.${set ? "" : ` "As to the hour, the later we are the sleepier they'll be, and the sooner it's day."`}`), is("beach", NUMBER.beach[b]))),
     ],
-    says: [{ act: "at-early", words: "At seven o'clock." }, { act: "at-midnight", words: "At midnight." }, { act: "at-late", words: "At four o'clock." }], next: [{ to: "stay" }],
+    says: set ? [{ act: `at-${hoursOf(n)[0]!}`, words: `${cap(clock(n.at!))}, then, as we settled it.` }] : [{ act: "at-early", words: "At seven o'clock." }, { act: "at-midnight", words: "At midnight." }, { act: "at-late", words: "At four o'clock." }], next: [{ to: "stay" }],
   };
   const water = (h: LandingHour, beach: RaidPlan["beach"]): string => {
     const w = waterOff(n, { hour: h, beach });
@@ -132,7 +134,7 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   // What else there is to be said of the hour that he has named: that they will walk home by daylight, and that she will be late at the cove.
   const ofTheHour: Line[] = [
     ...toldOf(NUMBER, plans, (p) => [byDaylight(n, p) ? t(`"It'll be getting light before we're off, sir," says ${one}, "and we'll look very plain on that hillside."`, `"That's a daylight walk home, sir, I ought to say," says ${one}.`) : null]),
-    ...(home ? HOURS.filter((h) => home.late.includes(h)).map((h) => line(`"And from ${where} it's ${hoursWords(home.hours)} back to the cove, sir," says ${M}. "If they go in at that hour we'll not be there for the light tomorrow."`, is("hour", NUMBER.hour[h]))) : []),
+    ...(home ? HOURS.filter((h) => home.late.includes(h) && hoursOf(n).includes(h)).map((h) => line(`"And from ${where} it's ${hoursWords(home.hours)} back to the cove, sir," says ${M}. "If they go in at that hour we'll not be there for the light tomorrow."`, is("hour", NUMBER.hour[h]))) : []),
   ];
 
   // Who is left with the boats.
@@ -170,7 +172,7 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   };
 
   // They go; and from the ship there is a wall to look at.
-  const leaves = (h: LandingHour) => `half past ${{ early: "six", midnight: "eleven", late: "three" }[h]}`;
+  const leaves = (h: LandingHour) => set ? clock(n.at! - 0.5) : `half past ${{ early: "six", midnight: "eleven", late: "three" }[h]}`;
   moments.away = {
     shows: "battery-away",
     lines: [

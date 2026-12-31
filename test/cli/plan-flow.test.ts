@@ -1,0 +1,84 @@
+/** The week by hours at the terminal (docs/design/the-weeks-plan-as-built.md; T290, WP3): the plan laid off in words, altered, and carried out; and the same for the chart's page. */
+import { describe, expect, it } from "vitest";
+import { openWeek, weekLine, weekLines, weekOpen, type WeekFlow } from "../../src/cli/week-flow.ts";
+import { readPlan } from "../../src/cli/plan-said.ts";
+import { weekChart } from "../../src/exercise/week-chart.ts";
+import { royalistsOf } from "../../src/exercise/royalists.ts";
+import { lay } from "../../src/exercise/week-legs.ts";
+import { endOf, type Leg } from "../../src/exercise/week-hours.ts";
+
+const WSW = { from: 247, force: 4 };
+/** Seed 3 with a hundred and twenty soldiers, and the wind held where the user had it on his first morning. */
+function open(seed = 3): { flow: WeekFlow; lines: string[] } { const r = openWeek(seed, { hours: true, royalists: royalistsOf(120) }); r.flow.week.weather = r.flow.week.weather.map(() => ({ ...WSW })); return r; }
+const text = (l: string[]) => l.join(" ").replace(/\s+/g, " ");
+const say = (flow: WeekFlow, line: string) => text(weekLine(flow, line).lines);
+const kinds = (flow: WeekFlow) => flow.week.hours!.legs.map((l) => l.kind);
+
+describe("what is typed at the plan", () => {
+  const { flow } = open(); lay(flow.week, { kind: "sail", to: "saint-quay" }); // there late in the evening
+  const read = (s: string) => readPlan(flow.week, weekChart(flow.week), s), legs = (s: string): Leg[] => { const o = read(s); return o?.do === "lay" ? o.legs : []; };
+  it.each<[string, Leg[]]>([
+    ["land for 4 hours", [{ kind: "land", district: "saint-quay", battery: "saint-quay", allow: 4 }]],
+    ["land at Bréhat for three hours and a half", [{ kind: "land", district: "brehat", battery: "brehat", allow: 3.5 }]],
+    ["raid Bréhat after dark", [{ kind: "sail", to: "brehat" }, { kind: "wait", until: "dark" }, { kind: "land", district: "brehat", battery: "brehat" }]],
+    ["wait till the light goes", [{ kind: "wait", until: "dusk" }]], ["wait until first light", [{ kind: "wait", until: "light" }]], ["wait for the moon to set", [{ kind: "wait", until: "moon" }]], ["stand off till the tide serves", [{ kind: "wait", until: "tide" }]],
+    ["look at the beach at Erquy from close in", [{ kind: "look", district: "erquy", from: "near" }]], ["look at the landing", [{ kind: "look", district: "saint-quay", from: "far" }]],
+    ["look into Binic", [{ kind: "harbour", district: "saint-quay", harbour: "binic" }]], ["show her off Fréhel", [{ kind: "show", district: "frehel" }]], ["back to the cove", [{ kind: "home" }]], ["lie in the offing", [{ kind: "sail", to: "offing" }]],
+  ])("%s", (s, want) => expect(legs(s)).toEqual(want));
+  it("an hour is the next one of that name after the plan's end", () => {
+    expect(legs("wait till half past nine at night")).toEqual([{ kind: "wait", until: { at: 21.5 } }]); expect(legs("wait till 4 am")).toEqual([{ kind: "wait", until: { at: 28 } }]); expect(legs("land at midnight")[0]).toEqual({ kind: "wait", until: { at: 24 } });
+    expect(legs("wait till noon on Friday")).toEqual([{ kind: "wait", until: { at: 60 } }]); expect(legs("sail to Bréhat by 3 pm")).toEqual([{ kind: "sail", to: "brehat", by: 39 }]);
+  });
+  it("legs are rubbed out and altered by their numbers", () => {
+    expect(read("rub out")).toEqual({ do: "rub", n: "last" }); expect(read("rub out leg 2")).toEqual({ do: "rub", n: 2 }); expect(read("rub it all out")).toEqual({ do: "rub", n: "all" });
+    expect(read("allow 3½ hours")).toEqual({ do: "allow", hours: 3.5 }); expect(read("allow 5 hours for 4")).toEqual({ do: "allow", hours: 5, n: 4 }); expect(read("wait till dark before 1")).toMatchObject({ before: 1 });
+  });
+});
+
+describe("the week by hours, played", () => {
+  it("goes upwind, stands off till the dark, looks at the landing by daylight, waits, lands, and goes home", () => {
+    const { flow, lines } = open(); expect(text(lines)).toContain("Will you lay it off on the chart?"); expect(text(lines)).not.toMatch(/three things|three choices/);
+    expect(say(flow, "sail to saint-quay")).toMatch(/1\. Sail to Saint-Quay\. About [\w -]+ hours, beating to windward\. There at .* in the (dark|half light)/);
+    say(flow, "wait till daylight"); say(flow, "look at the landing"); say(flow, "wait till dark"); expect(say(flow, "land for 4 hours")).toMatch(/5\. Land the party against the battery at Saint-Quay\..*Four hours for it/);
+    expect(kinds(flow)).toEqual(["sail", "wait", "look", "wait", "land"]);
+    let said = say(flow, "go"); expect(said).toMatch(/We lay well out off Saint-Quay/); expect(kinds(flow)).toEqual(["wait", "land"]);
+    said = say(flow, "go"); expect(said).toMatch(/Will you settle with us how it's to be done\?/); expect(flow.week.hours!.at % 24).toBeGreaterThan(17);
+    // Settled, in the cabin: no hour is asked, for it is laid off already.
+    said = say(flow, "1"); expect(said).toContain("THE BATTERY AT SAINT-QUAY"); expect(said).not.toContain("three in the afternoon"); said = say(flow, "1"); expect(said).toMatch(/1\. .* in the (afternoon|evening), then, as we settled it\./); expect(said).not.toContain("At midnight.");
+    for (let i = 0; i < 20 && flow.boats; i++) said = say(flow, "1");
+    expect(flow.week.log.at(-1)).toMatchObject({ choice: { kind: "raid", battery: "saint-quay" }, raid: { settled: true } }); expect(kinds(flow)).toEqual([]);
+    say(flow, "home"); const end = weekLine(flow, "go"); expect(text(end.lines)).toContain("THE WEEK'S END"); expect(end.then).toEqual({ menu: true }); expect(flow.week.hours!.at).toBe(endOf(flow.week));
+  });
+  it("is warned of a landing by daylight when it is laid off, and once more before the boats go, and may stand off till dark", () => {
+    const { flow } = open(); flow.week.station = "saint-quay"; flow.week.hours!.at = 10;
+    expect(say(flow, "land")).toContain("At that hour it is broad day, Captain."); const said = say(flow, "go"); expect(said).toContain("We shall be cut to pieces if we land now."); expect(said).toMatch(/1\. Stand off until it is dark\. 2\. Go in all the same\./);
+    expect(say(flow, "1")).toContain("Will you settle with us"); expect(say(flow, "back")).toContain("THE PLAN"); expect(kinds(flow)).toEqual(["land"]); expect(flow.week.log).toEqual([]);
+  });
+  it("goes in by daylight at his word, and is told what came of it", () => {
+    const { flow } = open(); flow.week.station = "saint-quay"; flow.week.hours!.at = 10; say(flow, "land"); say(flow, "go"); expect(say(flow, "2")).toContain("by daylight"); expect(flow.week.log[0]!.choice.kind).toBe("raid");
+  });
+  it("sends nobody in too much sea, and says why", () => {
+    const { flow } = open(); flow.week.station = "saint-quay"; flow.week.hours!.at = 20; flow.week.weather = flow.week.weather.map(() => ({ from: 247, force: 6 })); say(flow, "land"); expect(say(flow, "go")).toContain("No boat can land on this coast in today's wind"); expect(flow.week.log).toEqual([]); expect(kinds(flow)).toEqual(["land"]);
+  });
+  it("puts a council's plan on the chart in legs", () => {
+    const { flow } = open(); say(flow, "council"); for (let i = 0; i < 40 && flow.sitting; i++) say(flow, "1");
+    if (flow.week.plan) expect(kinds(flow).length).toBeGreaterThan(0);
+  });
+  it("is taken up again as it was left, with what was told last", () => {
+    const { flow } = open(); say(flow, "look at the landing at saint-quay"); say(flow, "wait till daylight before 2"); say(flow, "go"); const kept = JSON.parse(JSON.stringify(flow.week)), again = text(weekLines({ week: kept }));
+    expect(again).toContain("We lay well out off Saint-Quay"); expect(kept).toEqual(JSON.parse(JSON.stringify(flow.week)));
+  });
+});
+
+describe("the plan for the chart's page", () => {
+  it("has the legs, the strip, the line and what may be laid off, each taken as it is sent back", () => {
+    const { flow } = open(); let at = weekOpen(flow)!; expect(at.hours!.hint).toMatch(/^Master: Where are we to go first/); expect(at.hours!.strip.to).toBe(endOf(flow.week));
+    for (const o of ["Sail to Saint-Quay.", "Stand off and wait until daylight.", "Look at the landing at Saint-Quay, from well out.", "Stand off and wait until it is dark."]) { at = weekOpen(flow)!; const all = [...at.hours!.anywhere, ...Object.values(at.hours!.places).flatMap((p) => p.offers)]; expect(all).toContain(o); weekLine(flow, o); }
+    at = weekOpen(flow)!; expect(at.hours!.legs.length).toBe(4); expect(at.hours!.strip.blocks.map((b) => b.work)).toEqual(["sail", "wait", "seen", "wait"]); expect(at.hours!.line.to.length).toBe(1); expect(at.hours!.strip.nights.length).toBeGreaterThan(5);
+    for (const b of at.hours!.strip.blocks) expect(b.to).toBeGreaterThanOrEqual(b.from);
+  });
+  it("changes its key with the plan, and tells of nothing that he cannot know", () => {
+    const { flow } = open(), key = weekOpen(flow)!.key; weekLine(flow, "sail to saint-quay"); expect(weekOpen(flow)!.key).not.toBe(key); expect(JSON.stringify(weekOpen(flow)!.hours)).not.toMatch(/attention|corvette/);
+  });
+  it("is absent in a week of three choices, which plays as it did", () => { const { flow } = openWeek(3); expect(weekOpen(flow)!.hours).toBeUndefined(); expect(flow.week.hours).toBeUndefined(); });
+});

@@ -31,6 +31,7 @@ import { boatsLine, canSettle, openBoats, tonight, whoLeads, type Boats } from "
 import { openingWords } from "../exercise/royalists.ts";
 import { choiceNumber, choicesLeft, isChoice, newsFrom, nextStep, whenDone } from "../exercise/week-three.ts";
 import { passDay, passOn, standDay } from "../exercise/week-between.ts";
+import { hoursLines, planLine, planOpen, type PlanAt } from "./plan-flow.ts";
 import { isStormed } from "../exercise/storming.ts";
 import { pilotsWord } from "../exercise/council-facts.ts";
 import type { SceneAt } from "./scene-server.ts";
@@ -148,9 +149,9 @@ function thereLines(p: ChartPlace, why?: string): string[] {
 }
 
 /** Whoever leads the boats tonight, by his post and his name: the first lieutenant, or whoever has his place while he is away. */
-const hisName = (flow: WeekFlow): string => { const l = whoLeads(flow)[0]!; return l.post === "master's-mate" ? "the master's mate" : `your ${l.post.replace("-", " ")}, ${l.name},`; };
+export const hisName = (flow: WeekFlow): string => { const l = whoLeads(flow)[0]!; return l.post === "master's-mate" ? "the master's mate" : `your ${l.post.replace("-", " ")}, ${l.name},`; };
 /** Who leads the raid on Erquy, left to chance, today. */
-const leads = (flow: WeekFlow) => (firstLieutenantAway(flow.week) ? "the master's mate leads it, with your first lieutenant away from his duty" : `your first lieutenant${flow.firstLieutenant ? `, ${flow.firstLieutenant},` : ""} leads it`);
+export const leads = (flow: WeekFlow) => (firstLieutenantAway(flow.week) ? "the master's mate leads it, with your first lieutenant away from his duty" : `your first lieutenant${flow.firstLieutenant ? `, ${flow.firstLieutenant},` : ""} leads it`);
 
 /** Whether how it is done may be settled with the officers: a vessel cut out, and a raid on any battery but Erquy's. */
 const settles = (c: Choice): boolean => c.kind === "take" || (c.kind === "raid" && isStormed(c.battery));
@@ -182,7 +183,7 @@ const blows = (flow: WeekFlow): boolean => flow.week.weather[flow.week.day - 1]!
 const ROUSES_THE_COVE = "The cove is under that same cape, sir, where we're to take the passengers off. A raid will rouse the whole place, and I'd look to see soldiers on the cliff after it, over the very ground where those people must wait for our boat. They might keep us waiting for the light, or make us go in for them twice. I'd sooner make our noise farther along the coast.";
 
 /** What the first lieutenant has to say of a raid before it is settled, each thing said once, and not if he has said it at the council: that it rouses the cove; and that they are sitting up for her since the last one, and she has been seen nowhere since (week-feint.ts). */
-function forewarned(flow: WeekFlow, c: Extract<Choice, { kind: "raid" }>): string[] {
+export function forewarned(flow: WeekFlow, c: Extract<Choice, { kind: "raid" }>): string[] {
   const { week } = flow, out: string[] = [], raid = sitUpFor(week, c.district);
   if (c.battery === "erquy" && !week.coveTold) { week.coveTold = true; out.push(rousesTheCove(week)); }
   if (raid && week.sittingTold !== raid.day && !(isStormed(c.battery) && whenDone(week, c)?.day === 0 && blows(flow))) {
@@ -216,7 +217,7 @@ function raidAsked(flow: WeekFlow, c: Extract<Choice, { kind: "raid" | "take" }>
 }
 
 /** Before the evening's report of a raid left to chance: who led it, and that it was not one he played. */
-function chanceNote(flow: WeekFlow, l: DayLog): string | undefined {
+export function chanceNote(flow: WeekFlow, l: DayLog): string | undefined {
   // What he settled himself, he has just seen; what he left to them, he is told who did.
   const did = l.night ?? l.raid, his = l.led === "master's-mate" ? "The master's mate" : `Your ${l.led?.replace("-", " ")}, ${(flow.career?.people ?? PELICAN_PEOPLE).find((p) => p.role === l.led)?.short},`;
   if (did) return did.settled ? undefined : `(${his} led ${l.night ? "the boats in" : `the raid on ${BATTERY_NAMES[(l.choice as { battery: string }).battery]}`}, in his own way. You were aboard your ship.)`;
@@ -264,11 +265,13 @@ export interface WeekAt {
   /** What was settled, on the chart: the place it is done at, if at one, and the thing as it is offered there. */
   plan?: { at?: DistrictId; as: string };
   says: string[];
+  /** In a week that goes by hours (T290): the plan, its strip of hours and its line on the chart. */
+  hours?: PlanAt;
 }
 
 /** The chart as it lies open; null when the week is over. */
 export function weekOpen(flow: WeekFlow): WeekAt | null {
-  const { week } = flow;
+  const { week } = flow; if (week.hours) return planOpen(flow);
   if (week.day > weekDays(week) || flow.play) return null;
   const chart = weekChart(week), question = questionOf(flow), now = settledToday(week), more = councilThings(week).map((t) => t.label), sitting = !!flow.sitting || !!flow.boats, news = week.log.filter((l) => l.day >= newsFrom(week));
   return {
@@ -286,12 +289,13 @@ export function openWeek(seed: number, as: NonNullable<Parameters<typeof createW
 
 /** The week's pages where it stands: on the first morning, the opening; on a later one, taken up again, the morning alone. In a week of three choices the days that pass by themselves are told and done with first, or the question of the second day is put; it may be over then. */
 export function weekLines(flow: WeekFlow): string[] {
+  if (flow.week.hours) return hoursLines(flow);
   const { week } = flow, opening = `The Pelican lies in the offing at first light, out of sight of the land. The passengers were landed at the cove last night; in ${numberWords(weekDays(week))} days she goes back for them.${openingWords(week)}`;
   return week.day === 1 && !week.log.length ? ["", ...wrap(opening), ...morningLines(week)] : goesOn(flow).lines;
 }
 
 /** Left to them, a night's work is done by whoever is there to do it, as the first lieutenant would have it. */
-function does(flow: WeekFlow, c: Choice, settled?: Settled): void {
+export function does(flow: WeekFlow, c: Choice, settled?: Settled): void {
   reportDay(flow.week, c, settled ?? (c.kind === "raid" || (c.kind === "take" && isArmed(flow.week, c)) ? tonight(flow, c) : undefined), !flow.career || flow.career.service?.pilot === "smuggler" ? pilotsWord(flow.week) : null, flow.career ? marinesLeft(flow.career) : 0);
 }
 /** The last day as it is told: reported in the evening, with its date when others were told before it; or, if nothing was done on it, told in a few lines. */
@@ -334,6 +338,7 @@ export async function weekSaid(flow: WeekFlow, line: string, ask: Ask): Promise<
 export function weekLine(flow: WeekFlow, said: string): FlowResult {
   const line = said.trim().toLowerCase();
   if (line === "quit") return { lines: ["", "(The week is left where it stands.)"], then: MENU };
+  if (flow.week.hours) return planLine(flow, said);
   const agreed = flow.offered && replyOffline(line) === "yes"; delete flow.offered;
   if (agreed) return weekLine(flow, "go");
   if (flow.sitting) { const r = councilLine(flow, said); return { lines: r.over ? [...r.lines, ...back(flow).lines] : r.lines }; }

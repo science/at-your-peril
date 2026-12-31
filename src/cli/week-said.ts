@@ -42,7 +42,7 @@ const has = (line: string, name: string) => ` ${line} `.includes(` ${plain(name)
 const namesOf = (p: ChartPlace) => [p.name, ...p.marks.map((m) => m.name)];
 
 /** The place a line names; the longest name in it, for "Saint-Brieuc" is not "Saint-Quay" nor "Cap d'Erquy" the town. */
-function placeIn(chart: WeekChart, line: string): ChartPlace | null {
+export function placeIn(chart: WeekChart, line: string): ChartPlace | null {
   const named = chart.places.flatMap((p) => namesOf(p).filter((n) => has(line, n)).map((n) => ({ p, size: plain(n).length })));
   return named.sort((a, b) => b.size - a.size)[0]?.p ?? null;
 }

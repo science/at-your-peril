@@ -12,7 +12,7 @@ import type { Act, Book, Change, Line, Moment, Play, Saying, When } from "./ligh
 import { is, pruned, toldOf, type Numbers } from "./night-book.ts";
 import { marinesWords } from "./lost-men.ts";
 import { MARINES_LENT } from "./promises.ts";
-import { byHour, BY_PULL, byWho, BOATS_PARTY, comes, didBoats, HIS_JUDGEMENT, HOURS, lostInBoats, SEEN, signOf, UNDER_GUNS, willGoOn, type Hour, type Leader, type Night, type NightPlan, type Sign, type Went } from "./cutting-out.ts";
+import { alongsideAt, byHour, BY_PULL, byWho, BOATS_PARTY, comes, didBoats, HIS_JUDGEMENT, lostInBoats, nearestHour, SEEN, signOf, UNDER_GUNS, willGoOn, type Hour, type Leader, type Night, type NightPlan, type Sign, type Went } from "./cutting-out.ts";
 
 /** Who may lead, the best man for it first: the lieutenants who are on their legs, and to make up two of them the master's mate. */
 export function leadersOf(company: Company): { post: Leader; name: string }[] {
@@ -46,7 +46,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
   moments.who = {
     shows: "cutting-cabin",
     lines: [
-      line(`By four o'clock the light is going, and the ${company.ship} is standing in for ${where} under her topsails, with the covers already off her boats. They go in tonight for ${she}, and your officers have come down to settle with you how it is to be done.`),
+      line(`${n.at === undefined ? "By four o'clock the light is going, and the" : "The lamp is lit in the cabin, and the"} ${company.ship} is standing in for ${where} under her topsails, with the covers already off her boats. They go in tonight for ${she}, and your officers have come down to settle with you how it is to be done.`),
       again ? line(`"Not you, sir," says ${one}. "I have no later news of Sir Sidney Smith, but I suppose that he's still there."`) : line(`"It can't be you, sir," says ${one}, before you have said anything. "Sir Sidney Smith went in himself at Havre, in April, after a lugger, and he has been in prison in Paris ever since."`),
       line(n.leaders[0] === "first-lieutenant"
         ? `"The people know ${one}, and will do it better for him," says ${master}. "But if he's hit, sir, you've lost him for the cove as well."`
@@ -68,10 +68,10 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     shows: "cutting-chart",
     lines: [
       line(`"High water at about ${clock(n.high)}, sir," says ${master}, "and low water at about ${clock(n.low)}. ${dries ? "And she lies where it dries. When the tide's gone you may walk round her, and you'll not shift her." : "She'll float at any hour, where she lies. With the ebb under her she'd come out almost by herself, and against the flood they'll have to tow her."} ${moonWords}"`),
-      line(`"If we go as soon as it's dark, sir, half the place will be up, with candles in the windows," says ${one}. "At one they'll be asleep. At five they'll be asleep and cold besides, but then we've two hours to be ${n.battery ? "out from under the battery" : "well clear of the land"} before it's light."`),
+      ...(n.at !== undefined ? [] : [line(`"If we go as soon as it's dark, sir, half the place will be up, with candles in the windows," says ${one}. "At one they'll be asleep. At five they'll be asleep and cold besides, but then we've two hours to be ${n.battery ? "out from under the battery" : "well clear of the land"} before it's light."`)]),
       ...(pilot ? [again ? line(`"You will remember the dog, Captain," says ${pilot}.`) : line(`"There is a dog on every quay along this coast, Captain," says ${pilot}, "and not one of them sleeps. In my own business we used to carry a sausage."`)] : []),
     ],
-    says: [{ act: "at-evening", words: "As soon as it's dark. Be alongside of her by eight." }, { act: "at-middle", words: "In the middle watch. One o'clock." }, { act: "at-morning", words: "At five, before the day." }], next: [{ to: "pull" }],
+    says: n.at !== undefined ? [{ act: `at-${nearestHour(n.at)}`, words: `Be alongside of her at ${clock(n.at)}, as we settled it.` }] : [{ act: "at-evening", words: "As soon as it's dark. Be alongside of her by eight." }, { act: "at-middle", words: "In the middle watch. One o'clock." }, { act: "at-morning", words: "At five, before the day." }], next: [{ to: "pull" }],
   };
   const water = (h: Hour): string => ({
     ebb: `"Then you'll have the ebb to bring her out, sir," says ${master}, and marks it on the slate.`, flood: `"Then they'll be towing her out against the flood, sir," says ${master}, "and that's slow work."`,
@@ -116,7 +116,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
 
   // The boats go. What is seen from the ship after that is likelier to be one thing than another by whether they have been seen, and he cannot know it.
   const noticed: When = { count: "quiet", most: n.dice.seen - 1 }, seen: When = { any: [noticed, is("then", 3)] }, near = is("pull", 1), far = is("pull", 2);
-  const leaves = (h: Hour, pull: NightPlan["pull"]) => clock(HOURS[h] - (pull === "near" ? 0.5 : 1.5)).replace(/^(half past (?:eleven|twelve)) in the \w+$/, "$1 at night");
+  const leaves = (h: Hour, pull: NightPlan["pull"]) => clock(alongsideAt(n, h) - (pull === "near" ? 0.5 : 1.5)).replace(/^(half past (?:eleven|twelve)) in the \w+$/, "$1 at night");
   moments.away = {
     shows: "cutting-away",
     lines: [
@@ -130,7 +130,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
   act("luck", led((name) => `"Thank you, sir," says ${name}, and goes down the side with the axe, and the boats shove off without anybody's giving an order that you can hear.`));
   act("back", led((name) => `"I have them on a list, sir," says ${name}, "and I'll call it over alongside." He goes down with his axe, and in a minute you cannot tell the boats from the water.`));
 
-  const late = (["evening", "middle", "morning"] as const).map((h, i): [string, When] => [HOUR_AT[h], is("hour", i + 1)]);
+  const late = (["evening", "middle", "morning"] as const).map((h, i): [string, When] => [n.at === undefined ? HOUR_AT[h] : clock(n.at), is("hour", i + 1)]);
   const SIGNS: Readonly<Record<Sign, (p: NightPlan["pull"]) => Line[]>> = {
     light: (p) => [line(p === "near" ? `For a quarter of an hour you see nothing. Then a light comes out from behind the land at ${where} and goes along low down on the water, at about the pace of a boat pulling easily, between the shore and the place where your own boats ought to be.` : `For the better part of an hour you see nothing. Then a light shows low down under the land at ${where}, goes out, and shows again farther to the left.`),
       line(`"That's a guard boat, sir," says ${master}, "or it's a man going out to his nets. I can't tell whether he has seen them, but he hasn't called out."`, undefined, p === "near" ? undefined : is("pull", 1)), ...(p === "far" ? [line(`"It may be a guard boat, sir," says ${master}, "or somebody's lantern going home along the shore. From here I'd not swear that it was on the water."`)] : [])],

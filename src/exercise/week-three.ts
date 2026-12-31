@@ -60,6 +60,8 @@ export function justFound(week: Week): Extract<Choice, { kind: "take" }> | undef
  * What comes next: he chooses; the week is over; a raid or a vessel is to be settled today (`found`: she was found by yesterday's look, and he has not ordered it); what was ordered is done today, and needs no word of his; it must wait
  * another day; it is spent, for the wind has kept her off; or the day passes.
  */
+/** Whether the week is done. By hours it may be the last day's evening before she is home. */
+export const weekOver = (week: Week): boolean => (week.hours ? !!week.hours.back : week.day > weekDays(week));
 export type Step = { do: "choose" } | { do: "over" } | { do: "pass" } | { do: "ask" | "do" | "kept-off"; choice: Choice; found?: true } | { do: "wait"; choice: Choice; why: Wait };
 export function nextStep(week: Week): Step {
   if (week.hours) return week.hours.back ? { do: "over" } : { do: "choose" };

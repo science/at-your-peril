@@ -19,9 +19,11 @@ export const stationName = (s: Station): string => (s === "offing" ? "the offing
 /** The day of the week that an hour is in by the calendar, from midnight to midnight. */
 export const weekday = (week: Week, t: number): string => WEEKDAYS[new Date(Date.UTC(1796, 10, week.first ?? 30) + Math.floor(t / 24) * 86_400_000).getUTCDay()]!;
 /** An hour, with its day if it is not in the same one as `from`: "nine o'clock in the evening", "four o'clock in the morning on Friday". */
-export const hourWords = (week: Week, t: number, from = week.hours!.at): string => { const q = Math.round(t * 4) / 4; return `${timeWords(q)}${Math.floor(q / 24) === Math.floor(from / 24) ? "" : ` on ${weekday(week, q)}`}`; };
+export const hourWords = (week: Week, t: number, from = week.hours!.at): string => { const q = Math.round(t * 4) / 4, on = q - 0.1; return `${timeWords(q)}${Math.floor(on / 24) === Math.floor(from / 24) ? "" : ` on ${weekday(week, on)}`}`; };
 /** How long: "about four hours"; to the half hour. */
-export const lengthWords = (h: number): string => (h < 0.26 ? "no time at all" : hoursWords(h));
+export const lengthWords = (h: number): string => (h < 0.26 ? "no time at all" : h < 23.75 ? hoursWords(h) : daysWords(h));
+/** Longer than a day, as days and hours. */
+function daysWords(h: number): string { const all = Math.round(h), d = Math.floor(all / 24), r = all % 24; return `about ${numberWords(d)} day${d === 1 ? "" : "s"}${r ? ` and ${numberWords(r)} hour${r === 1 ? "" : "s"}` : ""}`; }
 
 const vessel = (week: Week, id: string) => { const t = week.temptations.find((x) => x.id === id)!; return `${t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"} in ${place(t.harbour).name}`; };
 const UNTIL: Readonly<Record<Exclude<Until, object>, string>> = { light: "until daylight", dusk: "until the light goes", dark: "until it is dark", moon: "until the moon is down", tide: "until the tide serves for the boats" };
@@ -33,7 +35,7 @@ export function legWords(week: Week, leg: Leg): string {
     case "look": return `Look at the landing at ${stationName(leg.district)}, from ${leg.from === "far" ? "well out" : "close in"}`;
     case "harbour": return `Look into ${place(leg.harbour).name}`;
     case "show": return `Show her off ${stationName(leg.district)}`;
-    case "wait": return `Stand off and wait ${typeof leg.until === "object" ? `until ${hourWords(week, leg.until.at, 1e6).replace(/ on (\w+)$/, ", $1")}` : UNTIL[leg.until]}`;
+    case "wait": return `Stand off and wait ${typeof leg.until === "object" ? `until ${hourWords(week, leg.until.at, 1e6)}` : UNTIL[leg.until]}`;
     case "land": return `Land the party against ${BATTERY_NAMES[leg.battery] ?? leg.battery}`;
     case "boats": return `Send in the boats for ${vessel(week, leg.temptation)}`;
     case "home": return "Back to the cove, and keep out of sight until she is wanted";
@@ -44,7 +46,7 @@ const LIGHT = { day: "in daylight", dusk: "in the half light", dark: "in the dar
 export function legHours(week: Week, r: Reckoned, then?: Reckoned["light"]): string {
   const start = r.from, to = hourWords(week, r.to, start), long = lengthWords(r.to - r.from), P = r.passage;
   if (P) return P.hours ? `${cap(lengthWords(P.hours))}${P.beating ? ", beating to windward" : ""}${r.to - r.from > P.hours + 0.3 ? ", going easy" : ""}. There at ${to}${then ? `, ${LIGHT[then]}` : ""}.${r.guessed ? " By today's wind." : ""}` : `She lies there at ${to}.`;
-  if (r.leg.kind === "wait") return r.to - r.from < 0.26 ? "No waiting." : `${cap(long)}, till ${to}.`;
+  if (r.leg.kind === "wait") return r.to - r.from < 0.26 ? "No waiting." : typeof r.leg.until === "object" ? `${cap(long)}.` : `${cap(long)}, till ${to}.`;
   if (r.leg.kind === "land") return `The boats go in at ${hourWords(week, start, start)}, ${LIGHT[r.light]}. ${cap(allowWords(r.to - r.from))} for it; back aboard at ${to}.`;
   return `At ${hourWords(week, start, start)}, ${LIGHT[r.light]}. ${cap(long)}.`;
 }
@@ -59,10 +61,10 @@ const speaker = (week: Week) => (week.royalists?.fit ? THEIR_OFFICER : reporter(
 export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boolean }[] {
   const one = reporter(week), at = placeNamed(r.leg), sir = speaker(week) === THEIR_OFFICER ? "Captain" : "sir", takes = r.leg.kind === "land" ? landingTakes(r.leg.battery) : 0;
   const say: Record<Why, () => string> = {
-    daylight: () => `${speaker(week)}: At that hour it is broad day, ${sir}. They will see us before we are out of the boats, and shoot us down upon the beach.`,
+    daylight: () => r.leg.kind === "boats" ? `${one}: In broad day, sir? They'd watch the boats the whole way in, and be waiting for them.` : `${speaker(week)}: At that hour it is broad day, ${sir}. They will see us before we are out of the boats, and shoot us down upon the beach.`,
     dusk: () => `${one}: There'd be light enough still for them to see the boats come in, sir.`,
     "light-back": () => `${one}: It would be light before we were off again, sir, and we'd have them behind us to the water's edge.`,
-    "too-dark": () => `${one}: There'd be nothing to be seen at that hour, sir, by them or by us.`,
+    "too-dark": () => r.leg.kind === "show" ? `${one}: They'd not see us at that hour, sir.` : `${one}: There'd be nothing to be seen at that hour, sir. We'd want daylight for it.`,
     sea: () => `Master: No boat can land on this coast in today's wind, sir.`,
     hands: () => `${one}: We've not the hands to land a party, sir, and work the ship as well.`,
     down: () => `${one}: There's nothing left there to land for, sir.`,
@@ -78,6 +80,10 @@ export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boole
   return out;
 }
 const placeNamed = (leg: Leg): string => ("district" in leg ? stationName(leg.district) : "");
+
+/** What is said once more with the boats alongside, if they are to go in by daylight. */
+export const beforeTheyGo = (week: Week, leg: Leg): string => (leg.kind === "boats" ? `${reporter(week)}: It's as light as noon, sir, and there's nobody ashore who can't see us. Are we to go?`
+  : speaker(week) === THEIR_OFFICER ? `${THEIR_OFFICER}: It is day, Captain, and they are awake. We shall be cut to pieces if we land now. I will go if you order it.` : `${reporter(week)}: They can see us as plainly as we see them, sir. We'll likely be cut to pieces if we land now.`);
 
 /** The way home from the end of the plan, and what is left. */
 export function homeWords(week: Week, h: Home): string {

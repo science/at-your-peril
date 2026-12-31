@@ -329,9 +329,9 @@ export function weekKept(c: Career, week: Week): Career {
   const told: string[] = [];
   for (const l of week.log) {
     // A raid that he played was written as it ended (lostAshore).
-    if (!l.lost || l.how === "in-hand" || out.log.events.some((e) => e.kind === "men-lost-ashore" && e.facts?.day === l.day)) continue;
+    if (!l.lost || l.how === "in-hand" || out.log.events.some((e) => e.kind === "men-lost-ashore" && e.facts?.day === l.day && (l.at === undefined || e.facts.at === l.at))) continue;
     const who = l.lost.leader === "killed" && l.led ? [l.led] : [], marines = goneOf(l.lost.marines), seamen = goneOf(l.lost.seamen);
-    if (marines || seamen || who.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", ...(who.length ? { who } : {}), facts: { marines, seamen, day: l.day } });
+    if (marines || seamen || who.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", ...(who.length ? { who } : {}), facts: { marines, seamen, day: l.day, ...(l.at === undefined ? {} : { at: l.at }) } });
     told.push(...who);
   }
   const rest = gone.filter((r) => !told.includes(r));
@@ -346,7 +346,7 @@ export function weekDone(c: Career): Career {
   const { pickupLost: _before, ...service } = c.service ?? {}, out = { ...structuredClone(c), service: { ...service, part: "pickup" as const } }, week = c.service?.week, home = week?.log.length ? homewardAtLast(week) : null;
   // The passage back is told; and if it was too long for her, the first of the nights is gone (T227, a player's diary: she had been a day's beating away, and was off the cove by the afternoon).
   if (!week || !home || !home.hours) return out;
-  const from = week.station === "offing" ? "from the offing" : `from ${districtOf(week.station).name}`, long = hoursWords(home.hours);
+  const lay = week.hours ? home.from ?? "offing" : week.station, from = lay === "offing" ? "from the offing" : `from ${districtOf(lay).name}`, long = hoursWords(home.hours);
   if (!home.late) return { ...out, service: { ...out.service, evening: `Master: We were ${long} ${home.beating ? "beating " : ""}back ${from}, sir. You may see the cape from the deck.` } };
   return { ...out, service: { ...out.service, pickupNight: 7, evening: `Master: It was ${long}${home.beating ? " beating" : ""} back ${from}, sir, and we didn't raise the cape until ${clock(home.arrives)}, in the dark. That was no time to feel our way in and send a boat. The night of the 6th is gone; if they showed their light, they showed it to nobody. We'll go in tonight.` } };
 }
