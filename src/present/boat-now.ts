@@ -5,7 +5,7 @@
  */
 import { aboutTimeWords } from "../core/clock.ts";
 import { numberWords } from "../core/words.ts";
-import { aboard, boatWorkInHand } from "../crew/boats.ts";
+import { aboard, boatWorkInHand, waitsFor } from "../crew/boats.ts";
 import { jollyDoing, nextFor } from "../orders/boat-errand.ts";
 import { boatOfficerOf, mayHaulUp, whereSeen } from "../orders/boat-officer.ts";
 import { boatName, boatOfficerName, boatVessel, landingErrand } from "../orders/boats.ts";
@@ -44,7 +44,7 @@ export function boatNow(world: World, id: string): string | null {
     return work.kind === "hoist-in" ? `We're hoisting the ${name} in, sir: ${left} yet.` : work.kind === "clear-away" ? `They're clearing the ${name} away, sir: ${left} yet.`
       : `We're ${st.stowage === "booms" ? "hoisting" : "lowering"} the ${name} ${st.stowage === "booms" ? "out" : "now"}, sir: she'll be in the water and manned in ${left}${next}.`;
   }
-  if (aboard(st)) return `The ${name}'s aboard, sir${me.boats.next?.boat === id ? ", and waits her turn at the tackles" : st.stage === "cleared away" ? ", cleared away and ready to hoist out" : st.stowage === "booms" ? ", on the booms" : ", at her davits"}${next}.`;
+  if (aboard(st)) return `The ${name}'s aboard, sir${waitsFor(me.boats, id) ? ", and waits her turn at the tackles" : st.stage === "cleared away" ? ", cleared away and ready to hoist out" : st.stowage === "booms" ? ", on the booms" : ", at her davits"}${next}.`;
   if (!v) return null;
   const rope = me.boatRope;
   if (rope?.vessel === id) {

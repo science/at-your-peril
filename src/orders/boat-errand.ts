@@ -8,7 +8,7 @@
  * her before is left, and he can say so.
  */
 import { numberWords } from "../core/words.ts";
-import { turnHoistIn } from "../crew/boats.ts";
+import { strikeOff, turnHoistIn, waitsFor } from "../crew/boats.ts";
 import { boatOfficerOf, holdInTowOnly, officerOf } from "./boat-officer.ts";
 import { boatVessel, leftAfloat } from "./boats.ts";
 import { jollyAfloat } from "./boat-at-work.ts";
@@ -99,7 +99,7 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
   if (b.later?.boat === id) { if (b.later.then === "ashore") { if (!goesIn) out.push("soldiers"); } if (!(goesIn && b.later.then === "ashore")) delete b.later; }
   if (want === "tow" && o?.duty === "in-tow" && o.send) { delete o.send; dropAim(world, id); out.push("haul"); }
   if (want === "nothing" && holdInTowOnly(world, id)) out.push("haul");
-  if (want === "hoist" && b.next?.boat === id && !b.next.clear) { b.next = null; out.push("out"); }
+  if (want === "hoist" && waitsFor(b, id)?.clear === undefined && strikeOff(b, id)) out.push("out");
   // The jolly boat at her work: called off it, and what is wanted of her is done when she is home.
   const at = id === JOLLY ? jollyAt(world) : null;
   if (at === "soldiers" && want === "bar") {

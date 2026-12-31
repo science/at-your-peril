@@ -29,7 +29,7 @@ import { stopHeaving, tackleOf } from "./anchors.ts";
 import { aimAbout, ANCHORS, dropAim } from "./kept.ts";
 import { mooring } from "./moor.ts";
 import { turningToWeigh } from "./turn-first.ts";
-import { belayBoatWork, type BoatBelayed } from "../crew/boats.ts";
+import { belayBoatWork, waiting, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { boatName, boatParty, boatVessel, forgetErrand } from "./boats.ts";
 import { giveUp, jollyAt } from "./boat-errand.ts";
@@ -168,12 +168,13 @@ export interface BoatInHand { boats: string[]; label: string; at: number; what: 
 
 /** Every boat with something in hand: at the tackles first, then each by what she was last ordered. */
 export function boatsInHand(world: World, named?: string): BoatInHand[] {
-  const v = ours(world), b = v.boats, w = b.work, next = b.next, name = (id: string) => `the ${boatName(v.cls, id)}`, out: BoatInHand[] = [];
+  const v = ours(world), b = v.boats, w = b.work, turns = waiting(b), name = (id: string) => `the ${boatName(v.cls, id)}`, out: BoatInHand[] = [];
   const working = w && (w.kind === "hoist-out" || w.kind === "clear-away") ? w : null;
-  if ((working && b.hoistWhenIn !== working.boat) || next) {
-    const doing = working && (working.kind === "hoist-out" ? "hoisting out" : "clearing away"), then = next && (next.clear ? "clearing away" : "hoisting out");
-    const label = [doing && `${doing} ${name(working!.boat)}`, then && `${then === doing ? "" : `${then} `}${name(next!.boat)}`].filter(Boolean).join(" and ");
-    out.push({ boats: [working?.boat, next?.boat].filter((x): x is string => !!x), label, at: Math.max(working?.at ?? 0, next?.at ?? 0), what: "tackles" });
+  if ((working && b.hoistWhenIn !== working.boat) || turns.length) {
+    // "hoisting out the cutter, the jolly boat and the launch", what is done with each said where it changes.
+    const each = [...(working ? [{ boat: working.boat, clear: working.kind === "clear-away" }] : []), ...turns].map((x) => ({ boat: x.boat, doing: x.clear ? "clearing away" : "hoisting out" }));
+    const said = each.map((x, i) => `${x.doing === each[i - 1]?.doing ? "" : `${x.doing} `}${name(x.boat)}`);
+    out.push({ boats: each.map((x) => x.boat), label: said.length > 1 ? `${said.slice(0, -1).join(", ")} and ${said.at(-1)}` : said[0]!, at: Math.max(working?.at ?? 0, ...turns.map((x) => x.at ?? 0)), what: "tackles" });
   }
   for (const id of Object.keys(b.boats)) {
     if (out[0]?.boats.includes(id)) continue;
@@ -257,10 +258,10 @@ export function belayThing(world: World, key: BelayKey, of?: string): Belayed {
       done();
       if (!r) return {};
       // What she was hoisted out for goes with her: a prize to possess, a party to land, a tow astern.
-      for (const id of [r.boat, r.next]) if (id) forgetErrand(v, id);
+      for (const id of [r.boat, ...(r.waited ?? [])]) forgetErrand(v, id);
       // Griped down again, her crew mustered at the side stand down (T113 part 5).
       if (r.how === "griped down") releaseParty(v, boatParty(r.boat));
-      const after = r.how === "griped down" && r.next ? `The ${boatName(v.cls, r.boat)} will be griped down again, and the ${boatName(v.cls, r.next)} left as she is.` : BOAT_AFTER[r.how];
+      const after = r.how === "griped down" && r.waited ? `The ${boatName(v.cls, r.boat)} will be griped down again, and ${r.waited.map((id) => `the ${boatName(v.cls, id)}`).join(" and ")} left as ${r.waited.length > 1 ? "they are" : "she is"}.` : BOAT_AFTER[r.how];
       return { ...(after ? { after } : {}), ...(r.how === "in the water" ? { offerHoistIn: r.boat } : {}) };
     }
     case "sail": {

@@ -77,6 +77,8 @@ export interface ParseContext {
   watch?: { names: Record<string, string>; her?: string };
   /** Our own boats away, and the prizes we have taken: an order addressed to one of them is answered as such (addressee.ts). */
   ours?: { boats: string[]; prizes: string[] };
+  /** The boats she carries that can be used, by their ids: "all the boats". */
+  carries?: string[];
   /** Every boat of ours in the water is at the ship, and none is away on an errand: there is nobody to be called back. */
   boatsIn?: true;
   /** The jolly boat is away for the soldiers (ferry.ts), or down the channel with her light: no vessel by herself, and not among `ours`. */
@@ -219,6 +221,8 @@ export function contextFor(world: World): ParseContext {
   // signalled was answered "not ours to order").
   const boats = world.ships.filter((v) => v !== me && isOurBoat(world, v.id)).map((v) => v.id);
   const prizes = world.convoy?.vessels.filter((x) => x.state === "taken").map((x) => x.id) ?? [];
+  const carries = (ours(world).cls.boats ?? []).filter((b) => b.vessel).map((b) => b.id);
+  if (carries.length) ctx.carries = carries;
   if (boats.length || prizes.length) ctx.ours = { boats, prizes };
   if (soldiersOf(world)?.ferried?.jolly || guideAway(world)) ctx.jollyOut = true;
   if (boats.length && !ctx.jollyOut && !errandBoat(world)) ctx.boatsIn = true;

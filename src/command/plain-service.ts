@@ -463,7 +463,9 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
   return out;
 }
 
-/** Boats by the pair: the orders given to "the boats" or "both boats", to be given each. */
+/** "Every boat", "all three of our boats": all boats, which the rows below are written with. */
+const EVERY_BOAT = /\b(?:every|each)(?: (?:1|one))?(?: of)?(?: (?:our|her))?(?: (?:3|three))? boats?\b|\ball(?: (?:of|our|her|3|three))+ boats\b|\b(?:our |her )?(?:3|three) boats\b/g;
+/** The boats together: the orders given to "the boats", "both boats" or "all the boats", to be given each. */
 const TOGETHER: readonly (readonly [RegExp, string])[] = [
   [/^(?:recall|call back|call in|bring back) (?:both |all |our )*boats$|^(?:call|bring|get|order|signal) (?:both |all |our )*boats (?:back|home|off|in|aboard|alongside)$/, "recall"],
   // Those in the boats, and nobody on the beach (the lead, 2026-12-30).
@@ -474,23 +476,30 @@ const TOGETHER: readonly (readonly [RegExp, string])[] = [
   [/^(?:hoist|get|put|swing) out (?:both |all |our )*boats$|^(?:hoist|get|put|swing) (?:both |all |our )*boats (?:out|over|in to water|in water)$|^(?:lower|launch) (?:both |all |our )*boats$/, "hoist out"],
   // "Ready the cutter and jolly boat" in one word for the two (the user's UAT, 2026-12-29), in any level.
   [/^(?:ready|prepare|clear away|make ready|get ready) (?:both |all |our )*boats$|^(?:clear|get|make|have) (?:both |all |our )*boats (?:made |got )?(?:ready|away|cleared away|cleared)(?: (?:for|to be|to) (?:hoisting|hoisted|hoist|lowering|lowered|lower|swinging|going|launching)(?: out)?)?$/, "clear away"],
+  // Out of the ship and astern on their painters, or astern from where they lie (T289).
+  [/^(?:tow|veer) (?:both |all |our )*boats(?: astern| behind| behind us| astern of us)?$|^(?:take|put|get|have) (?:both |all |our )*boats (?:in tow|towed|astern|towing)(?: astern| behind us)?$|^(?:hoist|get|put|swing|lower|launch|have) (?:out )?(?:both |all |our )*boats(?: (?:out|over|over side|down|in water|in to water))*(?: and| to)? (?:tow|veer|towed|be towed|veered)(?: (?:them|all))*(?: (?:astern|behind|behind us|astern of us))?$/, "tow"],
 ];
 const BOATS_FOR = new RegExp(`^send (?:both |all |our |in )*boats (?:(?:in|ashore|back|again|out) )*(?:for|to (?:get|fetch|bring off|bring back|take off|collect|pick up)) (?:all (?:of )?)?${MORE}(?: (?:off|back|aboard|up))*$`);
 const PULLING = ["first-cutter", "jolly-boat"];
+/** All that she has, the launch last: she takes longest to get out. */
+const EVERY = [...PULLING, "launch"];
 
 /** "Recall both boats", "hoist the boats out", "send the boats for the rest": the order once for each boat it can mean (those afloat, for a boat called back or hoisted in); null for any other line. */
 export function boatsEach(clause: string, ctx: ParseContext): string[] | null {
-  const said = plainWords(clause);
-  const name = (id: string) => (id === "jolly-boat" ? "jolly boat" : "cutter");
+  const said = plainWords(clause).replace(EVERY_BOAT, "all boats"), all = /\ball boats\b/.test(said), hers = EVERY.filter((id) => ctx.carries?.includes(id));
+  const name = (id: string) => (id === "jolly-boat" ? "jolly boat" : id === "launch" ? "launch" : "cutter");
   if (ctx.service === "take-off" && BOATS_FOR.test(said)) return PULLING.map((id) => `send the ${name(id)} for them`);
   const verb = TOGETHER.find(([re]) => re.test(said))?.[1];
   if (!verb) return null;
   // Recalled together, the jolly boat with them: the cutter was called back alone, and the other went on for the soldiers (T284).
-  const afloat = PULLING.filter((id) => ctx.ours?.boats.includes(id) || (id === "jolly-boat" && ctx.jollyOut));
+  const afloat = EVERY.filter((id) => ctx.ours?.boats.includes(id) || (id === "jolly-boat" && ctx.jollyOut));
   // Readied, and with none of them in the water stood down again: the two of them.
-  if (verb === "clear away") return PULLING.map((id) => `clear away the ${name(id)}`);
+  if (verb === "clear away") return (all ? hers : PULLING).map((id) => `clear away the ${name(id)}`);
   if (!afloat.length && /^(?:stow|secure) /.test(said)) return PULLING.map((id) => `secure the ${name(id)}`);
-  if (!ctx.service) return null;
+  if (verb === "tow") return (/\bboth\b/.test(said) ? PULLING : hers).map((id) => `tow the ${name(id)}`);
+  // Every one of them out: the cutter to lie alongside, and the others astern of her on their painters, for one lies at the boat rope.
+  if (verb === "hoist out" && all && hers.length > 1) return hers.map((id, i) => (i ? `hoist out the ${name(id)} and tow her astern` : `hoist out the ${name(id)}`));
+  if (!ctx.service && afloat.length < 2) return null;
   // The jolly boat is wanted besides the cutter only where there is work for both (the men on the pilot's beach).
   // Or where he says both (a newcomer's play, 2026-12-28: the cutter's order was answered, and nothing said of the other).
   const which = verb === "hoist out" ? (ctx.service === "take-off" || /\bboth\b/.test(said) ? PULLING : PULLING.slice(0, 1)) : afloat.length ? afloat : PULLING.slice(0, 1);

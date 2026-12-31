@@ -96,7 +96,7 @@ import { cablesWords, countWords } from "../present/view.ts";
 import { chaseBears, chasersFor, shiftChasers } from "../orders/chasers.ts";
 import { castOffTow, passTow } from "../orders/tow.ts";
 import { GUN_KINDS } from "../ship/guns.ts";
-import { aboard, boatWorkInHand, SAFE_WAY, stoveChance } from "../crew/boats.ts";
+import { aboard, boatWorkInHand, SAFE_WAY, stoveChance, waiting, waitsFor } from "../crew/boats.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, compassWords, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
@@ -381,7 +381,7 @@ function readyAnswer(world: World, way: "clear" | "secure", id: string): string[
   const w = me.boats.work;
   if (!r.ok && r.why === "in hand" && w && !(w.boat === id && w.kind !== "hoist-in")) {
     const next = clearAwayNext(world, id), ready = (seconds: number) => `ready to hoist out in ${minutesWords(seconds)}, her crew mustered and armed, and ${boatOfficerName(me.cls, id)} to command her.`;
-    if (next.ok) return [w.boat === id ? `Clear away the ${name}, aye aye, sir: once she's secured. She'll be ${ready(next.seconds)}` : `The ${name} after ${beforeHer(world)}, aye aye, sir: she'll be ${ready(next.seconds)}`];
+    if (next.ok) return [w.boat === id ? `Clear away the ${name}, aye aye, sir: once she's secured. She'll be ${ready(next.seconds)}` : `The ${name} after ${beforeHer(world, id)}, aye aye, sir: she'll be ${ready(next.seconds)}`];
     if (next.why === "in hand") return [waitsWords(world, id)];
     r = next;
   }
@@ -393,18 +393,18 @@ function readyAnswer(world: World, way: "clear" | "secure", id: string): string[
   return hoistAnswer(world, "out", id, r);
 }
 
-/** The boat the hands are at, for one that waits after her: "her" if she was ordered in the same breath, else by name. */
-function beforeHer(world: World): string {
-  const me = ours(world), w = me.boats.work;
+/** The boat before her at the tackles, for one that waits: another that waits by name; the boat the hands are at, "her" if she was ordered in the same breath, else by name. */
+function beforeHer(world: World, id: string): string {
+  const me = ours(world), w = me.boats.work, all = waiting(me.boats), ahead = all[all.findIndex((x) => x.boat === id) - 1];
+  if (ahead) return `the ${boatName(me.cls, ahead.boat)}`;
   return !w ? "the other boat" : w.at === world.t ? "her" : `the ${boatName(me.cls, w.boat)}`;
 }
 
 /** Ordered again while she waits her turn, or ordered while another waits: whose turn it is, and what for. */
 function waitsWords(world: World, id: string, wants: "clear" | "out" = "clear"): string {
-  const me = ours(world), next = me.boats.next;
+  const me = ours(world), next = waitsFor(me.boats, id), name = boatName(me.cls, id);
   if (!next) return "The hands are at the tackles already, sir.";
-  const name = boatName(me.cls, next.boat);
-  if (next.boat !== id) return `The hands are at the tackles, sir, and the ${name} waits her turn after.`;
+  if (next !== me.boats.next) return `The ${name} waits her turn, sir, after ${beforeHer(world, id)}.`;
   const done = `as soon as the hands have done with the ${boatName(me.cls, me.boats.work!.boat)}`;
   return wants === "clear" && !next.clear ? `The ${name}'s to be hoisted out, sir, ${done}.` : `The ${name}'s next, sir, ${done}.`;
 }
@@ -499,14 +499,13 @@ function manAnswer(world: World, id: string): string[] | null {
  */
 function nextAnswer(world: World, id: string, tow: boolean): string[] {
   const me = ours(world), name = boatName(me.cls, id), w = me.boats.work;
-  const r = hoistOutNext(world, id, tow);
+  const r = hoistOutNext(world, id, tow, tow);
   if (!r.ok) {
-    if (r.why === "in hand" && me.boats.next && w?.boat !== id) return [waitsWords(world, id, "out")];
+    if (r.why === "in hand" && waitsFor(me.boats, id) && w?.boat !== id) return [waitsWords(world, id, "out")];
     return hoistAnswer(world, "out", id, r);
   }
   if (w?.boat === id) return [`Hoist out the ${name}, aye aye, sir: once she's secured. She'll be in the water and manned in ${minutesWords(r.seconds)}.`];
-  const after = w ? boatName(me.cls, w.boat) : "other boat";
-  const her = beforeHer(world);
+  const her = beforeHer(world, id), after = her === "her" ? boatName(me.cls, w!.boat) : her.replace(/^the /, "");
   return [tow ? `The ${name} after ${her}, aye aye, sir: she'll be veered astern of the ${after} in ${minutesWords(r.seconds)}.`
     : `The ${name} after ${her}, aye aye, sir: she'll be in the water and manned in ${minutesWords(r.seconds)}.`];
 }
@@ -668,8 +667,11 @@ export function boatsAnswer(world: World): string[] {
 /** Each boat and where she is, in a sentence or three. */
 function boatsWhere(world: World): string {
   const me = ours(world), away: string[] = [], fitted: string[] = [], kept: string[] = [], unfitted: string[] = [], stove: string[] = [];
-  // Two boats at the one beach, or going to it: each as she would be told of by herself, and not one of them by her errand only ("away to take off the royalists": 2026-12-30).
-  const two = world.channel && world.service && [shoreBoat(world), JOLLY].filter((id) => boatVessel(world, id) || jollyAt(world) || me.boats.work?.boat === id).length ? [shoreBoat(world), JOLLY].filter((id, i, all) => all.indexOf(id) === i).map((id) => boatNow(world, id)) : null;
+  // The boats at the one beach, or going to it: each as she would be told of by herself, and not one of them by her errand only ("away to take off the royalists": 2026-12-30). The launch
+  // with them when she is out of her chocks, or going out (T289: left out, with all three in tow).
+  const about = (id: string) => !!boatVessel(world, id) || me.boats.work?.boat === id || !!waitsFor(me.boats, id), main = [shoreBoat(world), JOLLY];
+  const rest = (me.cls.boats ?? []).map((b) => b.id).filter((id) => !main.includes(id) && about(id));
+  const two = world.channel && world.service && (jollyAt(world) || [...main, ...rest].some(about)) ? [...main, ...rest].filter((id, i, all) => all.indexOf(id) === i).map((id) => boatNow(world, id)) : null;
   if (two?.every((x) => x)) return two.map((x, i) => (i ? x!.replace(", sir", "") : x!)).join(" ");
   for (const b of me.cls.boats ?? []) {
     const name = `the ${boatName(me.cls, b.id)}`, st = me.boats.boats[b.id];

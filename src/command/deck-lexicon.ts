@@ -2015,15 +2015,16 @@ export function findAim(clause: string): Aim | undefined {
 }
 /** A boat named anywhere in the words, the longest name first ("first cutter" before "cutter"). */
 /**
- * Two of our boats in one order, joined by "and" (T58: "tow the cutter and jolly boat behind us"): the clause once for
+ * Two or three of our boats in one order, joined by "and" (T58: "tow the cutter and jolly boat behind us"): the clause once for
  * each boat, "them" read as her, or null. The caller keeps the split only if each part reads whole.
  */
 export function boatsJoined(clause: string): string[] | null {
   const names = Object.keys(BOAT_WORDS).sort((a, b) => b.length - a.length).join("|");
-  const m = new RegExp(`\\b(?:the )?(${names}) and (?:the )?(${names})\\b`).exec(clause);
-  if (!m || BOAT_WORDS[m[1]!] === BOAT_WORDS[m[2]!]) return null;
+  const m = new RegExp(`\\b(?:the )?(${names}) (?:(?:and )?(?:the )?(${names}) )?and (?:the )?(${names})\\b`).exec(clause);
+  const each = m?.slice(1).filter(Boolean) ?? [];
+  if (!m || new Set(each.map((n) => BOAT_WORDS[n])).size < each.length) return null;
   const one = (name: string) => (clause.slice(0, m.index) + `the ${name}` + clause.slice(m.index + m[0].length)).replace(/\bthem\b/g, "her").replace(/\s+/g, " ").trim();
-  return [one(m[1]!), one(m[2]!)];
+  return each.map(one);
 }
 
 /** A boat to be towed astern on her painter once in the water (T36): "hoist out the cutter and tow her astern", "veer the cutter astern". */
