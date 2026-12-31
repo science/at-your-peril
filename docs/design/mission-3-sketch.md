@@ -1,5 +1,7 @@
 # Mission 3, a sketch: the night the French came out
 
+**Its shape is replaced (2026-12-30) by [`mission-3-plan.md`](mission-3-plan.md)**, from the user's six answers of that evening. The history, the faces, the tone, the scenes and the research here still hold.
+
 Status: **a sketch for the interview** (written the night of 2026-12-25, for the user in the morning). Nothing is
 built, and nothing here is decided except where it says so. It answers the user's words of that night: "Starting to
 sketch mission 3. My main input for the secret mission is that it's boring to sail, which we kind of knew, but it's

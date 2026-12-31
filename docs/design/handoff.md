@@ -25,6 +25,11 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The picture:** `Reading.shows`, and `Beat.shows` for a page of the career (`pictureNow` in `career-flow.ts`), drawn by `pictureOf` in `tools/deck/src/paper.ts`. A name with no file shows nothing. M. de Kergoat's news in the pool is the one reading that comes in the middle of a night and unasked (`FerryStory`, `onEvent` in `session.ts`).
 - **Tests:** `test/exercise/from-the-beach.test.ts`, `test/deck/paper.test.ts`; on the pages, `./scripts/test.sh deck test/deck/e2e-gorey.test.ts` and `test/deck/e2e-paper.test.ts`.
 
+## Mission 3's plan (`mission-3-plan.md`, 2026-12-30): paper only
+
+- **Written, not built:** the picket, the fleet, the run and the news. It waits on the user's answers to its eight questions. It replaces the shape of `mission-3-sketch.md` and `the-fleet-is-out.md`.
+- **Measured for it,** with scripts that were not kept: passages by the polars of the *Pelican*'s class and the lugger, and 24 coded fights against the same hull with sixteen `french-long-8`. The figures are in the plan.
+- **Found:** boarding a ship that has not struck is refused today (`BOARD_ARMED` in `src/orders/compile.ts`), and soldiers aboard count for nothing in a sea fight. Both are the plan's first step.
 ## Jersey on the 29th, and the week begun from Gorey (`the-wounded-first.md`, 2026-12-30)
 
 - **Built:** after a night in the pilot's channel that told the hurt apart, she goes to Gorey. The hurt are landed, Captain d'Auvergne sees whom he has been brought, and the captain sails again before light or lies there till the 6th. The scene is `books/gorey.ts`. The week begins at eight on the 30th, under way to the south of Jersey (`outOfGorey` in `week-bay.ts`), and the first council is held there.

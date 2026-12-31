@@ -1,5 +1,7 @@
 # The Fleet Is Out: Watching Brest for Ireland, December 1796
 
+**Its shape is replaced (2026-12-30) by [`mission-3-plan.md`](mission-3-plan.md)**, from the user's six answers of that evening. The history and the research here still hold.
+
 Status: **a plan for the user's go-ahead** (written overnight 2026-12-18 to 19, the user's direction through
 the coordinator: "mission 3's plan ... a plan for the user's go-ahead, with its research note, written as
 `a-particular-service.md` was"). Nothing here is built. Mission 3 is the last of chapter 1
