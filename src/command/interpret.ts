@@ -334,6 +334,9 @@ async function interpretAll(line: string, ctx: ParseContext, providers: Provider
     for (let i = 0; i < clauses.length; i++) {
       const p = lexical[i]!;
       if (p.status === "exact" || p.status === "clarify") continue;
+      // One part of a longer line ("drop the hook again"), read whole by itself in a landsman's words or free ones: Jev is not asked what is known.
+      const alone = clauses.length > 1 ? interpretLexicon(clauses[i]!, ctx) : null;
+      if (alone && !alone.unresolved && alone.reply.kind === "directive" && !alone.reply.directive.then) { outcomes[i] = { status: "exact", intent: alone.reply.directive.intent }; continue; }
       const answers = await providers.jev.classify(clauses[i]!, ctx);
       const outcome = decide(clauses[i]!, answers, ctx, { single: clauses.length === 1 });
       jevLog.push({ clause: clauses[i]!, answers, outcome });

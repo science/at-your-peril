@@ -34,11 +34,17 @@ export function pilotsOwn(clause: string, ctx: ParseContext): Of<"measure"> | nu
   return /\bbar\b/.test(clause) ? { kind: "measure", what: /\b(?:where|which way|cross)\b/.test(clause) ? "bar-place" : "bar" } : /\bpool\b/.test(clause) ? { kind: "measure", what: "pool" } : /\bjolly boat\b/.test(clause) ? { kind: "measure", what: "jolly-boat" } : null;
 }
 
+/** To be told of a thing as it happens. */
+const TELL_ME = /\b(?:tell me|let me know|sing out|call out|shout|give me a (?:shout|call)|say|warn me)\b.*\b(?:when|as|once|the moment|soon)\b/;
+
 /** The marks on the land measured: a bearing, the angle between two, either waited for, or how the two of the line stand. */
 export function measureValues(verb: "take_bearing" | "measure_angle" | "wait_for_angle" | "ask_marks", clause: string, ctx: ParseContext): Intent | Asked {
   const lexed = lexedAs("measure", clause, ctx);
   if (lexed) return lexed;
-  if (verb === "ask_marks") return { kind: "measure", what: "line" };
+  // "Give me a shout as the two marks line up": told when they are in one, and no bearing of either (2026-12-31).
+  const inOne = /\b(?:in (?:one|1|line)|(?:line|lines|lined|lining) up|1 behind the other)\b/.test(clause);
+  if (verb === "ask_marks") return inOne && TELL_ME.test(clause) ? { kind: "measure", what: "wait" } : { kind: "measure", what: "line" };
+  if (verb === "wait_for_angle" && inOne && !/\d+ degrees\b/.test(clause)) return { kind: "measure", what: "wait" };
   const [of, and] = placesIn(clause, ctx);
   if (verb === "take_bearing") {
     if (of) return { kind: "measure", what: "bearing", of };

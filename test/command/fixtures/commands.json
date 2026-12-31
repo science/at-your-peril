@@ -1204,7 +1204,8 @@
         "bring her through the wind",
         "take her about onto the other tack",
         "put the ship about, if you please",
-        "let's go about"
+        "let's go about",
+        "swing her bows through the wind"
       ],
       "model": []
     },
@@ -1422,7 +1423,8 @@
       ],
       "jev": [
         "get the stunsails on her, alow and aloft",
-        "rig out the studding sail booms and set everything"
+        "rig out the studding sail booms and set everything",
+        "put every sail up"
       ],
       "model": []
     },
@@ -1615,7 +1617,9 @@
         "take sail in",
         "reduce sails"
       ],
-      "jev": [],
+      "jev": [
+        "haul in some of the sails"
+      ],
       "model": []
     },
     {
@@ -1968,7 +1972,8 @@
         "round 2 to starboard"
       ],
       "jev": [
-        "pass round the wing mark keeping it to starboard"
+        "pass round the wing mark keeping it to starboard",
+        "go round the wing mark with it on our right"
       ],
       "model": []
     },
@@ -2232,7 +2237,8 @@
         "heave her to by the mark boat"
       ],
       "jev": [
-        "stop by the mark boat"
+        "stop by the mark boat",
+        "bring us to a stop close beside the mark boat"
       ],
       "model": [
         "come up to the mark boat and heave to there"
@@ -2755,7 +2761,8 @@
         "pursue the hoy"
       ],
       "jev": [
-        "catch up with the hoy"
+        "catch up with the hoy",
+        "catch that hoy up"
       ],
       "model": []
     },
@@ -2852,7 +2859,8 @@
       ],
       "jev": [
         "widen the gap to the hoy",
-        "get some sea room between us and the hoy"
+        "get some sea room between us and the hoy",
+        "get us away from the hoy before she sinks us"
       ],
       "model": []
     },
@@ -2880,7 +2888,8 @@
         "take us alongside her"
       ],
       "jev": [
-        "lay alonside the hoy"
+        "lay alonside the hoy",
+        "go after the hoy and climb aboard her"
       ],
       "model": []
     },
@@ -3181,7 +3190,9 @@
         "yaw at the hoy"
       ],
       "jev": [
-        "bring her round a little so the broadside bears on the hoy, then back on course"
+        "bring her round a little so the broadside bears on the hoy, then back on course",
+        "turn us so our cannons face the hoy",
+        "wheel her round till we can hit the hoy with the guns"
       ],
       "model": []
     },
@@ -3337,7 +3348,8 @@
       "jev": [
         "bring the hoy to action",
         "Mr Hale, go in and fight the hoy",
-        "lay us in to engage the hoy"
+        "lay us in to engage the hoy",
+        "Wait. We'll deal with the hoy first"
       ],
       "model": [
         "close with the hoy and give battle"
@@ -3364,7 +3376,8 @@
         "go in and attack her",
         "bring the enemy to close action",
         "Mr Hale, we will engage",
-        "fall upon the enemy"
+        "fall upon the enemy",
+        "stay in the fight and keep hitting her"
       ],
       "model": [
         "let us go in and fight her, Mr Hale"
@@ -3854,7 +3867,8 @@
         "how soon will the guns be ready to fire?"
       ],
       "jev": [
-        "how soon can the guns fire?"
+        "how soon can the guns fire?",
+        "how long until our guns can fire"
       ],
       "model": [
         "how much longer until the gun crews have them loaded?"
@@ -5098,7 +5112,9 @@
         "hold your fire till she is within effective range",
         "fire as they bear but not beyond effective range"
       ],
-      "jev": [],
+      "jev": [
+        "hold off shooting till we're right on top of her"
+      ],
       "model": [
         "don't waste shot beyond effective range"
       ]
@@ -5493,7 +5509,8 @@
         "fire a broadside at the hoy"
       ],
       "jev": [
-        "a full broadside into the hoy"
+        "a full broadside into the hoy",
+        "give the hoy a broadside as we pass"
       ],
       "model": []
     },
@@ -5633,7 +5650,8 @@
       "jev": [
         "the boat to take possession, Mr Holt",
         "send a party over and secure her as a prize",
-        "tell the cutter to go across and take possession of her"
+        "tell the cutter to go across and take possession of her",
+        "get our people across to every one that's given up"
       ],
       "model": [
         "she's struck, send someone over to take charge of her"
@@ -8744,7 +8762,8 @@
       ],
       "jev": [
         "what's around us",
-        "sing out every sail you can see"
+        "sing out every sail you can see",
+        "where have they all gone to?"
       ],
       "model": [
         "tell me every ship the lookouts can make out and where they lie"
@@ -10808,7 +10827,8 @@
         "bring the men back to the guns"
       ],
       "jev": [
-        "get the repair gangs back on the guns"
+        "get the repair gangs back on the guns",
+        "get everyone to the cannons"
       ],
       "model": [
         "stop the repairs and put those men on the guns"
@@ -11493,7 +11513,8 @@
         "how far off is the hoy now",
         "give me the range and bearing of the hoy",
         "what's the hoy shooting at?",
-        "is the hoy firing at us?"
+        "is the hoy firing at us?",
+        "how badly knocked about is the hoy?"
       ],
       "model": [
         "how far off is the hoy now, and which way is she heading?"
@@ -12412,7 +12433,10 @@
         "move her farther from the bank",
         "move us away from the bank"
       ],
-      "jev": [],
+      "jev": [
+        "find her a better berth than this",
+        "she's too close to the sand, anchor her somewhere better"
+      ],
       "model": []
     },
     {
@@ -14369,7 +14393,8 @@
       "jev": [
         "remind me what we've come here for",
         "so what is it the Admiralty wants of us tonight",
-        "so where do things stand with us"
+        "so where do things stand with us",
+        "what am I supposed to be doing now?"
       ],
       "model": [],
       "service": "land"
@@ -15532,6 +15557,369 @@
       "jev": [],
       "model": [],
       "fast": true
+    },
+    {
+      "id": "wait-for-way",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait till the way is off her",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "way"
+        }
+      },
+      "lexicon": [
+        "wait till the way is off her",
+        "wait until she has lost her way"
+      ],
+      "jev": [
+        "hold her here till she's lost her way"
+      ],
+      "model": []
+    },
+    {
+      "id": "measure-wait-line",
+      "section": "deck",
+      "status": "active",
+      "canonical": "tell me when they are in one",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "measure",
+          "what": "wait"
+        }
+      },
+      "lexicon": [
+        "tell me when they are in one",
+        "sing out when the marks are in one"
+      ],
+      "jev": [
+        "give me a shout as the two marks line up"
+      ],
+      "model": []
+    },
+    {
+      "id": "hail-only-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hail the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hail-boat",
+          "vessel": "hoy",
+          "only": true
+        }
+      },
+      "lexicon": [
+        "hail the hoy",
+        "speak the hoy"
+      ],
+      "jev": [
+        "speak that stranger for me",
+        "have a word across the water with the hoy"
+      ],
+      "model": []
+    },
+    {
+      "id": "make-of-flag-asked",
+      "section": "deck",
+      "status": "active",
+      "canonical": "ask the hoy to show her flag",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-of",
+          "vessel": "hoy",
+          "flag": true,
+          "asked": true
+        }
+      },
+      "lexicon": [
+        "ask the hoy to show her flag"
+      ],
+      "jev": [
+        "get that ship to show us who she is"
+      ],
+      "model": []
+    },
+    {
+      "id": "make-of-flag",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what flag is the hoy flying?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-of",
+          "vessel": "hoy",
+          "flag": true
+        }
+      },
+      "lexicon": [
+        "what flag is the hoy flying?"
+      ],
+      "jev": [
+        "whose colours is the hoy wearing"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-signal-answer",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what can we answer?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "signal",
+          "of": "answer"
+        }
+      },
+      "lexicon": [
+        "what can we answer?",
+        "what's our answer?"
+      ],
+      "jev": [
+        "what's to be said back to them?",
+        "have we anything to send back to that challenge"
+      ],
+      "model": []
+    },
+    {
+      "id": "then-weigh-pull-let-go",
+      "section": "compound",
+      "status": "active",
+      "canonical": "weigh, then steer north for a cable, then let go the anchor",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "weigh"
+        },
+        "then": {
+          "intent": {
+            "kind": "steer",
+            "course": {
+              "kind": "absolute",
+              "deg": 0
+            },
+            "distanceNm": 0.1
+          },
+          "then": {
+            "intent": {
+              "kind": "anchor",
+              "what": "let-go"
+            }
+          }
+        }
+      },
+      "lexicon": [
+        "weigh, then steer north for a cable, then let go the anchor"
+      ],
+      "jev": [
+        "get the hook up, then pull her a cable to the north, then drop the hook again"
+      ],
+      "model": []
+    },
+    {
+      "id": "then-tack-to-the-guns",
+      "section": "compound",
+      "status": "active",
+      "canonical": "tack, then put the work gangs back on the guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "tack"
+        },
+        "then": {
+          "intent": {
+            "kind": "man-guns",
+            "from": "work"
+          }
+        }
+      },
+      "lexicon": [],
+      "jev": [
+        "swing her bows through the wind, then get everyone to the cannons"
+      ],
+      "model": []
+    },
+    {
+      "id": "then-way-off-hoist-out",
+      "section": "compound",
+      "status": "active",
+      "canonical": "wait till the way is off her, then hoist out the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "way"
+        },
+        "then": {
+          "intent": {
+            "kind": "hoist",
+            "way": "out",
+            "boat": "first-cutter"
+          }
+        }
+      },
+      "lexicon": [
+        "wait till the way is off her, then hoist out the cutter"
+      ],
+      "jev": [
+        "hold her here till she's lost her way, then put the cutter in the water"
+      ],
+      "model": []
+    },
+    {
+      "id": "then-weigh-shout",
+      "section": "compound",
+      "status": "active",
+      "canonical": "weigh, then tell me when the marks are in one",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "weigh"
+        },
+        "then": {
+          "intent": {
+            "kind": "measure",
+            "what": "wait"
+          }
+        }
+      },
+      "lexicon": [
+        "weigh, then tell me when the marks are in one"
+      ],
+      "jev": [
+        "get the hook up, then give me a shout as the two marks line up"
+      ],
+      "model": []
+    },
+    {
+      "id": "clarify-ram",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "ram the hoy",
+      "expect": {
+        "kind": "clarify",
+        "verb": "lay-aboard"
+      },
+      "lexicon": [],
+      "jev": [
+        "ram the hoy"
+      ],
+      "model": []
+    },
+    {
+      "id": "clarify-turn-and-fire",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "turn to starboard and give her a broadside",
+      "expect": {
+        "kind": "clarify",
+        "verb": "yaw"
+      },
+      "lexicon": [],
+      "jev": [
+        "turn to starboard and give her a broadside"
+      ],
+      "model": []
+    },
+    {
+      "id": "clarify-when-within",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "heave to and lower the cutter when we are within two cables of the hoy",
+      "expect": {
+        "kind": "clarify"
+      },
+      "lexicon": [],
+      "jev": [
+        "heave to and lower the cutter when we are within two cables of the hoy"
+      ],
+      "model": []
+    },
+    {
+      "id": "clarify-which-sail",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "sail towards the sail on the right",
+      "expect": {
+        "kind": "clarify"
+      },
+      "lexicon": [],
+      "jev": [
+        "sail towards the sail on the right",
+        "chase the weathermost lug-rigged sail"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "brig-b",
+          "name": "the brig",
+          "aliases": [
+            "brig"
+          ]
+        }
+      ],
+      "vessels": [
+        "brig-b"
+      ]
+    },
+    {
+      "id": "clarify-his-to-wait",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "tell him to wait for Mademoiselle Corlay's hand",
+      "expect": {
+        "kind": "clarify"
+      },
+      "lexicon": [],
+      "jev": [
+        "tell him to wait for Mademoiselle Corlay's hand"
+      ],
+      "model": [],
+      "service": "land",
+      "soldiers": true
+    },
+    {
+      "id": "clarify-surgeon",
+      "section": "clarify",
+      "status": "active",
+      "canonical": "tell the surgeon to get ready",
+      "expect": {
+        "kind": "clarify"
+      },
+      "lexicon": [],
+      "jev": [
+        "tell the surgeon to get ready"
+      ],
+      "model": []
+    },
+    {
+      "id": "stand-in-beach",
+      "section": "steering",
+      "status": "active",
+      "canonical": "make for the beach",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "stand-in"
+        }
+      },
+      "lexicon": [
+        "make for the beach",
+        "make for the shore"
+      ],
+      "jev": [],
+      "model": [],
+      "service": "land"
     }
   ]
 }

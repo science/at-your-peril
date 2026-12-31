@@ -343,6 +343,8 @@ const FRAMES: Frame[] = [
       // A point given from a named place (J6's UAT): "stand in to a mile north of the cove".
       const off = findOffPlace(rest, ctx);
       if (off) return { kind: "make-for", ...off };
+      // "Make for the beach": in nearer the land, as "head for the beach" is (2026-12-31), unless a mark goes by the name.
+      if (/^(?:the |that )?(?:beach|shore|land|coast)$/.test(rest) && !parseMark(rest, ctx)) return { kind: "stand-in" };
       return target(rest, ctx, "Make for what, sir?", (t) => ({ kind: "make-for", target: t }));
     },
   },
