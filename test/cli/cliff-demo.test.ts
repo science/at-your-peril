@@ -15,9 +15,11 @@ function until(s: Session, words: RegExp): string {
   expect(said).toMatch(words);
   return said;
 }
-/** The boat sent at the first light, and the lanterns gone out. */
+/** The boat sent half an hour after the first light, and the lanterns gone out. */
 const dark = keptGame(() => createSession(cliffLevel(3), { scenario: "cliff-path", seed: 3, autoPause: "normal" }), (s) => {
   let said = until(s, /A light on the shore/);
+  // Not sent at once: she pulls in to windward in twenty-five minutes, where she took near an hour before her oars were mended (T288), and is to take the sand as the lanterns go out.
+  said += say(s, "wait 33");
   expect(say(s, "answer with one light")).toMatch(/One light toward the shore/);
   expect(say(s, "land the passengers at the cove")).toMatch(/Land the passengers at the cove, aye aye/);
   said += until(s, /The light on the cliff has gone out/);

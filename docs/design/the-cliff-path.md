@@ -60,6 +60,14 @@ too little to outweigh what it avoids. After midnight the flood shortens the wal
 
 **Drawing them off is too cheap here,** because this level does not count what a roused coast costs. The career has the means: the week keeps each district's alarm (`src/exercise/week-attention.ts`), and noise at Erquy, the cove's own district, counts against the pickup. If the level joined mission 2, that would be the price. It is not built.
 
+**Since T288 (2026-12-30) the cutter is much quicker, and these figures are of the slow one.** The beach lies dead to windward. She took 58 minutes to pull in to it, because the wind was counted against her twice, and she takes 25 now. Sent at the first light she is therefore often off the sand before anyone comes. Three of the plans were measured again over the same 24 nights:
+
+- **Leave her:** all four on 17 nights, where it was 14; 4 taken, where it was 6; roused on 4, where it was 9.
+- **Call her off for any lantern coming:** all four on 11, where it was 10; none taken, and roused on 2, as before.
+- **Call her off when the lanterns go out:** all four on 14, where it was 13; none taken and never roused, as before.
+
+At seed 3 she is now on the sand by four minutes to eight, half an hour before the lanterns go out, and has one of the four ashore when they do. She had not reached it before. The nights below were played with the slow boat.
+
 ## Played by hand
 
 Three nights, seeds 1, 2 and 3, without knowing what was drawn; seed 3 two ways.

@@ -57,6 +57,7 @@ The plan and what was found: `our-boats.md`.
 - **Who is in her:** `inHer` (`src/orders/in-the-boat.ts`), a man at a time, soldiers or passengers. The frame's `boat` carries it (`aboard`, `who`, `getting`, `held`), and the page draws from that in both views (`boatmen` in `tools/deck/src/fine/boatmen.ts`, which `figures.ts` uses too). `sinksBy` is how much deeper she floats.
 - **The beach at the cove** is sent to the page closer than the blocks (`LandSheet.beach`): read a height by `onBeach`, `meshGround` or `ground`, never from `height` by itself. The other coasts' beaches are still in blocks of 200 m, and are drawn too far to seaward.
 - **Pictures of both boats' trips:** `DECK_SHOTS=<folder> ./scripts/test.sh deck test/deck/e2e-jolly.test.ts`, with `DECK_VIEW=new` for the new view and `JOLLY_HOUR=15.5` for daylight.
+- **What the quicker boats moved:** the cliff path (its measures, `the-cliff-path.md`, and the hour at which `test/cli/cliff-demo.test.ts` sends her) and very likely the pickup on a roused coast, whose measures in `the-pickup-watched.md` are of the slow boat and were not made again.
 - **Not done:** the jolly boat on the cliff-path prototype (`n.decoy`, `cliff.ts`) is still a point.
 
 ## The skip of a lost night, a look as a showing, Erquy's second raid (2026-12-30)
