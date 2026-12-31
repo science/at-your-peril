@@ -6,6 +6,24 @@ import { afterEach, describe, expect, it } from "vitest";
 import { boardersLevel } from "../../src/cli/boarders-level.ts";
 import { RUN, type DeckHandle } from "./e2e-support.ts";
 import { playOnPage, type Played } from "./e2e-play.ts";
+import { keepFast as keeping, LATE, RALLIED, takes, TOPS, type Captain, type Script } from "../support/boarders-scripts.ts";
+
+/** The captain of a shared script (test/support/boarders-scripts.ts), at the page. */
+const atPage = (p: Played): Captain => ({
+  say: p.say, press: p.press, until: p.until, answers: async () => (await p.alerts()).flatMap((a) => a.answers),
+  moment: async (name, toward) => { if (toward) await p.lookAt(toward); await p.shot(name); },
+});
+/** Played from its first line to its end, with the last page read; `has` is given the page as soon as there is one, to close it. */
+async function played(script: Script, name: string, has: (p: Played) => void): Promise<void> {
+  const p = await playOnPage(script.repel ? "boarders-repel" : "boarders", boardersLevel(script.seed, script.repel ? { repel: true } : {}), script.seed);
+  has(p);
+  await p.page.waitForFunction(() => !(document.querySelector("#paper") as HTMLElement).hidden, undefined, { timeout: 30_000 });
+  await p.page.keyboard.press("Escape");
+  await script.play(atPage(p));
+  await p.shot(`${name}-end`);
+  expect((await p.paper())!.text).toMatch(/killed/);
+  expect(p.errors).toEqual([]);
+}
 
 describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
   let p: Played;
@@ -16,13 +34,7 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
     await p.page.keyboard.press("Escape");
     await p.until(/She's fast, sir/, 2);
   };
-  /** What keeps the ships together is always seen to; nothing else is done but wait. */
-  /** He keeps her fast, and shifts the grape when he is told that nobody is where it goes. */
-  const keepFast = async () => {
-    const b = (await p.alerts()).flatMap((a) => a.answers), said = ["keep her fast", "clear her waist with grape"].find((x) => b.includes(x) && (x === "keep her fast" || b.length === 1));
-    if (!said) return false;
-    await p.press(said); return true;
-  };
+  const keepFast = () => keeping(atPage(p))();
   const end = async (name: string) => {
     await p.until(/The level is over/, 90, keepFast);
     await p.shot(`${name}-end`);
@@ -103,40 +115,8 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
     await end("called-back");
   }, 400_000);
 
-  // B5: the marines in the tops, and her officers looked for, before anybody goes over.
-  it("with the marines in the tops", async () => {
-    await begin(2);
-    await p.say("marines into the tops");
-    await p.say("clear her quarterdeck with grape");
-    await p.say("stand by to board");
-    await p.say("boarders lie down");
-    await p.say("fire at her officers");
-    // The first grape may have cleared the place before the marines are up, and that is not said twice.
-    const thinned = /hardly a man standing there|dozen down|their captain/, said = await p.until(/marines are in the tops/, 10, keepFast);
-    await p.lookAt(/Hermine/);
-    await p.shot("tops");
-    if (!thinned.test(said)) await p.until(thinned, 20, keepFast);
-    await p.say("boarders away");
-    await p.until(/over her rail/, 10, keepFast);
-    await end("tops");
-  }, 400_000);
-
-  // After a beaten rush: the two roads ("After a beaten rush" in the plan).
-  // Not every beaten rush leaves a second to be made: with nobody aboard her she may strike to the guns while they are being made up again (as at seed 1).
-  it("thrown back, rallied, and over again", async () => {
-    await begin(8);
-    await p.press("stand by to board");
-    await p.until(/in the waist, sir/, 10, keepFast);
-    await p.press("boarders away");
-    await p.until(/are back aboard, sir/, 20, keepFast);
-    await p.press("rally the boarders");
-    await p.say("clear her quarterdeck with grape");
-    await p.say("boarders lie down");
-    await p.until(/together in the waist, sir/, 10, keepFast);
-    await p.say("boarders away");
-    await p.shot("rallied");
-    await end("rallied");
-  }, 400_000);
+  it(TOPS.it, () => played(TOPS, "tops", (x) => { p = x; }), 400_000);
+  it(RALLIED.it, () => played(RALLIED, "rallied", (x) => { p = x; }), 400_000);
 
   it("thrown back, cut clear, and fought with the guns", async () => {
     await begin(3);
@@ -165,8 +145,7 @@ describe.skipIf(!RUN)("a brig that boards us, played from the page alone", () =>
     await p.page.keyboard.press("Escape");
     await p.until(/She means to board/, 2);
   };
-  /** The first answer the officers offer that begins so; false when there is none. */
-  const press = async (...starts: string[]) => { const b = (await p.alerts()).flatMap((a) => a.answers), one = starts.map((s) => b.find((x) => x.startsWith(s))).find(Boolean); if (!one) return false; await p.press(one); return true; };
+  const press = (...starts: string[]) => takes(atPage(p), ...starts)();
   const help = () => press("second party to the", "marines to the", "first party to the");
   const end = async (name: string, step: () => Promise<boolean>) => {
     await p.until(/The level is over/, 90, step);
@@ -204,11 +183,5 @@ describe.skipIf(!RUN)("a brig that boards us, played from the page alone", () =>
     await end("repel-followed", () => press("second party to the", "marines to the", "first party to the", "boarders away", "keep her fast"));
   }, 400_000);
 
-  // A captain whose people have suffered enough at the guns may lie alongside, never come, and cut himself clear (as at seed 6).
-  it("nothing done until they are aboard", async () => {
-    await begin(4);
-    await p.until(/They're coming/, 10);
-    await p.shot("repel-late");
-    await end("repel-late", help);
-  }, 400_000);
+  it(LATE.it, () => played(LATE, "repel-late", (x) => { p = x; }), 400_000);
 });
