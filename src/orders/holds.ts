@@ -27,6 +27,8 @@ import type { MastId } from "../ship/types.ts";
 import { GRAPPLE } from "./grapnels.ts";
 import { addPull } from "./pulls.ts";
 import { rulingsOf } from "./rulings.ts";
+import { FOLLOWS_SEA, GROUP, GROUP_WAVES } from "./tow.ts";
+import { seaYawSpectrum } from "../sea/effects.ts";
 import { bowspritThick, diceOf, gapBetween, hurtOf, hurts, jibBoomThick, lashed, lose, lying, moving, near, solid, strengthOf, type HarmItem, type Met } from "./solids.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -80,6 +82,8 @@ export interface Holds {
   next: number;
   /** A bowsprit gone through a mast's shrouds, or that has been through and out: "<whose>:<in whose>:<mast>". It is not caught by them again till it is clear. */
   through: Record<string, true>;
+  /** The phase of the sea's swing between two ships, "<id>|<id>" (rad), drawn when something first holds them. */
+  phase: Record<string, number>;
 }
 
 // --- The figures (the plan, "B4's figures") -------------------------------------------------------------
@@ -97,7 +101,7 @@ const SLICES = 10;
 /** Yards lock when ships touch this near parallel (deg); a bow's anchors hang within so far of the stem (m). */
 const PARALLEL = 30, CATHEADS = 5;
 
-const holdsIn = (world: World): Holds => (world.holds ??= { list: [], work: [], next: 1, through: {} });
+const holdsIn = (world: World): Holds => (world.holds ??= { list: [], work: [], next: 1, through: {}, phase: {} });
 const shipOf = (world: World, id: string): Vessel | undefined => world.ships.find((v) => v.id === id);
 const gearOf = (v: Vessel): number => GEAR * (v.cls.hull.beam / BRIG_BEAM) ** 2;
 
@@ -143,14 +147,15 @@ export function stepHolds(world: World): Told[] {
   const bodyOf = (v: Vessel): Moving => { let m = bodies.get(v.id); if (!m) bodies.set(v.id, (m = moving(world, v))); return m; };
   const gave = new Map<Hold, { fx: number; fy: number; at: { x: number; y: number } }>();
   const over = new Set<Hold>();
-  const dt = DT / SLICES;
+  const dt = DT / SLICES, swings = seaSwings(world, hs);
   for (const h of hs.list) h.strain = 0;
   for (let i = 0; i < SLICES; i++) {
     for (const h of hs.list) {
       if (over.has(h)) continue;
       const va = shipOf(world, h.a)!, vb = shipOf(world, h.b)!, A = bodyOf(va), B = bodyOf(vb);
       const p = bodyToWorld(A, ...h.onA), q = bodyToWorld(B, ...h.onB);
-      const f = h.press ? pressing(world, h, va, vb, A, B, p, q, told, over) : drawing(world, h, vb, A, B, p, q, told, over);
+      const sea = swings.get(pairOf(h))!;
+      const f = h.press ? pressing(world, h, va, vb, A, B, p, q, sea, told, over) : drawing(world, h, vb, A, B, p, q, sea, told, over);
       if (!f) continue;
       // On the bowsprit's owner at the spar, on the other at the same place, where the shrouds now are; a rope pulls at its own ends.
       const at = h.press ? p : q;
@@ -172,9 +177,31 @@ export function stepHolds(world: World): Told[] {
 /** How weighty the two are as they are drawn together there (kg): for the damping. */
 const common = (A: Moving, B: Moving): number => (A.fixed ? B.mx : B.fixed ? A.mx : (A.mx * B.mx) / (A.mx + B.mx));
 
+/** What the sea adds to the distance between two ships' ends (m), and how fast (m/s). */
+interface Swing { by: number; rate: number }
+const pairOf = (h: Pick<Hold, "a" | "b">): string => (h.a < h.b ? `${h.a}|${h.b}` : `${h.b}|${h.a}`);
+/** About what a bowsprit in the shrouds resists by, for each metre (N/m), as the sea works it (from `pressed`, a metre and a half in). */
+const PRESS_STIFF = 20_000;
+
+/**
+ * The sea's swing between each two ships held: the tow's (`tow.ts`), and of it the share the ships' own weight can force on what holds them. A stiff
+ * lashing makes them move together; a soft one lets them swing.
+ */
+function seaSwings(world: World, hs: Holds): Map<string, Swing> {
+  const out = new Map<string, Swing>(), H = world.sea.waveHeight, T = seaYawSpectrum(H).period, w = (2 * Math.PI) / T, stiff = new Map<string, number>();
+  for (const h of hs.list) stiff.set(pairOf(h), (stiff.get(pairOf(h)) ?? 0) + (h.press ? PRESS_STIFF : h.stiffness));
+  for (const [key, k] of stiff) {
+    const [a, b] = key.split("|").map((id) => shipOf(world, id)!) as [Vessel, Vessel], phase = (hs.phase[key] ??= diceOf(world).next() * 2 * Math.PI);
+    const inertia = common(moving(world, a), moving(world, b)) * w * w, share = inertia / (k + inertia);
+    const surge = ((Math.PI * H) / T) * FOLLOWS_SEA.steering * (1 + GROUP * Math.sin((w * world.t) / GROUP_WAVES + 2 * phase)) * share, at = w * world.t + phase;
+    out.set(key, { by: (surge / w) * Math.sin(at), rate: surge * Math.cos(at) });
+  }
+  return out;
+}
+
 /** A rope, or gear that holds like one: the pull on `a` toward `b` (N east, north). */
-function drawing(world: World, h: Hold, vb: Vessel, A: Moving, B: Moving, p: { x: number; y: number }, q: { x: number; y: number }, told: Told[], over: Set<Hold>): [number, number] | null {
-  const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1e-9, stretch = d - h.length;
+function drawing(world: World, h: Hold, vb: Vessel, A: Moving, B: Moving, p: { x: number; y: number }, q: { x: number; y: number }, sea: Swing, told: Told[], over: Set<Hold>): [number, number] | null {
+  const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1e-9, stretch = d - h.length + sea.by;
   if (stretch <= 0) return null;
   const pull = h.stiffness * stretch;
   if (pull > h.strength && hurts(world)) {
@@ -183,21 +210,22 @@ function drawing(world: World, h: Hold, vb: Vessel, A: Moving, B: Moving, p: { x
     if (h.kind === "anchor" && h.mast) told.push(...shroudsPart(world, h, vb, h.mast, h.onB[1] >= 0 ? "starboard" : "larboard"));
     return null;
   }
-  const a = speedAt(A, p), b = speedAt(B, q), opening = ((b[0] - a[0]) * dx + (b[1] - a[1]) * dy) / d;
+  const a = speedAt(A, p), b = speedAt(B, q), opening = ((b[0] - a[0]) * dx + (b[1] - a[1]) * dy) / d + sea.rate;
   const f = Math.max(0, pull + 2 * ROPE_DAMPING * Math.sqrt(h.stiffness * common(A, B)) * opening);
   h.strain = Math.max(h.strain, pull); h.peak = Math.max(h.peak, pull);
   return [(f * dx) / d, (f * dy) / d];
 }
 
 /** A bowsprit in the shrouds: the push on its own ship (N east, north), outward; or, hooked and drawing out, the pull back. */
-function pressing(world: World, h: Hold, va: Vessel, vb: Vessel, A: Moving, B: Moving, p: { x: number; y: number }, q: { x: number; y: number }, told: Told[], over: Set<Hold>): [number, number] | null {
+function pressing(world: World, h: Hold, va: Vessel, vb: Vessel, A: Moving, B: Moving, p: { x: number; y: number }, q: { x: number; y: number }, sea: Swing, told: Told[], over: Set<Hold>): [number, number] | null {
   const pr = h.press!, spar = sparsOf(va.cls, va.ship.sectionsLost);
   if (!spar || spar.end < h.onA[0] - 0.3) { over.add(h); return null; }
-  const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy), c = Math.cos((B.heading * Math.PI) / 180), s = Math.sin((B.heading * Math.PI) / 180);
-  // The way in, in the world's frame: b's axes are ahead (s, c) and starboard (c, -s).
-  const ix = pr.into[0] * s + pr.into[1] * c, iy = pr.into[0] * c - pr.into[1] * s, deep = dx * ix + dy * iy;
+  const c = Math.cos((B.heading * Math.PI) / 180), s = Math.sin((B.heading * Math.PI) / 180);
+  // The way in, in the world's frame: b's axes are ahead (s, c) and starboard (c, -s). The sea works the spar in and out along it.
+  const ix = pr.into[0] * s + pr.into[1] * c, iy = pr.into[0] * c - pr.into[1] * s;
+  const dx = p.x - q.x + ix * sea.by, dy = p.y - q.y + iy * sea.by, d = Math.hypot(dx, dy), deep = dx * ix + dy * iy;
   pr.aside = Math.max(0, deep);
-  const u = speedAt(A, p), v = speedAt(B, p), rate = d > 1e-6 ? ((u[0] - v[0]) * dx + (u[1] - v[1]) * dy) / d : 0;
+  const u = speedAt(A, p), v = speedAt(B, p), rate = d > 1e-6 ? ((u[0] - v[0] + ix * sea.rate) * dx + (u[1] - v[1] + iy * sea.rate) * dy) / d : 0;
   if (deep <= 0) {
     if (!pr.hooked) { if (deep < -0.2) over.add(h); return null; }
     const pull = h.stiffness * Math.max(0, d - h.length);
@@ -406,7 +434,7 @@ function whereToLash(world: World, by: Vessel, other: Vessel, o: { what?: "bowsp
       if (!near) return { why: "mast gone" };
       if (near.far > MOST_TO_MAST) return { why: "mast too far" };
       const mine: [number, number] = [near.m.x, 0], its: [number, number] = [near.x, 0];
-      return { onA: own === by ? its : mine, onB: own === by ? mine : its, length: Math.max(1, near.far), bowsprit: own.id, mast: near.m.id };
+      return { onA: own === by ? its : mine, onB: own === by ? mine : its, length: Math.max(TAUT, near.far), bowsprit: own.id, mast: near.m.id };
     }
     if (o.what === "bowsprit") return { why: "no bowsprit" };
   }
@@ -416,8 +444,10 @@ function whereToLash(world: World, by: Vessel, other: Vessel, o: { what?: "bowsp
     ?? touchingPlace(world, by, other);
   if (!place) return { why: "not touching" };
   const q = worldToBody(other.ship, place.at);
-  return { onA: [place.x, place.y], onB: [q.x, q.y], length: Math.max(1, place.far) };
+  return { onA: [place.x, place.y], onB: [q.x, q.y], length: Math.max(TAUT, place.far) };
 }
+/** A lashing is hove taut: no slack but this (m), its turns round what it holds. */
+const TAUT = 0.3;
 /** A lashing reaches this far from a mast to a bowsprit (m): two turns of its own length. */
 const MOST_TO_MAST = 2 * LASHING.length;
 
@@ -466,7 +496,7 @@ function stepWork(world: World, hs: Holds): Told[] {
         continue;
       }
       w.out = 0;
-      for (const r of can.slice(0, 2)) {
+      for (const r of can.slice(0, Math.min(2, GRAPNEL.most - mine.length))) {
         const p = bodyToWorld(by.ship, r.x, r.y), u = speedAt(A, p), v = speedAt(B, r.at), kn = Math.hypot(u[0] - v[0], u[1] - v[1]) / KNOT;
         const close = Math.min(1, Math.max(0, (GRAPPLE.reach - r.far) / (GRAPPLE.reach / 2))), still = Math.min(1, Math.max(0, (GRAPPLE.maxRelKn - kn) / (GRAPPLE.maxRelKn / 2)));
         if (diceOf(world).next() >= GRAPPLE.hold * close * still) continue;

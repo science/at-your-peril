@@ -39,7 +39,7 @@ export const FOLLOWS_SEA: Record<TowState, number> = { hulk: 1, steering: 0.6, s
  * waves of a group some 1.6 times the mean (ESTIMATE, from the usual ratio of the highest waves in
  * a half hour to the significant height).
  */
-const GROUP = 0.6, GROUP_WAVES = 8;
+export const GROUP = 0.6, GROUP_WAVES = 8;
 /** A hulk's free rudder: how far it swings either way (deg) and over how long (s) (ESTIMATES). */
 const FREE_RUDDER = 12, FREE_PERIOD = 90;
 /** The small plans a tow under sail sets to steady her, the first she has (towing.md, model 4). */

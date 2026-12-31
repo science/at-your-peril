@@ -187,3 +187,20 @@ describe("the game about them", () => {
   });
   it("with the option off nothing of it is kept", () => { const w = two({ at: [-6, -4.65], heading: 90, off: 5, kn: 2, boarding: false }); sail(w, 20); expect(w.holds).toBeUndefined(); });
 });
+
+describe("the sea", () => {
+  /** The most a hold bears in two minutes, side by side in this sea. */
+  const worst = (sea: number, kind: "grapnel" | "lashing") => {
+    const w = abreast(0.3);
+    if (kind === "grapnel") throwGrapnels(w, ours(w), her(w)); else lash(w, ours(w), her(w));
+    for (let i = 0; i < 400 && !holdsOf(w, "brig").some((h) => h.kind === kind); i++) stepWorld(w);
+    w.holds!.work = []; w.holds!.list = w.holds!.list.filter((h) => h.kind === kind).slice(0, 1);
+    const h = w.holds!.list[0]!; h.peak = 0;
+    for (let i = 0; i < 240; i++) { w.sea.waveHeight = sea; stepWorld(w); }
+    return { peak: h.peak, held: w.holds!.list.includes(h) };
+  };
+  it("works at what holds them: next to nothing in a smooth, and hard in a seaway", () => {
+    expect(worst(0.05, "lashing").peak).toBeLessThan(0.2 * worst(1.5, "lashing").peak);
+    expect(worst(1.5, "lashing").peak).toBeLessThan(LASHING.strength * 1.5);
+  });
+});

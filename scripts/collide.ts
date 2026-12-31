@@ -1,6 +1,6 @@
 /**
  * Two brigs run together, measured (docs/design/boarding-while-fighting.md, B3): what way each loses, how each is turned, the
- * energy lost against the plan's figures, and what is broken.
+ * energy lost in blows (what shrouds take up is not in it) against the plan's figures, and what is broken.
  *
  *   npx tsx scripts/collide.ts [--seeds 1-20] [--into albatross] [--by albatross] [--speeds 1,2,3,4]
  *
@@ -34,6 +34,9 @@ const WAYS = [
   { name: "straight up her stern", x: -1, y: 0, angle: 0 },
 ];
 
+/** A bowsprit in the shrouds brings her up over some ten seconds, and may then lie there: so long after they meet (s). */
+const AFTER = 45;
+
 interface Run { kn: number; hersAfter: number; oursAfter: number; hersTurned: number; oursTurned: number; joules: number; harm: string[]; across: string }
 
 function run(way: (typeof WAYS)[number], kn: number, seed: number): Run {
@@ -49,8 +52,8 @@ function run(way: (typeof WAYS)[number], kn: number, seed: number): Run {
   for (let i = 0; i < 2 * 120; i++) {
     if (!met) her.ship.u = kn * KNOT;
     for (const e of stepWorld(w)) if (e.type === "BlowHarm") for (const h of e.data!.items as HarmItem[]) harm.push(`${h.ship === us.id ? "hers struck" : "striker"}: ${h.mast ? `${h.mast} ` : ""}${h.what}${h.sprung ? " sprung" : ""}`);
-    if (!met && Object.keys(w.solids!.lost).length) met = i + 1;
-    if (met && i > met + 2 * 15) break;
+    if (!met && (Object.keys(w.solids!.lost).length || w.holds?.list.length)) met = i + 1;
+    if (met && i > met + 2 * AFTER) break;
   }
   const speed = (v: typeof us) => Math.hypot(v.ship.u, v.ship.v) / KNOT, over = across(w).map((x) => `${x.spar} over her ${x.enters.place}${x.against ? `, in the ${x.against} shrouds` : ""}`);
   return {
@@ -61,14 +64,14 @@ function run(way: (typeof WAYS)[number], kn: number, seed: number): Run {
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const m1 = struck.hull.displacement, m2 = striker.hull.displacement, common = (m1 * m2) / (m1 + m2);
-console.log(`A ${striker.id} (${Math.round(m2 / 1000)} t) into a ${struck.id} (${Math.round(m1 / 1000)} t) lying stopped; ${seeds.length} seeds. Way and turn fifteen seconds after they met.`);
+console.log(`A ${striker.id} (${Math.round(m2 / 1000)} t) into a ${struck.id} (${Math.round(m1 / 1000)} t) lying stopped; ${seeds.length} seeds. Way and turn ${AFTER} seconds after they met.`);
 for (const way of WAYS) {
   console.log(`\n${way.name}:`);
   for (const kn of speeds) {
     const runs = seeds.map((s) => run(way, kn, s)), count = new Map<string, number>();
     for (const r of runs) for (const h of new Set(r.harm)) count.set(h, (count.get(h) ?? 0) + 1);
     const f = (g: (r: Run) => number, d = 1) => mean(runs.map(g)).toFixed(d);
-    console.log(`  ${kn} kn: ${f((r) => r.joules / 1000, 0)} kJ lost (the plan's, met straight: ${((common * (kn * KNOT) ** 2) / 2 / 1000).toFixed(0)}); the striker left with ${f((r) => r.hersAfter)} kn, turned ${f((r) => r.hersTurned, 0)} deg; the other given ${f((r) => r.oursAfter)} kn, turned ${f((r) => r.oursTurned, 0)} deg; ${runs[0]!.across}`);
+    console.log(`  ${kn} kn: ${f((r) => r.joules / 1000, 0)} kJ lost in blows (the plan's, met straight: ${((common * (kn * KNOT) ** 2) / 2 / 1000).toFixed(0)}); the striker left with ${f((r) => r.hersAfter)} kn, turned ${f((r) => r.hersTurned, 0)} deg; the other given ${f((r) => r.oursAfter)} kn, turned ${f((r) => r.oursTurned, 0)} deg; ${runs[0]!.across}`);
     const list = [...count].sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h} ${n}/${runs.length}`);
     console.log(`        ${list.length ? list.join(", ") : "nothing broken"}`);
   }
