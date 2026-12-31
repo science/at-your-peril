@@ -11,6 +11,8 @@ export interface Reading {
   title: string;
   /** Its lines just as they are printed. */
   lines: string[];
+  /** A painting drawn above the words, by its name among the scenes' stills (docs/design/night-pictures.md, "Where they are shown"). One that is not made yet is not drawn. */
+  shows?: string;
   /** The help topics it names, each to be opened by a click. */
   topics?: string[];
   buttons?: PaperButton[];

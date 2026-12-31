@@ -99,6 +99,9 @@ export function laidOut(p: Paper): { before: Block[]; head: string; blocks: Bloc
   return between(p) ? { before: blocks.slice(0, at), head: blocks[at]!.text, blocks: blocks.slice(at + 1) } : { before: [], head: p.title, blocks: blocks.filter((_, i) => i !== at) };
 }
 
+/** Where its painting is, if it has one: the scenes' own, which the same server hands out. */
+export const pictureOf = (p: Pick<Paper, "shows">): string | null => (p.shows && /^[\w-]+$/.test(p.shows) ? `/scene/stills/${p.shows}.webp` : null);
+
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 
 export class Sheet {
@@ -168,7 +171,7 @@ export class Sheet {
     // What came before the heading is read before it: the heading then stands among the rest.
     const title = el("h3", head);
     if (before.length) text.append(...this.set(before, p), title);
-    text.append(...(p.made ? p.made() : this.set(blocks, p)), ...(p.menu ? [this.menu(p.menu)] : []), ...(p.field ? [this.field(p.field)] : []));
+    text.append(...this.picture(p), ...(p.made ? p.made() : this.set(blocks, p)), ...(p.menu ? [this.menu(p.menu)] : []), ...(p.field ? [this.field(p.field)] : []));
     const button = (words: string, press: () => void, cls?: string) => { const b = el("button", words, cls); b.type = "button"; b.addEventListener("click", press); foot.append(b); };
     const back = this.under.at(-1);
     if (back) button("Back", () => { this.under.pop(); this.lay(back); }, "back");
@@ -183,6 +186,17 @@ export class Sheet {
     this.tellClock();
     text.scrollTop = 0;
     text.querySelector<HTMLInputElement>("form input")?.focus();
+  }
+
+  /** The painting above the words. It takes no room until it has come, so that one not made yet leaves no hole. */
+  private picture(p: Paper): HTMLElement[] {
+    const at = pictureOf(p); if (!at) return [];
+    const img = el("img", undefined, "picture");
+    img.alt = ""; img.hidden = true;
+    img.addEventListener("load", () => { img.hidden = false; });
+    img.addEventListener("error", () => img.remove());
+    img.src = at;
+    return [img];
   }
 
   private tellClock(): void {

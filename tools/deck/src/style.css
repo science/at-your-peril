@@ -207,6 +207,8 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 #paper h3 { flex: 0 0 auto; margin: 0; padding: 14px 52px 10px 28px; border-bottom: 1px solid #b9a77a; font-size: 17px; font-weight: normal; letter-spacing: 0.03em; line-height: 1.35; }
 #paper .shut { position: absolute; top: 9px; right: 12px; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: #6b5a34; font: 24px/1 Georgia, serif; cursor: pointer; }
 #paper .text { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 28px 6px; }
+#paper .picture { display: block; width: 100%; max-height: 38vh; margin: 0 0 12px; object-fit: cover; border: 1px solid #8a6d2c; box-sizing: border-box; }
+#paper .picture[hidden] { display: none; }
 #paper h4 { margin: 14px 0 4px; font-size: 14px; font-weight: normal; letter-spacing: 0.06em; color: #6b4a1c; }
 #paper h5 { margin: 12px 0 2px; font-size: 15px; font-style: italic; font-weight: normal; color: #6b4a1c; }
 #paper .text > :first-child { margin-top: 0; }

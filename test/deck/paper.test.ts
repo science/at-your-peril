@@ -1,7 +1,7 @@
 /** The long readings taken out of the officers' words, each with a line in its place (docs/design/all-on-the-page.md, P2). */
 import { describe, expect, it } from "vitest";
 import { helpFor } from "../../src/cli/help.ts";
-import { asks, asRead, between, laidOut, waits, withoutPapers, withoutPrompt, withoutTyped } from "../../tools/deck/src/paper.ts";
+import { asks, asRead, between, laidOut, pictureOf, waits, withoutPapers, withoutPrompt, withoutTyped } from "../../tools/deck/src/paper.ts";
 
 describe("words that a button on the paper says already", () => {
   const leave = { buttons: [{ words: "Leave the level", line: "quit" }] };
@@ -99,4 +99,13 @@ describe("a paper told between levels, as it is laid", () => {
     expect([asked, over, { title: "Help", lines: [] }].map(asks)).toEqual([true, true, false]);
     for (const x of [asked, over]) { expect(asks(asRead(x))).toBe(false); expect(waits(asRead(x))).toBe(false); expect(asRead(x).lines).toEqual(x.lines); }
   });
+});
+
+describe("a picture at the head of a paper (docs/design/night-pictures.md, \"Where they are shown\")", () => {
+  const said = [{ at: 0, n: 1, title: "M. de Kergoat", open: true as const, shows: "kergoat-news" }], lines = ["We are a hundred and eighty now, and a hundred and twenty of us are hurt or sick."];
+  it("goes with its reading out of the words, and stays when it is only read again", () => {
+    const { paper } = withoutPapers(lines, undefined, said).papers[0]!;
+    expect(paper.shows).toBe("kergoat-news"); expect(asRead(paper).shows).toBe("kergoat-news"); expect(pictureOf(paper)).toBe("/scene/stills/kergoat-news.webp");
+  });
+  it("is nothing where none is named, or what is named is no picture's name", () => { expect(pictureOf({})).toBeNull(); expect(pictureOf({ shows: "../../saves/hale" })).toBeNull(); });
 });

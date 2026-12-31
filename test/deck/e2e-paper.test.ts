@@ -14,6 +14,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
 import { advance, pause } from "../../src/time/controller.ts";
+import { sceneHandler } from "../../src/cli/scene-server.ts";
 import { deckBrowser, PAGE, RUN, SHOTS, VIEW, type Browser, type DeckHandle, type Page } from "./e2e-support.ts";
 
 const flat = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -199,6 +200,37 @@ describe.skipIf(!RUN)("a long reading asked for on the page", () => {
     expect(flat(await d.page.textContent("#paper .foot"))).toMatch(/Leave the level/);
     await d.readable();
     await d.shot("the-day-is-done");
+    expect(errors).toEqual([]);
+  }, 60_000);
+});
+
+describe.skipIf(!RUN)("a paper with a picture at its head", () => {
+  let browser: Browser, server: VizServer, d: Desk;
+  const errors: string[] = [];
+  beforeAll(async () => {
+    server = await startVizServer(start("sail-drill"), { port: 0, deckDir: PAGE, liveHz: 10, scene: sceneHandler({ dir: join(import.meta.dirname, "../../tools/scene/dist"), at: () => null, say: async () => {} }) });
+    browser = await deckBrowser();
+    d = await open(browser, `${server.url}deck/${VIEW}`, errors);
+  }, 120_000);
+  afterAll(async () => { await browser?.close(); await server?.close(); });
+  const lay = (shows: string, title: string) => server.log(["He has something to tell you, and will not make it shorter.", "", "They are more than you were told of."], false, { paper: { title, shows } });
+  const picture = () => d.page.evaluate(() => { const i = document.querySelector("#paper .picture") as HTMLImageElement | null, t = document.querySelector("#paper .text p")!.getBoundingClientRect(); return i && !i.hidden ? { wide: i.naturalWidth, under: t.top - i.getBoundingClientRect().bottom, high: i.getBoundingClientRect().height } : null; });
+
+  it("draws it above the words, whole on the page", async () => {
+    lay("deck-morning", "A picture");
+    await d.titled(/^A picture$/);
+    await d.page.waitForFunction(() => { const i = document.querySelector("#paper .picture") as HTMLImageElement | null; return !!i && !i.hidden; }, undefined, { timeout: 30_000 });
+    const p = (await picture())!;
+    expect(p.wide).toBeGreaterThan(1000); expect(p.high).toBeGreaterThan(150); expect(p.under).toBeGreaterThanOrEqual(0);
+    await d.readable();
+    await d.shot("a-paper-with-a-picture");
+  }, 60_000);
+  it("and one that is not made yet shows no picture, and leaves no hole", async () => {
+    lay("not-painted-yet", "No picture");
+    await d.titled(/^No picture$/);
+    await d.page.waitForFunction(() => !document.querySelector("#paper .picture"), undefined, { timeout: 30_000 });
+    expect(await d.page.evaluate(() => { const t = document.querySelector("#paper .text")!; return t.firstElementChild!.getBoundingClientRect().top - t.getBoundingClientRect().top; })).toBeLessThan(20);
+    await d.shot("a-paper-without-its-picture");
     expect(errors).toEqual([]);
   }, 60_000);
 });
