@@ -50,7 +50,7 @@ You are the captain of a ship of war under sail. You do not steer her, or haul o
 write to your officers in plain English, on the line at the foot of the page, and they see it done.
 
   what do I do now?           your officers tell you the next step, whenever you ask
-  how does she lie?           where the wind is, and how she is heading
+  where is the wind?          ask them anything about the ship, or what is in sight
   make for the buoy           go there; the master sees to the way of it
   make more sail              go faster
   yes  or  no                 when they ask you something
@@ -63,7 +63,7 @@ Time stands still until you give your first order. After that:
 The book at the edge of the page, in the lessons and the trials, tells you what is best done now, and
 the words for it. The lessons are short, and may be taken in any order, or passed over.
 
-Topics: help orders, sails, time, officers, status, deck, chart, gunnery, terms.`;
+Topics: help lessons, orders, sails, time, officers, status, deck, chart, gunnery, terms.`;
 
 const SPEECH = `HOW YOUR WORDS ARE UNDERSTOOD
 

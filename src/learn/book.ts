@@ -5,9 +5,10 @@
  */
 import { inquiryWords } from "../present/text.ts";
 import { trialAdvice } from "../present/trial-advice.ts";
+import { nextWaypoint } from "../orders/objectives.ts";
 import { atQuarters } from "../orders/quarters.ts";
 import { gunsOf } from "../orders/guns.ts";
-import { hoveTo, inHand, me, spilled, waitFor } from "./look.ts";
+import { far, hoveTo, inHand, me, spilled, waitFor } from "./look.ts";
 import type { Aim, BookFrame, Eye, Lesson, Page } from "./types.ts";
 
 /** The aim of the moment: the first not yet met. */
@@ -70,7 +71,9 @@ export function trialPage(e: Eye): Page {
     if (m) return { say: plain(m[1]!), line: m[2]!.split(/;| or /)[0]!.trim(), ...(more ? { more } : {}), topic: ex.kind === "board" ? "boarding" : ex.kind === "lead" ? "follow" : ex.kind === "mark" ? "gunnery" : ex.kind === "engage" ? "sham-fight" : "trials" };
     if (ex.kind === "engage" && gunsOf(me(e.w)).fire) return waitFor(e, "You are in action. Keep her guns bearing, answer your officers, and let them fire.", more);
     if (ex.kind === "mark" && atQuarters(e.w) && gunsOf(me(e.w)).fire) return waitFor(e, "The guns are firing as they bear. Let them.", more);
-    return inHand(e.w) ? waitFor(e, "They are about it. Let them go on.", more) : waitFor(e, "She is doing what she should.", more);
+    // What they are about, and how he might do that part of it himself.
+    const next = nextWaypoint(e.w), name = next?.name.replace(/^the /, "the "), own = next && ex.kind === "course" ? `To do this part of it yourself: “${next.kind === "mark" ? `round ${name}${next.side ? ` to ${next.side}` : ""}` : `make for ${name}`}”, or give the courses as you see fit. ${more}` : more;
+    return inHand(e.w) ? waitFor(e, next ? `The master has it in hand. ${name![0]!.toUpperCase()}${name!.slice(1)} is next, ${far(e.w, next)} off.` : "They are about it. Let them go on.", own) : waitFor(e, "She is doing what she should.", own);
   })();
   return amiss ? { ...page, amiss } : page;
 }

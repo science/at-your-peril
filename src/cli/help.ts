@@ -1641,6 +1641,36 @@ ${more("landing.md")}`,
     examples: { orders: ["what does the pilot say?", "what does Renouf say?", "ask the pilot", "how is the tide setting?"] },
   },
   {
+    id: "lessons", title: "The lessons, and the book", aliases: ["lesson", "learn", "learning", "the book", "by the book", "tutorial", "training"],
+    summary: "learning the ropes a few minutes at a time, with a book that says what is best done now",
+    guide: "lessons.md",
+    body: `THE LESSONS, AND THE BOOK
+
+Each lesson is a small piece of sea in HMS Pelican, with one new thing in it and something to do
+with it: a buoy to look at, a race to win, letters to be fetched from up the wind. They take a few
+minutes each. Take them in any order, leave one when you like, and begin it again if you please.
+
+The book lies at the left of the page, "By the book". Shut, it says what is to be done. Open it
+(a click, or Alt+B) and it says what is best done now, and why, with the words for it. Press the
+words and they go into the order line; Enter gives the order. It goes by how the ship lies at
+that moment, so it is right whatever you have done before. "Why?" tells you more.
+  the book                    what it says, read out in words
+  I know this                 the lesson is marked, and you go on to the next
+  next lesson                 on to the next, with nothing marked
+  another lesson              leave this one, and choose
+  begin again                 the same from its beginning
+  sail on                     the lesson done, and the ship yours for as long as you like
+
+The book lies beside the sea trials too, and says there what the master would do. It is never at
+sea with you in your career: there you have your officers, who know only what they see.
+
+The lessons are begun by name: npm start learn-talk, and learn-buoy, learn-sail, learn-tack,
+learn-stop and learn-guns. "npm start -- --players" is the whole game as a newcomer meets it.
+
+${more("lessons.md")}`,
+    examples: {},
+  },
+  {
     id: "waypoints", title: "Waypoints on the chart", aliases: ["waypoint", "way point", "way points", "beating to a place"],
     summary: "places you mark on the chart, which the master calls as she comes to them",
     guide: "chart.md",

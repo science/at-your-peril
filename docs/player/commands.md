@@ -56,6 +56,7 @@ Type help <topic> for any of these:
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   cove       the landing level: finding the cove, and your officers' counsel on the surf
   pilot      Jean Renouf of Jersey, if you asked for him: what he knows, and what he tells you
+  lessons    learning the ropes a few minutes at a time, with a book that says what is best done now
   waypoints  places you mark on the chart, which the master calls as she comes to them
   marks      the bearing of a mark, the angle between two by the sextant, and two marks kept in line
   waiting    wait for the tide, the bar, the moon, the boats or the surf; how long, how many trips
@@ -1707,6 +1708,37 @@ He speaks without being asked, once for each matter:
 With no pilot the master finds the tide for himself in time, and everything can be done without one.
 Trust the lead, the land and their light, as you would have to anyhow.
 More: docs/player/landing.md
+```
+
+## help lessons: The lessons, and the book
+
+Also found by: lesson, learn, learning, the book, by the book, tutorial, training. The guide's page: [The lessons, and the book](lessons.md).
+
+```text
+THE LESSONS, AND THE BOOK
+
+Each lesson is a small piece of sea in HMS Pelican, with one new thing in it and something to do
+with it: a buoy to look at, a race to win, letters to be fetched from up the wind. They take a few
+minutes each. Take them in any order, leave one when you like, and begin it again if you please.
+
+The book lies at the left of the page, "By the book". Shut, it says what is to be done. Open it
+(a click, or Alt+B) and it says what is best done now, and why, with the words for it. Press the
+words and they go into the order line; Enter gives the order. It goes by how the ship lies at
+that moment, so it is right whatever you have done before. "Why?" tells you more.
+  the book                    what it says, read out in words
+  I know this                 the lesson is marked, and you go on to the next
+  next lesson                 on to the next, with nothing marked
+  another lesson              leave this one, and choose
+  begin again                 the same from its beginning
+  sail on                     the lesson done, and the ship yours for as long as you like
+
+The book lies beside the sea trials too, and says there what the master would do. It is never at
+sea with you in your career: there you have your officers, who know only what they see.
+
+The lessons are begun by name: npm start learn-talk, and learn-buoy, learn-sail, learn-tack,
+learn-stop and learn-guns. "npm start -- --players" is the whole game as a newcomer meets it.
+
+More: docs/player/lessons.md
 ```
 
 ## help waypoints: Waypoints on the chart

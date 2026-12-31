@@ -31,7 +31,7 @@ describe("asking the officers what to do", () => {
       for (const a of answers) expect(a).not.toMatch(/don't understand|Which vessel/);
       const have = answers.map((a) => !NOTHING.test(a));
       expect(have[0], answers.join("\n")).toBe(have[1]);
-      expect(hints(lines)).toBe(have[0] ? 1 : 0);
+      expect(hints(lines)).toBe(have[0] && SCENARIOS[level]!.kind !== "lesson" ? 1 : 0); // in a lesson the book says it
     });
   }
 

@@ -14,7 +14,8 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 
 ## Contents
 
-1. [Getting started](getting-started.md): installing, starting a game, a first voyage.
+1. [Getting started](getting-started.md): installing, starting a game, a first voyage. If you have never
+   sailed, or never played this, begin with [the lessons](lessons.md) instead.
 2. [Steering and manoeuvring](orders.md): courses, turns, close-hauled, tacking, wearing,
    heaving to.
 3. [Sails](sails.md): sail plans, making and shortening sail, the standing order to carry all
