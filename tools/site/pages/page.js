@@ -2,7 +2,7 @@
 (() => {
   const game = window.parent !== window && window.parent.atYourPeril;
   // Opened by itself there is no game behind it: over to the page that has one.
-  if (!game) { location.replace(new URL("../play/", document.currentScript.src.replace(/page\.js.*$/, "deck/"))); return; }
+  if (!game) { location.replace(new URL("play/", document.currentScript.src)); return; }
   window.onTheSite = true;
   // A page that cannot go on says why itself, and is not to be left behind the words that it is loading.
   addEventListener("error", () => game.show());
