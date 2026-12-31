@@ -23,7 +23,7 @@
   "doctor-sisters": {},
   "face-kergoat-shaved": {"how": "head", "man": "KergoatShaved"},
   "breakfast-kergoat-plain": {},
-  "gorey-landing": {"how": "scene", "set": "hurt"},
+  "gorey-landing": {"how": "scene", "set": "hurt", "beside": "deck-morning.c", "words": "THE CASTLE\nIn the first picture it is a painter's model of card; and it is the same castle that stands far off at the left edge of the second picture, which for this once is to be looked at for it. It is Mont Orgueil, five hundred years old and half a ruin: walls of rough brown and rose granite, coursed and patched, streaked by rain, with ivy and grass in the joints and the battlements broken here and there. It grows out of a crag of bare rock, and there is no place where the wall and the rock do not meet. It keeps its place, its size and its outline. The sun is on it, low and gold, and the hollows between the towers are blue. The jetty is of old uneven stones, wet and green toward the water, many fallen, and no wall of bricks. The beach is shingle and wet sand, with weed at the tide's edge."},
   "gorey-weighing": {"how": "scene", "set": "hurt"}
  }
 }
