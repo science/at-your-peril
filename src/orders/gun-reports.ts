@@ -217,8 +217,9 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
     // Not in the same words again (21's nerve playtest, 2026-12-19: "in a minute" twice in one minute).
     const minutes = soon ? Math.max(1, Math.round(soon.inSeconds / 60)) : 0, same = !!f && f.side === soon?.side && f.minutes === minutes;
     // Nor later in the same words (T127, the agent's UAT: "in two minutes" at 09:02 and again at 09:03).
-    const sooner = !!f && f.at - at > f.lead / 2 && !same, later = !!f && at - f.at > f.lead / 2 && !f.slipped && !same
-      && !(r.willBear !== undefined && t - r.willBear < REBEAR); // nor to and fro within the minute (mission-1-newcomer.md)
+    // Nor sooner again within the minute that he said it would be later: to and fro, he waits to see (mission-1-newcomer.md).
+    const wavers = !!f?.slipped && r.willBear !== undefined && t - r.willBear < REBEAR;
+    const sooner = !!f && f.at - at > f.lead / 2 && !same && !wavers, later = !!f && at - f.at > f.lead / 2 && !f.slipped && !same;
     if (soon && soon.inSeconds <= WILL_BEAR_TELL && (!f || f.side !== soon.side || sooner || later)) {
       r.willBear = t;
       r.forecast = { side: soon.side, at, lead: soon.inSeconds, minutes, ...(later || f?.slipped && f.side === soon.side ? { slipped: true as const } : {}) };
