@@ -22,7 +22,7 @@ import { findPlaceAsked } from "./lexicon.ts";
 import { waitValues } from "./service-words.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findRepairParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, workJob,
-  anchorValues, departureValues, findFreeFire, findGunKind, findYawEach, landingValues, manGunsValues, rallyValues, disguiseValues, glassAloftValues, showLightValues, stormValues, sweepsValues, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
+  anchorValues, departureValues, findFreeFire, findGunKind, findYawEach, boatGunValues, embarkValues, landingValues, manGunsValues, rallyValues, disguiseValues, glassAloftValues, showLightValues, stormValues, sweepsValues, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -109,6 +109,8 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   // Taught at the re-record of 2026-12-28.
   round_up: "round-up", turn_away: "turn-away", ask_sweeps: "ask", boats_meet_outside: "meet-outside", lighten_ship: "lighten", mark_waypoint: "waypoint", ask_beat: "ask",
   lay_off_entry: "lay-off", send_guide_boat: "guide", take_bearing: "measure", measure_angle: "measure", wait_for_angle: "measure", ask_marks: "measure", edge_toward: "steer",
+  // Taught at the re-record after the boats' work of 2026-12-29 and 30.
+  embark: "embark", ask_boat: "ask", boat_gun: "boat-gun", sound_men_first: "sound-first", rock_light: "rock-light", ask_heading: "ask",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
 const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice", "ask_signal", "ask_guns", "ask_losses", "sound_well", "ask_damage",
@@ -116,7 +118,7 @@ const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions",
   "ask_which", "ask_sail", "ask_depth", "ask_anchor", "ask_tide", "ask_bearing", "ask_aground", "ask_float", "ask_moon", "ask_bottom", "ask_draught",
   "ask_our_speed", "ask_gun_range", "ask_guns_bear", "ask_guns_ready", "ask_people",
   "ask_surf", "ask_task", "ask_light", "ask_party", "ask_hidden", "ask_arrival", "ask_how_close", "ask_hour", "ask_weather", "ask_first", "ask_quarters", "ask_struck", "ask_snubbing", "ask_pilot",
-  "ask_sweeps", "ask_beat", "lay_off_entry" /* "how do I find the entry?" */, "take_bearing", "measure_angle", "ask_marks"];
+  "ask_sweeps", "ask_beat", "lay_off_entry" /* "how do I find the entry?" */, "take_bearing", "measure_angle", "ask_marks", "ask_boat", "ask_heading"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
@@ -156,6 +158,8 @@ const SAY: Record<Verb, string> = {
   round_up: "round her up into the wind", turn_away: "turn her away from the fire", ask_sweeps: "tell you how the sweeps stand", boats_meet_outside: "have the boats meet us outside", lighten_ship: "lighten her",
   mark_waypoint: "mark a waypoint on the chart", ask_beat: "tell you how to beat up to it", lay_off_entry: "lay off the entry", send_guide_boat: "send the jolly boat with a light", take_bearing: "take a bearing of it",
   measure_angle: "measure the angle between the marks", wait_for_angle: "sing out when the marks come to it", ask_marks: "tell you how the marks stand", edge_toward: "bring her head a little that way",
+  embark: "see the people down into the boat", ask_boat: "tell you what the boat is about", boat_gun: "see to the gun in the boat", sound_men_first: "ask for the sound men first", rock_light: "have a light set ashore",
+  ask_heading: "tell you how she heads",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
@@ -743,6 +747,18 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "round_up": return ok({ kind: "round-up" });
     case "turn_away": return ok({ kind: "turn-away" });
     case "boats_meet_outside": return ok({ kind: "meet-outside" });
+    case "embark": return ok(embarkValues(clause, ctx));
+    case "ask_boat": {
+      const of = findBoat(clause);
+      return ok(of ? { kind: "ask", about: "boat", of } : { kind: "ask", about: "boats" });
+    }
+    case "boat_gun": {
+      const gun = boatGunValues(clause, ctx);
+      return gun ? ok(gun) : ask("The gun is to go in which of the boats, sir?");
+    }
+    case "sound_men_first": return ok({ kind: "sound-first" });
+    case "rock_light": return ok(/\b(?:wind)?mill\b/.test(clause) ? { kind: "rock-light", mill: true } : { kind: "rock-light" });
+    case "ask_heading": return ok({ kind: "ask", about: "heading" });
     case "ask_sweeps": return ok({ kind: "ask", about: "sweeps" });
     case "lighten_ship": return ok(lightenValues(clause, ctx));
     case "send_guide_boat": return ok(guideValues(clause, ctx));

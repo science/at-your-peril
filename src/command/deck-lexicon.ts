@@ -2743,7 +2743,29 @@ export function landingValues(kind: "land" | "take-off", clause: string, ctx: Pa
     : /\b(?:soldiers|royalists|bretons)\b/.test(clause) ? "soldiers"
     : /\b(?:shore |landing )?party\b/.test(clause) ? (kind === "land" ? "party" : "shore party") : undefined;
   const place = /\bcove\b/.test(clause) ? "cove" : undefined;
+  if (ctx.soldiers && (party === "passengers" || !party) && FOUR_STAY.test(clause)) return { kind: "take-off", boat: findBoat(clause) ?? "first-cutter", party: "soldiers", without: true };
   return { kind, boat: findBoat(clause) ?? "first-cutter", ...(party ? { party } : {}), ...(place ? { place } : {}) };
+}
+/** The passengers left in the ship while the boat goes. */
+const FOUR_STAY = /\b(?:without|leaving|not) (?:the |our |any )?(?:passengers|guests|gentlemen|party)\b|\b(?:passengers|guests|gentlemen|party) (?:are to |is to |to |will |shall |must )?(?:stay|remain|wait|keep)\b/;
+
+/** People put down into a boat alongside or brought up out of her: the lexicon's reading, else the boat, who they are, and whether it is out of her. */
+export function embarkValues(clause: string, ctx: ParseContext): DeckIntent {
+  const lexed = lexedAs("embark", clause, ctx);
+  if (lexed) return lexed;
+  const boat = findBoat(clause) ?? "first-cutter";
+  if (/\b(?:up|out|back|off|clear) (?:of|from|aboard|on board|on deck)\b|\b(?:off|remove|unload|disembark|clear)\b/.test(clause)) return { kind: "embark", boat, ...partyIn(clause), out: true };
+  if (/\b(?:only|just|alone|but|besides|except)\b.*\b(?:crew|hands|oarsmen|seamen|sailors)\b|\b(?:crew|hands|oarsmen|seamen|sailors)\b.*\b(?:only|alone)\b/.test(clause)) return { kind: "embark", boat, crew: true };
+  return { kind: "embark", boat, ...partyIn(clause) };
+}
+const partyIn = (clause: string): { party?: string } => (/\b(?:passengers|guests|gentlemen|lady|agents|visitors)\b/.test(clause) ? { party: "passengers" } : /\bparty\b/.test(clause) ? { party: "party" } : {});
+
+/** The carronade in a boat's bow, or out of her: null when no boat is named, for the ship's own guns are carronades. */
+export function boatGunValues(clause: string, ctx: ParseContext): DeckIntent | null {
+  const lexed = lexedAs("boat-gun", clause, ctx);
+  if (lexed) return lexed;
+  const boat = findBoat(clause);
+  return boat ? { kind: "boat-gun", boat, ...(/\b(?:out of|from|remove|unship|take out|out)\b/.test(clause) ? { out: true as const } : {}) } : null;
 }
 
 /** A departure: the lexicon's reading of the fix, else none (the master asks from what). */

@@ -6261,7 +6261,8 @@
         "have the passengers get into the cutter"
       ],
       "jev": [
-        "sit our guests down in the cutter now, to save time later"
+        "sit our guests down in the cutter now, to save time later",
+        "see our guests down over the side and settled in the cutter"
       ],
       "model": []
     },
@@ -6285,7 +6286,8 @@
         "bring the passengers up out of the cutter"
       ],
       "jev": [
-        "fetch our guests back up from the cutter"
+        "fetch our guests back up from the cutter",
+        "see the gentlemen up out of the cutter again"
       ],
       "model": []
     },
@@ -6339,7 +6341,8 @@
       ],
       "jev": [
         "what's holding the cutter up?",
-        "the cutter seems to be taking her time. What is she at?"
+        "the cutter seems to be taking her time. What is she at?",
+        "what on earth is keeping the cutter?"
       ],
       "model": []
     },
@@ -6450,7 +6453,9 @@
         "order the jolly boat to wait off the beach till the soldiers come down",
         "send the jolly boat in ahead"
       ],
-      "jev": [],
+      "jev": [
+        "let the jolly boat sit on the sand until the soldiers come down to her"
+      ],
       "model": [],
       "service": "land",
       "soldiers": true
@@ -6474,7 +6479,9 @@
         "keep the passengers aboard",
         "load the cutter with sailors and an officer only"
       ],
-      "jev": [],
+      "jev": [
+        "nobody but the oarsmen is to get down into the cutter"
+      ],
       "model": [],
       "service": "land",
       "soldiers": true
@@ -6498,7 +6505,9 @@
         "send the cutter ashore with only her crew",
         "send the cutter ashore without the french shore party"
       ],
-      "jev": [],
+      "jev": [
+        "the cutter is to pull for the beach now and our passengers stay behind"
+      ],
       "model": [],
       "service": "land",
       "soldiers": true
@@ -6574,7 +6583,10 @@
         "ship the launch's carronade",
         "Mr Ashby, get the gun into the launch"
       ],
-      "jev": [],
+      "jev": [
+        "I want that twelve-pounder in the launch before she goes",
+        "let the launch carry a carronade forward"
+      ],
       "model": []
     },
     {
@@ -6596,7 +6608,10 @@
         "unship the launch's carronade",
         "get the gun out of the launch"
       ],
-      "jev": [],
+      "jev": [
+        "get that gun out of the launch, she'll want the room",
+        "the launch would hold more people without her carronade"
+      ],
       "model": []
     },
     {
@@ -8139,7 +8154,10 @@
         "tell M. de Kergoat to send his fighting men first",
         "the wounded can wait"
       ],
-      "jev": [],
+      "jev": [
+        "those who can still stand and hold a musket are to have the next boat",
+        "carry off the fighters now, the stretcher cases can follow on"
+      ],
       "model": []
     },
     {
@@ -8170,7 +8188,9 @@
         "can the soldiers hang a lantern on the rock?",
         "get them to light the white rock"
       ],
-      "jev": [],
+      "jev": [
+        "could those fellows ashore hang a lamp on the white rock for us to steer by?"
+      ],
       "model": []
     },
     {
@@ -11145,7 +11165,9 @@
         "veer all our boats astern",
         "tow the cutter, the jolly boat and the launch"
       ],
-      "jev": [],
+      "jev": [
+        "let all three of the boats swim astern of us"
+      ],
       "model": []
     },
     {
