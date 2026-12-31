@@ -1,0 +1,98 @@
+# Learning the ropes: how a new player comes into the game
+
+Status: **being built, the night of 2026-12-30** (the user's charge, below, is in `decisions.md`). What is built and what is not is at the end, "As built".
+
+The user: "Also as of right now there's no on-boarding and player training process [...] Try to figure out how to bring someone up to speed. And also, let them skip forward easily from one thing to another, to learn, master and move on, rather than being
+stuck with slogging through things you already understand. It's only at first-command where the "realism pain" kicks in and you have to know what you are doing more, or the game gets hard or unplayable."
+
+## Who comes
+
+1. **He knows nothing of ships.** He does not know that a ship cannot sail straight at the wind, nor that he may write "speed up" and be understood. He will give it two minutes. What loses him is a page of text, a word he does not know with no way round it, and a silence after he has typed something.
+2. **He has read the novels.** He knows that one tacks and beats to quarters, and wants to say so within the first minute. What loses him is to be taught "left".
+3. **He has sailed.** He knows the wind and not the ship: that she lies six points off, that a tack takes minutes and can fail, and that he does not steer. What loses him is a lesson on what close-hauled means.
+4. **He plays simulations.** He looks for the keys, the speed of time, the chart and its tools. What loses him is not being told where they are.
+
+One path serves the first, and the other three are served by leaving it: every lesson may be passed over, and all of them say on the menu what they are about.
+
+## What has to be known before the first command
+
+In the order in which each thing is wanted. The order is a suggestion, and nothing is locked.
+
+1. **Your officers understand plain English, and will tell you what to do.** All else follows from it.
+2. **Time**: it stands until you speak; you make it run fast, and it stops when you are wanted.
+3. **To go to a thing you can see.**
+4. **Sail**: more of it is faster, too much of it breaks things.
+5. **The wind**: where it is, that she cannot go straight at it, and the zigzag that gets her there.
+6. **To stop her**, and to stop her beside something.
+7. **To find out what a thing is**: the glass, and your officers' eyes.
+8. **The chart**: below; a place marked on it, and an order that names it.
+9. **To come alongside a vessel and take her.**
+10. **The guns**: quarters, run out, fire.
+11. **A fight**, with blank powder. The sham fight is that already, and no lesson is made for it.
+
+## The lessons
+
+Each is a small piece of sea, two to eight minutes long by the player's own clock, with one new thing in it, a thing to do, a plain end and a reason. They are all in HMS *Pelican*, the brig-sloop of the first command, so that what he learns of her is of use there, and her people are the people he will have.
+
+- **1. A word to your officers** (`talk`). She lies stopped off Plymouth with a good breeze going by. Ask what to do; get her moving; and say yes when the master offers more sail.
+- **2. A mile to the buoy** (`buoy`). The dockyard has laid a buoy and wants to know whether it has dragged. Go to it, and make the time go by. The clock is the new thing.
+- **3. More sail, and less** (`sail`). A dockyard hoy, a barge with a mast in her, is going by you with a load of beer. Set sail and leave her; then it comes on to blow, and the sail must come in before a spar goes.
+- **4. Up the wind** (`tack`). The boat with your letters lies a mile off, exactly where the wind comes from.
+- **5. Stop her there** (`stop`). Take the way off her, make her go on, and then stop her within call of the mark boat.
+- **6. A strange sail** (`sail-ho`). Somebody is coming up over the horizon. Find out who before she finds you out.
+- **7. The chart table** (`chart`). Go below, mark a place where there is nothing to see, come up and send her there.
+- **8. Alongside** (`alongside`). The hoy again, and this time she is to be caught and boarded.
+- **9. The guns** (`guns`). Quarters, a side run out, and a cask to fire at.
+
+Then the trials, which are there already, from *Out and back* to the *Sham fight*; the book lies in them too.
+
+**One new thing in each,** and it is said in the lesson's one line on the menu. What the player has done is marked with a tick there. There is no grade, no time and no count.
+
+**"I know this"** is in the book in every lesson. It marks the lesson and goes on to the next. From the menu any may be begun; in a lesson, "Another lesson" goes back there.
+
+**What a lesson is, in the code.** A world, a few *aims*, a *book* and an ending. An aim is a thing seen to be done in the state of the world, or in what he has typed, however he came to do it. So a player who does it all in one line has done it all.
+
+## The advisor
+
+**It is a book.** On the page a small printed book lies open at the left, under the slate: "By the book". It is not one of the officers, for this reason: the officers know only what they see, warn once and obey, and are to be trusted for that and no more. An officer who knew the truth in the lessons and lost it in the career would be a liar in one or the other. A
+book cannot be hurt when it is shut, has no opinion of you, and is plainly not there when you go to sea with your commission. And "by the book" is what the user asked for.
+
+Its voice: a manual of the time, addressed to a young officer, dry, short, sure of itself. It gives the landsman's word with the sea's beside it. It says *you*. It does not joke at his cost.
+
+**Shut,** it is a tab with what is to be done ("Get her moving"), and not how. **Open,** it says:
+
+- *what went amiss*, if something has, and what would have served;
+- *what is best done now*, and why, in a sentence;
+- *the words for it*, in a box: a press puts them in the order line, and he presses Enter himself. (He learns the line by seeing it there. A button that gave the order would teach him to press a button.);
+- *more*, when he asks again: the reason behind it, and the page of the help.
+
+**It fades.** It lies open in the first lesson. After that it is a tab, and stays as he last left it within a lesson.
+
+**It works from the state of the world, by rules, and not from a script.** Each time it is read the lesson's rule looks at the ship, the wind, the thing she is to come to, the orders in hand and the officers' questions, and says what the master would do. If the player has gone the wrong way for ten minutes it says how to come back from there. Behind all the lessons stands a
+common part: an officer's open question is answered first; an order that is being carried out is waited for; sails left spilled are filled.
+
+**In the trials** it says what the master would do in his own run of them, which the officers' advice there already holds (`src/present/trial-advice.ts`, whose steps are par's), with the words for it.
+
+**It is never there in the career,** nor in anything else that is not a lesson or a trial. The user's rule stands there: officers never give away the clever way, warn once and obey.
+
+**It must never be wrong.** A test sails every lesson by the book's words alone to its end, from its beginning and from spoilt positions (gone the wrong way, all sail off her, hove to, on the other tack, past the mark, an officer's question left standing), over several seeds; and the same for the trials from their beginning.
+
+**The officers still answer.** "What do I do now?" is asked of them in the first minute, so in a lesson they answer it too, with the same next step in their own words.
+
+## The first five minutes
+
+From the site's "Play" to the menu: three ways on, side by side. The first lesson stands out. One press, and he is on the quarterdeck with the clock stopped, the book open beside him and the order line waiting. The book's first words are that he may ask. No birth, no name, no commission: those belong to "Take command", which is there from the first screen.
+
+## The edition for players
+
+`npm start -- --players`, and what the site runs. The menu above in place of the levels. Nothing is offered that is a prototype or for testing. `dev on`, `record` and the god view are off. The help is the same help with the terminal's sentences left out of it (`players-help.ts`), so that it is written once. A new career has the pilot's channel in its second mission. Where the story
+stops it says so, and thanks him.
+
+## Decided here (for the user to overrule)
+
+1. **The lessons are in the *Pelican*,** though the trials are in the frigate *Apollo*.
+2. **A lesson is ended by a paper,** short, with the next lesson on it; and he may stay and sail on.
+3. **The book's words are put into the order line and not sent.**
+4. **"I know this" marks a lesson like the doing of it.** Only the player is deceived by it, and he knows.
+5. **The working-up board is not on the players' menu:** the same trials are, one by one.
+6. **Nothing is asked before the first lesson,** not even which kind of player he is.
