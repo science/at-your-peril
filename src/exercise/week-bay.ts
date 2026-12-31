@@ -78,8 +78,11 @@ export interface Passage { nm: number; course: number; hours: number; beating: b
 
 /** A passage by the master's reckoning: free, at her speed; to windward, by tacking. */
 export function passage(from: Station, to: Station, w: DayWeather): Passage {
-  if (from === to) return { nm: 0, course: 0, hours: 0, beating: false };
-  const { nm, course } = passageLine(stationAt(from), stationAt(to));
+  return from === to ? { nm: 0, course: 0, hours: 0, beating: false } : passageFrom(stationAt(from), stationAt(to), w);
+}
+/** The same from any spot of the bay to another, for a ship that has been stopped on her way. */
+export function passageFrom(from: LatLon, to: LatLon, w: DayWeather): Passage {
+  const { nm, course } = passageLine(from, to);
   const off = Math.abs(((course - w.from + 540) % 360) - 180), beating = off < CLOSE;
   const kn = FREE_KN[Math.max(0, Math.min(6, w.force))]! * (beating ? TO_WINDWARD : 1);
   return { nm, course, hours: nm / kn, beating };

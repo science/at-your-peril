@@ -4,6 +4,7 @@
  * The days, the weather and the dice are the week's own, as they were. A week that does not say that it goes by this (`Week.three`) has a choice every morning, and all of this lets it alone.
  */
 import { DAY_HOURS, passageHours } from "./week-bay.ts";
+import { endOf } from "./week-hours.ts";
 import { isLeeShore, NO_LANDING_FORCE, weekDays, type Choice, type DayLog, type Week } from "./week.ts";
 
 /** The days that a choice takes, and how many there are. */
@@ -16,17 +17,19 @@ export const firstDay = (week: Week): number => (week.log[0]?.outcome === "repai
 /** The mornings on which he chooses. In a week of seven days the last choice has a day over; in one of five it has one day. */
 export const choiceMornings = (week: Week): number[] => Array.from({ length: CHOICES }, (_, i) => firstDay(week) + i * DAYS).filter((d) => d <= weekDays(week));
 /** Whether this is a morning on which he chooses: every one, in an older week. */
-export const isChoice = (week: Week): boolean => !week.three || choiceMornings(week).includes(week.day);
+/** A week by hours (T290) has none of the three choices: he may lay off what he likes whenever he is at the chart; and how much there is still time for is reckoned in the same pieces of two days, for those who only ask whether it is much or little. */
+const piecesLeft = (week: Week): number => Math.max(1, Math.min(CHOICES, Math.ceil((endOf(week) - week.hours!.at) / (24 * DAYS))));
+export const isChoice = (week: Week): boolean => !week.three || !!week.hours || choiceMornings(week).includes(week.day);
 /** Which choice it is, of how many. */
 export function choiceNumber(week: Week): { n: number; of: number } { const all = choiceMornings(week); return { n: all.filter((d) => d <= week.day).length, of: all.length }; }
 /** The choices that are left, with this one; in an older week, the days. */
-export const choicesLeft = (week: Week): number => (week.three ? choiceMornings(week).filter((d) => d >= week.day).length : weekDays(week) - week.day + 1);
+export const choicesLeft = (week: Week): number => (week.hours ? piecesLeft(week) : week.three ? choiceMornings(week).filter((d) => d >= week.day).length : weekDays(week) - week.day + 1);
 /** The last day of the choice in whose days this one is. */
-export const lastOfChoice = (week: Week): number => (week.three ? (choiceMornings(week).find((d) => d > week.day) ?? weekDays(week) + 1) - 1 : week.day);
+export const lastOfChoice = (week: Week): number => (week.hours ? weekDays(week) : week.three ? (choiceMornings(week).find((d) => d > week.day) ?? weekDays(week) + 1) - 1 : week.day);
 /** How many days this choice has, from this morning: one, in an older week. */
 export const daysOfChoice = (week: Week): number => lastOfChoice(week) - week.day + 1;
 /** The morning of the choice before the one that is before him now, or of this one on its second day: all since then is news to him. */
-export const newsFrom = (week: Week): number => (week.three ? choiceMornings(week).filter((d) => d < week.day).at(-1) ?? 1 : week.day - 1);
+export const newsFrom = (week: Week): number => (week.three && !week.hours ? choiceMornings(week).filter((d) => d < week.day).at(-1) ?? 1 : week.day - 1);
 
 /** The last thing that was done or tried, whatever days have passed since: of an older week, the last day. */
 export const lastDeed = (week: Week): DayLog | undefined => week.log.filter((l) => !l.between).at(-1);
@@ -39,6 +42,8 @@ export type Wait = "far" | "lee-shore" | "no-landing";
 /** The day on which a thing would be done if he ordered it now, by this morning's wind: today, or tomorrow and why; or null, if neither would serve. Whether tomorrow's wind will let her nobody knows. */
 export function whenDone(week: Week, c: Choice): { day: 0 } | { day: 1; why: Wait } | null {
   if (!("district" in c) || c.kind === "stand") return { day: 0 };
+  // By hours, there is no day on which it must be done: only whether she could be there before she is wanted at the cove.
+  if (week.hours) return week.hours.at + passageHours(week.station, c.district, week.weather[week.day - 1]!) < endOf(week) ? { day: 0 } : null;
   const w = week.weather[week.day - 1]!, hours = passageHours(week.station, c.district, w), why: Wait | undefined = isLeeShore(w.from) ? "lee-shore" : hours > DAY_HOURS ? "far" : (c.kind === "raid" || c.kind === "take") && w.force >= NO_LANDING_FORCE ? "no-landing" : undefined;
   if (!why) return { day: 0 };
   return week.day < lastOfChoice(week) && hours <= STAND_HOURS ? { day: 1, why } : null;
@@ -57,6 +62,7 @@ export function justFound(week: Week): Extract<Choice, { kind: "take" }> | undef
  */
 export type Step = { do: "choose" } | { do: "over" } | { do: "pass" } | { do: "ask" | "do" | "kept-off"; choice: Choice; found?: true } | { do: "wait"; choice: Choice; why: Wait };
 export function nextStep(week: Week): Step {
+  if (week.hours) return week.hours.back ? { do: "over" } : { do: "choose" };
   if (week.day > weekDays(week)) return { do: "over" };
   if (isChoice(week)) return { do: "choose" };
   const hand = week.three!.hand;

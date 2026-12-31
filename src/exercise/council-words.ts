@@ -57,6 +57,7 @@ export function doing(week: Week, c: Choice): string {
   if (c.kind === "show") return `show her off ${districtOf(c.district).name}`;
   if (c.kind === "look") return `look into ${place(c.harbour).name}`;
   if (c.kind === "raid") return `go in against ${battery(c.battery)}`;
+  if (c.kind === "beach") return `look at the landing at ${districtOf(c.district).name}`;
   const t = week.temptations.find((y) => y.id === c.temptation)!;
   return t.kind === "convoy" ? `go after the convoy in ${place(t.harbour).name}` : `cut out the ${vesselOf(t.kind)} in ${place(t.harbour).name}`;
 }

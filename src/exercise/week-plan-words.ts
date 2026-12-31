@@ -1,0 +1,119 @@
+/**
+ * What is said of the plan on the chart (docs/design/the-weeks-plan-as-built.md; T290): each leg as it is pencilled in the list, with its hours; what is wrong with it, in the words of the man whose matter it is; what is offered next; and
+ * the hint to an empty plan. Speech goes by docs/references/period-language.md. A figure that nobody aboard could know is not here.
+ */
+import { compassWords } from "../core/angles.ts";
+import { numberWords } from "../core/words.ts";
+import { place } from "../coast/places.ts";
+import { districtOf, type DistrictId, type Station } from "./week-bay.ts";
+import { BATTERY_NAMES, reporter, WEEKDAYS } from "./week-day.ts";
+import { moonAt, sunAt, timeWords, type Leg, type Until } from "./week-hours.ts";
+import { advised, batteryAt, isWrong, reckon, tideServes, landingTakes, type Home, type Plan, type Reckoned, type Why } from "./week-legs.ts";
+import { hoursWords } from "./week-chart.ts";
+import { THEIR_OFFICER } from "./royalists.ts";
+import { SITES } from "./storming.ts";
+import type { Week } from "./week.ts";
+
+/** Where a passage goes, or where she lies. */
+export const stationName = (s: Station): string => (s === "offing" ? "the offing" : districtOf(s).name);
+/** The day of the week that an hour is in by the calendar, from midnight to midnight. */
+export const weekday = (week: Week, t: number): string => WEEKDAYS[new Date(Date.UTC(1796, 10, week.first ?? 30) + Math.floor(t / 24) * 86_400_000).getUTCDay()]!;
+/** An hour, with its day if it is not in the same one as `from`: "nine o'clock in the evening", "four o'clock in the morning on Friday". */
+export const hourWords = (week: Week, t: number, from = week.hours!.at): string => { const q = Math.round(t * 4) / 4; return `${timeWords(q)}${Math.floor(q / 24) === Math.floor(from / 24) ? "" : ` on ${weekday(week, q)}`}`; };
+/** How long: "about four hours"; to the half hour. */
+export const lengthWords = (h: number): string => (h < 0.26 ? "no time at all" : hoursWords(h));
+
+const vessel = (week: Week, id: string) => { const t = week.temptations.find((x) => x.id === id)!; return `${t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"} in ${place(t.harbour).name}`; };
+const UNTIL: Readonly<Record<Exclude<Until, object>, string>> = { light: "until daylight", dusk: "until the light goes", dark: "until it is dark", moon: "until the moon is down", tide: "until the tide serves for the boats" };
+
+/** What a leg is, as it is written in the list. */
+export function legWords(week: Week, leg: Leg): string {
+  switch (leg.kind) {
+    case "sail": return leg.to === "offing" ? "Stand out to the offing" : `Sail to ${stationName(leg.to)}`;
+    case "look": return `Look at the landing at ${stationName(leg.district)}, from ${leg.from === "far" ? "well out" : "close in"}`;
+    case "harbour": return `Look into ${place(leg.harbour).name}`;
+    case "show": return `Show her off ${stationName(leg.district)}`;
+    case "wait": return `Stand off and wait ${typeof leg.until === "object" ? `until ${hourWords(week, leg.until.at, 1e6).replace(/ on (\w+)$/, ", $1")}` : UNTIL[leg.until]}`;
+    case "land": return `Land the party against ${BATTERY_NAMES[leg.battery] ?? leg.battery}`;
+    case "boats": return `Send in the boats for ${vessel(week, leg.temptation)}`;
+    case "home": return "Back to the cove, and keep out of sight until she is wanted";
+  }
+}
+const LIGHT = { day: "in daylight", dusk: "in the half light", dark: "in the dark" } as const;
+/** Its hours, under it: when it begins and how long it is, and what light there is at the end of a passage and at the beginning of anything else. */
+export function legHours(week: Week, r: Reckoned, then?: Reckoned["light"]): string {
+  const start = r.from, to = hourWords(week, r.to, start), long = lengthWords(r.to - r.from), P = r.passage;
+  if (P) return P.hours ? `${cap(lengthWords(P.hours))}${P.beating ? ", beating to windward" : ""}${r.to - r.from > P.hours + 0.3 ? ", going easy" : ""}. There at ${to}${then ? `, ${LIGHT[then]}` : ""}.${r.guessed ? " By today's wind." : ""}` : `She lies there at ${to}.`;
+  if (r.leg.kind === "wait") return r.to - r.from < 0.26 ? "No waiting." : `${cap(long)}, till ${to}.`;
+  if (r.leg.kind === "land") return `The boats go in at ${hourWords(week, start, start)}, ${LIGHT[r.light]}. ${cap(allowWords(r.to - r.from))} for it; back aboard at ${to}.`;
+  return `At ${hourWords(week, start, start)}, ${LIGHT[r.light]}. ${cap(long)}.`;
+}
+/** So long as he allows, which is his own figure and is not "about" anything. */
+const allowWords = (h: number): string => { const n = Math.floor(h), half = h - n > 0.3; return n ? `${numberWords(n)}${half ? " and a half" : ""} hour${n === 1 && !half ? "" : "s"}` : "half an hour"; };
+const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
+
+/** Who speaks of a landing by daylight: their own officer, who knows what is behind that beach, or the first lieutenant, who leads it. */
+const speaker = (week: Week) => (week.royalists?.fit ? THEIR_OFFICER : reporter(week));
+
+/** What is to be said of a leg, by whoever has the right to say it. The weightiest first; what is only worth knowing comes last. */
+export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boolean }[] {
+  const one = reporter(week), at = placeNamed(r.leg), sir = speaker(week) === THEIR_OFFICER ? "Captain" : "sir", takes = r.leg.kind === "land" ? landingTakes(r.leg.battery) : 0;
+  const say: Record<Why, () => string> = {
+    daylight: () => `${speaker(week)}: At that hour it is broad day, ${sir}. They will see us before we are out of the boats, and shoot us down upon the beach.`,
+    dusk: () => `${one}: There'd be light enough still for them to see the boats come in, sir.`,
+    "light-back": () => `${one}: It would be light before we were off again, sir, and we'd have them behind us to the water's edge.`,
+    "too-dark": () => `${one}: There'd be nothing to be seen at that hour, sir, by them or by us.`,
+    sea: () => `Master: No boat can land on this coast in today's wind, sir.`,
+    hands: () => `${one}: We've not the hands to land a party, sir, and work the ship as well.`,
+    down: () => `${one}: There's nothing left there to land for, sir.`,
+    "no-water": () => `Master: The boats would take the ground a quarter of a mile from the shore at that hour, sir.`,
+    "boats-dry": () => `Master: They'd find the boats high and dry when they came back to them, sir.`,
+    moon: () => `Master: There'd be a moon at that hour, sir, to see by and to be seen by.`,
+    "late-home": () => `Master: If we stay for that, sir, we'll not be back at the cove when we're wanted.`,
+    "late-there": () => `Master: We can't be there by that time, sir, with this wind.`,
+    past: () => `Master: That hour will be gone by then, sir.`,
+  };
+  const out = [...r.why].sort((a, b) => Number(isWrong(b)) - Number(isWrong(a))).map((w) => ({ words: say[w](), wrong: isWrong(w) }));
+  if (r.leg.kind === "land" && r.to - r.from < takes - 0.26) out.push({ words: `${one}: I'd want ${allowWords(advised(r.leg))} for that ground${at ? ` at ${at}` : ""}, sir, by the longer way. It will take as long as it takes.`, wrong: false });
+  return out;
+}
+const placeNamed = (leg: Leg): string => ("district" in leg ? stationName(leg.district) : "");
+
+/** The way home from the end of the plan, and what is left. */
+export function homeWords(week: Week, h: Home): string {
+  const way = h.hours ? `It's ${hoursWords(h.hours)}${h.beating ? ", beating," : ""} back to the cove from there` : "She'd be off the cove already";
+  return h.spare < -0.02 ? `Master: ${way}, sir. That's ${lengthWords(-h.spare)} too late.` : `Master: ${way}, sir${h.spare < 0.5 ? ", and not an hour to spare" : `, and that leaves ${lengthWords(h.spare)} over`}.`;
+}
+
+/** An empty plan: the first step, from the man who has the dividers in his hand. */
+export function hintWords(week: Week): string {
+  const w = week.weather[week.day - 1]!, free = (["brehat", "saint-quay", "erquy", "frehel"] as const).find((d) => !reckon(week, [{ kind: "sail", to: d }]).legs[0]!.passage!.beating);
+  return `Master: Where are we to go first, sir? Put your finger on any place, and I'll prick off the hours to it. With the wind ${compassWords(w.from)} ${free ? `we've a fair passage to ${stationName(free)}` : "it's all to windward"}.`;
+}
+
+/** Something that may be laid off next: the leg, and what it is called where it is offered. */
+export interface Offer { leg: Leg; label: string }
+/** What may be laid off at a place, wherever the plan ends: she is sent there first, if need be. */
+export function offersAt(week: Week, d: DistrictId, plan: Plan = reckon(week)): Offer[] {
+  const D = districtOf(d), battery = batteryAt(week, d), here = plan.ends.station === d && (!week.hours!.here || plan.legs.length > 0), of = (leg: Leg): Offer => ({ leg, label: `${legWords(week, leg)}.` });
+  return [
+    ...(here ? [] : [of({ kind: "sail", to: d })]),
+    ...(battery ? [of({ kind: "look", district: d, from: "far" }), of({ kind: "look", district: d, from: "near" }), of({ kind: "land", district: d, battery })] : []),
+    ...D.harbours.map((harbour) => of({ kind: "harbour", district: d, harbour })), of({ kind: "show", district: d }),
+    ...week.temptations.filter((t) => t.district === d && t.known !== undefined && t.state === "there" && t.kind !== "convoy").map((t) => of({ kind: "boats", district: d, temptation: t.id })),
+  ];
+}
+/** The waits that would be any use from the end of the plan, the offing, and the way home. */
+export function offersAnywhere(week: Week, plan: Plan = reckon(week)): Offer[] {
+  if (plan.legs.at(-1)?.leg.kind === "home") return [];
+  const { at, station } = plan.ends, up = sunAt(week, at) > -6, dark = sunAt(week, at) <= -12, b = station === "offing" ? undefined : batteryAt(week, station), wait = (until: Until): Offer => ({ leg: { kind: "wait", until }, label: `${legWords(week, { kind: "wait", until })}.` });
+  return [
+    ...(up ? [wait("dusk")] : []), ...(!dark ? [wait("dark")] : [wait("light")]), ...(moonAt(week, at) || (!dark && moonAt(week, at + 3)) ? [wait("moon")] : []), ...(b && SITES[b]?.tide !== "ledge" && !tideServes(week, b, at, landingTakes(b)) ? [wait("tide")] : []),
+    ...(station === "offing" && !week.hours!.here ? [] : [{ leg: { kind: "sail" as const, to: "offing" as const }, label: "Stand out to the offing." }]), { leg: { kind: "home" as const }, label: `${legWords(week, { kind: "home" })}.` },
+  ];
+}
+/** Where she is, at the hour that it is. */
+export function shipWords(week: Week): string {
+  const h = week.hours!; if (!h.here) return week.station === "offing" ? "in the offing" : `off ${stationName(week.station)}, out of sight of the land`;
+  const to = h.legs.find((l) => l.kind === "sail" || l.kind === "home"); return to ? `on her way to ${to.kind === "sail" ? stationName(to.to) : "the cove"}` : "at sea, out of sight of the land";
+}

@@ -19,8 +19,10 @@ import { choiceMornings, daysOfChoice, isChoice, STAND_HOURS, whenDone } from ".
 import type { PilotsWord } from "./council-facts.ts";
 import { goneOf, marinesWords, shareLost, type LostMen } from "./lost-men.ts";
 import { alarmWords, burialWords, COMPANY, costApart, deadOf, deadWords, homeWords, helpOf, leftWords, musterWords, oursOf, partyOf, shortOfHands, takeOff, THEIR_OFFICER } from "./royalists.ts";
-import { comes, didBoats, hisPlan, HOURS, lostInBoats, nightOf, type BoatsDid, type Came, type Leader, type Night, type NightPlan } from "./cutting-out.ts";
+import { alongsideAt, comes, didBoats, hisPlan, HOURS, lostInBoats, nightOf, type BoatsDid, type Came, type Leader, type Night, type NightPlan } from "./cutting-out.ts";
 import { drawnTo, noiseCounted, sitUpFor } from "./week-feint.ts";
+import { clockOf, dayOf, daylight, endOf, nightOn, timeWords } from "./week-hours.ts";
+import { deedTook, PULL } from "./week-legs.ts";
 import { comesOf, didOf, hisRaid, isStormed, landedIn, lostAshoreBy, SITTING_COSTS, type RaidCame, type RaidDid, type RaidNight, raidNightOf, type RaidPlan, tollOf } from "./storming.ts";
 
 export { NO_LANDING_FORCE, type Choice } from "./week.ts";
@@ -41,14 +43,18 @@ export function homeward(week: Week, from: Station, done: number): { hours: numb
   return { hours, arrives, late: arrives > AT_THE_COVE, beating };
 }
 /** The same from where the last day left her: when the boats came off, if it was a night's work. */
-export function homewardAtLast(week: Week): ReturnType<typeof homeward> {
+export function homewardAtLast(week: Week): ReturnType<typeof homeward> & { from?: Station } {
+  // By hours she has made it already, and it is told as it was.
+  const b = week.hours?.back; if (b) return { hours: b.hours, beating: b.beating, late: b.late, arrives: week.hours!.at - 24 * (weekDays(week) - 1), ...(b.from === "sea" ? {} : { from: b.from }) };
   const l = week.log.at(-1);
   return homeward(week, week.station, l?.raid ? RAID_DONE[l.raid.plan.hour] : l?.night ? HOURS[l.night.plan.hour] + 1 : DUSK);
 }
 /** The hours at which a party may go in on the last night and be back at the cove in time; every hour on the nights before it. */
-const inTime = (week: Week, d: DistrictId) => ({ raid: (h: keyof typeof RAID_DONE) => week.day < weekDays(week) || !homeward(week, d, RAID_DONE[h]).late, boats: (h: keyof typeof HOURS) => week.day < weekDays(week) || !homeward(week, d, HOURS[h] + 1).late });
+const inTime = (week: Week, d: DistrictId) => (week.hours ? { raid: () => true, boats: () => true } : { raid: (h: keyof typeof RAID_DONE) => week.day < weekDays(week) || !homeward(week, d, RAID_DONE[h]).late, boats: (h: keyof typeof HOURS) => week.day < weekDays(week) || !homeward(week, d, HOURS[h] + 1).late });
 /** For whoever settles it with the captain: how long the passage is, and the hours that are too late for it. Nothing, if none is. */
 export function tooLate(week: Week, d: DistrictId): { hours: number; late: string[] } | undefined {
+  // By hours the hour is laid off, and it is too late or it is not, by what the work takes at the most.
+  if (week.hours) { const hours = homeward(week, d, 0).hours; return week.hours.at + 4 + hours > endOf(week) ? { hours, late: ["early", "midnight", "late", "evening", "middle", "morning"] } : undefined; }
   const may = inTime(week, d), late = [...(["early", "midnight", "late"] as const).filter((h) => !may.raid(h)), ...(["evening", "middle", "morning"] as const).filter((h) => !may.boats(h))];
   return late.length ? { hours: homeward(week, d, 0).hours, late } : undefined;
 }
@@ -71,6 +77,7 @@ function thingsAt(week: Week, d: District): Choice[] {
 }
 /** Whether a thing may be done today: it is offered this morning; or, in a week of three choices, she can be off the place by dark, whichever of its days this is. */
 function mayDo(week: Week, c: Choice): boolean {
+  if (week.hours) return "district" in c ? !week.hours.here && week.station === c.district && c.kind !== "stand" && (c.kind === "beach" || thingsAt(week, districtOf(c.district)).some((x) => JSON.stringify(x) === JSON.stringify(c))) : c.kind === "offing";
   const all = !week.three ? morningChoices(week) : "district" in c ? (passageHours(week.station, c.district, week.weather[week.day - 1]!) <= DAY_HOURS ? thingsAt(week, districtOf(c.district)) : []) : notAtAPlace(week);
   return all.some((x) => JSON.stringify(x) === JSON.stringify(c));
 }
@@ -142,8 +149,8 @@ function invented(rng: Rng, here: DistrictId): Pick<Known, "text" | "about"> {
   return soldiersAt(elsewhere[Math.floor(rng.next() * elsewhere.length)]!);
 }
 
-/** The day's own dice: from the week's seed and the day, so a day is the same however the week is taken up again. */
-const diceOf = (week: Week) => new Rng(week.seed * 7919 + 1000 + week.day);
+/** The day's own dice: from the week's seed and the day, so a day is the same however the week is taken up again. By hours more than one thing may be done in a day, and each after the first has its own. */
+const diceOf = (week: Week) => new Rng(week.seed * 7919 + 1000 + week.day + (week.hours ? 100 * week.log.filter((l) => l.day === week.day).length : 0));
 
 /** Whether a corvette is searching off a place tonight: nobody aboard knows it until she is seen. */
 export const guardedTonight = (week: Week, d: DistrictId): boolean => !!week.corvette && week.corvette.from <= week.day && week.corvette.searching === d;
@@ -151,13 +158,18 @@ export const guardedTonight = (week: Week, d: DistrictId): boolean => !!week.cor
 /** The posts of those who may lead, when nobody has said who they are. */
 const whoMayLead = (week: Week): readonly [Leader, Leader] => (firstLieutenantAway(week) ? ["second-lieutenant", "master's-mate"] : ["first-lieutenant", "second-lieutenant"]);
 
+/** By hours: the time at which they land, or are alongside of her, half an hour or an hour from now, and what light there is then (T290). */
+const byHours = (week: Week, after: number): { by?: { at: number; day: number; first: number } } => {
+  const h = week.hours; if (!h) return {};
+  const t = h.at + after; return { by: { at: clockOf(t), day: daylight(week, t), first: clockOf(nightOn(week, dayOf(t)).first) } };
+};
 /** What is so on the night that the boats go in for a vessel: on the day's own dice, which are thrown here, so that it is the same night however he settles it. */
 export function nightFor(week: Week, c: Extract<Choice, { kind: "take" }>, leaders: readonly [Leader, Leader] = whoMayLead(week)): Night {
   const t = week.temptations.find((x) => x.id === c.temptation)!;
   return nightOf({
     kind: t.kind === "gun-boat" ? "gun-boat" : "privateer", harbour: t.harbour, day: week.day, first: week.first, weather: week.weather[week.day - 1]!, leaders,
     roused: roused(week, c.district), armed: (week.patrols[c.district] ?? []).filter((p) => p !== "chasse-maree").length, strength: Math.max(0, 1 - week.killed / COMPANY),
-    battery: districtOf(c.district).batteries.some((b) => week.targets[b] === "standing"),
+    battery: districtOf(c.district).batteries.some((b) => week.targets[b] === "standing"), ...byHours(week, 1),
   }, diceOf(week));
 }
 
@@ -165,7 +177,7 @@ export function nightFor(week: Week, c: Extract<Choice, { kind: "take" }>, leade
 export function raidNightFor(week: Week, c: Extract<Choice, { kind: "raid" }>, leaders: readonly [Leader, Leader] = whoMayLead(week)): RaidNight {
   return raidNightOf({
     battery: c.battery, day: week.day, first: week.first, weather: week.weather[week.day - 1]!, leaders,
-    roused: rousedForRaid(week, c.district), armed: (week.patrols[c.district] ?? []).filter((p) => p !== "chasse-maree").length, strength: Math.max(0, 1 - week.killed / COMPANY), royalists: week.royalists?.fit, warned: week.alarmed, sitting: !!sitUpFor(week, c.district),
+    roused: rousedForRaid(week, c.district), armed: (week.patrols[c.district] ?? []).filter((p) => p !== "chasse-maree").length, strength: Math.max(0, 1 - week.killed / COMPANY), royalists: week.royalists?.fit, warned: week.alarmed, sitting: !!sitUpFor(week, c.district), ...byHours(week, PULL),
   }, diceOf(week));
 }
 
@@ -190,19 +202,23 @@ const BOATS_DID: Readonly<Record<BoatsDid, readonly [guns: string, none: string]
   covered: [" The ship's guns covered them as they came away.", " The ship's guns covered them as they came away."],
   useless: [" The ship had drawn the battery's fire, and it was not enough.", " The ship's broadside did not keep the people on shore quiet for long enough."],
 };
-function raidWords(c: RaidCame, p: RaidPlan, name: string, he: string, did: RaidDid | null): string {
-  const at = { early: "seven in the evening", midnight: "midnight", late: "four in the morning" }[p.hour], went = `${he} took the party in to ${name} after dark, sir, at ${at}, and`;
+function raidWords(c: RaidCame, p: RaidPlan, name: string, he: string, did: RaidDid | null, n: Pick<RaidNight, "at" | "day">): string {
+  const at = n.at !== undefined ? timeWords(n.at) : { early: "seven in the evening", midnight: "midnight", late: "four in the morning" }[p.hour], went = `${he} took the party in to ${name} ${byLight(n.day)}, sir, at ${at}, and`;
   const how = c.went === "lost" ? "never came to it: the way was lost among the lanes, and they came back to the boats."
-    : c.went === "beaten" ? (c.seen ? "was beaten off: they were awake and ready for us." : "was beaten off, though nobody had seen them until they were at the wall.")
+    : c.went === "beaten" ? ((n.day ?? 0) > 0.5 ? SEEN_ALL_THE_WAY : c.seen ? "was beaten off: they were awake and ready for us." : "was beaten off, though nobody had seen them until they were at the wall.")
     : c.went === "called" ? (c.state === "spiked" ? "came off at your signal, with the guns spiked and nothing more done." : "came off at your signal, with nothing done to the guns.")
     : c.went === "cut" ? "carried it; but the soldiers came before the powder was laid, and the guns are only spiked."
     : c.state === "spiked" ? "carried it, and spiked the guns: they'll have them drilled out within the day." : "carried it: the guns burst and the magazine blown.";
   return `${went} ${how}${c.chased ? ` They were followed to the boats${c.boat ? ", and one of the boats was left there" : ""}.` : ""}${did ? RAID_DID[did] : ""}`;
 }
 
+/** How dark it was; and what is said of a party that went in by daylight, and was beaten off. */
+const byLight = (day = 0): string => (day >= 1 ? "by daylight" : day > 0 ? "in the dusk" : "after dark");
+const SEEN_ALL_THE_WAY = "was beaten off. They saw us from the time that the boats left the ship, and they were firing at us all the way up from the beach, and all the way down to it.";
+
 /** The night as it is reported: what the boats did, by the plan they went on. */
-function nightWords(c: Came, p: NightPlan, what: string, harbour: string): string {
-  const at = aboutTimeWords((HOURS[p.hour] - 8) * 3600), hers = "she's ours, with a prize crew in her.";
+function nightWords(c: Came, p: NightPlan, what: string, harbour: string, n: Pick<Night, "at">): string {
+  const at = aboutTimeWords((alongsideAt(n, p.hour) - 8) * 3600), hers = "she's ours, with a prize crew in her.";
   switch (c.went) {
     case "quiet": return `The boats were alongside ${what} in ${harbour} at ${at}, sir, before anybody saw them, and cut her out: ${hers}`;
     case "fight": return `They were awake in ${what}, sir, when the boats came to her in ${harbour} at ${at}, and our people boarded her all the same, and cut her out: ${hers}`;
@@ -248,6 +264,8 @@ const SITTING_LEAVES = 0.8;
 const DEARER = 1.5;
 /** The danger of it there, carried or not, as storming.ts has it of the other batteries (ESTIMATES). */
 const DANGER_CARRIED = 32, DANGER_BEATEN = 52, DANGER_ROUSED = 20;
+/** What daylight takes from the chance of it, and puts on the danger, as in storming.ts (ESTIMATES). */
+const DAYLIGHT = { leaves: 0.85, danger: 60 };
 /** The seamen in a party that the officers take in at Erquy, as the first lieutenant proposes when the raid is played (raid-council.ts); any marines go besides (ESTIMATE). */
 const SEAMEN_LANDED = 30;
 
@@ -255,6 +273,7 @@ const SEAMEN_LANDED = 30;
 const LAST_LIGHT = 7;
 /** When she is off a place, the ship having begun at eight: by the master's hours, and never before nine. */
 function arrives(week: Week, d: DistrictId): { late: boolean; at: string } {
+  if (week.hours) { const late = daylight(week, week.hours.at) < 1; return { late, at: `${late ? "with the last of the light, " : ""}at ${timeWords(week.hours.at)}` }; }
   const h = passageHours(week.station, d, week.weather[week.day - 1]!), late = h >= LAST_LIGHT;
   return { late, at: `${late ? "with the last of the light, " : ""}at ${aboutTimeWords(Math.max(1, Math.round(h * 2) / 2) * 3600)}` };
 }
@@ -343,6 +362,10 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       alarmAlong(att);
       outcome = "seen";
       said = `We stood in off ${d.name} ${there.at}, sir, and were seen: the smoke went up on ${post}, and along the coast after it. We hauled off ${there.late ? "as the light went" : "before the light went"}.`;
+    } else if (choice.kind === "beach") {
+      const near = choice.from === "near"; outcome = "looked"; if (near) { raise(att, d.id, "seen-by-day"); alarmAlong(att); }
+      said = near ? `We stood in off ${d.name} ${there.at}, sir, to within half a mile of the beach, and we saw where a boat may lie, and where the path goes up from it. They saw us as well, and the smoke went up on ${post}.`
+        : `We lay well out off ${d.name} ${there.at}, sir, and had the glasses on the shore for half an hour. The landing places are marked on the chart, with as much of the way up from them as can be seen from there. Nobody came out to look at us.`;
     } else if (choice.kind === "look") {
       const says = rng.chance(FISHERMAN, "week: a fisherman questioned") ? fishermansWord(week) : null;
       const untrue = !!says && !says.about && rng.chance(INVENTS, "week: he says what is not so"), fisherman = untrue ? invented(rng, choice.district) : says;
@@ -388,7 +411,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
         alarmAlong(att);
         if (carried) { t.state = "taken"; week.prizes.push(t.id); }
         outcome = carried ? "taken" : called ? "withdrawn" : "failed";
-        said = `${nightWords(came, plan, t.kind === "privateer" ? "the privateer" : "the gun-boat", harbour)}${did ? BOATS_DID[did][night.battery ? 0 : 1] : ""} ${costWords(came.wounded, came.killed)}${whom(lost)}${came.leader ? ` The ${led.replace(/-/g, " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
+        said = `${nightWords(came, plan, t.kind === "privateer" ? "the privateer" : "the gun-boat", harbour, night)}${did ? BOATS_DID[did][night.battery ? 0 : 1] : ""} ${costWords(came.wounded, came.killed)}${whom(lost)}${came.leader ? ` The ${led.replace(/-/g, " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
       }
     } else {
       const name = BATTERY_NAMES[choice.battery] ?? choice.battery, blows = week.weather[week.day - 1]!.force;
@@ -410,7 +433,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
         if (!quiet) alarmAlong(att);
         if (came.state === "destroyed") week.targets[choice.battery] = "destroyed";
         outcome = came.state === "destroyed" ? "destroyed" : came.state === "spiked" ? "spiked" : came.went === "beaten" ? "beaten-off" : "withdrawn";
-        said = `${raidWords(came, plan, name, led === "first-lieutenant" && !came.leader ? "I" : `The ${led.replace("-", " ")}`, didOf(night, plan))} ${both?.words ?? `${costWords(came.wounded, came.killed)}${came.missing ? ` ${capital(men(came.missing))} missing ashore.` : ""}${alone.words}`}${whom(lost)}${came.leader ? ` The ${led.replace("-", " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
+        said = `${raidWords(came, plan, name, led === "first-lieutenant" && !came.leader ? "I" : `The ${led.replace("-", " ")}`, didOf(night, plan), night)} ${both?.words ?? `${costWords(came.wounded, came.killed)}${came.missing ? ` ${capital(men(came.missing))} missing ashore.` : ""}${alone.words}`}${whom(lost)}${came.leader ? ` The ${led.replace("-", " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
         if (patrols.length) { met = { patrols: [...patrols] }; said += ` ${capital(patrolWords(patrols))} lay under the battery${quiet ? (plan.then === "signal" || plan.then === "light" ? `, and did not stir, though they must have seen your ${plan.then === "light" ? "light" : "rockets"}` : ", and never knew that we were there") : " and gave the alarm"}.`; }
         said += feintTold(week, d.id, outcome);
         return endDay(week, choice, "reported", outcome, said, met, led, done);
@@ -418,14 +441,14 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       led = firstLieutenantAway(week) ? "master's-mate" : "first-lieutenant";
       const he = led === "first-lieutenant" ? "I" : "The master's mate", r = rousedForRaid(week, d.id), sitting = !!sitUpFor(week, d.id), dearer = sitting ? DEARER : 1;
       const armed = patrols.filter((p) => p !== "chasse-maree").length;
-      const p = partyOf(week.royalists?.fit ?? 0);
-      const carried = rng.chance((RAID_CARRIES + THEY_CARRY * helpOf(p.theirs)) * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week) * (week.alarmed ? WARNED_LEAVES : sitting ? SITTING_LEAVES : 1), "week: the raid carries the battery");
+      const p = partyOf(week.royalists?.fit ?? 0), lands = byHours(week, PULL).by, day = lands?.day ?? 0, when = `${byLight(day)}, sir, at ${lands ? timeWords(lands.at) : "seven in the evening"}`;
+      const carried = rng.chance((RAID_CARRIES + THEY_CARRY * helpOf(p.theirs)) * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week) * (1 - DAYLIGHT.leaves * day) * (week.alarmed ? WARNED_LEAVES : sitting ? SITTING_LEAVES : 1), "week: the raid carries the battery");
       let wounded = 0, killed = 0;
       for (let i = 0; i < WOUND_ROLLS; i++) if (rng.chance((0.15 + 0.3 * r) * dearer, "week: a man wounded")) wounded++;
       for (let i = 0; i < KILL_ROLLS; i++) if (rng.chance((0.05 + 0.15 * r) * dearer, "week: a man killed")) killed++;
       // Drawn last, and only if there are any with them, so that no other die is moved. In a week that has been told of any, it costs what a raid does by the user's rule (storming.ts).
       const die = () => 1 + Math.floor(rng.next() * 100);
-      if (week.royalists || week.alarmed) ({ wounded, killed } = tollOf((carried ? DANGER_CARRIED : DANGER_BEATEN) + DANGER_ROUSED * r + 4 * armed, { killed: die(), wounded: die(), ...(week.alarmed ? { warned: { stoodOff: !carried } } : sitting ? { sitting: true as const } : {}) }, p.theirs ? p.all : SEAMEN_LANDED + marines));
+      if (week.royalists || week.alarmed || day) ({ wounded, killed } = tollOf((carried ? DANGER_CARRIED : DANGER_BEATEN) + DANGER_ROUSED * r + 4 * armed + DAYLIGHT.danger * day, { killed: die(), wounded: die(), ...(week.alarmed ? { warned: { stoodOff: !carried } } : sitting ? { sitting: true as const } : {}) }, p.theirs ? p.all : SEAMEN_LANDED + marines));
       const lost = shareLost({ wounded, killed }, marines, p.theirs ? p.all : SEAMEN_LANDED + marines, marines || p.theirs ? Array.from({ length: p.theirs ? 100 : WOUND_ROLLS + KILL_ROLLS }, die) : [], p.theirs), ours = oursOf(lost), both = lostTogether(week, lost, !carried, p.all), alone = ownDead(week, lost, !carried, p.all);
       const party = p.theirs ? `${numberWords(p.ours)} of our own people and ${countWords(p.theirs)} of ${THEIR_OFFICER}'s` : marines ? `${numberWords(SEAMEN_LANDED)} seamen and ${numberWords(marines)} marine${marines === 1 ? "" : "s"}` : "the party";
       week.wounded += ours.wounded;
@@ -436,12 +459,12 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       if (carried) week.targets[choice.battery] = "destroyed";
       outcome = carried ? "destroyed" : "beaten-off";
       said = carried
-        ? `${he} took ${party} in under ${name} after dark, sir, at seven in the evening, and we carried it: the guns spiked and the magazine blown. ${both?.words ?? `${costWords(wounded, killed)}${alone.words}`}${whom(lost)}`
-        : `${he} took ${party} in to try ${name} after dark, sir, at seven in the evening, and we were beaten off: they were awake and ready for us. ${both?.words ?? `${costWords(wounded, killed)}${alone.words}`}${whom(lost)}`;
+        ? `${he} took ${party} in under ${name} ${when}, and we carried it: the guns spiked and the magazine blown. ${both?.words ?? `${costWords(wounded, killed)}${alone.words}`}${whom(lost)}`
+        : `${he} took ${party} in to try ${name} ${when}, and we were beaten off${day > 0.5 ? SEEN_ALL_THE_WAY.replace("was beaten off", "") : ": they were awake and ready for us."} ${both?.words ?? `${costWords(wounded, killed)}${alone.words}`}${whom(lost)}`;
       if (patrols.length) { met = { patrols: [...patrols] }; said += ` ${capital(patrolWords(patrols))} lay under the battery and gave the alarm.`; }
       said += feintTold(week, d.id, outcome);
     }
-    if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take") {
+    if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take" && !(choice.kind === "beach" && choice.from === "far")) {
       met = { patrols: [...patrols] };
       if (choice.kind !== "look") said += ` ${capital(patrolWords(patrols))} came out to look at us, and ${ranIn}.`;
     }
@@ -456,6 +479,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
 type Done = Pick<DayLog, "night" | "raid" | "saw" | "lost" | "dead" | "between" | "dark" | "woke">;
 /** The day's end, however it was done: the quiet elsewhere, where she lies, the log, the warships, the next morning. What had been ordered is done with, in a week of three choices, unless she has only stood for it. */
 export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string, met?: DayLog["met"], led?: DayLog["led"], done: Done = {}): { outcome: Outcome; words: string } {
+  if (week.hours) return deedDone(week, choice, how, outcome, said, met, led, done);
   // Standing for a place in the offing, she has been nowhere that anyone saw.
   const seen = "district" in choice && choice.kind !== "stand" && outcome !== "kept-off" ? choice.district : undefined;
   quietDay(week.attention, seen ? [seen] : []);
@@ -467,6 +491,19 @@ export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: 
   week.day++;
   setPatrols(week);
   return { outcome, words };
+}
+
+/** The same by hours (T290): it is written down with its hours, and is done with in the plan. The hours that it took are told off, and the day turned if they come to that, when the week goes on (week-carry.ts). */
+function deedDone(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string, met: DayLog["met"], led: DayLog["led"], done: Done): { outcome: Outcome; words: string } {
+  const h = week.hours!, until = done.between ? h.at : h.at + deedTook(choice, { how, outcome, ...done }), words = done.between ? said : `${reporter(week)}: ${said}`;
+  week.log.push({ day: week.day, at: h.at, until, choice, how, outcome, words, ...(met ? { met } : {}), ...(led ? { led } : {}), ...done });
+  if (!done.between) { h.owes = until; h.legs.shift(); }
+  return { outcome, words };
+}
+/** A day of a week by hours turned at eight in the morning: what every day did at its end, by all that was done on it. */
+export function turnDay(week: Week): void {
+  const seen = week.log.filter((l) => l.day === week.day && !l.between).flatMap((l) => ("district" in l.choice && !(l.choice.kind === "beach" && l.choice.from === "far") ? [l.choice.district] : []));
+  quietDay(week.attention, seen); stepWarship(week, seen.at(-1)); week.day++; setPatrols(week);
 }
 
 /** The anchorage level's end as the week reads it (`anchorageResult` in anchorage-level.ts, J4). */
@@ -594,6 +631,8 @@ function news(week: Week): string {
  */
 export function morningReport(week: Week): string[] {
   const w = week.weather[week.day - 1]!;
+  // By hours he is told at the turn of the day of whatever is told once in it (week-carry.ts).
+  if (week.hours) return [`Master: The wind's ${compassWords(w.from)}, sir, a ${beaufortName(w.force)}.`, `${reporter(week)}: ${shipWords(week)}${week.hours.at === 8 ? musterWords(week) : ""} ${news(week)}`, ...(week.hours.at === 8 ? [alarmWords(week)] : [])].filter((x) => x !== undefined);
   // On a day on which he does not choose, what must be told and no more.
   if (!isChoice(week)) return [burialWords(week), `Master: The wind's ${compassWords(w.from)} this morning, sir, a ${beaufortName(w.force)}.`, leftWords(week, reporter(week))].filter((x) => x !== undefined);
   const lee = isLeeShore(w.from) ? (!week.three ? " It's blowing onto the land: I'd keep the sea today, sir." : daysOfChoice(week) > 1 ? " It's blowing onto the land, and we can go in nowhere today. We might do it tomorrow, if it has gone round by then, and that I can't tell you." : " It's blowing onto the land, and we can go in nowhere.")
@@ -607,7 +646,7 @@ export function morningReport(week: Week): string[] {
   ];
 }
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** A day of the week by its date: "Wednesday 30 November"; with the year, "Wednesday 30 November 1796". */
@@ -635,6 +674,7 @@ export function dayDone(log: DayLog, week: Week): string {
     : `kept away from the corvette off ${d.name}`;
   if (c.kind === "show") return `showed her off ${d.name}`;
   if (c.kind === "look") return `looked into ${place(c.harbour).name}`;
+  if (c.kind === "beach") return `looked at the landing at ${d.name} from ${c.from === "far" ? "well out" : "close in"}`;
   if (c.kind === "raid") {
     const name = BATTERY_NAMES[c.battery] ?? c.battery, who = log.led ? `, the ${log.led.replace(/-/g, " ")} leading` : "";
     if (log.outcome === "destroyed") return `destroyed ${name}${who}`;
@@ -669,6 +709,12 @@ function threeHeads(week: Week): string[] {
   });
 }
 
+/** What was done in a week by hours, in order, each with the day of it; the days with nothing in them are not told over. */
+function deedHeads(week: Week): string[] {
+  const deeds = week.log.filter((l) => !l.between);
+  return deeds.length ? [...new Set(deeds.map((l) => l.day))].map((d) => `${dayName(d, false, week.first)}: ${deeds.filter((l) => l.day === d).map((l) => dayDone(l, week)).join(", and then ")}.`) : ["She lay in the offing all the week."];
+}
+
 /**
  * The last morning's word of Erquy, when nothing is seen there out of the common: the boats at the fishing, nobody on the cliffs, and what is said there of the week he has
  * had, by the last loud thing in it. That the soldiers went off to it is not said here: it is for him to think of, and for his passengers to tell him afterwards.
@@ -701,19 +747,19 @@ function fishingWords(week: Week, saw: boolean): string {
  * words ("roused", "quiet"): the captain judges from what was seen.
  */
 export function weekReport(week: Week): string[] {
-  const days = week.three ? threeHeads(week) : week.log.map((l) => `${dayName(l.day, false, week.first)}: ${dayDone(l, week)}.`);
+  const days = week.hours ? deedHeads(week) : week.three ? threeHeads(week) : week.log.map((l) => `${dayName(l.day, false, week.first)}: ${dayDone(l, week)}.`);
   // Of those who are not ours he is told below (homeWords).
   const his = (week.officers ?? []).filter((o) => o.fate === "killed").map((o) => `the ${o.role.replace(/-/g, " ")}`), led = his.length ? `, ${his.join(" and ")}${week.killed > 1 ? " among them" : ""}` : "";
   const r = week.royalists, apart = !!r && r.fit < r.came, lost = week.killed ? (apart ? `${capital(countWords(week.killed))} of our own people killed${led}` : `${capital(men(week.killed))} killed${led}`) : apart ? "None of our own people lost" : "No one lost";
   const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and ${!apart ? "no one" : week.killed ? "nobody else of ours" : "none of them"} on the surgeon's list.`;
   const prizes = week.prizes.map((id) => week.temptations.find((t) => t.id === id)!).map((t) => (t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"));
-  const erquy = week.attention.erquy, saw = week.station === COVE_DISTRICT;
+  const erquy = week.attention.erquy, saw = week.hours ? week.log.some((l) => !l.between && l.day >= week.day - 1 && "district" in l.choice && l.choice.district === COVE_DISTRICT) : week.station === COVE_DISTRICT;
   const word = erquy < ERQUY_UNEASY ? fishingWords(week, saw)
     : erquy < ERQUY_ROUSED ? (saw ? "The Erquy boats kept in harbour yesterday, sir, and there's a new tent on the cliff above the town." : "We've met no boats out of Erquy, sir, yesterday or today. There's one from Dahouët who says that they were told to stay in, and that a tent has been put up on the cliff.")
     : saw ? "There were soldiers on the cliffs above Erquy yesterday, sir: we saw their muskets in the sun. The post on the cape has had a man at the flagstaff at all hours." : "We stopped a boat from Dahouët this morning, sir. He says that there are soldiers on the cliffs above Erquy, and a man at the flagstaff on the cape at all hours.";
   const buried = burialWords(week), home = homeWords(week);
   return [
-    `The morning of ${dayName(week.day, true, week.first)}: the week is done.`,
+    `The ${week.hours ? "evening" : "morning"} of ${dayName(week.day, true, week.first)}: the week is done.`,
     ...(buried ? [buried] : []),
     ...days,
     cost,

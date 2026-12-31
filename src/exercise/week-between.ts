@@ -72,11 +72,11 @@ const wounded = (n: number, theirs: number): string => {
   const ours = n ? `${countWords(n)} of ${theirs ? "your own" : "the"} wounded` : ""; return !theirs ? ours : ours ? `${ours} and ${countWords(theirs)} of ${THEIR_OFFICER}'s` : `${countWords(theirs)} of ${THEIR_OFFICER}'s wounded`;
 };
 
-/** A day that passes: she is in the offing, the wounded mend, the dead are buried, and what is told of those on shore is told; `told`, if he has been told it this morning already. */
-export function passDay(week: Week, told = false): Told {
+/** A day that passes: she is in the offing, the wounded mend, the dead are buried, and what is told of those on shore is told; `told`, if he has been told it this morning already; `buried`, if they have been buried already, in a week by hours. */
+export function passDay(week: Week, told = false, buriedAlready = false): Told {
   // The next way each time, from a place of its own in every week; no die is thrown for it.
   const turn = week.seed + week.log.filter((l) => l.between).length, way = <T>(ways: readonly T[]): T => ways[turn % ways.length]!;
-  const d = dayName(week.day, false, week.first).split(" ")[0]!, { force } = week.weather[week.day - 1]!, stood = week.log.at(-1), found = justFound(week), her = found && week.temptations.find((t) => t.id === found.temptation), buried = burialWords(week)?.replace(/\bat daylight\b/i, (w) => `${w} on ${d}`) ?? leftAshoreWords(week, d), left = told ? undefined : leftWords(week, reporter(week));
+  const d = dayName(week.day, false, week.first).split(" ")[0]!, { force } = week.weather[week.day - 1]!, stood = week.log.at(-1), found = justFound(week), her = found && week.temptations.find((t) => t.id === found.temptation), buried = (buriedAlready ? undefined : burialWords(week))?.replace(/\bat daylight\b/i, (w) => `${w} on ${d}`) ?? leftAshoreWords(week, d), left = told ? undefined : leftWords(week, reporter(week));
   const { mended, theirs } = mend(week), r = week.royalists;
   const first = buried ?? (stood?.choice.kind === "stand" ? way(CALLED_OFF)(d, districtOf(stood.choice.district).name)
     : her ? way(whenDone(week, found)?.day === 0 ? LET_ALONE : TOO_MUCH_SEA)(d, KIND[her.kind], place(her.harbour).name)

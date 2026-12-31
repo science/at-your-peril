@@ -97,6 +97,7 @@ export function choiceLabel(week: Week, c: Choice): string {
   if (c.kind === "show") return `Show her off ${districtOf(c.district).name}.`;
   if (c.kind === "look") return `Look into ${place(c.harbour).name}.`;
   if (c.kind === "raid") return `Raid ${BATTERY_NAMES[c.battery] ?? c.battery}.`;
+  if (c.kind === "beach") return `Look at the landing at ${districtOf(c.district).name} from ${c.from === "far" ? "well out" : "close in"}.`;
   const t = week.temptations.find((x) => x.id === c.temptation)!, harbour = place(t.harbour).name;
   if (t.kind === "convoy") return `Go after the convoy in ${harbour} (a corvette guards it, and the orders forbid her).`;
   return `Cut out the ${t.kind === "privateer" ? "privateer lugger" : "gun-boat"} in ${harbour}.`;

@@ -1,0 +1,85 @@
+/** The plan laid off on the chart, as rules (docs/design/the-weeks-plan-as-built.md; T290, WP2). */
+import { describe, expect, it } from "vitest";
+import { passage } from "../../src/exercise/week-bay.ts";
+import { carryOn, sendIn } from "../../src/exercise/week-carry.ts";
+import { reportDay } from "../../src/exercise/week-day.ts";
+import { clockOf, daylight, eightOn, endOf, nightOn, type Leg } from "../../src/exercise/week-hours.ts";
+import { faults, landingTakes, lay, reckon, rub } from "../../src/exercise/week-legs.ts";
+import { royalistsOf } from "../../src/exercise/royalists.ts";
+import { createWeek, type DayWeather, type Week } from "../../src/exercise/week.ts";
+
+const WSW: DayWeather = { from: 247, force: 4 }, EAST: DayWeather = { from: 90, force: 4 };
+/** The user's own week: a hundred and twenty soldiers, and the wind west-south-west, force 4. */
+function week(days: DayWeather[] = [], o: Partial<Week> = {}): Week {
+  const w = createWeek(3, 28, { hours: true, royalists: royalistsOf(120) }); w.weather = w.weather.map((_, i) => ({ ...(days[i] ?? days.at(-1) ?? WSW) })); w.temptations = []; return Object.assign(w, o);
+}
+const QUAY: Leg = { kind: "land", district: "saint-quay", battery: "saint-quay" };
+const does = (w: Week) => (c: Parameters<typeof reportDay>[1]) => reportDay(w, c);
+
+describe("the plan reckoned", () => {
+  it("sends her upwind to look by daylight, stands off for the dark, lands, and has the hours of all of it", () => {
+    const w = week(); lay(w, { kind: "look", district: "saint-quay", from: "far" }); lay(w, { kind: "wait", until: "dark" }); lay(w, QUAY);
+    const { legs, home } = reckon(w), hours = passage("offing", "saint-quay", WSW).hours;
+    expect(legs.map((l) => l.leg.kind)).toEqual(["sail", "look", "wait", "land"]);
+    expect(legs[0]!.to).toBeCloseTo(8 + hours, 5); expect(legs[1]!.from).toBe(legs[0]!.to); expect(legs[2]!.to).toBeCloseTo(Math.max(legs[1]!.to, nightOn(w, 1).dark), 1);
+    expect(legs[3]!.to - legs[3]!.from).toBeGreaterThanOrEqual(landingTakes("saint-quay")); expect(legs[3]!.why).not.toContain("daylight");
+    expect(home.arrives).toBeCloseTo(legs[3]!.to + passage("saint-quay", "erquy", WSW).hours, 5); expect(home.spare).toBeCloseTo(endOf(w) - home.arrives, 5);
+  });
+  it("goes on from where the last leg ends, and marks a passage on a later day as reckoned by today's wind", () => {
+    const w = week(); lay(w, QUAY); lay(w, { kind: "sail", to: "frehel" }); lay(w, { kind: "wait", until: { at: eightOn(3) } }); lay(w, { kind: "sail", to: "brehat" });
+    const { legs } = reckon(w), last = legs.at(-1)!; expect(last.guessed).toBe(true); expect(last.passage!.hours).toBeCloseTo(passage("frehel", "brehat", WSW).hours, 5); expect(legs[0]!.guessed).toBeUndefined();
+  });
+  it("says what does not fit: daylight, no water, too much sea, nobody to land, and home too late", () => {
+    const w = week([], { station: "saint-quay" }); w.hours!.at = 10; lay(w, QUAY); expect(reckon(w).legs[0]!.why).toContain("daylight");
+    w.hours!.at = 21; w.weather = w.weather.map(() => ({ from: 247, force: 6 })); expect(reckon(w).legs[0]!.why).toContain("sea");
+    w.weather = w.weather.map(() => WSW); w.killed = 90; expect(reckon(w).legs[0]!.why).toContain("hands"); w.killed = 0;
+    w.targets["saint-quay"] = "destroyed"; expect(reckon(w).legs[0]!.why).toContain("down"); w.targets["saint-quay"] = "standing";
+    const dry = [18, 20, 22, 24, 26, 28].filter((t) => { w.hours!.at = t; return reckon(w).legs[0]!.why.includes("no-water"); }); expect(dry.length).toBeGreaterThan(0); expect(dry.length).toBeLessThan(5);
+    w.hours!.at = endOf(w) - 5; expect(reckon(w).legs[0]!.why).toContain("late-home"); expect(reckon(w).home.spare).toBeLessThan(0);
+  });
+  it("lays off the passage first, and rubs out with it what was to be done at the end of it", () => {
+    const w = week(); lay(w, QUAY); lay(w, { kind: "show", district: "frehel" }); lay(w, { kind: "home" });
+    expect(w.hours!.legs.map((l) => l.kind)).toEqual(["sail", "land", "sail", "show", "home"]);
+    rub(w, 1); expect(w.hours!.legs.map((l) => l.kind)).toEqual(["sail", "sail", "show", "home"]); rub(w, 1); expect(w.hours!.legs.map((l) => l.kind)).toEqual(["sail", "home"]);
+    lay(w, QUAY); expect(w.hours!.legs.map((l) => l.kind)).toEqual(["sail", "land"]);
+  });
+  it("cannot get four raids by dark, a look before each, into the week", () => {
+    const w = week(); for (const [district, battery] of [["saint-quay", "saint-quay"], ["brehat", "brehat"], ["saint-brieuc", "roselier"], ["frehel", "la-latte"]] as const) { lay(w, { kind: "look", district, from: "far" }); lay(w, { kind: "wait", until: "dark" }); lay(w, { kind: "land", district, battery }); }
+    const { legs } = reckon(w); expect(legs.filter((l) => l.leg.kind === "look" && l.why.includes("too-dark")).length).toBeGreaterThan(0);
+  });
+});
+
+describe("the plan carried out", () => {
+  it("stops after the look, goes on to the hour of the landing, and asks before the boats go", () => {
+    const w = week([EAST]); lay(w, { kind: "look", district: "saint-quay", from: "far" }); lay(w, { kind: "wait", until: "dark" }); lay(w, QUAY);
+    expect(carryOn(w, does(w)).why).toBe("told"); expect(w.log.at(-1)).toMatchObject({ choice: { kind: "beach" }, outcome: "looked", day: 1 }); expect(w.station).toBe("saint-quay");
+    expect(carryOn(w, does(w)).why).toBe("ask"); expect(daylight(w, w.hours!.at)).toBeLessThan(0.02);
+    const at = w.hours!.at; expect(sendIn(w, () => reportDay(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" })).why).toBe("told");
+    expect(w.hours!.at).toBeGreaterThan(at + 1.9); expect(w.hours!.legs).toEqual([]); expect(w.day).toBe(1); expect(w.log.at(-1)!.words).toContain("after dark"); expect(w.hours!.told!.length).toBeGreaterThan(2);
+  });
+  it("turns the day at eight, with the days between told, the coast settling, and a passage gone on with by the new wind", () => {
+    const w = week([WSW, EAST]); w.attention["saint-cast"] = 0.6; w.wounded = 4; lay(w, { kind: "sail", to: "brehat" }); w.hours!.at = 30; w.weather[0] = WSW;
+    expect(carryOn(w, does(w)).why).toBe("done"); expect(w.day).toBe(2); expect(w.station).toBe("brehat"); expect(w.hours!.here).toBeUndefined();
+    expect(w.attention["saint-cast"]).toBeCloseTo(0.4, 5); expect(w.log[0]).toMatchObject({ between: true, day: 1 }); expect(w.hours!.told!.join(" ")).toContain("gone round to east");
+    expect(w.hours!.at).toBeGreaterThan(32); expect(w.hours!.at).toBeLessThan(30 + passage("offing", "brehat", WSW).hours);
+  });
+  it("comes back to the chart when the wind has spoiled what was laid off, with her stopped on her way, and not for a fault that he knew of", () => {
+    const w = week([EAST, { from: 300, force: 2 }], { station: "saint-cast" }); w.hours!.at = 31; lay(w, { kind: "sail", to: "brehat" }); lay(w, { kind: "look", district: "brehat", from: "far" });
+    const stop = carryOn(w, does(w)); expect(stop.why).toBe("wind"); expect(w.hours!.here).toBeDefined(); expect(w.hours!.at).toBe(32); expect(faults(reckon(w)).length).toBeGreaterThan(0);
+    lay(w, { kind: "sail", to: "erquy" }); w.hours!.legs = [{ kind: "sail", to: "erquy" }]; expect(carryOn(w, does(w)).why).toBe("done"); expect(w.station).toBe("erquy");
+  });
+  it("goes home and is over at six in the evening of the 6th; and late, if she is late", () => {
+    const w = week(); lay(w, { kind: "home" }); expect(carryOn(w, does(w)).why).toBe("over"); expect(w.hours).toMatchObject({ at: endOf(w), back: { from: "offing", late: false } }); expect(w.day).toBe(8); expect(w.log.length).toBe(7);
+    const late = week([], { station: "brehat" }); late.day = 8; late.hours!.at = endOf(late) - 1; expect(carryOn(late, does(late)).why).toBe("done"); lay(late, { kind: "home" }); expect(carryOn(late, does(late)).why).toBe("over"); expect(late.hours!.back!.late).toBe(true);
+  });
+  it("is a disaster by daylight, and is told as one", () => {
+    let beaten = 0, hit = 0; const N = 60;
+    for (let seed = 1; seed <= N; seed++) { const w = createWeek(seed, 28, { hours: true, royalists: royalistsOf(120) }); w.weather = w.weather.map(() => WSW); w.station = "saint-quay"; w.hours!.at = 9; lay(w, QUAY); expect(carryOn(w, does(w)).why).toBe("ask"); sendIn(w, () => reportDay(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" }));
+      const l = w.log[0]!; if (l.outcome === "beaten-off") beaten++; expect(l.words).toContain("by daylight"); hit += 120 - w.royalists!.fit + w.killed + w.wounded; }
+    expect(beaten / N).toBeGreaterThan(0.75); expect(hit / N).toBeGreaterThan(30);
+  });
+  it("throws other dice for the second thing done in a day", () => {
+    const w = week([EAST], { station: "saint-quay" }); w.hours!.at = clockOf(18.5); lay(w, QUAY); carryOn(w, does(w)); sendIn(w, () => reportDay(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" }));
+    expect(w.log[0]!.at).toBe(18.5); expect(w.log[0]!.until).toBeGreaterThan(20);
+  });
+});

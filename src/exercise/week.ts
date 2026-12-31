@@ -13,6 +13,7 @@ import type { NightPlan, Went } from "./cutting-out.ts";
 import type { RaidPlan, RaidWent } from "./storming.ts";
 import type { Royalists } from "./royalists.ts";
 import type { Counsel, CouncilsHeld, Plan } from "./council-plans.ts";
+import type { Hours } from "./week-hours.ts";
 
 /** The days of a week from the landing on the 29th: the morning after it to the morning before the pickup's night. */
 export const WEEK_DAYS = 6;
@@ -49,6 +50,8 @@ export type Choice =
   /** A place out of reach today, stood for through the day and the night out of sight of the land, to be off it at daylight (T227). */
   | { kind: "stand"; district: DistrictId }
   | { kind: "look"; district: DistrictId; harbour: string }
+  /** The landing looked at, from well out or from close in: in a week that goes by hours alone (T290). */
+  | { kind: "beach"; district: DistrictId; from: "far" | "near" }
   | { kind: "raid"; district: DistrictId; battery: string }
   | { kind: "take"; district: DistrictId; temptation: string };
 
@@ -100,6 +103,9 @@ export interface DayLog {
   dark?: true;
   /** A raid that came to nothing, but was seen or fought: the coast has heard of it (week-feint.ts). */
   woke?: true;
+  /** In a week that goes by hours: the hour at which it was begun, and the hour at which it was over. */
+  at?: number;
+  until?: number;
   /** Who led the party of a raid left to chance (T233), told so that no one takes it for one he played; absent when no party was sent. */
   led?: "first-lieutenant" | "second-lieutenant" | "master's-mate";
   /** A vessel tried for with the boats: how it went, by what the captain settled, or, if he left it to them, by what they did (T227; older weeks have none). */
@@ -167,6 +173,8 @@ export interface Week {
   sittingTold?: number;
   /** It goes by three choices, each of two days (week-three.ts; T260), and `hand` is what has been ordered and is not done yet. Absent in an older week, which has a choice every morning. */
   three?: { hand?: Choice };
+  /** It goes by hours, and by a plan laid off on the chart (T290; week-hours.ts): the hour, what is laid off, and what has been told. Such a week has `three` as well, for the rules that came with it, but none of its choices. Absent in every older week. */
+  hours?: Hours;
   /** The last day by whose result those who advised it have been judged. */
   judged?: number;
 }
@@ -263,13 +271,14 @@ export function weatherAfter(last: DayWeather, seed: number, days: number): DayW
   return days > 0 ? { from: norm(from), force } : last;
 }
 
-/** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). What that night left her with, if it was the pilot's channel (the-royalists.md): the soldiers brought off, and whether the coast has been warned of her. `three`: it goes by three choices, as every week does that is begun now (T260). */
-export function createWeek(seed: number, landed = 29, { royalists, alarmed, three }: { royalists?: Royalists; alarmed?: boolean; three?: boolean } = {}): Week {
-  const rng = new Rng(seed * 7919 + 88), first = landed + 1;
+/** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). What that night left her with, if it was the pilot's channel (the-royalists.md): the soldiers brought off, and whether the coast has been warned of her. `three`: it goes by three choices, as every week does that is begun now (T260). `hours`: it goes by hours (T290), and the morning of the pickup has the wind of the day before it, as the pickup's night has. */
+export function createWeek(seed: number, landed = 29, { royalists, alarmed, three: byThree, hours }: { royalists?: Royalists; alarmed?: boolean; three?: boolean; hours?: boolean } = {}): Week {
+  const three = byThree || hours, rng = new Rng(seed * 7919 + 88), first = landed + 1;
   const weather = drawWeather(rng, new Rng(seed * 7919 + WESTERLY_DICE).chance(0.5, "week: the blow from the west"), weekDays({ first }), !three);
+  if (hours) weather.push({ ...weather.at(-1)! });
   const temptations = drawTemptations(rng);
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
   return { seed, day: 1, first, weather, station: "offing", attention: restingAttention(alarmed ? WARNED_ATTENTION : undefined), targets, wounded: 0, killed: 0, log: [],
     patrols: Object.fromEntries(DISTRICTS.map((d) => [d.id, []])) as unknown as Record<DistrictId, PatrolKind[]>,
-    temptations, known: [], prizes: [], ...(royalists ? { royalists: { ...royalists } } : {}), ...(alarmed ? { alarmed } : {}), ...(three ? { three: {} } : {}) };
+    temptations, known: [], prizes: [], ...(royalists ? { royalists: { ...royalists } } : {}), ...(alarmed ? { alarmed } : {}), ...(three ? { three: {} } : {}), ...(hours ? { hours: { at: 8, legs: [] } } : {}) };
 }
