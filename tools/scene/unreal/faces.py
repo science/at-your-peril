@@ -15,6 +15,9 @@ LOOKS = {
     "grave": dict(head=(3, 5, 1), eyes=(0, -4), look=6, face=dict(browRaiseIn=.14, browDown=.10, browLateral=.16, eyeSquintInner=.16, mouthPressU=.16, mouthPressD=.16, mouthCornerDepress=.10)),
     # He looks up from his work under one brow.
     "dry": dict(head=(5, 10, -4), eyes=(0, -11), look=9, face=dict(browRaiseOuterL=.44, browRaiseInL=.26, browDownR=.14, eyeSquintInner=.20, mouthPressU=.22, mouthPressD=.22, mouthCornerPullL=.16, mouthDimpleL=.24)),
+    # M. de Kergoat (the user: "He should look tired and demoralized"): his lids are heavy and his mouth has gone slack at the corners. He looks a little past you and down, and nothing is held up or held in. And the same man shaved, when he has slept a little and it has not left him.
+    "spent": dict(head=(6, 12, -5), eyes=(7, 5), look=8, face=dict(eyeBlink=.32, browRaiseIn=.24, browLateral=.08, eyeSquintInner=.06, mouthCornerDepress=.24, jawOpen=.05, mouthLowerLipDepress=.05)),
+    "weary": dict(head=(4, 8, -4), eyes=(2, -3), look=8, face=dict(eyeBlink=.22, browRaiseIn=.24, browLateral=.10, eyeSquintInner=.08, mouthCornerDepress=.18, mouthPressU=.05, mouthPressD=.05)),
     # Hears nothing of what is said to him; he looks at what is under his hands.
     "tends": dict(head=(0, 16, 4), eyes=(0, 16), look=0, face=dict(browDown=.22, browLateral=.14, eyeSquintInner=.22, eyeBlink=.10, mouthPressU=.14, mouthPressD=.14)),
     # Asking, and he would go this minute.

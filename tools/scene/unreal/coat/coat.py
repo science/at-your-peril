@@ -57,9 +57,9 @@ def cloth(n, rgb, rough=0.85):
 
 
 # facing: the lapels' cloth; edge: the collar's piping; lace: rows of it on the cuff; bullion: his epaulettes; stock: a black stock and no neckcloth tied; button: of what;
-# fall: a collar that turns down, and of what; shut: buttoned to the throat; kerchief: knotted about the neck, of its own cloth; ease: cut for a stouter man, in centimetres.
+# fall: a collar that turns down, and of what; shut: buttoned to the throat; kerchief: knotted about the neck, of its own cloth; ease: cut for a stouter man, in centimetres; fallen: how much lower his shoulders hang than other men's, for one who has no heart left.
 CUTS = {"lieutenant": dict(facing="white", edge="white"), "admiral": dict(lace=3, bullion=True), "captain": dict(bullion=True), "captain-stock": dict(bullion=True, stock=True),
-        "civil": dict(button="horn", fall="blue"), "gentleman": dict(button="horn", fall="velvet", ease=0.7), "riding": dict(button="horn", fall="blue", shut=True),
+        "civil": dict(button="horn", fall="blue"), "gentleman": dict(button="horn", fall="velvet", ease=0.7), "riding": dict(button="horn", fall="blue", shut=True), "riding-hangs": dict(button="horn", fall="blue", shut=True, ease=0.9, fallen=1.2),
         "jacket": dict(button="horn", fall="blue", kerchief=True, ease=0.4), "gown": dict(button="horn", gown=True, shut=True),
         "shirt": dict(button="horn", fall="linen", shut=True, shirt=True, ease=1.3)}      # a man at work in his shirt, the sleeves of it turned up above the elbow and his forearms bare
 CUT = CUTS[rank]
@@ -145,8 +145,8 @@ POSES = {
     "standing-kneels": {"r": dict(upper=(0.14, 0.77, -0.62), fore=(-0.27, 0.83, 0.48), lie=30, wrist=20, curl=(16, 22, 14), first=(10, 16, 9), thumb=(2, 10), room=True, free=True),
                         "l": dict(upper=(0.42, -0.70, -0.48), fore=(-0.16, -0.22, -0.96), lie=60, curl=(46, 54, 28), first=(38, 46, 20), thumb=(10, 20), room=True, free=True)},
     # He has come out of turn to say something (`kergoat-news`): his wet hat in his left hand, the right open and a little out. And she rolls her sleeve up as she looks about her.
-    "standing-news": {"r": dict(upper=(0.34, 0.26, -0.90), fore=(0.26, 0.90, -0.16), lie=140, curl=(12, 18, 11), first=(4, 10, 6), thumb=(-4, 4), free=True),
-                      "l": dict(upper=(0.30, 0.20, -0.93), fore=(-0.36, 0.88, -0.22), lie=100, curl=(38, 44, 24), first=(32, 38, 18), thumb=(12, 22), free=True)},
+    "standing-news": {"r": dict(upper=(0.20, 0.24, -0.95), fore=(0.14, 0.90, -0.40), lie=130, curl=(12, 18, 11), first=(4, 10, 6), thumb=(-4, 4), free=True),
+                      "l": dict(upper=(0.20, 0.16, -0.97), fore=(-0.24, 0.72, -0.64), lie=100, curl=(38, 44, 24), first=(32, 38, 18), thumb=(12, 22), free=True)},
     "standing-rolls": {"r": dict(upper=(0.26, 0.40, -0.88), fore=(-0.86, 0.50, 0.12), lie=20, curl=(34, 40, 22), first=(26, 34, 16), thumb=(12, 22), free=True),
                        "l": dict(upper=(0.24, 0.24, -0.94), fore=(-0.40, 0.90, 0.16), lie=60, curl=(26, 32, 18), first=(18, 26, 14), thumb=(6, 14), free=True)},
     # On one knee by a man who lies there, as at the carronade but with no sword: two fingers on his wrist, the other hand beside him.
@@ -289,9 +289,9 @@ for v in vs:
         hung = not arms or (STANDS and not is_hand)                 # with his arms behind him his trunk is made as if they hung, and his sleeves apart
         if hung: v = core + (v - core) * (1 - 0.20 * w)
         v = arms[s].at(v, w) if not hung else a + Matrix.Rotation(s * DOWN * w, 3, "Y") @ (v - a)
-    v.z -= 1.5 * ease(9, 19, abs(v.x)) * ease(138, 150, v.z)          # and sloped from the neck
+    v.z -= (1.5 + CUT.get("fallen", 0)) * ease(9, 19, abs(v.x)) * ease(138, 150, v.z)          # and sloped from the neck
     low.append(v); hands.append(is_hand)
-    if BEFORE: hangs = hangs[:len(low) - 1] + [hangs[-1] - Vector((0, 0, 1.5 * ease(9, 19, abs(hangs[-1].x)) * ease(138, 150, hangs[-1].z))) if w else v.copy()]
+    if BEFORE: hangs = hangs[:len(low) - 1] + [hangs[-1] - Vector((0, 0, (1.5 + CUT.get("fallen", 0)) * ease(9, 19, abs(hangs[-1].x)) * ease(138, 150, hangs[-1].z))) if w else v.copy()]
 fv, ff = read("Face")
 # The body ends in a ragged edge on the breast, where the head's own model takes over: the two are sewn, cut off under the jaw, and stopped.
 body = mesh("body", (hangs if BEFORE else low) + [Vector(v) for v in fv], fs + [[i + len(low) for i in f] for f in ff])
