@@ -29,6 +29,8 @@ export const CUT_DOWN = 0.25;
 /** By arms: cutlass and pistol; bayonet, drilled; a gun's crew with rammers and handspikes, not called to arms. */
 export const ARMS = { cutlass: 1, bayonet: 1.2, tools: 0.5 } as const;
 export type Arms = keyof typeof ARMS;
+/** Men not called to arms have snatched up something better after so long hand to hand (s). */
+export const SNATCH_S = 30;
 /** Struck as he comes over a bulwark that is fully manned; and lost between the ships in a moderate swell. */
 export const AT_THE_SIDE = 0.2, BETWEEN = 0.02;
 /** The share of loaded muskets that hit, once, as men first close. */
@@ -39,6 +41,8 @@ export const ROUNDS = 1.5, SHOT_HITS = { bulwark: 0.03, open: 0.06, lying: 0.01 
 export const GRAPE = { crowded: 0.2, spread: 0.08, lying: 0.04 } as const, GRAPE_MOST = 24, SERVE_S = 100;
 /** How much the odds of the numbers in the place press on nerve, least and most. */
 export const PRESS = { least: 0.4, most: 2.5 } as const;
+/** `nerve.ts`'s odds of breaking when boarded are those of the whole of it, which by the record lasts about ten minutes: hand to hand they are spread over so long (s). */
+export const BOARDED_S = 600;
 /** What a moment does to nerve. */
 export const JOLT = { placeLost: 0.15, leaderDown: 0.15, coloursDown: 0.2 } as const, LIFT = { leader: 0.1, placeTaken: 0.1 } as const;
 /** Each minute hand to hand tires men by this much of their nerve. */
@@ -90,6 +94,8 @@ export interface Party {
   moving?: { to: Place; left: number };
   leader?: Leader;
   lying?: boolean;
+  /** Seconds it has been hand to hand. */
+  hand?: number;
   /** Serving guns (its men are spread out along them). */
   guns?: boolean;
   jolts: number;
@@ -294,11 +300,11 @@ function breaks(f: DeckFight, p: Party, ev: FightEvent[]): void {
   ev.push({ type: "fell-back", party: p.id, from, to: back });
 }
 
-/** The next place of her own deck that no enemy stands in, or none. */
+/** The next place of her own deck that no enemy stands in; else the next where friends still fight; or none. */
 function behind(f: DeckFight, p: Party): Spot | undefined {
   const i = PLACES.indexOf(p.at.place);
-  return [i - 1, i + 1].filter((j) => j >= 0 && j < PLACES.length).map((j): Spot => ({ deck: p.at.deck, place: PLACES[j]! })).filter((s) => sideIn(f, other(p.side), s) === 0)
-    .sort((a, b) => sideIn(f, p.side, b) - sideIn(f, p.side, a))[0];
+  return [i - 1, i + 1].filter((j) => j >= 0 && j < PLACES.length).map((j): Spot => ({ deck: p.at.deck, place: PLACES[j]! })).filter((s) => sideIn(f, other(p.side), s) === 0 || sideIn(f, p.side, s) > 0)
+    .sort((a, b) => Math.sign(sideIn(f, other(p.side), a)) - Math.sign(sideIn(f, other(p.side), b)) || sideIn(f, p.side, b) - sideIn(f, p.side, a))[0];
 }
 
 /** Parties going along a deck, or setting out over a way. */
@@ -395,7 +401,11 @@ function cross(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     if (others) continue; // one party at a time over a way
     const will = homeward ? 1 : follow(f, p);
     if (will <= 0.05) {
-      if (c.stalled >= 0) { c.stalled += dt; if (c.stalled >= 20) { ev.push({ type: "hang-back", party: p.id }); c.stalled = -1; } }
+      if (c.stalled >= 0) { c.stalled += dt; if (c.stalled >= 20) {
+        ev.push({ type: "hang-back", party: p.id });
+        c.stalled = -1;
+        if (c.left === p.men) { delete p.crossing; hold(p); } // not a man of them will go
+      } }
       continue;
     }
     c.due += (way.perMin * will * dt) / 60;
@@ -411,7 +421,8 @@ function cross(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
         ev.push({ type: "over-first", party: p.id, to: c.to, way: c.way });
         if (enemy) {
           if (!friends) { ev.push({ type: "contact", at: c.to }); close(f, c.to, rng, ev); }
-          shock(f, other(p.side), "boarded", rng, ev, (q) => menIn(q, c.to) > 0);
+          // All at once for those who were not looking for it; a crew formed to meet them has it spread over the fight (melee).
+          shock(f, other(p.side), "boarded", rng, ev, (q) => menIn(q, c.to) > 0 && (q.arms === "tools" || !!q.guns));
         }
       }
     }
@@ -479,6 +490,9 @@ function targetOf(f: DeckFight, p: Party): Spot | undefined {
   return all.find((s) => s.place === told) ?? all[0];
 }
 
+/** Men of a side in a place, and those who are coming over into it behind them: these press on, and both sides see them. */
+const coming = (f: DeckFight, side: Side, s: Spot): number => f.parties.reduce((n, p) => n + (p.side !== side || p.gone ? 0 : p.crossing && same(p.crossing.to, s) && p.crossing.to.deck !== side ? p.men : menIn(p, s)), 0);
+
 function melee(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
   for (const deck of ["ours", "hers"] as const) for (const place of PLACES) {
     const s: Spot = { deck, place };
@@ -492,12 +506,13 @@ function melee(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     strikeSide(f, "ours", s, about((CUT_DOWN * a.hers * fight.hers * dt) / 60, rng), rng, ev);
     for (const p of here) {
       if (p.gone) continue;
-      if (p.arms === "tools") p.arms = "cutlass"; // they have snatched something up by now
       p.guns = false;
       p.tired += (TIRES * dt) / 60;
+      p.hand = (p.hand ?? 0) + dt;
+      if (p.arms === "tools" && p.hand >= SNATCH_S) p.arms = "cutlass"; // they have snatched up something better by now
       if (p.broken) continue;
-      const press = Math.min(PRESS.most, Math.max(PRESS.least, n[other(p.side)] / Math.max(1, n[p.side])));
-      if (rng.next() < 1 - Math.exp((-shockOdds("boarded", nerveOf(f, p), p.temper) * press * dt) / 60)) breaks(f, p, ev);
+      const press = Math.min(PRESS.most, Math.max(PRESS.least, coming(f, other(p.side), s) / Math.max(1, coming(f, p.side, s))));
+      if (rng.next() < 1 - Math.exp((-shockOdds("boarded", nerveOf(f, p), p.temper) * press * dt) / BOARDED_S)) breaks(f, p, ev);
     }
     // The place is won: those who hold it are the better for it.
     if (contested(f, s)) continue;

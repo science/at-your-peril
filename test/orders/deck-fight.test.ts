@@ -49,9 +49,13 @@ describe("the fight on deck", () => {
   });
 
   it("a party that breaks while it is still going over breaks where it was fighting", () => {
-    const f = fight([man("lisle", "ours", 40, "waist"), man("after", "hers", 50, "quarterdeck")]);
-    send(partyBy(f, "lisle")!, Q);
-    expect(run(f, 300).find((e) => e.type === "broke")).toMatchObject({ party: "lisle", at: Q });
+    const broke = Array.from({ length: 40 }, (_, s) => {
+      const f = fight([man("lisle", "ours", 40, "waist", { temper: { ...PAR_TEMPER, quality: -2 } }), man("after", "hers", 50, "quarterdeck")]);
+      send(partyBy(f, "lisle")!, Q);
+      return run(f, 300, s + 1).find((e) => e.type === "broke");
+    }).filter((e) => e);
+    expect(broke.length).toBeGreaterThan(5);
+    for (const e of broke) expect(e).toMatchObject({ party: "lisle", at: Q });
   });
 
   it("men called back come home by the way they went, and are counted", () => {
@@ -96,6 +100,54 @@ describe("the fight on deck", () => {
     run(f, 45, 2);
     expect(menIn(partyBy(f, "mid")!, W)).toBe(0);
     expect(sideIn(f, "hers", F)).toBe(10);
+  });
+
+  it("men still coming over press on those before them: thirty behind the first five are felt by both sides", () => {
+    // The Phipps and the Wasp (cases 33 and 45): a rush was not beaten because only its first men were over.
+    const held = (men: number) => { let n = 0; for (let s = 1; s <= 60; s++) { const f = fight([man("lisle", "ours", men, "waist"), man("after", "hers", 14, "quarterdeck")]); send(partyBy(f, "lisle")!, Q); if (!run(f, 45, s).some((e) => e.type === "broke" && e.party === "lisle")) n++; } return n; };
+    expect(held(40)).toBeGreaterThanOrEqual(55);
+  });
+
+  it("men who will not go stay on their own deck, and it is said once", () => {
+    const f = fight([man("lisle", "ours", 30, "waist"), man("after", "hers", 30, "quarterdeck")], { decks: { ours: { beam: 9.3, company: 121, before: 110 }, hers: { beam: 9.3, company: 121, before: 0 } } });
+    send(partyBy(f, "lisle")!, Q);
+    partyBy(f, "lisle")!.jolts = 0.4;
+    const ev = run(f, 60);
+    expect(ev.filter((e) => e.type === "hang-back")).toHaveLength(1);
+    expect(partyBy(f, "lisle")!).toMatchObject({ men: 30, task: { kind: "hold" } });
+  });
+
+  it("a crew at its guns, not called, may run at the first man over; a crew formed to meet them does not", () => {
+    const ran = (more: Partial<Party>) => { let n = 0; for (let s = 1; s <= 100; s++) { const f = fight([man("lisle", "ours", 30, "waist"), man("after", "hers", 20, "quarterdeck", more)]); send(partyBy(f, "lisle")!, Q); if (run(f, 8, s).some((e) => e.type === "fell-back")) n++; } return n; };
+    expect(ran({ arms: "tools", guns: true })).toBeGreaterThan(10);
+    expect(ran({})).toBeLessThan(5);
+  });
+
+  it("a party driven from its place falls back on friends who are still fighting, and does not go below while there are any", () => {
+    let back = 0, below = 0;
+    for (let s = 1; s <= 60; s++) {
+      const f = fight([man("a", "ours", 30, "waist", { at: Q }), man("b", "ours", 10, "waist", { at: W }), man("after", "hers", 12, "quarterdeck"), man("mid", "hers", 40, "waist")]);
+      const e = run(f, 400, s).find((x) => x.type === "fell-back" && x.party === "after");
+      if (e?.type === "fell-back") { if (e.to) back++; else below++; }
+    }
+    expect(back).toBeGreaterThan(20);
+    expect(below).toBeLessThan(back / 5); // those few whose friends were driven out before them
+  });
+
+  it("two bodies of equal men fight for minutes, not for one: about ten, by the record", () => {
+    const t: number[] = [];
+    for (let s = 1; s <= 41; s++) { let n = 0; const g = fight([man("a", "ours", 30, "waist", { at: Q }), man("b", "hers", 30, "quarterdeck")], { coded: [] }), r = new Rng(s); while (contested(g, Q) && n < 2400) { stepFight(g, 1, r); n++; } t.push(n); }
+    const mid = t.sort((a, b) => a - b)[20]!;
+    expect(mid).toBeGreaterThan(180);
+    expect(mid).toBeLessThan(1200);
+  });
+
+  it("a gun's crew not called to arms fights with what it has in its hands for half a minute", () => {
+    const f = fight([man("a", "ours", 12, "waist", { at: Q }), man("b", "hers", 12, "quarterdeck", { arms: "tools" })]);
+    run(f, 10);
+    expect(partyBy(f, "b")!.arms).toBe("tools");
+    run(f, 30, 2);
+    expect(partyBy(f, "b")!.arms).toBe("cutlass");
   });
 
   it("nobody fights in a place that one side alone holds", () => {

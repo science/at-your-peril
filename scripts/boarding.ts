@@ -5,8 +5,9 @@
  *   scripts/gate.sh --mb 400 --cores 1 --label "boarding" -- npx tsx scripts/boarding.ts [--seeds 200] [--held-back] [--case 51]
  */
 import { Rng } from "../src/core/rng.ts";
-import { PAR_TEMPER } from "../src/crew/company.ts";
-import { across, createFight, lash, partyBy, send, stepFight, type DeckFight, type Party, type Place, type Way } from "../src/orders/deck-fight.ts";
+import { CORE, PAR_TEMPER, type ShockKind } from "../src/crew/company.ts";
+import { shockOdds } from "../src/orders/nerve.ts";
+import { across, createFight, lash, nerveOf, partyBy, send, stepFight, type DeckFight, type Party, type Place, type Way } from "../src/orders/deck-fight.ts";
 import { CASES, type Band, type Case, type Lie } from "./boarding-cases.ts";
 
 const flag = (n: string, or: string) => { const i = process.argv.indexOf(n); return i < 0 ? or : process.argv[i + 1]!; };
@@ -33,28 +34,39 @@ function people(side: "ours" | "hers", b: Band, fit: number, more: Partial<Party
 function play(c: Case, seed: number) {
   const rng = new Rng(seed * 7919 + Math.round(c.n * 10)), ways = WAYS[c.lie], from = ways[0]!;
   const fit = c.att.company - c.att.before, parties = people("hers", c.def, c.def.company - c.def.before, c.def.surprised ? { arms: "tools", guns: true } : {});
-  const party = (id: string, men: number): Party => ({ id, side: "ours", name: id, men, arms: "cutlass", muskets: Math.round(men * 0.3), temper: { ...PAR_TEMPER, quality: c.att.quality ?? 0 }, at: { deck: "ours", place: from.ours }, leader: { name: "the leader", up: true } }) as unknown as Party;
-  parties.push(party("first", c.att.first));
-  if (c.att.second) parties.push(party("second", c.att.second.men));
+  // Side by side, men go over wherever they can, in proportion to what each way will pass; otherwise by the one way there is.
+  const over = c.lie === "side" ? ways : [from], rate = over.reduce((n, w) => n + w.perMin, 0);
+  const party = (id: string, men: number): Party[] => over.map((w, i) => ({ id: i ? `${id}:${w.id}` : id, side: "ours", name: id, men: Math.max(1, Math.round((men * w.perMin) / rate)), arms: "cutlass", muskets: Math.round((men * w.perMin * 0.3) / rate), temper: { ...PAR_TEMPER, quality: c.att.quality ?? 0 }, at: { deck: "ours", place: w.ours }, leader: { name: "the leader", up: true } }) as unknown as Party);
+  parties.push(...party("first", c.att.first));
+  if (c.att.second) parties.push(...party("second", c.att.second.men));
   parties.push(...people("ours", c.att, Math.max(3, fit - c.att.first - (c.att.second?.men ?? 0))));
   const f: DeckFight = createFight({ decks: { ours: c.att, hers: c.def }, ways, parties, coded: ["hers"], ...(c.def.grape ? { guns: [{ id: "g", side: "hers", at: "quarterdeck", bears: { deck: "ours", place: from.ours }, party: "hers:quarterdeck", need: 3, ready: 0 }] } : {}) });
+  // What the account says had just befallen her people: a party that breaks has gone below, but for its core.
+  const shocks: ShockKind[] = [...(c.def.captain === false ? ["captain-down" as const] : []), ...Array.from({ length: c.def.raked ?? 0 }, () => "raked" as const)];
+  for (const p of f.parties) if (p.side === "hers" && shocks.some((k) => rng.next() < shockOdds(k, nerveOf(f, p), p.temper))) { p.men = Math.max(1, Math.round(p.men * CORE)); p.began = p.men; }
   if (c.def.grape) partyBy(f, "hers:quarterdeck")!.guns = true;
-  const target = { deck: "hers", place: from.hers } as const, first = partyBy(f, "first")!, downAt = { ours: c.att.before, hers: c.def.before };
-  let rushes = 0, went = -1, beaten = false, over = false, ended = 0, again = 0;
+  const of = (id: string) => over.map((w, i) => ({ p: partyBy(f, i ? `${id}:${w.id}` : id)!, w, men: Math.max(1, Math.round(((id === "first" ? c.att.first : c.att.second?.men ?? 0) * w.perMin) / rate)) }));
+  const firsts = of("first"), sendAll = (id: string) => { for (const { p, w } of of(id)) if (!p.gone) { p.at = { deck: "ours", place: w.ours }; send(p, { deck: "hers", place: w.hers }, { way: w.id, on: true }); } };
+  const downAt = { ours: c.att.before, hers: c.def.before };
+  let rushes = 0, went = -1, beaten = false, across1 = false, ended = 0, again = 0;
   for (let t = 0; t < 45 * 60 && !f.over; t++) {
-    if (c.att.second && t === c.att.second.after) send(partyBy(f, "second")!, target, { on: true });
-    if (t >= again && rushes < (c.att.rushes ?? 1) && !first.gone && first.at.deck === "ours" && first.task.kind === "hold") {
-      if (rushes > 0) { // those who will come again, made up from the rest of her people
-        const more = Math.min(c.att.first - first.men, Math.max(0, (partyBy(f, "ours:waist")?.men ?? 0) - 3)); first.men += more; first.began = first.men; if (more) partyBy(f, "ours:waist")!.men -= more; if (!first.leader?.up) first.leader = { name: "another", up: true };
+    if (c.att.second && t === c.att.second.after) sendAll("second");
+    const home = firsts.every(({ p }) => p.gone || (p.at.deck === "ours" && !p.crossing && p.task.kind === "hold"));
+    if (t >= again && rushes < (c.att.rushes ?? 1) && home) {
+      if (rushes > 0) for (const { p, men } of firsts) { // those who will come again, made up from the rest of her people
+        const rest = partyBy(f, "ours:waist")!, more = Math.min(men - p.men, Math.max(0, rest.men - 3));
+        if (p.gone && more > 0) { delete p.gone; p.men = 0; }
+        if (p.gone) continue;
+        p.men += Math.max(0, more); p.began = p.men; rest.men -= Math.max(0, more); if (!p.leader?.up) p.leader = { name: "another", up: true };
       }
-      rushes++; again = t + 240; send(first, target, { on: true }); over = false; if (went < 0) went = t;
-      if (first.at.place !== from.ours) first.at = { deck: "ours", place: from.ours };
+      rushes++; again = t + 240; sendAll("first"); across1 = false; if (went < 0) went = t;
     }
     if (f.lashings.length < 2 && !f.apart) lash(f, "ours");
     stepFight(f, 1, rng);
     const on = f.parties.filter((p) => p.side === "ours").reduce((n, p) => n + across(p), 0);
-    if (on > 0) over = true;
-    if (over && on === 0 && !f.over && rushes === 1 && !beaten) beaten = true;
+    if (on > 0) across1 = true;
+    // Beaten when they are home, taken or down: not when the first man over is cut down and the rest are still coming.
+    if (across1 && on === 0 && !f.over && rushes === 1 && firsts.every(({ p }) => p.gone || p.task.kind !== "take")) beaten = true;
     // Those who went are home, or will not go; and nobody is to go again: it is over.
     if (on === 0 && rushes >= (c.att.rushes ?? 1) && t > again - 180 && !f.parties.some((p) => p.side === "ours" && p.crossing)) break;
     ended = t;

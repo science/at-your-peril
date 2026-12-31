@@ -8,7 +8,8 @@ export interface Band { company: number; before: number; beam: number; quality?:
 export interface Case {
   n: number; name: string; lie: Lie;
   att: Band & { first: number; second?: { men: number; after: number }; rushes?: number };
-  def: Band & { /** Still at their guns, and not called. */ surprised?: true; /** A gun that bears on the boarders, with grape. */ grape?: true };
+  /** `raked`: so many raking broadsides just before, by the account. A captain down (above) is a shock too. Each is rolled by nerve.ts's odds, and a party that breaks leaves only its core. */
+  def: Band & { raked?: number; /** Still at their guns, and not called. */ surprised?: true; /** A gun that bears on the boarders, with grape. */ grape?: true };
   /** What happened: the first rush, and the end. */
   first: "beaten" | "carried"; end: "beaten" | "carried";
 }
@@ -23,7 +24,7 @@ export const CASES: Case[] = [
   { n: 33, name: "Barbier-de-Seville, by the Phipps", lie: "side", att: { company: 75, before: 0, beam: 9, first: 35 }, def: { company: 60, before: 11, beam: 6.5, surprised: true }, first: "carried", end: "carried" },
   { n: 35, name: "Mamelouck, by the Rosario", lie: "side", att: { company: 75, before: 1, beam: 9, first: 35 }, def: { company: 45, before: 3, beam: 6.5 }, first: "carried", end: "carried" },
   { n: 37, name: "Guadeloupe, by the Tactique", lie: "side", att: { company: 150, before: 12, beam: 9.5, first: 50 }, def: { company: 102, before: 5, beam: 9, soldiers: 15 }, first: "beaten", end: "beaten" },
-  { n: 45, name: "Frolic, by the Wasp", lie: "her-bow-on-us", att: { company: 135, before: 12, beam: 9.4, first: 40 }, def: { company: 110, before: 58, beam: 9.3, captain: false }, first: "carried", end: "carried" },
+  { n: 45, name: "Frolic, by the Wasp", lie: "her-bow-on-us", att: { company: 135, before: 12, beam: 9.4, first: 40 }, def: { company: 110, before: 58, beam: 9.3, captain: false, raked: 2 }, first: "carried", end: "carried" },
   { n: 51, name: "Wasp, by the Reindeer", lie: "our-bow-on-her-quarter", att: { company: 118, before: 45, beam: 9, first: 30 }, def: { company: 173, before: 15, beam: 9.6, soldiers: 20 }, first: "beaten", end: "beaten" },
   { n: 51.5, name: "Reindeer, by the Wasp", lie: "her-bow-on-our-quarter", att: { company: 173, before: 18, beam: 9.6, first: 50 }, def: { company: 118, before: 60, beam: 9, captain: false }, first: "carried", end: "carried" },
   // Even: held back till B1 is done.

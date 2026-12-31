@@ -248,6 +248,26 @@ are aft, nine in twenty amidships, the rest forward, one in five with a musket; 
 *Laura*, *Dominica*. The list of outcomes above names cases of both kinds; this one is the one that counts.
 Each is begun with the men, the losses and the officers that its account gives at the moment of boarding. Where it gives only the total, half of the loser's men and a third of the winner's are taken to have fallen before.
 
+## What the measure changed (2026-12-30)
+
+No figure written before the first measure has been moved. Six things in how the model or the cases were built were wrong, and each was asked for by odd-numbered cases:
+
+1. **The men behind count** (33, 45). A party was judged by the few already over, and broke as a whole because the first five were outnumbered. Now those still coming over press on those in front, and both sides see them.
+2. **Tools for half a minute** (33). A crew not called to arms had cutlasses after one second. It has them after thirty (`SNATCH_S`).
+3. **The odds of `nerve.ts` were charged twice** (all that were carried: they fell in about a minute, where the record's middle figure is ten). Its odds for being boarded are for the whole event. Hand to hand
+   they are now spread over ten minutes (`BOARDED_S` 600), and they fall all at once, as the first man comes over, only on a crew that was not called to meet him.
+4. **Driven back on their friends** (19, 25). A party driven from its place went below if every other place was being fought for. Now it falls back on friends who still fight.
+5. **In the cases, side by side, men go over at all three places** (33, 35), as the record says, and not in a file at one.
+6. **In the cases, what had just befallen her people is rolled for** (45, 51): a captain down, or a raking broadside, by `nerve.ts`'s odds. In the *Frolic* "almost nobody stood", and the case had put them all at the rail.
+
+**The odd cases after that** (200 fights each). Over all, the first rush is beaten in 67 of 100; in the record in 45 of 72, which is 62.
+
+- Where the first rush was beaten, the model beats it 80 times in 100.
+- Where it carried her, the model carries her at the first 51 times in 100: the *Barbier-de-Séville* 72, *Frolic* 75, *Reindeer* 58, but the *Mamelouck* 30 and the *Aimable-Nelly* 21. Those two had crews formed and unhurt, and nothing in the accounts says why they fell so easily. Left as it is.
+- Carried after 2 to 14 minutes, the middle about 8.
+- A beaten rush costs the boarders' ship about three men for one.
+- The *Antelope* is carried in the end 76 times in 100. In truth 24 men beat off 61, three times. That is the kind of fight that gets into a history, and is left as it is too.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
