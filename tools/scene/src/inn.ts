@@ -15,8 +15,8 @@ export const OPENING = { x0: -1.35, x1: 1.05, z0: 0.86, z1: 2.25, y: 2.20 };
 type Word = NonNullable<SceneFrame["harbour"]>;
 interface HarbourLight { sky: [number, number, number]; sun: [number, number, number]; way: [number, number, number] }
 export interface HarbourLike { set(w: Word): void; draw(c: THREE.PerspectiveCamera, seconds: number, hour: number, dt: number, w: number, h: number): THREE.Texture; light(hour: number): HarbourLight; sounds?(from: number, to: number, hour: number): Heard[] }
-/** Until there is a harbour, and if it will not open: a pale sky, so that the talk can be played all the same. */
-const nothing: HarbourLike = {
+/** Until there is a harbour, if it will not open, and where the paintings are shown alone: a pale sky, so that the talk can be played all the same. */
+export const nothing: HarbourLike = {
   set() {}, draw: (() => { const t = new THREE.DataTexture(new Float32Array([0.55, 0.62, 0.68, 1]), 1, 1, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return () => t; })(),
   light: (h) => { const d = Math.max(0, Math.min(1, (18 - h) / 2)); return { sky: [0.7 * d, 0.82 * d, d], sun: [Math.min(1, d), 0.6 * d, 0.3 * d], way: [0.3, -0.95, -0.1] }; },
 };

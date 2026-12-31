@@ -13,7 +13,8 @@ import { Desk } from "./desk.ts";
 import { actWords, curled, isAct, type SceneFrame } from "./frame.ts";
 import { unhurried } from "./unhurried.ts";
 import { shipAt, shipsAt } from "./harbour/ships.ts";
-import { Clock, glass, harbour, OPENING, type HarbourLike } from "./inn.ts";
+import { alone, nameOf as cardName, trial as drawingTrial } from "./able.ts";
+import { Clock, glass, harbour, nothing, OPENING, type HarbourLike } from "./inn.ts";
 import { letter, talk as talkStandin, type Answer } from "./standin.ts";
 import { Talk } from "./talk.ts";
 import { Film } from "./film.ts";
@@ -75,6 +76,8 @@ const plates = new Map<string, Plate>();
 let lantern: Lantern | null = null, candle: Flame | null = null, mirrored: Flame | null = null;
 /** The inn's window, what lies out of it, and the hour. */
 let port: HarbourLike | null = null;
+/** A machine that cannot draw the room: the talk is told in its paintings alone (able.ts). */
+let bare = false;
 const pane = glass(), hours = new Clock(), beyond = new THREE.PerspectiveCamera();
 let watched = 0;
 const letterInk = new Ink(2048, 1.6), listInk = new Ink(1024, 205 / 165), coverInk = new Ink(1400, 81 / 124);
@@ -136,13 +139,13 @@ async function loaded(name: string): Promise<Plate> {
   const p = plates.get(name) ?? (await Plate.load(`plates/${lit}`, name.includes("-hole-") ? 0.44 : null, MIXED && name.startsWith("inn") ? 1600 : 0));
   if (!plates.has(name)) {
     plates.set(name, p);
-    if (MIXED) { await mix(p, name); if (name.startsWith("evening")) p.grade(0.68, 0.92, 1.65); else if (name.startsWith("morning") && p.layout.camera.pano) p.grade(...GRADE_MORNING); }
+    if (MIXED && !bare) { await mix(p, name); if (name.startsWith("evening")) p.grade(0.68, 0.92, 1.65); else if (name.startsWith("morning") && p.layout.camera.pano) p.grade(...GRADE_MORNING); }
     p.sheet("letter", letterInk.texture);
     if (name.includes("-paper-")) { p.sheet("letter", desk.editing.marks); p.sheet("letter", desk.editing.ink); }
     p.sheet("list", listInk.texture);
     p.sheet("cover", coverInk.texture);
     // Shown once out of sight, so that the first look at it does not wait for the card.
-    for (const o of p.scene.children) { const u = ((o as THREE.Mesh).material as THREE.ShaderMaterial).uniforms; for (const x of Object.values(u)) if (x.value instanceof THREE.Texture) renderer.initTexture(x.value); }
+    if (!bare) for (const o of p.scene.children) { const u = ((o as THREE.Mesh).material as THREE.ShaderMaterial).uniforms; for (const x of Object.values(u)) if (x.value instanceof THREE.Texture) renderer.initTexture(x.value); }
   }
   return p;
 }
@@ -522,7 +525,7 @@ function afterwards(end: NonNullable<SceneFrame["end"]>): void {
   onward("Go on", () => {
     onward(null);
     void (async () => {
-      const { after } = roomLeft(end, career), there = after === null;
+      const left = roomLeft(end, career), after = left.after ?? (bare ? left.painting : null), there = after === null;
       await load(nameOf("wide"));
       if (spying) await spyPainted(false);
       if (album) { await album.dark(1, 1.6); film.u.uDark.value = 1; } else await dark(1, 1.6);
@@ -636,6 +639,8 @@ async function spy(up: boolean): Promise<void> {
 let raising = false;
 async function spyPainted(up: boolean): Promise<void> {
   if (up === spying || raising || !album?.showing) return;
+  // Where the harbour is not drawn he is told what is to be seen with it.
+  if (up && bare) { tell(frame.things.find((t) => t.id === "spyglass")?.words ?? ""); return; }
   raising = true;
   try {
     const t = over && SHIPS.has(over) ? over : seen === "quiet" ? "sloop" : "flagship";
@@ -780,6 +785,13 @@ function keepUp(dt: number): void {
   if (keeping.late > 1.5 && keeping.far > 0.6) { keeping.far *= 0.85; keeping.late = 0; }
   if (keeping.behind > 1.5 && keeping.scale > 0.45) { keeping.scale *= 0.78; keeping.behind = 0; resize(); }
 }
+/** The harbour in the glass is more than this machine can draw, though the room's trial was well enough: the glass is put down, and not taken up again. */
+let heavy = 0;
+function givenUp(gone: number): void {
+  heavy = spying && !raising && !loading && gone > 0.25 ? heavy + Math.min(gone, 1.1) : 0;
+  if (heavy < 3 || !album) return;
+  heavy = 0; void spyPainted(false).then(() => { bare = true; tell("(The harbour is more than this computer can draw, so the glass is put down.)", 12); });
+}
 function resize(): void {
   const r = Math.min(devicePixelRatio, 1.5) * keeping.scale;
   renderer.setPixelRatio(r); renderer.setSize(innerWidth, innerHeight, false);
@@ -810,7 +822,7 @@ export function draw(dt: number): void {
   } else { pose.at.copy(want.at); pose.q.copy(want.q); pose.fov = want.fov; from = null; }
   camera.position.copy(pose.at); camera.quaternion.copy(pose.q); camera.fov = pose.fov;
   // Under a painting nothing is drawn; and what is pointed at is found by the eye that the painting was made from.
-  const painted = !!album?.covers;
+  const painted = bare || !!album?.covers;
   if (painted) { const f = OPENINGS["ashby-inn"]!, y = THREE.MathUtils.degToRad(f.yaw), a = THREE.MathUtils.degToRad(f.pitch); camera.position.set(0, 0, 1.2); camera.fov = f.fov; camera.aspect = 16 / 9; camera.up.set(0, 0, 1); camera.lookAt(Math.sin(y) * Math.cos(a), Math.cos(y) * Math.cos(a), 1.2 + Math.sin(a)); } else camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   light(t, dt);
@@ -879,6 +891,7 @@ function tick(ms: number): void {
   const gone = (ms - last) / 1000, away = gone > 4, still = query.has("still");
   last = ms;
   if (!still && !away) keepUp(gone);
+  if (!still) givenUp(gone);
   draw(away ? 0.05 : gone);
   if (!still) requestAnimationFrame(tick);
 }
@@ -896,13 +909,19 @@ function placeOf(o: number): { x: number; y: number } {
 /** Said once, on the title, and not in the scene: who reads what he writes himself. */
 const JEV = "What you write in your own words is sent to Jev, a service that reads it, so that it can be answered. The wordings you are offered are sent to nobody.";
 const NOBODY = "There is nobody here to read words of your own, so you will choose from what you are offered each time.";
+/** And why the harbour is not to be seen, with the way to have it all the same. */
+function slowly(): void {
+  const p = document.createElement("p"), a = document.createElement("a"), q = new URLSearchParams(location.search); q.set("whole", "");
+  a.href = `?${q.toString().replace(/=(?=&|$)/g, "")}`; a.textContent = "Draw it all the same";
+  p.id = "slow"; p.append("This computer draws slowly: the browser seems to have no graphics card to use. So the talk is told in its paintings alone, and the harbour is not seen through the glass. ", a, " (it may take a minute to open)."); $("notice").after(p);
+}
 async function begin(): Promise<void> {
   resize();
   await ask(meeting === null ? `evening/new?day=${day}` : `evening/new?talk=${encodeURIComponent(meeting)}`);
   if (career) { inWordsLink(); keepWith("inn", () => (busy || frame.end || !$("choices").children.length ? null : id)); }
   if (trial === "letter") { const base = frame; standin = letter({ ...base, steps: base.steps ?? STEPS, cover: base.cover ?? ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"] }); let k = 0; const real = standin; standin = (l) => (k++ < 1 ? { ...base, beat: "about", lines: ["The clerk has laid out paper, and waits."] } : real(k === 2 ? "" : l)); await ask(""); }
   if (trial === "talk") { standin = talkStandin(frame); await ask(""); }
-  if (inInn()) { port = await harbour(renderer, MIXED ? "mix/inn-roofs.webp" : undefined); hours.set(frame, true); $("read").textContent = "What was said"; }
+  if (inInn()) { bare = !!album && alone(query, cardName(renderer.getContext() as WebGL2RenderingContext), drawingTrial); port = bare ? nothing : await harbour(renderer, MIXED ? "mix/inn-roofs.webp" : undefined); hours.set(frame, true); $("read").textContent = "What was said"; }
   const wide = await load(nameOf("wide"));
   lantern = inInn() ? null : await Lantern.load("plates/lantern").catch(() => null);
   if (lantern) living.add(lantern.group);
@@ -921,6 +940,7 @@ async function begin(): Promise<void> {
   const b = $<HTMLButtonElement>("begin");
   if (inInn()) $("cardline").textContent = "At the Fountain";
   $("notice").textContent = fromLetter ? "" : live ? JEV : NOBODY;
+  if (bare) slowly();
   b.disabled = false; b.textContent = inInn() ? "Go up" : "Go below"; b.focus();
   b.onclick = () => {
     sound.start(); if (inInn()) sound.inn(); else sound.place({ day: false, pumps: frame.room.pumps });
@@ -928,7 +948,7 @@ async function begin(): Promise<void> {
     if (album) { void dark(0, 1.2); void show(null); } else void dark(0, 3.2).then(() => show(null));
   };
   // The views to come, fetched while he looks about him.
-  for (const v of inInn() ? (["window", "wide", "wide-first"] as const) : (["paper", "hole", ...SEALING] as const)) if (v !== "hole" || frame.room.hole) await load(inInn() ? `inn-${v}` : nameOf(v as View)).catch((e) => console.warn(String(e)));
+  if (!bare) for (const v of inInn() ? (["window", "wide", "wide-first"] as const) : (["paper", "hole", ...SEALING] as const)) if (v !== "hole" || frame.room.hole) await load(inInn() ? `inn-${v}` : nameOf(v as View)).catch((e) => console.warn(String(e)));
 }
 Object.assign(window, { scene: { album, get spying() { return spying; }, photograph: (v: Place, hour: number, s: number) => photograph(renderer, port!, v, hour, s), draw, keeping, sound, film, lamps, TINT, look, goTo, gaze, pose, desk, talk, hours, INN, pane, get harbour() { return port; }, watch(s: number) { watched = s; }, /** The room from its own place, held still and as wide as is asked, to be painted from (openings.ts). */ wide(f: Partial<From>) { Object.assign(MIX_FROM.inn!, f); fixed = true; }, inks: () => [letterInk.texture.image, desk.editing.ink.image], async still(name: string) { const p = await load(name); from = null; now = p; moved = 1; view = "paper"; fixed = true; for (const o of p.scene.children) if (o.renderOrder === 2) o.visible = false; return p.layout.size; }, goHour(h: number) { hours.hour = h; hours.set({ ...frame, hour: h }, true); }, placeOf, placesOf: () => Object.fromEntries(frame.things.flatMap((t) => { const w = wayTo(t.id); return w ? [[t.name, (({ x, y }) => ({ x, y }))(seenAt(w))]] : []; })), get frame() { return frame; }, get done() { return letterInk.done; }, point, get moved() { return moved; }, get view() { return view; }, get ready() { return !$("on").hidden || document.querySelectorAll("#choices button").length > 0; } } });
 begin().catch((e: unknown) => { $("cardline").textContent = `It would not open: ${String(e)}`; console.error(e); });

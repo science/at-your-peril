@@ -27,7 +27,7 @@ describe.skipIf(!RUN)("the evening after the first command, on its pages", () =>
   /** Waited for, and then given a moment to be done with what came before. */
   const choices = async () => { await page.waitForFunction(() => document.querySelectorAll("#choices button").length > 0, undefined, LONG); return page.evaluate(() => document.querySelector("#question")!.textContent!); };
 
-  /** The inn's room takes half a minute to come up, and as long to be moved in, on a machine with no graphics card: its moves are hurried here, which changes nothing else in it. */
+  /** Its moves are hurried here, which changes nothing else in it. */
   const quick = async () => { await page.goto(`${base}${INN}&quick`, LONG); };
 
   beforeAll(async () => {
@@ -89,7 +89,11 @@ describe.skipIf(!RUN)("the evening after the first command, on its pages", () =>
     await at(INN); await quick();
     await page.waitForSelector("#begin:not([disabled])", LONG);
     await shot("7-inn-title");
+    // The processor draws here: the room is not begun on, the page says why, and the glass is told of (able.ts). It used to stand for half a minute, answering nothing.
+    const slow = process.env.DECK_GPU !== "1";
+    if (slow) { expect(await page.textContent("#slow")).toMatch(/paintings alone/); expect(await page.evaluate(() => performance.now())).toBeLessThan(15_000); }
     await begun(); await choices();
+    if (slow) { await page.keyboard.press("g"); await page.waitForFunction(() => /The landlord.s, for the use of captains/.test(document.querySelector("#aside")!.textContent!), undefined, LONG); }
     await shot("8-inn");
     await page.click('#tools a:text-is("In words")', LONG);
     await at("/deck/?view=old&words");

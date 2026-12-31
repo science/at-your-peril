@@ -4,6 +4,7 @@
  * went by jerks (the user, 2026-12-24: "the existing jitter effect doesn't work"). Where the window lies on a picture is in pan.ts.
  */
 import * as THREE from "three";
+import { Easel } from "./able.ts";
 import { along, frameOn, fitting, held, inPicture, inWindow, type Move, type Screen, type View } from "./pan.ts";
 import { HELD, MOVES } from "./stills.ts";
 
@@ -40,7 +41,10 @@ export class Album {
   private readonly scene = new THREE.Scene();
   private readonly cam = new THREE.Camera();
   private readonly got = new Map<string, Promise<Blob>>();
-  private readonly quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** On a machine that cannot keep up with it, it is drawn smaller, and at the last does not move. */
+  readonly easel = new Easel();
+  private get quiet(): boolean { return this.calm || this.easel.still; }
   private up: Shown | null = null;
   private old: Shown | null = null;
   private over = { t: 1, seconds: 1 };
@@ -70,9 +74,8 @@ export class Album {
   }
 
   get showing(): string | null { return this.up?.name ?? null; }
-  /** Whether there is nothing to be seen but the painting. */
-  get covers(): boolean { return !!this.up && !this.put && this.settled; }
-  private get settled(): boolean { return this.over.t >= 1 && performance.now() > this.full; }
+  /** Whether there is nothing to be seen but the painting, or two of them mixed: only the first, as it comes up, lets the room be seen through it. */
+  get covers(): boolean { return !!this.up && !this.put && performance.now() > this.full; }
   private full = 0;
   aside(on: boolean): void { this.put = on; this.grip = null; this.el.style.visibility = on ? "hidden" : ""; if (!on) this.wake(); }
   /** Its move begun again from its beginning. */
@@ -80,7 +83,7 @@ export class Album {
   get hauling(): boolean { return this.slipped && !!this.grip; }
   /** The window: what the words lie over is dark, and a picture's edge may be brought out from behind it. */
   private get screen(): Screen { const w = document.getElementById("words")!; return { w: innerWidth, h: innerHeight, covered: document.body.classList.contains("talking") ? Math.min(0.6, (w.offsetWidth * 0.82) / innerWidth) : 0 }; }
-  private size(): void { this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.setSize(innerWidth, innerHeight, false); this.u.uScreen.value.set(this.el.width, this.el.height); if (this.up) this.wake(); }
+  private size(): void { this.r.setPixelRatio(Math.min(devicePixelRatio, 2) * this.easel.scale); this.r.setSize(innerWidth, innerHeight, false); this.u.uScreen.value.set(this.el.width, this.el.height); if (this.up) this.wake(); }
 
   /** Fetched beforehand, so that none is waited for. */
   ready(names: readonly string[]): void { for (const n of names) void this.fetched(n).catch(() => {}); }
@@ -146,6 +149,7 @@ export class Album {
 
   private wake(): void { if (this.running) return; this.running = true; this.last = performance.now(); requestAnimationFrame((ms) => this.tick(ms)); }
   private tick(ms: number): void {
+    if (!document.hidden && this.easel.drew((ms - this.last) / 1000)) this.size();
     const dt = Math.max(0, Math.min(0.1, (ms - this.last) / 1000)); this.last = ms; let more = !!this.grip;
     for (const p of [this.up, this.old]) if (p) {
       p.since += dt;

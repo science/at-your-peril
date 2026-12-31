@@ -38,6 +38,8 @@ body.writing #on { align-self: flex-start; padding-left: 0; }
 #card h1 { font-weight: normal; font-size: 2.7rem; margin: 0; letter-spacing: .02em; }
 #card p { margin: 0 0 2.2rem; font-style: italic; color: #b7a37f; }
 #card #notice { max-width: 34rem; margin: 2.4rem 1.5rem 0; font-size: .8em; text-align: center; min-height: 3em; opacity: .85; }
+#card #slow { max-width: 34rem; margin: .9rem 1.5rem 0; font-size: .8em; text-align: center; opacity: .85; }
+#card #slow a { color: #e9dcc2; }
 #card button { padding: .3rem 1.2rem; border-bottom: 1px solid rgba(233, 220, 194, .35); }
 #card button:disabled { opacity: .5; cursor: default; }
 /* For pictures of the page itself (shoot.ts): nothing fades. */

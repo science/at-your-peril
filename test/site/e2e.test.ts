@@ -39,6 +39,8 @@ describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
   const words = (f: Frame): Promise<string> => f.locator("#words").innerText();
   const says = async (f: Frame, what: RegExp): Promise<void> => { await expect.poll(() => words(f), { timeout: 60_000 }).toMatch(what); };
   const type = async (f: Frame, line: string): Promise<void> => { await f.locator("#cmd-input").fill(line); await f.locator("#cmd-input").press("Enter"); };
+  /** How many he has ruled on the chart. */
+  const lines = (f: Frame): Promise<number> => f.evaluate(() => (window as unknown as { __deck: { chartLegs: number } }).__deck.chartLegs);
   const clock = async (f: Frame): Promise<string> => (await f.locator("#time").innerText()).match(/\d+:\d\d(:\d\d)?/)?.[0] ?? "";
 
   it("from the way in, by Play, to the game's menu; and the credits have every notice", async () => {
@@ -58,6 +60,12 @@ describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
     await says(f, /clock starts with your first order/i);
     await type(f, "steer north west"); await says(f, /> steer north west\s+Master: /);
     await type(f, "wait 5"); await says(f, /> wait 5/);
+    // A line ruled on the chart with the page's own tool, which is no order and is in no log.
+    await type(f, "resume"); await type(f, "go below"); // some seconds' walk
+    const sheet = f.locator("#chart"); await sheet.waitFor();
+    const box = (await sheet.boundingBox())!, [x, y] = [box.x + box.width * 0.3, box.y + box.height * 0.5];
+    await page.keyboard.down("Shift"); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 60, y + 50, { steps: 5 }); await page.mouse.move(x + 160, y + 90, { steps: 5 }); await page.mouse.up(); await page.keyboard.up("Shift");
+    await expect.poll(() => lines(f)).toBe(1);
     await expect.poll(() => clock(f), { timeout: 30_000 }).not.toBe("");
     await type(f, "pause"); await page.waitForTimeout(1500);
     const then = await clock(f);
@@ -65,6 +73,7 @@ describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
     const again = await up(page);
     await says(again, /where you left her/); await says(again, /> steer north west/);
     expect(await clock(again)).toBe(then);
+    await expect.poll(() => lines(again)).toBe(1);
 
     await page.locator("#saves").click();
     const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save to a file" }).click()]);
@@ -79,6 +88,7 @@ describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
     const g = await up(there);
     await says(g, /where you left her/);
     expect(await clock(g)).toBe(then);
+    await expect.poll(() => lines(g)).toBe(1);
     await other.close(); await at.close();
   });
 

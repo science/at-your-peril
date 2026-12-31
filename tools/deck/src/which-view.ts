@@ -10,7 +10,7 @@ export interface Choice { view: "new" | "old" | "none"; /** What to tell the pla
 /** What the new view cannot do without, and the old can: pictures that hold light of any strength, and the reading of such a picture smoothly between its points. */
 export const NEEDS = ["EXT_color_buffer_float", "OES_texture_float_linear"] as const;
 /** Names of what draws when there is no graphics card: the computer's own processor. */
-const PROCESSOR = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+export const PROCESSOR = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 const OLDER = "This is the older view of the deck.";
 const FAILED = {
