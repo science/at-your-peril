@@ -265,7 +265,12 @@ const LABEL_RING = 14, LABEL_RINGS = 5;
  * a line from the dot to the name. Nowhere clear, above right. Returns the text's left end, its baseline, and its box.
  * On the sheet of the whole bay (T227) the names of the shore are tried on the land first (`first`, which of the four), and none may run off the sheet (`within`).
  */
-export function placeLabel(dot: { px: number; py: number }, width: number, height: number, placed: readonly LabelBox[], o: { first?: readonly LabelSide[]; within?: LabelBox } = {}): { x: number; y: number; box: LabelBox; leader: boolean } {
+export function placeLabel(dot: { px: number; py: number }, width: number, height: number, placed: readonly LabelBox[], o: { first?: readonly LabelSide[]; within?: LabelBox } = {}): PlacedLabel {
+  return labelRoom(dot, width, height, placed, o) ?? { x: dot.px + 9, y: dot.py - 6, box: { x0: dot.px + 9, y0: dot.py - 6 - height, x1: dot.px + 9 + width, y1: dot.py - 4 }, leader: false };
+}
+export interface PlacedLabel { x: number; y: number; box: LabelBox; leader: boolean }
+/** The same, no more than `rings` out; and null when there is no room for it there, for a name that had better be left out than written over another. */
+export function labelRoom(dot: { px: number; py: number }, width: number, height: number, placed: readonly LabelBox[], o: { first?: readonly LabelSide[]; within?: LabelBox; rings?: number } = {}): PlacedLabel | null {
   const beside = [{ dx: 9, dy: -6 }, { dx: 9, dy: 6 + height }, { dx: -9 - width, dy: -6 }, { dx: -9 - width, dy: 6 + height }, { dx: 9, dy: 5 + height / 2 }, { dx: -9 - width, dy: 5 + height / 2 }];
   const tried = [...new Set([...(o.first ?? []).map((s) => SIDES.indexOf(s)), 0, 1, 2, 3])].map((i) => beside[i]!), in_ = o.within;
   const at = (t: { dx: number; dy: number }, ring: number) => {
@@ -273,11 +278,11 @@ export function placeLabel(dot: { px: number; py: number }, width: number, heigh
     return { x, y, box: { x0: x, y0: y - height, x1: x + width, y1: y + 2 }, leader: ring > 0 };
   };
   const clear = (b: LabelBox) => (!in_ || (b.x0 >= in_.x0 && b.x1 <= in_.x1 && b.y0 >= in_.y0 && b.y1 <= in_.y1)) && !placed.some((p) => b.x0 < p.x1 && p.x0 < b.x1 && b.y0 < p.y1 && p.y0 < b.y1);
-  for (let ring = 0; ring <= LABEL_RINGS; ring++) {
+  for (let ring = 0; ring <= (o.rings ?? LABEL_RINGS); ring++) {
     const found = tried.map((t) => at(t, ring)).find((c) => clear(c.box));
     if (found) return found;
   }
-  return at(beside[0]!, 0);
+  return null;
 }
 
 /** The words of a bearing: beside its line, `out` pixels from her; or further along it, a little at a time and no more than `most`, to be clear of what is written already. */
