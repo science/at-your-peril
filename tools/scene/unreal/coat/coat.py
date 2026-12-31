@@ -299,7 +299,6 @@ b = bmesh.new(); b.from_mesh(body.data)
 bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z > 163], context="VERTS")
 bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.12)
 bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
-for v in b.verts: v.co.z -= CUT.get("fallen", 0) * ease(8, 18, abs(v.co.x)) * ease(134, 150, v.co.z)      # when it is sewn, or it would come open at the seam
 b.to_mesh(body.data); print("AYP dummy", len(b.verts), "points,", sum(e.is_boundary for e in b.edges), "open edges"); b.free()
 face = mesh("face", fv, ff, cloth("skin", (0.5, 0.3, 0.22), 0.5))
 skin = BVHTree.FromPolygons([Vector(v) for v in fv] + low, ff + [[i + len(fv) for i in f] for f in fs])
@@ -319,6 +318,7 @@ def shell(n, out, mat, keep, voxel=0.9, rounds=14, loose=1.0):
     o = mesh(n, [v.co for v in body.data.vertices], [list(p.vertices) for p in body.data.polygons], mat)
     apply(o, "REMESH", mode="VOXEL", voxel_size=voxel, use_smooth_shade=True)
     apply(o, "SMOOTH", factor=0.5, iterations=rounds)
+    for v in o.data.vertices if CUT.get("fallen") else (): v.co.z -= CUT["fallen"] * ease(8, 18, abs(v.co.x)) * ease(134, 150, v.co.z)      # here, and not in the dummy, which comes open at the seams for it
     o.data.update()
     off = [v.co + v.normal * (out(v.co) if callable(out) else out) for v in o.data.vertices]
     for v, p in zip(o.data.vertices, off): v.co = p
