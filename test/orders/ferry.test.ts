@@ -78,9 +78,9 @@ describe("a boat sent for them", () => {
   it("goes to and fro till she has them all, and the first lieutenant counts them up the side", () => {
     const s = inPool(at(17, 10)), w = s.clock.world, from = w.t;
     expect(say(s, "bring off the soldiers")).toMatch(/cutter.*thirteen at a time/s);
-    const said = until(s, () => ferryLeft(w) === 104, 40);
+    const said = until(s, () => ferryLeft(w) === 107, 40);
     expect(said).toMatch(/Ashby.*Thirteen of them up the side, sir, and a hundred and seven on the beach yet\. The cutter's away again\./);
-    const first = w.t, more = until(s, () => ferryLeft(w) === 72, 60);
+    const first = w.t, more = until(s, () => ferryLeft(w) === 81, 60);
     expect(more).toMatch(/eighty-one on the beach yet/);
     // From the pool a trip is a matter of a quarter of an hour or so, and from the offing it would be two hours.
     expect((w.t - first) / 2 / 60).toBeGreaterThan(10);
@@ -103,7 +103,7 @@ describe("a boat sent for them", () => {
     say(s, "bring off the soldiers");
     until(s, () => (boatOfficerOf(boatVessel(w, "first-cutter"))?.landing?.load ?? 0) > 0, 40);
     say(s, "recall the cutter");
-    const said = until(s, () => ferryLeft(w) === 104, 40);
+    const said = until(s, () => ferryLeft(w) === 107, 40);
     expect(said).toMatch(/Thirteen.*a hundred and seven on the beach/s);
     until(s, () => false, 3);
     expect(boatOfficerOf(boatVessel(w, "first-cutter"))).toBeFalsy();
@@ -121,7 +121,7 @@ describe("a boat sent for them", () => {
   it("is kept alongside once she could not be back in time for the bar, and goes again at the captain's word", () => {
     const s = inPool(at(18, 10)), w = s.clock.world;
     say(s, "bring off the soldiers");
-    const said = until(s, () => ferryLeft(w) === 104, 40);
+    const said = until(s, () => ferryLeft(w) === 107, 40);
     expect(said).toMatch(/If the cutter goes in again she'll not be back till .*the bar shuts at .*I've kept her alongside/);
     until(s, () => false, 3);
     expect(boatOfficerOf(boatVessel(w, "first-cutter"))).toBeFalsy();

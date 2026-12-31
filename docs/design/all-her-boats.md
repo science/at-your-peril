@@ -61,6 +61,18 @@ One rule, `boatHolds` in `src/ship/boat-holds.ts`, for the pool and for a raid.
 **What nobody tells the captain:** that towing all three in from outside is the good way. Not an officer, nor help, nor the guide. Help says that more than one boat can be towed, how it is
 ordered, and that boats in tow cost her way.
 
+**As built, 2026-12-30.** `test/orders/launch-at-work.test.ts` and `launch-offer.test.ts`.
+
+- `Ferried` keeps `boat` (the one on the boat rope) and `jolly`, and has `launch` beside them; `shuttleOf`, `shuttles` and `atFerry` (`ferry.ts`) are how they are asked for. Old saves are read as they were.
+- What each brings off is what she holds less her whole crew at the oars: nineteen, thirteen and nine, forty-one a round. Before, the cutter took sixteen and the jolly boat six.
+- At the ship the launch lies ahead of the jolly boat on the side away from the boat rope; at the beach she goes fourteen metres along the sand from the others.
+- She is got out by the tackles like any boat, in her turn. In the water already, she is manned in two minutes.
+- He offers her when the cutter has cast off with the four (`launch-offer.ts`), if she can bring a load off and the ship be got out by the tide. After a no he names "both boats" and not all. Unasked, he does not name her while she
+  lies on the booms: what he counts for "how many trips?" and "how many can the boats carry?" takes her in, with the time she needs to be got out.
+- From outside the sands nothing is changed: as many soldiers come down as the cutter and the jolly boat hold, twenty-two, and he speaks of those two. The launch may be sent, and finds no more to bring.
+- With an anchor to lay out she is kept for it, and the order waits: "She'll go for the soldiers as soon as she's back from it."
+- When her work is done she drops astern on her painter, for nobody has ordered her hoisted in.
+
 The rule of the boats before the light (T287) does not change: a boat with none of the four in her may be sent in before it, and nobody proposes it.
 
 ## 3. The raid (waiting on the user)
@@ -82,4 +94,13 @@ More than fifty royalists landed, or a hundred and twenty in several trips. It i
 
 ## Measured before and after
 
-`scripts/channel-as-told.ts` (seeds 1 to 3); a night with every boat sent as early as may be (`scripts/channel-all-boats.ts`); `scripts/raid-royalists.ts`.
+By `scripts/channel-as-told.ts` and `scripts/channel-all-boats.ts`, seeds 1 to 3; the seeds differ by a minute or two. Nothing was tuned.
+
+- **A captain who does only what his officers put to him,** the whole night from the offing: 64 of the 120 before. Now all 120, the last at between nine minutes past six and twenty-three minutes past. He says yes to the launch, and she and the
+  other two are at it together.
+- **The same, begun at anchor in the pool at a quarter past five:** 32 before, the last at half past six. Now 73, the last at twenty-eight minutes past six.
+- **Every boat sent in as early as may be,** at anchor at a quarter past four. With the cutter and the jolly boat, and a yes to his offer of the launch at five: 120, the last at 5.45 (it was 6.10, when there was no launch to be had). With all three sent early: 120, the last at 5.29 from the
+  booms, 5.26 to 5.28 with them cleared away, 5.26 to 5.31 from in tow.
+- **From outside the sands:** twenty-two, as before.
+
+The raid is measured by `scripts/raid-royalists.ts`, below its own heading.

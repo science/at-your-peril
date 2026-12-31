@@ -27,6 +27,7 @@ The heading, the passengers into a boat, the boat asked after and three question
 
 **All the boats in one order (T289, 2026-12-30), read by the lexicon: more wordings of verbs Jev has.** `hoist_out_boat`, an order for each boat, as the parser makes "both boats" two: "tow the boats", "tow all three boats", "take all the boats in tow", "hoist out all the boats and tow them", "put all the boats in the water",
 "ready every boat". "Both boats" are the cutter and the jolly boat; "all the boats" are every one she can use. Fixture groups `boats-tow-all`, `boats-out-all`, `boats-ready-all`.
+In the pilot's channel (`test/command/crews-alone.test.ts`), the verb that sends a boat for the soldiers, once for each boat: "send all the boats for the soldiers", "bring off the soldiers with all the boats", "send the launch and the cutter for the soldiers", "use the launch for the soldiers", "send the launch in to wait for the soldiers".
 
 **Which way she is heading (2026-12-29, `mission-2-rehearsal.md`, 13): built, and read by the lexicon.** Intent `{ kind: "ask", about: "heading" }`. Jev: one verb `ask_heading`: "Ask which way our own ship is heading or pointing, what course she is steering, or whether her
 head has come round to where it was ordered: 'what's our heading?', 'which way is she pointing?'." In `decide.ts` it is `ok({ kind: "ask", about: "heading" })`, with the other `ask_` verbs in its three tables. Its lines for Jev stand in the fixture already (group `ask-heading`), and are skipped as unrecorded until the run.

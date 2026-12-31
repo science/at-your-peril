@@ -211,6 +211,12 @@ export function channelStep(world: World): LevelStep | null {
     // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
     const weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh), leaves = atIt && (f!.outside || weighing);
     if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && atFerry(f)) && me.crew.moored && !shut && !leaves) {
+      // The launch sent in while the cutter had the four, and the other two back or never sent: he asks for them as he would have, had she not been at it.
+      const alone = !f!.boat && !f!.held && !onErrand(world, "take-off") && shuttles(f).join() === LAUNCH, idle = alone ? (tripsFor(world)?.boats ?? []).filter((b) => b.id !== LAUNCH && (b.trips ?? 1) > 0) : [];
+      if (idle.length > 1) return withTide(world, {
+        aim: `Bring off ${men.name} from the beach, ${countWords(left)} of them, in as many trips as the tide allows. The launch is at it.`, task: true,
+        remind: `The launch is bringing off ${men.name}, sir, ${countWords(left)} to come yet, and the ${idle[0]!.name} and the ${idle[1]!.name} lie idle. Shall we send them in with her? (send both boats for the soldiers)`, yes: "send both boats for the soldiers",
+      });
       if (atFerry(f)) return withTide(world, { aim: `${atTheWork(world)} bringing off ${men.name}, ${countWords(left)} to come. ${turning ? `Keep the sweeps to her head meanwhile${guideAway(world) ? "" : ", and have the jolly boat back in time to go down to the bar with a light"}` : `Have her head turned to ${out} meanwhile${guideAway(world) ? "" : ", and the jolly boat back in time to go down to the bar with a light"}`}.` });
       // One trip more and no other: another matter than when there was time for several, and he is told of it once, whatever he said to that.
       const trips = Math.max(0, ...(tripsFor(world)?.boats.map((b) => b.trips ?? Infinity) ?? [])), last = trips === 1, aim = `Bring off ${men.name} from the beach, ${countWords(left)} of them, ${last ? "as many as one trip will hold" : "in as many trips as the tide allows"}.`;

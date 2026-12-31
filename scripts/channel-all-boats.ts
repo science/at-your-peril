@@ -61,7 +61,7 @@ function night(seed: number): string {
   }
   if (loud) console.log(all.join("\n"));
   void aboard;
-  return `seed ${seed}: ${last} of ${SOLDIERS} aboard, the last at ${clock(end)}; light seen ${clock(light)}, the four ashore ${clock(four)}; sent early:${sent || " none"}; ${came.join(", ")}`;
+  return `seed ${seed}: ${last} of ${SOLDIERS} aboard, the last at ${clock(end)}; light seen ${light ? clock(light) : "never, for the boats had met their friends"}, the four ashore ${clock(four)}; sent early:${sent || " none"}; ${came.join(", ")}`;
 }
 console.log(`${told ? "as told" : "as early as may be"}: ${boats.join(", ")}, ${from}, at anchor at ${clock(begins)}`);
 for (let seed = lo; seed <= (hi ?? lo); seed++) console.log(night(seed));
