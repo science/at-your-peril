@@ -840,6 +840,39 @@ Forty fights each, in the hundred; two plans must differ by about twenty before 
 - **Mended because of the plays:** advice that named no order; an order to board that was dropped when the captain fell; a boarding given up with a grapnel already fast; a dead leader named as if he stood; orders sent up from the cockpit told out of their order; "no or so killed"; a ship of dead men that was said to have got away.
 - **Found, and not mended here:** with gun crews made up from other hands, those hands can be struck twice over, and the count of killed and wounded can pass the ship's whole company (`putOut` in `rulings.ts`). Mended since (T297): `real-damage.md`, "A man is in one place".
 
+## B7: how the captains judge it (2026-12-31, written before anything was built or measured)
+
+In `hand-to-hand` only: the two `boarders` levels begin with the ships fast, and are measured as they are. B6 gave her captain a wish to board (`mindsOf`), by one line of numbers and by the truth with an error put on it. He has no fear, no choice once
+the ships are fast, and nothing is taken from his guns. B7 is one module, `src/orders/boarding-mind.ts`, the same for either ship's coded captain. Every figure is an ESTIMATE.
+
+**What he sees.** He looks every ten seconds. Within two cables, in clear air, he counts who stands on the other's open deck (a brig has no other), how many of them have muskets, and who falls while he looks. His count is wrong by up to a fifth either way, one draw for the
+fight. He sees a mast or bowsprit gone, and her fire slackening. Within three cables he sees her captain carried below. Further off he has only what he last saw, and before that her size. What falls while he cannot see is not known to him. Of his own ship he knows what he has been told, and who has run below.
+
+**What he weighs.** *Strength* is people, with a man who has a musket counted twice. That is all the "red coats" there is in it, and it will serve for soldiers (B8). Reasons for:
+
+- *numbers:* half as strong again as she is;
+- *shaken:* he has seen one in six of her people fall (B6's line), or she has lost a mast or her bowsprit;
+- *slack:* her fire is half what it was, or a third of her guns are dismounted, or her captain is down;
+- *losing:* his own loss is greater than hers by a tenth of a company.
+
+An eager man wants one reason, a careful man two, and three if he is winning as he is. **Against, and enough alone:** he is the weaker (an eager man who is losing will go at three quarters of her strength, as the *Reindeer* and *Penguin* did); a third of his own people have run below; a sea of more than two and a half metres. There are no
+other ships in the level, so "friends of hers are coming" waits for one that has them.
+
+**What it costs him.** From 150 metres his boarders are called: a third of his people but no more than half from the guns, and his fire slackens by that. Until now they cost him nothing. They go back if he gives it up.
+
+**What he fears.** He sees her come at him: her course and his will bring them within fifty metres in two minutes, or she is within eighty. If he would fight her on deck (an eager man when he is as strong, a careful one at half as strong again) he lets her come and calls his people to the rail. If not, he hauls off while he has two knots
+and his masts. If he has not, or she is still within sixty metres after a minute and a half of it, he turns his broadside to her and has pikes at the rail when she touches. A man who knows himself the weaker by a quarter, and does not mean to board, keeps two cables off with his guns.
+
+**Once fast.** The captain who wants it keeps her: a lashing of his own, and grapnels again if she breaks loose. The one who does not has everything cut at once and makes sail. Hands get to a rope in about ten seconds (6 a minute), three tenths of that under muskets told at it, and not at all where our people hold that part of his deck. Until now a boarded captain's people cut
+only by chance, once in ten minutes.
+
+**A ship hove to.** B6 found that he cannot get alongside one. The master's way is Steel's for a ship *under way*: her course, her speed, up from astern, on her weather side. A stopped ship has no speed to match, and he loses his own while he tries. For a stopped enemy he is to run in on the side he is already on, at her quarter or her waist, with two knots or less at the end. It is the same master for both ships.
+
+**Told to the captain:** that she comes; that her people have left her guns for it; that she will not have us; that they are waiting at the rail; that they are cutting. Each once.
+
+**Measured** by `scripts/hand-to-hand.ts`, forty fights a plan as before, and forty in which both captains judge for themselves, against the same with neither thinking of it. **What the record would lead one to expect,** and is not to be fitted: he who chooses to board is mostly beaten at the first rush; a ship that can steer with sea room
+mostly avoids it; losing at the guns, numbers, and finishing her are why it is chosen.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
