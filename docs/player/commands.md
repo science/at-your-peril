@@ -1371,7 +1371,6 @@ npm start boarders     a prototype, started by name. You have run your bows in o
 a French brig of your own size, and two lashings hold her. Your career has nothing of it.
 
 Your gangway is against her quarterdeck, your bowsprit over her forecastle. Mr Lisle leads.
-"next" runs on to the next thing seen.
 
   stand by to board         two men from every gun, and topmen: thirty-six, in a minute. Your
                             guns are slow while they are gone, and her captain may see them
@@ -1382,6 +1381,8 @@ Your gangway is against her quarterdeck, your bowsprit over her forecastle. Mr L
   clear her quarterdeck with grape      or her waist: each gun as it is loaded, some two
                             minutes. Men crowded at a rail are what it is for
   marines, fire at her quarterdeck      muskets; they also keep axes off the lashings
+  fire at her officers      fewer hits, and more of them on whoever leads
+  marines into the tops     half of them, in a minute: they see behind her hammocks from up there
   send the marines over
   hold what you have        they stand where they are
   recall the boarders       they must get back to the rail and over it, and may be cut down doing it

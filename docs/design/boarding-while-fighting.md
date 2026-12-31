@@ -585,6 +585,17 @@ None of this touches the fight on deck of B1, which has its own guns. It matters
 
 **What is expected, and will not be corrected to.** In the *Ambuscade* and the *Cleopatra* musketry cleared the quarterdeck in half an hour or so, by thirty to eighty soldiers. Ten men in the tops at one round a minute put down one man in a minute and three quarters. A quarterdeck of thirty would take most of an hour to empty that way, and its officers a good deal less.
 
+## B5 as built, and what it came to (2026-12-31)
+
+- **The great guns with the sides touching.** With `--boarding`, a broadside at half a metre strikes with all nine balls and puts down 17 men, 2 a ball. Before, it struck nothing. When she lies a third of a length ahead seven of the nine guns bear and strike. At 30 metres and beyond nothing has changed. My first rule laid every gun on what is square before it, and the guns at the ends then missed her fine bow and stern at 30 metres. So a gun is laid on her middle as before, unless it cannot be trained so far.
+- **Grape still does nearly nothing at five metres,** for the reason given above: it goes into her side.
+- **The marines in the tops.** 40 seeds each. After grape as before: carried 48, struck 20, still going on 30, ours down 20. The same with half the marines aloft: **carried 60, struck 23, still going on 18, ours down 16.** It is a help, and does not decide it. Muskets from the tops with no boarders and no grape: she strikes in 10.
+- **"Fire at her officers"** made no difference that 40 fights can show: carried 43, struck 25. Her captain falls sooner, and fewer of her men fall. It is kept, because a captain may want it, and nobody advises it.
+- **Grape among our own people** is asked for twice and fired once. No plan was measured with it.
+- **Musketry between ships** works as it was written down, and is small. It is held to one condition that was not written: a ship's marines fire only once her captain has given the word to the great guns, so that nobody spoils false colours for him.
+- **Men at a rope or an axe** are not yet struck by it: that waits for B4's holds.
+- **The first lieutenant** names the tops once, in the first lull. He says at the beginning when her tops are manned.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
