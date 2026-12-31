@@ -18,7 +18,7 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 ## Underway (handed out 2026-12-19, during the UAT)
 
 
-### T297. Men struck twice (found by the boarding work, 2026-12-31) *Prepared on a branch, 2026-12-31; not landed until the figures have been read.*
+### T297. Men struck twice (found by the boarding work, 2026-12-31) *Built 2026-12-31.*
 
 With gun crews made up from other hands, those hands could be struck where they stood and again where they came from, and the killed and wounded could pass the ship's whole company. It was in every level with real damage, the first command among them. Mended at its root: a man is in one place. The rule, what it moved and what is left: `real-damage.md`, "A man is in one place".
 
