@@ -1336,6 +1336,9 @@ npm start boarders -- --repel     the same, and it is she who boards you: two or
                             "second party to the waist", "marines to the forecastle"
   load with grape and hold it     for the moment she touches
   strike                    asked once, and done if you say it again
+
+On the deck page the people of both ships are drawn where they stand. See it from the side she
+lies on, or from the weather shrouds (Alt+E). Red coats are yours, blue ones are her soldiers.
 ${more("boarders.md")}`,
     examples: { orders: ["hoist out the cutter"], commands: ["prepare boarders"] },
   },

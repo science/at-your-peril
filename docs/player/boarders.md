@@ -12,6 +12,16 @@ chains against her waist, and your bowsprit over her forecastle. She has some 13
 
 You stay on your own quarterdeck. Mr Lisle leads the boarders, and what you know is what can be seen and heard from where you stand. What happens on her forecastle reaches you a little late.
 
+## What you see of it
+
+The people of both ships are drawn on the deck page where they stand, as many as there are, as far as you could make them out: her far deck through smoke is a guess, and what her bulwark hides is not shown.
+
+- **Go to the side she lies on,** or **up into the weather shrouds** (`Alt+E`), where you look down on both decks over the heads of your own people. On the far side of your quarterdeck you see mostly their backs.
+- **Which are yours?** Red coats are your marines. Blue coats with white crossbelts are French soldiers. Long dark coats and cocked hats are officers, of either ship. The seamen of both ships wear what they please, as they did, and are told apart by where they stand and which way they face.
+- **The line between them moves.** Where the blades are up, that is where it is being settled. People running for the hatches, or back to the rail, are giving way.
+- **The fallen stay where they fell** until it is over.
+- **You hear it** as well (`F9` silences it): the shout as they go, steel, pistols and muskets. When it falls quiet, look again.
+
 ## What decides it
 
 - **Men get over a rail one at a time.** Whoever goes first meets everybody who is waiting. A steady crew at the rail beats most rushes, and it costs the side that goes about three men for one.

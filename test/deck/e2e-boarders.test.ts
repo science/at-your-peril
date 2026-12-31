@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { boardersLevel } from "../../src/cli/boarders-level.ts";
-import { RUN } from "./e2e-support.ts";
+import { RUN, type DeckHandle } from "./e2e-support.ts";
 import { playOnPage, type Played } from "./e2e-play.ts";
 
 describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
@@ -40,6 +40,24 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
     await p.until(/over her rail/);
     await p.shot("at-once");
     await end("at-once");
+  }, 400_000);
+
+  // B9: what is told is also seen. The men are the frame's (melee.test.ts holds where each stands); here, that the page has them.
+  it("with the people of both ships seen at it", async () => {
+    await begin(1);
+    type Men = NonNullable<ReturnType<DeckHandle["fray"]>>;
+    const seen = async (ok: (m: Men) => boolean, what: string): Promise<Men> => { for (let k = 0; k < 40; k++) { const m = await p.page.evaluate(() => (window as unknown as { __deck: DeckHandle }).__deck.fray()); if (m && ok(m)) return m; await p.page.waitForTimeout(500); } throw new Error(`never seen: ${what}`); };
+    const first = await seen((m) => m.hers.length > 40 && m.ours.length > 80, "the people of both ships");
+    expect(first.ours.every((x) => x.side === "ours")).toBe(true); expect(first.hers.every((x) => x.side === "hers")).toBe(true);
+    await p.press("stand by to board");
+    await p.until(/in the waist, sir/, 10, keepFast);
+    await p.press("boarders away");
+    await p.until(/over her rail/);
+    await p.say("wait 1");
+    await seen((m) => m.hers.some((x) => x.side === "ours"), "one of ours on her deck");
+    await seen((m) => [...m.ours, ...m.hers].some((x) => x.act === "fallen"), "a man down");
+    await p.shot("seen");
+    expect(p.errors).toEqual([]);
   }, 400_000);
 
   it("after grape", async () => {

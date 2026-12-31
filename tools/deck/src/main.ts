@@ -794,12 +794,14 @@ function drawFrame(f: PovFrame, wall: number): void {
   puffs.update(f.t, f.wind.speed, { x: Math.sin(toward), z: -Math.cos(toward) }, (dx, dy) => offsetToScene(dx - run.east, dy - run.north), (d) => Math.exp(-((density * d) ** 2)));
 }
 
+/** Left out, to measure what they cost (the page's handle). */
+const frayOff = (): boolean => !!(window as unknown as { __deck?: { frayOff: boolean } }).__deck?.frayOff;
 function endFray(): void { if (!fray) return; for (const b of [fray.ours, fray.hers]) { b.root.removeFromParent(); b.dispose(); } fray = null; }
 
 /** The fight on deck (B9): the men of both sides where the frame has them, their smoke and the noise of it. */
 function drawFray(f: PovFrame, shape: ShipShape, eye: { x: number; y: number } | null): void {
   const t = f.fight && f.things.find((x) => x.id === f.fight!.enemy), v = t && vessels.get(t.id);
-  if (!f.fight || !t || !v || !own || !crew) { endFray(); return; }
+  if (!f.fight || !t || !v || !own || !crew || frayOff()) { endFray(); return; }
   const band = () => (wardrobe?.ready ? new FineBand({ shadows: true }, wardrobe) : new Band({ shadows: true }));
   if (fray?.enemy !== t.id) { endFray(); fray = { enemy: t.id, men: new Melee({ ours: shape, hers: v.model.shape }, fine ? LIMITS.fine : LIMITS.plain), ours: band(), hers: band() }; own.root.add(fray.ours.root); }
   if (fray.hers.root.parent !== v.model.root) v.model.root.add(fray.hers.root);
@@ -2337,6 +2339,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   /** Where each of her people stands now (body x, y), and how long the captain's eye has rested. */
   crew: () => crew?.where() ?? {},
   /** The men of a fight on deck as drawn, by the deck they are on (B9); null when there is none. */
+  frayOff: false,
   fray: () => (fray ? { ours: fray.men.on("ours"), hers: fray.men.on("hers") } : null),
   /** How many hulls the sea keeps its water out of now (T29): ours, and others near the eye. */
   get dryHulls() { return dryNow; },

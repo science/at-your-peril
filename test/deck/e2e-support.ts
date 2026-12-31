@@ -56,6 +56,8 @@ export interface DeckHandle {
   bearingOf(id: string): { true: number; relative: number } | null;
   crew(): Record<string, { x: number; y: number }>;
   inTheWay(): string[];
+  /** The men of a fight on deck, by the deck they are on (B9). */
+  fray(): Record<"ours" | "hers", { id: string; side: string; act: string; x: number; y: number; z: number }[]> | null;
   dryHulls: number;
   dwell: number;
   screenOfThing(id: string): { x: number; y: number } | null;
