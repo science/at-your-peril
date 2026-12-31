@@ -626,7 +626,7 @@
    "who": [
     "royalists"
    ],
-   "seen": "The bow of the cutter, afloat, the lantern standing in the bottom of her so that the light comes up out of the boat. Four men stand in the sea to the waist, two at each side of her stem, and hand a man in over the bow, one of them with a hand spread under his head. Two seamen in the boat lean out and take him under the arms. Those already in her have moved to make room and look up at him. Behind the four another pair waits in the water with the next. There is room for a man to climb in, and nobody does.",
+   "seen": "The cutter lies afloat with her side to us, lit from within. Four men stand in the sea to the waist and hand a hurt man, lying flat between them, feet toward us, in over her side: his bandaged head is over the gunwale already. Two seamen in the boat lean out to take him under the arms, and another looks on. In the water at the left a man holds up a lantern, and it lights them all from one side and shines green in the water. In the dark at the right another pair waits with the next. All of them look at the hurt man or at their hands.",
    "size": "3840x2160"
   },
   "wounded-back": {
@@ -635,7 +635,7 @@
    "who": [
     "royalists"
    ],
-   "seen": "From the stern of the boat as she shoves off: the backs of the men who carried, going up the sand together to the wood again, wet, the empty hurdle on one man's shoulder, a lantern swinging in another's hand and all their shadows thrown long toward us. One has stopped and turned half about to see that the boat floats. The dark line of those who wait is in front of them, under the trees.",
+   "seen": "Over the bow of the boat as she shoves off: the backs of the men who carried, going up the sand to the wood again, wet to the waist. Two have the empty hurdle between them. One swings a lantern low, and it lights the wet sand and the edges of the others. One near us has stopped and looks after them. Each goes at his own pace, and some lean on nothing but their knees. The wood is black before them.",
    "size": "3840x2160"
   },
   "wounded-wood": {
@@ -682,7 +682,7 @@
    "who": [
     "royalists"
    ],
-   "seen": "Wide, a little after sunrise: boats at the end of the old jetty and men being carried up it, on hurdles, on doors, on a sail with poles through it, by soldiers in red, fishermen and seamen together, small under the great gold wall of the castle. Women have come down from the houses with blankets over their arms. The Pelican lies beyond, with more boats at her side.",
+   "seen": "Wide, a little after sunrise: boats at the end of the old broken jetty and drawn up on the shingle, and hurt men being carried up the beach on hurdles, by soldiers in red, fishermen and seamen, all small under the great gold wall of the castle. Some of the hurt sit where they were set down. Women have come down from the houses, and one bends to a man on the ground. The Pelican lies beyond, with another boat pulling in from her. It is a quiet morning, and nobody cheers.",
    "size": "3840x2160"
   },
   "wounded-sand": {
@@ -691,7 +691,7 @@
    "who": [
     "royalists"
    ],
-   "seen": "From the side, across the wet sand: men going down to the water in ones and twos, bent under what they carry. Two have made a chair of their hands for a third, whose arms are about their necks. One has a boy upon his back. Four have a hurdle with a man on it under a blanket, and look at their feet. A man in front of them walks backwards with a lantern held low to show them the ground. Behind them others are coming out of the wood. Nobody runs, and nobody looks at the boats.",
+   "seen": "From the side, across the wet sand, by one lantern: men going down to the water, bent under what they carry. A man goes in front with the lantern held low to show the ground. Behind him two carry a hurdle between them with a man lying on it, and look to their feet. After them one has a comrade upon his back. At the left two have made a chair of their hands for a third, whose arms are about their necks and whose leg is bound. Others come out of the wood behind, hardly seen. Nobody runs, and nobody looks at us.",
    "size": "3840x2160"
   },
   "beach-last": {
@@ -700,7 +700,7 @@
    "who": [
     "royalists"
    ],
-   "seen": "From the stern of the last boat, forty yards out and going: a strip of sand, one lantern set down on it, and the men for whom there was no more time, thirty or forty, small, standing at the edge of the water. Some have sat down. One has taken off his hat. The nearest has already turned to go up to the wood. Between them and us black water with the lantern's light in it, and two blades of an oar.",
+   "seen": "From the last boat, going: a strip of sand under the black wood, one lantern set down at the edge of the water, and about it the men for whom there was no more time, some twenty, very small. Some sit, some hold one another up, one lies, one has taken off his hat, one has turned to the wood already. Between them and us black water, with the lantern's light in one long line upon it. Nobody waves.",
    "size": "3840x2160"
   }
  },
@@ -720,21 +720,21 @@
    "who": [
     "kergoat"
    ],
-   "seen": "To the waist. He has just come over the side with the first boat, wet to the ribs, his hat in his right hand and the other open and a little out, low down, as a man does who must correct what somebody else has promised and has not the strength to do it well. His shoulders have fallen and his head is a little down. He looks not quite at us, from under heavy lids, and will not make it shorter. The lantern is on the deck at his left and lights him from below. Behind him, dark and not sharp, two seamen are lifting a man in over the side with his arms about their necks.",
+   "seen": "To the waist. He has just come over the side with the first boat, wet to the ribs, his hat held low before him in both hands. He must correct what somebody else has promised, and has not the strength to do it well. His shoulders have fallen and his head is a little down. He looks not quite at us, from under heavy lids, and will not make it shorter. A lantern on the deck lights him from below. At the right, dark and not sharp, a seaman with his back to us has a hurt man round the body, whose bandaged head has fallen on his shoulder, and another bends to take the legs: they are lifting him in over the side. Behind them is only the night sea.",
    "size": "2048x1152"
   },
   "wounded-side": {
    "title": "Up the side",
    "place": "nightgangway",
    "who": [],
-   "seen": "From the deck, close to the gangway: a man coming in at it sitting in a chair slung from a tackle, his leg bound to a stick and held straight before him, one hand tight on the rope. Two seamen with their backs to us have hold of the chair and of him and are bringing him in over the edge of the deck; a third, on his knees, guides the leg. The lantern on the planks lights the wet wood and the undersides of their arms. The heads of those who wait below in the boat are just to be seen.",
+   "seen": "From the deck, close to the gangway: a man coming in at it, sitting in ropes and a board slung from a tackle, one hand tight on the rope, his leg bound to a stick and held straight before him, his other foot bare. A seaman at each side bends to him and guides him in over the edge of the deck; a third, his broad back to us, is on one knee and waits for the leg. A lantern on the planks behind us lights the wet wood, the legs and the undersides of their arms. The heads of those who wait below in the boat are just to be seen. The two guns at the edges of the picture stand lashed for sea.",
    "size": "3840x2160"
   },
   "kergoat-down": {
    "title": "He goes back",
    "place": "nightgangway",
    "who": [],
-   "seen": "From above, over the rail: a tall man in a brown coat going slowly down the side with his back to us, his shoulders fallen and his head down, a hand on each man-rope, his face not seen, a white cockade in the hat. Under him the boat lies empty but for her six oarsmen, who look up, with wet blankets left on the thwarts and one lantern in the stern. All round it black water. One of the oarsmen holds up an arm to steady him.",
+   "seen": "From above, over the rail: a tall man in a brown coat going slowly down the ship's side by the man-ropes, bent, his shoulders fallen and his head down, his hat on, his face not seen. Beside him the boat lies empty but for her six oarsmen, their oars laid in, one lantern in her stern lighting the bare boards where the hurt men lay. Two of the oarsmen look up at him, and one holds up an arm to steady him. All round them black water.",
    "size": "3840x2160"
   },
   "doctor-sisters": {
@@ -746,7 +746,7 @@
     "sister-second",
     "sister-young"
    ],
-   "seen": "Just inside the gangway, by the lantern on the deck. The doctor is on one knee already beside a man who has been set down against a gun, two fingers on his wrist, his head bent to hear him, and his jacket off. The eldest sister stands over him with her sleeves half rolled, saying something to a seaman, dark at the left, who has turned at once to go for it. The second, her back to us, takes a bucket from a man's hand. The youngest, half in the light, has a bundle of linen as large as herself in both arms and is looking for a dry place to put it.",
+   "seen": "On the deck by one lantern. The doctor is on one knee already before a man who has been set down with his back to a gun, his bound leg held out before him: his jacket is off, his sleeves are above the elbow, both his hands are at the leg, and his head is bent to hear what the man says. The eldest sister stands behind them, rolling up her sleeves, and looks to somebody aside. At the left the second, tall and dark, comes with a bucket. The youngest, hardly seen in the dark by the rail, looks for a dry place. Nobody has told them where to go.",
    "size": "3840x2160"
   },
   "gorey-captain": {
