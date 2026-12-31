@@ -151,6 +151,12 @@ export function keepLevelRecord(s: Session, scenario: string, store: LevelStore)
   });
 }
 
+/** A lesson done, or passed over by one who knows it (learning-the-ropes.md): marked, with nothing said of how. */
+export function keepLesson(store: LevelStore, level: string): void {
+  const r = store.load(), was = r.levels[level];
+  store.save({ ...r, levels: { ...r.levels, [level]: { accomplished: true, grade: null, total: null, attempts: (was?.attempts ?? 0) + 1 } } });
+}
+
 /** Game time (s) a mission must be played before it is quit for the game to count as an honest attempt (the-career-frame.md, "Decided here" 1). */
 export const HONEST_S = 30 * 60;
 

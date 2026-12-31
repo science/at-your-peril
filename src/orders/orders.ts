@@ -699,7 +699,7 @@ export function endKeepOn(v: Vessel): void {
  */
 export function issueSteps(world: World, specs: OrderSpec[], v: Vessel = ours(world), sail = true): Order {
   specs = underWayOnto(world, specs, v);
-  if (sail) specs = withSail(world, specs, v);
+  if (sail) specs = withSail(world, sail && spilledStill(v) ? filledFor(world, specs, v) : specs, v);
   // Told to go on as she is, and she lies in irons (T266): he gets her under way for it.
   if (sail && specs[0]?.kind === "keep-on" && isOurs(world, v) && !v.ship.aground && !underSweeps(v) && stalled(v, envOf(world))) specs = [{ kind: "under-way" }, ...specs];
   const together = stepsTogether(specs);
@@ -729,6 +729,19 @@ function withSail(world: World, specs: OrderSpec[], v: Vessel): OrderSpec[] {
   if (underSweeps(v)) return specs; // rowed there (T271): no sail nobody ordered
   if (Object.values(v.ship.sails).some((s) => isSet(s)) || beaufortForce(toKnots(world.wind.meanSpeed)) >= 8) return specs;
   return [{ kind: "under-way" }, ...specs];
+}
+
+/** Every sail spilled, by "stop the ship" or by order, and the way off her. */
+const spilledStill = (v: Vessel): boolean => (!!v.stopping || TRIM_GROUPS.every((g) => v.ship.trim[g].mode === "luff")) && !v.crew.manoeuvre && v.ship.u < 1.5 * KNOT;
+
+/**
+ * A course or a passage ordered as she lies stopped with every sail spilled (found writing the lessons, 2026-12-30: "stop the ship", then "make for the
+ * buoy", and she lay there for good, the helm his and nobody saying that nothing drew): our own ship is got under way for it.
+ */
+function filledFor(world: World, specs: OrderSpec[], v: Vessel): OrderSpec[] {
+  const first = specs[0];
+  if (!first || !isOurs(world, v) || v.ship.aground || underSweeps(v) || v.anchors?.some((x) => x.where === "down" && !x.lead)) return specs;
+  return PASSAGES.includes(first.kind) || first.kind === "steer" || first.kind === "full-and-by" ? [{ kind: "under-way" }, ...specs] : specs;
 }
 
 /**

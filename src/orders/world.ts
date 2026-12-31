@@ -342,6 +342,8 @@ export interface World {
   rubs: Record<string, { how: Blow; clearAt: number | null }>;
   /** The sea trial being sailed, if any. */
   exercise: Exercise | null;
+  /** A mark laid to be fired at, outside any trial (the lesson of the guns, src/learn/lessons.ts): engaged at quarters as an enemy would be. */
+  practice?: string;
   /** Working up: every trial as a station on one sea, and the day's results (exercise/board.ts). */
   board?: Board;
   /** The first command's scattered convoy: what each French master believes and does (orders/convoy.ts). */

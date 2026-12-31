@@ -190,6 +190,8 @@ export function whoHasTheShip(world: World): string {
 function steering(world: World): string {
   const o = ours(world).crew.helm.order;
   if (ours(world).crew.moored) return ""; // at her anchor she steers nothing
+  // Up with the mark he was to bring to by: she is coming up into the wind, and steers nothing (she "steers E by N" for a minute, and nobody knew that she was stopping; 2026-12-30).
+  if (ours(world).crew.manoeuvre?.kind === "heave-to" && !ours(world).crew.manoeuvre!.done) return ": I'm heaving her to";
   return o.kind === "course" ? `: she steers ${courseName(o.heading)}` : o.kind === "wind" ? ": she is full and by" : "";
 }
 

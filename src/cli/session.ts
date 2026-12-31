@@ -169,6 +169,8 @@ import { tagsRead } from "../command/tags.ts";
 import { wayAnswered } from "../command/kinds.ts";
 import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
 import { inSeaWords } from "./sea-words.ts";
+import { after, hear, learning, lessonLine, look as lookAt, pageOf, type Learning } from "./learning.ts";
+import { lessonLevel, type Lesson } from "../learn/lessons.ts";
 import { landsmanAsk, landsmanPlace, landsmanRow, seaLine } from "../command/landsman.ts";
 import type { Reply } from "../command/reply.ts";
 import { valuesAs } from "../command/decide.ts";
@@ -285,6 +287,10 @@ export interface Session {
   inFlight: number;
   /** Come to in a career, which goes on by itself when the level is left. */
   inCareer?: boolean;
+  /** A lesson being played, or a trial with the book beside it (learning.ts). */
+  learn?: Learning;
+  /** Where he asked to go as he left this level: another's name, or "" for the menu. */
+  goOn?: string;
   /** The edition for players (players.ts): its own help, and no dev mode, recording or trace. */
   players?: true;
   /** A bare "next" with no definite end to wait for was asked about: "yes" runs it, anything else drops it. */
@@ -712,8 +718,45 @@ export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "direct
  * stored reply (from a command log), apply that instead of parsing the line.
  */
 export function execute(s: Session, line: string, reply?: Reply, answer?: ReplyKind): string[] {
+  const own = !!s.learn && !s.note, t = s.clock.world.t;
+  if (own) s.note = {};
   const raw = run(s, line, reply, false, answer) as string[];
+  if (own) { raw.push(...learnt(s, line, t)); s.note = null; }
   return handedOut(s, raw, namedAll(s.naming, standIn(s.clock.world, raw)));
+}
+
+/**
+ * A lesson begun (learning-the-ropes.md), or the book laid beside a trial: watched from now on, and its end told as it comes. `passed` is told when a lesson is done.
+ */
+export function learn(s: Session, lesson: Lesson | null, passed?: (id: string) => void): void {
+  s.learn = learning(lesson, passed);
+  s.observers.push(() => { if (lookAt(s.learn!, s.clock)) { s.pending.push(...lessonDone(s)); pause(s.clock); } });
+}
+/** The line just taken is part of what he has shown that he can do; and it may be the last of it. */
+function learnt(s: Session, line: string, t: number): string[] {
+  if (!s.learn || s.quit) return [];
+  hear(s.learn, line, t, s.note);
+  if (!lookAt(s.learn, s.clock)) return [];
+  pause(s.clock);
+  return lessonDone(s);
+}
+/** The lesson's last page, with the ways on from it. */
+function lessonDone(s: Session): string[] {
+  const l = s.learn!.lesson!, next = after(l);
+  return ["", ...reading(s, { title: l.title, lines: l.ending.flatMap((x, i) => (i ? ["", x] : [x])), unasked: true,
+    buttons: [next ? { words: `Next: ${next.title}`, line: "next lesson" } : { words: "Take command", line: "take command" }, { words: "Stay and sail on", line: "sail on" }, { words: "All the lessons", line: "another lesson" }] })];
+}
+/** A line that is said of the lesson, and not to the ship; null if it is none. */
+function ofTheLesson(s: Session, line: string): string[] | null {
+  const l = s.learn, said = l && lessonLine(l, line, s.meta.scenario ?? "");
+  if (!l || !said) return null;
+  note(s, { kind: "command" });
+  if ("read" in said) { const p = pageOf(l, s.clock); return [p.amiss, p.say, p.line ? `Write: ${p.line}` : p.key ? `${p.key.words} (or write: ${p.key.line})` : undefined, p.more].filter((x): x is string => !!x); }
+  if ("stay" in said) return ["(The lesson is done, and the ship is yours for as long as you like.)"];
+  if ("know" in said) { l.passed?.(l.lesson!.id); const n = after(l.lesson!); s.goOn = n ? lessonLevel(n.id) : ""; }
+  else s.goOn = "go" in said ? said.go : "";
+  s.quit = true;
+  return [];
 }
 
 /**
@@ -725,9 +768,11 @@ export function submit(s: Session, line: string): Promise<string[]> {
   s.inFlight++;
   const done = s.line.then(async () => {
     const world = s.clock.world, t = world.t, q = world.officers.inquiry;
-    s.note = s.journal ? { ...(q ? { inquiry: { kind: q.kind, role: q.role, question: inquiryWords(q, world) } } : {}) } : null;
+    s.note = s.journal || s.learn ? { ...(q ? { inquiry: { kind: q.kind, role: q.role, question: inquiryWords(q, world) } } : {}) } : null;
     try {
-      const raw = await understand(s, line), out = handedOut(s, raw, namedAll(s.naming, standIn(s.clock.world, raw)));
+      const raw = await understand(s, line);
+      raw.push(...learnt(s, line, t));
+      const out = handedOut(s, raw, namedAll(s.naming, standIn(s.clock.world, raw)));
       writeJournal(s, line, t, out);
       return out;
     } finally {
@@ -1012,6 +1057,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
 
   try {
     if (!cmd) return [];
+    const lesson = given === undefined && answered === undefined ? ofTheLesson(s, text) : null;
+    if (lesson) return lesson;
     const his = given === undefined && answered === undefined ? asPilotSays(s, text) : null;
     if (his && his.word.now !== "order") { note(s, { kind: "question" }); return [spoken("master", pilotSaidWords(world, his.word))]; }
     // "Now": the sail he has ordered, which the master would put off till she is up to the line (to-the-line.ts), or asks to.
@@ -3054,6 +3101,9 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
  */
 function hisAdvice(s: Session): string | null {
   const world = s.clock.world;
+  // In a lesson he says what the book says, in his own words (learning-the-ropes.md); with a question of his own open, that comes first.
+  const taught = s.learn?.lesson && !world.officers.inquiry ? pageOf(s.learn, s.clock).officer : undefined;
+  if (taught) return taught.words;
   // Too close in to anchor on a lee shore (T100): that comes first, then whatever he would have her do to claw off.
   const lee = world.officers.findings.find((f) => f.kind === "lee-shore" && f.facts.close === "yes");
   const first = lee ? inquiryWords({ kind: lee.kind, facts: lee.facts, proposal: null }, world) : "";

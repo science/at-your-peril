@@ -50,6 +50,7 @@ import { bottomErrors, chartErrors, coastGrid } from "../inspect/coast-grid.ts";
 import { pageBuilt } from "./page-age.ts";
 import { predict } from "../inspect/predict.ts";
 import { CROSSES } from "../orders/marks.ts";
+import { bookOf } from "./learning.ts";
 import { alertsOf, studyFromPage, submit, type Session } from "./session.ts";
 
 /** What a deck page may send as a study: "study <vessel> [harm] [steady]". */
@@ -238,6 +239,13 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
   /** What is open and wants the captain (T145): sent to both pages as each connects, and to all when it changes. */
   let alertsSent = "";
   const alertsMessage = () => ({ type: "alerts", alerts: alertsOf(session) });
+  /** The book beside a lesson or a trial (learning-the-ropes.md): to the deck alone, as it changes. */
+  let bookSent = "null";
+  const bookMessage = () => ({ type: "book", book: !ashore && session.learn && !session.quit ? bookOf(session.learn, session.clock) : null });
+  const bookIfChanged = () => {
+    const msg = bookMessage(), text = JSON.stringify(msg.book);
+    if (text !== bookSent) { bookSent = text; toAll(pov, msg); }
+  };
   const alertsIfChanged = () => {
     const msg = alertsMessage(), text = JSON.stringify(msg.alerts);
     if (text !== alertsSent) { alertsSent = text; toAll(wss, msg); toAll(pov, msg); }
@@ -309,6 +317,7 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
     }
     if (said.length) send(ws, backlog());
     if (!ashore) send(ws, alertsMessage());
+    send(ws, bookMessage());
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string; legs?: unknown };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
@@ -376,6 +385,7 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       dirty = false;
     }
     alertsIfChanged();
+    bookIfChanged();
     const world = session.clock.world, now = Date.now();
     if (ghostSeconds > 0 && world.t !== ghostT && now - ghostAt >= GHOST_EVERY_MS) {
       ghostT = world.t;
@@ -404,7 +414,7 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       if (next === session && !ashore) return;
       if (session) session.observers = session.observers.filter((w) => w !== watch);
       ashore = next === null;
-      if (!next) { toAll(pov, hello()); alertsSent = ""; return; }
+      if (!next) { toAll(pov, hello()); alertsSent = ""; bookIfChanged(); return; }
       session = next;
       session.observers.push(watch);
       ghostT = -1;

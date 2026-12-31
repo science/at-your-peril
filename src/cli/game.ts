@@ -30,14 +30,15 @@ import type { CommandLog } from "./record.ts";
 import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
 import { BEING_BUILT, SCENARIOS } from "./scenarios.ts";
 import { setEscorts } from "../orders/consort.ts";
-import { askTold, careerStore, keepCareer, keepService, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
+import { askTold, careerStore, keepCareer, keepService, keepLesson, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
 import { companyFor } from "../crew/company.ts";
 import { spiritsOf, told } from "../exercise/treatment.ts";
 
 /** The company's spirits in a career, when there is one (K5a: the treatment ledger's view). */
 const spiritsIn = (c: Career | null | undefined): number | undefined => (c ? spiritsOf(c) : undefined);
 import { ours } from "../orders/world.ts";
-import { createSession, execute, type Session } from "./session.ts";
+import { createSession, execute, learn, type Session } from "./session.ts";
+import { lessonOf } from "../learn/lessons.ts";
 
 export interface LevelOptions {
   seed: number;
@@ -121,7 +122,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   let levels: ReturnType<typeof levelStore> | null = null;
   try {
     source = progressSource(name, o.save, replay, dir);
-    if (scenario.kind === "trial" && o.save !== null && !replay) {
+    if ((scenario.kind === "trial" || scenario.kind === "lesson") && o.save !== null && !replay) {
       levels = levelStore(o.save, dir);
       levels.load(); // a record that cannot be read is found now, not at the first result
     }
@@ -233,6 +234,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (o.players) session.players = true;
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);
+  const lesson = lessonOf(name);
+  if (lesson) learn(session, lesson, () => { if (levels) keepLesson(levels, name); });
+  else if (o.players && scenario.kind === "trial") learn(session, null);
   const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : serviceStore;
   const keeper = serviceStore ? keepService(session, serviceStore, seed ?? 1, name) : career ? keepCareer(session, career) : null;
 
@@ -244,7 +248,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // A landfall: the master says how far he would trust his reckoning (the coordinator's follow-up, 2026-12-17).
   if (world.levelOrders && world.reckoned?.doubt?.by.kind === "land") lines.push(named(session.naming, `Master: ${doubtWords(world)}`), "");
   // Only where they would have an answer; not in a replay, nor in a career that has been told.
-  if (!replay && !o.askTold && (taskAnswer(world) ?? trialAdvice(world) ?? nextStepAdvice(world)) !== null && !askTold(keeper?.practice ? null : career)) lines.push(ASK_HINT, "");
+  if (!replay && !lesson && !o.askTold && (taskAnswer(world) ?? trialAdvice(world) ?? nextStepAdvice(world)) !== null && !askTold(keeper?.practice ? null : career)) lines.push(ASK_HINT, "");
   const opening = world.board ? [] : trialOpening(world);
   if (opening.length) lines.push(...opening, "");
   if (o.players) return { session, lines, ...(keeper ? { career: keeper } : {}) };

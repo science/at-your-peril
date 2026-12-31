@@ -344,6 +344,13 @@ const FRAMES: Frame[] = [
     },
   },
   {
+    // The same in a landsman's words (learning-the-ropes.md), of a mark that he can see and of nothing else: "go to quarters" is another matter.
+    verb: "make-for",
+    phrases: ["go to", "go towards", "go toward", "go over to", "sail to", "sail for", "sail towards", "sail toward", "head to", "head over to", "steer to", "take us to", "take her to", "take the ship to",
+      "bring us to", "get us to", "get to", "run down to", "run for", "approach"],
+    read: (rest, ctx) => { const t = rest && parseMark(rest, ctx); return t ? { kind: "make-for", target: t } : null; },
+  },
+  {
     // Steer to meet a vessel under way where she will be (make-for-and-intercept.md).
     verb: "intercept",
     phrases: ["intercept", "cut off", "head off", "steer to intercept", "shape a course to intercept", "set a course to intercept"],

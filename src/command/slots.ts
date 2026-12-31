@@ -182,6 +182,8 @@ export function findPreset(text: string, ctx: ParseContext): string | null {
 
 /** The mark the whole text names ("no 1", "the weather mark"), if it is in sight. */
 export function parseMark(text: string, ctx: ParseContext): string | null {
+  // "The buoy", when there is only the one: his word for it, whatever it is called.
+  if (/^(?:(?:the|that|this) )?bu?oy$/.test(text)) { const buoys = ctx.marks.filter((m) => !m.place && (/^\d+$/.test(m.id) || /\bbuoy\b/i.test(m.name))); if (buoys.length === 1) return buoys[0]!.id; }
   const m = findObject(ctx.marks, text);
   // A strange sail is not found by her own name, which is her id: only by what she is called aboard.
   if (m?.unnamed && ![m.name, ...m.aliases].some((n) => nameKey(n) === nameKey(text))) return null;

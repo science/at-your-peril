@@ -308,7 +308,7 @@ async function main(argv: string[]): Promise<void> {
       session.readings = session.readings.map(({ unasked: _was, ...r }) => r);
       viz?.log(again, false, { typed: "terminal" });
       print([...execute(session, "status"), "", TAKEN_UP, ...(left!.build === (process.env.AYP_BUILD ?? null) ? [] : [MENDED_SINCE])], false, true);
-    } else print([...execute(session, "status"), "", `Type help for the orders${session.inCareer ? "" : `, quit to go back to the ${args.players ? "beginning" : "levels"}`}. The clock starts with your first order (or resume).`], false, true);
+    } else print([...execute(session, "status"), "", session.learn?.lesson ? `Type help for the orders, quit to go back to the ${args.players ? "beginning" : "levels"}. Nothing moves until you give an order.` : `Type help for the orders${session.inCareer ? "" : `, quit to go back to the ${args.players ? "beginning" : "levels"}`}. The clock starts with your first order (or resume).`], false, true);
     if (args.dev) print(execute(session, "dev on"), false, true);
     if (left?.journal) rmSync(left.journal, { force: true }); // all that was in it is in the new one
     level = { session, timer: setInterval(() => { print(tick(session, TICK_MS / 1000)); day?.keep(session); }, TICK_MS), career: started.career ?? null, day };
@@ -358,8 +358,10 @@ async function main(argv: string[]): Promise<void> {
     const out = await submit(session, line);
     if (session.quit) {
       clearInterval(timer);
-      const keeper = level.career, { day } = level;
+      const keeper = level.career, { day } = level, on = session.goOn;
       level = null;
+      // On from a lesson or a trial to where he asked to go (learning.ts): another lesson, the same again, or his command.
+      if (on !== undefined) { day?.done(); for (const l of out) console.log(l); viz?.use(null); if (!on || !(await go(on))) showMenu(); return; }
       const ended = session.readings.find((x) => x.unasked); // told as he quit, and not before
       for (const l of out) console.log(l);
       viz?.log(keeper || args.players ? out : [...out, LEVEL_ENDED], true, { typed });

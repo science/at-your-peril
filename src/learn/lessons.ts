@@ -1,16 +1,324 @@
 /**
  * The lessons (docs/design/learning-the-ropes.md): each a small piece of sea with one new thing to do in it, and a plain end. Any of them may be begun, left,
- * passed over or taken again, in any order.
+ * passed over or taken again, in any order. The words of the book follow docs/references/narrator-style-guide.md where they tell, and are a manual's where they
+ * instruct: the landsman's word first, and the sea's beside it.
  */
-export interface Lesson {
-  id: string;
-  title: string;
-  /** What it is about, for the menu: a few words. */
-  about: string;
-}
+import { norm180, norm360 } from "../core/angles.ts";
+import { knots, toKnots } from "../core/units.ts";
+import { createObject } from "../objects/objects.ts";
+import { underWay } from "../objects/motion.ts";
+import { setGunTarget, wantedOut } from "../orders/firing.ts";
+import { gunsOf } from "../orders/guns.ts";
+import { judgeSail } from "../orders/judgement.ts";
+import { atQuarters, clearedForAction } from "../orders/quarters.ts";
+import { perceive } from "../present/view.ts";
+import { presetArea, setSailArea } from "../ship/ship.ts";
+import { scheduleWindChange } from "../weather/wind.ts";
+import { away, bearing, CABLE, far, goingAbout, hoveTo, inHand, making, mark, me, offBow, offWind, ordered, pointedAt, ranOn, sailWork, speedKn, spilled, tack, waitFor } from "./look.ts";
+import { at, seaOf } from "./sea.ts";
+import type { Eye, Lesson, Page } from "./types.ts";
 
-/** In the order in which each thing is wanted. */
-export const LESSONS: readonly Lesson[] = Object.freeze([]);
+export type { Lesson } from "./types.ts";
 
 /** The level that a lesson is, by name. */
 export const lessonLevel = (id: string): string => `learn-${id}`;
+
+const UNDER_WAY: Page = {
+  say: "She lies stopped. Have the master get her moving, or, as he would call it, under way.", line: "get her under way",
+  more: "You say what you want done and not how. He knows which ropes: he will swing her head off the wind, and trim each sail in its turn.", topic: "con",
+};
+
+// ---- 1. A word to your officers ----
+
+const TALK: Lesson = {
+  id: "talk", title: "A word to your officers", about: "You write, they answer. Begin here.",
+  opening: [
+    "You have come on deck in HMS Pelican, a sloop of eighteen guns, with Plymouth ten miles behind her and a fresh northerly breeze going by. She lies stopped, and the master stands by the wheel with his hat pulled down, waiting to hear what you mean to do with her.",
+    "Write to him in the line at the foot of the page, in plain English. Nothing happens while you think: her clock stands still until you give an order.",
+  ],
+  create: (seed) => seaOf({ seed, heading: 65, wind: 0, kn: 13, hove: true }),
+  aims: [
+    { id: "ask", words: "Ask an officer something", met: (e) => e.heard.some((h) => h.asked) },
+    { id: "go", words: "Get her moving", met: (e) => speedKn(e.w) > 3.5 && !hoveTo(e.w) && !me(e.w).crew.underWay },
+    { id: "answer", words: "Answer the master when he offers something", met: (e) => e.heard.some((h) => h.answered) },
+  ],
+  book: (e) => {
+    if (!e.met.has("ask")) return {
+      say: "You command by writing to your officers, as you would speak to them. They know their work, and will tell you what they would do if you ask it. Ask it now.", line: "what do I do now?",
+      more: "You may ask anything that a captain might want to know: where is the wind? how fast are we going? what do you see? The master answers for the ship and her sails, and the first lieutenant for her people and her guns.", topic: "speech",
+      officer: { who: "master", words: "She's lying to, sir, with the main topsail laid against the others to hold her. There's a good breeze going to waste. I'd get her under way." },
+    };
+    if (me(e.w).crew.underWay) return waitFor(e, "The hands are hauling the yards round, which takes them a minute or two.");
+    if (hoveTo(e.w) || spilled(e.w) || speedKn(e.w) < 2) return { ...UNDER_WAY, officer: { who: "master", words: "I'd get her under way, sir." } };
+    // He has asked twice, and the master is content (the captain has set her sail himself): something that no master would let pass.
+    if (!e.met.has("answer") && e.heard.at(-1)?.asked && e.heard.filter((h) => h.asked).length > 1) return {
+      say: "The master is content with her as she is. Order something foolish, then, and see what he says to it: send her straight into the wind.", line: "steer north",
+      more: "An officer who is given an order that cannot be carried out says so, and says what he could do instead. He does not sulk about it.", topic: "officers",
+    };
+    if (!e.met.has("answer")) return {
+      say: "She is moving, under a small part of her sail. The master has an opinion about that. Ask him again, and when he offers to do a thing, tell him yes or no.", line: "what do I do now?",
+      more: "An officer who sees something wanting says so, and waits for your yes. If you say nothing he will leave it alone. It is your ship.", topic: "officers",
+    };
+    return waitFor(e, "The hands are aloft, setting the sail that he offered.");
+  },
+  rest: 5,
+  ending: [
+    "The topmen go up the shrouds at a run, and the master watches them with something near to approval. In a few minutes she will lean, and hurry.",
+    "You can speak to your officers now, and they to you. When you are at a loss, in any part of this game, ask one of them what he would do.",
+  ],
+};
+
+// ---- 2. A mile to the buoy ----
+
+const BUOY: Lesson = {
+  id: "buoy", title: "A mile to the buoy", about: "Send her to a thing you can see, and hurry the clock.",
+  opening: [
+    "The dockyard has laid a red buoy a mile to the southward, and would be obliged to any ship passing if she would look whether it has dragged in the gale. The Pelican is passing, or will be when you have told her to.",
+  ],
+  create: (seed) => seaOf({ seed, heading: 90, wind: 0, kn: 13, objects: [createObject("can", { id: "buoy", name: "the red buoy", ...at(150, 11), aliases: ["red can", "the can"] })] }),
+  aims: [
+    { id: "course", words: "Send her to the red buoy", met: (e) => making(e.w, "buoy") || pointedAt(e.w, mark(e.w, "buoy")) },
+    { id: "clock", words: "Make the time go by", met: (e) => ordered(e) && ranOn(e) },
+    { id: "there", words: "Bring her within two cables of it", met: (e) => away(e.w, mark(e.w, "buoy")) <= 2 * CABLE },
+  ],
+  book: (e) => {
+    const buoy = mark(e.w, "buoy");
+    if (making(e.w, "buoy") || pointedAt(e.w, buoy)) return waitFor(e, `The buoy is ${far(e.w, buoy)} off, and she is on her way to it. At the pace of a real watch that is ${away(e.w, buoy) > 6 * CABLE ? "ten minutes" : "some minutes"} of looking at the sea.${e.rate < 5 || e.paused ? " Make the clock run." : ""}`,
+      "x20 is twenty seconds of hers to one of yours, x5 is gentler, and x1 is life. “next” runs on to the next thing that wants you. “pause” stops the clock while you think, and it stops of itself when an officer needs an answer.");
+    const lost = ordered(e) && !inHand(e.w) && speedKn(e.w) > 2;
+    return {
+      ...(lost ? { amiss: "She is not standing for the buoy. Nothing is lost by it but time." } : {}),
+      say: "The buoy is off to the right, where its name stands at the edge of the picture. (Click on the name, and you will look that way.) You need not work out the course: tell the master where you want to be, and he will find the way.", line: "make for the red buoy",
+      more: "You may give a course for yourself as well: “steer south south east”, or “two points to starboard” (to the right). A point is an eighth of a right angle, and there are thirty-two of them round the compass.", topic: "steering",
+      officer: { who: "master", words: "There's the dockyard's buoy to look at, sir. Say the word and I'll make for it." },
+    };
+  },
+  ending: [
+    "The buoy goes by, red and streaming, bowing to each sea as it comes. The master has taken two bearings of it and compared them with his chart, and says that it is where it should be, which seems to disappoint him.",
+    "You can send her to anything you see, and you need not wait for her.",
+  ],
+};
+
+// ---- 3. More sail, and less ----
+
+/** The hoy goes by at this (kn): good going, for her. */
+const HOY_KN = 4.2;
+const canvas = (e: Eye): number => setSailArea(me(e.w).ship, me(e.w).cls);
+const windKn = (e: Eye): number => toKnots(e.w.wind.meanSpeed);
+/** What the master would have on her in this wind, on this course. */
+const fits = (e: Eye): string => {
+  const v = me(e.w), rising = e.met.has("ahead") && windKn(e) < 26;
+  // In good time: for the wind that is coming, and not the one that is here.
+  return judgeSail(v.cls, { windKn: windKn(e) + (rising ? 5 : 0), twa: Math.abs(norm180(e.w.wind.meanDir - v.ship.heading)), closeHauledTwa: v.crew.weatherliness.closeHauledTwa }).preset;
+};
+const tooMuch = (e: Eye): boolean => canvas(e) > presetArea(me(e.w).cls, fits(e)) * 1.03;
+const past = (e: Eye): boolean => { const hoy = mark(e.w, "hoy"); return Math.abs(offBow(e.w, hoy)) > 100 && away(e.w, hoy) > 1.2 * CABLE; };
+
+const SAIL: Lesson = {
+  id: "sail", title: "More sail, and less", about: "A race against a barge full of beer. Then it comes on to blow.",
+  opening: [
+    "A dockyard hoy is coming up on your right hand. She is a barge with a mast in her and forty butts of beer, and she is about to go by one of His Majesty's sloops, whose people have begun to line the rail and look at their captain.",
+    "The Pelican has next to nothing set. The gale of the night has gone down, and nobody has given an order since.",
+  ],
+  create: (seed) => {
+    const hoy = createObject("hoy", { id: "hoy", name: "the hoy", ...at(135, 1.2), heading: 90 });
+    underWay(hoy, 90, knots(HOY_KN));
+    return seaOf({ seed, heading: 90, wind: 0, kn: 11, preset: "close-reefed topsails", speedKn: 3.5, objects: [hoy] });
+  },
+  // Once she is ahead, it blows: a strong breeze within ten minutes.
+  then: { ahead: (w) => scheduleWindChange(w.wind, { at: w.t + 30, over: 600, toSpeed: knots(26) }) },
+  aims: [
+    { id: "more", words: "Set more sail", met: (e) => canvas(e) > presetArea(me(e.w).cls, "close-reefed topsails") * 1.3 },
+    { id: "ahead", words: "Leave the hoy astern", met: past },
+    { id: "less", words: "It blows: get the sail off her that she cannot carry", met: (e) => e.met.has("ahead") && windKn(e) > 22 && !tooMuch(e) && !sailWork(e.w) },
+  ],
+  book: (e) => {
+    const lost = perceive(e.w).damage.length > 0;
+    if (hoveTo(e.w) || spilled(e.w)) return UNDER_WAY;
+    if (e.met.has("ahead")) {
+      if (sailWork(e.w)) return waitFor(e, "The hands are out on the yards, fisting the canvas in.");
+      if (tooMuch(e)) return {
+        ...(lost ? { amiss: "She carried too much for the wind, and something has given way. The carpenter and the boatswain will see to it, in time." } : {}),
+        say: "The wind is getting up, and a sail that drove her well an hour ago will break a mast now. Take some of it in before she does it for you.", line: `set ${fits(e)}`,
+        more: "Sail comes off from the top: first the highest and lightest, then the big low ones, and last the topsails are made smaller, which is to reef them. The master will warn you when he fears for a mast. Believe him the first time.", topic: "sails",
+        officer: { who: "master", words: `She has more on her than I like, sir, with the wind getting up. I'd have her under ${fits(e)}.` },
+      };
+      return waitFor(e, "It is coming on to blow. The slate at the top of the page has the wind's strength on it, and the dial by the compass its direction. Listen to the master as well.");
+    }
+    if (canvas(e) < presetArea(me(e.w).cls, "plain sail") * 0.95) {
+      if (sailWork(e.w)) return waitFor(e, "The topmen are aloft, casting off the gaskets. It takes them some minutes, and you will feel her begin to go.");
+      return {
+        say: "She has three small sails set, in a breeze that would carry a dozen. Tell the master to make sail. Plain sail is everything she has for an ordinary day.", line: "set plain sail",
+        more: "You need not know the sails by name. More sail, less sail, and faster will all be understood. The names, when you want them, go up each mast from the deck: the course, the topsail, the topgallant and the royal.", topic: "sails",
+        officer: { who: "master", words: "She'd carry plain sail in this, sir, and be the better for it. I don't care to be passed by a beer barge." },
+      };
+    }
+    const hoy = mark(e.w, "hoy");
+    if (Math.abs(norm180(me(e.w).ship.heading - 90)) > 25 && !e.met.has("ahead")) return { amiss: "You have turned out of the hoy's road, and nobody can win a race like that.", say: "Come back to her course, which is east.", line: "steer east", topic: "steering" };
+    return waitFor(e, `The hoy is ${far(e.w, hoy)} off. You are the faster now. Let her find it out.`);
+  },
+  ending: [
+    "She has shaken herself, and goes along upright again with the sea hissing past. Somewhere astern the hoy's master is reefing too, and thinking his own thoughts about the Navy.",
+    "More sail is more speed, up to the day when it is no mast. The master will tell you which day it is.",
+  ],
+};
+
+// ---- 4. Up the wind ----
+
+/** The nearest she lies to the wind and what she makes good: off it this much (deg), a mark can be fetched on the other tack. */
+const LAID = 76;
+const UP: Lesson = {
+  id: "tack", title: "Up the wind", about: "The place no ship can point at, and the zigzag that gets you there.",
+  opening: [
+    "The mark boat has your letters. She lies most of a mile off, and the wind is blowing straight from her to you.",
+    "No ship can sail into the wind: the sails would only shake. The Pelican can point six parts of the compass's thirty-two away from it, and no nearer. So she goes up it crabwise, first with the wind on one cheek and then on the other.",
+  ],
+  create: (seed) => seaOf({ seed, heading: 90, wind: 0, kn: 13, objects: [createObject("mark-boat", { id: "boat", name: "the mark boat", ...at(355, 7), heading: 0, aliases: ["boat"] })] }),
+  aims: [
+    { id: "close", words: "Bring her as near the wind as she will go", met: (e) => !hoveTo(e.w) && speedKn(e.w) > 2.5 && offWind(e.w, me(e.w).ship.heading) < 80 },
+    { id: "about", words: "Turn her through the wind, and set off the other way", met: (e) => e.heard.some((h) => h.read && /\b(?:tack|about|make for|work up|beat|wear|head for|go to|steer)\b/i.test(h.line)) && !goingAbout(e.w) && tack(e.w) === "starboard" && speedKn(e.w) > 2.5 },
+    { id: "there", words: "Come within two cables of the boat", met: (e) => away(e.w, mark(e.w, "boat")) <= 2 * CABLE },
+  ],
+  book: (e) => {
+    const boat = mark(e.w, "boat"), b = offWind(e.w, bearing(e.w, boat)), side = tack(e.w), rel = ((bearing(e.w, boat) - e.w.wind.meanDir + 540) % 360) - 180;
+    if (hoveTo(e.w) || spilled(e.w)) return UNDER_WAY;
+    if (goingAbout(e.w)) return waitFor(e, "Her head is swinging through the wind. For a minute she has nothing to drive her but the way she had on, and the whole ship's company is hauling.");
+    if (making(e.w, "boat")) return waitFor(e, `The master is taking her up to the boat, and will turn her when he must. The boat is ${far(e.w, boat)} off.`);
+    const close = offWind(e.w, me(e.w).ship.heading) < 80, order = me(e.w).crew.helm.order, asks = order.kind === "wind" || (order.kind === "course" && offWind(e.w, order.heading) < 78);
+    // On the tack that leads away from it, and far enough across to fetch it on the other.
+    const fetches = (side === "larboard" ? -rel : rel) >= LAID;
+    if (e.met.has("about")) return {
+      say: "You have seen how it is done. The master can do the rest of it, as many turns as it needs: give him the boat's name.", line: "make for the mark boat",
+      more: "Each turn costs her a little ground and most of her speed. A captain with room takes a few long boards, and not many short ones.", topic: "tacking",
+    };
+    if (!close && !asks) return {
+      say: "Lay her as near the wind as she will sail. Sailors call it full and by: the sails full, and she by the wind.", line: "full and by",
+      more: "The dial at the foot of the page has the wind's arrow on it, and a dark wedge where she cannot go. Keep her head on the edge of the wedge.", topic: "steering",
+      officer: { who: "master", words: "The boat's dead to windward, sir. We'll have to beat up to her. I'd have her full and by." },
+    };
+    if (!close) return waitFor(e, "She is coming up toward the wind.");
+    if (fetches) return {
+      say: "Look for the boat over her side: she is now a little behind the square of it. If you turn her through the wind here, she will point up to the boat on the other side. That is to tack.", line: "tack",
+      more: "She must be going well before she tries it, or she will stop half way with her head to the wind, which is called being in irons. The other way round is to wear: she turns her back to the wind, which never fails, and loses ground.", topic: "tacking",
+      officer: { who: "master", words: "She'll fetch the boat on the other tack, sir. I'd put her about." },
+    };
+    return waitFor(e, `She is as near the wind as she will go, and every length she sails takes her across it as well as up. Let her run until the boat is square on her ${side === "larboard" ? "left hand" : "right hand"}, or a little behind it. Then turn her.`,
+      `The boat bears ${Math.round(Math.abs(rel))} degrees from the wind. When it is ${LAID} or so she can be reached on the other tack.`);
+  },
+  ending: [
+    "The mark boat's skiff pulls across with a boy in her bows holding a canvas bag above his head, and there are your letters, hardly wet.",
+    "Anywhere up the wind is reached like that. And there lies the whole of the matter in a fight: a ship to windward of another may come down when she likes, and the other cannot come up.",
+  ],
+};
+
+// ---- 5. Stop her there ----
+
+const STOP: Lesson = {
+  id: "stop", title: "Stop her there", about: "She has no brake. This is what she has.",
+  opening: [
+    "The mark boat has a man in her who fell off the hoy last night, and would be glad to be rid of him. She lies three quarters of a mile ahead. You are to stop by her for as long as it takes to hand a wet man up the side.",
+    "A ship has no brake and no reverse. She is stopped by laying one of her sails against the others, so that they push against each other and she lies between them, going nowhere: that is to heave to. Try it here first, where there is nothing to hit.",
+  ],
+  create: (seed) => seaOf({ seed, heading: 90, wind: 0, kn: 12, objects: [createObject("mark-boat", { id: "boat", name: "the mark boat", ...at(96, 9), heading: 0, aliases: ["boat"] })] }),
+  aims: [
+    { id: "stop", words: "Stop her, anywhere", met: (e) => ordered(e) && (hoveTo(e.w) || spilled(e.w)) && Math.abs(speedKn(e.w)) < 1.3 },
+    { id: "go", words: "Get her going again", met: (e) => e.met.has("stop") && !hoveTo(e.w) && speedKn(e.w) > 2.5 },
+    { id: "there", words: "Stop her within two cables of the mark boat", met: (e) => e.met.has("go") && away(e.w, mark(e.w, "boat")) <= 2 * CABLE && Math.abs(speedKn(e.w)) < 1.3 && (hoveTo(e.w) || spilled(e.w)) },
+  ],
+  book: (e) => {
+    const boat = mark(e.w, "boat"), near = away(e.w, boat) <= 2 * CABLE, stopped = hoveTo(e.w) || spilled(e.w);
+    if (!e.met.has("stop")) {
+      if (stopped) return waitFor(e, "The main topsail is going back against the mast, and she is losing her way.");
+      return {
+        say: "Heave her to.", line: "heave to",
+        more: "“Stop the ship” will be understood as well. It takes her a minute or two and some two hundred yards, and more if she was going fast. She will drift a little all the while, for the wind is still blowing on her.", topic: "helm",
+        officer: { who: "master", words: "I'd heave her to, sir: the main topsail aback, and she'll lie quiet." },
+      };
+    }
+    if (!e.met.has("go")) return me(e.w).crew.underWay ? waitFor(e, "The yards are coming round.") : making(e.w, "boat") ? waitFor(e, "She is gathering way again.") : { ...UNDER_WAY, say: "Good. She will lie like that all day. Now get her going again.", officer: { who: "master", words: "Shall we fill and stand on, sir? I'd get her under way." } };
+    if (near && stopped) return waitFor(e, "She is losing the last of her way.");
+    if (making(e.w, "boat") && !stopped) return waitFor(e, `The master is taking her to a place a little up the wind of the boat, and will heave her to there. The boat is ${far(e.w, boat)} off.`);
+    const lost = stopped && !near && e.heard.some((h) => /\b(?:heave to|stop|bring to)\b/i.test(h.line) && h.t > 0) && away(e.w, boat) < 6 * CABLE;
+    return {
+      ...(lost ? { amiss: `She has stopped ${far(e.w, boat)} from the boat. ${Math.abs(offBow(e.w, boat)) > 90 ? "It was given a little late." : "It was given a little early."}` } : {}),
+      say: "Now stop her beside the boat. The master will judge the distance for you, if you tell him where.", line: "bring to by the mark boat",
+      more: "To do it by your own eye, make for the boat, and give the order to heave to when she is about a cable and a half ahead (three hundred yards). Everything after that is waiting to see whether you were right.", topic: "helm",
+      officer: { who: "master", words: "Shall I bring her to by the mark boat, sir? Say the word." },
+    };
+  },
+  answer: (q) => (q.kind === "could-carry-more" ? { line: "no", say: "He would like to carry more sail. You are about to stop her, and will only have to take it in again. Tell him no." } : undefined),
+  ending: [
+    "The boat pulls under the lee, and a man comes up the side in a blanket, smelling of beer, and says that he will never drink again. The boatswain leads him forward to be written down in the books as a volunteer.",
+    "Stopped, she can send a boat away, take one in, wait for somebody, or fight her guns from a steady deck.",
+  ],
+};
+
+// ---- 9. The guns ----
+
+/** Goes by the cask as near as this (m), or as wide. */
+const NEAR = 70, WIDE = 280, BY = 150;
+const shot = (e: Eye): boolean => Object.values(gunsOf(me(e.w)).state).some((g) => g.fired);
+const GUNS: Lesson = {
+  id: "guns", title: "The great guns", about: "Nine of them on a side, and a cask to fire at.",
+  opening: [
+    "There is a beef cask moored ahead of you with a flag on it. The first lieutenant has asked, twice and politely, whether the people might fire at something, and there are few things in the world less likely to fire back.",
+    "The guns point out of her sides and hardly turn at all. It is the ship that is aimed. Take her past the cask, near it, with the guns on that side run out and ready.",
+  ],
+  create: (seed) => {
+    const w = seaOf({ seed, heading: 90, wind: 0, kn: 10, objects: [createObject("cask", { id: "cask", name: "the cask", ...at(97, 10), heading: 0, aliases: ["the mark", "target", "the target"] })] });
+    w.practice = "cask";
+    setGunTarget(w, "cask");
+    return w;
+  },
+  aims: [
+    { id: "quarters", words: "Send the people to their guns", met: (e) => atQuarters(e.w) },
+    { id: "out", words: "Run the guns out on the side the cask will be", met: (e) => wantedOut(me(e.w)) > 0 && clearedForAction(e.w) },
+    { id: "fire", words: "Fire at the cask as you go by", met: shot },
+  ],
+  book: (e) => {
+    const cask = mark(e.w, "cask"), off = offBow(e.w, cask), d = away(e.w, cask), v = me(e.w);
+    if (hoveTo(e.w) || spilled(e.w)) return UNDER_WAY;
+    if (!atQuarters(e.w)) return {
+      say: "Every man has a place in a fight, and a drum sends him to it. It takes them six minutes to clear the ship and man the guns, so it is done in good time.", line: "beat to quarters",
+      more: "Clearing for action is taking down the cabins, wetting the decks, putting out the fires and opening the magazine. Do it before you are sure that you need it. Nobody was ever dismissed the service for beating to quarters too early.", topic: "quarters",
+      officer: { who: "first-lieutenant", words: "The people should be at quarters for this, sir." },
+    };
+    // Where she would pass it if she held on, and on which side.
+    const wide = d * Math.abs(Math.sin((off * Math.PI) / 180)), ahead = Math.abs(off) < 80, passes = ahead && wide > NEAR && wide < WIDE, out = wantedOut(v) > 0, side = out ? (wantedOut(v, "starboard") ? "starboard" : "larboard") : off >= 0 ? "starboard" : "larboard", hand = side === "starboard" ? "right" : "left";
+    if (!clearedForAction(e.w) && (passes || making(e.w, "cask")) && d > 4 * CABLE) return waitFor(e, "They are clearing for action. The cask is on her road, and will be there when they are ready.");
+    if (clearedForAction(e.w) && !out) return {
+      say: `The cask will pass on her ${hand} hand. Run out the guns on that side, which sailors call ${side}.`, line: `run out the ${side} guns`,
+      more: "Larboard is the left side as you look forward, and starboard the right. A gun run out is loaded, with its muzzle out of the port. It can fire then as soon as it points at something.", topic: "gunnery",
+      officer: { who: "first-lieutenant", words: `She'll pass it to ${side}, sir. Shall I run them out? (run out the ${side} guns)` },
+    };
+    if (clearedForAction(e.w) && !gunsOf(v).fire) return {
+      say: "Tell the first lieutenant to fire as they bear. Each gun will go off as it comes to point at the cask, and he will see to the rest.", line: "fire as they bear",
+      more: "You may keep them for one great broadside instead: “fire by broadsides”. It is slower, and very much louder.", topic: "gunnery",
+      officer: { who: "first-lieutenant", words: "Loaded and run out, sir. May we fire as they bear?" },
+    };
+    if (shot(e)) return waitFor(e, "That was well done.");
+    if (!passes && d > 4 * CABLE) return making(e.w, "cask") ? waitFor(e, `She is standing for the cask, which is ${far(e.w, cask)} off.`) : {
+      ...(ahead ? {} : { amiss: "The cask has gone by, and is behind her. It will wait." }), say: "Go back toward it. When it is a few hundred yards off, you can turn aside to pass it.", line: "make for the cask", topic: "steering",
+    };
+    if (!passes && ahead) {
+      // Turned aside enough to leave it a cable off on the side whose guns are out.
+      const to = norm360(bearing(e.w, cask) + (side === "starboard" ? -1 : 1) * (Math.asin(Math.min(0.9, BY / d)) * 180) / Math.PI), course = Math.round(to / 5) * 5;
+      return offWind(e.w, course) > 70
+        ? { say: `The cask is right ahead, where no gun points. Turn a little aside, to leave it on her ${hand} hand.`, line: `steer ${String(norm360(course)).padStart(3, "0")}`, more: "Courses may be given in degrees, from 0 at north round by east, or by the points of the compass.", topic: "steering" }
+        : { say: "There is no room to turn aside on that hand, with the wind where it is. Stand on past it, and come at it again from the other side.", line: "steer east", topic: "steering" };
+    }
+    if (!passes) return waitFor(e, "It is too near, and behind the guns. Stand on a little, and then come about for it.");
+    if (e.rate > 5 && d < 3 * CABLE) return { say: "It is close now. Slow the clock, so as not to miss it.", line: "x5", topic: "time" };
+    return waitFor(e, `The cask is ${far(e.w, cask)} off, and the gun captains are looking along their guns.`);
+  },
+  rest: 12,
+  ending: [
+    "The guns go together with a noise that is felt more than heard, and the smoke rolls away to leeward with the cask somewhere behind it, or part of a cask. A dog is barking below. The gun crews are already swabbing out, and every man of them is grinning.",
+    "You have the whole of it now: where she is to go, how fast, and what she does when she is there. What remains is that other people have captains too.",
+  ],
+};
+
+/** In the order in which each thing is wanted. */
+export const LESSONS: readonly Lesson[] = [TALK, BUOY, SAIL, UP, STOP, GUNS];
+export const lessonOf = (level: string | null): Lesson | null => LESSONS.find((l) => lessonLevel(l.id) === level) ?? null;
+export type { Eye };

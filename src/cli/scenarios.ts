@@ -16,6 +16,7 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { createTrial, TRIALS } from "../exercise/trials.ts";
 import { createBoard } from "../exercise/board.ts";
+import { LESSONS, lessonLevel } from "../learn/lessons.ts";
 import { createFirstCommand, type SloopArmament } from "../exercise/first-command.ts";
 import type { Progress } from "../exercise/progress.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
@@ -277,6 +278,10 @@ export const SCENARIOS: Record<string, Scenario> = {
     describeWorld: (w) => w.wind.meanSpeed < BECALMED ? SCENARIOS["first-command"]!.describe.replace("in light airs", "in a flat calm") : SCENARIOS["first-command"]!.describe,
     create: (seed?: number, opts: ScenarioOptions = {}) => createFirstCommand(seed ?? 1, opts.armament ? { armament: opts.armament } : {}),
   },
+  // The lessons (learning-the-ropes.md): in the players' menu, and by name; in no other menu, so that no level's number moves.
+  ...Object.fromEntries(LESSONS.map((l): [string, Scenario] => [lessonLevel(l.id), {
+    title: l.title, kind: "lesson", hidden: true, describe: l.opening.join("\n\n"), create: (seed?: number) => l.create(seed ?? 1),
+  }])),
   // Sea trials (src/exercise/trials.ts): off Plymouth, wind north-east force 4.
   ...Object.fromEntries(Object.entries(TRIALS).map(([name, t]): [string, Scenario] => [name, {
     title: t.title,

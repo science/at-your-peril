@@ -32,6 +32,8 @@ import { centred, GlassHold, MarkInGlass, studyAlpha, studyLines, StudyShown } f
 import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySize } from "./pace.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
+import { Book } from "./book.ts";
+import type { BookFrame } from "../../../src/learn/types.ts";
 import { byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import { createShow, didWords, ourSignalAt, slateOf } from "./night-signals.ts";
 import { glow, NightShow } from "./night3d.ts";
@@ -385,6 +387,7 @@ function connect(): void {
       const no = msg.backlog ? null : ladderRefusal(msg.lines as string[]);
       if (no) ladderNo = { words: no, until: performance.now() + LADDER_NO_MS };
     }
+    else if (msg.type === "book") book.set(msg.book as BookFrame | null);
     else if (msg.type === "alerts") { alerts = msg.alerts as Alert[]; showAlerts(); }
     else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); openAtChart(); layOrders(); }
     else if (msg.type === "legs") chartPage.setLegs(msg.legs as RuledLeg[]);
@@ -431,6 +434,15 @@ let aboardHint = "", heardBefore: boolean | null = null;
 
 /** Whatever is to be read and is not said aboard, on paper over the deck (paper.ts; all-on-the-page.md, P2). */
 const sheet = new Sheet($("paper"), { send, closed: () => $<HTMLInputElement>("cmd-input").focus() });
+/** The book beside a lesson or a trial (book.ts). */
+const book = new Book($("book"), { send: (line) => { send(line); $<HTMLInputElement>("cmd-input").focus(); }, fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); } });
+/** Under the slate; at the chart, at its foot. */
+function placeBook(f: PovFrame): void {
+  const el = $("book"), below = f.captain?.at === "below", top = below ? "" : `${Math.max($("slate").getBoundingClientRect().bottom, $("signals").hidden ? 0 : $("signals").getBoundingClientRect().bottom) + 6}px`;
+  if (el.hidden) return;
+  el.classList.toggle("at-chart", below);
+  if (el.style.top !== top) { el.style.top = top; el.style.setProperty("--book-top", top || "50vh"); }
+}
 /** The level has just begun, and his orders are still to be laid before him (P1). */
 let ordersDue = false;
 function layOrders(): void {
@@ -1426,7 +1438,7 @@ function studyHtml(t: SeenThing): string {
 }
 
 /** The panels over the picture that the edge markers keep clear of. */
-const PANELS = ["slate", "signals", "log", "clock", "binnacle", "wind", "plot", "cmd"];
+const PANELS = ["slate", "book", "signals", "log", "clock", "binnacle", "wind", "plot", "cmd"];
 /** The panels' boxes on the screen as drawn (px), for the names and the markers to keep off. */
 function panelBoxes(): { x: number; y: number; w: number; h: number }[] {
   return PANELS.map((id) => $(id).getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
@@ -1831,6 +1843,7 @@ function wireInput(): void {
     sound.start();
     const typing = document.activeElement === input && input.value.length > 0;
     if (sheet.key(e, typing)) return;
+    if (e.altKey && e.code === "KeyB" && book.shown) { e.preventDefault(); book.turn(); return; }
     if (e.altKey && e.code === "KeyR") { e.preventDefault(); readOrders(); return; }
     // F6, the ladder: below to the chart or up on deck, sent as typed so it is in the log (the user, 2026-12-17).
     if (e.key === "F6") { e.preventDefault(); send(ladderOrder(feed.latest()?.captain)); return; }
@@ -2006,6 +2019,7 @@ function boot(): void {
         $("slate").textContent = slateLines(latest.told, latest.anchors?.slate, alerts, latest.soundings, aim()).join("\n");
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
         drawNightSlate(latest);
+        placeBook(latest);
       }
     }
     showLadder(f);
