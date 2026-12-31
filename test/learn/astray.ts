@@ -16,6 +16,7 @@ export const WRONG: Readonly<Record<string, readonly string[]>> = {
   chart: ["mark a waypoint a mile north of the mark boat", "make for the mark boat", "steer south", "come on deck", "how far is it to the mark boat?", "make for the waypoint"],
   strange: ["hoist French colours", "hoist our colours", "beat to quarters", "steer south", "heave to", "steer north east"],
   guns: ["run out the larboard guns", "fire a broadside", "fire as they bear", "make for the cask", "steer east", "steer west", "house the guns", "cease firing", "steer north"],
+  alongside: ["boarders away", "lay the hoy aboard to windward", "beat the retreat", "heave to", "steer north east", "cast off"],
 };
 
 /** The lesson as he comes to its step `n` (the aims before it met), by the book. */

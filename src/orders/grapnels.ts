@@ -27,7 +27,7 @@ import { NO_CURRENT } from "../sea/effects.ts";
 import { bodyToWorld, hullPolygon, worldToBody } from "../ship/outline.ts";
 import type { GameEvent, World } from "./world.ts";
 import { ours } from "./world.ts";
-import { atQuarters, clearedForAction } from "./quarters.ts";
+import { atQuarters, clearedForAction, vesselToBoard } from "./quarters.ts";
 
 /** Limits for grappling (tunable; the research's figures, widened a little for hand throws). */
 export const GRAPPLE = {
@@ -94,15 +94,14 @@ export function outOfReach(a: Pick<ReturnType<typeof alongsideOf>, "gap" | "relK
   return a.gap > GRAPPLE.partAt ? "too far" : null;
 }
 
-/** The vessel there is to grapple: the quarry of the exercise in hand, if any. */
+/** The vessel there is to grapple, if any. */
 function quarry(world: World): SeaObject | null {
-  const ex = world.exercise;
-  if (ex?.kind !== "board" || ex.progress.taken) return null;
-  return world.objects.find((o) => o.id === ex.boarding.vessel) ?? null;
+  const id = vesselToBoard(world);
+  return id === null ? null : world.objects.find((o) => o.id === id) ?? null;
 }
 
-/** "Grapple her": accepted when she lies alongside, at nearly her speed and nearly parallel. */
-export function grapple(world: World): DeckAnswer {
+/** Whether the grapnels may be thrown: she lies alongside, at nearly our speed and nearly parallel. */
+export function mayGrapple(world: World): DeckAnswer {
   const o = quarry(world);
   if (!o) return { ok: false, why: "nothing to grapple" };
   if (world.grapple) return { ok: false, why: world.grapple.phase === "throwing" ? "throwing" : "fast already" };
@@ -111,7 +110,14 @@ export function grapple(world: World): DeckAnswer {
   if (!a.abreast) return { ok: false, why: "not abreast" };
   if (a.relKn > GRAPPLE.maxRelKn) return { ok: false, why: "too much way" };
   if (a.angle > GRAPPLE.maxAngle) return { ok: false, why: "not parallel" };
-  world.grapple = { target: o.id, phase: "throwing", thrown: 0, fore: 0, aft: 0, next: world.t + GRAPPLE.throwEvery / 3, out: 0, at: world.t, lashed: null };
+  return { ok: true };
+}
+
+/** "Grapple her". */
+export function grapple(world: World): DeckAnswer {
+  const may = mayGrapple(world);
+  if (!may.ok) return may;
+  world.grapple = { target: quarry(world)!.id, phase: "throwing", thrown: 0, fore: 0, aft: 0, next: world.t + GRAPPLE.throwEvery / 3, out: 0, at: world.t, lashed: null };
   return { ok: true };
 }
 
@@ -212,6 +218,7 @@ export function stepGrapple(world: World): GameEvent[] {
   } else if (g.phase === "boarding" && t >= g.next) {
     g.phase = "taken";
     if (ex) ex.progress.taken = true;
+    if (world.toBoard === g.target) delete world.toBoard;
     events.push({ t, type: "Boarded", significance: 2, data: { object: o.id, name: o.name } });
   }
   return events;

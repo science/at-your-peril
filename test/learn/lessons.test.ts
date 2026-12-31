@@ -23,7 +23,7 @@ const SPOILT: Record<string, [string[], number]> = {
 
 describe("by the book alone", () => {
   for (const l of LESSONS) {
-    for (const seed of [1, 2, 3]) it(`${l.id}, seed ${seed}`, () => {
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) it(`${l.id}, seed ${seed}`, () => {
       const s = lesson(l.id, seed), r = byTheBook(s);
       expect(r.unread).toEqual([]);
       expect(r.over, r.lines.join(" | ")).toBe(true);
@@ -177,5 +177,26 @@ describe("a place with nothing at it: the rule, and what it is good for", () => 
     execute(s, "make for waypoint P");
     until(s, () => s.learn!.over);
     expect(s.learn!.over).toBe(true);
+  });
+});
+
+describe("alongside: the hoy with the ship's cheese in her", () => {
+  const page = (s: Session) => pageOf(s.learn!, s.clock);
+  it("he is taken through it a thing at a time: the chase, the side, the grapnels, the boarders", () => {
+    const s = lesson("alongside"), r = byTheBook(s, { turns: 90 });
+    expect(r.over).toBe(true);
+    expect([...new Set(r.lines)].filter((l) => !/^(?:x\d+|resume|yes|no)$/.test(l))).toEqual(["chase the hoy", "lay the hoy aboard on her lee side", "grapple", "boarders away"]);
+  });
+  it("on the other side, if he will: she is taken from to windward as well", () => {
+    const s = lesson("alongside");
+    byTheBook(s, { done: () => page(s).line === "lay the hoy aboard on her lee side" });
+    execute(s, "lay the hoy aboard to windward");
+    expect(byTheBook(s, { turns: 90 }).over).toBe(true);
+  });
+  it("her: the hoy is what is to be boarded, till she is, and then the people may leave their quarters", () => {
+    const s = lesson("alongside");
+    expect(execute(s, "grapple her").join()).toMatch(/not alongside/i);
+    byTheBook(s, { turns: 90 });
+    expect(s.clock.world.toBoard).toBeUndefined();
   });
 });

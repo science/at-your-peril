@@ -22,7 +22,8 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import type { GunSide } from "../ship/guns.ts";
 import { LUGGER } from "../ship/classes/lugger.ts";
 import { judgeSail } from "../orders/judgement.ts";
-import { atQuarters, clearedForAction } from "../orders/quarters.ts";
+import { mayGrapple } from "../orders/grapnels.ts";
+import { atQuarters, beatToQuarters, clearedForAction } from "../orders/quarters.ts";
 import { perceive } from "../present/view.ts";
 import { presetArea, setSailArea } from "../ship/ship.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
@@ -513,11 +514,88 @@ const GUNS: Lesson = {
   ending: [
     "The guns go with a noise that is felt more than heard, and the smoke rolls away to leeward with the cask somewhere behind it, or part of a cask. A dog is barking below. The gun crews are already swabbing out, and every man of them is grinning.",
     "When your guns are silent in a fight, this is most often why: they have nothing in front of them. Say “bring the guns to bear on her”, and he will turn her.",
+  ],
+};
+
+// ---- 10. Alongside ----
+
+/** Up with her: near enough for the master to begin on the close work (m); and further than this he is still a long way behind. */
+const UP_WITH = 2 * CABLE;
+/** She lies alongside, near enough and still enough for a line to be thrown; with the master at it, when he says so, and not as she comes in and out of reach. */
+const beside = (e: Eye): boolean => {
+  const task = me(e.w).crew.task;
+  return !!e.w.grapple || (mayGrapple(e.w).ok && (task?.kind !== "alongside" || task.reported));
+};
+const caught = (e: Eye, ...phases: string[]): boolean => !!e.w.grapple && phases.includes(e.w.grapple.phase);
+const ALONGSIDE: Lesson = {
+  id: "alongside", seek: "hoy", title: "Alongside", about: "To catch a vessel that will not stop, and go aboard her.",
+  opening: [
+    "A dockyard hoy left the Sound this morning with the Pelican's cheese in her, and the Pelican has got the hoy's whitewash, which the cook found out only when he had opened it. She is half a mile ahead. She has been hailed, but her master is deaf, and has gone on with his breakfast.",
+    "So she must be caught, and held, and somebody must go across and speak to him. An enemy is taken in the same way, with more noise. Your people are at their quarters already, and very much amused.",
+  ],
+  create: (seed) => {
+    const hoy = createObject("hoy", { id: "hoy", name: "the hoy", ...at(100, 5), heading: 100 });
+    underWay(hoy, 100, knots(4));
+    const w = seaOf({ seed, heading: 90, wind: 0, kn: 12, preset: "topsails", speedKn: 5, objects: [hoy] });
+    beatToQuarters(w);
+    // Cleared before he came on deck.
+    const q = me(w).quarters!;
+    q.since -= q.readyAt - w.t; q.readyAt = w.t; q.reported = true;
+    w.toBoard = "hoy";
+    return w;
+  },
+  aims: [
+    { id: "up", words: "Come up with the hoy", met: (e) => away(e.w, mark(e.w, "hoy")) <= UP_WITH || beside(e) },
+    { id: "beside", words: "Lie alongside her, at her own speed", met: beside },
+    { id: "fast", words: "Grapple her, and have her held", met: (e) => caught(e, "fast", "boarding", "taken") },
+    { id: "board", words: "Send your people across", met: (e) => caught(e, "taken") },
+  ],
+  book: (e) => {
+    const hoy = mark(e.w, "hoy"), v = me(e.w), look = { id: "hoy", name: "the hoy" }, task = v.crew.task?.kind === "alongside" ? v.crew.task : null, going = making(e.w, "hoy") || !!task;
+    if (caught(e, "boarding")) return { ...waitFor(e, "They are going over the rail, and one of them has a cheese knife."), look };
+    if (!atQuarters(e.w)) return { amiss: "You have sent the people away from their quarters, and the boarders with them.", say: "Have them back. It is the armed men who go across.", line: "beat to quarters", topic: "quarters" };
+    if (caught(e, "fast") && !clearedForAction(e.w)) return { ...waitFor(e, "She is fast to you, and will keep. The people are clearing for action, and the boarders are being given their cutlasses."), look };
+    if (caught(e, "fast")) return {
+      say: "She is fast to you, fore and aft, and goes where you go. Now somebody may cross.", line: "boarders away", look,
+      more: "Fast means tied, and nothing to do with speed. Boarders go only when both ends of her are held, for a vessel held by one end swings away, with your people in her or between.", topic: "boarding",
+      officer: { who: "first-lieutenant", words: "Fast fore and aft, sir. Shall they board? (boarders away)" },
+    };
+    if (caught(e, "throwing", "hauling")) return { ...waitFor(e, "The grapnels are flying: iron hooks, each with a line to it. Some of them miss, and are thrown again. One must hold at each end of her."), look };
+    // Let go after she was held: her sails are down, and she drifts, which is no chase.
+    if (!e.w.grapple && hoy.motion?.state !== "under way") return { amiss: "You have let her go before anybody had crossed. She has stopped, and her master, who has seen the hooks, has come on deck to look for you.", say: "You could go after her, but there is nothing to be learned from catching a thing that is not moving. Take it again from the beginning.", line: "begin again", topic: "lessons" };
+    if (!task && (hoveTo(e.w) || spilled(e.w))) return UNDER_WAY;
+    if (beside(e)) return {
+      say: "She lies alongside, a few yards off, and the two of you go along like a pair in harness. That lasts as long as nobody does anything sudden. Throw the grapnels.", line: "grapple", look,
+      more: "The grapnels are thrown by hand, so they reach some eight yards, and a line parts if the two ships are going at different speeds. If the men cannot reach her they say why, and you try again.", topic: "boarding",
+      officer: { who: "first-lieutenant", words: "We could throw a line to her now, sir. (grapple)" },
+    };
+    if (away(e.w, hoy) > UP_WITH) {
+      if (going) return { ...waitFor(e, `You are gaining on her, and she is ${far(e.w, hoy)} ahead.`, "A chase is won by the faster ship, and lost by the captain who points at the place where the other vessel was. The master points at her, and follows as she moves."), look };
+      return {
+        ...(Math.abs(offBow(e.w, hoy)) > 90 ? { amiss: "You are leaving her behind, and the cheese with her." } : {}),
+        say: `She is ${far(e.w, hoy)} off, and makes four knots. You can do better than that. Go after her.`, line: "chase the hoy", look,
+        more: "Come up from behind. It is the slow way, and the only one that leaves the two of you going in the same direction when you meet.", topic: "station",
+        officer: { who: "master", words: "I can have her in ten minutes, sir. (chase the hoy)" },
+      };
+    }
+    if (task?.reported) return { ...waitFor(e, "You lie beside her, but the two ships draw ahead and drop back by turns. The master is nursing you level with her. The grapnels go when she is square abreast, and within a few yards."), look };
+    if (task) return { ...waitFor(e, "The master ranges up beside her, and spills the wind from his sails a little before he is there, so that you come to her side at her speed and not at your own. Listen to him: he says how far off she is, and how much too fast you are going."), look };
+    return {
+      say: "You are up with her. To go on as you are would be to hit her. The master must run up beside her and take the way off at the right moment, till the two ships go at one speed. Tell him which side: lee is the side away from the wind, and windward the side it comes from.",
+      line: "lay the hoy aboard on her lee side", look,
+      more: "On her lee side, she takes your wind a little, and you can sheer off at any time. On her windward side (“lay the hoy aboard to windward”) you take hers, and drift down on her whether you like it or not. To lay a ship aboard is to put yours against her side. You may also do it all yourself: “match speed with the hoy”, and small changes of course.", topic: "boarding",
+      officer: { who: "master", words: "Which side of her, sir? (lay the hoy aboard on her lee side)" },
+    };
+  },
+  rest: 6,
+  ending: [
+    "The boatswain's party goes over the rail with cutlasses and a barrow. The hoy's master looks up from his egg at eleven armed men, and asks them to speak louder. In a quarter of an hour the cheese is across, and so is a note to the dockyard, which the first lieutenant has been wanting to write for some years.",
+    "To chase, to come up from behind, to take the way off, to hold her, and only then to board: it is the same with an enemy, who will be firing at you.",
     "You have the whole of it now: where she is to go, how fast, and what she does when she is there. What remains is that other people have captains too.",
   ],
 };
 
 /** In the order in which each thing is wanted. */
-export const LESSONS: readonly Lesson[] = [TALK, BUOY, SAIL, UP, STOP, CHART, STRANGE, GUNS];
+export const LESSONS: readonly Lesson[] = [TALK, BUOY, SAIL, UP, STOP, CHART, STRANGE, GUNS, ALONGSIDE];
 export const lessonOf = (level: string | null): Lesson | null => LESSONS.find((l) => lessonLevel(l.id) === level) ?? null;
 export type { Eye };

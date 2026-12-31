@@ -7,6 +7,7 @@ import { atWork } from "../orders/boat-errand.ts";
 import { waypointName } from "../orders/waypoints.ts";
 import { quarterOf, relativeBearing } from "../core/angles.ts";
 import { alikeOf, baseNameOf, knownByName, knownOf, likeliestFor, madeWords, nameOf, tagShown, type Known } from "../orders/known.ts";
+import { vesselToBoard } from "../orders/quarters.ts";
 import type { Vessel, World } from "../orders/world.ts";
 import { underSweeps } from "../orders/sweeps.ts";
 import { kindWord, rigWord } from "../orders/stages.ts";
@@ -187,7 +188,7 @@ export function contextFor(world: World): ParseContext {
   }
   // The pilot's entry is named in his directions before it is on any chart (channel-entry.ts).
   if (world.channel && !marks.some((m) => m.id === "entry")) marks.push({ id: "entry", name: "the entry", aliases: [], place: true });
-  const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
+  const toBoard = ex?.result ? null : vesselToBoard(world), quarry = toBoard && marks.some((m) => m.id === toBoard) ? toBoard : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
   // The passengers ashore, the boat's work is the men to be brought off (ferry.ts).
   if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place && !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship") ? "take-off" : world.service.how ?? "land";

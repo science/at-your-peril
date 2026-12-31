@@ -352,6 +352,8 @@ export interface World {
   exercise: Exercise | null;
   /** A mark laid to be fired at, outside any trial (the lesson of the guns, src/learn/lessons.ts): engaged at quarters as an enemy would be. */
   practice?: string;
+  /** A vessel to be boarded, outside any trial (the lesson of coming alongside): till she is taken she is what "her" means, and what the grapnels are for. */
+  toBoard?: string;
   /** Working up: every trial as a station on one sea, and the day's results (exercise/board.ts). */
   board?: Board;
   /** The first command's scattered convoy: what each French master believes and does (orders/convoy.ts). */

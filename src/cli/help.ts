@@ -1712,8 +1712,8 @@ The book lies beside the sea trials too, and says there what the master would do
 sea with you in your career: there you have your officers, who know only what they see.
 
 The lessons are begun by name: npm start learn-talk, and learn-buoy, learn-sail, learn-tack,
-learn-stop, learn-chart, learn-strange and learn-guns. "npm start -- --players" is the whole
-game as a newcomer meets it.
+learn-stop, learn-chart, learn-strange, learn-guns and learn-alongside. "npm start -- --players"
+is the whole game as a newcomer meets it.
 
 ${more("lessons.md")}`,
     examples: {},

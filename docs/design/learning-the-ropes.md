@@ -99,7 +99,7 @@ stops it says so, and thanks him.
 
 ## As built (2026-12-30)
 
-**Eight lessons,** in this order: `talk`, `buoy`, `sail`, `tack`, `stop`, `chart`, `strange` (the strange sail), `guns`. *Alongside* was not made a lesson: *Board the hoy* is a trial already, and the book lies in it.
+**Nine lessons,** in this order: `talk`, `buoy`, `sail`, `tack`, `stop`, `chart`, `strange` (the strange sail), `guns`, `alongside`. The last was added on 2026-12-31, after a stranger's visit: *Board the hoy* is the same thing as a trial, but it is half an hour long and comes to a person who has not been told that the thing exists. In the lesson the people are at quarters already, there is no line to cross, and it takes about a minute and a half at twenty times.
 
 What came out differently, and what was found:
 

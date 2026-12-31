@@ -233,7 +233,7 @@ entry there, and here change only the line it changes.
 - **A plan, waiting on the user's word: mission 3** (`mission-3-plan.md`, 2026-12-30: the picket, the fleet and the news), in place of the shape of `mission-3-sketch.md` (storyboard in `mission-3/`) and `the-fleet-is-out.md`.
 - **A prototype, 2026-12-25, waiting on the user's play: the cutter game** (`the-cutter-game.md`): the boat taken in through the surf in the first person, a page by itself (`npm run cutter`,
   port 5190; rules in `src/exercise/cutter/`, scripted officers `npx tsx scripts/cutter.ts`). Nothing in the main game knows of it.
-- **Built 2026-12-30, learning the ropes** (`learning-the-ropes.md`): the edition for players (`npm start -- --players`, what the public site runs), eight lessons (`npm start learn-talk` and the rest, `src/learn/`), and the book that says what is best done now, in the lessons and the trials and never in the career. A test sails each by the book's words alone; a change to what an order does may turn it red.
+- **Built 2026-12-30, learning the ropes** (`learning-the-ropes.md`): the edition for players (`npm start -- --players`, what the public site runs), nine lessons (`npm start learn-talk` and the rest, `src/learn/`), and the book that says what is best done now, in the lessons and the trials and never in the career. A test sails each by the book's words alone; a change to what an order does may turn it red.
 - **Built 2026-12-18, words aboard** (`words-aboard.md`, T108): an order in a landsman's word ("two points to the
   left", "speed up", "stop") is carried out and answered in the sea's ("Two points to larboard, aye aye, sir."), the
   word of it once a game (`src/command/landsman.ts`, `src/cli/sea-words.ts`); "turn her round" asks tack or wear;

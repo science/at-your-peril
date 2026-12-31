@@ -138,7 +138,7 @@ first mission's advice.
    course, the distance and the time. With no page to do it on, "how long to waypoint P?" has the same from the master, who now gives the
    time as well.
 
-## Still proposed
-
-1. **A ninth lesson, "Alongside":** chase, lay aboard, grapple, board. *Board the hoy* is that already, but it is a trial
-   with half an hour on it, and it comes to a person who has not been told that the thing exists.
+4. **A ninth lesson, "Alongside".** A dockyard hoy has gone off with the ship's cheese, and her master is deaf. She is chased, come up with from
+   astern, laid aboard on the side he chooses, grappled and boarded: 21 to 28 minutes of hers over eight seeds, and a minute and a half of his at twenty times. Got wrong on purpose, it
+   found two things: the people sent from their quarters with the hoy already fast could not board, and were not told why; and the hoy let go before anybody had crossed lay stopped, and was
+   never come up with again. The book now says both.

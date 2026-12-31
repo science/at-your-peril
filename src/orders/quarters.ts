@@ -110,7 +110,13 @@ export function engaged(world: World, v: Vessel = ours(world)): string | null {
       .sort((a, b) => Maths.hypot(a.ship.x - v.ship.x, a.ship.y - v.ship.y) - Maths.hypot(b.ship.x - v.ship.x, b.ship.y - v.ship.y));
     if (foes[0]) return foes[0].id;
   }
-  return ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : null;
+  return vesselToBoard(world);
+}
+
+/** The sea object there is to board: the quarry of the trial in hand, or of a lesson; none once she is taken. */
+export function vesselToBoard(world: World): string | null {
+  const ex = world.exercise;
+  return ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : world.toBoard ?? null;
 }
 
 /** "Beat to quarters": at once, and how long until she is cleared for action. */

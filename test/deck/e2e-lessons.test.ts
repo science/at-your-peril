@@ -134,7 +134,7 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
     expect(errors).toEqual([]);
   }, 60000);
   /** With DECK_SHOTS, a picture of each page of these lessons as he meets it, for somebody to look at. */
-  for (const id of ["chart", "guns"]) it(`${id}, by the book's own words, on the page`, async () => {
+  for (const id of ["chart", "guns", "alongside"]) it(`${id}, by the book's own words, on the page`, async () => {
     const l = LESSONS.find((x) => x.id === id)!;
     await page.fill("#cmd-input", "another lesson"); await page.press("#cmd-input", "Enter");
     await until("the menu", async () => (await text("#paper")).includes("Take command"));
