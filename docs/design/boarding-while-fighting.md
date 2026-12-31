@@ -670,6 +670,15 @@ The record's 15 to 30 minutes lies between the two, as it would if ships lay fas
 - B1's dice for a lashing that parts in the swell (0.03 a minute) are dropped where the ropes are real. The sea and the ropes do that now.
 - **Cutting is not enough to part two ships that are hove to.** Whoever cuts to get clear must also fill and stand off. So a captain who has had enough fills his topsails as his people take axes to the lashings, and "cut her clear" does the same for us. Making sail while she is still lashed is then a way to tear loose, for either ship.
 
+**And who can get away, measured before the join was built** (6 seeds of each; both hove to for five minutes with a lashing on, then everything cut; the time till there are three metres between them):
+
+- Nobody fills: they stay together. One in twelve parted within 20 minutes.
+- *The ship to leeward* fills and bears away: clear in 34 to 75 seconds, six of six.
+- *The ship to windward* fills and holds her course: clear in two of six. The wind sets her down on the other.
+- Both fill: 20 to 141 seconds, twelve of twelve.
+
+**So the rules of the join are these.** Whoever wants to be clear cuts, and fills: if she lies to leeward she bears away fifty degrees, if to windward she holds her course. The *Hermine*, when it is she who is boarded, wants to be clear, and fills as soon as nothing holds her. When she boards us she wants to stay. If her ropes part she throws her grapnels again, till she has had enough. Then she cuts and fills. With the sides touching and nothing made fast, men can still cross. They cannot when there is a metre and a half between the ships (ESTIMATE: what a man will jump from a rail with a cutlass in his hand). At three metres the ships are apart, as written above.
+
 **To be measured:** how long the ships stay fast with nobody cutting; then the plans above, with the whole world stepped.
 
 ## Steps
