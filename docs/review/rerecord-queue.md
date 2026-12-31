@@ -45,7 +45,7 @@ a French night signal made back to them. The lexicon reads "send up a rocket and
 
 **Boarding a ship that still fights (2026-12-30), a prototype level, not in the career.** To be taught to Jev only if the deck fight joins a mission. Intent `{ kind: "deck-fight"; what; who?; at? }`, read by the lexicon
 only while an enemy is fast alongside (`src/command/boarding-orders.ts`; `ParseContext.fast`). `what` is one of stand-by, lie-down, stand-up, away, hold, recall, grape, cease, muskets, how, keep-fast, cut-clear, lead, post (a party to stand on our own deck, "repel boarders"), rally (the boarders made up again after a beaten rush), tops (marines into the tops, or `down` from them) and strike; muskets may have `officers` (they wait for her officers); `who` is the first party, the second
-or the marines; `at` is the part of her deck. Jev: one verb for each `what`, and asked only with an enemy fast, so that "fire" and "cast off" keep their meaning at sea. When it is she who boards us (`ParseContext.repels`) "to the waist" is ours and not hers. Fixture groups `fast-*` and `repel-*`, with no Jev lines until then.
+or the marines; `at` is the part of her deck. Jev: one verb for each `what`, and asked only with an enemy fast, so that "fire" and "cast off" keep their meaning at sea. When it is she who boards us (`ParseContext.repels`) "to the waist" is ours and not hers. `keep-fast` also covers "haul her in again" and "get the grapnels into her again". Fixture groups `fast-*` and `repel-*`, with no Jev lines until then.
 
 ## Done
 

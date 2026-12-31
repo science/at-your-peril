@@ -515,7 +515,7 @@ What captains did next, by the accounts, and whether our captain could do it bef
 
 ### As built, and what it came to
 
-Items 1, 2, 4 and 5 and the clock are built (`rally` and `hurtThere` in `boarding.ts`; `boarding-guns.ts`). Hauling her in again waits for B4's holds, below. Measured with 40 seeds each, after a first rush that went at once and so was mostly beaten:
+Items 1, 2, 4 and 5 and the clock are built (`rally` and `hurtThere` in `boarding.ts`; `boarding-guns.ts`). Hauling her in again came with the join to B4's holds, below. Measured with 40 seeds each, after a first rush that went at once and so was mostly beaten:
 
 - *Nothing more is done:* settled within 40 minutes in 20 of 100. This was the dull half-hour.
 - *Rallied, more grape, and over again:* settled in 55 (she is carried in 15 and strikes in 40), after 23 minutes on average, with 29 of ours down. Measured again after B5's first changes, with soldiers in a careful captain's tops: settled in 68 (23 and 45), with 29 down. The two runs differ by no more than 40 seeds can. **(Measured with the fault that let a fight stand still for ever; see "A fight that never ended" for the figures that replace these.)**
@@ -593,7 +593,7 @@ None of this touches the fight on deck of B1, which has its own guns. It matters
 - **"Fire at her officers"** made no difference that 40 fights can show: carried 43, struck 25. Her captain falls sooner, and fewer of her men fall. It is kept, because a captain may want it, and nobody advises it. **(Measured with the fault that let a fight stand still for ever; see "A fight that never ended" for the figures that replace these.)**
 - **Grape among our own people** is asked for twice and fired once. No plan was measured with it.
 - **Musketry between ships** works as it was written down, and is small. It is held to one condition that was not written: a ship's marines fire only once her captain has given the word to the great guns, so that nobody spoils false colours for him.
-- **Men at a rope or an axe** are not yet struck by it: that waits for B4's holds.
+- **Men at a rope or an axe** were not struck by it at first. They are since the join to B4's holds, below.
 - **The first lieutenant** names the tops once, in the first lull. He says at the beginning when her tops are manned.
 
 **Played from the page with the marines aloft** (seed 2). Better than the plays before B5, though it is one play. There are more things to do in the first minute, and they pull against each other: men in the tops are not on the quarterdeck, and boarders formed are not at the guns. The first round of grape brought her captain down. Mr Lisle fell on her quarterdeck, his people held it for a minute and broke, and the next round of grape made her strike, after six minutes, with four killed and seven wounded. What is still wanting is to *see* it: the page shows no marines in the tops and nobody on her deck (B9).
@@ -642,6 +642,8 @@ Some had been driven there while they were still told off to the guns, and the r
 
 Holding the grape and sending help still keep the ship. Following them back still takes her most often, and it now costs far fewer men than letting her go and fighting on at the guns. Pikes alone do no better than nothing, and may do worse: 73 lost against 48 is more than chance should give at this number, and it is not explained. Drawing men from the guns to stand in the open is the likely reason, and is not tested.
 
+**These two lists were measured with the stand-in lashings.** The figures with real ropes are under "The join as built", below.
+
 **So a rush at once, with nothing done after it, is still undecided after forty minutes in 70 of 100.** That is the dullness spoken of above, and the mend has not cured it.
 
 ## B1's lashings joined to B4's holds, written down before it is built (2026-12-31)
@@ -681,7 +683,55 @@ The record's 15 to 30 minutes lies between the two, as it would if ships lay fas
 
 **A rule changed after the first look, and why** (2026-12-31). The join as first built left two fights of four fast after 90 minutes, with a hundred French aboard the *Hermine* and nobody at the last lashing. It was made fast on her quarterdeck, and they were all in her waist. B1 lets only those who *stand by* a lashing cut it, and never needed more, because its dice for the swell parted the rest. Those dice are gone. So: her officers send hands to a rope wherever it is made fast, so long as nobody of ours holds that part of her deck, and in the same way a hand to her wheel. The rate is the one written for B1, 0.1 a minute, and three tenths of it under our muskets. This was found by looking at fights that would not end, and it is a rule about what men would do, and no figure is moved.
 
-**To be measured:** how long the ships stay fast with nobody cutting; then the plans above, with the whole world stepped.
+### The join as built, and what it came to (2026-12-31)
+
+It is in `src/orders/boarding-ropes.ts`. Both levels now turn `--boarding` on, and every rope in them is a real one.
+
+**What differs from what was written:**
+
+- Muskets told at a rope slow the start of cutting to three tenths. They do not put it back ten seconds a man in the fight on deck. That rule is used where the marines fire between ships (`hitAtRopes` in `musketry.ts`).
+- Her people cut a rope wherever it is made fast, as told above.
+- Men throwing grapnels leave off when she is within a jump and one grapnel holds. Before this was mended, one "keep her fast" kept them throwing for hours.
+- Boarders who hung back from a rush no longer stand up in the fire afterwards. They lie down, as a beaten party does.
+- The gunner's reports of her harm are not made while the fight is hand to hand.
+
+**The time.** These come from a few fights each, looked at and not measured by numbers. After "cut her clear" the ships are apart in about four minutes. After a beaten rush, with nothing more ordered, the *Hermine* works clear of herself in 28 to 50 minutes. The record has 15 to 30.
+
+**Every plan again, when we board her** (20 seeds, of 100; "going on" is now after an hour, and was after 40 minutes). In all of them but the two that cut clear, the captain passes a new lashing whenever fewer than two hold, so she cannot get away. The figures under "A fight that never ended" belong to the stand-in lashings.
+
+- At once: carried 10, struck 10, we are lost 5, going on 75; 35 of ours down.
+- At once, the second party after: carried 15, struck 20, going on 65; 42 down.
+- At once, then rallied and again: carried 35, struck 25, going on 40; 34 down.
+- Beaten, then cut clear: carried 10, struck 40, parted 50; 48 down.
+- Cut clear at once: struck 60, parted 40; 33 down.
+- Called back after two minutes: struck 15, going on 85; 35 down.
+- After grape: carried 40, struck 20, going on 40; 26 down.
+- After grape, by both ends: carried 70, struck 15, going on 15; 24 down.
+- After grape, with marines in the tops: carried 40, struck 35, going on 25; 25 down.
+- After grape, at her officers: carried 50, struck 5, going on 45; 27 down.
+- After grape, then rallied and again: carried 60, struck 15, going on 25; 25 down.
+- Muskets alone, from the tops: going on 100; 33 down.
+- Grape alone: going on 100; 34 down.
+
+**When she boards us** (20 seeds, of 100):
+
+- Nothing done: lost 55, parted 40, she strikes 5; 49 of ours down.
+- Pikes on the quarterdeck: lost 55, parted 45; 61 down.
+- The same, and grape held: lost 30, parted 60, she strikes 5, going on 5; 62 down.
+- Grape held, and lying down: lost 30, parted 55, she strikes 15; 47 down.
+- Grape held, and help sent: lost none, parted 75, she strikes 25; 74 down.
+- Grape held, lying down, and help sent: lost 5, parted 65, she strikes 30; 59 down.
+- By where they gather: lost none, parted 90, she strikes 10; 68 down.
+- And following them back: lost none, carried 50, she strikes 20, parted 30; 48 down.
+
+**How far to trust these.** With 20 seeds a difference of less than about 30 in 100 is not to be relied on. Few of the plans above are further apart than that.
+
+- *Large enough to stand:* sending help keeps the ship, where doing nothing loses her in about half. Following them back takes her in half. A rally after a beaten rush settles more than doing nothing does (60 against 25). Grape or muskets alone settle nothing within an hour.
+- *Pointing the same way as before, and not proved by this run:* going in by both ends, and marines in the tops.
+- *No longer so:* cutting clear after a beaten rush made her strike in 73, and now in 40. The rest get away. The two runs are of different lengths and the ships now part under sail and not by being set thirty metres apart, so the cause is not known.
+- *Pikes alone* lose the ship as often as doing nothing. The 73 against 48 of the earlier run was most likely chance.
+
+**Played from the page again (eleven plays, all to their end).** With real ropes it is better for a captain who acts: his fights end in three to ten minutes, and cutting, hauling in and keeping fast are now things he sees done. **For a captain who only keeps her fast it is as dull as before, and longer:** two of the plays went on for three to four and a half hours of the game's time. The clock runs through it, but nothing in it is worth having. This is not cured.
 
 ## Steps
 
@@ -711,6 +761,7 @@ None stops B1 to B5.
 4. **Should the first lieutenant tell you when it is too soon to board?** *Recommended: once, as his opinion, before the boarders are called,* and never afterwards. He goes by what can be seen, and may be wrong. (Needed for B6.)
 5. **When it is good, does it go into the first command?** *Recommended: yes, after you have played B6 and B7,* taking the place of the rule by which a Frenchman within a cable for a minute has you. Old saves and par would then be measured again. (Needed only after B7.)
 6. **If soldiers turn out not to make boarding quicker than the guns in mission 3, is mission 3 to change?** *Recommended: yes, the mission, and not the model.* (Needed after B8.)
+7. **Would a shaken crew walk aboard a ship with hardly anybody left on her deck?** By the game's rule for nerve they do not. In one fight a hundred French lay fast alongside ten men and never came. *Recommended: yes, they would, after some minutes with nobody firing at them.* It is not built.
 
 ## B3 as built: ships that are solid (2026-12-30)
 
@@ -866,5 +917,5 @@ Eighteen of the odd-numbered cases say how long the ships lay foul. Thirteen lay
 
 - The bowsprit does not bend before it breaks, and masts do not lean when their shrouds go. A mast with parted shrouds is only the weaker, as when a stay is shot away.
 - Ships do not heel or pitch together, and the swell works along each hold only.
-- Musketry does not yet hit the men at the ropes (B5).
+- Musketry did not hit the men at the ropes. It does since B1's join to these holds (`hitAtRopes` in `musketry.ts`).
 - No captain but the player throws, lashes or cuts (B7).
