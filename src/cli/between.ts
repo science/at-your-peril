@@ -19,8 +19,8 @@ const TYPED: readonly [RegExp, (m: RegExpExecArray) => PaperButton][] = [
   [/\bpapers to read your\s+papers/, () => ({ words: "Your papers", line: "papers" })],
 ];
 
-/** Lines told between levels as a paper; undefined for a word or two in brackets ("(Choose 1 to 3.)"), which leaves the paper before them lying. */
-export function betweenPaper(lines: readonly string[]): Omit<Reading, "lines"> | undefined {
+/** Lines told between levels as a paper; undefined for a word or two in brackets ("(Choose 1 to 3.)"), which leaves the paper before them lying. `picture`: the one that belongs to the page with that heading. */
+export function betweenPaper(lines: readonly string[], picture?: { title: string; shows: string } | null): Omit<Reading, "lines"> | undefined {
   const said = lines.flatMap((l) => l.split("\n")).filter((l) => l.trim());
   if (!said.length || said.every((l) => /^\(.*\)$/.test(l.trim())) || (said.length === 1 && !said[0]!.includes("?"))) return undefined;
   const text = said.join("\n"), menu = said.some((l) => l.startsWith("Choose a level:"));
@@ -34,5 +34,6 @@ export function betweenPaper(lines: readonly string[]): Omit<Reading, "lines"> |
     title: menu ? "The levels" : !head ? "Your career" : /^THE PAPERS OF/.test(head) ? "Your papers" : head,
     ...(said.some((l) => CHOICE.test(l)) || buttons.length || said.at(-1)!.includes("?") ? { choose: "" } : {}),
     ...(buttons.length ? { buttons } : {}),
+    ...(picture && picture.title === head ? { shows: picture.shows } : {}),
   };
 }

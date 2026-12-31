@@ -85,6 +85,7 @@ Between levels there is no session, and `src/cli/between.ts` makes papers of the
 - **A paper opens of itself only for what was typed on the page, or for what nobody asked for** (a level's ending, the day's letters, the questions between levels). What is asked for at the terminal is left on the page as a title to click, because whoever typed it is reading it there.
 - **The key is Alt+R** (for "read"), on deck and below. It was free, and it works with an order half typed.
 - **The orders laid there at a level's start are put away when the clock first runs.** Any other paper stays until it is closed.
+- **A paper may have a painting at its head** (2026-12-30, `night-pictures.md`): `shows` in `Reading` names one of the scenes' stills, and the page draws it above the words from `/scene/stills/`. One that is not made yet is not drawn and leaves no hole, so it may be named before it is painted. A page of the career names its own (`Beat.shows`, `pictureNow` in `career-flow.ts`); the three pages at the end of mission 2 do.
 - **The paper never stops the clock.** Help and letters stopped nothing before. With the clock running the foot of the paper says so, with a button that sends `pause`.
 - **An order typed with a paper lying there puts it away,** except a question between levels, which waits for its answer.
 - **A reading of four lines or fewer is said in the words as well,** so that a short ending is not hidden behind a title.

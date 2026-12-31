@@ -1,9 +1,10 @@
 /** What is told between levels as a paper with its answers for buttons (docs/design/all-on-the-page.md, P2). */
 import { describe, expect, it } from "vitest";
 import { betweenPaper } from "../../src/cli/between.ts";
-import { flowLine, openCareer } from "../../src/cli/career-flow.ts";
+import { flowLine, openCareer, pictureNow } from "../../src/cli/career-flow.ts";
 import { menuLines, menuSections, newLevelRecord, recordResult } from "../../src/cli/levels.ts";
 import { openWeek } from "../../src/cli/week-flow.ts";
+import { newCareer } from "../../src/exercise/career.ts";
 import { blocksOf } from "../../src/present/reading.ts";
 
 const lines = (p: ReturnType<typeof betweenPaper>) => p?.buttons?.map((b) => b.line);
@@ -53,5 +54,14 @@ describe("what is told between levels", () => {
     expect(betweenPaper(["(Choose 1 to 3.)"])).toBeUndefined();
     expect(betweenPaper([])).toBeUndefined();
     expect(betweenPaper(["There is no level \"x\". Type its number, or a name such as narrows."])).toBeUndefined();
+  });
+
+  it("a page of the career that has a picture has it on its own paper, and not on another that is told from it", () => {
+    const c = newCareer("Thomas Hale"), store = { where: "", load: () => ({ ...c, path: ["service-close"] }), save: () => {} }, { flow, lines: first } = openCareer(store as never);
+    expect(pictureNow(flow)).toEqual({ title: "GOREY ROADS", shows: "fetched-four" });
+    expect(betweenPaper(first, pictureNow(flow))).toMatchObject({ title: "GOREY ROADS", shows: "fetched-four" });
+    expect(betweenPaper(flowLine(flow, "papers").lines, pictureNow(flow))!.shows).toBeUndefined();
+    expect(betweenPaper(flowLine(flow, "1").lines, pictureNow(flow))).toMatchObject({ title: "MONT ORGUEIL", shows: "dauvergne-weighing" });
+    expect(pictureNow(openCareer(null).flow)).toBeNull();
   });
 });

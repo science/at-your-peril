@@ -224,7 +224,7 @@ function inPrivate(c: Career): Beat | null {
   const tookOne = Object.values(c.service!.week!.targets).includes("destroyed") || c.service!.week!.log.some((l) => l.choice.kind === "raid" && (l.outcome === "destroyed" || l.outcome === "spiked"));
   const gone = !lost ? "" : `"${cap(countWords(lost))} of them ${lost === 1 ? "is" : "are"} not here," he says. "Kergoat tells me that ${lost === 1 ? "he" : "they"} fell ${tookOne ? "among the guns" : "on the rocks under a battery"} with ${lost === 1 ? "a musket in his hand" : "muskets in their hands"}, and that it was what ${lost === 1 ? "he" : "they"} came for."`;
   return {
-    title: "On the stair", lines: paragraphs(
+    title: "On the stair", ...((broughtOff(c) ?? 0) >= FEW ? { shows: "castle-stair" } : {}), lines: paragraphs(
       `He comes down with you himself as far as the turn of the stair, where the sentry at the bottom cannot hear, and stops there with his hand on the rope.`, words, ...(gone ? [gone] : []),
       `"There will be nothing of ${allBrought(r) ? "them" : "that"} in my letter to Sir Edmund," he says, "any more than there is in your log."`),
     question: "What do you say to him?",
@@ -277,7 +277,7 @@ export function serviceClose(c: Career): SceneScript {
   return {
     id: "service-close", place: "Gorey, Jersey, December 1796",
     beats: [
-      { title: "Gorey roads", lines: paragraphs(
+      { title: "Gorey roads", shows: c.service?.nephewKilled ? "castle-window" : "fetched-four", lines: paragraphs(
           `The ${ship} comes to an anchor in Gorey roads under the castle in the grey of the morning, and a boat with no colours comes off for the passengers. They have spent a week ashore in France in the clothes that they landed in.`,
           ...errandTold(c), ...farewells(c), ...soldiersAshore(c)),
         question: "How do you part with them?",
@@ -292,7 +292,7 @@ export function serviceClose(c: Career): SceneScript {
             reply: paragraphs(`"If I am asked," she says. "And if it is the ${ship}." She goes down into the boat without waiting for a hand.`),
             effects: [{ regard: "corlay", by: 1 }, { ledger: { who: "corlay", kind: "owes-him", cause: "you carried her over to the Breton coast and brought her off again" } }, ...lastSeen(c, "again"), ...renouf] },
         ] },
-      { title: "Mont Orgueil", lines: paragraphs(
+      { title: "Mont Orgueil", shows: "dauvergne-weighing", lines: paragraphs(
           `Captain d'Auvergne receives you in the same room at the top of the castle, with the same chart on the table and a good many more pencil marks on it.`,
           dauvergneHears(c), ...(w.shelled ? [c.service?.jersey ? GUN_AGAIN : GUN_HEARD_OF] : []), ...falseLog(c)),
         question: "What do you tell him of the week?",

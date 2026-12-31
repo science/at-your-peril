@@ -19,7 +19,7 @@ import { gameSeed, npmKept, parseArgs, seedLine, weekOptions } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
-import { bookEnded, bookOpen, roomEnded, roomOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { bookEnded, bookOpen, roomEnded, roomOpen, chartOpen, flowSaid, openCareer, pictureNow, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { sceneHandler } from "./scene-server.ts";
 import { councilAt } from "./council-flow.ts";
 import { HURT, soundOf } from "../exercise/royalists.ts";
@@ -116,7 +116,7 @@ async function main(argv: string[]): Promise<void> {
     // What a scene's page has told already is a paper by itself, under the one that he comes to.
     const say = () => {
       for (const part of [lines.slice(0, told), lines.slice(told)]) {
-        const paper = aboard || !part.length ? undefined : betweenPaper(part);
+        const paper = aboard || !part.length ? undefined : betweenPaper(part, flow && pictureNow(flow));
         if (part.length) viz?.log(part, reply, { typed, ...(paper ? { paper: { ...paper, ...drawn } } : {}) });
       }
     };

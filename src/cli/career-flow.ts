@@ -164,6 +164,12 @@ function bookSaid(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>, it: Said
   return { ...after(lines, proceed(f)), told: lines.length };
 }
 
+/** The picture at the head of the page that he is at, with the heading it stands under; null, if the page has none. */
+export function pictureNow(f: CareerFlow): { title: string; shows: string } | null {
+  const b = f.stage.kind === "scene" ? f.stage.beats[f.stage.beat] : undefined;
+  return b?.shows ? { title: b.title.toUpperCase(), shows: b.shows } : null;
+}
+
 /** The beat at hand; a book in it begun as the career has come to it. */
 function beatBegun(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>): string[] {
   const { book } = st.beats[st.beat]!;

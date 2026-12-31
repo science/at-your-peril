@@ -55,6 +55,8 @@ export interface Choice {
 export interface Beat {
   title: string;
   lines: string[];
+  /** A painting at the head of its page (docs/design/night-pictures.md, "Where they are shown"); one that is not made yet is not drawn. */
+  shows?: string;
   question?: string;
   choices?: Choice[];
   /** Played from this book (lightbox.ts), in place of lines and choices; and what is written besides, when it is over. */

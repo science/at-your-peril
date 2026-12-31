@@ -1,4 +1,5 @@
 /** Jersey on the 29th, between the channel's night and the week (docs/design/the-wounded-first.md; the user, 2026-12-30): whom he has brought, what he is told of them, his one choice, and the week begun under way from Gorey. */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { channelNightEnded, landingSkipped, lieAtGorey, pickupEnded, servicePart, type ChannelNight } from "../../src/exercise/service.ts";
@@ -123,6 +124,12 @@ describe("the end of the mission", () => {
     const some = text(end(143, 120)), hurt = text(end(120, 120)), none = text(end(0, 0));
     expect(some).toMatch(/twenty-three of them/); expect(some).toMatch(/on the 29th/); expect(hurt).toMatch(/on the 29th/); expect(hurt).not.toMatch(/castle sends its own boats/); expect(none).toMatch(/[Nn]obody/);
     for (const t of [some, hurt, none]) expect(t).not.toMatch(/There were a hundred and twenty of them|undefined/);
+  });
+  it("each of its pages names a picture for the head of it (docs/design/night-pictures.md): the four as they were taken off, unless one is dead; the log at his window; the stair, unless he was brought few", () => {
+    const shown = (c: Career) => SCENES["service-close"](c).beats.map((b) => b.shows), cards = JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as Record<"pictures" | "planned", object>;
+    expect(shown(end(143, 120))).toEqual(["fetched-four", "dauvergne-weighing", "castle-stair"]); expect(shown(end(12, 12))).toEqual(["fetched-four", "dauvergne-weighing", undefined]);
+    const c = end(143, 120); c.service!.nephewKilled = true; expect(shown(c)[0]).toBe("castle-window");
+    for (const n of ["fetched-four", "castle-window", "dauvergne-weighing", "castle-stair"]) expect({ ...cards.pictures, ...cards.planned }).toHaveProperty(n);
   });
   it("he has spoken of the gun already, and says no more than that it is told of", () => { const t = text(end(143, 120, { shelled: true })); expect(t).toMatch(/that gun/); expect(t).not.toMatch(/The French brought a gun down/); });
 });
