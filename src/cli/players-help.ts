@@ -6,7 +6,7 @@
 import { HELP_TOPICS, findTopic, topicsIn, type HelpTopic } from "./help.ts";
 
 /** Whole topics with nothing in them for such a player: prototypes, and the tools of whoever makes the game. */
-const NOT_THEIRS: ReadonlySet<string> = new Set(["cliff", "boarders", "hand-to-hand", "pickup-watched", "patrol", "record", "viz", "dev", "nerve", "working-up", "wounded", "collision"]);
+const NOT_THEIRS: ReadonlySet<string> = new Set(["cliff", "boarders", "hand-to-hand", "soldiers-aboard", "pickup-watched", "patrol", "record", "viz", "dev", "nerve", "working-up", "wounded", "collision"]);
 
 /** Words of the terminal, of files, of options and of services: none of them means anything on the page. */
 export const NOT_FOR_PLAYERS = /\bnpm\b|\bnpx\b|\bterminal\b|(?:^|[\s(,])--[a-z]|saves?\/|\.json|docs\/|\bgod view\b|\bJev\b|\bClaude\b|\bAnthropic\b|\bjournal\b|localhost|\bkey for\b|\ba prototype\b|\bdev mode\b|\bdev on\b|career\.ts|\bstarted by name\b|\bCtrl-D\b|\bcredentials\b|\btiers? are\b|\?(?:view|quality)=|\blevel pilots-channel\b|\bworking-up board\b/i;
