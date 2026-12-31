@@ -110,8 +110,8 @@ The hands clearing her away are the hoisting's own, so no other boat is worked m
 the jolly boat, and the first lieutenant says when she will be ready and who commands her. Her crew are told off as her
 turn comes. `status` names her: "Clearing away the cutter, three minutes more; the jolly boat after her". Hoist out
 either of them meanwhile and she goes on from where she has got to: the one in hand at once, the one waiting in her turn.
-`secure the jolly boat` while she waits leaves her as she is. One boat waits at a time: while she
-does, a third is refused, and he says who waits. A boat lying alongside and ordered hoisted in while the hands are at
+`secure the jolly boat` while she waits leaves her as she is. A third waits after the second:
+`ready all three boats` clears away the launch last, for she takes the longest. A boat lying alongside and ordered hoisted in while the hands are at
 another comes in when they have done.
 
 In the exercise of following the cutter the clock starts at the order to hoist her out, not at the clearing
@@ -180,6 +180,10 @@ the booms were shot through. A boat in tow is ready to send in a minute or two.
   sir."), and the other is hoisted out. Any order to a boat may name two: `send the cutter and the
   jolly boat away` is the order to each, one after the other. If the second cannot be hoisted out
   when her turn comes (it has come on to blow too hard), the first lieutenant says so.
+- **All the boats.** `tow all three boats` (or `tow the boats`, `hoist out all the boats and tow them`): the cutter, then
+  the jolly boat, then the launch from the booms, each in her turn, and each astern of the one before on a painter of her
+  own. With all of them on the booms or at the davits it is about a quarter of an hour's work. `hoist out all the boats`
+  has the cutter alongside and the other two astern. On the deck page each is marked "in tow" when you look aft.
 - **Sent from tow.** `send the cutter to take possession of the Marie-Jeanne`, `away the cutter`
   or `cast off the cutter`: the painter is led forward along the lee side and she is hauled up
   to her place (half a minute), her crew and the prize crew go down the side into her (half a
@@ -192,7 +196,7 @@ the booms were shot through. A boat in tow is ready to send in a minute or two.
   order is kept, she is hauled up when the way comes off, and the master says so and offers to
   heave to: "We've three knots of way on, sir: the cutter can't be hauled up alongside and manned
   with more than two. Shall I heave her to?"
-- **What the tow costs.** She drags a little at your stern: a few hundredths of a knot. In force
+- **What the tow costs.** She drags a little at your stern: a few hundredths of a knot for each boat, and about a tenth for all three. In force
   5 or more she may swamp, or her painter part, at the chance a boat has of being stove in
   hoisting her in that sea (one in ten in force 5, one in three in force 6, each half hour): "The
   cutter's swamped astern, sir, in this sea: we've had to cut her adrift." She is lost for the day.

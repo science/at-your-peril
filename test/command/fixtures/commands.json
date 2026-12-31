@@ -11017,6 +11017,122 @@
       "model": []
     },
     {
+      "id": "boats-tow-all",
+      "section": "deck",
+      "status": "active",
+      "canonical": "tow all three boats",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "out",
+          "boat": "first-cutter",
+          "tow": true
+        },
+        "then": {
+          "intent": {
+            "kind": "hoist",
+            "way": "out",
+            "boat": "jolly-boat",
+            "tow": true
+          },
+          "then": {
+            "intent": {
+              "kind": "hoist",
+              "way": "out",
+              "boat": "launch",
+              "tow": true
+            }
+          }
+        }
+      },
+      "lexicon": [
+        "tow the boats",
+        "tow all three boats",
+        "tow all the boats astern",
+        "hoist out all the boats and tow them",
+        "take all the boats in tow",
+        "put all the boats in the water and tow them astern",
+        "veer all our boats astern",
+        "tow the cutter, the jolly boat and the launch"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "boats-out-all",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hoist out all the boats",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "out",
+          "boat": "first-cutter"
+        },
+        "then": {
+          "intent": {
+            "kind": "hoist",
+            "way": "out",
+            "boat": "jolly-boat",
+            "tow": true
+          },
+          "then": {
+            "intent": {
+              "kind": "hoist",
+              "way": "out",
+              "boat": "launch",
+              "tow": true
+            }
+          }
+        }
+      },
+      "lexicon": [
+        "hoist out all the boats",
+        "get all three boats out",
+        "lower every boat",
+        "put all our boats in the water"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "boats-ready-all",
+      "section": "deck",
+      "status": "active",
+      "canonical": "clear away all the boats",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "clear",
+          "boat": "first-cutter"
+        },
+        "then": {
+          "intent": {
+            "kind": "hoist",
+            "way": "clear",
+            "boat": "jolly-boat"
+          },
+          "then": {
+            "intent": {
+              "kind": "hoist",
+              "way": "clear",
+              "boat": "launch"
+            }
+          }
+        }
+      },
+      "lexicon": [
+        "clear away all the boats",
+        "ready all three boats",
+        "get every boat ready"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "signal-answer",
       "section": "deck",
       "status": "active",

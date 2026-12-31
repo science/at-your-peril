@@ -486,7 +486,7 @@ const EVERY = [...PULLING, "launch"];
 
 /** "Recall both boats", "hoist the boats out", "send the boats for the rest": the order once for each boat it can mean (those afloat, for a boat called back or hoisted in); null for any other line. */
 export function boatsEach(clause: string, ctx: ParseContext): string[] | null {
-  const said = plainWords(clause).replace(EVERY_BOAT, "all boats"), all = /\ball boats\b/.test(said), hers = EVERY.filter((id) => ctx.carries?.includes(id));
+  const said = plainWords(clause).replace(EVERY_BOAT, "all boats"), all = /\ball boats\b/.test(said), has = ctx.carries ?? EVERY, hers = EVERY.some((id) => has.includes(id)) ? EVERY.filter((id) => has.includes(id)) : PULLING;
   const name = (id: string) => (id === "jolly-boat" ? "jolly boat" : id === "launch" ? "launch" : "cutter");
   if (ctx.service === "take-off" && BOATS_FOR.test(said)) return PULLING.map((id) => `send the ${name(id)} for them`);
   const verb = TOGETHER.find(([re]) => re.test(said))?.[1];
