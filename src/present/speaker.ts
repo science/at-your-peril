@@ -162,6 +162,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   // The lieutenant of the main deck: his guns bear, are loaded, fall short or over, or cannot be opened (gunnery.md, section 8).
   GunsBear: "deck-lieutenant", GunsLoaded: "deck-lieutenant", LaidOff: "deck-lieutenant", PortsAwash: "deck-lieutenant",
   BroadsideFell: "deck-lieutenant",
+  MarinesOpen: "first-lieutenant",
   Ruled: "umpire",
   // The convoy (the-first-command.md): the officer of the watch sees what the French do; the first lieutenant has the prizes.
   EscortAlerted: "officer-of-the-watch", MerchantCloses: "officer-of-the-watch", MerchantsComeToUs: "master", MerchantAlarmSeen: "lookout", MerchantTakesCover: "officer-of-the-watch", MerchantStandsOn: "first-lieutenant", CheerDone: "first-lieutenant", SlackEnded: "master", GunsHolding: "first-lieutenant", EscortSignal: "lookout", ConsortSignalSeen: "officer-of-the-watch", PrivateSignal: "signal-midshipman", GunsClear: "first-lieutenant", MerchantRuns: "officer-of-the-watch", StruckRuns: "lookout", StruckLeftBehind: "first-lieutenant",

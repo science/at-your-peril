@@ -164,17 +164,22 @@ export function untold(v: Vessel, pred: (f: Finding) => boolean): boolean {
   return (v.rulings?.found ?? []).some(pred);
 }
 
+/** So many men struck: each killed or wounded, by her own dice, so that the umpires' are not moved. */
+export function noteStruck(world: World, v: Vessel, men: number): void {
+  const r = casualtiesOf(v), dice = ((world.casualtyDice ??= {})[v.id] ??= new Rng(seedFor(world.rng, `${v.id}:casualties`)));
+  const share = KILLED_SHARE - (v === world.ships[0] ? (world.skills?.surgeon ?? 0) * SURGEON_STEP : 0);
+  for (let i = 0; i < men; i++) {
+    if (dice.next() < share) r.killed = (r.killed ?? 0) + 1;
+    else r.wounded = (r.wounded ?? 0) + 1;
+  }
+  if (men > 0) r.harmed = world.t;
+}
+
 /** The rulings just made on her, noted as findings to be told. */
 export function noteFindings(world: World, v: Vessel, rulings: readonly Ruling[]): void {
   const r = casualtiesOf(v);
   for (const f of findingsOf(v.cls, rulings)) (r.found ??= []).push({ ...f, due: world.t + f.after });
-  // Each man struck killed or wounded, by her own dice, so that the umpires' are not moved.
-  const dice = ((world.casualtyDice ??= {})[v.id] ??= new Rng(seedFor(world.rng, `${v.id}:casualties`)));
-  const share = KILLED_SHARE - (v === world.ships[0] ? (world.skills?.surgeon ?? 0) * SURGEON_STEP : 0);
-  for (const x of rulings) for (let i = 0; i < x.men; i++) {
-    if (dice.next() < share) r.killed = (r.killed ?? 0) + 1;
-    else r.wounded = (r.wounded ?? 0) + 1;
-  }
+  noteStruck(world, v, rulings.reduce((n, x) => n + x.men, 0));
   // The holes she has taken, and whether the carpenter can come at each (water.ts): told with his finding.
   const holes = noteHoles(world, v, r, rulings.filter((x) => x.leak));
   const leaks = (r.found ?? []).filter((f) => f.what === "leak" && f.due === world.t + CARPENTER_S && f.unreachable === undefined);

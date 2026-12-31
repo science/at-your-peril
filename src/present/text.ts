@@ -704,6 +704,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const shot = d.shot === "mixed" ? "" : ` with ${SHOT_NAMES[d.shot as ShotKind]}`;
       return d.side === "both" ? `Guns loaded${shot}, sir.` : `${cap(String(d.side))} guns loaded${shot}, sir.`;
     }
+    case "MarinesOpen": return d.ours ? "The marines have opened on her, sir." : `Their marines are firing at us from the ${d.name}, sir.`;
     case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
     case "SweepsOut": return `${d.manned === "half" ? "Half the sweeps out and manned, sir." : "Sweeps out and manned, sir."}${d.lying ? " They'll hold her where she is till you've a course or a distance for them." : ""}`;
     case "HelmDown": return helmDownWords(world, d);

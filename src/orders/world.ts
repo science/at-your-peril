@@ -15,6 +15,7 @@ import { groundTold, stepRoundUp } from "./round-up.ts";
 import { lieOnOars, runToStop, stepSweeps, STOPPED, type SweepsAt, type SweepsReady } from "./sweeps.ts";
 import { stepNerve } from "./nerve.ts";
 import { stepRemedies, type Remedies } from "./remedies.ts";
+import { stepMusketry, type Musketry } from "./musketry.ts";
 import { solid, stepSolids, type Met, type Solids } from "./solids.ts";
 import { stepCatches, stepHolds, type Holds } from "./holds.ts";
 import { stepDisguise, type Disguise } from "./disguise.ts";
@@ -242,6 +243,8 @@ export interface World {
   nerveDice?: Record<string, Rng>;
   /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */
   casualtyDice?: Record<string, Rng>;
+  /** With `boarding`: the marines' muskets between ships, and who has opened on whom (musketry.ts). */
+  musketry?: Musketry;
   /**
    * Our people the level names (T49): the career's officers ("Mr Robert Ashby", "Mr Ashby"), each by his post. Absent
    * where the level names none (working up's Apollo): there the officers speak by their posts alone.
@@ -978,6 +981,7 @@ export function stepWorld(world: World): GameEvent[] {
   const ruled = stepRulings(world, shot);
   events.push(...ruled.ours);
   for (const [id, list] of ruled.aboard) aboard.get(id)?.push(...list);
+  if (world.boarding) events.push(...stepMusketry(world, DT)); // the marines' muskets (musketry.ts)
   // Each ship's people at quarters: worn by their losses, broken at a shock (--nerve; the-ships-company-plan.md, K2).
   if (world.nerve) { events.push(...stepNerve(world)); stepRemedies(world); }
   // A disguise under false colours (T120): the cheering kept up too long, the slack ship ended by sail made.

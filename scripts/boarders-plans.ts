@@ -4,7 +4,7 @@
  *   npx tsx scripts/boarders-plans.ts [--seeds 60] [--repel] [--only words]     --repel: the French brig boards us (B2); --only: the plans whose names have those words
  */
 import { boardersLevel } from "../src/cli/boarders-level.ts";
-import { bandState, callBand, cutClear, rally, wholeCost, grapeAt, keepFast, lieDown, musketsAt, overThere, post, pressedAt, recallAll, seenIn, sendBand, stepBoarding, toSend } from "../src/orders/boarding.ts";
+import { bandState, callBand, cutClear, rally, wholeCost, grapeAt, keepFast, lieDown, marinesAloft, musketsAt, overThere, post, pressedAt, recallAll, seenIn, sendBand, stepBoarding, toSend } from "../src/orders/boarding.ts";
 import { partyBy } from "../src/orders/deck-fight.ts";
 import { createCaptain } from "../src/orders/captain.ts";
 import { ours, stepWorld, type World } from "../src/orders/world.ts";
@@ -24,6 +24,9 @@ const PLANS: Record<string, Plan> = {
     if (once(k, "grape", s)) { grapeAt(w, "quarterdeck"); musketsAt(w, "quarterdeck"); } if (s === 60) { callBand(w, "first"); callBand(w, "second"); lieDown(w, true); }
     if (ready(w, "first") && ready(w, "second") && (softened(w) || s > 900) && once(k, "go", s)) { sendBand(w, "first"); sendBand(w, "second", "forecastle"); } fast(w);
   },
+  "after grape, marines aloft": (w, s, k) => { if (once(k, "tops", s)) marinesAloft(w); PLANS["after grape"]!(w, s, k); },
+  "after grape, at her officers": (w, s, k) => { PLANS["after grape"]!(w, s, k); if (once(k, "officers", s)) musketsAt(w, "quarterdeck", true); },
+  "muskets alone, from the tops": (w, s, k) => { if (once(k, "tops", s)) { marinesAloft(w); musketsAt(w, "quarterdeck"); } fast(w); },
   "at once, rallied and again": (w, s, k) => { PLANS["at once"]!(w, s, k); again(w, s, k); },
   "after grape, rallied and again": (w, s, k) => { PLANS["after grape"]!(w, s, k); again(w, s, k); },
   "beaten, then cut clear": (w, s, k) => { PLANS["at once"]!(w, s, k); if (k.go !== undefined && s > k.go + 60 && !overThere(w.handToHand!.fight) && !partyBy(w.handToHand!.fight, "first")?.crossing && once(k, "cut", s)) { cutClear(w); cutClear(w); } },
@@ -78,5 +81,5 @@ for (const [name, plan] of Object.entries(repel ? REPEL : PLANS)) {
     killed += c.killed; down += c.killed + c.wounded; hers += c.hersDown; mins += (w.t - t0) / 60; taken += c.taken;
   }
   const av = (x: number) => (x / seeds).toFixed(0).padStart(3);
-  console.log(`${name.padEnd(30)} ${Object.entries(ends).map(([k, v]) => `${k} ${Math.round((100 * v) / seeds)}`).join(", ").padEnd(40)} of 100; ours down ${av(down)} (killed ${av(killed)}, taken ${av(taken)}), hers down in all ${av(hers)}; ${av(mins)} min${atGuns ? `; to the guns in ${Math.round((100 * atGuns) / seeds)}` : ""}${repel ? "" : `; a rush beaten in ${beaten}, ${eager} of them by an eager captain, and followed back in ${followed}`}`);
+  console.log(`${name.padEnd(32)} ${Object.entries(ends).map(([k, v]) => `${k} ${Math.round((100 * v) / seeds)}`).join(", ").padEnd(40)} of 100; ours down ${av(down)} (killed ${av(killed)}, taken ${av(taken)}), hers down in all ${av(hers)}; ${av(mins)} min${atGuns ? `; to the guns in ${Math.round((100 * atGuns) / seeds)}` : ""}${repel ? "" : `; a rush beaten in ${beaten}, ${eager} of them by an eager captain, and followed back in ${followed}`}`);
 }
