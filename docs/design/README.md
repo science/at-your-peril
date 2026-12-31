@@ -23,3 +23,4 @@
 | `mission-2-scene-by-scene.md` | Mission 2 as narrowed, scene by scene (2026-12-28): where each is, its choices and what they change, its pictures and its faults, for the user to settle script and pictures from |
 | `night-pictures.md` | The pictures still wanted for mission 2 (2026-12-30): Mr Rennie and Mr Lisle at breakfast, the wounded, Jersey, the end; storyboard, inventory of shots, the new people, what one night can make, and where they are shown |
 | `mission-2-joined.md` | Mission 2 joined into the career (the user's direction 2026-12-17): the landing night, the week day by day with the raid and the anchorage played when chosen, the pickup, and the mission's outcome |
+| `sharing-the-game.md` | How others can play the game (a study for decision, 2026-12-30): the whole game in the browser with no server, tried and measured; hosts, costs, licences, what the repository shows, what playtesting needs |
