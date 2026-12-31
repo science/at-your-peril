@@ -1,11 +1,13 @@
 /** The orders of a captain with an enemy fast alongside, carried out and answered (docs/design/boarding-while-fighting.md, B1; orders/boarding.ts). */
 import type { DeckFightIntent, DeckIntent } from "../orders/directive.ts";
-import { bandState, bestGrape, callBand, cutClear, grapeAt, holdOn, hurtThere, keepFast, LEADS, lieDown, marinesAloft, musketsAt, post, pressedAt, rally, recallAll, sendBand, sendMarines, strikeToHer, toSend, type Band } from "../orders/boarding.ts";
+import { bandState, bestGrape, callBand, cutClear, grapeAt, holdOn, hurtThere, keepFast, leadOf, LEADS, lieDown, marinesAloft, musketsAt, post, pressedAt, rally, recallAll, sendBand, sendMarines, strikeToHer, toSend, type Band } from "../orders/boarding.ts";
+import { tellOffToRepel } from "../orders/laying-on.ts";
 import type { World } from "../orders/world.ts";
 import { grapeWords, howWords, sendWords } from "../present/boarding-words.ts";
 import { countWords } from "../core/words.ts";
 import { spoken, type Speaker } from "../present/speaker.ts";
 
+const cap = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 const say = (words: string, who: Speaker = "first-lieutenant") => [spoken(who, words)];
 
 /** What an order that has its own meaning elsewhere is, with a ship fast alongside: "fire" is the grape, "boarders away" is this. Null for those it leaves alone. */
@@ -21,9 +23,25 @@ function meantHere(o: DeckIntent): DeckFightIntent | null {
   }
 }
 
+const LEAD = "Mr Lisle has the boarders, sir, and he'd take it hard. And somebody must be on this deck to say when they're to come back. (boarders away)";
+/** In an open-sea fight, with the ships at their guns: who is to board, or to repel boarders, is told off beforehand, and stays at the guns till she touches. */
+function beforeSheIsFast(world: World, o: DeckIntent): string[] | null {
+  const band: Band = o.kind === "deck-fight" && o.who === "second" ? "second" : "first", b = world.handToHand!, who = cap(leadOf(b, band));
+  const repels = o.kind === "repel-boarders" || (o.kind === "deck-fight" && o.what === "post");
+  if (o.kind === "deck-fight" && o.what === "lead") return say(LEAD.replace(" (boarders away)", ""));
+  if (!repels && o.kind !== "boarders" && !(o.kind === "deck-fight" && (o.what === "stand-by" || o.what === "away"))) return null;
+  const away = (o.kind === "boarders" && o.what === "away") || (o.kind === "deck-fight" && o.what === "away"), more = away ? " But we're not alongside her, sir. (lay her aboard)" : "";
+  switch (repels ? tellOffToRepel(world) : callBand(world, band)) {
+    case "called": return say(repels ? `Pikes and cutlasses to the guns, there! ${who}'s people are told off for it, sir, two men from every gun and some of the topmen. They'll go wherever she touches us.` : `${band === "first" ? "Boarders! Two men from every gun, and the topmen," : "The boatswain's people"} are told off for it, sir. They'll stay at their stations till we touch her.${more}`);
+    case "coming": case "ready": return say(`${who}'s people are told off already, sir${repels ? ", and will go wherever she touches us" : ""}.${more}`);
+    case "none": return say("There are no more hands to call, sir.");
+  }
+}
+
 /** Null when it is not an order of this kind, or there is no ship alongside. */
 export function deckFightAnswer(world: World, order: DeckIntent): string[] | null {
   const b = world.handToHand;
+  if (b?.open && b.guns !== undefined && !b.ended) { const x = beforeSheIsFast(world, order); if (x) return x; }
   if (b?.guns !== undefined && !b.ended) return order.kind === "deck-fight" ? say("She's clear of us, sir. It's the guns now.") : null;
   if (!b) return order.kind === "deck-fight" ? say("There's no enemy fast alongside, sir.") : null;
   if (order.kind === "repel-boarders") order = { kind: "deck-fight", what: "post" };
@@ -90,7 +108,7 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
     // falls through never
     case "how": return say(howWords(world));
     // The captain leads nobody over yet: the plan's question 1 is the user's.
-    case "lead": return say("Mr Lisle has the boarders, sir, and he'd take it hard. And somebody must be on this deck to say when they're to come back. (boarders away)");
+    case "lead": return say(LEAD);
     case "keep-fast": switch (keepFast(world)) {
       case "passing": return say("Mr Coombe's mates are passing another lashing, sir. It'll take them a minute or more.");
       case "already": return say("They're passing one now, sir.");

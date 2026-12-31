@@ -53,6 +53,11 @@ export function toldByTheFight(world: World, e: { type: string; data?: Record<st
 export function makeFast(world: World, b: HandToHand): void {
   const me = ours(world), v = enemyOf(world, b);
   lashNow(world, b.repels ? v : me, b.repels ? me : v, 2);
+  adopt(world, b);
+}
+
+/** The fight on deck goes by whatever ropes there are. */
+export function adopt(world: World, b: HandToHand): void {
   b.ropes = { names: {}, filled: {} };
   b.fight.roped = true;
   names(world, b);

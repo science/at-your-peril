@@ -359,7 +359,7 @@ export type HoldAnswer = { ok: true; at?: PlaceOn } | { ok: false; why: "none ne
 const stations = (v: Vessel): number[] => [0.36 * v.cls.hull.lwl, 0, -0.36 * v.cls.hull.lwl];
 
 /** Her half-breadth so far forward of midships (m), from her outline. */
-function halfBreadth(v: Vessel, x: number): number {
+export function halfBreadth(v: Vessel, x: number): number {
   const o = hullShape(v.cls).body;
   let y = 0;
   o.forEach(([ax, ay], i) => {
@@ -370,7 +370,7 @@ function halfBreadth(v: Vessel, x: number): number {
 }
 
 /** The place of a ship's side nearest to a point, and how far (m). */
-function nearestSide(v: Vessel, p: { x: number; y: number }): { at: { x: number; y: number }; far: number } {
+export function nearestSide(v: Vessel, p: { x: number; y: number }): { at: { x: number; y: number }; far: number } {
   const o = hullPolygon(v.cls.hull.lwl, v.cls.hull.beam, v.ship);
   let at = o[0]!, far = Infinity;
   o.forEach((a, i) => {

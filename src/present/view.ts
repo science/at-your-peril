@@ -250,6 +250,9 @@ export function layAboardPlan(world: World, task: AlongsideTask, named: boolean)
   return `She's to windward of us: I'll take her lee side${way.startsWith("I'll ") ? `, and ${way.slice(5)}` : `; ${way}`}.`;
 }
 
+/** The part of an enemy he is to lay us against, if it was named. */
+export const boardAtWords = (at: "quarter" | "waist" | "bow" | undefined): string => (at === "waist" ? " amidships" : at ? ` on the ${at}` : "");
+
 /** What the master is about, laying her aboard: the stage and where the frigate lies, as `status` shows it. */
 export function alongsideWords(task: AlongsideTask, ship: ShipState): string {
   const st = alongsideStage(task, ship), side = task.side;
@@ -565,7 +568,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "make-for": return `make for ${spec.name}`;
     case "chase": return spec.how === "intercept" ? `intercept ${spec.name}` : spec.how === "rake" ? `cross ${possessive(spec.name)} stern and rake her` : `make for ${spec.name}`;
     case "bring-to": return `bring to by ${spec.name}`;
-    case "lay-aboard": return `lay ${spec.name} aboard${spec.side ? `, on her ${spec.side} side` : ""}`;
+    case "lay-aboard": return `lay ${spec.name} aboard${boardAtWords(spec.at)}${spec.side ? `, on her ${spec.side} side` : ""}`;
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
     case "guns": return `run out the ${spec.side} guns${spec.then === "as-they-bear" ? " and fire as they bear" : spec.then === "broadside" ? " and fire a broadside" : spec.then === "by-broadside" ? " and fire by broadsides" : spec.then === "held" ? " and hold them for your word" : ""}`;
     case "cease-fire": return "cease firing";

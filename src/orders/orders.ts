@@ -14,7 +14,7 @@ import { orderSweeps, sweepsOut } from "./sweeps.ts";
 import { orderedPlace, placeTarget } from "./level-orders.ts";
 import { leeRoomPoint } from "./pilotage.ts";
 import { wayLaid } from "./tide-set.ts";
-import { CROSS_ASTERN, layAboard, type AlongsideTask } from "../crew/alongside.ts";
+import { CROSS_ASTERN, layAboard, boardAbaft, type AlongsideTask } from "../crew/alongside.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import { norm180, toDeg, toRad } from "../core/angles.ts";
@@ -34,6 +34,7 @@ import { NoWater, shoalRoute } from "./shoal-route.ts";
 import { chaseLeg, fromHer, quarryOf } from "./chase.ts";
 import { orderRepair } from "./repairs.ts";
 import { boardingQuarry, hailToSteady, struckVessel } from "./board-prize.ts";
+import { openEnemy } from "./laying-on.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
 import { easySail, effectiveSailArea, isSet, isSpilled } from "../ship/ship.ts";
 /** Standing off a danger, he makes sail when the plan she will bear spreads this much more than she has. */
@@ -395,7 +396,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       const struck = v === ours(world) ? struckVessel(world, o.id) : undefined;
       if (struck && world.boardPrize?.target !== struck.id) hailToSteady(world, struck);
       const q = struck ? boardingQuarry(world, o.id)! : o;
-      layAboard(crew, q.id, targetOf(q), spec.side ?? sideToLay(q, env.wind.dir, ship).side, cls.hull.beam / 2, stationLimits(world, v, q.heading));
+      layAboard(crew, q.id, targetOf(q), spec.side ?? sideToLay(q, env.wind.dir, ship).side, cls.hull.beam / 2, stationLimits(world, v, q.heading), openEnemy(world, o.id) ? { abaft: boardAbaft(spec.at ?? "quarter", o.id === ours(world).id ? ours(world).cls.hull.lwl : cls.hull.lwl) } : undefined);
       break;
     }
     case "match-course":

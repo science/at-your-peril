@@ -7,7 +7,8 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import type { HandToHand } from "./boarding.ts";
 import { captainOf, createCaptain } from "./captain.ts";
-import { rulingsOf } from "./rulings.ts";
+import { gunsAgain } from "./laying-on.ts";
+import { menOut, rulingsOf } from "./rulings.ts";
 import { toldOf } from "./strike.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
@@ -15,14 +16,16 @@ import { ours, type Vessel, type World } from "./world.ts";
 export const GUNS_AT = 30;
 /** She is away when she is so far off (m), or it has gone on so long (s). ESTIMATES. */
 export const AWAY = 1.5 * NAUTICAL_MILE, LONG_S = 3600;
+/** The same in a fight that began at the guns, where there is a whole day for it: out of sight of each other's intentions, or four hours. ESTIMATES. */
+const OPEN_AWAY = 4 * NAUTICAL_MILE, OPEN_LONG_S = 4 * 3600;
 
-/** So many of her people out of action, spread over her quarter bill as they stood. */
+/** So many of her people out of action in all: those the guns had not put out already are spread over her quarter bill as it stood. */
 function lose(v: Vessel, n: number): void {
-  const bill = billFor(v.cls).groups, all = bill.reduce((s, g) => s + g.men, 0), r = rulingsOf(v);
-  let left = Math.min(n, all);
+  const r = rulingsOf(v), bill = billFor(v.cls).groups, up = bill.map((g) => g.men - (r.out[g.id] ?? 0)), all = up.reduce((s, m) => s + m, 0), more = Math.min(all, Math.max(0, n - menOut(v)));
+  let left = more;
   for (const [i, g] of bill.entries()) {
-    const share = i === bill.length - 1 ? left : Math.min(left, Math.round((n * g.men) / all));
-    r.out[g.id] = Math.min(g.men, Math.max(r.out[g.id] ?? 0, share));
+    const share = Math.min(up[i]!, i === bill.length - 1 ? left : Math.min(left, Math.round((more * up[i]!) / Math.max(1, all))));
+    r.out[g.id] = (r.out[g.id] ?? 0) + share;
     left -= share;
   }
 }
@@ -41,6 +44,7 @@ export function toTheGuns(world: World, b: HandToHand): void {
   lose(me, gone("ours")); lose(v, gone("hers"));
   rulingsOf(v).real = true;
   knows(world.t, v, gone("hers") / Math.max(1, f.decks.hers.company));
+  if (b.open) { gunsAgain(world, v, b); delete world.sailedOnly; return; }
   v.officer = createCaptain(me.id, { temperament: b.careful ? "careful" : "eager" });
   delete world.sailedOnly;
   b.guns = world.t;
@@ -51,5 +55,5 @@ export function gunsEnd(world: World, b: HandToHand): NonNullable<HandToHand["en
   const v = world.ships.find((x) => x.id === b.enemy)!, me = ours(world);
   if (v.rulings?.beaten) return "struck";
   if (me.rulings?.beaten) return "lost";
-  return Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > AWAY || world.t - b.guns! > LONG_S || !captainOf(v) ? "parted" : null;
+  return Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > (b.open ? OPEN_AWAY : AWAY) || world.t - (b.open?.from ?? b.guns!) > (b.open ? OPEN_LONG_S : LONG_S) || !captainOf(v) ? "parted" : null;
 }

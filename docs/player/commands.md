@@ -1405,6 +1405,15 @@ npm start boarders -- --repel     the same, and it is she who boards you: two or
 
 On the deck page the people of both ships are drawn where they stand. See it from the side she
 lies on, or from the weather shrouds (Alt+E). Red coats are yours, blue ones are her soldiers.
+
+npm start hand-to-hand     the whole of it, from half a mile in the open sea: a brig of your own
+size, nobody hurt yet, and you may beat her with the guns or lay her aboard
+  board her on the quarter      or "amidships", or "on the bow", on whichever side you name: the
+                            master lays you against her, and grapnels are thrown as she comes in reach.
+                            "Board her" alone is on the quarter
+  stand by to board         told off now, and in the waist as you touch her
+  repel boarders            the same, for wherever she touches you
+Clear of each other again you are back at the guns, and may board her a second time.
 More: docs/player/boarders.md
 ```
 

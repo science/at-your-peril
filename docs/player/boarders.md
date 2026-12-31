@@ -57,7 +57,7 @@ While she is fast she can be neither steered nor sailed.
 - **Meet them.** A bold captain sends his people after yours. `First party to the waist`, or whoever you are told can be sent.
 - **Rally, and go again.** `Rally the boarders` puts what is left of both parties together, makes them up from the braces and the guns, and finds somebody to lead them if Mr Lisle is down. It takes a minute, and the guns are slower for it. The men who have been across are still tired.
 - **Give her more grape first.** They have crowded to the rail to beat you, and that is what grape is for.
-- **Be rid of her.** `Cut her clear`. Your people cut everything that holds her, and your topsails are filled, for two ships that lie to do not drift apart. It takes about four minutes. The ship to leeward gets clear most easily. Then, when there are some thirty yards between you the great guns can be used again. She has a captain, and he will use his. You cannot lay her aboard a second time.
+- **Be rid of her.** `Cut her clear`. Your people cut everything that holds her, and your topsails are filled, for two ships that lie to do not drift apart. It takes about four minutes. The ship to leeward gets clear most easily. Then, when there are some thirty yards between you the great guns can be used again. She has a captain, and he will use his. In these two levels you cannot lay her aboard a second time; in the open-sea fight below you can.
 - **Your hurt.** People who are called back in time bring their wounded with them. Those who break and run do not. The wounded who lie in her go with her if she gets away.
 
 ## When she boards you
@@ -74,5 +74,18 @@ She will lie along your larboard side, a third of a length astern. Her gangway m
 - **When they go back over the rail** they are in a crowd and out of breath. `Boarders away` then follows them. Or stay where you are, and before long her captain will most likely cut himself clear.
 
 In the first level it can happen to you too. If your own rush is beaten, a bold captain may send his people back over the gangway after yours.
+
+## From the beginning, in the open sea
+
+`npm start hand-to-hand` begins at half a mile, with nobody hurt. The *Hermine* is your own size. You may beat her with the guns, lay her aboard, or do the one and then the other.
+
+- **`Board her on the quarter`** (or `amidships`, or `on the bow`; on the `larboard` or the `lee` side of her, if you care which) gives the master the ship. He comes up from astern, ranges up at her speed and runs our side in against hers. The boatswain's people throw grapnels as soon as she is in reach, and pass a lashing when she touches. `Board her` with nothing more is on the quarter.
+- **Where you lie decides who can get across.** On her quarter your gangway meets her quarterdeck, and few of her guns bear on you as you come. Amidships it is waist to waist. On her bow it is your own quarterdeck that lies against her waist, and that way is as wide for her people as for yours. Mr Ashby says how you lie as she is made fast.
+- **She has something to say to it.** She is as fast as you are, and she turns. While you chase her stern your broadside does not bear, and hers may. A ship with her braces cut or a mast gone is easier to catch.
+- **`Stand by to board`** and **`repel boarders`** may be said beforehand. The men are told off and stay at their guns, and are up as the ships touch.
+- **`Load with grape`** before you touch her, and it goes into the people who are waiting for you.
+- **Clear of each other again,** the guns are the guns, with whoever is left to serve them, and `board her` may be tried a second time. An officer who fell leading the boarders does not lead them again.
+
+## The end of it
 
 It ends when one side has the other's deck, when one of you strikes, or, after you have parted, when she has got a mile and a half away or an hour has gone. Then you are told what it cost.

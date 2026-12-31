@@ -94,7 +94,8 @@ export type Intent =
   | { kind: "bring-to"; target: string }
   /** Lay her aboard a vessel under way: "lay her aboard", "lay alongside the hoy, larboard side to". */
   /** `side` is the side of HER the ship is laid on; `of`, that side named by the wind ("on her weather side"), settled when compiled. */
-  | { kind: "lay-aboard"; target: string; side?: Hand; of?: "lee" | "weather" }
+  /** `at`: the part of an enemy to be boarded (laying-on.ts). */
+  | { kind: "lay-aboard"; target: string; side?: Hand; of?: "lee" | "weather"; at?: "quarter" | "waist" | "bow" }
   /**
    * Keep station on a vessel: "match speed with the hoy", "keep station two cables astern of her",
    * "close on the hoy at a knot until a cable off", "separate from her until three cables off".

@@ -157,7 +157,7 @@ import { followsRun, keepOnAnswer } from "../present/keep-on-words.ts";
 import { heaveToWarning, roundUpAnswer } from "../present/coming-to-words.ts";
 import { rowThen } from "../orders/sweeps-moves.ts";
 import { rowedAnswer, sweepsAnswer } from "../present/sweeps-words.ts";
-import { AGROUND, AT_ANCHOR, agoWords, canvasOut, declinedWords, describeOrder, forWords, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
+import { AGROUND, AT_ANCHOR, agoWords, canvasOut, declinedWords, describeOrder, forWords, boardAtWords, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
 import { CLEAR_FOR_ACTION, enemyInSight } from "../orders/quarters.ts";
@@ -3156,7 +3156,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
       const struck = struckVessel(world, spec.target);
       // He says plainly why she makes sail (T62: the user could not tell whether she was fighting on while struck).
       const hail = struck ? ` I've hailed her to keep way on under her ${steadySail(struck.cls)}, sir, steering ${compassName(steadyCourse(world))}, so we can range up on her. She's struck, and doing as she's bid.` : "";
-      return `Lay ${spec.name} aboard, aye aye, sir.${hail}${task?.kind === "alongside" ? ` ${layAboardPlan(world, task, spec.side !== undefined)}` : ""}`;
+      return `Lay ${spec.name} aboard${boardAtWords(spec.at)}, aye aye, sir.${hail}${task?.kind === "alongside" ? ` ${layAboardPlan(world, task, spec.side !== undefined)}` : ""}`;
     }
     case "shiver": return spec.groups.length === 1 && spec.groups[0] === "spanker" ? `Brail up ${spec.name}, aye aye, sir.` : `Shiver ${spec.name}, aye aye, sir.`;
     case "keep-station": case "match-course": case "keep-speed": {

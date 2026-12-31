@@ -46,6 +46,8 @@ export interface AlongsideTask {
   t: number;
   /** Reported alongside (once). */
   reported: boolean;
+  /** She is an enemy, to be boarded: he runs our side in against hers and keeps it there, our middle so far abaft hers (m; less than 0, before it). */
+  board?: { abaft: number };
   /** Half the frigate's own beam (m). */
   ownHalfBeam: number;
   /** The side he means to lie on is her weather side (set each step). */
@@ -88,6 +90,8 @@ const SPILL_WEATHER: Spill = [
   { group: "mizzen", mode: "aback" },
 ];
 const GAP = 2; // m: rail to rail he aims for
+/** Boarding an enemy he steers for a place this far inside her side, so that he goes on pressing in when they touch (m). ESTIMATE. */
+const PRESS = 1.5;
 const ABAFT = 3; // m: the frigate's middle this far abaft hers ("exactly a-breast or a little abaft", Steel p. 340)
 const ABREAST = 6; // m: within this of his place fore and aft, he closes her side
 const STAND_OFF = 15, STAND_OFF_AHEAD = 60;
@@ -118,23 +122,28 @@ const CLOSE_GAP = 4, CLOSE_AT = 10, CLOSE_KN = 0.5; // alongside: within 4 m rai
 /** The most he wants over her speed while ranging up, and so the speed he chases at when he has to make sail for it (kn). */
 const RANGE_UP_KN = 1.5;
 
-export function layAboard(crew: CrewState, vessel: string, target: AlongsideTask["target"], side: Hand, ownHalfBeam: number, limits: KeepLimits | null = null): void {
+/** Where an enemy is boarded, and how far our middle lies abaft hers for it (m, of a brig; by her length in others): our waist against her quarterdeck, or her waist, or our quarter against her waist. */
+export type BoardAt = "quarter" | "waist" | "bow";
+const BOARD_AT: Readonly<Record<BoardAt, number>> = { quarter: 0.38, waist: 0, bow: -0.38 };
+export const boardAbaft = (at: BoardAt, lwl: number): number => BOARD_AT[at] * lwl;
+
+export function layAboard(crew: CrewState, vessel: string, target: AlongsideTask["target"], side: Hand, ownHalfBeam: number, limits: KeepLimits | null = null, board?: AlongsideTask["board"]): void {
   crew.route = null;
-  crew.task = { kind: "alongside", vessel, target, side, keeper: createKeeper(SPILL_LEE, READY), limits, near: false, t: 0, reported: false, ownHalfBeam, phase: null, said: [], crossed: false };
+  crew.task = { kind: "alongside", vessel, target, side, keeper: createKeeper(SPILL_LEE, READY), limits, near: false, t: 0, reported: false, ownHalfBeam, phase: null, said: [], crossed: false, ...(board ? { board } : {}) };
 }
 
 /** Where the frigate lies from her, and the point he steers for. */
-function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "windward">, ship: ShipState) {
+function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "windward" | "board">, ship: ShipState) {
   const halfBeam = task.ownHalfBeam;
   const h = task.target, H = (h.heading * Math.PI) / 180;
   const f = { x: Maths.sin(H), y: Maths.cos(H) }, r = { x: Maths.cos(H), y: -Maths.sin(H) }; // her forward and her starboard
   const s = task.side === "starboard" ? 1 : -1;
-  const off = halfBeam + h.halfBeam + GAP;
+  const off = halfBeam + h.halfBeam + (task.board ? -PRESS : GAP);
   // Where the frigate lies from her: ahead (+) or astern, and to her starboard (+) or larboard.
   const fx = (ship.x - h.x) * f.x + (ship.y - h.y) * f.y, fy = (ship.x - h.x) * r.x + (ship.y - h.y) * r.y;
   // On the wrong side of her: he makes for a point well astern of her on the right side, crossing her wake clear of her stern.
   const wrongSide = Math.sign(fy) !== s;
-  const back = wrongSide ? CROSS_ASTERN : ABAFT;
+  const back = wrongSide ? CROSS_ASTERN : task.board?.abaft ?? ABAFT;
   const place = { x: h.x + r.x * s * off - f.x * back, y: h.y + r.y * s * off - f.y * back };
   const toPlace = { x: place.x - ship.x, y: place.y - ship.y };
   const along = toPlace.x * f.x + toPlace.y * f.y; // + : her place abreast lies ahead of the frigate
@@ -153,9 +162,9 @@ function lie(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "wind
 }
 
 /** The stage he is at, from where the frigate lies by her now. */
-export function alongsideStage(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "reported" | "windward">, ship: ShipState): AlongsideStage {
+export function alongsideStage(task: Pick<AlongsideTask, "target" | "side" | "ownHalfBeam" | "reported" | "windward" | "board">, ship: ShipState): AlongsideStage {
   const g = lie(task, ship);
-  const astern = -g.fx - ABAFT; // behind his place abreast of her, whichever side the frigate is on
+  const astern = -g.fx - (task.board?.abaft ?? ABAFT); // behind his place abreast of her, whichever side the frigate is on
   const gap = Math.abs(g.fy) - task.ownHalfBeam - g.h.halfBeam;
   const range = Maths.hypot(ship.x - g.h.x, ship.y - g.h.y);
   const phase: AlongsidePhase = g.dist > FAR ? "chasing"

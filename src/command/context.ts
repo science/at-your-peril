@@ -45,6 +45,8 @@ export interface MarkRef {
 export interface ParseContext {
   /** An enemy is fast alongside and fighting (boarding.ts): the orders of that are read first (boarding-orders.ts). */
   fast?: true;
+  /** An enemy who may be laid aboard while she fights, and is not fast yet (laying-on.ts): "board her on the quarter" is an order to the master. */
+  foe?: string;
   /** And it is she who boards us: "to the quarterdeck" is ours. */
   repels?: true;
   /** A party to be landed or taken off by the orders in hand, done or not (T218): "take them in" is the boat's, "home" is out to sea. */
@@ -192,6 +194,7 @@ export function contextFor(world: World): ParseContext {
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
   // The passengers ashore, the boat's work is the men to be brought off (ferry.ts).
   if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place && !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship") ? "take-off" : world.service.how ?? "land";
+  if (world.handToHand?.open && !world.handToHand.ended && !ctx.fast && !fighting(world) && marks.some((m) => m.id === world.handToHand!.enemy)) ctx.foe = ctx.quarry = world.handToHand.enemy;
   if (fighting(world)) { ctx.fast = true; if (world.handToHand!.repels || ourDeckIsTheirs(world)) ctx.repels = true; }
   if (soldiersOf(world) && ferryLeft(world) > 0) ctx.soldiers = true;
   const guide = world.channel?.guide;

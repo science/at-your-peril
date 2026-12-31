@@ -17,10 +17,11 @@ import {
 import {
   drawPlan, followers, FOLLOWS_S, gathersAt, planned, standsStill, STILL_S, stepAttack, THEIR_BOARDERS, THEIR_SOLDIERS, type HerAttack,
 } from "./her-boarders.ts";
-import { BEATEN_MEN } from "./rulings.ts";
+import { BEATEN_MEN, menOut } from "./rulings.ts";
 import { MOST_MEN, RESOLVE } from "./strike.ts";
 import { GUNS_AT, gunsEnd, toTheGuns } from "./boarding-guns.ts";
 import { cutHer, holdHer, makeFast, stepRopes, type Ropes } from "./boarding-ropes.ts";
+import { passTheFirst, stepLayingOn, type OpenFight } from "./laying-on.ts";
 import { gapBetween } from "./solids.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type World } from "./world.ts";
@@ -84,6 +85,8 @@ export interface HandToHand {
   ropes?: Ropes;
   /** The ships are apart and at the great guns, since when. */
   guns?: number;
+ /** It began at the guns, and may go back to them and come alongside again (laying-on.ts). */
+  open?: OpenFight;
   ended?: { how: "carried" | "struck" | "parted" | "lost"; t: number };
 }
 
@@ -114,6 +117,8 @@ export interface BoardingSetup {
   hers: { company: number; down: number; temper: Temper; beam: number; soldiers: number };
   careful: boolean;
   lies: HandToHand["lies"];
+  /** The ways across, if she lies otherwise than in the two levels. */
+  ways?: readonly Way[];
 }
 
 /** So many at the most, and never more than half her soldiers. */
@@ -146,7 +151,7 @@ export function beginBoarding(world: World, s: BoardingSetup): HandToHand {
   fight.onward = true;
   // What he will bear with nobody aboard him is what he will bear at the guns.
   fight.bears = { hers: Math.min(MOST_MEN, BEATEN_MEN * RESOLVE[s.careful ? "careful" : "eager"]) };
-  if (s.repels) sheBoards(b, s, rng);
+  if (s.repels) sheBoards(b, s, rng); else if (s.ways) laidOut(fight, s.ways);
   // Her soldiers in her tops from the first, if he is a careful man (B5).
   const soldiery = partyBy(fight, s.repels ? THEIR_SOLDIERS : "their soldiers");
   const up = s.careful && soldiery ? Math.min(IN_HER_TOPS, Math.floor(soldiery.men * TOPS.share)) : 0;
@@ -155,16 +160,24 @@ export function beginBoarding(world: World, s: BoardingSetup): HandToHand {
   return b;
 }
 
+/** The ways across as she lies, and each ship's guns laid on what is before them: those in the waist at the first way, those further forward at the next. */
+function laidOut(f: DeckFight, ways: readonly Way[]): void {
+  f.ways = ways.map((x) => ({ ...x }));
+  const [first, next] = [ways[0]!, ways[1] ?? ways[0]!];
+  f.guns.forEach((g) => { const w = /-(?:waist|aft)$/.test(g.id) ? first : next; g.bears = g.side === "ours" ? { deck: "hers", place: w.hers } : { deck: "ours", place: w.ours }; });
+}
+
 /** Her decks and ours laid out for her attack: her boarders and soldiers where they gather, her guns and ours by how she will lie. */
 function sheBoards(b: HandToHand, s: BoardingSetup, rng: Rng): void {
   const f = b.fight, plan = drawPlan(rng) as "together" | "two-ends" | "forward", fit = s.hers.company - s.hers.down, share = fit / s.hers.company;
-  f.ways = HER_WAYS.map((x) => ({ ...x }));
   f.lashedAt = { fore: "forecastle", after: "waist" };
   f.cuts = "not";
   b.repels = true;
-  b.attack = planned(plan, 0);
+  const ways = s.ways ?? HER_WAYS;
+  f.ways = ways.map((x) => ({ ...x }));
+  b.attack = planned(plan, 0, f);
   b.closes = { left: CLOSES_S, whole: CLOSES_S, from: { x: -70, y: -55 }, look: rng.next() >= 1 / 6 };
-  const soldiers = Math.round(s.hers.soldiers * share), boarders = Math.round(HER_BOARDERS * share), rest = fit - soldiers - boarders, aft = Math.round(rest * 0.25), fore = Math.round(rest * 0.15);
+  const soldiers = Math.round(s.hers.soldiers * share), boarders = Math.round(HER_BOARDERS * share * (s.hers.company / 150)), rest = fit - soldiers - boarders, aft = Math.round(rest * 0.25), fore = Math.round(rest * 0.15);
   const [one, two] = [gathersAt(f, b.attack.waves[0]!.to), gathersAt(f, b.attack.waves[1]!.to)];
   f.parties = f.parties.filter((p) => p.side === "ours");
   const his = (id: string, men: number, place: Place, more: Partial<Party> = {}): Party => ({
@@ -182,6 +195,7 @@ function sheBoards(b: HandToHand, s: BoardingSetup, rng: Rng): void {
     { id: "hers-waist", side: "hers", at: "waist", bears: { deck: "ours", place: "quarterdeck" }, party: "their guns' crews", need: 10, ready: 3, full: hers },
     { id: "hers-fore", side: "hers", at: "waist", bears: { deck: "ours", place: "waist" }, party: "their guns' crews", need: 10, ready: 6, full: hers },
   ];
+  laidOut(f, ways);
 }
 
 /** Our people across, by party. */
@@ -234,7 +248,9 @@ export function rally(world: World): RallyAnswer {
   return { how: "rallies", leader, men: Math.min(FULL, men + spare) };
 }
 /** Who leads a party now: whoever has been put at its head, or the officer whose party it is. */
-export const leadOf = (b: HandToHand, id: Band): string => (bandOf(b, id)?.leader?.name ?? LEADS[id]).replace(/^a /, "the ");
+/** Who takes a party when it is called: its own officer, or the next to come if he fell the last time the ships were fast. */
+const headBy = (b: HandToHand, id: Band): string => (b.open?.down?.[id] ? "a master's mate" : LEADS[id]);
+export const leadOf = (b: HandToHand, id: Band): string => (bandOf(b, id)?.leader?.name ?? headBy(b, id)).replace(/^a /, "the ");
 /** What a party is made up to. */
 export const FULL = FROM_THE_GUNS + TRIMMERS_FIRST;
 /** Hands who may be had yet: the trimmers, and half of what is at the guns. */
@@ -267,16 +283,18 @@ function forms(b: HandToHand, id: Band): Party {
   if (fromGuns) { guns!.men -= fromGuns; guns!.began -= fromGuns; }
   b.trimmers -= trims;
   const men = fromGuns + trims, p: Party = {
-    id, side: "ours", name: `${LEADS[id]}'s party`, men, began: men, lost: f.decks.ours.before / Math.max(1, f.decks.ours.company), arms: "cutlass", muskets: Math.round(men / 4), loaded: true, temper: partyBy(f, "guns")?.temper ?? PAR_TEMPER,
-    at: { deck: "ours", place: "waist" }, task: { kind: "hold" }, leader: { name: LEADS[id], up: true }, jolts: 0, tired: 0,
+    id, side: "ours", name: `${headBy(b, id)}'s party`, men, began: men, lost: f.decks.ours.before / Math.max(1, f.decks.ours.company), arms: "cutlass", muskets: Math.round(men / 4), loaded: true, temper: partyBy(f, "guns")?.temper ?? PAR_TEMPER,
+    at: { deck: "ours", place: "waist" }, task: { kind: "hold" }, leader: { name: headBy(b, id), up: true }, jolts: 0, tired: 0,
   };
   f.parties.push(p);
   return p;
 }
 
+/** The part of her at the end of the widest way over: her quarterdeck, as she lies in the first level. */
+export const widest = (b: HandToHand): Place => b.fight.ways[0]!.hers;
 /** Where they go over to: the place named, or where the gangway meets her; and where no way leads, the place beside it, from which they go on. */
 function overTo(b: HandToHand | null | undefined, at?: Place): Place {
-  const first = b?.repels ? "waist" : "quarterdeck", to = at ?? first;
+  const first = b ? widest(b) : "quarterdeck", to = at ?? first;
   return b && !waysTo(b.fight, { deck: "hers", place: to }).length ? first : to;
 }
 
@@ -387,7 +405,7 @@ export function recallAll(world: World): { over: number; stayed: number } {
 export type GrapeAnswer = "aye" | "held" | "no-bear" | "own-people" | "regardless" | "no-crews" | "nobody" | "apart";
 /** Where our guns had best be laid when no place is named: the fullest that one of them bears on. */
 export function bestGrape(b: HandToHand): Place {
-  if (!b.repels) return "quarterdeck";
+  if (!b.repels) return widest(b);
   return b.fight.guns.filter((g) => g.side === "ours").map((g) => g.bears).sort((x, y) => sideIn(b.fight, "hers", y) - sideIn(b.fight, "hers", x))[0]!.place;
 }
 /** "Clear her quarterdeck with grape": what bears on that place, from now till it is told otherwise. None bears on her forecastle as she lies. */
@@ -474,7 +492,7 @@ const PLACES_OF: readonly Place[] = ["quarterdeck", "waist", "forecastle"];
 
 /** What the first lieutenant makes of her before the boarders go: from the men he can see, and whether they stand to their guns or at the rail. */
 export function assess(b: HandToHand): { seen: number; aft: number; formed: boolean; soon: boolean } {
-  const f = b.fight, seen = PLACES_OF.reduce((n, place) => n + seenIn(b, { deck: "hers", place }), 0), aft = seenIn(b, { deck: "hers", place: "quarterdeck" });
+  const f = b.fight, seen = PLACES_OF.reduce((n, place) => n + seenIn(b, { deck: "hers", place }), 0), aft = seenIn(b, { deck: "hers", place: b.open ? widest(b) : "quarterdeck" });
   const one = partyBy(f, "first"), ready = one && !one.gone ? one.men : FROM_THE_GUNS + TRIMMERS_FIRST;
   const down = Math.round((f.decks.hers.down / f.decks.hers.company) * 100) / 100;
   return { seen, aft, formed: !!b.called, soon: aft >= 14 && (down * b.guess < 0.35 || aft > ready) };
@@ -521,6 +539,7 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   if (b.guns !== undefined) {
     const how = b.ended ? null : gunsEnd(world, b);
     if (how) { b.ended = { how, t }; tell({ what: "ended", how, guns: true, ...boardingCost(b) }, 3, true); }
+    else if (!b.ended && b.open) stepLayingOn(world, b);
     return out;
   }
   lieAlongside(world, b, dt);
@@ -548,12 +567,14 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   herCaptain(world, b, tell);
   herPeople(b, tell);
   const rng = Rng.fromState(b.dice);
+  passTheFirst(world, b);
   if (b.ropes) for (const e of stepRopes(world, b, dt, rng)) said(b, t, e, tell);
   for (const e of stepFight(f, dt, rng)) said(b, t, e, tell);
   b.dice = rng.getState();
   b.news = b.news.filter((n) => { if (t < n.at) return true; tell(n.data, n.significance, n.data.stop === true); return false; });
   const r = ours(world).rulings, c = boardingCost(b); // the surgeon's count is of all her people
-  if (r) { const before = Math.round(c.before / 3); r.killed = before + c.killed; r.wounded = c.before - before + c.wounded; }
+  if (r && b.open?.base) { r.killed = b.open.base.killed + c.killed; r.wounded = b.open.base.wounded + c.wounded; }
+  else if (r) { const before = Math.round(c.before / 3); r.killed = before + c.killed; r.wounded = c.before - before + c.wounded; }
   // The guns still at a part of her where nobody stands, and her people in plain sight of others of them: he says it once of each place.
   const aim = f.aim.ours?.grape, others = f.guns.filter((g) => g.side === "ours" && g.bears.deck === "hers" && g.bears.place !== aim).sort((x, y) => sideIn(f, "hers", y.bears) - sideIn(f, "hers", x.bears))[0];
   if (aim && !f.over && !f.apart && others && sideIn(f, "hers", { deck: "hers", place: aim }) <= 3 && sideIn(f, "hers", others.bears) >= CROWD && sideIn(f, "ours", others.bears) === 0) {
@@ -707,6 +728,12 @@ function finish(world: World, b: HandToHand, tell: Tell): void {
   tell({ what: "ended", how, ...boardingCost(b) }, 3, true);
 }
 
+/** What this time alongside has cost us that is not counted by the head: prisoners, and the officers who led. */
+export function partyLost(b: HandToHand): { taken: number; leaders: Partial<Record<Band, true>> } {
+  const fell = (["first", "second"] as const).filter((id) => bandOf(b, id)?.leader?.up === false);
+  return { taken: boardingCost(b).taken, leaders: Object.fromEntries(fell.map((id) => [id, true])) };
+}
+
 export interface Cost { killed: number; wounded: number; taken: number; hersDown: number; hersLeft: number; before: number }
 /** What it cost: about one in three of those down is dead. */
 export function boardingCost(b: HandToHand): Cost {
@@ -718,6 +745,7 @@ export function boardingCost(b: HandToHand): Cost {
 /** The same with what the guns have done since the ships parted, for the end of it. */
 export function wholeCost(world: World, b: HandToHand): Cost {
   const c = boardingCost(b), r = ours(world).rulings, h = world.ships.find((v) => v.id === b.enemy)?.rulings;
+  if (b.open && r) return { killed: r.killed ?? 0, wounded: r.wounded ?? 0, taken: (b.open.taken ?? 0) + c.taken, hersDown: b.guns === undefined ? c.hersDown : h ? menOut(world.ships.find((v) => v.id === b.enemy)!) : 0, hersLeft: c.hersLeft, before: 0 };
   if (b.guns === undefined || !r) return c;
   const killedBefore = Math.round(c.before / 3), out = (x: Record<string, number>) => Object.values(x).reduce((n, m) => n + m, 0);
   return { ...c, killed: Math.max(c.killed, (r.killed ?? 0) - killedBefore), wounded: Math.max(c.wounded, (r.wounded ?? 0) - (c.before - killedBefore)), hersDown: Math.max(c.hersDown, h ? out(h.out) : 0) };

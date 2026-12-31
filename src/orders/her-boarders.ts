@@ -33,8 +33,10 @@ export const THEIR_BOARDERS = "their boarders", THEIR_SOLDIERS = "their soldiers
 export function drawPlan(rng: Rng): HerAttack["plan"] { const x = rng.next(); return x < 0.4 ? "together" : x < 0.75 ? "two-ends" : "forward"; }
 
 /** The bodies as the plan sends them, from the moment she touches. */
-export function planned(plan: "together" | "two-ends" | "forward", from: number): HerAttack {
-  const [first, second]: [Place, Place] = plan === "together" ? ["quarterdeck", "quarterdeck"] : plan === "two-ends" ? ["quarterdeck", "waist"] : ["waist", "quarterdeck"];
+export function planned(plan: "together" | "two-ends" | "forward", from: number, f?: DeckFight): HerAttack {
+  // The widest way over, and the next: our quarterdeck and our waist, as she lies in the level.
+  const [wide = "quarterdeck", other = f ? wide : "waist"] = (f?.ways ?? []).map((w) => w.ours);
+  const [first, second]: [Place, Place] = plan === "together" ? [wide, wide] : plan === "two-ends" ? [wide, other] : [other, wide];
   return { plan, tries: 1, waves: [{ party: THEIR_BOARDERS, to: first, at: from + GOES_S }, { party: THEIR_SOLDIERS, to: second, at: from + GOES_S + SECOND_S[plan] }] };
 }
 

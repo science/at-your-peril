@@ -92,7 +92,8 @@ export type OrderSpec =
   /** Work up to an object and heave to close to windward of it. */
   | { kind: "bring-to"; target: string; name: string }
   /** Lay her aboard a vessel under way (by id): chase her and come alongside at her speed, on the side given or her lee side. */
-  | { kind: "lay-aboard"; target: string; name: string; side?: Hand }
+  /** `at`: the part of an enemy he is to lay our waist against (laying-on.ts). */
+  | { kind: "lay-aboard"; target: string; name: string; side?: Hand; at?: "quarter" | "waist" | "bow" }
   /** Shiver sails (by trim group: fore, main, mizzen, spanker), at once: their yards braced to spill the wind (the master's proposal to take the way off her). */
   | { kind: "shiver"; groups: ("fore" | "main" | "mizzen" | "spanker")[]; name: string }
   /**

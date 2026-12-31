@@ -2,7 +2,7 @@
  * The orders of a captain with an enemy fast alongside (docs/design/boarding-while-fighting.md, B1), in the words he would use. Read before anything else while she
  * is fast, and nowhere else: there "fire at her quarterdeck" is grape, "hold on" is said to the men across, and "how is he doing?" is asked of Mr Lisle.
  */
-import type { DeckFightIntent } from "../orders/directive.ts";
+import type { DeckFightIntent, Intent } from "../orders/directive.ts";
 import type { ParseContext } from "./context.ts";
 
 type Place = NonNullable<DeckFightIntent["at"]>;
@@ -84,4 +84,30 @@ export function readDeckFight(text: string, ctx: ParseContext): DeckFightIntent 
   if (/^(?:take|seize|carry|clear|storm|rush|attack|go for|get|push|press|make for|drive|advance|on to|on)\b/.test(s) && (at || who || /\b(?:her|on|them|deck|ship)\b/.test(s))) return k("away", { ...(who ? { who } : {}), ...(at ? { at } : {}) });
   if ((who || /\bboard\b|^away|^over|^at (?:them|her)|^after|^go\b|^follow|^charge/.test(s)) && GO.test(s)) return k("away", { ...(who ? { who } : {}), ...(at ? { at } : {}) });
   return null;
+}
+
+/** Where an enemy is boarded, by the part of her that is named. */
+const AT: [RegExp, NonNullable<Extract<Intent, { kind: "lay-aboard" }>["at"]>][] = [
+  [/\b(?:quarters?|quarter ?deck|aft|astern|stern|after part|poop)\b/, "quarter"],
+  [/\b(?:waist|midships|amidships|gangway|middle|abreast)\b/, "waist"],
+  [/\b(?:bows?|forward|fore ?castle|fo'?c'?s'?le|head|fore part)\b/, "bow"],
+];
+/** To run our side against hers: any way of saying it that is not a boat's business, or a sail's. */
+const LAY = /\bboard\b(?! (?:the )?(?:fore|main) ?tack)|\b(?:lay|run|put|bring|get|take|go|come|range|sheer)\b.*\b(?:aboard|alongside)\b|\bram\b/;
+/**
+ * The orders of an open-sea fight in which she may be laid aboard, while she is not fast yet (laying-on.ts): where the master is to lay us against her, and
+ * who is told off to board or to repel boarders. What is said to the guns and the sails is left alone.
+ */
+export function readLayingOn(text: string, ctx: ParseContext): Intent | null {
+  if (!ctx.foe || ctx.fast) return null;
+  const fight = readDeckFight(text, { ...ctx, fast: true });
+  if (fight && (fight.what === "lead" || fight.what === "post" || fight.what === "stand-by")) return fight;
+  if (!LAY.test(text) || /\b(?:boat|cutter|jolly|launch|prize crew|tacks?|do not|don'?t|how|what|when|should|can|could|is|are)\b/.test(text)) return null;
+  // Another vessel named is another order.
+  if (ctx.marks.some((m) => m.id !== ctx.foe && [m.name.replace(/^the /i, ""), ...m.aliases].some((n) => new RegExp(`\\b${n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text)))) return null;
+  const to = /\b(larboard|port|starboard) side to\b/.exec(text)?.[1], hers = to ? undefined : /\b(lee|leeward|weather|windward|larboard|port|starboard)\b/.exec(text)?.[1];
+  const at = AT.find(([re]) => re.test(text))?.[1];
+  const side = to ? (to === "starboard" ? "larboard" as const : "starboard" as const) : hers === "larboard" || hers === "port" ? "larboard" as const : hers === "starboard" ? "starboard" as const : undefined;
+  const of = hers === "lee" || hers === "leeward" ? "lee" as const : hers === "weather" || hers === "windward" ? "weather" as const : undefined;
+  return { kind: "lay-aboard", target: ctx.foe, ...(side ? { side } : {}), ...(of ? { of } : {}), ...(at ? { at } : {}) };
 }

@@ -6,6 +6,7 @@
  * Parsing takes Jev's top answer and does not sample it: the captain's meaning is not a matter
  * of chance (the exception to rule 1 of the decision specs in docs/design/officer-agents.md).
  */
+import { readLayingOn } from "./boarding-orders.ts";
 import { compassName, POINT } from "../core/angles.ts";
 import { parseCourse } from "./compass.ts";
 import type { Intent, IntentKind } from "../orders/directive.ts";
@@ -533,6 +534,9 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
       // "Starboard side to" is our side against her: she lies on our starboard, we on her larboard.
       const to = /\b(larboard|port|starboard) side to\b/.exec(clause);
       const ours = to ? findSide(to[1]!) : null;
+      // An enemy to be boarded: the part of her, and her side, by the lexicon's own reading of the words (boarding-orders.ts).
+      const foe = target === ctx.foe ? readLayingOn(`lay her aboard ${clause}`, ctx) : null;
+      if (foe?.kind === "lay-aboard") return ok(foe);
       if (ours) return ok({ kind: "lay-aboard", target, side: ours === "larboard" ? "starboard" : "larboard" });
       // Her side, by name or by the wind: "on her starboard side", "her weather side", "to leeward of her".
       const hers = /\b(lee|leeward|weather|windward|larboard|port|starboard) (?:side|quarter|beam)\b/.exec(clause) ?? /\bto (leeward|windward)\b/.exec(clause);

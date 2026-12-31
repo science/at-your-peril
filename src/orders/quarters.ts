@@ -102,6 +102,8 @@ export function engaged(world: World, v: Vessel = ours(world)): string | null {
   if (ex?.kind === "mark" && !ex.progress.finished) return ex.mark.target; // the mark is engaged until the last shot falls
   if (ex?.kind === "engage" && !ex.progress.finished && !ex.result) return ex.engage.enemy;
   if (world.practice) return world.practice;
+  // An open-sea fight against one enemy (laying-on.ts).
+  if (world.handToHand?.open && !world.handToHand.ended) return world.handToHand.enemy;
   // The first command (orders/convoy.ts): the nearest escort that knows us an enemy and has not struck.
   const c = world.convoy;
   if (c && !c.ended) {

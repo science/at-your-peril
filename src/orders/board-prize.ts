@@ -22,6 +22,7 @@ import { bodyToWorld, worldToBody } from "../ship/outline.ts";
 import { alongsideOf, GRAPPLE, outOfReach } from "./grapnels.ts";
 import { colours, nationOf } from "./colours.ts";
 import { offerColoursToTakeHer } from "./officers.ts";
+import { openEnemy } from "./laying-on.ts";
 import type { GameEvent } from "./types.ts";
 import { issueOrder } from "./orders.ts";
 import { prizeCrewFor, shipPrizeOfficer } from "./boats.ts";
@@ -60,7 +61,8 @@ export function boardingQuarry(world: World, id: string): SeaObject | undefined 
   const o = world.objects.find((x) => x.id === id);
   if (o) return o;
   const b = world.boardPrize?.target === id ? world.boardPrize : null;
-  const v = struckVessel(world, id) ?? (b ? world.ships.find((x) => x.id === id) : undefined);
+  // An enemy who still fights, in the level where she may be laid aboard; and we, when it is she who lays us aboard (laying-on.ts).
+  const v = struckVessel(world, id) ?? (b ? world.ships.find((x) => x.id === id) : undefined) ?? openEnemy(world, id);
   if (!v) return undefined;
   const lashed = !!b?.lashed, way = Math.max(0, v.ship.u);
   return {

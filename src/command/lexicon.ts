@@ -18,7 +18,7 @@ import { PLACES } from "../coast/places.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
-import { readDeckFight } from "./boarding-orders.ts";
+import { readDeckFight, readLayingOn } from "./boarding-orders.ts";
 import { deckLexiconWords, readDeck, readFirstQuestion, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
 import { endsWithRun, readKeepOn } from "./keep-on-words.ts";
 import { readMoveOn, readMoveTo, readSweepsQuestion } from "./sweeps-words.ts";
@@ -1216,6 +1216,8 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function parseClause(text: string, ctx: ParseContext): ClauseParse {
   const fight = readDeckFight(text, ctx);
   if (fight) return { status: "exact", intent: fight };
+  const laying = readLayingOn(text, ctx);
+  if (laying) return { status: "exact", intent: laying };
   const first = plainFirst(text, ctx);
   if (first === NOT_READ) return { status: "none" };
   const read = parseWords(first ?? text, ctx);

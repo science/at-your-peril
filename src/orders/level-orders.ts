@@ -112,7 +112,7 @@ const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> 
   "pickup-watched": cliffStep,
   "false-lights": falseLightsStep,
   "called-on-deck": sortieStep,
-  boarders: boardingStep, "boarders-repel": boardingStep,
+  boarders: boardingStep, "boarders-repel": boardingStep, "hand-to-hand": boardingStep,
   "pilots-channel": channelStep,
   anchorage: anchorageStep,
   raid: raidStep, "raid-night": raidStep,

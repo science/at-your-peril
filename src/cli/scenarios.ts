@@ -6,6 +6,7 @@ import { pickupBayLevel } from "./pickup-bay-level.ts";
 import { pickupWatchedLevel } from "./pickup-watched-level.ts";
 import { falseLightsLevel } from "./false-lights-level.ts";
 import { boardersLevel } from "./boarders-level.ts";
+import { handToHandLevel } from "./hand-to-hand-level.ts";
 import { calledOnDeckLevel } from "./called-on-deck-level.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { BECALMED } from "../weather/beaufort.ts";
@@ -227,6 +228,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, the 3rd of October 1796, half past ten in the forenoon, twelve miles north of the Isle of Batz. The French brig Hermine has fired into you for twenty minutes and is no longer firing much. "
       + "She has put her helm over, and more people are walking about on her forecastle than she needs there.",
     create: (seed?: number) => boardersLevel(seed ?? 1, { repel: true }),
+  },
+  // An open-sea fight in which either ship may be laid aboard (boarding-while-fighting.md, B6): a prototype, started by name, in no menu and no career.
+  "hand-to-hand": {
+    title: "Hand to hand: a French brig of your own size in the open sea (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "Hand to hand: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, the 3rd of October 1796, half past nine in the forenoon, twelve miles north of the Isle of Batz. The French brig Hermine is half a mile to leeward under her topsails, with her ports open. "
+      + "She has not made sail and she has not hauled her wind. Mr Ashby has looked at her twice through the glass, and says that she seems to be waiting for you to begin.",
+    create: (seed?: number) => handToHandLevel(seed ?? 1),
   },
   // A meeting at sea in the middle of mission 2's week (called-on-deck.md): a prototype, started by name, in no menu and no career.
   "called-on-deck": {

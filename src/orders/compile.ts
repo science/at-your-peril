@@ -44,6 +44,7 @@ import { meetingPoint, quarryOf } from "./chase.ts";
 import { offerColoursToTakeHer, offerRecall } from "./officers.ts";
 import { colours, nationOf } from "./colours.ts";
 import { boardingQuarry } from "./board-prize.ts";
+import { openEnemy } from "./laying-on.ts";
 import type { GunSide } from "../ship/guns.ts";
 
 /** `offered`: an officer has put a question to the captain in place of the order (world.officers.inquiry). */
@@ -217,7 +218,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
         return hers.cls.armament?.length ? BOARD_ARMED : `${said.charAt(0).toUpperCase()}${said.slice(1)} has not struck, sir. Bring her to first, and we'll lay her aboard.`;
       }
       // Struck to a King's ship, she is taken under our own colours: the first lieutenant asks for them first.
-      const struck = !world.objects.some((x) => x.id === i.target) && o ? world.ships.find((v) => v.id === i.target) : undefined;
+      const struck = !world.objects.some((x) => x.id === i.target) && o && !openEnemy(world, i.target) ? world.ships.find((v) => v.id === i.target) : undefined;
       // Named as her book has her (T27): "the chasse-marée" until her name is read.
       const herName = struck ? called(struck.id) ?? struck.ship.name : "";
       if (struck && colours(ours(world)) !== nationOf(ours(world)) && offerColoursToTakeHer(world, herName, { how: "lay-aboard", target: struck.id, name: herName })) return { offered: true };
@@ -227,8 +228,8 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       // "On her weather side": hers by the wind as it blows now on the course she steers.
       const weather = weatherSide(o, envOf(world).wind.dir);
       const side = i.side ?? (i.of === "weather" ? weather : i.of === "lee" ? (weather === "starboard" ? "larboard" : "starboard") : undefined);
-      const name = struck ? herName : o.name;
-      return side ? { kind: "lay-aboard", target: i.target, name, side } : { kind: "lay-aboard", target: i.target, name };
+      const name = struck ? herName : openEnemy(world, i.target) ? `the ${o.name}` : o.name;
+      return { kind: "lay-aboard", target: i.target, name, ...(side ? { side } : {}), ...(i.at && openEnemy(world, i.target) ? { at: i.at } : {}) };
     }
     case "match-course": {
       const v = trackedVessel(world, i.target);
