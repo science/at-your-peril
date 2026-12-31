@@ -402,7 +402,7 @@ James was read again in full for each, not in my own short notes (volumes 3 to 6
 - **45, *Frolic*.** Swept from end to end twice, seventeen men on deck. *The model* was told so, and carries her 87 times in 100.
 - **51, *Reindeer*.** Her own rush just beaten, raked "with dreadful effect" as she fell aboard, every officer down. *The model* had the losses and the captain. It carries her 80 times.
 
-**The cause, as I read it.** In eight of the ten the account says what had *just* broken the crew. In seven of those eight I had left it out, or part of it, and in the eighth the model is right. Four of the ten were boarded **on the heels of their own beaten rush.** The model was asked again and again to carry a fresh crew, formed and officered, and it
+**The cause, as I read it.** In seven of the ten the account says what had *just* broken the crew. In six of those seven I had left it out, or part of it; the seventh is the *Frolic*, where the model is right. In one more (18) the boarders went over too few and too slowly. In two (16, 35) nothing is missing. Four of the ten were boarded **after a rush of their own had been beaten,** two of them at once. The model was asked again and again to carry a fresh crew, formed and officered, and it
 answered that this is hard. By the accounts it is. B2 had said the same from the other side: following her people back when they break takes her in 58 fights of 100.
 
 **The beaten cases, read by the same rule,** or the correction would only go the way one wants:
@@ -427,6 +427,19 @@ In `scripts/boarding-cases.ts`, and nothing in the model of the fight:
 - *Men on deck* (30): 47, and 40 down.
 - *The Pasley's crew* (18): 45 men, at the gangway's 25 a minute.
 - *The Antelope* (1): four down, captain and mate among them. *The Reindeer's rush* (51): nobody leading.
+
+### What that did, and three causes inside the model (written before they were measured)
+
+With the cases set up as above (200 fights each, all 24): carried at the first where carried in truth, 34 in 100 (it was 26); beaten where beaten in truth, 74 (it was 77). The *Carnation* went from 10 to 47, the *Barbier* from 50 to 73, the *Aimable-Nelly* from 6 to 27. The *Antelope* went the wrong way, from 70 beaten to 25.
+**So it was part of the cause and not the whole.** The *Jeune-Richard*, *Maraudeur*, *Gamo*, *Virgen* and *Mamelouck* are still next to impossible.
+
+Three things in the model are not as the accounts have it. **None of them needs a new figure.**
+
+- **A. Nerve is asked of those who go and not of those who stand.** A boarding party whose nerve has gone sends nobody (`follow`). A crew in the same state stands to the last man, at full strength. In the *Carnation* eight or ten of 45 stood. *The change:* the share of a party that fights is the share that would follow, by the same rule, on both sides, at the rail and on deck.
+- **B. The shock of being boarded is spread over ten minutes for a crew that was formed.** Change 3 above, and it leaned on the misread ten minutes. `nerve.ts` has it fall at once. *The change:* it falls at once, as the first man comes over, on whoever stands there, formed or not; and what goes on after that is as it was.
+- **C. Men who can reach nobody press on nerve as if they could.** So numbers tell, and the record says that they told "much less than one would think": the model fails the *Phosphorus* and *Antelope*, where few held off many, as it fails the *Gamo*, where few carried many. *The change:* a party is pressed by those who can be at the front, on both sides, and not by all who are behind them.
+
+*How it will be decided.* Each alone, then all together. A stays because it is one rule for both sides, and B because its reason was false, unless one of them makes the whole plainly worse. C stays only if it helps both kinds of case.
 
 ## Steps
 
