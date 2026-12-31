@@ -36,17 +36,17 @@ describe.skipIf(!RUN)("the raid's plan on the page, by the mouse alone", () => {
   }, 120_000);
   afterAll(() => p?.close());
 
-  it("shows all six things and the two ways to end it, none of them out of sight", async () => {
+  it("shows all seven things and the two ways to end it, none of them out of sight", async () => {
     const all = await buttons();
-    expect(all.map((b) => b.words.replace(/:.*/, ""))).toEqual(["1. Who leads", "2. How many", "3. Where", "4. The work", "5. When", "6. The royalists", "carry on", "belay"]);
+    expect(all.map((b) => b.words.replace(/:.*/, ""))).toEqual(["1. Who leads", "2. How many", "3. Where", "4. The work", "5. When", "6. The royalists", "7. The launch's carronade", "carry on", "belay"]);
     await p.shot("the-plan");
     expect(all.filter((b) => !b.seen).map((b) => b.words)).toEqual([]);
   }, 60_000);
 
   it("half of them go, then all who may, then none, and then all again", async () => {
-    for (const [words, royalists] of [[/twenty-five of them/, 25], [/fifty of them/, 50], [/none of them/, undefined], [/fifty of them/, 50]] as const) {
+    for (const [words, royalists] of [[/twenty-four of them/, 24], [/forty-seven of them/, 47], [/none of them/, undefined], [/forty-seven of them/, 47]] as const) {
       await press(/^6\. The royalists/);
-      if (royalists === 25) await p.shot("how-many-royalists");
+      if (royalists === 24) await p.shot("how-many-royalists");
       await press(words);
       expect(plan()!.royalists).toBe(royalists);
     }
@@ -55,7 +55,7 @@ describe.skipIf(!RUN)("the raid's plan on the page, by the mouse alone", () => {
   it("in the words the plan is a list too, a line to a thing", async () => {
     await p.page.click('#log-tabs button[data-filter="all"]');
     const lines = await p.page.evaluate(() => { const said = [...document.querySelectorAll("#words p")].filter((x) => /6\. The royalists/.test(x.textContent!)).at(-1) as HTMLElement; return said.innerText.split("\n").map((l) => l.trim()); });
-    expect(lines.filter((l) => /^\d\. /.test(l))).toHaveLength(6);
+    expect(lines.filter((l) => /^\d\. /.test(l))).toHaveLength(7);
     await p.shot("the-plan-in-the-words");
     expect(p.errors).toEqual([]);
   }, 60_000);

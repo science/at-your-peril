@@ -459,7 +459,6 @@ function hoistsOf(world: World, v: Vessel): HoistSeen[] {
   return hoistsFlying(v, world.t).map((x) => ({ place: x.place, flags: [...x.flags] }));
 }
 
-/** What the ship sees and knows, as the deck view needs it. */
 /** What guns are in a boat of ours: the carronade in the launch when it is shipped, and the swivels in a boat that is on a raid. */
 function gunsIn(world: World, id: string): { carronade?: true; swivels?: number } {
   const b = ours(world).cls.boats?.find((x) => x.id === id), r = world.raid;
@@ -469,6 +468,7 @@ function gunsIn(world: World, id: string): { carronade?: true; swivels?: number 
 /** So long (s) the page is told of a round fired from a boat. */
 const SHOWN_S = 5;
 
+/** What the ship sees and knows, as the deck view needs it. */
 function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported" | "ghosts" | "shot" | "falls" | "boatGuns"> {
   const things: SeenThing[] = [], reported: PovFrame["reported"] = [], ghosts: Ghost[] = [];
   const at = me.ship;

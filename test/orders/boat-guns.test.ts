@@ -9,7 +9,7 @@ import { boatsFire, carronadeIn, gunsAtBeach, shipCarronade } from "../../src/or
 import { beginRaid, boatCarries, tripCarries } from "../../src/orders/raid-ashore.ts";
 import { carryOn, councilItems, councilOptions, councilPick, openCouncil } from "../../src/orders/raid-council.ts";
 import { edgeAt } from "../../src/orders/landing.ts";
-import { boatVessel } from "../../src/orders/boats.ts";
+import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import type { RaidPlan } from "../../src/orders/raid.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
@@ -230,5 +230,26 @@ describe("the boats fire on the soldiers at the beach", () => {
     expect(boatsFire(w, w.raid!, [])).toBe(fireLeft(f, 1));
     Object.assign(boatVessel(w, "first-cutter")!.ship, { x: RAID_COVE.x + 900 });
     expect(boatsFire(w, w.raid!, [])).toBe(1);
+  });
+});
+
+describe("the guns in the boats, for the page", () => {
+  const boatOf = (w: World, id: string) => captainFrame(w).things.find((t) => t.id === id)?.boat;
+  it("shows the carronade in the launch from the time that it is shipped, and not before", () => {
+    const w = offErquyPoint();
+    ours(w).boatRope = null; // the cutter is out of the launch's way
+    expect(hoistOut(w, "launch")).toMatchObject({ ok: true });
+    run(w, 1, () => ours(w).boats.boats.launch?.stage === "afloat");
+    expect(boatOf(w, "launch")).toBeDefined();
+    expect(boatOf(w, "launch")).not.toHaveProperty("carronade");
+    expect(shipCarronade(w, true).ok).toBe(true);
+    expect(boatOf(w, "launch")).toMatchObject({ carronade: true });
+  });
+  it("shows the swivels in the boats that are on a raid, and in no others", () => {
+    const w = offErquyPoint();
+    expect(boatOf(w, "first-cutter")).toBeDefined();
+    expect(boatOf(w, "first-cutter")).not.toHaveProperty("swivels");
+    beginRaid(w, PLAN);
+    expect(boatOf(w, "first-cutter")).toMatchObject({ swivels: 2 });
   });
 });
