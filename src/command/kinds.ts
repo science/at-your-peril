@@ -44,7 +44,8 @@ export function pickRead(text: string, ctx: ParseContext): string {
   const picks = ctx.picks;
   if (!picks) return text;
   for (const key of Object.keys(picks).sort((a, b) => b.length - a.length)) {
-    const re = new RegExp(`\\bthe ${key}(?: of them| one| sail| ship| vessel)?\\b`);
+    // "The nearest", with nothing after it, is the nearest of all; "the nearest sail" is a stranger, and has her own name (context.ts).
+    const re = key === "nearest vessel" ? /\bthe nearest(?: (?:vessel|ship|one|1|of them))?$/ : new RegExp(`\\bthe ${key}(?: of them| one| sail| ship| vessel)?\\b`);
     if (re.test(text)) text = text.replace(re, picks[key]!);
   }
   return text;

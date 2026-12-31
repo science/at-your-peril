@@ -295,11 +295,11 @@ function picksOf(world: World, me: Vessel, ofKind: Record<string, OfKind[]>): Re
       if (one) out[`${word} ${kind}`] = callOf(world, one);
     }
   }
-  // The nearest of all, the nearest of a kind, and the nearest enemy yet to be beaten: one we know for a man-of-war of theirs, or that shows their colours.
+  // The nearest of all ("the nearest sail" is the nearest stranger: `nearestStrangers`), the nearest of a kind when her name is known, and the nearest enemy yet to be beaten: one we know for a man-of-war of theirs, or that shows their colours.
   const off = (x: Known) => Math.hypot(x.last.x - me.ship.x, x.last.y - me.ship.y), nearest = (of: Known[]) => [...of].sort((a, b) => off(a) - off(b))[0];
   const one = nearest(sails);
-  if (one) out.nearest = callOf(world, one);
-  for (const [kind, of] of Object.entries(ofKind)) { const x = nearest(sails.filter((k) => of.some((y) => y.id === k.id))); if (x) out[`nearest ${kind}`] = callOf(world, x); }
+  if (one) out["nearest vessel"] = callOf(world, one);
+  for (const [kind, of] of Object.entries(ofKind)) { const x = nearest(sails.filter((k) => of.some((y) => y.id === k.id))); if (x && knownByName(world, me, x.id)) out[`nearest ${kind}`] = callOf(world, x); }
   const enemy = nearest(sails.filter((k) => {
     const v = world.ships.find((x) => x.id === k.id), c = world.convoy?.vessels.find((x) => x.id === k.id);
     const theirs = c?.role === "escort" ? k.named || !!k.supposed : false, shows = k.made?.colours?.nation;

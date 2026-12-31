@@ -152,11 +152,11 @@ export const HABITS: readonly HabitRow[] = [
   [/^(?:we|i)(?: (?:want to|wish to|must|will|shall|would like to|have to|do|should))? (?:surrender|strike|give up|yield)(?: (?:ship|to (?:her|them)|now|colou?rs|our colou?rs))*$|^surrender(?: (?:ship|to (?:her|them)|now))*$|^(?:show|put up|hoist|raise) (?:a |our )?white flag$/, "strike our colours"],
   [/^(?:can|may|shall|could|should) we (?:go|sail|head|turn for|make for|put in|return)(?: (?:back|to|in to))* ?(?:home|port|harbour)(?: now)?$/, "make for port"],
 ];
-/** The nearest of them and the enemy, by the names the parser reads ("the nearest sail", "the nearest enemy": context.ts, `picksOf`). */
+/** The nearest of them and the enemy, by the names the parser reads ("the nearest vessel", "the nearest enemy": context.ts, `picksOf`). */
 export const NAMED: readonly Row[] = [
   [/\b(?:nearest|closest|nearer|closer) (?:enemy|warship|enemy ship|enemy vessel|escort|frenchm[ae]n|french ship)\b/, "the nearest enemy"],
-  [/\b(?:nearest|closest)(?: (?:1|one|ship|vessel|boat|sail|of them|to us))?$/, "the nearest sail"],
-  [/\b(?:nearest|closest)(?: (?:1|one|ship|vessel|of them))\b/, "the nearest sail"],
+  [/\b(?:nearest|closest)(?: (?:1|one|ship|vessel|boat|of them|to us))?$/, "the nearest vessel"],
+  [/\b(?:nearest|closest)(?: (?:1|one|ship|of them))\b/, "the nearest vessel"],
   [/\bclosest (?=\w)/, "the nearest "],
   [/(?<!nearest )\benemy(?: (?:ship|vessel))?$/, "the nearest enemy"],
 ];
