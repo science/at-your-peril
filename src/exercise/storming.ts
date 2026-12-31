@@ -23,6 +23,9 @@ export type LandingHour = "early" | "midnight" | "late";
 /** On a clock of thirty hours, as in cutting-out.ts: seven in the evening, midnight, four in the morning. */
 export const LANDS: Readonly<Record<LandingHour, number>> = { early: 19, midnight: 24, late: 28 };
 
+/** What has been seen by daylight of a place where they are to land. */
+export type Known = "none" | "far" | "near";
+
 /** The ground of each battery. `tide`: what the water does at its landing places: a stream among rocks, flats, sand for miles, or a ledge with deep water at it. */
 export interface Site {
   tide: "race" | "flats" | "sand" | "ledge";
@@ -55,6 +58,8 @@ export interface RaidNight {
   sitting?: { stoodOff: boolean };
   /** In a week that goes by hours (T290): the hour at which they land, on the same clock, but from eight in the morning to eight the next; how much of the day there is then, from one to nothing; and when it begins to be light. Absent in an older week, where he has three hours to choose from. */
   at?: number; day?: number; first?: number;
+  /** How well the landing is known to those who are sent, from having been looked at by day: not at all, from well out, or from close in (T290, WP4). Absent in an older week. */
+  known?: Known;
   /** When the moon sets, if there is light enough in her to matter. */
   moon: number | null;
   /** In a hundred: that they come up to it unseen, that they carry it, and that they are off again before anybody can stop them; and what the coast's watch adds to the cost. Before anything is settled. */
@@ -63,13 +68,13 @@ export interface RaidNight {
 }
 
 /** What is so on the night; what is given is as in `nightOf` (cutting-out.ts). */
-export function raidNightOf(o: { battery: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; royalists?: number | undefined; /** Every battery has been told of her, and stands to its guns (`Week.alarmed`). */ warned?: boolean | undefined; /** They are sitting up for her after another raid (week-feint.ts). */ sitting?: boolean | undefined; /** The hour that he has laid it off for, and the light at it (T290). */ by?: { at: number; day: number; first: number } | undefined }, rng: Rng): RaidNight {
+export function raidNightOf(o: { battery: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; royalists?: number | undefined; /** Every battery has been told of her, and stands to its guns (`Week.alarmed`). */ warned?: boolean | undefined; /** They are sitting up for her after another raid (week-feint.ts). */ sitting?: boolean | undefined; /** The hour that he has laid it off for, and the light at it (T290). */ by?: { at: number; day: number; first: number } | undefined; /** How well the landing is known (T290). */ known?: Known | undefined }, rng: Rng): RaidNight {
   const day = o.by?.day ?? 0, site = SITES[o.battery]!, eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), at = place(BATTERY_PLACES[o.battery]!);
   let moon: number | null = null;
   if (moonPhase(eve).fraction > 0.1) for (let t = 18; t < 31; t += 0.25) if (skyPlace("moon", eve + (t - 20) * 3_600_000, at).altitude > 0) moon = t;
   const die = (_what: string) => 1 + Math.floor(rng.next() * 100), times = (n: number, what: string) => Array.from({ length: n }, () => die(what));
   const night: RaidNight = {
-    battery: o.battery, site, force: o.weather.force, leaders: o.leaders, high, low: high + 6.21, moon: moon !== null && moon >= 18.5 ? moon : null, ...(o.royalists !== undefined ? { royalists: o.royalists } : {}), ...o.by,
+    battery: o.battery, site, force: o.weather.force, leaders: o.leaders, high, low: high + 6.21, moon: moon !== null && moon >= 18.5 ? moon : null, ...(o.royalists !== undefined ? { royalists: o.royalists } : {}), ...o.by, ...(o.known ? { known: o.known } : {}),
     quiet: Math.round(60 - 40 * o.roused - 8 * o.armed - BY_DAY.quiet * day), hold: Math.round(72 * o.strength - 20 * o.roused) - 4 * o.armed + site.hold - { "first-lieutenant": 0, "second-lieutenant": 5, "master's-mate": 10 }[o.leaders[0]] - Math.round(BY_DAY.hold * day),
     clear: Math.round(86 - 26 * o.roused) + site.clear - (o.weather.force >= 5 ? 6 : 0), danger: Math.round(20 * o.roused + BY_DAY.danger * day) + 4 * o.armed,
     dice: { way: die("the way is lost"), seen: die("they are seen"), carry: die("it is carried"), clear: die("they are off in time"), work: die("the spikes are in when they are called"), sign: die("what is seen from the ship"), missing: die("somebody is left behind"), wounds: times(8, "a man wounded"), deaths: times(4, "a man killed"), leader: die("the officer who leads"), fell: times(15, "whether a man lost was a marine") },
@@ -139,7 +144,10 @@ function boatsOf(n: RaidNight, p: RaidPlan): number {
 const clearOf = (n: RaidNight, p: RaidPlan, seen: boolean): number => n.clear + (seen ? -14 : 0) + (p.work === "burst" ? -18 : 0) + (p.beach === "far" ? -8 : 0) + boatsOf(n, p) + (byDaylight(n, p) ? -10 : 0) + (p.then === "more" ? 8 : 0) + (p.then === "signal" ? 26 : 0) + HELP.clear * help(n);
 /** By dark lanes to a place that none of them has seen but from the sea, this often in a hundred they never come to it; and seldom with a moon; and with people of the country among them they always do. */
 const LOST = 14, LOST_BY_MOON = 5;
-export const strays = (n: RaidNight, p: Pick<RaidPlan, "beach" | "hour">): boolean => p.beach === "far" && !n.royalists && n.dice.way <= (moonUp(n, p.hour) ? LOST_BY_MOON : LOST);
+/** What is left of that when the place has been looked at by day: from well out they have the lie of the land, and from close in the path itself (ESTIMATES; T290). By daylight nobody misses it. */
+const LEFT: Readonly<Record<Known, number>> = { none: 1, far: 0.45, near: 0.15 };
+const lostIn = (n: RaidNight, p: Pick<RaidPlan, "beach" | "hour">): number => (p.beach === "far" && !n.royalists && (n.day ?? 0) < 0.5 ? (moonUp(n, p.hour) ? LOST_BY_MOON : LOST) * LEFT[n.known ?? "none"] : 0);
+export const strays = (n: RaidNight, p: Pick<RaidPlan, "beach" | "hour">): boolean => n.dice.way <= lostIn(n, p);
 /** A light for them to steer by is a light for everybody. */
 const LIT = 20;
 /** The soldiers this much too late to stop the magazine, though not to follow them down to the boats. */
@@ -209,7 +217,7 @@ export const plansOf = (n: RaidNight | null): RaidPlan[] => BEACHES.flatMap((bea
 
 /** What the first lieutenant would do, left to it: the guns burst, for that is what he was sent for, and otherwise what gives him the best chance of it by what anybody can see: the ground, the tide and the moon. */
 export function hisRaid(n: RaidNight, may: (h: LandingHour) => boolean = () => true): RaidPlan {
-  const worth = (p: RaidPlan) => quietOf(n, p) / 2 + holdOf(n, p) + clearOf(n, p, false) - (p.beach === "far" && !n.royalists ? (moonUp(n, p.hour) ? LOST_BY_MOON : LOST) : 0);
+  const worth = (p: RaidPlan) => quietOf(n, p) / 2 + holdOf(n, p) + clearOf(n, p, false) - lostIn(n, p);
   const his = plansOf(null).filter((p) => hoursOf(n).includes(p.hour) && p.work === "burst" && p.then === "wait").sort((a, b) => worth(b) - worth(a));
   return his.find((p) => may(p.hour)) ?? his[0]!;
 }

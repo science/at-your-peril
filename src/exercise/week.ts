@@ -114,6 +114,8 @@ export interface DayLog {
   raid?: { went: RaidWent; plan: RaidPlan; settled?: true };
   /** How many turned out for her when she looked into a harbour: none, a guard, or a company (`GUARDS`, week-day.ts); by how awake the place truly was, so that a look is worth something. Absent on other days and in older weeks. */
   saw?: 0 | 1 | 2;
+  /** They saw her from the shore, though she lay well out (T290). */
+  noticed?: true;
   /** Who fell, on a day left to the officers on which anybody did (T214): the marines from the flagship apart from the seamen. Absent on a day in hand, and in older weeks. */
   lost?: LostMen;
   /** What was done with the dead of a raid, in a week that has royalists or is of three choices: brought off, and buried at sea the next morning; or left (royalists.ts). */

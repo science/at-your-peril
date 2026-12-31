@@ -207,7 +207,7 @@ export interface PlanAt {
 /** The lines by which the hours of a leg are altered, half an hour at a time. */
 function altering(week: Week, r: Reckoned, n: number): Pick<PlanAt["legs"][number], "allow" | "till" | "mend"> {
   const mend = mendOf(r, n), m = mend ? { mend } : {}, clock = (t: number) => { const q = Math.round(t * 2) / 2, c = ((q % 24) + 24) % 24; return `${n} till ${Math.floor(c)}:${c % 1 ? "30" : "00"} on ${weekday(week, q)}`; };
-  if (r.leg.kind === "land" || r.leg.kind === "boats") { const h = r.leg.allow ?? advised(r.leg); return { ...m, allow: { words: `${h % 1 ? `${Math.floor(h) || ""}½` : h} hour${h > 1 ? "s" : ""}`, less: `allow ${Math.max(0.5, h - 0.5)} hours for ${n}`, more: `allow ${h + 0.5} hours for ${n}` } }; }
+  if (r.leg.kind === "land" || r.leg.kind === "boats") { const h = r.leg.allow ?? advised(r.leg, r.why.includes("unseen")); return { ...m, allow: { words: `${h % 1 ? `${Math.floor(h) || ""}½` : h} hour${h > 1 ? "s" : ""}`, less: `allow ${Math.max(0.5, h - 0.5)} hours for ${n}`, more: `allow ${h + 0.5} hours for ${n}` } }; }
   if (r.leg.kind === "wait" || (r.leg.kind === "sail" && r.passage!.hours)) return { ...m, till: { less: clock(Math.max(r.from, r.to - 0.5)), more: clock(r.to + 0.5) } };
   return m;
 }

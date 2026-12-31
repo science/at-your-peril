@@ -39,7 +39,7 @@ The chart has six places on it, numbered from west to east: Bréhat, Saint-Quay,
 **A leg is one of these:**
 
 - **Sail to a place.** The hours are worked out for you. You may put the arrival later, and she goes easy.
-- **Look at the landing** there, from well out or from close in. It wants daylight. From close in they see her too.
+- **Look at the landing** there, from well out or from close in. It wants daylight. Boats that go in by night to a beach that nobody in them has seen are longer in finding it, and a party may miss its way up from it altogether, unless there are people of the country with it. You see most from close in, how many soldiers turn out too, but they see the ship as well, and will look for her there. From well out she is seldom noticed.
 - **Look into a harbour, or show her off the place.** Both want daylight, and both are seen.
 - **Stand off and wait,** out of sight: until the light goes, until it is dark, until daylight, until the moon is down, until the tide serves for the boats, or until an hour.
 - **Land the party** against a battery. The first lieutenant says how long he would want. The hours that you allow are for your plan only: ashore it takes as long as it takes.

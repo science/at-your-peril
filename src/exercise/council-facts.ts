@@ -160,7 +160,7 @@ export function councilFacts(week: Week, company: Company, chart: WeekChart = we
       if (l.met.corvette) say({ id: "corvette", by: eyes, about, from: "seen", ...dated(l.day), words: `A corvette was off ${p.name}.` });
       if (l.met.patrols?.length) say({ id: "craft", by: eyes, about, what: patrolWords(l.met.patrols), from: "seen", ...dated(l.day), words: `${patrolWords(l.met.patrols)} off ${p.name}.` });
     }
-    const last = week.log.filter((l) => l.choice.kind === "look" && l.choice.district === p.id && l.saw !== undefined).at(-1);
+    const last = week.log.filter((l) => (l.choice.kind === "look" || l.choice.kind === "beach") && l.choice.district === p.id && l.saw !== undefined).at(-1);
     if (last) say({ id: "guard", by: eyes, about, n: last.saw!, ...(last.saw ? { what: GUARDS[last.saw]! } : {}), from: "seen", ...dated(last.day), words: last.saw ? `${GUARDS[last.saw]!} turned out at ${p.name}.` : `No soldiers turned out at ${p.name}.` });
     if (here("pilot")) say({ id: "inside", by: "pilot", about, from: "pilot", words: INSIDE[p.id] });
   }

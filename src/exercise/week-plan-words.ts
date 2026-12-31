@@ -8,7 +8,7 @@ import { place } from "../coast/places.ts";
 import { districtOf, type DistrictId, type Station } from "./week-bay.ts";
 import { BATTERY_NAMES, reporter, WEEKDAYS } from "./week-day.ts";
 import { moonAt, sunAt, timeWords, type Leg, type Until } from "./week-hours.ts";
-import { advised, batteryAt, isWrong, reckon, tideServes, landingTakes, type Home, type Plan, type Reckoned, type Why } from "./week-legs.ts";
+import { advised, batteryAt, isWrong, reckon, tideGoes, landingTakes, type Home, type Plan, type Reckoned, type Why } from "./week-legs.ts";
 import { hoursWords } from "./week-chart.ts";
 import { THEIR_OFFICER } from "./royalists.ts";
 import { SITES } from "./storming.ts";
@@ -59,7 +59,7 @@ const speaker = (week: Week) => (week.royalists?.fit ? THEIR_OFFICER : reporter(
 
 /** What is to be said of a leg, by whoever has the right to say it. The weightiest first; what is only worth knowing comes last. */
 export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boolean }[] {
-  const one = reporter(week), at = placeNamed(r.leg), sir = speaker(week) === THEIR_OFFICER ? "Captain" : "sir", takes = r.leg.kind === "land" ? landingTakes(r.leg.battery) : 0;
+  const one = reporter(week), at = placeNamed(r.leg), sir = speaker(week) === THEIR_OFFICER ? "Captain" : "sir", blind = r.why.includes("unseen"), takes = r.leg.kind === "land" ? landingTakes(r.leg.battery, "far", blind) : 0;
   const say: Record<Why, () => string> = {
     daylight: () => r.leg.kind === "boats" ? `${one}: In broad day, sir? They'd watch the boats the whole way in, and be waiting for them.` : `${speaker(week)}: At that hour it is broad day, ${sir}. They will see us before we are out of the boats, and shoot us down upon the beach.`,
     dusk: () => `${one}: There'd be light enough still for them to see the boats come in, sir.`,
@@ -72,12 +72,13 @@ export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boole
     "no-water": () => `Master: The boats would take the ground a quarter of a mile from the shore at that hour, sir.`,
     "boats-dry": () => `Master: They'd find the boats high and dry when they came back to them, sir.`,
     moon: () => `Master: There'd be a moon at that hour, sir, to see by and to be seen by.`,
+    unseen: () => week.royalists?.fit ? `Master: None of our own people has seen that beach by daylight, sir. The boats may be some time in finding it.` : `${one}: Nobody aboard has seen that beach by daylight, sir, nor the way up from it.`,
     "late-home": () => `Master: If we stay for that, sir, we'll not be back at the cove when we're wanted.`,
     "late-there": () => `Master: We can't be there by that time, sir, with this wind.`,
     past: () => `Master: That hour will be gone by then, sir.`,
   };
   const out = [...r.why].sort((a, b) => Number(isWrong(b)) - Number(isWrong(a))).map((w) => ({ words: say[w](), wrong: isWrong(w) }));
-  if (r.leg.kind === "land" && r.to - r.from < takes - 0.26) out.push({ words: `${one}: I'd want ${allowWords(advised(r.leg))} for that ground${at ? ` at ${at}` : ""}, sir, by the longer way. It will take as long as it takes.`, wrong: false });
+  if (r.leg.kind === "land" && r.to - r.from < takes - 0.26) out.push({ words: `${one}: I'd want ${allowWords(advised(r.leg, blind))} for that ground${at ? ` at ${at}` : ""}, sir, by the longer way. It will take as long as it takes.`, wrong: false });
   return out;
 }
 const placeNamed = (leg: Leg): string => ("district" in leg ? stationName(leg.district) : "");
@@ -116,7 +117,7 @@ export function offersAnywhere(week: Week, plan: Plan = reckon(week)): Offer[] {
   if (plan.legs.at(-1)?.leg.kind === "home") return [];
   const { at, station } = plan.ends, up = sunAt(week, at) > -6, dark = sunAt(week, at) <= -12, b = station === "offing" ? undefined : batteryAt(week, station), wait = (until: Until): Offer => ({ leg: { kind: "wait", until }, label: `${legWords(week, { kind: "wait", until })}.` });
   return [
-    ...(up ? [wait("dusk")] : []), ...(!dark ? [wait("dark")] : [wait("light")]), ...(moonAt(week, at) || (!dark && moonAt(week, at + 3)) ? [wait("moon")] : []), ...(b && SITES[b]?.tide !== "ledge" && !tideServes(week, b, at, landingTakes(b)) ? [wait("tide")] : []),
+    ...(up ? [wait("dusk")] : []), ...(!dark ? [wait("dark")] : [wait("light")]), ...(moonAt(week, at) || (!dark && moonAt(week, at + 3)) ? [wait("moon")] : []), ...(b && SITES[b]?.tide !== "ledge" && !tideGoes(week, station as DistrictId, b, at) ? [wait("tide")] : []),
     ...(station === "offing" && !week.hours!.here ? [] : [{ leg: { kind: "sail" as const, to: "offing" as const }, label: "Stand out to the offing." }]), { leg: { kind: "home" as const }, label: `${legWords(week, { kind: "home" })}.` },
   ];
 }

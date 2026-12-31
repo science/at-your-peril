@@ -13,8 +13,8 @@ function lastRaid(week: Week): { raid: RaidLog; since: DayLog[] } | undefined {
   const i = week.log.map((l) => l.choice.kind === "raid" && (["destroyed", "spiked", "beaten-off"].includes(l.outcome) || !!l.woke)).lastIndexOf(true);
   return i < 0 ? undefined : { raid: week.log[i] as RaidLog, since: week.log.slice(i + 1) };
 }
-/** The place where the people on shore had a sight of her by day, and nobody landed: she was shown off it, or looked into a harbour there, for they see her either way (the user, 2026-12-30). Every look is by day; one by night, if there is ever such a thing, is none. */
-export const seenOff = (l: DayLog): DistrictId | undefined => ((l.choice.kind === "show" && l.outcome === "seen") || (l.choice.kind === "look" && l.outcome === "looked" && !l.dark) ? l.choice.district : undefined);
+/** The place where the people on shore had a sight of her by day, and nobody landed: she was shown off it, or looked into a harbour there, for they see her either way (the user, 2026-12-30); or looked at the landing from close in, or from well out and was noticed (T290). Every look is by day; one by night, if there is ever such a thing, is none. */
+export const seenOff = (l: DayLog): DistrictId | undefined => ((l.choice.kind === "show" && l.outcome === "seen") || (l.choice.kind === "look" && l.outcome === "looked" && !l.dark) || (l.choice.kind === "beach" && l.outcome === "looked" && (l.choice.from === "near" || !!l.noticed)) ? l.choice.district : undefined);
 /** Where they have gone to look for her since that raid: the last place, neither the one that was raided nor `d`, where she was seen so. */
 const shownAt = (raid: RaidLog, since: readonly DayLog[], d: DistrictId): DistrictId | undefined => since.flatMap((l) => { const at = seenOff(l); return at && at !== raid.choice.district && at !== d ? [at] : []; }).at(-1);
 

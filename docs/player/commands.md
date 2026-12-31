@@ -1476,7 +1476,7 @@ and you are warned twice. Men who have been ashore, or away in the boats, sleep 
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast
-  Look at the landing       its beach and the way up; from close in, seen
+  Look at the landing       easier then to find in the dark; close in, you see more, and are seen
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
   Raid a battery            a landing party after dark: the battery blown up, or beaten off
   Cut out a vessel          once found by looking in

@@ -8,8 +8,8 @@
  *
  * The week goes by three choices of two days each (T260); `--every-morning` plays it as it was before, with a choice on every morning.
  *
- * `--by-hours` (T290): the plan laid off in legs. The first two captains lay off what is put to them, each thing at the first hour that suits it. Three more ask nobody, and go to the nearest battery that stands: the patient one looks at
- * the landing by daylight from well out, and waits for the late hours of the night; another lands in the first dark hour without a look; and the last lands at whatever hour he comes there, by daylight too.
+ * `--by-hours` (T290): the plan laid off in legs. The first two captains lay off what is put to them, each thing at the first hour that suits it. The others ask nobody, and go to the nearest battery that stands: the patient one looks at
+ * the landing by daylight from well out, and waits for the late hours of the night; two more do as he does, but the one looks from close in and the other does not look at all; another lands in the first dark hour without a look; and the last lands at whatever hour he comes there, by daylight too.
  *
  * Three captains: one takes the first plan put to him; the second a plan with a raid in it whenever there is one; the third asks nobody, and raids a battery with every choice that he can. A vessel that she finds by looking in is tried for on the day after. On a coast that has been warned the
  * officers put forward no raids, so that only the first and the third are of any interest there.
@@ -31,7 +31,7 @@ const seeds = Number(flag("--seeds", "1500")), numbers = flag("--came", "0,16,50
 
 const FIRST = "the first plan put to him", RAID = "a raid whenever one is put to him", ALONE = `a raid ${three ? "with every choice" : "on every day"} that he can, whatever they say`;
 type Captain = string;
-const PATIENT = "the nearest battery, looked at by day, and landed at late in the night", DARK = "the nearest battery, in the first dark hour, with no look", DAY = "the nearest battery at whatever hour he comes to it", hours = process.argv.includes("--by-hours");
+const PATIENT = "the nearest battery, looked at by day, and landed at late in the night", CLOSE = "the nearest battery, looked at from close in, and landed at late in the night", LATE = "the nearest battery, late in the night, with no look", DARK = "the nearest battery, in the first dark hour, with no look", DAY = "the nearest battery at whatever hour he comes to it", hours = process.argv.includes("--by-hours");
 
 /** What he lays off next, if there is time for it before she must be home. */
 function laid(w: Week, captain: Captain): boolean {
@@ -43,7 +43,7 @@ function laid(w: Week, captain: Captain): boolean {
   const near = DISTRICTS.filter((d) => batteryAt(w, d.id) && d.id !== "erquy" && d.id !== "frehel").sort((a, b) => reckon(w, [{ kind: "sail", to: a.id }]).ends.at - reckon(w, [{ kind: "sail", to: b.id }]).ends.at);
   for (const d of near) {
     const land = { kind: "raid" as const, district: d.id, battery: batteryAt(w, d.id)! }; h.legs = [];
-    if (captain === DAY) lay(w, { kind: "land", district: d.id, battery: land.battery }); else if (captain === PATIENT) layAims(w, [{ kind: "beach", district: d.id, from: "far" }, land]); else { lay(w, { kind: "sail", to: d.id }); lay(w, { kind: "wait", until: "dark" }); lay(w, { kind: "land", district: d.id, battery: land.battery }); }
+    if (captain === DAY) lay(w, { kind: "land", district: d.id, battery: land.battery }); else if (captain === PATIENT || captain === CLOSE) layAims(w, [{ kind: "beach", district: d.id, from: captain === CLOSE ? "near" : "far" }, land]); else if (captain === LATE) layAims(w, [land]); else { lay(w, { kind: "sail", to: d.id }); lay(w, { kind: "wait", until: "dark" }); lay(w, { kind: "land", district: d.id, battery: land.battery }); }
     if (fits()) return true;
   }
   return false;
@@ -79,7 +79,7 @@ function week(seed: number, came: number, captain: Captain, alarmed: boolean) {
   return n;
 }
 
-const PLAYED: [boolean, Captain][] = hours ? [[false, FIRST], [false, RAID], [false, PATIENT], [false, DARK], [false, DAY], [true, FIRST], [true, PATIENT], [true, DARK]] : [[false, FIRST], [false, RAID], [true, FIRST], [true, ALONE]];
+const PLAYED: [boolean, Captain][] = hours ? [[false, FIRST], [false, RAID], [false, PATIENT], [false, CLOSE], [false, LATE], [false, DARK], [false, DAY], [true, FIRST], [true, PATIENT], [true, DARK]] : [[false, FIRST], [false, RAID], [true, FIRST], [true, ALONE]];
 for (const [alarmed, captain] of PLAYED) {
   console.log(`\n${alarmed ? "A coast that was warned" : "An ordinary coast"}; the captain takes ${captain}. For each week, over ${seeds}:`);
   for (const came of numbers) {
