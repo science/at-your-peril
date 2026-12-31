@@ -34,6 +34,8 @@ export const LEADS: Readonly<Record<Band, string>> = { first: "Mr Lisle", second
 export const MUSTER_S = 60;
 /** A careful captain calls his people from the guns so long (s) after he sees our boarders formed; they go back so long after there is nothing to see. */
 export const HE_CALLS_S = 40, HE_SENDS_BACK_S = 60;
+/** Having seen us come, he has them at the rail so soon (s) after we touch, and keeps them there so long though nobody comes. ESTIMATES. */
+const AT_ONCE_S = 10, WAITED_S = 120;
 /** Men taken from each gun's crew for the first party (Smyth, and Douglas), and the sail trimmers who go with them; the second party is of trimmers. */
 export const FROM_THE_GUNS = 18, TRIMMERS_FIRST = 18, SECOND = 28;
 /** News of her far end comes by a runner or by shouting, so long after (s). */
@@ -571,6 +573,7 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   passTheFirst(world, b);
   if (b.open && world.wounded) lieutenantFights(world, b, tell);
   if (b.ropes) for (const e of stepRopes(world, b, dt, rng)) said(b, t, e, tell);
+  if (b.open?.hers?.cuts && b.told.heCuts === undefined && world.holds?.work.some((w) => w.by === b.enemy && w.what === "cut")) { b.told.heCuts = t; tell({ what: "he-cuts", over: overThere(f) }, 2, true); }
   for (const e of stepFight(f, dt, rng)) said(b, t, e, tell);
   b.dice = rng.getState();
   if (b.told.captain === t && !world.wounded) out.push(woundCaptain(world, b.enemy));
@@ -610,10 +613,12 @@ type Tell = (data: Record<string, unknown>, significance?: 1 | 2 | 3, stop?: boo
 
 /** Her captain sees our boarders formed: a careful one calls his people from the guns to the rail, and sends them back when there is nothing to see. */
 function herCaptain(world: World, b: HandToHand, tell: Tell): void {
-  const f = b.fight, up = f.parties.some((p) => p.side === "ours" && (p.id === "first" || p.id === "second") && !p.gone && !p.lying && (b.repels ? !!p.crossing || across(p) > 0 : p.at.deck === "ours" || p.crossing || across(p) > 0));
+  // Seen coming, and waited for: they are at the rail as soon as the grape in his guns has gone (boarding-mind.ts).
+  const waits = !!b.open?.hers?.waits && world.t - b.told.began! < WAITED_S;
+  const f = b.fight, up = waits || f.parties.some((p) => p.side === "ours" && (p.id === "first" || p.id === "second") && !p.gone && !p.lying && (b.repels ? !!p.crossing || across(p) > 0 : p.at.deck === "ours" || p.crossing || across(p) > 0));
   const crews = f.parties.filter((p) => p.side === "hers" && !p.gone && (p.id === "their guns' crews" || p.id === "their forecastle men"));
   if (up) { b.sees ??= world.t; delete b.hides; } else { b.hides ??= world.t; delete b.sees; }
-  if (!b.called && b.careful && b.sees !== undefined && world.t - b.sees >= HE_CALLS_S && f.decks.hers.captain.up) {
+  if (!b.called && (b.careful || waits) && b.sees !== undefined && world.t - b.sees >= (waits ? AT_ONCE_S : HE_CALLS_S) && f.decks.hers.captain.up) {
     b.called = true;
     for (const p of crews) { p.guns = false; p.arms = "cutlass"; }
     tell({ what: "he-calls", over: overThere(f), seen: crews.reduce((n, p) => n + Math.round(p.men * b.guess), 0) }, 2, b.told.calls === undefined);

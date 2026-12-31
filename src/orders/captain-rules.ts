@@ -12,6 +12,7 @@ import { CABLE } from "../core/units.ts";
 import { HEAVY, harmOf, type Answer, type Belief, type Decision, type Look, type PlanKind, type Strategy, type Why } from "./captain.ts";
 import { broadsideAt, reachOf, type Gauge, type RangeBand } from "./tactics.ts";
 import { consortFacts } from "./consort.ts";
+import { SHY_RANGE } from "./boarding-mind.ts";
 
 /** How well he takes the other ship's people to lay their guns, by what he believes of them (ESTIMATES). */
 export const BELIEVED_GUNNERY: Record<Belief, number> = { smart: 0.7, raw: 0.15, unknown: 0.5 };
@@ -70,6 +71,8 @@ export interface RuleFacts {
     pressed?: true };
   /** He has gone in to finish her, and nothing has told against it since (T67). */
   goingIn?: boolean;
+  /** She may come as near as she likes: he would fight her on deck, or can't get away (boarding-mind.ts). */
+  lets?: true;
 }
 
 /** His odds at long range and close in, from his look (`RuleFacts.odds`). */
@@ -120,7 +123,7 @@ export function ruleFactsOf(l: Look, d: Pick<Decision, "about" | "why" | "option
     odds: oddsOf(l), reach: reachOf(l.v.cls).long,
     out: outOf(l), ...(c.pressing ? { pressing: true } : {}), ...(c.chase ? { chase: chaseOf(l) } : {}),
     ...(c.exchange ? { exchange: exchangeOf(l) } : {}), ...(c.goingIn ? { goingIn: true } : {}),
-    ...withConsort(l),
+    ...(c.mind?.lets || c.mind?.stands ? { lets: true } : {}), ...withConsort(l),
   };
 }
 
@@ -201,9 +204,13 @@ export function rangeFor(r: Ranging): number {
   return r.temperament === "eager" ? ENGAGE_OUTSIDE : Math.min(5 * CABLE, 0.85 * r.reach);
 }
 /** The range he means to fight at: the rules', by the figure of his character (V4). */
-export const bestRange = (l: Look): number =>
-  rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l), ...(l.c.pressing ? { pressing: true } : {}), exchange: exchangeOf(l), goingIn: !!l.c.goingIn, ...withConsort(l) }) *
-  (l.c.character?.range ?? 1);
+export const bestRange = (l: Look): number => {
+  const R =
+    rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l), ...(l.c.pressing ? { pressing: true } : {}), exchange: exchangeOf(l), goingIn: !!l.c.goingIn, ...withConsort(l) }) *
+    (l.c.character?.range ?? 1);
+  // Her people are too many for his: he keeps them at a distance (boarding-mind.ts).
+  return l.c.mind?.shy ? Math.max(R, SHY_RANGE) : R;
+};
 
 /** The share of each company ruled out of action (`RuleFacts.out`). */
 function outOf(l: Look): RuleFacts["out"] {
@@ -230,7 +237,7 @@ export const GREAT_PART = 0.2;
  * The weather-gauge plan is never chosen: he keeps the gauge he holds by his strategy's beam.
  */
 /** Rule 1's condition: inside the half-cable limit, or about to be. */
-const tooClose = (r: RuleFacts): boolean => r.band === "too-close" || (r.cpa.inSeconds > 0 && r.cpa.inSeconds < 60 && r.cpa.distance < 0.75 * CABLE);
+const tooClose = (r: RuleFacts): boolean => !r.lets && (r.band === "too-close" || (r.cpa.inSeconds > 0 && r.cpa.inSeconds < 60 && r.cpa.distance < 0.75 * CABLE));
 /** Rule 2's: a raking chance, by what he sees or by why he was asked, with raking among his options. */
 const rakeChance = (r: RuleFacts): boolean => (r.iRake || r.iWillRake || r.why === "rake-chance") && r.options.includes("rake");
 /** Rule 3's: she rakes him, or will within the minute. */

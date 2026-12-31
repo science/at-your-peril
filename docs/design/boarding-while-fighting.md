@@ -858,7 +858,7 @@ fight. He sees a mast or bowsprit gone, and her fire slackening. Within three ca
 An eager man wants one reason, a careful man two, and three if he is winning as he is. **Against, and enough alone:** he is the weaker (an eager man who is losing will go at three quarters of her strength, as the *Reindeer* and *Penguin* did); a third of his own people have run below; a sea of more than two and a half metres. There are no
 other ships in the level, so "friends of hers are coming" waits for one that has them.
 
-**What it costs him.** From 150 metres his boarders are called: a third of his people but no more than half from the guns, and his fire slackens by that. Until now they cost him nothing. They go back if he gives it up.
+**What it costs him.** From 150 metres his boarders are called: three in ten of his people, as in B2, half of them from the guns, and his fire slackens by that. Until now they cost him nothing. They go back if he gives it up.
 
 **What he fears.** He sees her come at him: her course and his will bring them within fifty metres in two minutes, or she is within eighty. If he would fight her on deck (an eager man when he is as strong, a careful one at half as strong again) he lets her come and calls his people to the rail. If not, he hauls off while he has two knots
 and his masts. If he has not, or she is still within sixty metres after a minute and a half of it, he turns his broadside to her and has pikes at the rail when she touches. A man who knows himself the weaker by a quarter, and does not mean to board, keeps two cables off with his guns.

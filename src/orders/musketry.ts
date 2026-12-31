@@ -33,7 +33,7 @@ export function hitShare(gap: number): number {
 }
 
 /** Those of her people who stand on the open deck, by group: the guns' crews too in a ship with no deck above them. */
-function onDeck(v: Vessel): [string, number][] {
+export function onDeck(v: Vessel): [string, number][] {
   const spar = (v.cls.armament ?? []).some((g) => g.deck !== "upper");
   return billFor(v.cls).groups.filter((g) => g.kind !== "gun-crew" || !spar || !g.id.startsWith("upper")).map((g) => [g.id, menAt(v, g.id)]);
 }

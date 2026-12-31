@@ -10,6 +10,7 @@ import type { Rng } from "../core/rng.ts";
 import { placeOn } from "../contact/bowsprit.ts";
 import type { HandToHand } from "./boarding.ts";
 import { PART, PLACES, sideIn, standing, type FightEvent, type Place } from "./deck-fight.ts";
+import { SHY } from "./boarding-mind.ts";
 import { GRAPPLE } from "./grapnels.ts";
 import { cutClear, cutOne, type Hold, holding, holdsOf, lash, lashNow, madeFast, stopWork, throwGrapnels } from "./holds.ts";
 import { issueOrder } from "./orders.ts";
@@ -21,6 +22,8 @@ import { ours, type Vessel, type World } from "./world.ts";
 export const JUMP = 1.5, APART = 3;
 /** The ship to leeward bears away so much to get clear (deg), as it was measured. */
 const BEARS_AWAY = 50;
+/** Hands get to a rope at so many a minute when he has ordered everything cut (boarding-mind.ts); ESTIMATE. */
+const ORDERED = 6;
 /** So many lashings are enough. */
 const ENOUGH = 3;
 
@@ -108,10 +111,14 @@ function hers(world: World, b: HandToHand, v: Vessel, me: Vessel, fast: boolean,
   // Her wheel is on her quarterdeck: while we hold it nobody makes sail in her.
   const hands = PLACES.reduce((n, place) => n + sideIn(f, "hers", { deck: "hers", place }), 0) >= PART.lashMen, free = (place: Place) => hands && sideIn(f, "ours", { deck: "hers", place }) === 0;
   const steers = free("quarterdeck");
-  const enough = f.cuts === "hard", clear = enough || !b.repels;
+  // In an open-sea fight he has weighed it: he keeps us, while he has the people for it, or he is rid of us as soon as he can be (boarding-mind.ts).
+  const his = b.open?.hers;
+  if (his?.keeps && standing(f, "hers") < SHY * (standing(f, "ours") + (f.hands?.ours ?? 0))) { delete his.keeps; his.cuts = true; delete f.cuts; }
+  const enough = f.cuts === "hard", keeps = !!his?.keeps && !enough, clear = enough || (!b.repels && !keeps);
   if (enough && fast) cutClear(world, v, me);
-  if (steers && clear && (enough || !fast)) fill(world, b, v, me);
+  if (steers && clear && (enough || !fast || his?.cuts)) fill(world, b, v, me);
   if (!clear && !fast && gap <= GRAPPLE.reach && !workOf(world, v.id, "grapnels")) throwGrapnels(world, v, me);
+  if (keeps && hands && !workOf(world, v.id, "lash") && ropesOf(world, b).filter((h) => h.kind === "lashing").length < 2) lash(world, v, me, { what: "side" });
   if (enough || f.cuts === "not") return;
   const there = (h: Hold) => { const { place } = placeOn(v.cls, ...endOn(h, v)); return { place, may: free(place) }; }; // hands are sent to it, wherever it is made fast
   const at = workOf(world, v.id, "cut"), inHand = at && world.holds!.list.find((h) => h.id === at.hold);
@@ -119,7 +126,7 @@ function hers(world: World, b: HandToHand, v: Vessel, me: Vessel, fast: boolean,
   for (const h of holdsOf(world, me.id, v.id).filter(holding)) {
     const x = there(h);
     if (!x.may || workOf(world, v.id, "cut")) continue;
-    if (rng.next() < 1 - Maths.exp((-PART.cut * (f.aim.ours?.muskets === x.place ? PART.covered : 1) * dt) / 60)) cutOne(world, v, h);
+    if (rng.next() < 1 - Maths.exp((-(his?.cuts ? ORDERED : PART.cut) * (f.aim.ours?.muskets === x.place ? PART.covered : 1) * dt) / 60)) cutOne(world, v, h);
   }
 }
 

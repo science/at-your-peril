@@ -44,7 +44,8 @@ import { sightOf } from "./sight.ts";
 import { windwardChoice, windwardFacts, type WindwardHow } from "./windward-fight.ts";
 import { GATHER_ON } from "./convoy.ts";
 import { CLOSE, factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
-import { letsUsCome, openEnemy } from "./laying-on.ts";
+import { answersHer, type BoardMind } from "./boarding-mind.ts";
+import { openEnemy } from "./laying-on.ts";
 import { DT, rngOf, seedFor, type Vessel, type World } from "./world.ts";
 import { captainSweeps, inSweeps, sweepsOut } from "./sweeps.ts";
 
@@ -191,6 +192,8 @@ export interface Captain {
   lastRaised: Partial<Record<Why, number>>;
   /** He presses a beaten or slack enemy, closing whatever his odds (press.ts, the-convoy-orders.md, 8). */
   pressing?: boolean;
+  /** What he keeps in his head about boarding and being boarded (boarding-mind.ts): only where a ship may be laid aboard while she fights. */
+  mind?: BoardMind;
   /** An escort making for a prize of ours to retake her (retake.ts); and done with it, to think again. */
   /** He lays his beaten enemy aboard to take her (press.ts, ticket T22): his plans and the fight's reflexes are put by. */
   boarding?: boolean;
@@ -595,8 +598,11 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   learn(l);
   if (l.f.range <= 0.5 * CABLE) c.fouls++;
   // Reflex: inside the limit, or about to be. He hauls off at once, and thinks again after.
+  // Where he may be laid aboard he weighs it first: he may let her come, or have no way of getting from her (boarding-mind.ts).
+  const answers = c.mind && openEnemy(world, c.enemy) ? answersHer(l) : null, holds = answers === "lets" || answers === "stands";
+  if (answers === "stands" && c.plan?.kind === "haul-off") { startPlan(l, "bring-to-bear"); c.pending = null; c.nextReview = world.t + 60; }
   const closing = l.f.cpa.inSeconds > 0 && l.f.cpa.inSeconds < 60 && l.f.cpa.distance < TOO_CLOSE;
-  if ((l.f.range < TOO_CLOSE || closing) && c.plan?.kind !== "haul-off" && !letsUsCome(world, v)) {
+  if ((l.f.range < TOO_CLOSE || closing || answers === "hauls") && c.plan?.kind !== "haul-off" && !holds) {
     startPlan(l, "haul-off");
     c.decided.push({
       id: c.nextId++, about: "plan", why: "reflex", raised: world.t, due: world.t, options: ["haul-off"], facts: l.f,

@@ -5,7 +5,9 @@ import { tellOffToRepel, waysAsSheLies } from "../../src/orders/laying-on.ts";
 import { handToHandLevel } from "../../src/cli/hand-to-hand-level.ts";
 import { bandState, callBand, cutClear, fighting, heldFast, HER_WAYS, WAYS } from "../../src/orders/boarding.ts";
 import { partyBy } from "../../src/orders/deck-fight.ts";
-import { captainOf } from "../../src/orders/captain.ts";
+import { BOARDERS, createMind } from "../../src/orders/boarding-mind.ts";
+import { captainOf, createCaptain } from "../../src/orders/captain.ts";
+import { menAt, partyMen, partyOf } from "../../src/orders/parties.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { menOut, rulingsOf } from "../../src/orders/rulings.ts";
@@ -46,7 +48,7 @@ const run = (w: World, s: number, until?: () => boolean): GameEvent[] => {
 const meek = (seed = 1): World => {
   const w = handToHandLevel(seed), v = w.ships[1]!;
   issueOrder(w, { kind: "steer", heading: v.ship.heading }, v);
-  captainOf(v)!.fighting = false;
+  captainOf(v)!.fighting = false; delete captainOf(v)!.mind;
   return w;
 };
 
@@ -132,7 +134,7 @@ const hurt = (v: World["ships"][number], n: number): void => { const r = rulings
 /** Four hundred metres apart, she before our beam, both under topsails; how her captain is. */
 const near = (temper: "eager" | "careful", our: number, her: number, seed = 1): World => {
   const w = handToHandLevel(seed), v = w.ships[1]!, me = ours(w).ship, h = (me.heading * Math.PI) / 180;
-  captainOf(v)!.temperament = temper; w.handToHand!.open!.careful = temper === "careful"; w.handToHand!.open!.eye = 1;
+  captainOf(v)!.temperament = temper; w.handToHand!.open!.careful = temper === "careful"; captainOf(v)!.mind!.eye = 1;
   Object.assign(v.ship, { x: me.x + 60 * Math.sin(h) + 220 * Math.cos(h), y: me.y + 60 * Math.cos(h) - 220 * Math.sin(h) });
   hurt(ours(w), our); hurt(v, her);
   return w;
@@ -140,10 +142,11 @@ const near = (temper: "eager" | "careful", our: number, her: number, seed = 1): 
 
 describe("her captain, when he likes the look of it", () => {
   const means = (w: World) => told(run(w, 60)).includes("means-to-board");
-  it("lays us aboard: an eager man when we have lost more than he has, a careful one only when he has half as many again", () => {
+  it("lays us aboard: an eager man when he has seen many of us fall, a careful one, winning as he is, only when our guns are silent as well", () => {
     expect(means(near("eager", 30, 5))).toBe(true);
-    expect(means(near("careful", 30, 5))).toBe(false);
-    expect(means(near("careful", 48, 5))).toBe(true);
+    expect(means(near("careful", 48, 5))).toBe(false);
+    const w = near("careful", 48, 5); rulingsOf(ours(w)).dismounted = (ALBATROSS.armament ?? []).slice(0, 6).map((g) => g.id);
+    expect(means(w)).toBe(true);
   }, 60_000);
   it("and neither while our people are whole", () => {
     expect(means(near("eager", 2, 0))).toBe(false); expect(means(near("careful", 2, 0))).toBe(false);
@@ -176,7 +179,7 @@ describe("the captain wounded in it", () => {
   const fast = (seed = 1): World => { const w = near("eager", 34, 5, seed); run(w, 1200, () => fighting(w)); return w; };
   it("he may be struck on his own quarterdeck, and is carried below", () => {
     let fell = 0;
-    for (let seed = 1; seed <= 6; seed++) {
+    for (let seed = 15; seed <= 30 && !fell; seed++) { // about one in three of those not struck before she touches
       const w = fast(seed);
       if (!fighting(w)) continue;
       expect(w.handToHand!.fight.decks.ours.captain.up).toBe(!w.wounded);
@@ -222,4 +225,63 @@ describe("a ship with hardly anybody left", () => {
     rulingsOf(ours(w)).out["marines"] = 40;
     run(w, 2); expect(w.handToHand!.ended?.how).toBe("lost");
   });
+});
+
+/** She lies so many metres off on our starboard beam, both on one course with this way on her (kn). */
+const off = (w: World, m: number, kn = 4): World => { const v = w.ships[1]!, me = ours(w).ship, h = (me.heading * Math.PI) / 180; Object.assign(v.ship, { x: me.x + m * Math.cos(h), y: me.y - m * Math.sin(h), heading: me.heading, u: kn * 0.5144, v: 0 }); return w; };
+
+describe("what it costs him to come (B7)", () => {
+  it("near her, three in ten of his people leave their stations for it, half of them the guns'; they go back when he gives it up", () => {
+    const w = near("eager", 34, 5), v = w.ships[1]!, before = menAt(v, "sail-trimmers");
+    const es = run(w, 900, () => !!partyOf(v, BOARDERS));
+    expect(partyMen(partyOf(v, BOARDERS))).toBeGreaterThan(25);
+    expect(menAt(v, "sail-trimmers")).toBeLessThan(before - 8);
+    es.push(...run(w, 1)); expect(told(es)).toContain("they-muster");
+    off(w, 1500); captainOf(v)!.mind!.comes = w.t - 3000; run(w, 15);
+    expect(captainOf(v)!.boarding).toBeUndefined(); expect(partyOf(v, BOARDERS)).toBeUndefined();
+  }, 60_000);
+  it("he thinks better of it when he sees that he is the weaker", () => {
+    const w = near("eager", 0, 0), v = w.ships[1]!; ours(w).ship.sectionsLost.bowsprit = true; run(w, 60, () => !!captainOf(v)!.boarding);
+    expect(captainOf(v)!.boarding).toBe(true);
+    off(w, 250); rulingsOf(v).told = [{ t: w.t, items: [{ what: "men", by: "first-lieutenant", after: 0, men: 11 }] }];
+    expect(told(run(w, 15))).toContain("sheers-off");
+  }, 60_000);
+});
+
+describe("her captain, when it is we who come at him (B7)", () => {
+  it("a careful man with way on hauls off, and we are told of it once", () => {
+    const w = off(near("careful", 0, 0), 75), es = run(w, 60);
+    expect(captainOf(w.ships[1]!)!.plan?.kind).toBe("haul-off");
+    expect(told(es).filter((x) => x === "shies")).toHaveLength(1);
+  });
+  it("without the way to do it, or a mast gone, he turns his broadside to us and waits at the rail", () => {
+    const w = near("careful", 0, 0), v = w.ships[1]!; v.ship.sectionsLost["fore-lower"] = true; off(w, 70, 1);
+    const es = run(w, 30);
+    expect(captainOf(v)!.mind!.stands).toBe(true); expect(captainOf(v)!.plan?.kind).not.toBe("haul-off");
+    expect(told(es).filter((x) => x === "waits")).toHaveLength(1);
+  });
+  /** He has seen us come, and we are fast alongside him. */
+  const boarded = (temper: "eager" | "careful") => {
+    const w = near(temper, 0, 0), v = w.ships[1]!, c = captainOf(v)!; c.fighting = false; issueOrder(w, { kind: "steer", heading: v.ship.heading }, v);
+    if (temper === "eager") c.mind!.lets = true; else c.mind!.stands = true;
+    issueOrder(w, { kind: "lay-aboard", target: "hermine", name: "the Hermine" });
+    run(w, 1800, () => fighting(w)); expect(fighting(w)).toBe(true);
+    return w;
+  };
+  it("one who does not want us has everything cut at once, his people at the rail already", () => {
+    const w = boarded("careful"), es = run(w, 25);
+    expect(told(es)).toContain("he-cuts"); expect(w.handToHand!.called).toBe(true);
+  }, 120_000);
+  it("one who does keeps us: he cuts nothing, and passes a lashing of his own", () => {
+    const w = boarded("eager"); let cut = false, lashed = false;
+    run(w, 90, () => { for (const x of w.holds!.work) if (x.by === "hermine") { cut ||= x.what === "cut"; lashed ||= x.what === "lash"; } return !fighting(w); });
+    expect(cut).toBe(false); expect(lashed).toBe(true);
+  }, 120_000);
+});
+
+describe("our own ship under a coded captain (B7)", () => {
+  it("thinks of it only if he has been given a mind for it", () => {
+    const comes = (mind: boolean) => { const w = near("careful", 5, 34), me = ours(w); captainOf(w.ships[1]!)!.fighting = false; me.officer = createCaptain("hermine"); if (mind) captainOf(me)!.mind = createMind(1); run(w, 60, () => !!captainOf(me)?.boarding); return !!captainOf(me)?.boarding; };
+    expect(comes(false)).toBe(false); expect(comes(true)).toBe(true);
+  }, 60_000);
 });
