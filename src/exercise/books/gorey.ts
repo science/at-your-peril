@@ -86,7 +86,9 @@ export const gorey: Book = {
     lay: {
       shows: "castle-window",
       lines: [
-        { words: "So the {ship} lies at Gorey. Her people black the yards and paint the boats, and by Saturday they have nothing left to do but look at the coast of France, which can be seen from the deck on any clear morning. {ashby} asks you once whether there are any orders, and does not ask again; and Captain d'Auvergne, who has the masters of the oyster boats to dine with him on the Sunday, does not send for you." },
+        { words: "So the {ship} lies at Gorey. Her people black the yards and paint the boats, and by Friday they have nothing left to do but look at the coast of France, which can be seen from the deck on any clear morning, and reckon up between them what vessels there may be in the harbours of it, and what each man's share would come to. {ashby} asks you once whether there are any orders, and does not ask again." },
+        { words: `On the Saturday two of the people are on a stage under your stern windows with a pot of paint between them. "He's not sick," says one. "The loblolly boy would have told us." They paint for some time. "No," says the other. "He's shy."` },
+        { words: "Captain d'Auvergne has the masters of the oyster boats to dine with him on the Sunday, and does not send for you. The gunroom, which by custom has its captain to dinner on a Sunday, does not send either." },
         { words: "On the 6th of December, before it is light, she weighs at last and goes over for the four." },
       ],
     },

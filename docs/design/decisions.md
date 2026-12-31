@@ -33,7 +33,7 @@ The user: "This can be poignant in how it is relayed in the story of the men loa
 The user's story is in `the-wounded-first.md`. Decided in the building of it:
 
 - **Nobody blames the captain for the number.** Captain d'Auvergne had been told of a hundred and twenty men who could march, and says that it was so when the letter was written.
-- **To lie at Gorey is offered once and asked about once more,** because it passes over the whole week. It costs a step of regard with d'Auvergne, with Sir Edmund, with each of his officers and with his people, and a step of his name as a seaman (ESTIMATES, `LAY` in `service.ts`), and nobody is lost by it.
+- **To lie at Gorey is offered once and asked about once more,** because it passes over the whole week. It costs three steps of regard with each of his officers and with his people, and two with d'Auvergne, with Sir Edmund and of his name as a seaman (ESTIMATES, `LAY` in `service.ts`; raised from one step each by the user the same evening), and nobody is lost by it.
 - **The hour at which she weighed is not told.** She is round the corner of Jersey at eight in any wind, for with a poor one she weighed the earlier.
 - **A landing that is skipped is taken to have brought a hundred and fifty, thirty of them sound** (ESTIMATE; half way between a captain who does only as he is told and one who loses no time). It was sixty-four of a hundred and twenty.
 ## 2026-12-30: the launch's carronade, and two swivels in each of two boats (T292)

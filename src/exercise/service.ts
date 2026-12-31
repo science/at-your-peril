@@ -110,8 +110,8 @@ function toGorey(c: Career, { brought, hurt = 0, launch = 0, cutter, seen, shell
   c.service!.jersey = "passage";
 }
 
-/** What it costs him to have lain at Gorey while the week went by ("playing it safe", the user, 2026-12-30): with d'Auvergne, with the Admiralty, and with his own officers and people, and nothing else. ESTIMATES: with each of them a step, which is less than the gun cost him with d'Auvergne. */
-const LAY = { dauvergne: -1, carrow: -1, seamanship: -1, officers: -1, people: -1 };
+/** What it costs him to have lain at Gorey while the week went by ("playing it safe", the user, 2026-12-30): with d'Auvergne, with the Admiralty, and with his own officers and people. The user the same evening: "Between utter disgrace and a little with everyone. The crew and officers lose a lot b/c there's no chance of prizes and maybe this captain is shy ... Less so but still significant with Jersey captain, and Sir Edmund: I thought he had more steel to him than that". ESTIMATES. */
+const LAY = { dauvergne: -2, carrow: -2, seamanship: -2, officers: -3, people: -3 };
 /** He lies at Gorey till the 6th: the week passes with nothing done in it, the coast goes back to its ordinary watch, and the pickup is next. */
 export function lieAtGorey(c: Career): Career {
   const out = structuredClone(c), week = out.service!.week!, id = happened(out, { when: SERVICE, kind: "lay-at-gorey", facts: {} }), days = weekDays(week);

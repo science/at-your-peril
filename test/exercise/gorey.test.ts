@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
+import { spiritsOf } from "../../src/exercise/treatment.ts";
 import { channelNightEnded, landingSkipped, lieAtGorey, pickupEnded, servicePart, type ChannelNight } from "../../src/exercise/service.ts";
 import { broughtOff } from "../../src/exercise/esteem.ts";
 import { carrowLetter } from "../../src/exercise/service-close.ts";
@@ -70,21 +71,22 @@ describe("the scene at Gorey", () => {
   it("has the one choice in it, and to lie at Gorey must be said twice", () => {
     const c = over(143, 120), sail = scene(c), stay = scene(c, ["lies", "holds"]), thought = scene(c, ["lies", "sails"]);
     expect(sail.end).toBe("sailed"); expect(stay.end).toBe("lay"); expect(thought.end).toBe("sailed");
-    expect(sail.after.service!.jersey).toBe("sailed"); expect(stay.after.service!.jersey).toBe("lay"); expect(stay.told).toMatch(/Sir Edmund/); expect(regard(sail.after)).toBe(regard(c));
+    expect(sail.after.service!.jersey).toBe("sailed"); expect(stay.after.service!.jersey).toBe("lay"); expect(stay.told).toMatch(/Sir Edmund/); expect(stay.told).toMatch(/"He's shy\."/); expect(regard(sail.after)).toBe(regard(c));
   });
 });
 
 describe("to lie at Gorey till the 6th", () => {
   const c = over(143, 120), lay = lieAtGorey({ ...c, service: { ...c.service, jersey: "lay" } });
-  it("costs him with d'Auvergne, with the Admiralty and with his own people, and nothing else", () => {
-    expect(regard(lay)).toBeLessThan(regard(c)); expect(regard(lay, "carrow")).toBeLessThan(regard(c, "carrow")); expect(lay.standing.seamanship).toBeLessThan(c.standing.seamanship); for (const p of lay.people) expect(p.regard).toBe(c.people.find((x) => x.role === p.role)!.regard - 1);
+  it("costs him most with his own officers and people, and much with d'Auvergne and the Admiralty (the user, 2026-12-30)", () => {
+    expect(regard(lay)).toBeLessThan(regard(c)); expect(regard(lay, "carrow")).toBeLessThan(regard(c, "carrow")); expect(lay.standing.seamanship).toBeLessThan(c.standing.seamanship); for (const p of lay.people) expect(p.regard).toBe(c.people.find((x) => x.role === p.role)!.regard - 3);
+    for (const who of ["dauvergne", "carrow"]) expect(regard(lay, who)).toBe(regard(c, who) - 2); expect(spiritsOf(lay)).toBe(Math.max(-3, spiritsOf(c) - 3));
     expect(weekOf(lay)).toMatchObject({ killed: 0, royalists: { fit: 23, came: 23 } });
   });
   it("and M. de Kergoat's people stay on shore there, and are not in the ship on the night of the pickup", () => { expect(royalistsAboard(lay)).toBeUndefined(); expect(royalistsAboard(c)).toBe(23); });
   it("and the week is over, and the pickup is the next thing", () => { expect(weekOver(weekOf(lay))).toBe(true); expect(servicePart(lay)).toBe("pickup"); expect(lay.service!.evening).toBeUndefined(); expect(weekReport(weekOf(lay)).join(" ")).toMatch(/Gorey/); });
   it("it is known at the end for what it was", () => {
     const end = pickupEnded(lay, "taken-off"), close = SCENES["service-close"](end).beats.map((b) => b.lines.join(" ")).join(" ").replace(/\s+/g, " ");
-    expect(carrowLetter(end).lines.join(" ").replace(/\s+/g, " ")).toMatch(/lay at Gorey/); expect(close).not.toMatch(/castle sends its own boats/); expect(close).not.toMatch(/undefined|raid along/);
+    expect(carrowLetter(end).lines.join(" ").replace(/\s+/g, " ")).toMatch(/lay at Gorey.*more steel/); expect(close).not.toMatch(/castle sends its own boats/); expect(close).not.toMatch(/undefined|raid along/);
   });
 });
 

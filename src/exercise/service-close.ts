@@ -44,7 +44,7 @@ function weekDone(c: Career) {
 /** What Sir Edmund says of a week in which no battery was destroyed: what was done in it, the best of it first, and no more than was done (T275). */
 function poorWeek(c: Career): string {
   const week = c.service?.week, log = week?.log ?? [], prizes = weekDone(c).prizes;
-  if (week?.lay) return "You lay at Gorey, by your own account, until it was time to go home, and the French upon that coast cannot have known that they were at war.";
+  if (week?.lay) return "You lay at Gorey, by your own account, until it was time to go home, and the French upon that coast cannot have known that they were at war. I had thought that there was more steel in you than that.";
   const raids = (...of: string[]) => [...new Set(log.flatMap((l) => (l.choice.kind === "raid" && of.includes(l.outcome) ? [BATTERY_NAMES[l.choice.battery] ?? l.choice.battery] : [])))];
   const spiked = raids("spiked"), beaten = raids("beaten-off", "failed"), left = raids("withdrawn", "avoided"), still = "the French have as many batteries upon that coast as they had before you came";
   if (prizes.length || spiked.length) return `You ${list([...(prizes.length ? [`took ${list(prizes)}`] : []), ...(spiked.length ? [`spiked the guns of ${list(spiked)}`] : [])])}, for which I give you credit; but ${still}.`;
@@ -374,7 +374,7 @@ function underWay(c: Career): Beat {
 
 /** Sir Edmund's letter come from Plymouth (Decided here 18; T233), and what the captain does with it. */
 export function carrowAnswer(c: Career): SceneScript {
-  const letter = carrowLetter(c), pleased = !["empty", "adequate"].includes(c.missions["a-particular-service"]?.outcome ?? "") && !c.service?.nephewKilled;
+  const letter = carrowLetter(c), pleased = !["empty", "adequate"].includes(c.missions["a-particular-service"]?.outcome ?? "") && !c.service?.nephewKilled && !c.service?.week?.lay;
   return {
     id: "carrow-answer", place: "Gorey roads, December 1796",
     beats: [
