@@ -69,24 +69,30 @@ function orders(): LevelOrders {
   return {
     id: "boarders",
     from: "Admiral Sir Edmund Carrow, Commander-in-Chief of the ships in the Channel Soundings",
-    heads: ["The Hermine", "How she lies", "Your people", "What may be ordered"],
+    heads: ["The Hermine"],
     lines: [
-      "The French brig Hermine, of sixteen guns and about 130 men, has been taking the Jersey packets. You are to find her and take her. You have found her: for twenty minutes you have fired into each other at half a cable, and now you have run your bows in upon her larboard quarter, and the ships have swung together.",
-      "She lies along our starboard side, a third of her length ahead of us. Two lashings hold her. Our gangway is against her quarterdeck, our fore chains against her waist, and our bowsprit over her forecastle. The swell works at the lashings, and her people will cut them if they are let alone.",
-      "Mr Lisle leads the boarders: two men from every gun and a party of topmen, six and thirty in all, and while they are gone from the guns the guns are slow. The boatswain can find eight and twenty more. The marines are on the quarterdeck with their muskets, and are worth more there than you may think.",
-      "(A prototype: this level is in no menu and no career, and counts for nothing. Stand by to board. Boarders lie down. Clear her quarterdeck with grape. Marines, fire at her waist. Boarders away. Second party after him. Take her forecastle. Hold what you have. How does Mr Lisle do? Keep her fast. Recall the boarders. Cut her clear. Ask what would you advise? at any time.)",
+      "The French brig Hermine, of sixteen guns and about 130 men, has been taking the Jersey packets. You are to find her and take her, and to bring her in if she will swim; and you are not to lose His Majesty's sloop in the attempt. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
+    ],
+    notes: [
+      { head: "At half past ten in the forenoon", text: "You have found her: for twenty minutes you have fired into each other at half a cable, and now you have run your bows in upon her larboard quarter, and the ships have swung together." },
+      { head: "How she lies", text: "She lies along our starboard side, a third of her length ahead of us. Two lashings hold her. Our gangway is against her quarterdeck, our fore chains against her waist, and our bowsprit over her forecastle. The swell works at the lashings, and her people will cut them if they are let alone." },
+      { head: "Your people", text: "Mr Lisle leads the boarders: two men from every gun and a party of topmen, six and thirty in all, and while they are gone from the guns the guns are slow. The boatswain can find eight and twenty more. The marines are on the quarterdeck with their muskets, and are worth more there than you may think." },
+      { head: "What may be ordered", text: "(A prototype: this level is in no menu and no career, and counts for nothing. Stand by to board. Boarders lie down. Clear her quarterdeck with grape. Marines, fire at her waist. Boarders away. Second party after him. Take her forecastle. Hold what you have. How does Mr Lisle do? Keep her fast. Recall the boarders. Cut her clear. Ask what would you advise? at any time.)" },
     ],
   };
 }
 
 function repelOrders(): LevelOrders {
   return {
-    ...orders(), id: "boarders-repel", heads: ["The Hermine", "How she will lie", "Your people", "What may be ordered"],
+    ...orders(), id: "boarders-repel",
     lines: [
-      "The French brig Hermine, of sixteen guns, has been taking the Jersey packets. You are to find her and take her. You have found her, and for twenty minutes you have fired into each other at half a cable. She has some 150 people, and a good many of them are soldiers. She is now coming at your larboard quarter, and it is not to fire at you.",
-      "She will lie along your larboard side, a third of her length astern. Her gangway will be against your quarterdeck, which is the widest way over; her fore chains against your waist; and her bowsprit over your forecastle. You have between two minutes and three.",
-      "Mr Lisle can have six and thirty men with pikes and cutlasses in a minute, two from every gun and the rest from the braces, and while they are gone the guns are slow. The boatswain can find eight and twenty more. The marines and the afterguard are on the quarterdeck. Your guns have round shot in them until you say otherwise.",
-      "(A prototype: this level is in no menu and no career, and counts for nothing. Repel boarders. Second party to the waist. Marines to the quarterdeck. Load with grape and hold it. Clear her waist with grape. Boarders lie down. How goes it? And when she is beaten back: boarders away. Keep her fast. Cut her clear. Strike. Ask what would you advise? at any time.)",
+      "The French brig Hermine, of sixteen guns, has been taking the Jersey packets. You are to find her and take her; and you are not to lose His Majesty's sloop in the attempt. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
+    ],
+    notes: [
+      { head: "At half past ten in the forenoon", text: "You have found her, and for twenty minutes you have fired into each other at half a cable. She has some 150 people, and a good many of them are soldiers. She is now coming at your larboard quarter, and it is not to fire at you." },
+      { head: "How she will lie", text: "She will lie along your larboard side, a third of her length astern. Her gangway will be against your quarterdeck, which is the widest way over; her fore chains against your waist; and her bowsprit over your forecastle. You have between two minutes and three." },
+      { head: "Your people", text: "Mr Lisle can have six and thirty men with pikes and cutlasses in a minute, two from every gun and the rest from the braces, and while they are gone the guns are slow. The boatswain can find eight and twenty more. The marines and the afterguard are on the quarterdeck. Your guns have round shot in them until you say otherwise." },
+      { head: "What may be ordered", text: "(A prototype: this level is in no menu and no career, and counts for nothing. Repel boarders. Second party to the waist. Marines to the quarterdeck. Load with grape and hold it. Clear her waist with grape. Boarders lie down. How goes it? And when she is beaten back: boarders away. Keep her fast. Cut her clear. Strike. Ask what would you advise? at any time.)" },
     ],
   };
 }
