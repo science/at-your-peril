@@ -816,7 +816,29 @@ Forty fights each, in the hundred; two plans must differ by about twenty before 
 - **An eager captain who is not outnumbered no longer hauls off by reflex when you close him.** A careful one does.
 - **The first lieutenant's opinion** (question 4): once, when you order her laid aboard, that it is too soon, if by his eye fewer than one in six of hers are down, she has her masts, and we have not half as many again. His eye may be wrong by three parts in ten either way. If you have not thought of it and he sees a quarter of her people down, he says once that we could.
 - **You may be struck down.** On your own quarterdeck in the fight on deck you run the risk her captain runs on his. You are carried below, and the first lieutenant does what he would have advised, until you send up an order. An order to cut her clear given before you fell stands.
-- **Left out:** you do not lead the boarders yourself (question 1). Her captain chooses no place to lay you aboard: he comes up on your quarter.
+- **Asked what to do,** the first lieutenant names orders to give, and not the aim alone (`gunsAdvice`): the guns first, a berth to keep, grape as she comes, the moment to board, or hauling off when we have had the worst of it.
+- **A ship with three in four of her people down is lost,** whatever her captain says (`NOBODY_LEFT`, ESTIMATE).
+- **Left out:** you do not lead the boarders yourself (question 1). Her captain chooses no place to lay you aboard: he comes up on your quarter. He does not manage to lie alongside a ship that is hove to with no way on; he rakes her instead, which is no worse for him.
+
+### What it came to
+
+`npx tsx scripts/hand-to-hand.ts` fights it by four plans. At the guns our ship is fought by the coded captain's rules, and on deck by the first lieutenant's advice. Forty fights a plan, twenty with the first form of the code and twenty with the last:
+
+- **With the guns alone:** she struck in 28, we were lost in 5, carried her in 1; the rest parted or were still going on. She laid us aboard in 7. About 55 of ours down.
+- **Aboard at once:** carried 12, struck 14, lost 12, parted 2. About 57 of ours down, and it is over in little more than half the time.
+- **Aboard when a quarter of hers are down:** struck 30, lost 2, carried 1, the rest parted or going on. About 48 of ours down. Often she strikes before a quarter are down, so this plan boards in about a third of its fights.
+- **Aboard when a sixth are down** (twenty fights, the first form only): struck 14, parted 5, carried 1. About 40 of ours down.
+
+*How little this proves:* the first twenty and the second twenty differ by as much as the plans do ("at once" carried 3 and then 9). What does stand out is that boarding a fresh crew loses the ship in about three fights of ten, and waiting loses her in about one of twenty. That is the way the record points, and nothing was moved to make it so.
+
+### Six plays from the page alone
+
+`./scripts/test.sh deck e2e-hand-to-hand` plays them; each presses only what the page offers. The guns, then boarding if told: she struck in 45 minutes, 18 of ours down. The guns alone: she struck in 42, 55 down. Aboard at once: we were lost, 74 down, after a second rush and a lull in which the French walked over to an emptied deck. Aboard on the bow with grape: she struck in 68 minutes, 85 down, the captain below for most of it. The fool, who hove to and held his fire: lost, 100 down. The captain who asked and did as he was told: she struck in 36, 35 down.
+
+- **Was there something to decide all the time?** Alongside, yes, every half minute or so. At the guns there are stretches of ten minutes and more in which the master works round for a berth, and there the ordinary game's "next" carries him over.
+- **Did he know what was going on?** By the words, yes. By the picture, less well: she often lies on the quarter, behind the captain's shoulder, and the view does not turn to her of itself. Struck down, he has no picture at all and reads what is sent down to him.
+- **Mended because of the plays:** advice that named no order; an order to board that was dropped when the captain fell; a boarding given up with a grapnel already fast; a dead leader named as if he stood; orders sent up from the cockpit told out of their order; "no or so killed"; a ship of dead men that was said to have got away.
+- **Found, and not mended here:** with gun crews made up from other hands, those hands can be struck twice over, and the count of killed and wounded can pass the ship's whole company (`putOut` in `rulings.ts`). It is in every fight with real damage, and mending it moves the first command's figures. Here the total is only held to her company.
 
 ## Steps
 

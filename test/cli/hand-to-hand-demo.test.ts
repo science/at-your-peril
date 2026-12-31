@@ -4,6 +4,7 @@ import { handToHandLevel } from "../../src/cli/hand-to-hand-level.ts";
 import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
+import { woundCaptain } from "../../src/orders/wounded.ts";
 import { boardingReport } from "../../src/present/boarding-words.ts";
 
 const fresh = (seed: number) => createSession(handToHandLevel(seed), { scenario: "hand-to-hand", seed, autoPause: "normal" });
@@ -43,9 +44,20 @@ describe("an open-sea fight, played", () => {
       for (const o of seen) expect([say(t, o), say(s, o)].some((r) => !NOT_READ.test(r)), o).toBe(true);
     }
   }, 240_000);
+  it("two orders sent up from the cockpit close together are each told once, in their order, with one time to a line", () => {
+    const s = fresh(1); say(s, "next"); woundCaptain(s.clock.world, "hermine");
+    say(s, "load with grape"); say(s, "stand by to board");
+    let read = "";
+    for (let i = 0; i < 12 && !/stand by to board\./.test(read); i++) read += `\n${say(s, "next")}`;
+    expect(read).not.toMatch(/\] \[/);
+    expect(read.indexOf("Your order, sir: load with grape")).toBeGreaterThan(-1);
+    expect(read.indexOf("Your order, sir: stand by to board")).toBeGreaterThan(read.indexOf("Your order, sir: load with grape"));
+  });
   it("the end of it does not say that there are none or so hurt", () => {
     const s = fresh(1), b = s.clock.world.handToHand!;
     b.ended = { how: "lost", t: s.clock.world.t };
     expect(boardingReport(s.clock.world).join(" ")).not.toMatch(/\bno or so/);
+    delete b.guns; woundCaptain(s.clock.world, "hermine"); // below, he is not on deck to be looked at
+    expect(boardingReport(s.clock.world).join(" ")).toMatch(/cockpit/);
   });
 });

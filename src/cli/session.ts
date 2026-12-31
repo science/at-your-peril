@@ -593,10 +593,13 @@ function carryUp(s: Session, w: World): void {
     const kept = s.history.length, record = s.record;
     s.carrying = true;
     s.record = null;
+    // What is waiting to be told keeps its place: carrying out an order gives back all that waits, and would put this order's words before the last one's.
+    const waiting = s.pending;
+    s.pending = [];
     let out: string[];
     try { out = run(s, o.line, o.reply, false) as string[]; } finally { s.carrying = false; s.record = record; s.history.length = kept; }
     const at = `[${shipsTime(w.t).slice(0, 5)}]`;
-    s.pending.push(`${at} ${spoken("first-lieutenant", `Your order, sir: ${o.line}${/[.?!]$/.test(o.line) ? "" : "."}`)}`, ...out.map((x) => `${at} ${x}`));
+    s.pending.unshift(...waiting, `${at} ${spoken("first-lieutenant", `Your order, sir: ${o.line}${/[.?!]$/.test(o.line) ? "" : "."}`)}`, ...out.map((x) => (/^\[\d/.test(x) ? x : `${at} ${x}`)));
   }
   if (s.clock.autoPause !== "off") pause(s.clock);
 }

@@ -261,7 +261,7 @@ export function gunsAdvice(world: World): string | null {
   if (worsted(world)) return "We've had the worst of it, sir. I'd get out of her shot for a while and put things to rights, or close her and have done with it. (haul off and refit; or board her on the quarter)";
   const orders = [...(st?.fire === "as-they-bear" ? [] : ["fire as they bear"]), ...(me.crew.station ? [] : ["keep her on our starboard beam, a cable off"])];
   if (orders.length) return `I'd fight her with the guns first, sir, at a cable or less, with our broadside to her. When a good many of them are down we might board. (${orders.join("; or ")})`;
-  return "I'd keep at her with the guns, sir, and nearer, if the master can do it. When a good many of them are down we might board. (keep her on our starboard beam, half a cable off; or board her on the quarter)";
+  return "I'd keep at her with the guns, sir, and nearer, if the master can do it. When a good many of them are down we might board. (keep her on our starboard beam, half a cable off)";
 }
 /** Told a second time he is short about it: the orders in it alone. */
 const again = (advice: string) => `I'm of the same mind, sir. ${/\([^()]*\)$/.exec(advice)?.[0] ?? ""}`.trim();
@@ -272,13 +272,13 @@ export function boardingReport(world: World): string[] {
   const mins = Math.max(1, Math.round((b.ended!.t - (b.open?.from ?? b.told.began!)) / 60)), lisle = f.parties.find((p) => p.leader?.name === LEADS.first), down = b.told.lisle !== undefined || (lisle && !lisle.leader!.up);
   const since = b.open ? "In all" : "Since she was made fast";
   const bill = c.killed + c.wounded === 0 ? `${b.open ? "It has cost you nobody." : "It has cost you nobody since she was made fast."}` : `${since} it has cost you ${n(c.killed)} killed and ${n(c.wounded)} wounded${c.taken ? `, and ${n(c.taken)} left prisoners in her` : how === "parted" && hurtThere(b) ? `, and ${n(hurtThere(b))} of the wounded ${hurtThere(b) === 1 ? "is" : "are"} still in her` : ""}${down ? "; Mr Lisle is one of the wounded" : ""}.`;
-  const seen = Math.round(c.hersDown / 5) * 5;
-  const hers = !seen ? `Of the ${her}'s ${n(f.decks.hers.company)} there is hardly a man hurt.` : `Of the ${her}'s ${n(f.decks.hers.company)} there are ${n(seen)} or so killed and hurt.`;
+  const seen = Math.round(c.hersDown / 5) * 5, below = b.guns !== undefined ? 0 : f.parties.reduce((k, p) => k + (p.side === "hers" && p.gone === "below" ? p.men : 0), 0);
+  const hers = !seen ? `Of the ${her}'s ${n(f.decks.hers.company)} there is hardly a man hurt.` : `Of the ${her}'s ${n(f.decks.hers.company)} there are ${n(seen)} or so killed and hurt${below >= 5 ? `, and ${n(Math.round(below / 5) * 5)} or so gone below who would not come up again` : ""}.`;
   switch (how) {
     case "carried": return [`It has taken ${n(mins)} minutes. The ${her}'s people sit in rows along her waist with their hands on their heads, and her colours are over the arm of one of your topmen, who does not know whom to give them to.`, `${bill} ${hers}`];
     case "struck": return [`After ${n(mins)} minutes somebody aft in the ${her} holds up a hat on a boarding pike, and the noise stops, first there and then along the deck.`, `${bill} ${hers}`];
     case "lost": if (b.open && b.guns !== undefined) return [`There are not thirty men on their feet in the ${me}. Somebody has cut the ensign halyards, and nobody says who. The ${her} has backed her main topsail and is putting a boat down.`, `${bill} ${hers}`];
-      return [`After ${n(mins)} minutes there are more Frenchmen than your own people on the ${me}'s deck. The first lieutenant looks at you, and then at the halyards.`, `${bill} ${hers}`];
+      return [`After ${n(mins)} minutes there are more Frenchmen than your own people on the ${me}'s deck. ${world.wounded ? "The first lieutenant comes down to the cockpit to tell you so, with his hat in his hand." : "The first lieutenant looks at you, and then at the halyards."}`, `${bill} ${hers}`];
     default: return [c.taken ? `The ${her} draws off under her topsails with the deck still full of smoke. For some time there is shouting, and then there is not.` : `The ${her} draws off under her topsails, with half her hammocks shot away and her ensign still up.`, `${bill} ${hers}`];
   }
 }

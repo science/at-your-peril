@@ -114,7 +114,7 @@ function makesOut(world: World, us: Vessel, her: Vessel): boolean {
 export function lookAtHer(world: World, her: Vessel): GameEvent[] {
   const us = ours(world), r = her.rulings;
   // While her people are fought hand to hand nobody looks her over for shot holes: the fight on deck has its own words (boarding.ts).
-  if (world.damage !== "real" || her === us || her.cls.boat || !r || gunsWait(world)) return [];
+  if (world.damage !== "real" || her === us || her.cls.boat || !r || gunsWait(world) || (world.handToHand?.open && world.handToHand.ended)) return [];
   const s = (r.seenFromUs ??= { upTo: 0, fire: 0, low: false, next: 0 });
   if (world.t < s.next - 1e-9) return [];
   s.next = world.t + LOOK_S;
