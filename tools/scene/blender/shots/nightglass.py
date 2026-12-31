@@ -15,7 +15,7 @@ def glass(at, look, across):
     return {"at": at, "look": look, "lens": 36 / (across / (Vector(look) - Vector(at)).length), "size": (2048, 2048)}
 
 
-VIEWS = {"cutting-light": glass((-60, 0, 3.2), (-65.3, 45, 1.35), 6.6), "cutting-shore": glass((0, 0, 3.4), (-0.32, 60, 8.12), 4.7), "cutting-sails": glass((0, 0, 5.0), (-0.55, 90, 2.75), 12.4), "cutting-muskets": glass((0, 0, 4.4), (0.2, 62, 3.4), 15.5)}
+VIEWS = {"cutting-light": glass((-60, 0, 3.2), (-65.3, 45, 1.35), 6.6), "cutting-shore": glass((0, 0, 3.4), (-0.32, 60, 8.12), 4.7), "cutting-street": glass((0, -80, 6.5), (0.9, 60, 7.1), 24.0), "cutting-sails": glass((0, 0, 5.0), (-0.55, 90, 2.75), 12.4), "cutting-muskets": glass((0, 0, 4.4), (0.2, 62, 3.4), 15.5)}
 NIGHT = (0.040, 0.044, 0.052)
 
 
@@ -55,13 +55,13 @@ def _cutting_light():
     folk.person("AbbeTwo", folk.POSES["sits"], p(-2.05, 0.0), q(0.2), 0.42, wear=("jacket", "breeches", "hat:round"), seed=6, ground=False)
 
 
-def _cutting_shore():
-    """One house near, its upper window: a shutter open, a lantern on a table in the room, dim, and a man before it who looks out."""
-    night(NIGHT); sea(0.10, 0.05); wall, wood_, black = deck.granite_far((0.17, 0.16, 0.145)), oldpaint((0.045, 0.062, 0.070), (0.09, 0.06, 0.035), "Z", 0.5, 0.45, 0.5), plain((0.004, 0.004, 0.005), 0.5); y, g = 60.0, 4.4; x0, x1, z0, z1 = -0.52, 0.52, 7.55, 8.95; L, H = -2.55, 10.15
-    for w, h, x, z in ((x0 - L, H - g, (x0 + L) / 2, (H + g) / 2), (8.0, H - g, x1 + 4.0, (H + g) / 2), (x1 - x0, z0 - g, 0, (z0 + g) / 2), (x1 - x0, H - z1, 0, (H + z1) / 2)): deck.rough_box((w, 0.55, h), (x, y + 0.275, z), wall)
+def lit_window(y, g, L=-2.55, Q=8.52, low=0.0):
+    """The front of one house, from L to Q, on ground so high: its upper window with a shutter open, a lantern on a table in the room, dim, and a man before it who looks out."""
+    wall, wood_, black = deck.granite_far((0.17, 0.16, 0.145)), oldpaint((0.045, 0.062, 0.070), (0.09, 0.06, 0.035), "Z", 0.5, 0.45, 0.5), plain((0.004, 0.004, 0.005), 0.5); x0, x1, z0, z1 = -0.52, 0.52, 7.55, 8.95; L, H = -2.55, 10.15
+    for w, h, x, z in ((x0 - L, H - g, (x0 + L) / 2, (H + g) / 2), (Q - x1, H - g, (Q + x1) / 2, (H + g) / 2), (x1 - x0, z0 - g, 0, (z0 + g) / 2), (x1 - x0, H - z1, 0, (H + z1) / 2)): deck.rough_box((w, 0.55, h), (x, y + 0.275, z), wall)
     block = deck.granite_far((0.24, 0.225, 0.20)); deck.rough_box((1.7, 0.60, 0.30), (0, y + 0.26, z1 + 0.13), block); deck.rough_box((1.4, 0.72, 0.16), (0, y + 0.22, z0 - 0.07), block)
     for s in (-1, 1): [deck.rough_box((0.30 + 0.12 * (k % 2), 0.60, 0.33), (s * (x1 + 0.13 + 0.06 * (k % 2)), y + 0.26, z0 + 0.18 + 0.35 * k), block) for k in range(4)]
-    slate = plain((0.040, 0.044, 0.050), 0.7); mesh("roof", [(L - 0.25, y - 0.35, H - 0.2), (9, y - 0.35, H - 0.2), (9, y + 3.3, H + 3.4), (L - 0.25, y + 3.3, H + 3.4)], [(0, 1, 2, 3)], slate); [box("slates", (11.7, 0.02, 0.012), (3.1, y - 0.35 + 0.33 * k, H - 0.19 + 0.33 * k), mat=slate, bev=0) for k in range(9)]
+    slate = plain((0.040, 0.044, 0.050), 0.7); mesh("roof", [(L - 0.25, y - 0.35, H - 0.2), (Q + 0.25, y - 0.35, H - 0.2), (Q + 0.25, y + 3.3, H + 3.4), (L - 0.25, y + 3.3, H + 3.4)], [(0, 1, 2, 3)], slate); [box("slates", (Q - L, 0.02, 0.012), ((Q + L) / 2, y - 0.35 + 0.33 * k, H - 0.19 + 0.33 * k), mat=slate, bev=0) for k in range(9)]
     deck.rough_box((0.55, 6.0, H - g), (L + 0.275, y + 3.2, (H + g) / 2), wall)
     plaster = plain((0.34, 0.29, 0.22), 0.95); [box("room", d, p_, mat=plaster, bev=0) for d, p_ in (((5, 0.1, 3), (0.6, y + 3.7, 8.4)), ((0.1, 3.2, 3), (-1.9, y + 2.1, 8.4)), ((0.1, 3.2, 3), (3.1, y + 2.1, 8.4)), ((5, 3.2, 0.1), (0.6, y + 2.1, 6.55)), ((5, 3.2, 0.1), (0.6, y + 2.1, 9.35)))]; [box("beam", (5, 0.2, 0.22), (0.6, y + 1.2 + k, 9.2), mat=deck.stuff("2e2419"), bev=0.01) for k in range(3)]
     box("table", (1.1, 0.7, 0.05), (0.42, y + 2.7, 7.42), mat=deck.stuff("7d5c38"), bev=0.005); hang((0.26, y + 2.75, 7.96), 1.0)
@@ -70,8 +70,44 @@ def _cutting_shore():
     for s, a in ((-1, 0.12), (1, 1.05)):             # one shutter back against the wall, and the other half way
         c = (s * (x1 + 0.27 * math.cos(a)), y - 0.03 - 0.27 * math.sin(a), (z0 + z1) / 2); [box("shutter", (0.125, 0.03, z1 - z0), (c[0] + s * (k - 1.5) * 0.132 * math.cos(a), c[1] - (k - 1.5) * 0.132 * math.sin(a), c[2]), (0, 0, -s * a), mat=wood_, bev=0.004) for k in range(4)]; [box("ledge", (0.50, 0.025, 0.09), (c[0], c[1] - 0.03, c[2] + k), (0, 0, -s * a), mat=wood_, bev=0.004) for k in (-0.45, 0.45)]
     folk.person("Penhallow", dict(arm_l=((0.55, 0.45, 0.10), (-0.10, 0.62, 0.78)), arm_r=((0.20, 0.10, -1.0), (0.05, 0.30, -0.95)), bend=12, nod=2, turn=-16), (-0.25, y + 0.95), 0.10, 6.74, wear=("jacket", "breeches"), tone={"coat": (0.10, 0.085, 0.065)}, seed=5)
+    return wall, wood_, black, block, H
+
+
+def _cutting_shore():
+    """One house near, with its window."""
+    night(NIGHT); sea(0.10, 0.05); y = 60.0; wall, wood_, black, block, H = lit_window(y, 4.4)
     deck.rough_box((0.95, 0.10, 1.9), (2.2, y - 0.02, 5.3), black)                                       # her door below, shut, and a dark window by it
     house(-8.6, y + 9, 3.2, 8, 6, 4.2, None, 0.1)
+
+
+def shut(x, y, z, wood_, w=0.95, h=1.25, open_=False):
+    """A window with nobody at it: its shutters closed, or dark panes."""
+    if open_: box("dark", (w, 0.06, h), (x, y - 0.01, z), mat=plain((0.004, 0.004, 0.005), 0.3), bev=0); [box("bar", (0.05, 0.05, h), (x, y - 0.05, z), mat=wood_, bev=0), box("bar", (w, 0.05, 0.05), (x, y - 0.05, z), mat=wood_, bev=0)]; return
+    for k in range(6): box("shutter", (w / 6 - 0.012, 0.05, h), (x + (k - 2.5) * w / 6, y - 0.04, z), mat=wood_, bev=0.004)
+    for q in (-0.35, 0.35): box("ledge", (w * 0.95, 0.03, 0.08), (x, y - 0.08, z + q * h), mat=wood_, bev=0.004)
+
+
+def _cutting_street():
+    """The same window from a long way back, as a glass shows it: the quay with its boats, the fronts of the houses along it, others up the hill behind, all dark; and in one upper window a dim light, with a man before it, small."""
+    night(NIGHT, star=0.34); sea(0.13, 0.05); y, g = 60.0, 3.6; r = random.Random(11); hills(-90, 90, y + 13, 15, lambda u: 0.62 + 0.20 * math.sin(u * 6 + 1) + 0.10 * math.sin(u * 17), 6.0, deep=70, steep=7, rock=0.35)
+    wall, wood_, black, block, H = lit_window(y, g, -2.7, 4.9); brown, grey = oldpaint((0.07, 0.045, 0.028), (0.03, 0.022, 0.015), "Z", 0.5, 0.45, 0.5), oldpaint((0.075, 0.078, 0.075), (0.09, 0.06, 0.035), "Z", 0.5, 0.45, 0.5)
+    [deck.rough_box((0.75, 1.0, 1.7), (x, y + 3.3, H + 3.9), wall) for x in (-2.2, 4.4)]; shut(3.15, y, 8.25, wood_); shut(-0.9, y, 5.1, wood_, open_=True); shut(3.6, y, 5.1, wood_); box("door", (1.05, 0.10, 2.05), (1.5, y - 0.02, g + 1.02), mat=brown, bev=0.01); deck.rough_box((1.5, 0.2, 0.28), (1.5, y - 0.03, g + 2.22), block); deck.rough_box((1.3, 0.5, 0.16), (1.5, y - 0.2, g + 0.06), block)
+    for x, dy, w, d, h, turn, paint_ in ((-7.7, 0.5, 8.6, 6.2, 3.2, 0.06, grey), (-17.2, 1.4, 9.0, 6.4, 5.4, -0.05, brown), (9.6, 1.2, 7.0, 6.6, 4.0, -0.20, brown), (18.0, 0.2, 9.0, 6.4, 5.6, 0.05, grey)):
+        c = y + dy + d / 2; house(x, c, g - 0.1, w, d, h, None, turn); box("door", (1.0, 0.12, 1.95), (x + 0.02 * w, c - d / 2 - 0.08 + 0.02 * w * math.sin(turn), g + 0.95), (0, 0, turn), mat=paint_, bev=0.01)
+    for x, dy, w, h, turn in ((-11.5, 21, 9, 3.2, 0.12), (-1.5, 25, 8, 4.6, -0.10), (8.2, 20, 10, 3.0, 0.22), (15.5, 27, 8, 4.8, -0.2)): house(x, y + dy, ground(x, y + dy - 3) - 0.3, w, 6, h, None, turn)
+    stone = deck.granite_far((0.15, 0.14, 0.125))                                                          # the quay, in courses, with a stair down to the water
+    for j in range(5):
+        x = -17 + r.uniform(-1, 0)
+        while x < 18: w = r.uniform(0.8, 1.6); deck.rough_box((w - 0.03, 6.5, 0.74), (x + w / 2, y - 3.6 + r.uniform(-0.03, 0.03), 0.28 + 0.74 * j), stone); x += w
+    for k in range(8): deck.rough_box((0.55, 1.0, 0.5 + 0.42 * k), (-7.6 + 0.5 * k, y - 7.3, 0.12 + 0.21 * k), stone)
+    # what lies about on it: casks, creels, a net hung up to dry on a pole, oars against the wall
+    for x, q in ((5.6, 0.0), (6.35, 0.2), (5.95, -0.55)): lathe("cask", [(0, 0), (0.28, 0), (0.36, 0.45), (0.28, 0.9), (0, 0.9)], at=(x, y - 1.6 + q, g + 0.02), mat=deck.stuff("7d5c38"), seg=20)
+    for x, z in ((-4.3, 0), (-3.6, 0), (-3.95, 0.42)): lathe("creel", [(0, 0), (0.32, 0), (0.30, 0.30), (0.14, 0.44), (0, 0.44)], at=(x, y - 2.0, g + z), mat=deck.stuff("2e2419"), seg=14)
+    for x in (-10.8, -7.9): curve("pole", [(x, y - 1.3, g), (x, y - 1.3, g + 2.2)], 0.05, brown, res=3)
+    curve("pole", [(-10.9, y - 1.3, g + 2.15), (-7.8, y - 1.3, g + 2.15)], 0.045, brown, res=3); net = [(-10.7 + 0.28 * i, y - 1.32 + 0.06 * math.sin(i * 2.1), g + 2.15 - q * (1.35 + 0.22 * math.sin(i * 1.3))) for q in (0, 0.5, 1) for i in range(11)]; mesh("net", net, [(k * 11 + i, k * 11 + i + 1, k * 11 + i + 12, k * 11 + i + 11) for k in (0, 1) for i in range(10)], cloth((0.10, 0.075, 0.05), 60.0, 0.95, 0.4, 0.6), True)
+    # a fishing boat alongside with her sail stowed, and a small one astern of her
+    e = boat((5.2, y - 8.8), 0.04, 7.6, 0, False); curve("mast", [(5.9, y - 8.8, 0.1), (5.75, y - 8.8, 7.2)], 0.075, brown, radii=[1, 0.6], res=3); curve("stowed", [(3.2, y - 8.8, 1.35), (5.0, y - 8.75, 1.55), (7.9, y - 8.8, 1.80)], 0.16, cloth((0.16, 0.09, 0.055), 80.0, 0.95, 0.3, 0.6), radii=[0.6, 1.1, 0.6], res=5); [curve("stay", [(x, y - 8.8 + q, 0.7), (5.77, y - 8.8, 6.7)], 0.014, brown, res=2) for x, q in ((5.3, -0.9), (5.3, 0.9), (8.8, 0))]
+    boat((-3.4, y - 9.6), 0.35, 4.4, 0, False)
 
 
 def _cutting_sails():
