@@ -65,6 +65,30 @@ An older week asks for one of the three hours, and its odds and its words are wh
 ## The order of the landings
 
 1. The clock and the legs, as rules with tests. Nothing in the game uses them yet.
-2. The week by typed orders, with `npm start the-week -- --by-hours`.
+2. The week by typed orders, behind an option, `--by-hours`, that is gone since: `npm start the-week` is by hours.
 3. The chart's page: the list, the line and the strip.
-4. Every new week in a career goes by hours.
+4. Every new week in a career goes by hours, and so does the week begun by its name.
+
+## As built (2026-12-30, WP1 to WP3)
+
+- **Where it is:** the clock in `src/exercise/week-hours.ts`; the legs, and what does not fit, in `week-legs.ts`; carrying out in `week-carry.ts`; what is said of a plan in `week-plan-words.ts`; the strip's blocks in `week-strip.ts`. The typed orders are read by `src/cli/plan-said.ts` and answered by `plan-flow.ts`. The page is `tools/scene/src/week/`: `plan.ts` (the list), `strip.ts` (the hours) and `sheet.ts` (the line on the chart).
+- **The men sleep.** This was not in the plan. Without it, a captain who asked nobody could land the same men at the same battery four times in one night, and made from six to twelve raids in a week. A party, or the boats' crews, are not sent again within twelve hours of being back aboard (`RESTED`, an ESTIMATE). It is said beside the leg when it is laid off.
+- **The hole in her bow costs a day.** A ship holed on the rock at the landing gives her first day to the carpenter, as before: the week opens at eight on the second morning.
+- **When she is wanted, she goes.** If six in the evening of the last day comes with legs still to do, the master puts her head for the cove. No morning is turned after the last.
+- **What the council settles** is laid off in legs (`layAims`), each landing at an hour that the officers would choose (`lateHour`): dark, with water for the boats, and off again before first light. This is for the present; WP5 has the officers propose in legs.
+- **The raid on the Cap d'Erquy, played,** has the level's own hours, by day or by night as the clock is. The hours that it takes in the week are the reckoned ones.
+- **A look at the landing** tells what was seen, and rouses the place if it was from close in. It does not change the odds yet (WP4).
+- **ESTIMATES:** half an hour in the boats each way; a look, half an hour from close in and an hour and a half from well out; a look into a harbour, an hour and a half; showing her off, two hours; boats sent in for a vessel, an hour and a half to three hours; a party that loses its way, four hours; how likely a landing by daylight is to be beaten off.
+
+### Whole weeks, before and after
+
+`npx tsx scripts/royalist-weeks.ts --seeds 600 --came 0,50,120`, and the same with `--by-hours`. A raid is counted when a party was landed. Each line gives raids in a week, batteries destroyed, and our killed and wounded.
+
+- **Three choices, the officers' first plan, a quiet coast:** nobody aboard 1.82, 0.90, 8.0 and 24.3; with 120 soldiers 1.79, 1.36, 0.7 and 2.8.
+- **By hours, the officers' first plan:** nobody aboard 2.13, 0.91, 9.7 and 29.1; with 120 soldiers 2.00, 1.48, 0.9 and 3.4.
+- **By hours, the nearest battery looked at by day and landed at late in the night, again and again:** nobody aboard 3.39, 1.18, 19.1 and 58.8; with 120 soldiers 4.03, 2.16, 4.2 and 23.4.
+- **By hours, in the first dark hour and with no look:** with 120 soldiers 4.32, 2.00, 5.9 and 32.7.
+- **By hours, at whatever hour he comes to it, by day too:** nobody aboard 3.06, 0.23, 25.7 and 77.6; with 120 soldiers 4.38, 0.82, 8.0 and 55.0.
+- **On a coast that was warned, with 120 soldiers:** the first plan destroyed 0.90 by three choices and 0.86 by hours. A raid with every choice destroyed 1.19; the patient captain by hours 1.31.
+
+So a captain may land four times in the week if he spares nobody. He then carries about two batteries, for twenty-eight killed and wounded if he looks first and thirty-nine if he does not, where the officers' plan has four. Those captains are rules in a script and not players: they go back to a battery that beat them off, and send in a party that is much reduced.

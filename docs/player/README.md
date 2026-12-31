@@ -65,7 +65,7 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    she is in.
 28. [Coastal batteries and raids](batteries.md): a battery's guns, heated shot and fire aboard, and
    taking a battery from the land side.
-29. [The week before the pickup](the-week.md): six days on the coast, three choices, and
+29. [The week before the pickup](the-week.md): six days on the coast, laid off by hours on the chart, and
    what the French come to know.
 30. [The patrol lugger](patrol.md): a prototype level, the landing with an armed lugger about.
 31. [Lanterns on the cliff path](cliff.md): a prototype level, the captain's part while the boat is on the sand.

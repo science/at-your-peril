@@ -48,8 +48,6 @@ export interface Args {
   royalists?: number;
   /** The night of the pilot's channel (--night 28), which has no other: taken, and changing nothing. */
   night?: number;
-  /** The week by itself: it goes by hours, with the plan laid off on the chart (T290). Absent unless given. */
-  byHours?: true;
   /** The week by itself, the raid or the pickup: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
   alarmed?: true;
 }
@@ -68,7 +66,7 @@ export function parseRoyalists(s: string | undefined): number {
 }
 
 /** The week's own options as they are typed, for the line that plays the same week again. */
-export const weekOptions = (a: Pick<Args, "royalists" | "alarmed" | "byHours">): string => `${a.royalists === undefined ? "" : ` --royalists ${a.royalists}`}${a.alarmed ? " --alarmed" : ""}${a.byHours ? " --by-hours" : ""}`;
+export const weekOptions = (a: Pick<Args, "royalists" | "alarmed">): string => `${a.royalists === undefined ? "" : ` --royalists ${a.royalists}`}${a.alarmed ? " --alarmed" : ""}`;
 
 /** "0.2": Erquy's alarm (--attention). */
 export function parseAttention(s: string | undefined): number {
@@ -123,7 +121,6 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "--attention") args.attention = parseAttention(argv[++i]);
     else if (a === "--royalists") args.royalists = parseRoyalists(argv[++i]);
     else if (a === "--alarmed") args.alarmed = true;
-    else if (a === "--by-hours") args.byHours = true;
     else if (a === "--night") args.night = parseNight(argv[++i]);
     else if (a === "--skills") args.skills = parseSkills(argv[++i] ?? "");
     else if (a === "--company") { const [q, b] = (argv[++i] ?? "").split(",").map(Number); if (Number.isFinite(q)) args.company = { quality: q!, belief: Number.isFinite(b) ? b! : 0 }; }
@@ -148,7 +145,7 @@ export function parseArgs(argv: string[]): Args {
  * looked for, so a setting in the user's .npmrc (offline, save) is not mistaken for one.
  */
 export function npmKept(env: Record<string, string | undefined>, scenario: string | null): string | null {
-  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "officers_by_jev", "journal", "damage", "royalists", "alarmed", "night", "by_hours"]
+  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "officers_by_jev", "journal", "damage", "royalists", "alarmed", "night"]
     .filter((k) => env[`npm_config_${k}`] !== undefined)
     // npm sets a --no-x option to the empty string, a --x one to "true".
     .map((k) => (k === "journal" || env[`npm_config_${k}`] === "" ? `--no-${k}` : `--${k.replaceAll("_", "-")}`));

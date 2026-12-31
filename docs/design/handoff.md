@@ -15,6 +15,14 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## The raiding week by hours (T290, 2026-12-30; WP1 to WP3 built)
+
+- **Built:** every new week of mission 2, in the career and by `npm start the-week`, goes by hours, and by a plan that the captain lays off in legs on the chart of the bay. It was three choices of two days each. The plan is `the-weeks-plan.md`; how it is built, where it lives, the ESTIMATES and the figures before and after are in `the-weeks-plan-as-built.md`.
+- **How a week is known:** `Week.hours` is there, or it is an older one. A save with `three` and no `hours` goes on by three choices, and one with neither has a choice each morning. In a test, `delete week.hours` makes an older week of a new one.
+- **In a week by hours `reportDay` does not turn the day.** It writes down what was done and the hours owed for it, and `settleUp` or `carryOn` (`week-carry.ts`) tells them off. So `while (w.day < 5) reportDay(w, ...)` never ends on such a week: a test did this, and hung.
+- **Found, and mended:** the same men could be landed again within the hour, four times in a night, so nobody is sent in again within twelve hours (`RESTED`). The day that a hole in her bow costs was not told off.
+- **Left:** WP4, what a look at the landing is worth; WP5, the council by the plan.
+
 ## Three boats, and what a boat holds (T289, 2026-12-30; being built)
 
 - **Built:** the Albatross class has a launch, a cutter (id `first-cutter`) and a jolly boat. `src/ship/boat-holds.ts` (`boatHolds`, `boatCrew`, `boatKeepers`) is the one rule for the seats of a boat; its sources are in `ships-boats.md`, "What a boat holds".

@@ -351,7 +351,7 @@ are fair game.
   to force 7 within the hour, to try every way of working the sails. Mission 2's pieces, each a level: `landing`
   (the agents put ashore at night, `night-and-boats.md`), `anchorage` (anchoring in a rising gale,
   `anchoring.md`), `raid` and `raid-night` (Erquy's battery taken from the land side, `batteries.md`), and `the-week` (the six days
-  between the landing and the pickup, three choices of two days each, `the-week.md`, with the officers called to council over it, `the-council.md`; started by name, not in the menu). And
+  between the landing and the pickup, laid off by hours on the chart, `the-weeks-plan-as-built.md`, with the officers called to council over it, `the-council.md`; started by name, not in the menu). And
   `pilotage`, a trial on the same coast: into Erquy roads on a falling tide (`the-coast.md`, CS12).
 - `npx tsx src/cli/career.ts show [--save name]`: the career save with its hidden numbers (standing, regard, the
   ledger, the path), for UAT; the player's papers (`papers` at the menu) tell them only in words. `career.ts log [--who carrow]

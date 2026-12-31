@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: the raiding week goes by hours, on a plan laid off on the chart (T290)
+
+The user's direction is in `the-weeks-plan.md`. Decided in the building of it:
+
+- **All new weeks go by hours,** the career's and `npm start the-week`. Weeks that were begun before go on as they were.
+- **The men sleep.** Nobody is sent ashore or away in the boats within twelve hours of coming back. Without this a captain could make twelve raids in a week. How many he can make was not aimed at: with it, one who spares nobody makes about four, and carries two.
+- **A landing by daylight is allowed, and is a disaster.** He is told so when he lays it off, and once more before the boats go.
+- **The hours that he allows for a landing are for his plan.** Ashore it takes the time that the ground and the work take.
+
 ## 2026-12-30: the sloop has three boats, and one rule says what a boat holds
 
 The user: "I think we should limit this ship to 3 boats. Launch, cutter, jolly boat." And, before it: "How can we send 70 men on a raid with two boats, if we could only pull off 20 royalists in one".

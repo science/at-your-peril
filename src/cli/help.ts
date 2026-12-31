@@ -1390,51 +1390,52 @@ ${more("patrol.md")}`,
   },
   {
     id: "week", title: "The week before the pickup", aliases: ["the-week", "morning", "offing", "temptations", "council", "breakfast"],
-    summary: "six days on the coast between the landing and the pickup: three choices of two days",
+    summary: "six days between the landing and the pickup, planned by hours on the chart",
     guide: "the-week.md",
     body: `THE WEEK BEFORE THE PICKUP
 
-npm start the-week   six days: three choices, each two days' work (soldiers aboard: help royalists).
+npm start the-week   the days between, by hours (soldiers aboard: help royalists).
 
-You choose on the first, third and fifth mornings. At eight the master gives the wind and the first
-lieutenant the ship and the news. Then the chart of the bay, its six places west to east: how far
-each lies from the cove, the master's hours to it, what the chart prints and what has been learned.
-  4, or erquy               look at a place: all that is known there, and what may be done
-  back                      the whole chart again
-  raid erquy, look into binic, show her off brehat, lie in the offing
-                            the choice given outright
-  council                   call the officers to breakfast: each says what he knows and from whom,
-                            two or three put plans to you, and you settle one, your own or none
-                            (by number, in the chart's words, or with a key for Jev in your own)
-  go                        go on with what was settled (or yes, straight after the council)
-On the chart's page, press a place, then what to do. What you order is done on the first of the two
-days that allows it. Too far for today, or too much sea: she stands for it all night, and it
-is done tomorrow. If neither day allows it, the choice is spent, and they tell you why.
+You lay off on the chart of the bay what she is to do, leg after leg, and it is carried out as far
+as the next thing that wants you. The hours are reckoned in the wind that blows now. The page has
+the chart, the list of legs, and a strip of all the hours that are left. Or type it:
+  sail to saint-quay        or sail to saint-quay by 3 pm
+  look at the landing       from well out, or: from close in. It wants daylight
+  wait till dark            the light goes, daylight, the moon is down, the tide serves, 9 pm
+  land for 4 hours          the party ashore; or raid brehat at midnight
+  look into binic, show her off brehat, cut out the lugger, home
+  wait till dark before 3   put before the third leg; 2 till 9 pm: its end at another hour
+  allow 3 hours for 4       the hours that you allow for the fourth leg, a landing
+  rub out, rub out 3, rub out all; plan reads it over; chart, the whole bay; 4 or erquy, one place
+  council                   the officers: what you settle with them is laid off in legs
+  go                        carry it out
+On the page: 1 to 6 open a place, letters lay a thing off, Backspace rubs out, Enter carries it out.
+What does not fit is said beside the leg. By daylight a landing party is seen from the first boat,
+and you are warned twice. Men who have been ashore, or away in the boats, sleep twelve hours first.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast
+  Look at the landing       its beach and the way up; from close in, seen
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
   Raid a battery            a landing party after dark: the battery blown up, or beaten off
-  Cut out a vessel          once found by looking in: they ask next morning if you'll try for her
+  Cut out a vessel          once found by looking in
 After a raid every battery sits up for you, and a second is harder and costs more, at Erquy too when
 you play it. Show her off a third place first, or look into a harbour there: they see her either
 way, the soldiers march there, and the second is no harder.
 A raid on the Cap d'Erquy, close to your own cove (you're warned once), asks how, outside the story:
   1. Play it                by day or by night; in a career only
-  2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
+  2. Leave it to chance     the first lieutenant leads it, the dice decide, told when it is over
 A raid on any other battery, or a vessel cut out, isn't played: the dice decide, by your plan.
-  1. Settle it              a battery: where they land, the hour (mind the tide), who stays with
-                            the boats, and whether the guns are spiked or burst. A vessel: who
-                            leads, the hour, how far they pull, what they do if she is awake.
-                            Then there is one thing to decide from the deck that night
+  1. Settle it              a battery: where they land, who stays with the boats, and whether the
+                            guns are spiked or burst. A vessel: who leads, how far they pull, what
+                            they do if she is awake. The hour is the one laid off. Then there is
+                            one thing to decide from the deck that night
   2. Leave it to them       the first lieutenant does it in his own way
 In force 6 or more no boat can land, or cut a vessel out: nobody is sent, and nobody is hurt.
-On the last day the master says if the passage back is too long. Late, she loses a night.
-The rest is left to the officers and reported that evening. What the French know of
-you is never a number: it shows in fishermen's news (which may be wrong), smoke and patrol craft. A
-corvette from Saint-Malo comes out when the coast is roused; the orders forbid engaging her.
-
-The seventh morning: the week's report, and the word on the coast about Erquy. quit leaves it.
+The master says how many hours the plan leaves over. Off the cove after six on the last evening, she
+is late, and loses a night. What the French know of you is never a number: it shows in fishermen's
+news (which may be wrong), smoke and patrol craft. A corvette comes out when the coast is roused.
+Back at the cove: the week's report, and the word on the coast about Erquy. quit leaves it.
 See docs/player/the-week.md`,
     examples: {},
   },

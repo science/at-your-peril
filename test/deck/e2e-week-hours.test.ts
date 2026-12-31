@@ -1,5 +1,5 @@
 /**
- * The raiding week by hours, laid off and carried out on the chart's page alone (docs/design/the-weeks-plan-as-built.md; T290, WP3): `npm start the-week -- --by-hours` with a hundred and twenty soldiers, by the mouse, by the keys and by
+ * The raiding week by hours, laid off and carried out on the chart's page alone (docs/design/the-weeks-plan-as-built.md; T290, WP3): `npm start the-week` with a hundred and twenty soldiers, by the mouse, by the keys and by
  * a line typed there. Slow; skipped unless DECK_E2E=1 (./scripts/test.sh deck test/deck/e2e-week-hours.test.ts). DECK_SHOTS=<folder> saves a picture at each step.
  */
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
@@ -19,7 +19,7 @@ describe.skipIf(!RUN)("the week by hours on the chart's page", () => {
   const press = (words: string, where = "#table") => page.click(`${where} button:has-text("${words}")`, LONG);
 
   beforeAll(async () => {
-    game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), "the-week", "--by-hours", "--royalists", "120", "--seed", "3", "--viz", "0", "--offline", "--no-journal"], { env: { ...process.env, AYP_SAVES: mkdtempSync(join(tmpdir(), "ayp-hours-")) } });
+    game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), "the-week", "--royalists", "120", "--seed", "3", "--viz", "0", "--offline", "--no-journal"], { env: { ...process.env, AYP_SAVES: mkdtempSync(join(tmpdir(), "ayp-hours-")) } });
     game.stdout.on("data", (d: Buffer) => { printed += String(d); }); game.stderr.on("data", (d: Buffer) => { printed += String(d); });
     const from = Date.now(); while (!/http:\/\/localhost:\d+\/scene\/week\.html/.test(printed)) { if (Date.now() - from > 200_000) throw new Error(`no address:\n${printed}`); await new Promise((ok) => setTimeout(ok, 300)); }
     browser = await deckBrowser(); page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }); page.on("pageerror", (e) => errors.push(String(e)));

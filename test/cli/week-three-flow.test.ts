@@ -75,7 +75,7 @@ describe("the week by three choices, at the chart", () => {
 describe("in the career", () => {
   /** The career at the week, the weather given; `days` are done already. */
   function career(weather: DayWeather[], change: (w: Week) => void = () => {}): { f: CareerFlow; store: ReturnType<typeof careerStore>; open: () => { f: CareerFlow; told: string } } {
-    const store = careerStore("hale", mkdtempSync(join(tmpdir(), "week-three-"))), c = landingEnded({ ...careerAtService("Thomas Hale"), path: ["a-particular-service"] }, "landed", 3), w = c.service!.week!;
+    const store = careerStore("hale", mkdtempSync(join(tmpdir(), "week-three-"))), c = landingEnded({ ...careerAtService("Thomas Hale"), path: ["a-particular-service"] }, "landed", 3), w = c.service!.week!; delete w.hours; // a save of before the week went by hours (T290)
     w.weather = w.weather.map((_, i) => ({ ...(weather[i] ?? WEST) })); w.temptations = []; change(w); store.save(c);
     const open = () => { const o = openCareer(store, { own: true }); return { f: o.flow, told: text(o.lines) }; };
     return { f: open().f, store, open };

@@ -155,14 +155,14 @@ The mission is played in parts, in order:
    failed: it counts as an attempt and is played again from the 28th, or the landing alone is
    [skipped](#the-skip), and the week begins. Left unfinished, the career waits at it.
 2. **The week**: from the morning after the landing to the morning of the 5th of December (seven days
-   from the 28th, six from the 29th, five from the 30th) off the coast before she goes back for the party, three choices of two days' work each,
+   from the 28th, six from the 29th, five from the 30th) off the coast before she goes back for the party, laid off on the chart of the bay in legs and hours,
    told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
-   `quit` leaves the week, and Your career takes it up again at the same morning.
-   - **Your officers may be called to council** on any morning that you choose, at breakfast, to say what they know and what they
+   `quit` leaves the week, and Your career takes it up again at the same hour.
+   - **Your officers may be called to council** once in a day, to say what they know and what they
      would do ([The officers' council](the-week.md#the-officers-council)). What comes of their advice moves how they
      stand with you.
    - **Any raid** asks first how it is to be done: play it, or leave it to chance, when the first
-     lieutenant leads it and you hear of it that evening.
+     lieutenant leads it and you hear of it when it is over.
    - **The raid on Erquy's battery** is the one that can be played for now: the first lieutenant
      asks "by day or by night?", and the raid level is played (see [Coastal batteries and
      raids](batteries.md)), with the marines if the admiral lent them. When it ends (the party back

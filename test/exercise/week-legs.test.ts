@@ -5,6 +5,7 @@ import { carryOn, sendIn } from "../../src/exercise/week-carry.ts";
 import { reportDay } from "../../src/exercise/week-day.ts";
 import { clockOf, daylight, eightOn, endOf, nightOn, type Leg } from "../../src/exercise/week-hours.ts";
 import { faults, landingTakes, lay, layAims, reckon, rub } from "../../src/exercise/week-legs.ts";
+import { hintWords } from "../../src/exercise/week-plan-words.ts";
 import { royalistsOf } from "../../src/exercise/royalists.ts";
 import { createWeek, type DayWeather, type Week } from "../../src/exercise/week.ts";
 
@@ -90,6 +91,11 @@ describe("the plan carried out", () => {
   it("does not send the same men again until they have slept", () => {
     const w = week([], { station: "saint-quay" }); w.hours!.at = 18; w.hours!.legs = [{ ...QUAY, allow: 4 } as Leg, { ...QUAY } as Leg, { kind: "wait", until: { at: 44 } }, { ...QUAY } as Leg]; expect(reckon(w).legs.map((l) => l.why.includes("spent"))).toEqual([false, true, false, false]);
     w.hours!.legs = [QUAY]; carryOn(w, does(w)); sendIn(w, () => reportDay(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" })); w.targets["saint-quay"] = "standing"; w.killed = 0; w.hours!.legs = [QUAY]; expect(reckon(w).legs[0]!.why).toContain("spent"); w.hours!.at += 12; expect(reckon(w).legs[0]!.why).not.toContain("spent");
+  });
+  it("with the plan empty again, the master asks where next, and names no place that she lies off", () => {
+    const w = week([], { station: "saint-quay" }); expect(hintWords(w)).toMatch(/Where are we to go first/);
+    w.hours!.at = 25; w.log.push({ day: 1, at: 18, until: 25, choice: { kind: "raid", district: "saint-quay", battery: "saint-quay" }, how: "reported", outcome: "destroyed", words: "" });
+    expect(hintWords(w)).toMatch(/^Master: Where next, sir\?/); expect(hintWords(w)).not.toMatch(/Saint-Quay/);
   });
   it("throws other dice for the second thing done in a day", () => {
     const w = week([EAST], { station: "saint-quay" }); w.hours!.at = clockOf(18.5); lay(w, QUAY); carryOn(w, does(w)); sendIn(w, () => reportDay(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" }));

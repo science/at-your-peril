@@ -67,7 +67,7 @@ export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boole
     "too-dark": () => r.leg.kind === "show" ? `${one}: They'd not see us at that hour, sir.` : `${one}: There'd be nothing to be seen at that hour, sir. We'd want daylight for it.`,
     sea: () => `Master: No boat can land on this coast in today's wind, sir.`,
     hands: () => `${one}: We've not the hands to land a party, sir, and work the ship as well.`,
-    spent: () => `${one}: They'll have been up all of one night by then, sir, and pulling or marching the most of it. I'd not send them again until they've slept.`,
+    spent: () => `${one}: They'll have had no sleep since they were last away, sir. I'd not send them in again until they have.`,
     down: () => `${one}: There's nothing left there to land for, sir.`,
     "no-water": () => `Master: The boats would take the ground a quarter of a mile from the shore at that hour, sir.`,
     "boats-dry": () => `Master: They'd find the boats high and dry when they came back to them, sir.`,
@@ -92,10 +92,11 @@ export function homeWords(week: Week, h: Home): string {
   return h.spare < -0.02 ? `Master: ${way}, sir. That's ${lengthWords(-h.spare)} too late.` : `Master: ${way}, sir${h.spare < 0.5 ? ", and not an hour to spare" : `, and that leaves ${lengthWords(h.spare)} over`}.`;
 }
 
-/** An empty plan: the first step, from the man who has the dividers in his hand. */
+/** An empty plan: the first step, or the next, from the man who has the dividers in his hand. */
 export function hintWords(week: Week): string {
-  const w = week.weather[week.day - 1]!, free = (["brehat", "saint-quay", "erquy", "frehel"] as const).find((d) => !reckon(week, [{ kind: "sail", to: d }]).legs[0]!.passage!.beating);
-  return `Master: Where are we to go first, sir? Put your finger on any place, and I'll prick off the hours to it. With the wind ${compassWords(w.from)} ${free ? `we've a fair passage to ${stationName(free)}` : "it's all to windward"}.`;
+  const w = week.weather[week.day - 1]!, free = (["brehat", "saint-quay", "erquy", "frehel"] as const).find((d) => (d !== week.station || !!week.hours!.here) && !reckon(week, [{ kind: "sail", to: d }]).legs[0]!.passage!.beating);
+  const ask = week.log.some((l) => !l.between) ? "Where next, sir?" : "Where are we to go first, sir? Put your finger on any place, and I'll prick off the hours to it.";
+  return `Master: ${ask} With the wind ${compassWords(w.from)} ${free ? `we've a fair passage to ${stationName(free)}` : "it's all to windward"}.`;
 }
 
 /** Something that may be laid off next: the leg, and what it is called where it is offered. */

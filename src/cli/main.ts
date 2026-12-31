@@ -225,7 +225,7 @@ async function main(argv: string[]): Promise<void> {
     if (name === CAREER_ENTRY) return toCareer();
     if (name === WEEK_LEVEL) {
       const { seed, drawn } = gameSeed(args.seed);
-      const opened = openWeek(seed, { ...(args.royalists === undefined ? {} : { royalists: royalistsOf(args.royalists) }), ...(args.alarmed ? { alarmed: true } : {}), ...(args.byHours ? { hours: true as const } : {}) });
+      const opened = openWeek(seed, { ...(args.royalists === undefined ? {} : { royalists: royalistsOf(args.royalists) }), ...(args.alarmed ? { alarmed: true } : {}), hours: true });
       week = { ...opened.flow, ...(ask ? { own: true as const } : {}) };
       chartTold = false;
       rl.setPrompt("> ");
