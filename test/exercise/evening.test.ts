@@ -225,9 +225,9 @@ describe("the letter, a matter at a time", () => {
       expect(/as fast as you can talk/.test(eveningFrame(asked).question!)).toBe(own);
     }
   });
-  it("without a key takes the clerk's wordings only, and says why", () => {
+  it("with nobody to read his own words takes the clerk's wordings only, and offers him nothing else (2026-12-31: no prompt in play speaks of a key)", () => {
     const e = play(startEvening(career(), dayOf(world("costly"))!, false), "", "");
-    expect(eveningFrame(e).own).toBe(false); expect(sayEvening(e, "=Mine.")).toBe(e); expect(eveningText(e).join(" ")).toMatch(/need a key/);
+    expect(eveningFrame(e).own).toBe(false); expect(sayEvening(e, "=Mine.")).toBe(e); expect(eveningText(e).join(" ")).not.toMatch(/own words|key|Jev/);
   });
   it("lets the clerk copy it fair before it is sealed", async () => {
     const f = eveningFrame(await played(evening("costly"), "", "", "1", "1", "1", "1", "1", "1"));

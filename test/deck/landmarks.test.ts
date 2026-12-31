@@ -43,7 +43,7 @@ describe("a mark on the land", () => {
   });
   it("has its name written over it only when the captain has found it: the glass held on it, or a bearing asked for (T255)", () => {
     const m = { name: "the lone tree", kind: "tree", dx: 0, dy: 1, foot: 1, top: 2, air: 1 } as const;
-    expect(foundMarks([{ ...m, id: "tree" }, { ...m, id: "spire", taken: { bearing: 141, t: 5 } }]).map((x) => x.id)).toEqual(["spire"]);
+    expect(foundMarks([{ ...m, id: "tree" }, { ...m, id: "spire", found: true }]).map((x) => x.id)).toEqual(["spire"]);
     expect(foundMarks(undefined)).toEqual([]);
   });
   it("is held by the glass anywhere from its foot to its top", () => {
