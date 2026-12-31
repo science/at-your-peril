@@ -49,6 +49,7 @@ import { deepSeaLead } from "../orders/deep-sea.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal.ts";
 import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
+import { fetchesMore, haveThemUp, inLaunch } from "../orders/launch-full.ts";
 import { atWork, boatMark, type BoatWant, type GivenUp, giveUp, jollyAt, restorer, seatsWords, workAt, workDoing } from "../orders/boat-errand.ts";
 import { leaveSeats, seatedIn, takeSeats } from "../orders/seats.ts";
 import { fourRefuse, friendsKnown, hasFour } from "../orders/before-light.ts";
@@ -84,7 +85,7 @@ import { dropAim, keepAim } from "../orders/kept.ts";
 import { comingBackNow, gunOfHimself, gunServes, unansweredTo } from "../orders/seeing-done.ts";
 import { signalChecks } from "../orders/midshipman.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, clearAwayNext, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, isOurBoat, landingErrand, hoistOut, hoistWhenIn, hoistOutInTurn, hoistOutNext, hoistOutToTow, menLeft, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
-import { signalledWords, awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp, whereSeen } from "../orders/boat-officer.ts";
+import { signalledWords, awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp, whereSeen, mayHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat, haulDown } from "../orders/signals.ts";
@@ -1360,10 +1361,23 @@ function deckAnswer(world: World, said: DeckIntent): string[] {
   f.toldLeft = men;
   return [`${out[0]} There ${men === 1 ? "is one" : `are ${countWords(men)}`} of the soldiers on the beach yet${hurtAshore(world, men)}.`, ...out.slice(1)];
 }
+/** The launch in tow with the last of them in her (launch-full.ts), and wanted for something: they are had up out of her first. Null when there is nobody in her. */
+function launchFull(world: World, want: BoatWant): string | null {
+  const n = inLaunch(world), many = numberWords(n), them = n === 1 ? "him" : "them";
+  if (!n || want === "nothing") return null;
+  const emptying = shuttleOf(soldiersOf(world)?.ferried, LAUNCH);
+  if (want === "tow" && !emptying) return `She's in tow astern of us already, sir, with ${many} of the soldiers in her.`;
+  if (want === "ashore" && !fetchesMore(world)) return `There ${n === 1 ? "is one man" : `are ${many} men`} in her, sir, and nobody that she could come to if she went in again.`;
+  if (!emptying && !mayHaulUp(ours(world))) return `There ${n === 1 ? "is one man" : `are ${many} men`} in her, sir, and we've too much way on to have her alongside and get ${them} up out of her. (heave to)`;
+  haveThemUp(world, want === "hoist" ? "stowed" : want === "tow" ? "tow" : want === "ashore" ? "in" : "alongside");
+  const then = want === "hoist" ? ", and then we'll hoist her in" : want === "tow" ? ", and then she'll be veered astern again" : want === "ashore" ? ", and then she'll go in again" : "";
+  return emptying ? `Aye aye, sir. They're to come up out of her first${then}.` : `Haul the launch up alongside, aye aye, sir. There ${n === 1 ? "is one man" : `are ${many}`} in her, to come up the side first${then}.`;
+}
 function boatOrdered(world: World, said: DeckIntent): string[] {
   const order = meant(world, said), x = boatWanted(world, order);
   if (!x) return deckOrder(world, order);
-  const { id, want } = x, me = ours(world);
+  const { id, want } = x, me = ours(world), full = id === LAUNCH ? launchFull(world, want) : null;
+  if (full) return [full];
   // Kept while she is sent with nobody to land: "send her in again" is the same again. The passengers spoken of, she is theirs.
   if (order.kind === "take-off" && order.without && !byHerself(world, id)) me.boats.alone = id;
   else if (order.kind === "land" || (order.kind === "embark" && !order.crew && !order.out)) delete me.boats.alone;

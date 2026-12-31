@@ -33,11 +33,14 @@ function whileAground(world: World): { words: string; waiting: boolean } | null 
   return lay && lay.to - lay.from >= LAY_THERE ? { words: `on the sand from ${hour(lay.from)} until ${aboutTimeWords(lay.to)}`, waiting: lay.from < LAST_WATER } : null;
 }
 
+/** The last load, in the launch still (orders/launch-full.ts). */
+const launchAstern = (n = 0): string => (n ? ` ${n === 1 ? "One more is" : `${capital(countWords(n))} more are`} in the launch astern, with her sail hauled over them to keep off the spray, and the cook has sent a kettle down to them on a line.` : "");
+
 /** Those aboard when some of them are hurt (hurt-first.ts), and what their officer has to say of those who are not. */
 function hurtBelow(men: ShoreParty): string {
-  const f = men.ferried!, n = f.aboard, h = f.hurtAboard ?? 0, left = men.count - n, sound = n - h;
+  const f = men.ferried!, n = f.aboard, h = f.hurtAboard ?? 0, left = men.count - n, sound = n - h - (f.towed ?? 0), off = f.towed ? "have been brought off" : "are aboard";
   const close = "lie between decks so close together that the surgeon has to step over one man to come to the next. The old doctor and the three sisters have been among them since the first boat";
-  const who = sound ? `${left ? `${capital(countWords(n))} of ${theCount(men.count)} are aboard` : `All ${theCount(men.count)} are aboard`}. ${capital(theCount(h))} who are hurt or sick ${close}, and ${sound === 1 ? "the one sound man has" : `${theCount(sound)} sound men have`} gone up into the waist to leave them the room, where the cook has taken ${sound === 1 ? "him" : "them"} something hot.`
+  const who = sound || f.towed ? `${left ? `${capital(countWords(n))} of ${theCount(men.count)} ${off}` : `All ${theCount(men.count)} ${off}`}. ${capital(theCount(h))} who are hurt or sick ${close}${!sound ? "" : `, and ${sound === 1 ? "the one sound man has" : `${theCount(sound)} sound men have`} gone up into the waist to leave them the room, where the cook has taken ${sound === 1 ? "him" : "them"} something hot`}.${launchAstern(f.towed)}`
     : `${capital(countWords(n))} of ${theCount(men.count)} are aboard, all of them hurt or sick, and they ${close}.`;
   return left
     ? `${who} M. de Kergoat, who came off in the last of the boats, has been round with a lantern and a list, and has given you the ${left === 1 ? "name of the one who is" : `names of ${theCount(left)} who are`} still ashore, ${hurtOf(left, (f.hurt ?? 0) - h)}. He does not ask you what can be done for them, for the Republicans are hunting that shore, and he knows how far it is from that wood to the next one.`
@@ -48,15 +51,15 @@ function hurtBelow(men: ShoreParty): string {
 export function nightOutWords(world: World): string[] {
   const four = world.shoreParties?.find((p) => p.kind === "passengers"), men = soldiersOf(world);
   if (!world.channel || !men || four?.where !== "ashore") return [];
-  const n = men.ferried!.aboard, all = theCount(men.count), left = men.count - n, sick = men.ferried!.hurt !== undefined;
+  const n = men.ferried!.aboard, towed = men.ferried!.towed ?? 0, all = theCount(men.count), left = men.count - n, sick = men.ferried!.hurt !== undefined;
   const away = `By ${hour(world.t + OUT_OF_SIGHT)} the land is out of sight astern, and the hands who have been at the braces and the lead since the afternoon are sent below. You give ${firstLieutenantOf(world)} a course that will keep her out of sight of the coast, and stay on deck until you are sure that nothing has come out after you.`;
   const below = (who: string) => `${who} are between decks, sitting wherever there is room for a man to sit, and the galley fire has been lit again to give them something hot, for most of them came over the gunwale wet to the waist.`;
   const day = world.t + OUT_OF_SIGHT > DAYBREAK, lay = whileAground(world), sand = lay ? [`The Pelican lay ${lay.words}${left && n && lay.waiting ? ", while the men whom you had come for waited upon the beach" : ""}.`] : [];
   // With the ship outside, one load comes down for the boats, and he had been told of twenty-two (played on the page, 2026-12-29).
   const most = men.ferried!.most, some = most !== undefined && most < men.count ? most : 0;
   const soldiers = sick && n ? hurtBelow(men) : !left
-    ? `${below(capital(all))} The arms that Captain d'Auvergne has found for them are in the hold under their feet, and when M. de Kergoat hears of it he takes a lantern and goes down to look at the cases before he will eat.`
-    : n ? `${below(`${capital(countWords(n))} of ${all}`)} M. de Kergoat has been round them with a lantern and a list, and has given you the ${left === 1 ? "name of the one who is" : `names of ${theCount(left)} who are`} still ashore. He does not ask you what can be done for them, for the Republicans are hunting that shore, and he knows how far it is from that wood to the next one.`
+    ? `${below(towed ? `${capital(countWords(n - towed))} of ${all}` : capital(all))}${launchAstern(towed)} The arms that Captain d'Auvergne has found for them are in the hold under their feet, and when M. de Kergoat hears of it he takes a lantern and goes down to look at the cases before he will eat.`
+    : n ? `${below(`${capital(countWords(n - towed))} of ${all}`)}${launchAstern(towed)} M. de Kergoat has been round them with a lantern and a list, and has given you the ${left === 1 ? "name of the one who is" : `names of ${theCount(left)} who are`} still ashore. He does not ask you what can be done for them, for the Republicans are hunting that shore, and he knows how far it is from that wood to the next one.`
     : `${some ? `${capital(countWords(some))} of ${all} came down to the beach, and` : capital(all)} waited${some ? "" : " on the beach"} for your boats until ${soldiersGone(world) ? "the tide had left the beach" : "you were gone"}${some ? ". The rest had not left the wood" : ""}, and ${day ? "had only what was left of the night" : "they have only until daybreak"} to find some other place to hide in. Captain d'Auvergne has arms in your hold for a company of men that he has not got, and as there is to be no letter about it you will have to tell him so to his face.`;
   const ashore = `The four ${four.met === false ? "are ashore" : "were met upon the beach"}, and ${world.t >= DAYBREAK ? "by now they should be" : "by the time that it is light they should be"} ten miles inland, where you can be of no more use to them until the night on which they are to be fetched.`;
   const boat = guideAway(world) ? ["The jolly boat was still pulling after you when you made sail, with one of the master's mates and four hands in her. It is twelve leagues to Jersey in an open boat, and she comes into Gorey the next afternoon with every man at his oar. The mate reports her to Mr Ashby, and does not look at you."] : [];

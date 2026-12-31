@@ -34,6 +34,7 @@ import { seatedIn } from "./seats.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
 import { hurtKnown, hurtThere, intoHer, upTheSide } from "./hurt-first.ts";
+import { inLaunch, haveThemUp, staysInHer } from "./launch-full.ts";
 import { comesOff, goesByOrder, goesWithHer, hurtData, seenFromBoat, seenInGlass, theirOfficerComes, type BeachTold } from "./beach-seen.ts";
 
 /** What a party brought off by loads has besides (`ShoreParty.ferried`). */
@@ -59,6 +60,8 @@ export interface Ferried {
   downAt?: number;
   /** The boat with the four to land has the captain's order for the soldiers as well: she waits there, and takes in the first of them. */
   stays?: string;
+  /** So many of those counted aboard are in the launch, in tow astern (launch-full.ts). */
+  towed?: number;
   /** Whoever has not been fetched by this (game time) has his officer's orders to disperse and hide: the French walk the sands at low water. */
   until?: number;
   /**
@@ -139,7 +142,7 @@ export const soldiersOf = (world: World): ShoreParty | null => world.shorePartie
 /** The boats that go to and fro from a place of their own at the side, and not from the boat rope: what one of them is about; and those that are at it. */
 export const shuttleOf = (f: Ferried | null | undefined, id: string): Shuttle | undefined => (id === JOLLY ? f?.jolly : id === LAUNCH ? f?.launch : undefined);
 export const shuttles = (f: Ferried | null | undefined): string[] => AT_WORK.filter((id) => shuttleOf(f, id));
-function setShuttle(f: Ferried, id: string, b?: Shuttle): void { const k = id === LAUNCH ? "launch" : "jolly"; if (b) f[k] = b; else delete f[k]; }
+export function setShuttle(f: Ferried, id: string, b?: Shuttle): void { const k = id === LAUNCH ? "launch" : "jolly"; if (b) f[k] = b; else delete f[k]; }
 /** Off the work: she is no longer sent for them. */
 export const endShuttle = (f: Ferried, id: string): void => setShuttle(f, id);
 /** A boat of ours is at the work, whichever she is. */
@@ -339,6 +342,7 @@ export function sendShuttle(world: World, id: string, early = false): "sent" | "
   if (id === JOLLY && (world.channel?.guide?.stage ?? "alongside") !== "alongside") return "pilot";
   if (wantedForAnchor(world, id)) return "anchor";
   if (id === LAUNCH) { f.launchAsked = true; delete f.launchNo; }
+  if (id === LAUNCH && f.towed) { haveThemUp(world, "in"); return "sent"; } // those in her first
   if (had && !had.then) return "at it";
   if (had) delete had.then;
   else {
@@ -470,10 +474,20 @@ function stepShuttle(world: World, p: ShoreParty, id: string): Said[] {
     const aside = !!world.channel && Math.abs(byTheLine(me).off) > ASIDE, from = byTheLine(b);
     if (aside && (from.along <= OVER_BAR || Math.abs(from.off) > ASIDE)) b.over = true;
     const next = aside ? (b.over ? me : onTheLine(Math.max(OVER_BAR - 1, from.along - BOAT_AHEAD))) : byChannel(world, b, me);
-    if (next !== me) pullFor(world, v!, next); else if (pullHome(world, v!)) { b.stage = "emptying"; b.until = world.t + upTheSide(b.load ?? 0, b.hurt) * emptiesSlower(world); delete b.over; delete b.flat; return b.load ? theyCome(world, id) : []; }
+    if (next !== me) pullFor(world, v!, next); else if (pullHome(world, v!)) {
+      if (staysInHer(world, p, id, b)) return staysFull(world, p, b.load!);
+      b.stage = "emptying"; b.until = world.t + upTheSide(b.load ?? 0, b.hurt) * emptiesSlower(world); delete b.over; delete b.flat; return b.load ? theyCome(world, id) : []; }
     return cannotComeUp(world, f, id);
   }
+  // Hauled up from astern with men in her, she is emptied when she lies at the side.
+  if (id === LAUNCH && f.towed && b.until === undefined) { if (pullHome(world, v!)) b.until = world.t + upTheSide(f.towed) * emptiesSlower(world); return []; }
   if (!due) return [];
+  if (id === LAUNCH && f.towed) {
+    const up = f.towed, sound = f.hurt !== undefined;
+    delete f.towed; delete b.until;
+    if (b.then) endShuttle(f, id); else b.stage = "in";
+    return [told({ load: up, left: ferryLeft(world), aboard: f.aboard, name: boatName(ours(world).cls, id), how: "up", ...(sound ? { sound } : {}) })];
+  }
   const load = b.load ?? 0;
   const first = !f.aboard, hurt = b.hurt ?? 0; f.aboard += load; if (hurt) f.hurtAboard = (f.hurtAboard ?? 0) + hurt; delete b.load; delete b.hurt; delete b.until;
   const seen = seenFromBoat(world, f, id, hurt), data = { load, left: ferryLeft(world), ...inTheBoats(world, f), aboard: f.aboard, name: boatName(ours(world).cls, id), ...hurtData(world, f, hurt), ...(first && load ? { begins: true } : {}), ...(f.leader === "aboard" ? { leader: true } : {}), ...(soldiersGone(world) ? { over: true, behind: p!.count - f.aboard - inBoats(world, f), ...comesOff(world, f, load, inBoats(world, f) > 0) } : {}) }, then = b.then;
@@ -487,12 +501,23 @@ function stepShuttle(world: World, p: ShoreParty, id: string): Said[] {
   return [told({ ...data, how: "again", ...goesWithHer(f), ...backAsWeGo(world, p, id) }), ...seen];
 }
 
+/** Up with the ship outside the bar, the launch goes on with them in her (launch-full.ts), dropping astern as she does when she is done (`launchDone`). */
+function staysFull(world: World, p: ShoreParty, load: number): Said[] {
+  const f = p.ferried!, name = boatName(ours(world).cls, LAUNCH);
+  endShuttle(f, LAUNCH);
+  f.aboard += load; f.towed = load;
+  const left = ferryLeft(world), all = left === 0, him = f.leader === "ashore" && (all || (!inBoats(world, f) && !goingIn(world, f))); // with the last boat of all
+  if (him) f.leader = "aboard";
+  if (all) allAboard(p);
+  return [told({ load, left, aboard: f.aboard, name, how: "towed", ...hurtData(world, f), ...inTheBoats(world, f), ...(all ? { all } : {}), ...(him ? { comes: true } : {}) })];
+}
+
 /** All of them aboard, the last by the other boat, while she was away for them yet: she turns round and comes home. She was left out for ever, and with her out the night could not be ended (2026-12-30). */
 function shuttleHome(world: World, p: ShoreParty, id: string): Said[] {
   const f = p.ferried!, b = shuttleOf(f, id)!;
   if (b.tackles) return stepShuttle(world, p, id);
   if (b.stage === "in" || b.stage === "loading") { b.stage = "out"; delete b.load; delete b.hurt; delete b.until; delete b.waits; }
-  if (b.stage === "out") return stepShuttle(world, p, id);
+  if (b.stage === "out" || (id === LAUNCH && inLaunch(world))) return stepShuttle(world, p, id);
   endShuttle(f, id);
   if (b.then && b.then !== "home") toPilot(world, b.then);
   return b.stage === "emptying" ? [told({ load: 0, left: 0, aboard: f.aboard, name: boatName(ours(world).cls, id), how: "home" })] : [];

@@ -3,6 +3,7 @@
  * get in and out of her. What she weighs under oars, how deep she floats and who is drawn in her are all read from here.
  */
 import { boatOfficerOf, emptiesSlower } from "./boat-officer.ts";
+import { LAUNCH } from "./boat-at-work.ts";
 import { boatInPlace } from "./boats.ts";
 import { shuttleOf, soldiersOf } from "./ferry.ts";
 import { HURT_IN, HURT_OUT, yetToGo } from "./hurt-first.ts";
@@ -20,6 +21,8 @@ export function inHer(world: World, v: Vessel): InHer {
   const soldiers = (count: number, getting?: "in" | "out"): InHer => ({ count, ...(count || getting ? { who: "soldiers" as const } : {}), ...(getting ? { getting } : {}) });
   // The hurt before the others, and slower (hurt-first.ts).
   const slower = emptiesSlower(world), getIn = (until: number, load: number, hurt = 0) => yetToGo(until - world.t, load, hurt, each, HURT_IN), getOut = (until: number, load: number, hurt = 0) => yetToGo(until - world.t, load, hurt, each * slower, HURT_OUT * slower);
+  // Brought off and not up the side: they are in the launch astern, or coming up out of her (launch-full.ts).
+  if (f?.towed && v.id === LAUNCH) { const b = shuttleOf(f, LAUNCH); return b?.until !== undefined ? soldiers(getOut(b.until, f.towed), "out") : soldiers(f.towed); }
   if (o?.duty === "at-work") {
     const b = shuttleOf(f, v.id), load = (b ? b.load : o.work?.load) ?? 0;
     if (b?.stage === "loading") return soldiers(load - getIn(b.until ?? world.t, load, b.hurt), "in");

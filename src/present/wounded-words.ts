@@ -5,6 +5,7 @@
 import { countWords, theCount, upperFirst } from "../core/words.ts";
 import { SOLDIERS, soldiersGone, soldiersOf } from "../orders/ferry.ts";
 import { hurtKnown } from "../orders/hurt-first.ts";
+import { inLaunch } from "../orders/launch-full.ts";
 import type { World } from "../orders/world.ts";
 
 /** "all of them hurt", "forty of them hurt", "all of them sound". */
@@ -12,7 +13,9 @@ export const hurtOf = (n: number, hurt: number): string => (n === 1 ? (hurt ? "a
 /** The same after a number, where the ship knows of any hurt; nothing where she does not. */
 export const andHurt = (world: World, n: number, hurt: number): string => (n > 0 && soldiersOf(world)?.ferried?.hurt !== undefined ? `, ${hurtOf(n, hurt)}` : "");
 /** Of those aboard, and of those upon the beach. */
-export const hurtAboard = (world: World): string => { const f = soldiersOf(world)?.ferried; return f ? andHurt(world, f.aboard, f.hurtAboard ?? 0) : ""; };
+export const hurtAboard = (world: World): string => { const f = soldiersOf(world)?.ferried; return f ? `${andHurt(world, f.aboard, f.hurtAboard ?? 0)}${inTheLaunch(world)}` : ""; };
+/** Of those aboard, the ones in the launch astern (orders/launch-full.ts). */
+export const inTheLaunch = (world: World): string => { const n = inLaunch(world); return n ? `, and ${n === 1 ? "one" : countWords(n)} of them in the launch astern` : ""; };
 export const hurtAshore = (world: World, n: number): string => andHurt(world, n, Math.min(n, hurtKnown(world)));
 
 /** One of the things told of them, and who it is told by is in speaker.ts. */

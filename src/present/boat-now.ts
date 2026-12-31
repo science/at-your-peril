@@ -10,6 +10,8 @@ import { nextFor, workDoing } from "../orders/boat-errand.ts";
 import { boatOfficerOf, mayHaulUp, whereSeen } from "../orders/boat-officer.ts";
 import { boatName, boatOfficerName, boatVessel, landingErrand } from "../orders/boats.ts";
 import { shuttleOf, soldiersOf } from "../orders/ferry.ts";
+import { LAUNCH } from "../orders/boat-at-work.ts";
+import { inLaunch } from "../orders/launch-full.ts";
 import { friendsKnown } from "../orders/before-light.ts";
 import { seatedIn, type Seated } from "../orders/seats.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -59,7 +61,7 @@ export function boatNow(world: World, id: string): string | null {
   }
   if (o?.duty === "in-tow") {
     if (o.towedBy !== me.id) return null;
-    return `The ${name}'s in tow astern of us, sir${o.send ? `, to be hauled up alongside ${mayHaulUp(me) ? rope ? `as soon as the ${boatName(me.cls, rope.vessel)}'s away from the side` : "now" : "when the way's off the ship"}` : ""}${next}.`;
+    return `The ${name}'s in tow astern of us, sir${o.send ? `, to be hauled up alongside ${mayHaulUp(me) ? rope ? `as soon as the ${boatName(me.cls, rope.vessel)}'s away from the side` : "now" : "when the way's off the ship"}` : inLaunch(world) && id === LAUNCH ? `, with ${numberWords(inLaunch(world))} of the soldiers in her` : ""}${next}.`;
   }
   const errand = landingErrand(world, id);
   if (!errand) return null;

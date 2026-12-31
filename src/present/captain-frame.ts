@@ -39,6 +39,7 @@ import type { Sides } from "../orders/oars.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { sideWords } from "./boat-now.ts";
 import { inHer } from "../orders/in-the-boat.ts";
+import { inLaunch } from "../orders/launch-full.ts";
 import { soldiersOf } from "../orders/ferry.ts";
 import { HER_BOAT_OARS, herBoatsSeen } from "../orders/her-boat.ts";
 import { byEye } from "../core/distance.ts";
@@ -426,10 +427,13 @@ function ownShip(world: World, me: Vessel): OwnShip {
     colours: colours(me),
     chase: chaseGuns(me),
     working: gunsWorked(world, me),
-    ...(soldiersOf(world)?.ferried?.aboard ? { brought: soldiersOf(world)!.ferried!.aboard } : {}),
+    ...(broughtUp(world) ? { brought: broughtUp(world) } : {}),
     ...courseOf(world, me),
   };
 }
+
+/** Those brought off who are up the side, and not in the launch astern. */
+const broughtUp = (world: World): number => (soldiersOf(world)?.ferried?.aboard ?? 0) - inLaunch(world);
 
 /** The orders under which the master steers for a heading of his own from moment to moment, and his word for each (T165). */
 const MASTER_STEERS: Record<string, string> = {

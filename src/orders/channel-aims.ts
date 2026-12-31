@@ -26,6 +26,9 @@ import { friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { counselUnanswered } from "./surf-counsel.ts";
 import { ours, type World } from "./world.ts";
 
+/** What a trip takes the first of the boats, to five minutes: a load of the hurt is slower in and out of her (hurt-first.ts). */
+const tripWords = (world: World): string => aboutWords(Math.ceil((tripsFor(world)?.boats[0]?.takes ?? 1200) / 300) * 300);
+
 /**
  * Her anchor up, bound out under the sweeps, and the wind such that she can lie the channel: sail is to be set (scripted evenings, 2026-12-28: told only the course,
  * the captain went out at a knot and a half, and with her anchor up twenty-nine minutes before the bar shut she was shut in). Where she lies must be known: the
@@ -222,7 +225,7 @@ export function channelStep(world: World): LevelStep | null {
       const trips = Math.max(0, ...(tripsFor(world)?.boats.map((b) => b.trips ?? Infinity) ?? [])), last = trips === 1, aim = `Bring off ${men.name} from the beach, ${countWords(left)} of them, ${last ? "as many as one trip will hold" : "in as many trips as the tide allows"}.`;
       return withTide(world, {
         aim, task: true, ...(last ? { atOnce: true as const } : {}),
-        remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are to be brought off, sir, ${countWords(left)} of them, and ${last ? "there's time for one trip more, and no other, before the bar shuts" : "every trip is twenty minutes"}. Shall we send the boats? (bring off the soldiers; send the jolly boat for the soldiers)`,
+        remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are to be brought off, sir, ${countWords(left)} of them, and ${last ? "there's time for one trip more, and no other, before the bar shuts" : `every trip is ${tripWords(world)}`}. Shall we send the boats? (bring off the soldiers; send the jolly boat for the soldiers)`,
         ...(guideAway(world) ? {} : { yes: sendThem(world) }),
       });
     }

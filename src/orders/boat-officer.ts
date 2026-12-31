@@ -871,10 +871,10 @@ function dragAstern(me: Vessel, towing: string[]): void {
 
 /**
  * A boat in tow is empty, with nobody to bail her or meet the sea, and is at risk by `seaRisk` from force 5: she may
- * swamp, or her painter part.
+ * swamp, or her painter part. With men in her (launch-full.ts) they bail, and one of them steers: ESTIMATE, and she is not at risk.
  */
 const swamps = (world: World, boat: Vessel, o: BoatOfficer): boolean =>
-  seaDice(world, boat, o, seaRisk(windKn(world), { empty: true }), "boat swamped in tow");
+  !inHer(world, boat).count && seaDice(world, boat, o, seaRisk(windKn(world), { empty: true }), "boat swamped in tow");
 
 /**
  * The sea is an open boat's danger (T42; the user, 2026-12-13: "The issue with these boats is heavy seas and being

@@ -1068,7 +1068,7 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   model.fade(Math.sqrt(t.air), fogColour);
   model.detail(Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1));
   // Her people, when she is near enough to make them out (or the glass brings her so near).
-  const near = t.shape !== "sail" && !t.towed && // nobody is in a boat towed astern
+  const near = t.shape !== "sail" && (!t.towed || !!t.boat?.aboard) && // nobody is in a boat towed astern, but for the launch with her last load (launch-full.ts)
     Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1) < PEOPLE_RANGE;
   if (near && !v.crew) { v.crew = wardrobe ? new Folk(model.shape, {}, wardrobe) : buildCrew(model.shape); model.root.add(v.crew.root); }
   if (!near && v.crew) { model.root.remove(v.crew.root); v.crew.dispose(); v.crew = undefined; }

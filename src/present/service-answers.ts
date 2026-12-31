@@ -36,7 +36,7 @@ import { luggerSees } from "./patrol-words.ts";
 import { runForBar } from "../orders/channel-sand.ts";
 import { runForBarWords } from "./sand-words.ts";
 import { plainStep } from "./plain-step.ts";
-import { andHurt, hurtAboard, hurtCount, hurtOf } from "./wounded-words.ts";
+import { andHurt, hurtAboard, hurtCount, hurtOf, inTheLaunch } from "./wounded-words.ts";
 import { hurtLeft } from "../orders/hurt-first.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -111,20 +111,20 @@ function partyInHand(world: World): ShoreParty | undefined {
 export function soldiersAnswer(world: World): string {
   const men = soldiersOf(world), f = men?.ferried;
   if (!men || !f) return partyAnswer(world);
-  if (men.where === "ship") return allOff(men);
+  if (men.where === "ship") return allOff(world, men);
   const all = `all ${countWords(men.count).replace(/^an? /, "")} of them`, have = f.aboard ? `${countWords(f.aboard)} aboard${hurtAboard(world)}` : "none aboard", left = ferryLeft(world);
   if (!men.place) return f.downAt !== undefined ? `They're on their way down to the beach, sir, ${all}.` : `They're in the wood yet, sir, ${all}. They come down to the beach when the passengers have been put ashore.`;
   if (inTheWood(world) && !left) return `Of ${men.name} we have ${have}, sir, and the rest are in the wood: they won't come down without a ship in the pool.`;
   if (soldiersGone(world) && !left) return `Of ${men.name} we have ${have}, sir, and the rest must be left: there's no water now for a boat to come to them.`;
   return `There are ${countWords(left)} of ${men.name} to come yet, sir${andHurt(world, left, Math.min(left, hurtLeft(world)))}, with ${have}.`;
 }
-const allOff = (men: ShoreParty): string => `${upperFirst(countWords(men.count))} of ${men.name}, sir, and all of them aboard${men.ferried?.hurt ? `, ${countWords(men.ferried.hurt)} of them hurt` : ""}.`;
+const allOff = (world: World, men: ShoreParty): string => `${upperFirst(countWords(men.count))} of ${men.name}, sir, and all of them aboard${men.ferried?.hurt ? `, ${countWords(men.ferried.hurt)} of them hurt` : ""}${inTheLaunch(world)}.`;
 
 /** Our people for the shore. */
 export function partyAnswer(world: World): string {
   const men = soldiersOf(world), four = world.shoreParties?.find((x) => x.kind === "passengers");
   // The passengers not gone in yet, it is of them that he is asked, though a boat may be taking in the men already (before-light.ts).
-  if (men?.where === "ship") return allOff(men);
+  if (men?.where === "ship") return allOff(world, men);
   if (men?.place && (!four || four.where === "ashore")) return `The passengers are ashore, sir. ${soldiersAnswer(world).replace(", sir", "")}`;
   const p = partyInHand(world), sv = world.service, me = ours(world);
   if (!p) return "We've nobody aboard for the shore, sir.";
@@ -230,6 +230,11 @@ export function ferryWords(d: Record<string, unknown>): string {
   const behind = Number(d.behind ?? 0);
   if (d.over) return load ? `${upper(countWords(load))} of them up the side, sir. That's ${countWords(Number(d.aboard))} aboard${ours}${behind ? `, and ${countWords(behind)} left behind${theirs(behind)}: there's no water now for a boat to go back for them` : ", and nobody left on the beach to go back for"}.${him}` : `The ${boat} has brought nobody, sir: she couldn't come to them for the mud.`;
   if (d.how === "wood") return `${upper(countWords(load))} of them up the side, sir: that's ${countWords(Number(d.aboard))} aboard${ours}, and all who came down to the beach. M. de Kergoat has left the other ${others(Number(d.wood))} in the wood${theirs(Number(d.wood))}: he won't put them on the open sand without a ship in the pool, and they've his orders to disperse and hide at midnight, for the French walk the sands at low water.${d.mud ? ` Nor could we go in again: ${String(d.by ?? "her officer")} says that ${mud}.` : ""}`;
+  if (d.how === "up") return `${upper(countWords(load))} of ${d.sound ? "the sound men" : "them"} ${load === 1 ? "is" : "are"} up out of the ${boat}, sir.`;
+  if (d.how === "towed") {
+    const n = Number(d.aboard), sound = n - (hurt?.aboard ?? 0), sum = hurt?.aboard ? `${countWords(hurt.aboard)} hurt brought off, and ${countWords(sound)} sound` : `${countWords(n)} brought off`;
+    return `The ${boat} is up with us, sir, with ${countWords(load)} of ${hurt ? "the sound men" : "them"} in her. I've dropped her astern with ${load === 1 ? "him" : "them"} and her crew in her, and she'll tow so to Jersey. That's ${sum}${d.all ? ", and nobody left on the beach" : d.coming ? `, with ${countWords(left)} to come in the boats yet` : ""}.${d.comes ? " M. de Kergoat is come up the side from her." : ""}`;
+  }
   if (d.how === "home") return `The ${boat}'s back, sir, with nobody in her but her crew.`;
   if (d.how === "all") return `That's the last of them, sir: ${countWords(Number(d.aboard))} aboard${ours}, and nobody left on the beach.${hurt ? " M. de Kergoat came up the side after them." : ""}`;
   const count = load && hurt ? hurtCount(d, hurt) : load ? `${upper(countWords(load))} of them up the side, sir, and ${countWords(left)} ${d.coming ? "to come in the boats" : "on the beach"} yet.` : `She has brought nobody, sir, and there are ${countWords(left)} to come yet.`;
