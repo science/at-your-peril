@@ -274,6 +274,17 @@ Each is begun with the men, the losses and the officers that its account gives a
 - A beaten rush costs the boarders' ship about three men for one.
 - The *Antelope* is carried in the end 85 times in 100. In truth 24 men beat off 61, three times. That is the kind of fight that gets into a history, and is left as it is too.
 
+**The even cases, opened once, when the model was finished** (100 fights each; nothing was moved afterwards):
+
+- Where the first rush was beaten (seven), the model beats it 66 times in 100.
+- **Where it carried her (five), the model carries her at the first 4 times in 100.** They are the *Gamo*, the *Virgen del Rosario*, the *Jeune-Richard*, the *Carnation* and the *Maraudeur*. In four of them a smaller
+  party carried a crew as large or larger that was still armed. In the model numbers and a crew that stands decide it.
+- Over all, the first rush is beaten in 79 of 100, where the record of these twelve has 7.
+- **So the model is harder on those who board than history was,** and it does not know why a few men sometimes carried many. The histories prefer such days, which is part of it and not all of it. Surprise, a crew that has lost faith before
+  anybody comes over, and officers who were hated are in the accounts and not in the model. These cases have now been seen, and cannot be held back again: a next correction wants fresh ones.
+
+**What it means in the game:** a captain who sends his people early on a crew that stands is beaten back more surely than he would have been. After grape, and from two sides, he is not.
+
 ## The level's own figures
 
 These belong to the level and not to the model of the fight. They were written after the first measure of the model, and before the level's plans were measured. All are estimates.
@@ -286,6 +297,31 @@ These belong to the level and not to the model of the fight. They were written a
 - **Our own axes cut a lashing in about three seconds** once the word is given (`PART.axes`, 20 to the minute; her people, fired at and in a crowd, take ten minutes, `PART.cut`). Nobody hinders ours.
 - **News from her forecastle is a quarter of a minute old** (`RUNNER_S`).
 - **With nothing told for two minutes** the first lieutenant says how it stands (`LULL_S`), so that waiting is never silence.
+
+**The level by plans** (`npx tsx scripts/boarders-plans.ts`, 40 fights each, 40 minutes at most; "taken" is carried or struck):
+
+- at once, on a standing crew: taken 8 in 100; 34 of ours down;
+- at once, the second party after the first: 18 in 100; 45 down;
+- after grape and musketry, the boarders lying down till then: 63 in 100; 22 down;
+- the same, by both ends: 73 in 100, and in half the time; 21 down;
+- called back after two minutes: 5 in 100, and no better than at once, for by then the rush has been beaten;
+- grape alone: never in 40 minutes; 18 down.
+
+## B2's figures, written down before the first measure (2026-12-30)
+
+`npm start boarders -- --repel`. The same two brigs, and the model of the fight as it is. What is new is a French captain who sends his people over, and an order that says where ours are to stand. All are estimates.
+
+- **She has 150 people, 30 of them soldiers.** A captain who chooses to board has more men; that is why he chooses it. From 20 to 35 are down already, and from 8 to 16 of our 121.
+- **She is two and a half minutes off** when the first lieutenant says what she means to do. That is about what the accounts allow between seeing men gather and feeling her touch.
+- **She lies as we lay in B1,** the other way about: a third of her length astern of us, on the larboard side. Her gangway meets our quarterdeck, 25 men a minute; her fore chains meet our waist, 10; her bowsprit is over our forecastle, 8.
+- **Her boarders are 45,** cutlass and pistol, behind her second captain; and the soldiers. The rest are at her guns and about her wheel.
+- **He has one of three plans, drawn by the seed:** *all together*, boarders and soldiers after them on to the quarterdeck (four in ten); *two ends*, boarders on to the quarterdeck and soldiers by the chains into the waist (35 in 100);
+  *forward*, boarders into the waist by the chains and soldiers on to the quarterdeck a minute later, when we have gone to meet the others (one in four).
+- **They go eight seconds after she touches,** and the second body 20 s after the first (60 s in the third plan).
+- **A minute and a half before she touches** somebody can see where they stand thickest. One time in six there is too much smoke.
+- **Grape loaded beforehand and held is fired five seconds after she touches.** If nobody has ordered it the guns are loaded with round shot, and it is 40 s.
+- **Beaten back, he tries once more after four minutes,** if he has twenty fit men whose nerve is over a half, and at the place where he sees fewest of us. After that his people cut the lashings, as they do in B1.
+- **In B1 also:** a captain who is not careful (four in ten) sends his people after ours when a rush of ours breaks, 20 s later, if their nerve is over 0.6. So a beaten rush is not followed by a quarter of an hour of nothing.
 
 ## Steps
 
