@@ -119,7 +119,7 @@ describe("the first morning, under way from Gorey", () => {
 describe("the end of the mission", () => {
   const end = (b: number, h: number, o: Partial<ChannelNight> = {}) => { const c = over(b, h, o); weekOf(c).targets.brehat = "destroyed"; c.service!.jersey = "sailed"; c.service!.part = "pickup"; return pickupEnded(c, "taken-off"); };
   const text = (c: Career) => SCENES["service-close"](c).beats.map((b) => b.lines.join(" ")).join(" ").replace(/\s+/g, " ");
-  it("d'Auvergne's esteem goes by all who were brought to him, the hurt among them", () => { expect(regard(end(120, 120))).toBe(regard(end(180, 120))); expect(regard(end(120, 120))).toBeGreaterThan(regard(end(22, 22))); });
+  it("d'Auvergne's esteem goes by all who were brought to him, the hurt among them", () => { expect(regard(end(180, 120))).toBeGreaterThan(regard(end(120, 120))); expect(regard(end(120, 120))).toBeGreaterThan(regard(end(80, 80))); expect(regard(end(80, 80))).toBeGreaterThan(regard(end(22, 22))); });
   it("and only those who fought come home on the 6th; the others he had on the 29th", () => {
     const some = text(end(143, 120)), hurt = text(end(120, 120)), none = text(end(0, 0));
     expect(some).toMatch(/twenty-three of them/); expect(some).toMatch(/on the 29th/); expect(hurt).toMatch(/on the 29th/); expect(hurt).not.toMatch(/castle sends its own boats/); expect(none).toMatch(/[Nn]obody/);

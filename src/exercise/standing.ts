@@ -42,7 +42,7 @@ export const FIRST_COMMAND_STANDING: Partial<Record<Outcome, OutcomeStanding>> =
 const ADMIRAL: Record<MissionId, string> = { "first-command": "carrow", "a-particular-service": "carrow" };
 
 /** Mission 2 spoken of in the service (T110). */
-const SERVICE_ESTEEM = "a particular service on the Breton coast, 1796";
+export const SERVICE_ESTEEM = "a particular service on the Breton coast, 1796";
 
 const STANDING: Record<MissionId, Partial<Record<Outcome, OutcomeStanding>>> = {
   "first-command": FIRST_COMMAND_STANDING,
@@ -71,10 +71,10 @@ export function recordAttempt(c: Career, mission: MissionId): Career {
  * loss costing his officers' regard, the letter kept, and the path moved on (or the career ended). `standing`: what is reckoned otherwise
  * than by the table (the channel's night, esteem.ts), in the place of the table's.
  */
-export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o: { letter?: Letter; heavyLoss?: boolean; attempt?: false; people?: readonly Omit<Treatment, "at">[]; standing?: Pick<OutcomeStanding, "seamanship" | "regard"> }): Career {
+export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o: { letter?: Letter; heavyLoss?: boolean; attempt?: false; people?: readonly Omit<Treatment, "at">[]; standing?: Pick<OutcomeStanding, "seamanship" | "regard"> & { esteem?: string | undefined } }): Career {
   let out = o.attempt === false ? structuredClone(c) : recordAttempt(c, mission);
   out.missions[mission] = { ...out.missions[mission]!, outcome, ...(outcome === "skipped" ? { skipped: true as const } : {}) };
-  const s: OutcomeStanding = { ...STANDING[mission][outcome], ...o.standing };
+  const s: Omit<OutcomeStanding, "esteem"> & { esteem?: string | undefined } = { ...STANDING[mission][outcome], ...o.standing };
   const ended = happened(out, { when: mission, kind: "mission-ended", facts: { outcome, ...(o.heavyLoss ? { heavyLoss: true } : {}) } });
   if (s.admiral) moveRegard(out, ADMIRAL[mission], s.admiral, ended, "heard");
   for (const [id, by] of Object.entries(s.regard ?? {})) moveRegard(out, id, by, ended, "heard");

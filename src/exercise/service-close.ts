@@ -16,7 +16,7 @@ import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
 import { asksForMarines } from "./promises.ts";
 import { PASSENGERS } from "./jersey.ts";
-import { AS_HE_ASKED, broughtOff } from "./esteem.ts";
+import { AS_HE_ASKED, beachLevel, broughtOff, menLevel, raidsLevel } from "./esteem.ts";
 import { allBrought, FEW, heardOfLeft, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
 import type { Beat, Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
@@ -170,14 +170,14 @@ function dauvergneHears(c: Career): string {
   const w = weekDone(c), surname = c.name.split(" ").at(-1);
   const done = w.destroyed.length ? `${list(w.destroyed)} ${w.destroyed.length > 1 ? "are" : "is"} done for` : "";
   // No battery is down: it is for the soldiers that he has to thank him, and he does that on the stair (inPrivate).
-  const came = broughtOff(c); if (!done && came !== undefined && came >= MANY) return `"My friends are back, ${surname}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. There is something else for which I have to thank you, and I had rather not do it in this room."`;
+  const came = broughtOff(c), men = came === undefined ? undefined : beachLevel(c.service?.week); if (!done && men !== undefined && men >= 2) return `"My friends are back, ${surname}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. There is something else for which I have to thank you, and I had rather not do it in this room."`;
   // Nobody was brought off: he has the half of what he asked for, and is cold about it (the user, 2026-12-30). What the other half was he says on the stair.
   if (came === 0) return done ? `"My friends are back, ${surname}, and ${done}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. That is a part of what I asked of you."`
     : c.service?.week && drewThemOff(c.service.week) ? `"My friends are back, ${surname}, and they tell me that they had the road to themselves. That is a part of what I asked of you. There are as many batteries on that coast as there were a week ago, and I had hoped for fewer."`
     : `"My friends are back, and that is a part of what I asked of you. I had hoped the coast would have more to think of than it has."`;
   // Without the soldiers it is not so much as he had hoped for, whatever was blown up (the user, 2026-12-29: they are what wins his esteem).
-  return w.outcome === "distinguished" && (came ?? MANY) >= MANY ? `"My friends are back, ${surname}, and ${done}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. I had not hoped for so much, and I shall say so."`
-    : w.outcome === "empty" ? (c.service?.week && !c.service.goldLost && drewThemOff(c.service.week)
+  return w.outcome === "distinguished" && (men ?? 2) >= 2 ? `"My friends are back, ${surname}, and ${done}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. I had not hoped for so much, and I shall say so."`
+    : !done ? (c.service?.week && !c.service.goldLost && drewThemOff(c.service.week)
       ? `"My friends are back, ${surname}, and they tell me that they had the road to themselves, for which I have you to thank. There are as many batteries on that coast as there were a week ago, and I had hoped for fewer; but that was the errand, and it is done."`
       : `"My friends are back, and that was the errand. I had hoped the coast would have more to think of than it has."`)
     : `"My friends are back, ${surname}, and ${done}${w.outcome === "distinguished" && w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. That is what I asked of you."`;
@@ -200,9 +200,10 @@ function onTheStair(c: Career, r: Royalists): string {
   if (!all) return `"Nobody came up the hill with you on the 29th, ${surname}, and I have not asked you why. You have brought me my four friends, and I am grateful to you for them; but there are three carts in the yard still, with the straw in them, and I have not liked to tell anybody to put them away."`;
   const lay = c.service?.week?.lay, back = !r.came || lay ? "" : !n ? ` Of those who could march Kergoat is the only one to have come back. They went where he had asked for them to be sent.` : ` And there are ${countWords(n)} of them come home this morning who have been in France again since then, and walk like soldiers.`;
   const mend = hurt >= FEW ? "The surgeon at the hospital had made up his mind to lose the half of them, and he tells me now that it will not be so many." : "They are all in the hospital, and the surgeon will not let me go in to them with my boots on.";
-  if (all >= AS_HE_ASKED) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}, and I'd have thanked you for fifty. ${mend}${back} There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`;
-  if (all >= MANY) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}. ${mend}${back} I know that beach, and I know what it is in December, and I am obliged to you for every one."`;
-  if (all >= FEW) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}. ${mend} I don't reproach you with the number. But I had hoped for more, and so had a good many people on this island."`;
+  const men = menLevel(r);
+  if (men === 3) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}, and there was nobody left on the beach for the dragoons to find. I had not thought that it could be done. ${mend}${back} There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`;
+  if (men === 2) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}, with all of the hurt among them. ${mend}${back} I know that beach, and I know what it is in December, and I am obliged to you for every one."`;
+  if (men === 1) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}. ${mend} I don't reproach you with the number. But I had hoped for more, and so had a good many people on this island."`;
   return `"You put ${countWords(all)} ${all === 1 ? "man" : "men"} on that pier on the 29th, ${surname}. ${mend} You'll have had your reasons for the rest, and I haven't asked you for them. I have now to write to a good many people who have sons."`;
 }
 
@@ -313,20 +314,23 @@ export function serviceClose(c: Career): SceneScript {
 }
 
 /**
- * What Sir Edmund makes of the week after the pilot's channel (T279). His esteem goes for the most part by the raids, and Captain d'Auvergne's by the soldiers, so that the two may differ, and he says so. The soldiers, the four, the gold and
- * the channel stand in no letter: what there was besides the raids he has had by word of mouth, and he says no more of it than that.
+ * What Sir Edmund makes of the night in the pilot's channel and of the week after it (T279, T295). He lent the ship to Captain d'Auvergne for the men, and goes by them first and by the raids after (esteem.ts); the rest of the service hears of
+ * the raids. The men, the four, the gold and the channel stand in no letter: what there was besides the raids he has had by word of mouth, and he says no more of it than that.
  */
-function channelBody(c: Career, came: number): string {
+function channelBody(c: Career): string {
   const w = weekDone(c), did = `He writes that you ${list([...(w.destroyed.length ? [`destroyed ${list(w.destroyed)}`] : []), ...(w.prizes.length ? [`took ${list(w.prizes)}`] : [])])}`, from = "I have had a letter from Captain d'Auvergne at Jersey";
-  const many = came >= MANY, few = came < FEW, told = many ? "The officer who brought me his letter had something more to tell me of you, which is not to be put upon paper, and I have heard it. " : "";
+  const men = beachLevel(c.service?.week), raids = raidsLevel(c.service?.week), many = men >= 2, told = many ? "The officer who brought me his letter had something more to tell me of you, which is not to be put upon paper, and I have heard it. " : "";
   if (w.outcome === "distinguished") {
     const kept = "The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.";
-    if (few) return `${from}. ${did}, and he writes nothing else about you, good or bad. He may have his reasons, and I have not asked him for them. I have a chart of that coast on my table with fewer batteries upon it than it had in November, and I am very well pleased with you. ${kept}`;
-    return `${from}, which I may not show you, and will tell you of. He sends you his ${many ? "warmest " : ""}thanks. ${did}, and that the coast between Bréhat and the Cap Fréhel will remember the ${c.ship.name} for it. ${told}${many ? "It is the best letter I have had about one of my commanders this year, and it" : "It is a good letter, and it"} is the more to your credit that it can never be printed. ${kept}`;
+    return `${from}, which I may not show you, and will tell you of. He sends you his warmest thanks. ${did}, and that the coast between Bréhat and the Cap Fréhel will remember the ${c.ship.name} for it. ${told}It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. ${kept}`;
   }
-  if (w.destroyed.length) return `${from}. ${few ? "" : "I am to give you his thanks. "}${did}. ${told}${few ? "He says no more than that. It is what I looked for from you, and it will not be forgotten at Plymouth." : "He is satisfied, and so am I, and it will not be forgotten at Plymouth."}`;
+  const spoken = raids === 3 ? "I have a chart of that coast on my table with fewer batteries upon it than it had in November, and it is spoken of at Plymouth by officers who have never met you." : "It is spoken of at Plymouth, and you will be thought the better of for it.";
+  // He was lent for another thing as well, and it was not done: the raids are to his credit with everybody else.
+  if (w.destroyed.length && !men) return `${from}. ${did}, and he writes nothing else about you, good or bad. ${spoken} But I lent you to him for another thing as well, and I observe that he does not say whether it was done.`;
+  if (w.destroyed.length && men === 1) return `${from}, and I am to give you his thanks. ${did}. ${spoken} He had hoped for something more besides, which he does not name, and I do not ask you for it.`;
+  if (w.destroyed.length) return `${from}. I am to give you his thanks. ${did}. ${told}He is satisfied, and so am I, and it will not be forgotten at Plymouth.`;
   // Nothing was destroyed: d'Auvergne has what he wanted, and Sir Edmund has not.
-  if (many) return `${from}, and I am to give you his ${came >= AS_HE_ASKED ? "warmest " : ""}thanks. ${told}You have satisfied him, and I do not forget it. But I had looked for something from the week as well. ${poorWeek(c)}`;
+  if (many) return `${from}, and I am to give you his ${men === 3 ? "warmest " : ""}thanks. ${told}You have satisfied him, and I set more store by that than by anything else that I could hear of you. But I had looked for something from the week as well. ${poorWeek(c)}`;
   return `Captain d'Auvergne informs me that you are come back to Jersey. He had hoped for more of the week, and so had I. ${poorWeek(c)}`;
 }
 
@@ -338,7 +342,7 @@ export function carrowLetter(c: Career): Letter {
   const w = weekDone(c), ship = c.ship.name, regard = regardOf(c, "carrow"), his = regardOf(c, "dauvergne"), surname = c.name.split(" ").at(-1), came = broughtOff(c);
   const done = [w.destroyed.length ? `destroyed ${list(w.destroyed)}` : "", w.prizes.length ? `took ${list(w.prizes)}` : ""].filter(Boolean);
   const dead = !!c.service?.nephewKilled, warm = w.outcome === "distinguished" && !dead;
-  const body = came !== undefined ? `${channelBody(c, came)}${w.shelled ? ` I have been told one other thing of you besides, by word of mouth, and I did not like to hear it of a ship of mine. You will know what it is.` : ""}`
+  const body = came !== undefined ? `${channelBody(c)}${w.shelled ? ` I have been told one other thing of you besides, by word of mouth, and I did not like to hear it of a ship of mine. You will know what it is.` : ""}`
     : dead
     ? `I have had a letter from Captain d'Auvergne at Jersey. Of the four persons he put into your hands, three are returned to him. The count's nephew was killed upon the beach on the ${c.service?.landingNight ?? 29}th, covering the landing. They had been shown one light the night before, and had waited until near daylight for a boat that was not sent. ${done.length ? `He allows that you ${list(done)}. ` : ""}He says no more about you than that, and I have remarked it.`
     : warm ? `I have had a letter from Captain d'Auvergne at Jersey, which I may not show you, and will tell you of. His friends are safely returned to him, and he sends you his warmest thanks, and those of persons who cannot sign their names to a letter. ${done.length ? `He writes that you ${list(done)}, and that the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it. ` : ""}It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.`
@@ -353,7 +357,7 @@ export function carrowLetter(c: Career): Letter {
   // The gold lost in the surf on the first night (T170): told to Sir Edmund privately, and said once.
   const gold = c.service?.goldLost ? " He tells me privately of the gold lost in the surf on the first night. I say no more of it; nor, I think, will you." : "";
   // Where d'Auvergne has written nothing of him but what he did, he has not written that either.
-  const again = came !== undefined && came < FEW && w.destroyed.length ? "" : his >= 2 && !dead ? " Captain d'Auvergne would be glad of you again, if I can spare you." : his < 0 ? " He does not ask for you again this winter." : "";
+  const again = came !== undefined && !beachLevel(c.service?.week) && w.destroyed.length ? "" : his >= 2 && !dead ? " Captain d'Auvergne would be glad of you again, if I can spare you." : his < 0 ? " He does not ask for you again this winter." : "";
   const tail = regard >= 3 && !dead ? ` I am glad to have been right about you, ${surname}.` : regard <= -1 ? " You will find me less easy to satisfy than Captain d'Auvergne." : "";
   return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${ashore}${cost}${asksForMarines(c)}${gold}${again}${tail} ${warm ? "You are not to speak of it." : "You will understand that nothing of it goes in the Gazette, and that you are not to speak of it."} I am, sir, your obedient humble servant, E. Carrow.`] };
 }
@@ -370,7 +374,7 @@ function underWay(c: Career): Beat {
 
 /** Sir Edmund's letter come from Plymouth (Decided here 18; T233), and what the captain does with it. */
 export function carrowAnswer(c: Career): SceneScript {
-  const letter = carrowLetter(c), pleased = c.missions["a-particular-service"]?.outcome !== "empty" && !c.service?.nephewKilled;
+  const letter = carrowLetter(c), pleased = !["empty", "adequate"].includes(c.missions["a-particular-service"]?.outcome ?? "") && !c.service?.nephewKilled;
   return {
     id: "carrow-answer", place: "Gorey roads, December 1796",
     beats: [

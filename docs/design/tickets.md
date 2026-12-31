@@ -18,6 +18,10 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 ## Underway (handed out 2026-12-19, during the UAT)
 
 
+### T295. What mission 2 is worth, in levels (the user, 2026-12-30) *Built.*
+
+"adequate", "par/good" and "extraordinary" for the men brought off and for the raids, and two weights: d'Auvergne and Sir Edmund three to one by the men, the rest of the service three to one by the raids. The user's words and the rule: `the-night-joined.md`, "The two esteems". Chosen without the user, and told: guns spiked or a prize alone are enough; Sir Edmund's regard falls one step when the result is nothing.
+
 ### T294. The pictures of mission 2 judged (the user, 2026-12-30) *39 of 54 accepted and in the game; thirteen being made again, one dropped.*
 
 The user: "Overall great work - there are a few that confused me probably b/c I don't know the story they are depicting." Settled then by interview:

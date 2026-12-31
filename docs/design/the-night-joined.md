@@ -44,35 +44,34 @@ A career saved while there were three nights is at the 28th, and nothing that an
 - **J3:** the castle, the passengers and the council, by a fact of each book. Tried by themselves with `/scene.html?book=castle` and the title card's last way in. Tests: `channel-night-scenes.test.ts`.
 - **J1, in part:** `npm start pilots-channel -- --night 28` (or 30), and `play.ts new pilots-channel --night 28`. Played as told on the 28th, seed 2: in the pool at five past four, thirty-two men from there, out at a quarter to seven, and twenty-eight more from outside by a quarter to nine. On the 30th the officers say that she cannot be taken in, have her anchored off the entry before dark, and offer the boats when the light shows (`src/orders/channel-outside.ts`).
 
-## The two esteems (T279, built 2026-12-29)
+## The two esteems (T279, built 2026-12-29; the levels and the weights of T295, 2026-12-30)
 
-The user: "I would say 75% esteem from soliders for Jersey and 75% esteem for successful raids from admirality (since the raids can be more easily shared in the halls, whereas the soliders might not be known to more than a narrow few)." The rules are `esteems` in `src/exercise/esteem.ts`, for a career with the pilot's channel. A career with the older cove, where there are no soldiers, is judged as it was.
+The user, 2026-12-30: "The admirality will consider "adequate" an attempted raid with no losses and showing the ship along the coast to draw attention here. "Par/good" would be a successful raid, and Two successful raids would be extraordinary. Getting all the wounded to Jersey would also be par. Getting 66% of the wounded would be adequate. Getting all the soldiers off the beach would be extraordinary. I guess these different tasks need to be merged into an overall score: with perhaps the admiral who sent the captain and the Jersey captain being weighted more on the soldiers getting off (75/25) and the others in the admirality (the elite scuttlebutt) would depend on 75% of raids quality and 25% of shore landing and retrieval."
 
-The four landed and fetched again are the duty itself. Without them there is nothing to reckon.
+The rules are `src/exercise/esteem.ts`, for a career with the pilot's channel. A career with the older cove, where there are no soldiers, is judged as it was. The four landed and fetched again are the duty itself: without them there is nothing to reckon.
 
-**What the best is, and the steps below it.** Each half is counted in sixths.
+**Two things are weighed, and each comes to one of four levels.**
 
-- **The soldiers' half.** The best is a hundred men brought off. Fifty are two thirds of it, twenty are one third, and fewer than twenty are nothing. These are the numbers at which d'Auvergne's words already changed.
-- **The raids' half.** The best week is two batteries destroyed, or one battery and a prize. One battery is half of it. A week with no battery destroyed is nothing, whatever was taken or spiked, as before.
+- **The men brought off the beach** (`beachLevel`). All 180 are more than anybody hoped. All 120 of the hurt are what was asked. Eighty, two thirds of them, are enough. Fewer are nothing. A night from before the hurt were told apart keeps its own marks: a hundred, fifty and twenty.
+- **The raids** (`raidsLevel`). Two batteries destroyed, or one and a prize, are more than anybody hoped. One battery is what was asked. Enough is a party landed against a battery with nobody killed or left behind, in a week in which she was also shown off the land or in a harbour's mouth. *Estimates:* guns spiked, or a prize and no battery, are enough by themselves; men wounded in a raid that failed do not spoil it.
 
-**Captain d'Auvergne's esteem** is three parts the soldiers and one part the raids. The scale is the one that he had, from two steps down to four steps up. It is reckoned once, as the mission ends.
+**Two weights.** Each judge's level is the two levels weighed three parts to one, to the nearest, and from half way downward.
 
-- No soldiers: two down; one down with a battery; unchanged with the best week.
-- Twenty: unchanged; unchanged with a battery; one up with the best week.
-- Fifty: one up; two with a battery; two with the best week.
-- A hundred: two up; three with a battery; four with the best week.
+- **Captain d'Auvergne and Sir Edmund Carrow, who lent him the ship,** go three parts in four by the men. Sir Edmund's level is the mission's result: *distinguished* moves his regard two steps, *approved* one, *adequate* none, and *empty* takes one away (ESTIMATE). D'Auvergne's own scale is finer, from two steps down to four up.
+- **The rest of the service** goes three parts in four by the raids, for those are talked of. Its level is the number of steps by which the captain's name as a seaman rises. From what was asked upward, the service is spoken of (`Career.esteem`), and below that it is not.
+
+**What it comes to:**
+
+- All 180 and two batteries: the best with everybody. All 180 and one battery: the best with Sir Edmund, and good with the service.
+- The 120 hurt and one battery: good with both. The 120 hurt and an idle week: enough for Sir Edmund, and the service has heard nothing.
+- All 180 and an idle week: good with Sir Edmund, enough for the service.
+- Nobody and two batteries: enough for Sir Edmund, and good with the service.
 
 **Nobody brought off, and the four landed,** is no failure: the career goes on to the week, and d'Auvergne is cold (the user, 2026-12-30). Whatever was blown up he calls it "a part of what I asked of you", he does not say that he meant to ask for the Pelican again, and on the stair he speaks of the bread that he had had baked. No officer of theirs sits at the council, and the raids are made with fifty of our own.
 
-**The Admiralty's and Sir Edmund Carrow's** is three parts the raids and one part the soldiers. It decides the mission's result, which moves Sir Edmund by two steps, by one, or by none, and it decides the captain's name as a seaman, by three steps at the most.
-
-- *Distinguished* is three quarters of the whole: the best week of raids, with soldiers or without them.
-- *Approved* is a quarter of the whole: one battery, or a hundred men and no battery.
-- *Empty* is anything less. Fifty men and no battery are empty to the Admiralty, though d'Auvergne thanks him for them.
-
 **What costs nothing.** The men who fell in the raids take nothing from d'Auvergne's esteem, for he goes by how many came off the beach. Heavy losses still cost what they did with the captain's own officers and in Sir Edmund's letter. Going aground costs nothing by itself.
 
-**How the player hears of it.** No figure is told. D'Auvergne says what he thinks on the stair, and what the captain answers moves nobody. Sir Edmund's letter names the batteries and the prizes only. Of the soldiers it says that the officer who brought d'Auvergne's letter "had something more to tell me of you, which is not to be put upon paper, and I have heard it". Where the two think differently of him, the letter shows it (`channelBody`, `service-close.ts`).
+**How the player hears of it.** No figure and no level is told. D'Auvergne says what he thinks on the stair, and what the captain answers moves nobody. Sir Edmund's letter names the batteries and the prizes only. Of the men it says that the officer who brought d'Auvergne's letter "had something more to tell me of you, which is not to be put upon paper, and I have heard it", and that he sets more store by d'Auvergne's being satisfied than by anything else. When there were none and batteries are down, he says that the raids are spoken of at Plymouth, "But I lent you to him for another thing as well, and I observe that he does not say whether it was done" (`channelBody`, `service-close.ts`).
 
 ## Where the bay lies (T279, built 2026-12-29)
 

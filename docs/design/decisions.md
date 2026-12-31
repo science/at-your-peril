@@ -3,6 +3,11 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+
+## 2026-12-30: what mission 2 is worth, in levels (T295, the user)
+
+Each of the two things that the mission asks for comes to nothing, enough, what was asked, or more than anybody hoped: the men off the beach by the hurt (80, 120) and by everybody (180), and the raids by one tried without loss and the ship shown, one battery, two batteries. Captain d'Auvergne and Sir Edmund Carrow weigh them three to one for the men, and the rest of the service three to one for the raids. So Sir Edmund, who until now went by the raids, goes with d'Auvergne. The result of the mission is his. No level is ever shown. `the-night-joined.md`, "The two esteems".
+
 ## 2026-12-30: she goes to Jersey between the landing and the week
 
 The user's story is in `the-wounded-first.md`. Decided in the building of it:

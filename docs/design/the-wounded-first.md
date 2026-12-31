@@ -50,7 +50,7 @@ So what sets the difficulty is how many are hurt and how long they take. With 13
 
 1. **A few sound men in every load,** about one in six, to carry and lift the hurt. Without them, forty brought off and a hundred and twenty-five come to the same raiding force: none.
 2. **M. de Kergoat keeps the order of going.** He refuses to send the sound men first: they are carrying the others and guarding the beach. He says so when he comes with the first load, while the captain can still act on it.
-3. **Captain d'Auvergne's esteem goes by all who are brought to him,** the hurt among them. The Admiralty's goes by the raids, as it does.
+3. **Captain d'Auvergne's esteem goes by all who are brought to him,** the hurt among them, and so does Sir Edmund Carrow's. The rest of the service goes by the raids. The levels are the user's (T295, `the-night-joined.md`, "The two esteems").
 4. **The last load in the launch.** She may leave the beach after the ship must weigh, meet her outside the bar, and go on to Jersey with her men in her. For room she is little use: she takes about nineteen.
 5. **Two hundred men in her:** about 15 tons, which sinks her about 7 cm (ESTIMATE, by her waterplane). She can carry them for a night, and could hardly fight.
 6. **Jersey:** about 37 miles to Gorey, 6 to 8 hours by the week's weather, and 6 to 30 back, 15 in the middle, mostly beating. The game passes over the 29th now, so the passage alone costs the week almost nothing. One night there leaves about five days and a half.
@@ -93,7 +93,7 @@ The beach and the pool are another worker's, and are told in a section of their 
 
 **The week** begins at eight on the 30th, to the south of Jersey (`outOfGorey` in `src/exercise/week-bay.ts`), and every passage is reckoned from there. She is always round that corner by eight: with a foul wind she weighed the earlier. The council can be called at once, and sits crowded in the cabin.
 
-**What each number means.** `ChannelNight.brought` is everybody, and `hurt` how many of them were hurt. Captain d'Auvergne's esteem goes by everybody, and the Admiralty's by the raids. The report at the end of the mission says that the hurt went ashore on the 29th, and brings home on the 6th only those who fought. A night with no `hurt` in it is an older one, and its week and its end are as they were.
+**What each number means.** `ChannelNight.brought` is everybody, and `hurt` how many of them were hurt. Captain d'Auvergne's esteem and Sir Edmund's go by everybody, and the rest of the service's by the raids (T295). The report at the end of the mission says that the hurt went ashore on the 29th, and brings home on the 6th only those who fought. A night with no `hurt` in it is an older one, and its week and its end are as they were.
 
 **What differs from what was asked.**
 

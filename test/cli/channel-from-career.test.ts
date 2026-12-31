@@ -110,9 +110,9 @@ describe("the night over", () => {
     expect(told).toMatch(/passed over/); expect(told).toMatch(/a hundred and fifty men off the beach, a hundred and twenty of them hurt/); expect(told).toMatch(/THE TWENTY-NINTH OF NOVEMBER/); expect(flow.stage.kind).toBe("scene");
     // The day at Jersey, and then the week, in the same sitting; the path stands where it is until the mission is over.
     for (const n of ["1", "1", "1"]) flowLine(flow, n); expect(flow.stage.kind).toBe("week"); expect(c.load().path[0]).toBe("a-particular-service"); expect(c.load().service!.jersey).toBe("sailed");
-    // The men brought off are enough for the Admiralty to approve of it (esteem.ts); more than that is for what he does in the week.
-    expect(pickupEnded(weekDone(now), "taken-off").missions["a-particular-service"]!.outcome).toBe("approved");
-    const done = structuredClone(now); done.service!.week!.targets.brehat = "destroyed"; done.service!.week!.targets.roselier = "destroyed"; expect(pickupEnded(weekDone(done), "taken-off").missions["a-particular-service"]!.outcome).toBe("distinguished");
+    // The hurt brought off are what was asked, and an idle week after them is only enough (esteem.ts; the user, 2026-12-30); a battery is wanted for the mission to be approved.
+    expect(pickupEnded(weekDone(now), "taken-off").missions["a-particular-service"]!.outcome).toBe("adequate");
+    const done = structuredClone(now); done.service!.week!.targets.brehat = "destroyed"; done.service!.week!.targets.roselier = "destroyed"; expect(pickupEnded(weekDone(done), "taken-off").missions["a-particular-service"]!.outcome).toBe("approved");
   });
   it("so is the older landing, when its three nights are gone", () => {
     const c = career({ channel: undefined, landingNight: 30 } as never), store = careerStore("hale", c.dir); store.save(landingEnded(c.load(), "not-landed", 1));

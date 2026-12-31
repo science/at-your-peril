@@ -6,7 +6,7 @@
 import { counselJudged } from "./council-regard.ts";
 import { derivedSeed, pilotOf, serviceDate, type Career } from "./career.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
-import { recordAttempt, recordOutcome } from "./standing.ts";
+import { recordAttempt, recordOutcome, SERVICE_ESTEEM } from "./standing.ts";
 import { createWeek, weekDays, type Choice, type Week } from "./week.ts";
 import { endOf } from "./week-hours.ts";
 import { districtOf } from "./week-bay.ts";
@@ -415,7 +415,9 @@ export function pickupEnded(c: Career, ended: ServiceEnd, stranded: Stranded | n
   const week = c.service?.week;
   const destroyed = week ? Object.values(week.targets).filter((s) => s === "destroyed").length : 0;
   const prizes = week?.prizes.length ?? 0;
-  const came = broughtOff(c);
-  if (came !== undefined) { const { outcome, seamanship, dauvergne } = esteems(came, destroyed, prizes); return recordOutcome(c, SERVICE, outcome, { standing: { seamanship, regard: { dauvergne } } }); }
+  if (broughtOff(c) !== undefined) {
+    const { outcome, carrow, service, dauvergne } = esteems(week);
+    return recordOutcome(c, SERVICE, outcome, { standing: { seamanship: service, regard: { dauvergne, ...(carrow ? { carrow } : {}) }, esteem: service >= 2 ? SERVICE_ESTEEM : undefined } });
+  }
   return recordOutcome(c, SERVICE, destroyed >= 2 || (destroyed >= 1 && prizes > 0) ? "distinguished" : destroyed >= 1 ? "approved" : "empty", {});
 }

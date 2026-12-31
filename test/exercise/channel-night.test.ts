@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { newCareer, serviceDate, type Career } from "../../src/exercise/career.ts";
 import { channelNightEnded, pickupEnded, servicePart } from "../../src/exercise/service.ts";
 import { carrowLetter } from "../../src/exercise/service-close.ts";
+import { beachLevel, raidsLevel } from "../../src/exercise/esteem.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { dauvergneAs } from "../../src/exercise/jersey.ts";
 import { companyOf } from "../../src/exercise/council-facts.ts";
@@ -88,21 +89,42 @@ describe("what the mission is judged by", () => {
   };
   const outcome = (c: Career) => c.missions[SERVICE]?.outcome;
   const dead = (c: Career, n: number): Career => { const x = structuredClone(c), r = x.service!.week!.royalists!; r.fit -= n; r.dead += n; return x; };
-  it("the Admiralty goes by the raids: the best week of them is the best result, whoever was brought off, and a hundred men with no battery are the least that it approves", () => {
-    for (const n of [0, 22, 50, 120]) { expect(outcome(home(n, ["brehat", "roselier"]))).toBe("distinguished"); expect(outcome(home(n, ["brehat"], true))).toBe("distinguished"); expect(outcome(home(n, ["brehat"]))).toBe("approved"); }
-    expect([0, 22, 50, 99].map((n) => outcome(home(n)))).toEqual(["empty", "empty", "empty", "empty"]); expect([100, 120].map((n) => outcome(home(n)))).toEqual(["approved", "approved"]);
-    expect(outcome(home(50, [], true))).toBe("empty");
+  /** By the night that tells the hurt apart (the-wounded-first.md): so many brought off, the hurt first; and the week as it went. */
+  const since = (n: number, destroyed: string[] = [], log: object[] = []): Career => {
+    const c = channelNightEnded(atNight(), { landed: true, brought: n, hurt: Math.min(120, n) }, 7), w = c.service!.week!;
+    for (const d of destroyed) (w.targets as Record<string, string>)[d] = "destroyed";
+    w.log.push(...(log as typeof w.log)); c.service!.part = "pickup"; return pickupEnded(c, "taken-off");
+  };
+  const raid = (o: string, more: object = {}) => ({ day: 1, choice: { kind: "raid", battery: "brehat" }, how: "reported", outcome: o, words: "", ...more }), shown = { day: 2, choice: { kind: "show", district: "brehat" }, how: "reported", outcome: "seen", words: "" };
+  const sea = (c: Career) => c.standing.seamanship - atNight().standing.seamanship, sir = (c: Career) => c.ashore.find((p) => p.id === "carrow")!.regard - atNight().ashore.find((p) => p.id === "carrow")!.regard, best = ["brehat", "roselier"];
+  it("the beach: two thirds of the hurt are enough, all of the hurt are what was asked, and everybody is better than anybody hoped (the user, 2026-12-30)", () => {
+    expect([79, 80, 119, 120, 179, 180].map((n) => beachLevel(since(n).service!.week!))).toEqual([0, 1, 1, 2, 2, 3]); expect([19, 20, 50, 100].map((n) => beachLevel(home(n).service!.week!))).toEqual([0, 1, 2, 3]);
+  });
+  it("the raids: one tried that cost nobody, with the ship shown, is enough; one battery is what was asked; two are better than anybody hoped (the user, 2026-12-30)", () => {
+    const level = (destroyed: string[], log: object[] = []) => raidsLevel(since(0, destroyed, log).service!.week!), fell = { lost: { marines: { killed: 0, wounded: 0, missing: 0 }, seamen: { killed: 1, wounded: 0, missing: 0 } } };
+    expect([level([]), level(["brehat"]), level(best)]).toEqual([0, 2, 3]);
+    expect(level([], [raid("beaten-off"), shown])).toBe(1); expect(level([], [raid("beaten-off")])).toBe(0); expect(level([], [shown])).toBe(0); expect(level([], [raid("beaten-off", fell), shown])).toBe(0);
+    expect(level([], [raid("avoided"), shown])).toBe(0); expect(level([], [raid("beaten-off"), { ...shown, outcome: "kept-off" }])).toBe(0); expect(level([], [raid("spiked", fell)])).toBe(1);
+  });
+  it("Sir Edmund, who sent him, goes by the men three parts in four and by the raids for the fourth, and the result is his", () => {
+    expect([180, 120, 80, 0].map((n) => outcome(since(n, best)))).toEqual(["distinguished", "approved", "adequate", "adequate"]);
+    expect([180, 120, 80, 0].map((n) => outcome(since(n, ["brehat"])))).toEqual(["distinguished", "approved", "adequate", "empty"]);
+    expect([180, 120, 80, 0].map((n) => outcome(since(n)))).toEqual(["approved", "adequate", "adequate", "empty"]);
+    expect([180, 120, 80, 0].map((n) => sir(since(n)))).toEqual([1, 0, 0, -1]); expect([180, 120, 0].map((n) => sir(since(n, best)))).toEqual([2, 1, 0]);
+  });
+  it("the rest of the service hears of the raids, and goes three parts in four by them; what is less than was asked is not spoken of", () => {
+    expect([180, 120, 80, 0].map((n) => sea(since(n)))).toEqual([1, 0, 0, 0]); expect([180, 120, 80, 0].map((n) => sea(since(n, ["brehat"])))).toEqual([2, 2, 2, 1]); expect([180, 120, 80, 0].map((n) => sea(since(n, best)))).toEqual([3, 3, 2, 2]);
+    expect(since(180).esteem ?? []).toEqual([]); expect(since(0, best).esteem).toHaveLength(1);
   });
   it("d'Auvergne goes by the soldiers, three parts in four, and by the raids for the fourth", () => {
-    const moved = (c: Career) => regard(c) - 1, best = ["brehat", "roselier"];
+    const moved = (c: Career) => regard(c) - 1;
     expect([0, 19, 20, 50, 100, 120].map((n) => moved(home(n)))).toEqual([-2, -2, 0, 1, 2, 2]);
     expect([0, 20, 50, 100].map((n) => moved(home(n, ["brehat"])))).toEqual([-1, 0, 2, 3]);
     expect([0, 20, 50, 100].map((n) => moved(home(n, best)))).toEqual([0, 1, 2, 4]);
   });
-  it("and the service, of him as a seaman, and Sir Edmund, by the raids first", () => {
-    const sea = (c: Career) => c.standing.seamanship - atNight().standing.seamanship, sir = (c: Career) => c.ashore.find((p) => p.id === "carrow")!.regard - atNight().ashore.find((p) => p.id === "carrow")!.regard, best = ["brehat", "roselier"];
+  it("and the service, of him as a seaman, by the raids first, and Sir Edmund by the men, of a night that told no hurt apart", () => {
     expect([0, 50, 100].map((n) => sea(home(n)))).toEqual([0, 0, 1]); expect([0, 50, 100].map((n) => sea(home(n, ["brehat"])))).toEqual([1, 2, 2]); expect([0, 50, 100].map((n) => sea(home(n, best)))).toEqual([2, 3, 3]);
-    expect([0, 50, 100].map((n) => sir(home(n)))).toEqual([0, 0, 1]); expect([0, 100].map((n) => sir(home(n, best)))).toEqual([2, 2]);
+    expect([0, 50, 100].map((n) => sir(home(n)))).toEqual([-1, 0, 1]); expect([0, 100].map((n) => sir(home(n, best)))).toEqual([0, 2]);
   });
   it("the men who fell in the raids take nothing from d'Auvergne's esteem", () => {
     const before = channelNightEnded(atNight(), { landed: true, brought: 104 }, 7), end = (n: number) => pickupEnded(dead(before, n), "taken-off"); expect(regard(end(60))).toBe(regard(end(0)));
@@ -113,6 +135,7 @@ describe("what the mission is judged by", () => {
   });
   it("Sir Edmund has heard of the men by word of mouth, and nothing that was done on that beach is in his letter, nor who was carried there", () => {
     const letter = (c: Career) => carrowLetter(c).lines.join(" ");
+    for (const n of [0, 85, 120, 150, 180]) for (const down of [[], ["brehat"], best]) expect(letter(since(n, down))).not.toMatch(/royalist|Kergoat|soldiers|wounded|hurt|channel|hundred|his friends|gold|undefined|\.\.|  /i);
     for (const n of [0, 22, 60, 120]) for (const down of [[], ["brehat"], ["brehat", "roselier"]]) for (const prize of [false, true]) {
       const said = letter(home(n, down, prize)); expect(said).not.toMatch(/royalist|Kergoat|soldiers|aground|channel|hundred|fifty|his friends|four persons|gold|that you ,|that you \.|undefined|\.\.|  /i);
       if (n >= 50) expect(said).toMatch(/not to be put upon paper, and I have heard it/); else expect(said).not.toMatch(/upon paper/);
@@ -120,8 +143,8 @@ describe("what the mission is judged by", () => {
   });
   it("and where the two do not agree about him, Sir Edmund says so", () => {
     const letter = (c: Career) => carrowLetter(c).lines.join(" ");
-    expect(letter(home(0, ["brehat", "roselier"]))).toMatch(/writes nothing else about you, good or bad.*I am very well pleased with you/); expect(letter(home(0, ["brehat", "roselier"]))).not.toMatch(/warmest|glad of you again|does not ask for you/);
-    expect(letter(home(120))).toMatch(/his warmest thanks.*You have satisfied him.*I had looked for something from the week as well/); expect(letter(home(120, ["brehat", "roselier"]))).toMatch(/warmest thanks.*the best letter/);
+    expect(letter(home(0, ["brehat", "roselier"]))).toMatch(/writes nothing else about you, good or bad.*I lent you to him for another thing as well/); expect(letter(home(0, ["brehat", "roselier"]))).not.toMatch(/warmest|glad of you again|does not ask for you/);
+    expect(letter(home(120))).toMatch(/his warmest thanks.*You have satisfied him, and I set more store by that than by anything else that I could hear of you.*I had looked for something from the week as well/); expect(letter(home(120, ["brehat", "roselier"]))).toMatch(/warmest thanks.*the best letter/);
   });
   it("with nobody brought off he is cold, whatever was blown up: he had asked for the men as well as the four", () => {
     for (const down of [[], ["brehat"], ["brehat", "roselier"]]) {

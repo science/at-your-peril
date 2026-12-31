@@ -15,6 +15,11 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+
+## What mission 2 is worth, in levels (T295, 2026-12-30)
+
+`src/exercise/esteem.ts`: `beachLevel` and `raidsLevel` give each half of the mission one of four levels, and `esteems(week)` weighs them, three to one by the men for Captain d'Auvergne and Sir Edmund (whose level is the mission's result, with a new outcome `adequate`), and three to one by the raids for the rest of the service. `recordOutcome` takes the service's being spoken of (`esteem`) from there and not from its table. The words that show it are `channelBody`, `dauvergneHears` and `onTheStair` in `service-close.ts`. A landing skipped counts as 150 brought, so it is never the best result, whatever the week. The rule in full: `the-night-joined.md`, "The two esteems".
+
 ## Jersey on the 29th, and the week begun from Gorey (`the-wounded-first.md`, 2026-12-30)
 
 - **Built:** after a night in the pilot's channel that told the hurt apart, she goes to Gorey. The hurt are landed, Captain d'Auvergne sees whom he has been brought, and the captain sails again before light or lies there till the 6th. The scene is `books/gorey.ts`. The week begins at eight on the 30th, under way to the south of Jersey (`outOfGorey` in `week-bay.ts`), and the first council is held there.

@@ -20,7 +20,7 @@ export type Inn = "inn";
  * gazetted (par), driven off, the prize-hunter's stain, empty (nothing struck, nothing taken), the sloop
  * lost and he acquitted, dismissed, superseded (fired under false colours), and skipped (counted as par).
  */
-export type Outcome = "distinguished" | "gazetted" | "gazetted-below" | "approved" | "driven-off" | "prize-hunter" | "empty" | "lost" | "dismissed" | "superseded" | "skipped"
+export type Outcome = "distinguished" | "gazetted" | "gazetted-below" | "approved" | "adequate" | "driven-off" | "prize-hunter" | "empty" | "lost" | "dismissed" | "superseded" | "skipped"
   /** The service lost with the gold (T175): let stand, the career goes on with the secret failure. */
   | "failed";
 
