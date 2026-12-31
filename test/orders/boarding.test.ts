@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { boardingWords } from "../../src/present/boarding-words.ts";
 import { boardersLevel } from "../../src/cli/boarders-level.ts";
-import { bandState, boardingCost, callBand, CLOSES_S, counsel, cutClear, fighting, grapeAt, hurtThere, post, pressedAt, rally, sendBand, stepBoarding, strikeToHer } from "../../src/orders/boarding.ts";
+import { bandState, boardingCost, callBand, CLOSES_S, counsel, cutClear, fighting, grapeAt, hurtThere, post, pressedAt, rally, sendBand, stepBoarding, strikeToHer, marinesAloft } from "../../src/orders/boarding.ts";
 import { partyBy, sideIn } from "../../src/orders/deck-fight.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import type { World } from "../../src/orders/world.ts";
@@ -185,5 +185,35 @@ describe("after a beaten rush", () => {
       run(w, 1);
       expect(b.ended?.how).toBe(how);
     }
+  });
+});
+
+describe("the marines in the tops, her officers, and grape with our own people there", () => {
+  it("sends half the marines up, says so when they are there, and has them down again", () => {
+    const w = quiet(boardersLevel(1)), b = w.handToHand!; for (const g of b.fight.guns) g.ready = Infinity;
+    const n = partyBy(b.fight, "marines")!.men;
+    expect(marinesAloft(w)).toMatchObject({ how: "going", men: Math.floor(n / 2) });
+    expect(marinesAloft(w).how).toBe("there");
+    expect(run(w, 62).map((e) => e.data?.what)).toContain("aloft");
+    expect(marinesAloft(w, true).how).toBe("coming-down");
+    expect(run(w, 62).map((e) => e.data?.what)).toContain("from-aloft");
+    expect(marinesAloft(w, true).how).toBe("none-up");
+  });
+
+  it("a careful French captain has up to six of his soldiers in his tops from the first, and never more than half, and an eager one none", () => {
+    for (let seed = 1; seed <= 12; seed++) { const b = boardersLevel(seed).handToHand!; const up = b.fight.tops?.hers?.men ?? 0; expect(up > 0).toBe(b.careful); expect(up).toBeLessThanOrEqual(Math.min(6, partyBy(b.fight, "their soldiers")!.men)); }
+  });
+
+  it("asks once before grape is fired among our own people, and at the second word fires one round", () => {
+    const w = quiet(boardersLevel(1)), b = w.handToHand!; callBand(w, "first"); run(w, 62);
+    const p = partyBy(b.fight, "first")!; p.at = { deck: "hers", place: "quarterdeck" };
+    expect(grapeAt(w, "quarterdeck")).toBe("own-people");
+    expect(b.fight.aim.ours?.regardless).toBeUndefined();
+    expect(grapeAt(w, "quarterdeck")).toBe("regardless");
+    p.men = 30; for (const g of b.fight.guns) g.ready = 0;
+    const said = run(w, 2).find((e) => e.data?.what === "grape-ours");
+    expect(Number(said!.data!.own)).toBeGreaterThan(0);
+    expect(boardingWords(said!.data!, w)).toMatch(/of ours/);
+    expect(b.fight.aim.ours!.regardless).toBeUndefined();
   });
 });

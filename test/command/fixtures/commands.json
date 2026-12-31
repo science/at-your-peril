@@ -15097,6 +15097,77 @@
       "fast": true
     },
     {
+      "id": "fast-officers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire at her officers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "muskets",
+          "at": "quarterdeck",
+          "officers": true
+        }
+      },
+      "lexicon": [
+        "fire at her officers",
+        "marines, fire at her officers",
+        "pick off her officers",
+        "marines, pick off her captain",
+        "shoot the officers on her quarterdeck"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-tops",
+      "section": "deck",
+      "status": "active",
+      "canonical": "marines into the tops",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "tops"
+        }
+      },
+      "lexicon": [
+        "marines into the tops",
+        "send some marines into the tops",
+        "get men with muskets into the tops",
+        "marines aloft",
+        "man the tops"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-tops-down",
+      "section": "deck",
+      "status": "active",
+      "canonical": "marines down from the tops",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "tops",
+          "down": true
+        }
+      },
+      "lexicon": [
+        "marines down from the tops",
+        "call the marines down from the tops",
+        "get them down out of the tops",
+        "bring the marines down from aloft"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
       "id": "fast-how",
       "section": "deck",
       "status": "active",

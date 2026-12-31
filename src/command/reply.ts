@@ -105,7 +105,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "rally": return (i.how === "hatches" || i.how === "cheer" || i.how === "colours" || i.how === "officer") && (i.how !== "officer" || typeof i.to === "string");
     case "departure": return i.by === null || departureValid(i.by, mark);
     case "embark": return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.out === undefined || i.out === true) && (i.crew === undefined || i.crew === true);
-    case "deck-fight": return ["stand-by", "lie-down", "stand-up", "away", "hold", "recall", "grape", "cease", "muskets", "how", "keep-fast", "cut-clear", "lead", "post", "strike", "rally"].includes(i.what) && (i.who === undefined || i.who === "first" || i.who === "second" || i.who === "marines") && (i.at === undefined || i.at === "forecastle" || i.at === "waist" || i.at === "quarterdeck");
+    case "deck-fight": return ["stand-by", "lie-down", "stand-up", "away", "hold", "recall", "grape", "cease", "muskets", "how", "keep-fast", "cut-clear", "lead", "post", "strike", "rally", "tops"].includes(i.what) && (i.officers === undefined || i.officers === true) && (i.down === undefined || i.down === true) && (i.who === undefined || i.who === "first" || i.who === "second" || i.who === "marines") && (i.at === undefined || i.at === "forecastle" || i.at === "waist" || i.at === "quarterdeck");
     case "boat-gun": return typeof i.boat === "string" && (i.out === undefined || i.out === true);
     case "land": case "take-off":
       return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.place === undefined || typeof i.place === "string") && (i.kind === "land" || i.without === undefined || i.without === true);

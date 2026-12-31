@@ -1,6 +1,6 @@
 /** The orders of a captain with an enemy fast alongside, carried out and answered (docs/design/boarding-while-fighting.md, B1; orders/boarding.ts). */
 import type { DeckFightIntent, DeckIntent } from "../orders/directive.ts";
-import { bandState, bestGrape, callBand, cutClear, grapeAt, holdOn, hurtThere, keepFast, LEADS, lieDown, musketsAt, post, pressedAt, rally, recallAll, sendBand, sendMarines, strikeToHer, toSend, type Band } from "../orders/boarding.ts";
+import { bandState, bestGrape, callBand, cutClear, grapeAt, holdOn, hurtThere, keepFast, LEADS, lieDown, marinesAloft, musketsAt, post, pressedAt, rally, recallAll, sendBand, sendMarines, strikeToHer, toSend, type Band } from "../orders/boarding.ts";
 import type { World } from "../orders/world.ts";
 import { grapeWords, howWords, sendWords } from "../present/boarding-words.ts";
 import { countWords } from "../core/words.ts";
@@ -75,7 +75,19 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
     }
     case "grape": { const at = o.at ?? bestGrape(b); return say(grapeWords(b, grapeAt(world, at), at)); }
     case "cease": grapeAt(world, null); return say(grapeWords(b, "aye", null));
-    case "muskets": { const at = o.at ?? bestGrape(b); musketsAt(world, at); return say(`Marines, at her ${at}! Pick your men!${at === "quarterdeck" ? " They'll keep them off the lashing, too, sir." : ""}`); }
+    case "muskets": { const at = o.at ?? bestGrape(b); musketsAt(world, at, o.officers); return say(o.officers ? "Marines, look for her officers! Wait till you're sure of your man. They'll hit fewer, sir, but it'll be the ones that matter." : `Marines, at her ${at}! Pick your men!${at === "quarterdeck" ? " They'll keep them off the lashing, too, sir." : ""}`); }
+    case "tops": {
+      const r = marinesAloft(world, o.down);
+      switch (r.how) {
+        case "going": return say(`Marines! ${countWords(r.men).replace(/^./, (c) => c.toUpperCase())} of you into the tops with your muskets! They'll be a minute getting there, sir, and that leaves ${countWords(r.left)} on deck.`);
+        case "coming-down": return say("Marines, down from the tops! They'll be a minute, sir.");
+        case "there": return say("They're up there, sir, or on their way. (marines down from the tops)");
+        case "none-up": return say("There's nobody in the tops to call down, sir.");
+        case "nobody": return say("There's no marines to send up, sir, not as they are.");
+        case "apart": return say("She's going off from us, sir. They'd do no good up there now.");
+      }
+    }
+    // falls through never
     case "how": return say(howWords(world));
     // The captain leads nobody over yet: the plan's question 1 is the user's.
     case "lead": return say("Mr Lisle has the boarders, sir, and he'd take it hard. And somebody must be on this deck to say when they're to come back. (boarders away)");

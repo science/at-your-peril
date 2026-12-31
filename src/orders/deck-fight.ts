@@ -37,6 +37,13 @@ export const AT_THE_SIDE = 0.2, BETWEEN = 0.02;
 export const VOLLEY = 0.15;
 /** Musketry from men not engaged: rounds a minute, and hits a round on men behind a bulwark, in the open, and lying down. */
 export const ROUNDS = 1.5, SHOT_HITS = { bulwark: 0.03, open: 0.06, lying: 0.01 } as const;
+/**
+ * Men in the tops (B5): so many to a top and tops to a ship, and never more than such a share of the party they come from; a minute to go up or down; rounds a minute, for loading
+ * is awkward there; hits a round on anybody on the other's deck, for they look down behind the bulwark, and on men lying down; and the share of loose musketry that goes at them, and its hits.
+ */
+export const TOPS = { men: 5, tops: 2, share: 0.5, climbS: 60, rounds: 1, hits: 0.06, lying: 0.03, drawn: 0.2, hit: 0.02 } as const;
+/** "Fire at her officers": they wait for a clear mark, so the hits are so much of what they were; and so many of them are an officer. */
+export const PICKED = { hits: 0.3, officer: 1 / 3 } as const;
 /** One round of grape: the share struck of men crowded, spread out at their guns, and lying down; the most it can strike; the time to serve a gun with the sides touching (s). */
 export const GRAPE = { crowded: 0.2, spread: 0.08, lying: 0.04 } as const, GRAPE_MOST = 24, SERVE_S = 100;
 /** How much the odds of the numbers in the place press on nerve, least and most. */
@@ -129,6 +136,8 @@ export interface Deck {
   held: number;
 }
 
+export interface Tops { men: number; from: string; climbing?: { men: number; left: number; down?: true } }
+
 export interface DeckFight {
   t: number;
   decks: Record<Side, Deck>;
@@ -150,7 +159,9 @@ export interface DeckFight {
   /** It is not over because the ships are apart: whoever set it up says when it is. */
   onward?: true;
   /** What each side's guns and muskets are told to fire at; absent, nothing for guns and the nearest for muskets. */
-  aim: Partial<Record<Side, { grape?: Place; muskets?: Place }>>;
+  aim: Partial<Record<Side, { grape?: Place; /** Though our own people stand there. */ regardless?: true; muskets?: Place; /** The muskets wait for her officers. */ officers?: true }>>;
+  /** Men in the tops: those up there, the party they came from, and those on their way up or down. */
+  tops?: Partial<Record<Side, Tops>>;
   /** Sides that fight by the coded rules of this module (`think`). */
   coded: Side[];
   helpAt: Record<string, number>;
@@ -170,7 +181,10 @@ export type FightEvent =
   | { type: "surrendered"; party: string; men: number }
   | { type: "leader-down"; party: string; name: string }
   | { type: "captain-down"; side: Side }
-  | { type: "grape"; side: Side; at: Spot; struck: number }
+  /** `own`: how many of the gunners' own people were among them. */
+  | { type: "grape"; side: Side; at: Spot; struck: number; own?: number }
+  | { type: "aloft"; side: Side; men: number }
+  | { type: "from-aloft"; side: Side; men: number }
   | { type: "colours-down"; side: Side }
   | { type: "lashing-parted"; lashing: string; left: number }
   | { type: "lashed"; side: Side }
@@ -243,6 +257,7 @@ export function stepFight(f: DeckFight, dt: number, rng: Rng): FightEvent[] {
   move(f, dt, rng, ev);
   cross(f, dt, rng, ev);
   fire(f, dt, rng, ev);
+  if (f.tops) tops(f, dt, rng, ev);
   melee(f, dt, rng, ev);
   holdFast(f, dt, rng, ev);
   colours(f, dt, rng, ev);
@@ -260,17 +275,84 @@ function strike(f: DeckFight, p: Party, s: Spot, n: number, rng: Rng, ev: FightE
   if (s.deck !== p.side) p.fallen = (p.fallen ?? 0) + k;
   f.decks[p.side].down += k;
   if (leads && rng.next() < 1 - Math.pow(1 - Math.min(1, (LEADER_FALLS * front) / Math.max(here, ABOUT_HIM)), k)) {
-    p.leader!.up = false;
-    p.jolts += JOLT.leaderDown;
-    ev.push({ type: "leader-down", party: p.id, name: p.leader!.name });
+    leaderFalls(p, ev);
   }
   const d = f.decks[p.side];
   if (d.captain.up && s.deck === p.side && s.place === "quarterdeck" && rng.next() < 1 - Math.pow(1 - Math.min(1, LEADER_FALLS / (here + 1)), k)) {
-    d.captain.up = false;
-    ev.push({ type: "captain-down", side: p.side });
-    shock(f, p.side, "captain-down", rng, ev);
+    captainFalls(f, p.side, rng, ev);
   }
   if (p.men <= 0) { p.gone = "down"; delete p.crossing; delete p.moving; }
+}
+
+function leaderFalls(p: Party, ev: FightEvent[]): void {
+  p.leader!.up = false;
+  p.jolts += JOLT.leaderDown;
+  ev.push({ type: "leader-down", party: p.id, name: p.leader!.name });
+}
+
+function captainFalls(f: DeckFight, side: Side, rng: Rng, ev: FightEvent[]): void {
+  f.decks[side].captain.up = false;
+  ev.push({ type: "captain-down", side });
+  shock(f, side, "captain-down", rng, ev);
+}
+
+/** Muskets from men not engaged: so many hits, or, told to wait for her officers, fewer, and some of them on an officer. */
+function musketry(f: DeckFight, by: Side, s: Spot, hits: number, rng: Rng, ev: FightEvent[]): void {
+  const enemy = other(by);
+  if (!f.aim[by]?.officers) { strikeSide(f, enemy, s, about(hits, rng), rng, ev); return; }
+  for (let i = about(hits * PICKED.hits, rng); i > 0; i--) {
+    const led = f.parties.filter((p) => p.side === enemy && p.leader?.up && menIn(p, s) > 0), captain = s.deck === enemy && s.place === "quarterdeck" && f.decks[enemy].captain.up, k = led.length + (captain ? 1 : 0);
+    if (!k || rng.next() >= PICKED.officer) { strikeSide(f, enemy, s, 1, rng, ev); continue; }
+    const one = led[Math.floor(rng.next() * k)];
+    if (one) { strike(f, one, s, 1, rng, ev, 0); if (one.leader!.up) leaderFalls(one, ev); } else { f.decks[enemy].down += 1; captainFalls(f, enemy, rng, ev); }
+  }
+}
+
+/** Men of a party sent into the tops with their muskets: how many go; none when there are some there already, or none to send. */
+export function aloft(f: DeckFight, p: Party): number {
+  if (f.tops?.[p.side] || f.apart || p.gone || p.crossing || p.broken || p.at.deck !== p.side) return 0;
+  const n = Math.min(TOPS.men * TOPS.tops, Math.floor(Math.min(p.men, p.muskets) * TOPS.share));
+  if (n < 1) return 0;
+  p.men -= n; p.began -= n; p.muskets -= n;
+  (f.tops ??= {})[p.side] = { men: 0, from: p.id, climbing: { men: n, left: TOPS.climbS } };
+  return n;
+}
+
+/** Called down: how many come. */
+export function callDown(f: DeckFight, p: Pick<Party, "side">): number {
+  const up = f.tops?.[p.side];
+  if (!up || up.climbing?.down) return 0;
+  const n = up.men + (up.climbing?.men ?? 0);
+  up.climbing = { men: n, left: TOPS.climbS, down: true }; up.men = 0;
+  return n;
+}
+
+/** The tops: men climbing, firing down on her deck, and struck there; down again when the ships are apart. */
+function tops(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
+  for (const side of ["ours", "hers"] as const) {
+    const up = f.tops![side];
+    if (!up) continue;
+    if (f.apart) callDown(f, { side });
+    const c = up.climbing;
+    if (c && (c.left -= dt) <= 0) {
+      delete up.climbing;
+      if (c.down) {
+        const p = partyBy(f, up.from);
+        if (p && !p.gone) { p.men += c.men; p.began += c.men; p.muskets += c.men; }
+        delete f.tops![side];
+        ev.push({ type: "from-aloft", side, men: c.men });
+        continue;
+      }
+      up.men += c.men;
+      ev.push({ type: "aloft", side, men: up.men });
+    }
+    if (up.men < 1) continue;
+    const enemy = other(side), told = f.aim[side]?.muskets, clear = PLACES.map((place): Spot => ({ deck: enemy, place })).filter((s) => sideIn(f, enemy, s) > 0 && sideIn(f, side, s) === 0);
+    const s = clear.find((x) => x.place === told) ?? clear.sort((a, b) => sideIn(f, enemy, b) - sideIn(f, enemy, a))[0];
+    if (!s) continue;
+    const lying = f.parties.filter((q) => q.side === enemy && menIn(q, s) > 0).every((q) => q.lying);
+    musketry(f, side, s, (up.men * TOPS.rounds * (lying ? TOPS.lying : TOPS.hits) * dt) / 60, rng, ev);
+  }
 }
 
 /** So many of a side in a place, taken from its parties there by their numbers. */
@@ -465,7 +547,12 @@ function fire(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     if (!p.loaded) { p.loaded = true; continue; }
     const enemy = other(p.side), lying = f.parties.filter((q) => q.side === enemy && menIn(q, s) > 0).every((q) => q.lying);
     const hits = lying ? SHOT_HITS.lying : s.deck !== p.at.deck && s.deck === enemy ? SHOT_HITS.bulwark : SHOT_HITS.open;
-    strikeSide(f, enemy, s, about((Math.min(p.muskets, p.men, 2 * frontOf(f, p.at)) * ROUNDS * hits * dt) / 60, rng), rng, ev);
+    const rounds = (Math.min(p.muskets, p.men, 2 * frontOf(f, p.at)) * ROUNDS * dt) / 60, up = f.tops?.[enemy];
+    if (up && up.men > 0) {
+      const n = Math.min(up.men, about(rounds * TOPS.drawn * TOPS.hit, rng));
+      up.men -= n; f.decks[enemy].down += n;
+    }
+    musketry(f, p.side, s, rounds * hits * (up && up.men > 0 ? 1 - TOPS.drawn : 1), rng, ev);
   }
   for (const g of f.guns) {
     if (f.t < g.ready || f.apart) continue;
@@ -473,8 +560,8 @@ function fire(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     if (!p || p.gone || !p.guns || p.men < g.need || contested(f, { deck: g.side, place: g.at })) continue;
     const told = f.aim[g.side]?.grape;
     if (told !== g.bears.place) continue;
-    // Never into their own people of itself.
-    if (sideIn(f, g.side, g.bears) > 0) continue;
+    // Never into their own people, but by order.
+    if (sideIn(f, g.side, g.bears) > 0 && !f.aim[g.side]!.regardless) continue;
     if (sideIn(f, other(g.side), g.bears) === 0) continue;
     g.ready = f.t + SERVE_S * Math.max(1, (g.full ?? 0) / p.men); // fewer hands, slower
     grape(f, g.side, g.bears, rng, ev);
@@ -483,17 +570,18 @@ function fire(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
 
 /** One round of grape into a place: whoever stands there. */
 export function grape(f: DeckFight, by: Side, s: Spot, rng: Rng, ev: FightEvent[]): number {
-  let struck = 0;
+  let struck = 0, own = 0;
   const came: FightEvent[] = []; // what it did is told after it
   for (const p of f.parties) {
     const here = menIn(p, s);
     if (!here) continue;
     const share = p.lying ? GRAPE.lying : p.guns ? GRAPE.spread : GRAPE.crowded, n = Math.min(GRAPE_MOST - struck, about(here * share * (0.5 + rng.next()), rng));
     strike(f, p, s, n, rng, came);
-    struck += n;
+    struck += n; if (p.side === by) own += n;
   }
-  ev.push({ type: "grape", side: by, at: s, struck }, ...came);
+  ev.push({ type: "grape", side: by, at: s, struck, ...(own ? { own } : {}) }, ...came);
   shock(f, other(by), "raked", rng, ev, (p) => menIn(p, s) > 0);
+  if (sideIn(f, by, s) > 0) shock(f, by, "raked", rng, ev, (p) => menIn(p, s) > 0);
   return struck;
 }
 

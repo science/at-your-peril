@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
 import { PAR_TEMPER } from "../../src/crew/company.ts";
-import { across, contested, createFight, grape, menIn, nerveOf, partyBy, recall, send, sideIn, standIn, stepFight, type DeckFight, type FightEvent, type Party } from "../../src/orders/deck-fight.ts";
+import { across, aloft, callDown, contested, createFight, grape, menIn, nerveOf, partyBy, recall, send, sideIn, standIn, stepFight, type DeckFight, type FightEvent, type Party } from "../../src/orders/deck-fight.ts";
 
 const Q = { deck: "hers", place: "quarterdeck" } as const, W = { deck: "hers", place: "waist" } as const, F = { deck: "hers", place: "forecastle" } as const;
 const man = (id: string, side: "ours" | "hers", men: number, place: "forecastle" | "waist" | "quarterdeck", more: Partial<Party> = {}) => ({ id, side, name: id, men, arms: "cutlass" as const, temper: { ...PAR_TEMPER }, at: { deck: side, place }, ...more });
@@ -182,5 +182,75 @@ describe("the fight on deck", () => {
     expect(contested(f, W)).toBe(false);
     run(f, 60);
     expect(partyBy(f, "a")!.men).toBe(20);
+  });
+});
+
+// B5: men in the tops, and picked shots (docs/design/boarding-while-fighting.md, "B5's figures").
+describe("muskets from above, and at her officers", () => {
+  const marines = (n = 18) => man("marines", "ours", n, "quarterdeck", { arms: "bayonet", muskets: n });
+  const LONG = 600;
+
+  it("up to half the marines, and ten at the most, go up in a minute, and come down in a minute", () => {
+    const f = fight([marines(), man("after", "hers", 30, "quarterdeck")]), p = partyBy(f, "marines")!;
+    p.lying = true; // nobody fires from the deck meanwhile
+    expect(aloft(f, p)).toBe(9);
+    expect(p.men).toBe(9); expect(p.muskets).toBe(9);
+    run(f, 30); expect(f.tops!.ours!.men).toBe(0);
+    run(f, 31); expect(f.tops!.ours!.men).toBeGreaterThan(6);
+    const up = f.tops!.ours!.men; expect(aloft(f, p)).toBe(0);
+    expect(callDown(f, p)).toBe(up);
+    run(f, 61); expect(p.men).toBe(9 + up); expect(f.tops?.ours).toBeUndefined();
+  });
+
+  it("they strike men behind a bulwark, and men lying down, better than muskets on deck do", () => {
+    const down = (top: boolean, lying: boolean) => {
+      let n = 0;
+      for (let s = 1; s <= 30; s++) {
+        const f = fight([man("m", "ours", 10, "quarterdeck", { muskets: 10, lying: top }), man("after", "hers", 60, "quarterdeck", { lying })]);
+        if (top) { f.tops = { ours: { men: 10, from: "m" } }; partyBy(f, "m")!.muskets = 0; }
+        run(f, 120, s); n += 60 - partyBy(f, "after")!.men;
+      }
+      return n / 30;
+    };
+    expect(down(true, false)).toBeGreaterThan(0.8); // ten men, two minutes, six in the hundred: 1.2
+    expect(down(true, false)).toBeLessThan(1.7);
+    expect(down(true, true)).toBeGreaterThan(1.4 * down(false, true));
+  });
+
+  it("her loose muskets find some of them", () => {
+    let lost = 0;
+    for (let s = 1; s <= 30; s++) { const f = fight([man("m", "ours", 10, "waist"), man("soldiers", "hers", 30, "quarterdeck", { muskets: 30 })]); f.tops = { ours: { men: 10, from: "m" } }; run(f, LONG, s); lost += 10 - (f.tops.ours?.men ?? 10); }
+    expect(lost / 30).toBeGreaterThan(0.4);
+    expect(lost / 30).toBeLessThan(3);
+  });
+
+  it("come down when the ships are apart", () => {
+    const f = fight([marines(), man("after", "hers", 30, "quarterdeck")]); f.tops = { ours: { men: 6, from: "marines" } }; f.apart = true; f.onward = true;
+    run(f, 61);
+    expect(f.tops.ours).toBeUndefined(); expect(partyBy(f, "marines")!.men).toBeGreaterThan(20);
+  });
+
+  it("told to fire at her officers they hit fewer, and her captain sooner", () => {
+    const at = (officers: boolean) => {
+      let men = 0, captain = 0;
+      for (let s = 1; s <= 60; s++) {
+        const f = fight([marines(), man("after", "hers", 40, "quarterdeck")]); f.aim.ours = { muskets: "quarterdeck", ...(officers ? { officers: true as const } : {}) };
+        const ev = run(f, 300, s); men += 40 - partyBy(f, "after")!.men; if (ev.some((e) => e.type === "captain-down")) captain++;
+      }
+      return { men: men / 60, captain };
+    };
+    const picked = at(true), any = at(false);
+    expect(picked.men).toBeLessThan(0.55 * any.men);
+    expect(picked.captain).toBeGreaterThan(1.5 * any.captain);
+  });
+
+  it("grape falls on our own people where they stand among hers, when it is ordered", () => {
+    const f = fight([man("lisle", "ours", 20, "waist", { at: Q }), man("after", "hers", 30, "quarterdeck"), man("guns", "ours", 37, "waist", { guns: true })], { guns: [{ id: "g", side: "ours", at: "waist", bears: Q, party: "guns", need: 6, ready: 0 }] });
+    f.aim.ours = { grape: "quarterdeck" };
+    expect(run(f, 5).some((e) => e.type === "grape")).toBe(false);
+    f.aim.ours = { grape: "quarterdeck", regardless: true };
+    const g = run(f, 5).find((e) => e.type === "grape")!;
+    expect(g).toMatchObject({ own: expect.any(Number) });
+    expect((g as { own: number }).own).toBeGreaterThan(0);
   });
 });

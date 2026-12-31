@@ -49,6 +49,11 @@ export function readDeckFight(text: string, ctx: ParseContext): DeckFightIntent 
   if (/\b(?:cut|cast|chop|hack)\b.*\b(?:clear|loose|free|adrift|off|away|lashings?|grapnels?|lines|ropes)\b|\b(?:break|get|shove|push|sheer|bear|fend) (?:us |her |ourselves )?(?:clear|off|away)\b|^cast off$|^let (?:her|go of her|them) go$|\b(?:axes|separate)\b/.test(s)) return k("cut-clear");
   if (/\b(?:keep|hold|make|lash|tie|secure|bind) (?:her|the ships?|us|them)\b.*\b(?:fast|together|alongside|close|there|to us|again)\b|\b(?:another|more|new|fresh|pass(?: a| the)?|renew(?: the)?|double(?: the)?|see to the|mend(?: the)?|replace(?: the)?) (?:lashings?|grapnels?|lines?|ropes?)\b|^(?:lash|grapple|make fast)(?: her)?$|\bdon'?t let her (?:go|get away|break away)\b|^lash her\b/.test(s)) return k("keep-fast");
 
+  // Into the tops with muskets, and down.
+  if (/\b(?:tops?|aloft|cross ?trees|fighting tops?)\b/.test(s) && !/\b(?:her|their|enemy'?s?) tops?\b|\btop(?:sails?|men|gallants?)\b/.test(s)) return k("tops", /\b(?:down|out of|come|back|recall|return)\b/.test(s) ? { down: true } : {});
+  // Her officers.
+  if (/\b(?:officers?|captain|lieutenants?|epaulettes?)\b/.test(s) && /\b(?:fire|shoot|aim|pick|mark|drop|hit|bring down|take down)\b/.test(s)) return k("muskets", { at: at ?? "quarterdeck", officers: true });
+
   // Calling them home.
   if (/\b(?:recall|call (?:back|off)|call .* back|bring .* (?:back|home)|fetch .* back|fall back|come back|back aboard|get .* back|pull .* back|retreat|withdraw|retire|sound the recall|return)\b/.test(s)) return k("recall");
 

@@ -10,7 +10,7 @@
 import { Rng, type RngState } from "../core/rng.ts";
 import { PAR_TEMPER, type Temper } from "../crew/company.ts";
 import {
-  across, contested, createFight, hold, lash, menIn, nerveOf, partyBy, PART, recall, send, sideIn, standing, stepFight, waysTo,
+  across, aloft, callDown, contested, createFight, hold, lash, menIn, nerveOf, partyBy, PART, recall, send, sideIn, standing, stepFight, TOPS, waysTo,
   type DeckFight, type FightEvent, type Party, type Place, type Side, type Spot, type Way,
 } from "./deck-fight.ts";
 import {
@@ -109,6 +109,8 @@ export interface BoardingSetup {
   lies: HandToHand["lies"];
 }
 
+/** So many at the most, and never more than half her soldiers. */
+const IN_HER_TOPS = 6;
 /** Everybody at his station, the ships fast. */
 export function beginBoarding(world: World, s: BoardingSetup): HandToHand {
   const rng = new Rng(seedFor(world.rng, "deck-fight")), temper = s.ours.temper ?? PAR_TEMPER, left = 1 - s.ours.down / s.ours.company;
@@ -136,6 +138,10 @@ export function beginBoarding(world: World, s: BoardingSetup): HandToHand {
   const b: HandToHand = { enemy: s.enemy, fight, dice: rng.getState(), lies: { ...s.lies }, trimmers: Math.round(52 * left), band: {}, careful: s.careful, told: {}, news: [], guess: 0.8 + 0.4 * rng.next() };
   fight.onward = true;
   if (s.repels) sheBoards(b, s, rng);
+  // Her soldiers in her tops from the first, if he is a careful man (B5).
+  const soldiery = partyBy(fight, s.repels ? THEIR_SOLDIERS : "their soldiers");
+  const up = s.careful && soldiery ? Math.min(IN_HER_TOPS, Math.floor(soldiery.men * TOPS.share)) : 0;
+  if (up) { soldiery!.men -= up; soldiery!.began -= up; soldiery!.muskets -= up; fight.tops = { hers: { men: up, from: soldiery!.id } }; }
   b.dice = rng.getState();
   return b;
 }
@@ -369,7 +375,7 @@ export function recallAll(world: World): { over: number; stayed: number } {
   return out;
 }
 
-export type GrapeAnswer = "aye" | "held" | "no-bear" | "own-people" | "no-crews" | "nobody" | "apart";
+export type GrapeAnswer = "aye" | "held" | "no-bear" | "own-people" | "regardless" | "no-crews" | "nobody" | "apart";
 /** Where our guns had best be laid when no place is named: the fullest that one of them bears on. */
 export function bestGrape(b: HandToHand): Place {
   if (!b.repels) return "quarterdeck";
@@ -380,19 +386,43 @@ export function grapeAt(world: World, at: Place | null): GrapeAnswer {
   const b = world.handToHand;
   if (!b) return "apart";
   const aim = (b.fight.aim.ours ??= {});
-  if (at === null) { delete aim.grape; return "aye"; }
+  if (at === null) { delete aim.grape; delete aim.regardless; return "aye"; }
   if (b.fight.apart) return "apart";
   const gun = b.fight.guns.find((g) => g.side === "ours" && g.bears.place === at), p = partyBy(b.fight, "guns");
   if (!gun) return "no-bear";
   if (!p || p.gone || p.men < gun.need) return "no-crews";
-  if (sideIn(b.fight, "ours", { deck: "hers", place: at })) return "own-people";
+  delete aim.regardless;
+  if (sideIn(b.fight, "ours", { deck: "hers", place: at })) {
+    if (b.told.among === undefined) { b.told.among = world.t; return "own-people"; }
+    delete b.told.among;
+    aim.grape = at; aim.regardless = true;
+    return "regardless";
+  }
+  delete b.told.among;
   aim.grape = at;
   if (b.closes) return "held";
   return sideIn(b.fight, "hers", { deck: "hers", place: at }) ? "aye" : "nobody";
 }
 
-/** "Marines, fire at her quarterdeck": the muskets go for that place while they can see it clear of our own people. */
-export function musketsAt(world: World, at: Place): void { if (world.handToHand) (world.handToHand.fight.aim.ours ??= {}).muskets = at; }
+/** "Marines, fire at her quarterdeck": the muskets go for that place while they can see it clear of our own people; or wait for her officers there. */
+export function musketsAt(world: World, at: Place, officers = false): void {
+  if (!world.handToHand) return;
+  const aim = (world.handToHand.fight.aim.ours ??= {});
+  aim.muskets = at;
+  if (officers) aim.officers = true; else delete aim.officers;
+}
+
+export type AloftAnswer = { how: "going" | "coming-down"; men: number; left: number } | { how: "there" | "none-up" | "nobody" | "apart" };
+/** "Marines into the tops", and down from them. */
+export function marinesAloft(world: World, down = false): AloftAnswer {
+  const b = world.handToHand;
+  if (!b || b.fight.apart) return { how: "apart" };
+  const p = partyBy(b.fight, "marines"), up = b.fight.tops?.ours;
+  if (down) { const men = callDown(b.fight, { side: "ours" }); return men ? { how: "coming-down", men, left: p?.men ?? 0 } : { how: "none-up" }; }
+  if (up) return { how: "there" };
+  const men = p ? aloft(b.fight, p) : 0;
+  return men ? { how: "going", men, left: p!.men } : { how: "nobody" };
+}
 
 /** "Keep her fast": another lashing passed. */
 export function keepFast(world: World): "passing" | "already" | "apart" | "enough" {
@@ -515,7 +545,10 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
     if (again && b.told.lulls > 1) b.told.last = t; else {
       const standOff = b.told.back !== undefined && b.told.standOff === undefined && !overThere(f) && !f.apart && !b.repels && mind !== "go";
       if (standOff) b.told.standOff = t;
-      tell({ what: "lull", ...(again ? { again } : {}), ...(standOff ? { standOff } : {}) }, 2, true);
+      // Named once: marines who stand by the quarterdeck rail would do more from above.
+      const m = partyBy(f, "marines"), tops = b.told.tops === undefined && !again && !f.tops?.ours && !!m && !m.gone && m.at.deck === "ours" && Math.min(m.men, m.muskets) >= 8;
+      if (tops) b.told.tops = t;
+      tell({ what: "lull", ...(again ? { again } : {}), ...(standOff ? { standOff } : {}), ...(tops ? { tops } : {}) }, 2, true);
     }
   }
   if (f.over && !b.ended) finish(world, b, tell);
@@ -612,9 +645,12 @@ function said(b: HandToHand, t: number, e: FightEvent, tell: Tell): void {
     case "leader-down": if (mine && e.name === LEADS.first) b.told.lisle = t; if (mine) (p!.at.deck === "ours" || sideIn(f, "ours", { deck: "hers", place: "quarterdeck" }) ? tell : later)({ what: "leader-down", band, name: e.name, ...(p!.at.deck === "ours" && !p!.crossing ? { here: true } : {}) }, 2); return;
     case "captain-down": if (e.side === "hers") tell({ what: "captain-down" }, 2); return;
     case "grape":
-      if (e.side === "ours") tell({ what: "grape-ours", at: e.at.place, struck: Math.round(e.struck * b.guess), left: seenIn(b, e.at) }, 2);
+      if (e.own && e.side === "ours") delete f.aim.ours!.regardless; // one round for each time it is said
+      if (e.side === "ours") tell({ what: "grape-ours", at: e.at.place, struck: Math.round((e.struck - (e.own ?? 0)) * b.guess), left: seenIn(b, e.at), ...(e.own ? { own: e.own } : {}) }, 2);
       else { const n = (b.told.hit ?? 0) + 1; b.told.hit = n; tell({ what: "grape-hers", at: e.at.place, struck: e.struck, formed: ["first", "second"].some((id) => { const q = partyBy(f, id); return !!q && !q.gone && !q.lying && !q.crossing && menIn(q, e.at) > 0; }) }, e.struck >= 4 ? 2 : 1); }
       return;
+    case "aloft": if (e.side === "ours") tell({ what: "aloft" }, 1); return;
+    case "from-aloft": if (e.side === "ours" && !f.apart) tell({ what: "from-aloft" }, 1); return;
     case "colours-down": if (e.side === "hers") tell({ what: "colours" }, 2); return;
     case "lashing-parted": tell({ what: "lashing", left: e.left, over: overThere(f), aft: e.lashing === "after" }, 2, e.left === 0); return;
     case "lashed": tell({ what: "lashed" }, 1); return;
@@ -655,8 +691,9 @@ export const fastTo = (world: World, id: string): boolean => world.handToHand?.e
 export function partiesDoing(world: World, id: string): string | null {
   const b = world.handToHand, me = ours(world).id, side: Side | null = !b ? null : id === b.enemy ? "hers" : id === me ? "ours" : null;
   if (!b || !side || b.guns !== undefined) return null;
-  return b.fight.parties.filter((p) => p.side === side && !p.gone && p.men > 0).map((p) => {
+  const up = b.fight.tops?.[side];
+  return [...b.fight.parties.filter((p) => p.side === side && !p.gone && p.men > 0).map((p) => {
     const over = across(p), at = `${p.at.deck === side ? "own" : side === "ours" ? "her" : "our"} ${p.at.place}`;
     return `${LEADS[p.id as Band] ? leadOf(b, p.id as Band) : p.id} ${p.men}${over && over < p.men ? ` (${over} across)` : ""}, ${at}, nerve ${nerveOf(b.fight, p).toFixed(1)}${p.broken ? ", broken" : p.lying ? ", lying down" : p.guns ? ", at the guns" : ""}`;
-  }).join("; ") || "nobody";
+  }), ...(up ? [`${up.men} in the tops${up.climbing ? `, ${up.climbing.men} going ${up.climbing.down ? "down" : "up"}` : ""}`] : [])].join("; ") || "nobody";
 }

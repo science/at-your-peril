@@ -562,7 +562,7 @@ None of this touches the fight on deck of B1, which has its own guns. It matters
 
 **Round shot in the deck fight: not built.** A ball puts down 1.2 men, by the measure above. Grape among men crowded together puts down six, and among a gun's crew two or three. In a brig, whose guns stand on the one open deck, no captain would choose round shot. It is another matter in a ship with a gun deck below, whose guns go on while the upper deck is fought for (*Defiance* and *Aigle*). It belongs with the larger ships.
 
-**Grape with our own people there.** The deck fight refuses it now. It becomes his to order: it is asked once, and at the second word they fire. It strikes whoever stands there, ours at the crowded rate like theirs, and it is a shock to ours as it is to them (`shockOdds("raked")`).
+**Grape with our own people there.** The deck fight refuses it now. It becomes his to order: it is asked once, and at the second word they fire one round. It strikes whoever stands there, ours at the crowded rate like theirs, and it is a shock to ours as it is to them (`shockOdds("raked")`).
 
 **Men in the tops (`TOPS`).** From there one looks down behind the bulwark, and officers are easy to know (*Ambuscade*, *Cleopatra*, *Victory*).
 
@@ -572,7 +572,7 @@ None of this touches the fight on deck of B1, which has its own guns. It matters
 - **They fire into any place of her deck** where none of ours stands, and may be told which.
 - **They are fired at.** A fifth of her loose musketry goes at them, and hits 2 in the hundred. A man struck there is lost. Nobody can come at them with a cutlass.
 - **They do not break.** There is nowhere to run to. When the ships part they come down.
-- The *Hermine* has soldiers aboard. Her captain, if he is a careful one, has six of them in his tops from the first.
+- The *Hermine* has soldiers aboard. Her captain, if he is a careful one, has six of them in his tops from the first, or half of them if she has fewer than twelve.
 
 **"Fire at her officers" (`PICKED`).** They wait for a clear mark, so three balls hit where ten did before. But one hit in three is an officer, if there is one in that place: her captain on the quarterdeck, or whoever leads the party there. Now it is one in all who stand there.
 
