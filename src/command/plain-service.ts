@@ -350,7 +350,7 @@ const CHANNEL: readonly Row[] = [
   [/^(?:won't|will|shall|aren't|are) we (?:not )?(?:be )?(?:there )?too (?:early|soon)$/, "what if we are too early for the bar"],
   [/^how (?:do|can|will|shall) we (?:get|have|pick|bring) (?:up )?jolly boat (?:back|up|in|aboard|again)$/, "where is the jolly boat"],
   [/^how (?:are|is|do) (?:our |those )?(?:wounded|hurt|sick|hurt men|wounded men)(?: (?:doing|now|below|do))*$/, "how many of them are hurt"],
-  [/^are (?:they|soldiers|men|royalists) (?:ready|down|there|waiting)(?: (?:on beach|at beach|for us|yet|now))+$/, "where are the soldiers"],
+  [/^are (?:they (?:ready|down|there|waiting)(?: (?:on beach|at beach|for us|yet|now))+|(?:soldiers|men|royalists) (?:all )?(?:ready|down|there|waiting)(?: (?:on beach|at beach|for us|yet|now))*)$/, "where are the soldiers"],
   [/^(?:bring|get|take|fetch) (?:off |in )?(?:our )?(?:hurt|wounded|sick)(?: men| ones)?(?: off)? (?:first|before (?:others|rest|sound men|sound ones))$/, "bring off the soldiers"],
   // Fired into by the field-piece, with the bar shut (T284): what may be done is what he is told of when he asks what is to be done.
   [/^(?:what|is there anything|anything|how) (?:can|should|shall|do|could|that) ?(?:we|i)?(?: can)?(?: do)? (?:about|against|with) (?:that |their |field |french )*(?:gun|piece|cannon|field-piece|fieldpiece)$|^(?:can|how do|how can|could) we get (?:out|clear|away) (?:of|from) (?:(?:range|reach)(?: of)? ?)?(?:(?:that |their |field |french )*(?:gun|piece|cannon|field-piece|fieldpiece))?$|^(?:get|take|bring|move) (?:her|us|ship) out of (?:range|reach)(?: of .*(?:gun|piece|cannon))?$/, "what now"],
@@ -358,7 +358,8 @@ const CHANNEL: readonly Row[] = [
   [/^how long (?:(?:till|until|before|for) (?:we|she|us)(?: (?:are|is|get|reach|make|come|arrive|to reach|to get))?(?: (?:at|to))?|(?:will|would) it (?:take|be)(?: us| her)? (?:to|till|until|before)(?: (?:we|she))?(?: (?:reach|get|make|are|is|come|sail))?(?: (?:to|at))?|to (?:reach|get to|make)|is it to) entry$|^(?:when|how soon) (?:will|shall|do|can) (?:we|she) (?:be at|reach|get to|make|arrive at) entry$/, "how do we get to the entry"],
   [/^bring (?:her|us|ship) to(?: an)? anchor (?:in|in to) pool$|^(?:come|bring up) to anchor in pool$|^(?:anchor|moor) (?:her|us|ship) in pool$/, "anchor in the pool"],
   [new RegExp(`^send ${BOAT}(?: (?:back|in|again|over|ashore|out|once more|1 more time))+ for (?:more |rest of |rest |some more )?soldiers$`), (_, b) => `send the ${boatNamed(b!)} for the soldiers`],
-  [/^(?:keep|hold|have|bring|get) (?:her on )?(?:white )?(?:rock and mill|mill and rock|rock and (?:its|her) mill|marks|two marks|2 marks)(?: (?:together|in line|in 1|lined up|in transit))$/, "take her in"],
+  [new RegExp(`^send ${BOAT}(?: (?:back|in|again|over|ashore|out))* for (?:soldiers and (?:wounded|hurt)|(?:wounded|hurt)(?: men)? and (?:soldiers|rest|others))$`), (_, b) => `send the ${boatNamed(b!)} for the soldiers`],
+  [/^when (?:does|will) (?:water|tide) (?:leave|be off|go off|go from|run off|drop below|fail (?:on|at)) bar$|^when (?:does|will|is) (?:there )?(?:be )?no (?:more )?water (?:on|over) bar$|^how long (?:have|do) we (?:have |got |left )*(?:till|until|before) bar (?:shuts|closes|is shut|dries)$/, "when does the bar shut"],
   [/^(?:stand|steer|go|sail|come|head|run)(?: (?:her|on))? in(?: now)?,? (?:keeping|with|and keep|holding) .*(?:rock|mill|marks).*(?:rock|mill|in line|in 1|together|marks).*$/, "take her in"],
   [/^(?:are|is) (?:we|i|she|am i) (?:on marks|lined up|in line|left of line|right of line|off line|on line|east of line|west of line)$|^am i on line$|^how far off line are we$|^which side of (?:line|marks) are we$|^(?:what|where) are marks$|^which marks$|^(?:can|do) (?:you|we) see marks$|^(?:show|tell|call)(?: me)? marks$|^what marks (?:do|should) (?:i|we) (?:steer by|follow|use)$|^have you got marks$|^point out marks$|^are (?:2 )?lights in line$|^do you have marks$|^(?:find|look for) marks$/, "are we on the line"],
   [/^(?:can|when can|could|may) we (?:get over|cross|go over|pass) bar(?: (?:now|yet))?$|^when can we go in$|^how long (?:before|until|till) we can (?:go in|cross)$|^is it time to (?:go in|leave|go)$|^is there (?:still )?(?:enough )?water (?:to (?:go in|get in|get out|go out|cross)|on bar)$|^(?:what's|what is) depth (?:on|over|at) bar$|^when (?:will|does|is) bar (?:dry|be dry|dries)$|^(?:how long will there|will there) be (?:enough )?water (?:on bar|to get out)$|^how long can we stay$|^(?:until|till) when can we stay$|^when (?:must|do|should) we (?:have to )?(?:go|leave|get out)$|^is it too late(?: to (?:get out|leave|go|go out))?$|^when is it too late$|^(?:is there still|have we|do we (?:still )?have|have we still) time(?: for (?:another|1 more) (?:trip|load))?$|^how (?:long|much time) (?:have we(?: got)?|do we have|is left)(?: before tide goes out)?$|^are we (?:too )?late$|^when is last of water$/, "is there enough water on the bar"],
@@ -394,8 +395,10 @@ const CHANNEL: readonly Row[] = [
 
 /** The line and the jolly boat followed: in with the passengers aboard, and out when they are landed. */
 const LINE_KEPT = "(?:keep|stay|hold|get|turn|come|steer)(?: her| us)?(?: back)? (?:on|to|on to) (?:line|marks)|(?:keep|get) (?:marks|2 marks|lights|2 lights) in line|line up marks|follow (?:jolly boat|lights?|jolly boat's light|boat)";
-const INWARD: readonly Row[] = [[new RegExp(`^(?:${LINE_KEPT}|follow (?:jolly boat|lights?|boat) in)$`), "take her in"]];
-const OUTWARD: readonly Row[] = [[new RegExp(`^(?:${LINE_KEPT})$`), "stand out"]];
+/** The rock and the mill in one: they lead out of the channel as they lead into it, and which is meant goes by the way she is bound. */
+const IN_ONE = /^(?:keep|hold|have|bring|get|steer|go|run|sail|stay)(?: (?:her|with|on|by|along))* (?:white )?(?:rock and (?:its |her )?mill|mill and (?:white )?rock|marks|two marks|2 marks)(?: (?:together|in line|in 1|lined up|in transit))$/;
+const INWARD: readonly Row[] = [[new RegExp(`^(?:${LINE_KEPT}|follow (?:jolly boat|lights?|boat) in)$`), "take her in"], [IN_ONE, "take her in"]];
+const OUTWARD: readonly Row[] = [[new RegExp(`^(?:${LINE_KEPT})$`), "stand out"], [IN_ONE, "stand out"]];
 
 const ADVICE = "(?:is going|goes|is doing|doing)";
 /** "Retrieve the shore party" (the user's play, 2026-12-26: asked whether to recall them or to take them off, with only one to be meant). */

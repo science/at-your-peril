@@ -14,6 +14,8 @@ const LEAVE = [
   `leave me(?: alone| in peace| be| to myself| to it)*(?: for ${TIME})?`, `(?:don't|do not) (?:disturb|call|wake|trouble|bother) me(?: for ${TIME})?`, `(?:no|without) (?:interruptions?|disturbance)(?: for ${TIME})?`,
 ];
 const ONLY_IN = `(?:call|wake|rouse|fetch) me (?:in|after) ${TIME}`, ON_TILL = `(?:carry on|keep going|keep on|run on|go on|hold on|continue|stand on|wait)(?: as (?:we are|you are|she goes))? (?:until|till|unless) ${ANYTHING}`;
+/** At an hour he names: what "call me at eight" does by itself (session.ts, `callWords`), in another word for it, or on his way below. */
+const AT_HOUR = new RegExp(`^(?:(?:call|wake|rouse|fetch|send for) me|have me (?:called|woken|roused)) at ((?:(?:half past|a? ?quarter (?:past|to)) )?(?:\\d{1,2}(?::\\d{2})?|\\d{4}|noon|midnight|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?: o'?clock)?)(?:,? (?:and|or|but) (?:sooner )?(?:if|when|before that if|before it if) ${ANYTHING})?$`);
 const PATTERNS = [...LEAVE.flatMap((l) => [`${l}`, `${l},? (?:and |but |then )?${CALL}`, `${l},? unless ${ANYTHING}`]), CALL, ONLY_IN, `${ONLY_IN},? (?:or |and )(?:if|when|sooner if|before that if|before it if) ${ANYTHING}`, ON_TILL].map((p) => new RegExp(`^${p}$`));
 const BELOW = /^(?:i'll be|i will be|i shall be|i'm going|i am going|i'll go|i'm off)(?: down)? (?:below|in my cabin|in the cabin|to my cabin)(?:[.,;:]| and| but|,? so)* /;
 
@@ -21,6 +23,8 @@ const BELOW = /^(?:i'll be|i will be|i shall be|i'm going|i am going|i'll go|i'm
 export function leftAlone(line: string): { say: string; below: boolean } | null {
   const plain = line.toLowerCase().replace(/[’`]/g, "'").replace(/[.!?;]+$/g, "").replace(/[;.] /g, ", ").replace(/\s+/g, " ").trim().replace(/^(?:very well|right|good|well|now|thank you|mr \w+)(?:,| then,)? /, "").replace(/,? (?:please|sir|mr \w+)$/, "");
   const below = BELOW.test(plain), said = plain.replace(BELOW, "").replace(/^(?:and|but) /, "");
+  const hour = below || !said.startsWith("call me at ") ? AT_HOUR.exec(said)?.[1] : undefined;
+  if (hour) return { say: `call me at ${hour}`, below };
   for (const p of PATTERNS) {
     const m = p.exec(said);
     if (!m) continue;

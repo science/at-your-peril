@@ -1370,7 +1370,7 @@ const MAKE_PORT = [
  * The landing left for tonight (T178 part 2): "come back tomorrow", "not tonight", "we'll try again tomorrow night". Read
  * from words with "the" dropped.
  */
-const LEAD_IN = "(?:(?:no|yes|aye|very well) )?(?:(?:we(?: ?'?ll| will)?|let ?'?s|i(?: ?'?ll| will)?) )?";
+const LEAD_IN = "(?:(?:no|yes|aye|very well) )?(?:(?:we(?: ?'?ll| will| shall)?|let ?'?s|i(?: ?'?ll| will)?) )?";
 const TOMORROW = "(?:tomorrow(?: night| evening)?|another (?:night|day)|next night)";
 const ANOTHER_NIGHT = [
   new RegExp(`^${LEAD_IN}(?:come|go|be) back(?: again)?(?: for them| in)? ${TOMORROW}$`),

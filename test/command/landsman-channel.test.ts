@@ -36,3 +36,27 @@ describe("a landsman's questions in the channel", () => {
     for (const line of ["make for the entry", "make sail"]) expect(read(line)).not.toMatchObject({ kind: "steer" });
   });
 });
+
+/** With the passengers ashore she is on her way out again, by the same two marks. */
+const readOut = (line: string): unknown => {
+  const r = interpretOffline(line, { ...contextFor(start()), outward: true });
+  return r.unresolved || r.reply.kind !== "directive" ? null : r.reply.directive.intent;
+};
+
+describe("the rock and the mill in one, whichever way she is going", () => {
+  const LINES = ["keep the rock and the mill in one", "keep the white rock and the mill in line", "steer with the rock and the mill in one", "hold the marks in line", "keep the mill and the rock together"];
+  it.each(LINES)("%s, on the way in", (line) => expect(read(line)).toEqual({ kind: "stand-in" }));
+  it.each(LINES)("%s, on the way out, never takes her in", (line) => expect(readOut(line)).toEqual({ kind: "stand-out" }));
+});
+
+describe("what was left of the newcomers' lines", () => {
+  it.each<[string, object]>([
+    ["are the soldiers ready?", { kind: "ask", about: "party", of: "soldiers" }],
+    ["are the men down?", { kind: "ask", about: "party", of: "soldiers" }],
+    ["send the cutter in for soldiers and the wounded", { kind: "take-off", boat: "first-cutter" }],
+    ["send the cutter for the wounded and the soldiers", { kind: "take-off", boat: "first-cutter" }],
+    ["when does the water leave the bar?", { kind: "measure", what: "weigh-by" }],
+    ["how long have we till the bar shuts?", { kind: "measure", what: "weigh-by" }],
+    ["We shall come back tomorrow night", { kind: "another-night" }],
+  ])("%s", (line, intent) => expect(read(line)).toMatchObject(intent));
+});
