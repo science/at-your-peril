@@ -27,7 +27,7 @@ body.writing.noon #words { background: linear-gradient(90deg, transparent, rgba(
 body.writing #words > * { margin: 0 0 .7rem; }
 body.writing #on { align-self: flex-start; padding-left: 0; }
 #label { position: fixed; pointer-events: none; font-style: italic; opacity: 0; transition: opacity .18s; transform: translate(-50%, -190%); text-shadow: 0 0 7px #000, 0 1px 3px #000; white-space: nowrap; }
-#tools { position: fixed; top: .8rem; right: 1rem; display: flex; gap: .9rem; font-size: .78em; padding: .15rem .8rem .2rem; border-radius: 2px; background: rgba(6, 4, 2, .5); color: #d8c8a6; }
+#tools { position: fixed; top: .8rem; right: 1rem; display: flex; align-items: baseline; gap: .9rem; font-size: .78em; padding: .15rem .8rem .2rem; border-radius: 2px; background: rgba(6, 4, 2, .5); color: #d8c8a6; }
 #tools a { color: inherit; text-decoration: none; }
 #tools:hover, #tools:focus-within { color: #fff6e0; }
 #tools button:focus-visible, #tools a:focus-visible { outline: 1px solid #b7a37f; }

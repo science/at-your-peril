@@ -28,9 +28,26 @@ To see it first at home: `npm run site:build`, then `npx tsx test/site/serve.ts`
 ## What is kept
 
 - **In the player's browser alone,** in an IndexedDB store named `at-your-peril:game`. Every page at science.github.io shares one origin, so all our names begin `at-your-peril:`, no store is ever cleared whole, and a page of another project there could read a save. Those are the same maker's. There is no service worker.
-- **A day at sea** is kept as the orders given since the level began, with the saves as they were then (`src/cli/kept-day.ts`). On the next opening they are given again, which brings the same day back exactly, because the game plays the same from the same orders. It takes some seconds after a long day, and the page says so. A game made by another build may not come out the same. It is then not taken up: he is told that the day is lost, and that the career stands where it stood that morning.
+- **A day at sea** is kept as the orders given since the level began, with the saves as they were then (`src/cli/kept-day.ts`). On the next opening they are given again, which brings the same day back exactly, because the game plays the same from the same orders. His own lines on the chart, which are no order, are kept in the same file and come back with it (`KeptDay.legs`); another day or level begins with none. A station pointer half set, and how far the sheet was moved, are not kept. It takes some seconds after a long day, and the page says so. A game made by another build may not come out the same. It is then not taken up: he is told that the day is lost, and that the career stands where it stood that morning.
 - **One game is open at a time,** by a lock that the browser keeps. A second tab says so, and offers to take the game.
 - **Saves** puts everything in a file and takes it back. **Give this game to its maker** puts the record of one game (the lines typed and what was made of them) in a file, once he has read what is in it. Nothing is sent by either.
+
+## A machine with no graphics card
+
+There the computer's own processor draws. The deck opens in its older view and says why (`tools/deck/src/which-view.ts`). The inn's room at Plymouth, with the harbour alive in its window, took 31 s to open, 24 of them with the page answering nothing, and stood still for some seconds at each answer.
+
+- **It is found out before the room is begun** (`tools/scene/src/able.ts`): by the name of what draws, and, since Safari and Firefox do not give the true one, by a small picture that is all reckoning, timed. A card takes one to some four milliseconds over it, a processor 14 to over 30; the line is at 9.
+- **Then the talk is told in its paintings alone,** which are the whole of it but for the harbour seen through the landlord's glass. The page opens in a second or two. The title says so, with a link that draws the room all the same (`?whole`), and "In words" is there as before. Whoever takes up the glass is told what is to be seen with it.
+- **The paintings are drawn smaller,** and at the last do not move, where even they are too much (`Easel`). That holds for the letter and the scenes too. On two cores, in a window of 1920 by 1080, they go at 12 pictures a second or better.
+- **A card that is too weak for the harbour** has the glass put down for it after three seconds of stumbling, with a line saying so.
+
+With a card nothing is seen to change. The room is no longer drawn unseen under two paintings that dissolve into one another.
+
+To see it: Playwright's Chromium with no arguments draws by the processor. Its Firefox and WebKit use the card, where there is one.
+
+## Looked at
+
+2026-12-31, in Chromium, Firefox and WebKit: the way in, the menu, the deck, the orders on paper and the chart, at 1280 by 720, 1440 by 900 and 1920 by 1080; the career's first pages in all three at 1440 by 900; the letter and the inn in Chromium at the smallest size, WebKit at the middle one and Firefox at the largest. Mended: the menu's empty third column while there are no lessons, and its empty foot; the longitudes under the chart, which the order line covered in Firefox and Safari; the chart's bar, which ran under the clock in Safari; "Officers and crew" cut short; the order line's hint, too faint in Safari; a buoy's name written across the course.
 
 ## Credits
 

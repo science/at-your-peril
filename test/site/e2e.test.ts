@@ -72,7 +72,7 @@ describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
     await page.reload();
     const again = await up(page);
     await says(again, /where you left her/); await says(again, /> steer north west/);
-    expect(await clock(again)).toBe(then);
+    await expect.poll(() => clock(again)).toBe(then);
     await expect.poll(() => lines(again)).toBe(1);
 
     await page.locator("#saves").click();
@@ -87,7 +87,7 @@ describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
     await there.waitForEvent("load");
     const g = await up(there);
     await says(g, /where you left her/);
-    expect(await clock(g)).toBe(then);
+    await expect.poll(() => clock(g)).toBe(then);
     await expect.poll(() => lines(g)).toBe(1);
     await other.close(); await at.close();
   });

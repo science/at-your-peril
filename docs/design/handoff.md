@@ -77,7 +77,8 @@ Mission 2 played from the pages alone (`docs/review/mission-2-newcomer-4.md`), a
 - **Built:** `tools/site` (the build, the stand-ins for Node, the page round the game, the way in, the credits), `.github/workflows/site.yml`, started by hand. `--keep-day` (`src/cli/kept-day.ts`): the day at sea kept as it is played and taken up again. `onSite` (`src/present/place.ts`) for every address a page makes; `tools/deck/src/kept.ts` for what a page keeps in the browser.
 - **For whoever adds a page or a picture:** no address may begin with `/`, or it works at home and not on the site. A new kind of file must be put on the list in `tools/site/gather.ts`, or the site will not build. A new Node function used by the game needs its stand-in in `tools/site/shims`, or a line there that says it is not to be had.
 - **Tests:** `test/site`, `test/cli/kept-day.test.ts`, and in a browser `./scripts/test.sh site`.
-- **Found and not mended:** the lines that the captain rules on the chart himself are kept only while the program runs, so that they are gone when the page is loaded again. Two scenes have a card in place of a picture not yet painted.
+- **Mended 2026-12-31:** the captain's own lines on the chart are kept with the day (`VizServer.ruled` and `rule`, `KeptDay.legs`). A machine with no graphics card has the inn in its paintings alone (`tools/scene/src/able.ts`: `alone`, `trial`, `Easel`); `&whole` in the address draws the room all the same.
+- **Found and not mended:** two scenes have a card in place of a picture not yet painted.
 
 ## Ships that are solid (B3 of `boarding-while-fighting.md`, 2026-12-30), behind `--boarding`
 

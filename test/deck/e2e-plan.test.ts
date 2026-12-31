@@ -51,7 +51,7 @@ describe.skipIf(!RUN)("the way in worked out on the chart before she sails", () 
     expect(await page.evaluate(() => document.querySelector("#brief")!.textContent)).toMatch(/required and directed.*at your peril/s);
     await shot("p0-the-orders");
     await page.click('#brief button:text-is("Turn over")');
-    expect(await page.evaluate(() => document.querySelector("#brief")!.textContent)).toMatch(/down in your cabin.*soldiers who bring the ship in.*Mark the entry.*lone tree.*64/s);
+    expect(await page.evaluate(() => document.querySelector("#brief")!.textContent)).toMatch(/down in your cabin.*for the soldiers' sake.*lone tree.*you are at the entry.*64 degrees/s);
     await shot("p0b-the-notes");
     await page.click('#brief button:text-is("To the chart")');
     expect(await page.evaluate(() => document.querySelector("#conn")!.textContent)).toBe("in your cabin");
