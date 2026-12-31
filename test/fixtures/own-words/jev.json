@@ -66,6 +66,27 @@
    "sense": 0.27
   }
  },
+ "054dadb8a80c3592": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refers",
+    "probabilities": {
+     "refers": 1,
+     "refuses": 0,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.79
+  }
+ },
  "058cce1a0ed5ad2c": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -328,27 +349,6 @@
    "sense": 0.77
   }
  },
- "0d7a4a74bf31fc49": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "warns",
-    "probabilities": {
-     "refers": 0.05,
-     "refuses": 0.04,
-     "promises": 0.03,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0.86,
-     "insults": 0,
-     "unforeseen": 0.01,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.35
-  }
- },
  "0dc9477023df0a82": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -386,27 +386,6 @@
     }
    },
    "sense": 0.64
-  }
- },
- "0e904e23201e92d2": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "putsOff",
-    "probabilities": {
-     "refers": 0.41,
-     "refuses": 0.02,
-     "promises": 0,
-     "putsOff": 0.47,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.1
-    }
-   },
-   "sense": 0.7
   }
  },
  "0ecebd2bb5407ab3": {
@@ -953,6 +932,27 @@
    "sense": 0.81
   }
  },
+ "1fee40accc5d9760": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "refers": 0.26,
+     "refuses": 0.03,
+     "promises": 0.01,
+     "putsOff": 0.11,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0.01,
+     "insults": 0,
+     "unforeseen": 0.09,
+     "unclear": 0.49
+    }
+   },
+   "sense": 0.27
+  }
+ },
  "207783490cd29054": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -1449,6 +1449,27 @@
    "sense": 0.75
   }
  },
+ "2eae367142f81e35": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "asksWhy",
+    "probabilities": {
+     "refers": 0.01,
+     "refuses": 0,
+     "promises": 0,
+     "putsOff": 0.01,
+     "afterwards": 0,
+     "asksWhy": 0.93,
+     "warns": 0.05,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.85
+  }
+ },
  "2ef93396df3b2896": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -1573,27 +1594,6 @@
     }
    },
    "sense": 0.74
-  }
- },
- "33c86b8459d22d45": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "warns",
-    "probabilities": {
-     "refers": 0.02,
-     "refuses": 0.22,
-     "promises": 0.02,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0.74,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.55
   }
  },
  "356520eaaac2bb03": {
@@ -1758,6 +1758,27 @@
    "sense": 0.81
   }
  },
+ "37d3b24c60069a33": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "promises",
+    "probabilities": {
+     "refers": 0.15,
+     "refuses": 0.17,
+     "promises": 0.58,
+     "putsOff": 0,
+     "afterwards": 0.01,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.09
+    }
+   },
+   "sense": 0.42
+  }
+ },
  "37ed1c32b55b4f34": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -1802,25 +1823,25 @@
    "sense": 0.82
   }
  },
- "397b768f63f000dd": {
+ "3a1091472963a943": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
-    "choice": "afterwards",
+    "choice": "promises",
     "probabilities": {
-     "refers": 0.02,
-     "refuses": 0.04,
-     "promises": 0.03,
+     "refers": 0.06,
+     "refuses": 0.05,
+     "promises": 0.85,
      "putsOff": 0,
-     "afterwards": 0.91,
+     "afterwards": 0.02,
      "asksWhy": 0,
      "warns": 0,
      "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
+     "unforeseen": 0.01,
+     "unclear": 0.01
     }
    },
-   "sense": 0.84
+   "sense": 0.56
   }
  },
  "3a4008a5f05fe399": {
@@ -1940,27 +1961,6 @@
    "sense": 0.8
   }
  },
- "3b3db1489258df6d": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "promises",
-    "probabilities": {
-     "refers": 0.13,
-     "refuses": 0.09,
-     "promises": 0.71,
-     "putsOff": 0,
-     "afterwards": 0.01,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.06
-    }
-   },
-   "sense": 0.51
-  }
- },
  "3be708c38c3b932c": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -1987,27 +1987,6 @@
     }
    },
    "sense": 0.39
-  }
- },
- "3bfc0062906e6da1": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "refers": 0.1,
-     "refuses": 0.36,
-     "promises": 0.31,
-     "putsOff": 0,
-     "afterwards": 0.01,
-     "asksWhy": 0.01,
-     "warns": 0.09,
-     "insults": 0.09,
-     "unforeseen": 0.01,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.59
   }
  },
  "3cf95d24d44eb7b8": {
@@ -2239,27 +2218,6 @@
    "sense": 0.79
   }
  },
- "417e7d4c423e9e34": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "refers": 0.01,
-     "refuses": 0.99,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.83
-  }
- },
  "432690b8906519c0": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -2325,6 +2283,27 @@
     }
    },
    "sense": 0.86
+  }
+ },
+ "446862a3e95c19d5": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refers",
+    "probabilities": {
+     "refers": 0.45,
+     "refuses": 0.03,
+     "promises": 0,
+     "putsOff": 0.43,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.09
+    }
+   },
+   "sense": 0.75
   }
  },
  "45a8273107ebb722": {
@@ -2694,6 +2673,27 @@
    "sense": 0.77
   }
  },
+ "4d618b73686af26d": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.09,
+     "refuses": 0.5,
+     "promises": 0.3,
+     "putsOff": 0,
+     "afterwards": 0.01,
+     "asksWhy": 0.01,
+     "warns": 0.04,
+     "insults": 0.03,
+     "unforeseen": 0.01,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.64
+  }
+ },
  "4dbc5a792550e640": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -2792,6 +2792,27 @@
    "sense": 0.82
   }
  },
+ "4ef4a76922718e94": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.01,
+     "refuses": 0.99,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.86
+  }
+ },
  "517fe6356c322c9f": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -2873,27 +2894,6 @@
    "sense": 0.84
   }
  },
- "52f76fde379bdb3e": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "insults",
-    "probabilities": {
-     "refers": 0.02,
-     "refuses": 0.31,
-     "promises": 0.01,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0.05,
-     "insults": 0.61,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.25
-  }
- },
  "5351239acd08923a": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -2948,27 +2948,6 @@
     }
    },
    "sense": 0.88
-  }
- },
- "54b4bb2328098813": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "promises",
-    "probabilities": {
-     "refers": 0.01,
-     "refuses": 0.03,
-     "promises": 0.85,
-     "putsOff": 0,
-     "afterwards": 0.01,
-     "asksWhy": 0.1,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.69
   }
  },
  "553a32e1911e6ef1": {
@@ -3060,6 +3039,27 @@
    "sense": 0.86
   }
  },
+ "574f388430533523": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.03,
+     "refuses": 0.97,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.82
+  }
+ },
  "5788f0138f3ed336": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -3118,6 +3118,27 @@
     }
    },
    "sense": 0.81
+  }
+ },
+ "593d41d10bd666a5": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refers",
+    "probabilities": {
+     "refers": 0.83,
+     "refuses": 0.17,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.87
   }
  },
  "5aa824a5ee484ec0": {
@@ -3207,27 +3228,6 @@
    "sense": 0.86
   }
  },
- "5cb8e9205c21edba": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "asksWhy",
-    "probabilities": {
-     "refers": 0.01,
-     "refuses": 0,
-     "promises": 0,
-     "putsOff": 0.01,
-     "afterwards": 0,
-     "asksWhy": 0.95,
-     "warns": 0.03,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.82
-  }
- },
  "5d1ff4d4c52efd61": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -3273,27 +3273,6 @@
     }
    },
    "sense": 0.65
-  }
- },
- "60745d97d908baeb": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refers",
-    "probabilities": {
-     "refers": 0.86,
-     "refuses": 0.14,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.86
   }
  },
  "60e5fe4092ad737e": {
@@ -3421,27 +3400,6 @@
     }
    },
    "sense": 0.71
-  }
- },
- "64500665f92154f8": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refers",
-    "probabilities": {
-     "refers": 1,
-     "refuses": 0,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.87
   }
  },
  "652e80feb2b528e8": {
@@ -3718,27 +3676,6 @@
    "sense": 0.56
   }
  },
- "6d484b95d20f73e1": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refers",
-    "probabilities": {
-     "refers": 1,
-     "refuses": 0,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.85
-  }
- },
  "6e25bc574bcc2d05": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -3765,6 +3702,27 @@
     }
    },
    "sense": 0.85
+  }
+ },
+ "6f2153897fa8da9a": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "asksWhy",
+    "probabilities": {
+     "refers": 0.03,
+     "refuses": 0,
+     "promises": 0,
+     "putsOff": 0.01,
+     "afterwards": 0,
+     "asksWhy": 0.96,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.82
   }
  },
  "6ffca6a6074267cc": {
@@ -3804,6 +3762,27 @@
     }
    },
    "sense": 0.85
+  }
+ },
+ "709de692b8858996": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.06,
+     "refuses": 0.93,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.78
   }
  },
  "70b1edeceec2d098": {
@@ -3979,27 +3958,6 @@
    "sense": 0.58
   }
  },
- "75af0c11cc3e08d9": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "refers": 0.23,
-     "refuses": 0.03,
-     "promises": 0.01,
-     "putsOff": 0.09,
-     "afterwards": 0.01,
-     "asksWhy": 0,
-     "warns": 0.02,
-     "insults": 0,
-     "unforeseen": 0.12,
-     "unclear": 0.49
-    }
-   },
-   "sense": 0.21
-  }
- },
  "78be6fbd42b82138": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -4048,27 +4006,6 @@
     }
    },
    "sense": 0.89
-  }
- },
- "78d0494bab85306e": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refers",
-    "probabilities": {
-     "refers": 0.29,
-     "refuses": 0.02,
-     "promises": 0.01,
-     "putsOff": 0.25,
-     "afterwards": 0.01,
-     "asksWhy": 0.03,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0.11,
-     "unclear": 0.28
-    }
-   },
-   "sense": 0.36
   }
  },
  "79084bd507b729fc": {
@@ -4805,27 +4742,6 @@
    "sense": 0.87
   }
  },
- "8cc59a862bbb3514": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "putsOff",
-    "probabilities": {
-     "refers": 0.18,
-     "refuses": 0.03,
-     "promises": 0.01,
-     "putsOff": 0.6,
-     "afterwards": 0.18,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.73
-  }
- },
  "8d0147b534114322": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -5004,27 +4920,6 @@
    "sense": 0.3
   }
  },
- "9352316eb75b86d7": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "refers": 0.01,
-     "refuses": 0.97,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0.02,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.84
-  }
- },
  "966d252a9378da5f": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -5118,6 +5013,27 @@
     }
    },
    "sense": 0.77
+  }
+ },
+ "98ad373c0ac851d6": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "warns",
+    "probabilities": {
+     "refers": 0.04,
+     "refuses": 0.04,
+     "promises": 0.03,
+     "putsOff": 0.01,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0.86,
+     "insults": 0,
+     "unforeseen": 0.01,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.42
   }
  },
  "98fdc8ad28011fa2": {
@@ -5519,46 +5435,25 @@
    "sense": 0.63
   }
  },
- "a19774bf3328444a": {
+ "a2a3acebe7c17e06": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
-    "choice": "refuses",
+    "choice": "refers",
     "probabilities": {
-     "refers": 0.06,
-     "refuses": 0.57,
-     "promises": 0.02,
-     "putsOff": 0,
-     "afterwards": 0.01,
-     "asksWhy": 0,
-     "warns": 0.01,
-     "insults": 0.33,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.31
-  }
- },
- "a2bc4a47489d7465": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "asksWhy",
-    "probabilities": {
-     "refers": 0.02,
+     "refers": 1,
      "refuses": 0,
      "promises": 0,
-     "putsOff": 0.01,
+     "putsOff": 0,
      "afterwards": 0,
-     "asksWhy": 0.97,
+     "asksWhy": 0,
      "warns": 0,
      "insults": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.8
+   "sense": 0.86
   }
  },
  "a48f95f6a0064e87": {
@@ -6099,6 +5994,27 @@
    "sense": 0.6
   }
  },
+ "af2570be4d46f5f8": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "putsOff",
+    "probabilities": {
+     "refers": 0.13,
+     "refuses": 0,
+     "promises": 0,
+     "putsOff": 0.87,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.8
+  }
+ },
  "af7ba74d41b134e7": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -6166,46 +6082,46 @@
    "sense": 0.72
   }
  },
- "afbbd97b9f0eff26": {
+ "b005033678649441": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
-    "choice": "refuses",
+    "choice": "warns",
     "probabilities": {
-     "refers": 0.08,
-     "refuses": 0.89,
+     "refers": 0.02,
+     "refuses": 0.31,
      "promises": 0.01,
-     "putsOff": 0,
-     "afterwards": 0.01,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.73
-  }
- },
- "b028a7448010bd92": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "refers": 0.33,
-     "refuses": 0.67,
-     "promises": 0,
      "putsOff": 0,
      "afterwards": 0,
      "asksWhy": 0,
-     "warns": 0,
+     "warns": 0.66,
      "insults": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.85
+   "sense": 0.61
+  }
+ },
+ "b12a64188dcf0843": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "insults",
+    "probabilities": {
+     "refers": 0.03,
+     "refuses": 0.41,
+     "promises": 0.01,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0.07,
+     "insults": 0.48,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.34
   }
  },
  "b1a9a222bfe4cb58": {
@@ -6458,6 +6374,48 @@
    "sense": 0.87
   }
  },
+ "b87670da08053a04": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.12,
+     "refuses": 0.63,
+     "promises": 0.02,
+     "putsOff": 0,
+     "afterwards": 0.01,
+     "asksWhy": 0,
+     "warns": 0.01,
+     "insults": 0.21,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.39
+  }
+ },
+ "b92a65299ce0a249": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.23,
+     "refuses": 0.77,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.87
+  }
+ },
  "b982519295b3924b": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -6644,6 +6602,27 @@
    "sense": 0.85
   }
  },
+ "bfff633270875881": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refers",
+    "probabilities": {
+     "refers": 0.98,
+     "refuses": 0.01,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.84
+  }
+ },
  "c14902dc0907d171": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -6740,6 +6719,27 @@
     }
    },
    "sense": 0.87
+  }
+ },
+ "c3b234664ce30e0d": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "putsOff",
+    "probabilities": {
+     "refers": 0.16,
+     "refuses": 0.03,
+     "promises": 0.01,
+     "putsOff": 0.72,
+     "afterwards": 0.08,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.77
   }
  },
  "c40a0e3143ef141f": {
@@ -6854,46 +6854,25 @@
    "sense": 0.81
   }
  },
- "cc006f10804d093d": {
+ "c7607fd053e0336d": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
-    "choice": "refers",
+    "choice": "afterwards",
     "probabilities": {
-     "refers": 0.97,
-     "refuses": 0.02,
-     "promises": 0,
+     "refers": 0.01,
+     "refuses": 0.1,
+     "promises": 0.02,
      "putsOff": 0,
-     "afterwards": 0,
+     "afterwards": 0.87,
      "asksWhy": 0,
      "warns": 0,
      "insults": 0,
      "unforeseen": 0,
-     "unclear": 0.01
+     "unclear": 0
     }
    },
    "sense": 0.83
-  }
- },
- "cdbf7ad13d6eacad": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "promises",
-    "probabilities": {
-     "refers": 0.03,
-     "refuses": 0.03,
-     "promises": 0.92,
-     "putsOff": 0,
-     "afterwards": 0.01,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.63
   }
  },
  "ce3005c407975b98": {
@@ -7089,27 +7068,6 @@
    "sense": 0.88
   }
  },
- "d5b8e6289499831b": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "afterwards",
-    "probabilities": {
-     "refers": 0,
-     "refuses": 0.07,
-     "promises": 0.01,
-     "putsOff": 0,
-     "afterwards": 0.92,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.81
-  }
- },
  "d5ec4024bb7a3560": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -7136,6 +7094,27 @@
     }
    },
    "sense": 0.49
+  }
+ },
+ "d6c5cf8f2d742fb0": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "putsOff",
+    "probabilities": {
+     "refers": 0.23,
+     "refuses": 0.02,
+     "promises": 0,
+     "putsOff": 0.33,
+     "afterwards": 0,
+     "asksWhy": 0.03,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0.11,
+     "unclear": 0.28
+    }
+   },
+   "sense": 0.43
   }
  },
  "d727306420f485e0": {
@@ -7295,27 +7274,6 @@
    "sense": 0.9
   }
  },
- "db9352ce8d8aec8c": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "putsOff",
-    "probabilities": {
-     "refers": 0.09,
-     "refuses": 0,
-     "promises": 0,
-     "putsOff": 0.91,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.75
-  }
- },
  "dbd4b0a6a5aadd01": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -7353,27 +7311,6 @@
     }
    },
    "sense": 0.91
-  }
- },
- "dd981c16845c4063": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "refers": 0.02,
-     "refuses": 0.98,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.8
   }
  },
  "dddb63fb9956a7e1": {
@@ -7475,27 +7412,6 @@
    "sense": 0.67
   }
  },
- "dfd3c6c13f6cfe6e": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refers",
-    "probabilities": {
-     "refers": 1,
-     "refuses": 0,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.79
-  }
- },
  "e09f999fe97f3990": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -7565,6 +7481,27 @@
    "sense": 0.37
   }
  },
+ "e31cc3bebb43b1e7": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "afterwards",
+    "probabilities": {
+     "refers": 0.01,
+     "refuses": 0.02,
+     "promises": 0.03,
+     "putsOff": 0,
+     "afterwards": 0.94,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.86
+  }
+ },
  "e34dc331ce4a24ae": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -7609,6 +7546,27 @@
     }
    },
    "sense": 0.49
+  }
+ },
+ "e55565e51fdc0757": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.01,
+     "refuses": 0.98,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0.01,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.87
   }
  },
  "e5e844c99425c69a": {
@@ -8124,25 +8082,25 @@
    "sense": 0.82
   }
  },
- "ef9d374d1847846c": {
+ "f01ba18f2a465f96": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
     "choice": "asksWhy",
     "probabilities": {
-     "refers": 0.1,
-     "refuses": 0.06,
+     "refers": 0.12,
+     "refuses": 0.08,
      "promises": 0.03,
-     "putsOff": 0.04,
-     "afterwards": 0.01,
-     "asksWhy": 0.49,
+     "putsOff": 0.05,
+     "afterwards": 0.02,
+     "asksWhy": 0.39,
      "warns": 0.04,
-     "insults": 0.02,
-     "unforeseen": 0.09,
-     "unclear": 0.12
+     "insults": 0.01,
+     "unforeseen": 0.1,
+     "unclear": 0.16
     }
    },
-   "sense": 0.16
+   "sense": 0.17
   }
  },
  "f04b7f42818ca3e5": {
@@ -8184,6 +8142,27 @@
     }
    },
    "sense": 0.35
+  }
+ },
+ "f0f1d5f34b66d311": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refers",
+    "probabilities": {
+     "refers": 1,
+     "refuses": 0,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.88
   }
  },
  "f11d71b004820ccf": {
@@ -8674,17 +8653,17 @@
    "sense": 0.87
   }
  },
- "fb1c5072793e31fa": {
+ "fcc7bb431fe6b3d3": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
    "meant": {
     "choice": "afterwards",
     "probabilities": {
      "refers": 0.01,
-     "refuses": 0.16,
-     "promises": 0.03,
+     "refuses": 0.19,
+     "promises": 0.02,
      "putsOff": 0,
-     "afterwards": 0.8,
+     "afterwards": 0.78,
      "asksWhy": 0,
      "warns": 0,
      "insults": 0,
@@ -8692,7 +8671,7 @@
      "unclear": 0
     }
    },
-   "sense": 0.75
+   "sense": 0.78
   }
  },
  "fcf98e436ff1ce6b": {
@@ -8827,6 +8806,27 @@
     }
    },
    "sense": 0.58
+  }
+ },
+ "ff64157098829df4": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "promises",
+    "probabilities": {
+     "refers": 0.02,
+     "refuses": 0.15,
+     "promises": 0.7,
+     "putsOff": 0,
+     "afterwards": 0.02,
+     "asksWhy": 0.09,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0.01,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.65
   }
  }
 }
