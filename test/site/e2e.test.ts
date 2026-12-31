@@ -9,7 +9,8 @@ import { chromium, firefox, webkit, type Browser, type BrowserContext, type Fram
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { serveSite } from "./serve.ts";
 
-const RUN = process.env.SITE_E2E === "1", WHICH = process.env.SITE_BROWSER ?? "chromium";
+const RUN = process.env.SITE_E2E === "1";
+const WHICH = process.env.SITE_BROWSER ?? "chromium";
 const LONG = { timeout: 90_000 };
 
 describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
