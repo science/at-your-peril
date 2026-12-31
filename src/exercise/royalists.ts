@@ -149,8 +149,8 @@ function heardOn(w: Week): number | undefined {
   let day = HEARD; while (day < w.weather.length && w.weather[day - 2]!.force >= NO_FISHING) day++;
   return day;
 }
-/** The captain has been told in the week what became of them. */
-export const heardOfLeft = (w: Week): boolean => { const day = heardOn(w); return day !== undefined && w.day >= day; };
+/** The captain has been told in the week what became of them. Lying at Gorey all the week, he spoke no fishing boat. */
+export const heardOfLeft = (w: Week): boolean => { const day = heardOn(w); return !w.lay && !!w.royalists?.left && day !== undefined && w.day >= day; };
 export function leftWords(w: Week, who = "First lieutenant"): string | undefined {
   const r = w.royalists; if (!r?.left || w.day !== heardOn(w)) return undefined;
   const hurt = r.hurt === undefined ? 0 : Math.max(0, r.left - SOUND);

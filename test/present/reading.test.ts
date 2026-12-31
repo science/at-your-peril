@@ -48,6 +48,15 @@ describe("a reading set on paper", () => {
     expect(blocksOf(["  prize-signals flag signals to our prizes"], ["prize-signals"])).toEqual([{ kind: "row", term: "prize-signals", text: "flag signals to our prizes" }]);
   });
 
+  it("a thing whose later lines are set in under it is ended by the next at its own margin, however full its last line (the papers, 2026-12-30)", () => {
+    expect(blocksOf([
+      "THE PEOPLE YOU KNOW",
+      "  Mr Robert Ashby, your first lieutenant until November 1796, and gone out to the Mediterranean",
+      "    as a flag lieutenant: has no good word for you, and is not likely to have one again now.",
+      "  Captain Philippe d'Auvergne, commanding the armed vessels at Jersey: speaks warmly of you.",
+    ]).map((b) => b.kind)).toEqual(["head", "item", "item"]);
+  });
+
   it("sets the numbered things apart, each whole", () => {
     expect(blocksOf(["What now?", "  1. Play it again.", "  2. Skip it: it will count as par (the par letter, and nothing better), and so on to", "     the next.", "", "(Choose 1 to 2.)"])).toEqual([
       { kind: "para", text: "What now?" },

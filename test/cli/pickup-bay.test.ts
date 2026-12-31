@@ -13,6 +13,7 @@ import { byTheLine, onTheLine, PILOTS_BAR } from "../../src/coast/pilots-bay.ts"
 import { createSession, execute } from "../../src/cli/session.ts";
 import { pickupStep } from "../../src/orders/pickup-aims.ts";
 import { watchSurf } from "../../src/orders/surf-counsel.ts";
+import { shoreAwaitsAnswer } from "../../src/orders/lanterns.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { ordersText } from "../../src/present/written-orders.ts";
 import { ours, stepWorld } from "../../src/orders/world.ts";
@@ -117,6 +118,23 @@ describe("the tide shut", () => {
     Object.assign(p.w.lanterns![0]!, { answered: p.w.t, answer: 1 });
     expect(pickupStep(p.w)!.remind).toMatch(/last night.*\(stand out to sea\)/);
   });
+  it("on the last night, too late in the tide, standing out ends it wherever she is, and he is not told that there is time (a newcomer's play, 2026-12-30: it could not be ended)", () => {
+    for (const miles of [0, 9]) {
+      const p = outside(9, 6), at = onTheLine(-2600), far = { x: at.x, y: at.y + miles * 1852 };
+      Object.assign(ours(p.w).ship, far); Object.assign(p.w.reckoned!, far);
+      expect(p.say("come back tomorrow")).toMatch(/There's no other night, sir.*too late.*\(stand out to sea\)/);
+      const said = p.say("stand out to sea");
+      expect(said, `${miles}`).toMatch(/I'll stand her out to sea[^]*This was the last of the four nights[^]*they are still ashore/);
+      expect(p.w.service!.ended).toBe("left-ashore");
+      expect(p.s.dayEnded).toBe(true);
+    }
+  });
+  it("on the last night, with time yet, there is no talk of tomorrow, and standing out does not end it", () => {
+    const p = outside(9, 1);
+    expect(p.say("come back tomorrow")).toMatch(/last night that we were given, sir, and we've time to fetch them yet/);
+    p.say("stand out to sea");
+    expect(p.s.dayEnded).toBe(false);
+  });
   it("in good time he is told that there is time, and two lights shown them are for tomorrow", () => {
     const p = outside(6, 1);
     expect(p.say("come back tomorrow")).toMatch(/time to fetch them yet.*water for the cutter over the bar now, sir, until/);
@@ -125,6 +143,39 @@ describe("the tide shut", () => {
     expect(pickupStep(p.w)!.remind).toMatch(/\(come back tomorrow\)/);
     p.say("come back tomorrow");
     expect(p.s.dayEnded).toBe(true);
+  });
+});
+
+describe("the ship fast aground outside the sands", () => {
+  const fast = (aboard: boolean) => {
+    const p = outside(6, 1), me = ours(p.w).ship;
+    me.aground = { since: p.w.t, at: "midships", lacking: 0.3, borne: 1, bottom: "sand" } satisfies NonNullable<typeof me.aground>;
+    p.w.people = [{ role: "first-lieutenant", short: "Mr Lisle" }] as unknown as NonNullable<typeof p.w.people>;
+    if (aboard) { Object.assign(p.w.shoreParties![0]!, { where: "ship" }); p.w.service!.ended = "taken-off"; }
+    return p;
+  };
+  it("asked what to do, the first lieutenant speaks of getting her off, and then of the four", () => {
+    expect(fast(false).say("what do I do now?")).toMatch(/She's fast on the sand, sir/);
+    const said = fast(true).say("what do I do now?");
+    expect(said).toMatch(/She's fast on the sand, sir/); expect(said).not.toMatch(/nothing to keep us here|stand out to sea before daylight/);
+    expect(pickupStep(fast(true).w)!.aim).toMatch(/aboard.*fast aground/);
+  });
+  it("told to stand out with the four aboard, nobody speaks of coming back tomorrow; the order again leaves her to the officers", () => {
+    const p = fast(true), once = p.say("stand out to sea");
+    expect(once).toMatch(/fast ashore/); expect(once).not.toMatch(/tomorrow/); expect(p.s.dayEnded).toBe(false);
+    const again = p.say("stand out to sea");
+    expect(again).toMatch(/Mr Lisle has every man on deck/); expect(again).not.toMatch(/Ashby/);
+    expect(p.s.dayEnded).toBe(true);
+  });
+});
+
+describe("the friends' light, when nobody is waiting for an answer to it", () => {
+  it("is not laid before him again with the four aboard, nor while the boat is away to fetch them", () => {
+    const p = outside(6, 1), w = p.w; Object.assign(w.lanterns![0]!, { watch: { seen: 3, reported: w.t, bearing: 170, at: w.t } });
+    expect(shoreAwaitsAnswer(w)).toBe(true);
+    Object.assign(w.shoreParties![0]!, { where: "ship" }); expect(shoreAwaitsAnswer(w)).toBe(false);
+    Object.assign(w.shoreParties![0]!, { where: "boat" }); expect(shoreAwaitsAnswer(w)).toBe(false);
+    Object.assign(w.shoreParties![0]!, { where: "ashore" }); w.service!.ended = "left-ashore"; expect(shoreAwaitsAnswer(w)).toBe(false);
   });
 });
 

@@ -501,6 +501,8 @@ export interface Service {
   pickupNight?: 6 | 7 | 8 | 9;
   /** The pickup itself was tried and lost, and is to be played again or skipped: an attempt at the landing is no attempt at this. */
   pickupLost?: true;
+  /** The nights of December on which the four waited on the beach to be fetched, and had neither a boat nor two lights: told at the farewell (service-close.ts). */
+  waited?: number[];
   /** The boat capsized on the 28th (T170), the captain yet to choose: the night again, or on without the gold. */
   capsized?: true;
   /** The friends left on the beach on the 28th with no word (T225): the beach is watched on the next night; and the count's nephew killed there, covering the landing. */

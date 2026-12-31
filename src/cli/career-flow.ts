@@ -270,6 +270,9 @@ function atALoss(c: Career, mission: MissionId): boolean {
   return part === "week" ? false : part === "pickup" ? !!c.service?.pickupLost : true;
 }
 
+/** Both missions done. It said only that there was no more, over the menu, and a newcomer could not tell whether he had finished it (2026-12-30). */
+const NO_MORE = "You have brought your second service to its end, and that is as far as your career goes for now. There is no more of the career yet. It is kept as it stands, and your letters and what is thought of you are in your papers (type papers at the levels). Any level on the menu may be played again by itself, and a new career goes differently for a captain who does it another way.";
+
 /** The step at the head of the career's path, begun. */
 function proceed(f: CareerFlow): FlowResult {
   const c = f.career!;
@@ -287,7 +290,7 @@ function proceed(f: CareerFlow): FlowResult {
       ...choices("What now?", [!night ? "Play the day again, from where it began." : part === "landing" ? "Play the night again, from the afternoon of the 28th." : `Play that ${part === "pickup" || from!.service?.pending?.night ? "night" : "day"} again, from where it began.`, skipOffer(from ?? c, night ? SERVICE : "first-command"), "Begin a new career.", "Go back to the levels."])] };
   }
   const head = c.path[0];
-  if (!head) { f.stage = { kind: "done" }; return { lines: f.players ? ["", "THE STORY SO FAR", "", ...paragraphs(...NO_MORE_YET)] : ["", "There is no more of the career yet."], then: MENU }; }
+  if (!head) { f.stage = { kind: "done" }; return { lines: f.players ? ["", "THE STORY SO FAR", "", ...paragraphs(...NO_MORE_YET)] : ["", ...wrap(NO_MORE)], then: MENU }; }
   if (head === "inn") {
     f.stage = { kind: "talk" };
     if (!c.talk) keep(f, { ...c, talk: innOpened(c) });

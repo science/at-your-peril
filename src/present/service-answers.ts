@@ -35,6 +35,8 @@ import { nightFacts } from "../orders/patrol-counsel.ts";
 import { luggerSees } from "./patrol-words.ts";
 import { runForBar } from "../orders/channel-sand.ts";
 import { runForBarWords } from "./sand-words.ts";
+import { groundAdvice } from "./advice.ts";
+import { floatsAt } from "../orders/master-asks.ts";
 import { plainStep } from "./plain-step.ts";
 import { andHurt, hurtAboard, hurtCount, hurtOf, inTheLaunch } from "./wounded-words.ts";
 import { hurtLeft } from "../orders/hurt-first.ts";
@@ -52,6 +54,9 @@ export function taskAnswer(world: World, told = false): string | null {
   const his = pilotsWord(world);
   if (his.now === "order" && his.heading !== undefined && marksSeen(world) && !ours(world).ship.aground) return `Renouf would have her ${his.by ? `kept ${his.order}` : his.order}, sir, to bring the marks in one. (${his.order})`;
   const step = levelStep(world), aims = world.aims;
+  // Fast aground on the pickup: how she is to be got off, and then what is to be done for the four, which does not wait for it.
+  const fast = world.service?.how === "take-off" ? groundAdvice(world) : null;
+  if (fast) return `${fast} (${floatsAt(world, ours(world)) === null ? "carry out the kedge" : "wait until she floats; or carry out the kedge"})${step?.task && step.remind ? ` ${step.remind}` : ""}`;
   const ashore = !!world.channel && !!step && !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore"); // the landing done, it is no longer said that they are to land them
   const lost = oneNight(world) && friendsGone(world); // nor when they can no longer be landed at all
   const whole = aims?.length && !(told && step) && !ashore && !(lost && step) ? `We're to ${aims.map(low).join(", and to ")}, sir.` : "";

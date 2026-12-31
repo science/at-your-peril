@@ -21,7 +21,8 @@ import { allBrought, FEW, heardOfLeft, landedAtGorey, MANY, THEIR_OFFICER, type 
 import type { Beat, Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
 import { DISTRICTS, districtOf } from "./week-bay.ts";
-import type { Week } from "./week.ts";
+import type { DayLog, Week } from "./week.ts";
+import { dayOf, lightAt } from "./week-hours.ts";
 import { BATTERY_NAMES, dayName, temptationWords } from "./week-day.ts";
 
 const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
@@ -85,21 +86,37 @@ function drewThemOff(week: Week): string | null {
   const far = week.log.filter((l) => "district" in l.choice && l.choice.district !== COVE_DISTRICT);
   const on = (day: number) => ` on the ${dayName(day, false, week.first).split(" ")[0]}`;
   const named = (b: string) => BATTERY_NAMES[b] ?? b;
-  // By night, so the soldiers marched the day after.
-  for (const [outcome, what] of [["destroyed", "had been blown up"], ["spiked", "had been taken in the night, and its guns spiked"]] as const) {
+  // By night, so the soldiers marched the day after; by daylight, in a week that goes by hours, on the same day (a newcomer's play, 2026-12-30: "in the night", of ten in the forenoon).
+  const light = (l: DayLog) => !!week.hours && l.at !== undefined && lightAt(week, l.at) === "day";
+  const when = (l: DayLog) => (light(l) ? (l.at! % 24 < 12 ? "in the forenoon" : "in the afternoon") : "in the night");
+  const marched = (l: DayLog) => on(light(l) ? dayOf(l.until ?? l.at!) : l.day + 1);
+  for (const outcome of ["destroyed", "spiked"] as const) {
     const l = far.find((x) => x.choice.kind === "raid" && x.outcome === outcome);
-    if (l?.choice.kind === "raid") return `${on(l.day + 1)}, because ${named(l.choice.battery)} ${what}`;
+    if (l?.choice.kind === "raid") return `${marched(l)}, because ${named(l.choice.battery)} ${outcome === "destroyed" ? "had been blown up" : `had been taken ${when(l)}, and its guns spiked`}`;
   }
   const blown = DISTRICTS.flatMap((d) => (d.id === COVE_DISTRICT ? [] : d.batteries)).find((b) => week.targets[b] === "destroyed");
   if (blown) return `, because ${named(blown)} had been blown up`;
   // A vessel cut out, and a battery that beat him off, were heard as far as one that was carried.
   const heard = far.find((x) => x.outcome === "taken" || (x.choice.kind === "raid" && ["beaten-off", "failed"].includes(x.outcome)));
-  if (heard?.choice.kind === "raid") return `${on(heard.day + 1)}, because ${named(heard.choice.battery)} had been attacked in the night`;
-  if (heard?.choice.kind === "take") { const id = heard.choice.temptation, t = week.temptations.find((x) => x.id === id); return `${on(heard.day + 1)}, because a vessel had been cut out${t ? ` of ${place(t.harbour).name}` : ""} in the night`; }
+  if (heard?.choice.kind === "raid") return `${marched(heard)}, because ${named(heard.choice.battery)} had been attacked ${when(heard)}`;
+  if (heard?.choice.kind === "take") { const id = heard.choice.temptation, t = week.temptations.find((x) => x.id === id); return `${marched(heard)}, because a vessel had been cut out${t ? ` of ${place(t.harbour).name}` : ""} ${when(heard)}`; }
   const drawn = DISTRICTS.filter((d) => d.id !== COVE_DISTRICT).sort((a, b) => week.attention[b.id] - week.attention[a.id])[0]!;
   if (week.attention[drawn.id] < REST + DRAWN) return null;
   const first = far.find((l) => "district" in l.choice && l.choice.district === drawn.id);
   return `${first ? on(first.day) : ""}, because there was an English sloop off ${drawn.name}, and nobody could tell them where she would land`;
+}
+
+/** The one of the four who tells him how they fared: the count, or Mademoiselle Corlay where he is cold or has lost his nephew. */
+function whoTells(c: Career): { name: string; he: string } | null {
+  return regardOf(c, "kerhallec") >= 0 && acquaintance(c, "kerhallec") && !c.service?.nephewKilled ? { name: "the count", he: "he" }
+    : acquaintance(c, "corlay") ? { name: "Mademoiselle Corlay", he: "she" } : null;
+}
+
+/** The nights on which they stood on that beach for a boat, and had neither the boat nor two lights to say that there would be none (a newcomer's play, 2026-12-30: nobody spoke of it). */
+function waitedInVain(c: Career): string[] {
+  const nights = c.service?.waited ?? [], who = whoTells(c);
+  if (!nights.length || !who) return [];
+  return [`They had gone down to the beach on the ${nights.length > 1 ? "nights" : "night"} of ${list(nights.map((n) => `the ${n}th`))} as well, and showed their light, and stood there in the wet until it was near day. ${cap(who.name)} tells you of it without being asked, and does not say what they thought of you.`];
 }
 
 /**
@@ -108,9 +125,7 @@ function drewThemOff(week: Week): string | null {
  * emptied the road for them; none left the soldiers nothing to do but search it; noise at Erquy put soldiers over their heads on the last night.
  */
 function errandTold(c: Career): string[] {
-  const week = c.service?.week;
-  const who = regardOf(c, "kerhallec") >= 0 && acquaintance(c, "kerhallec") && !c.service?.nephewKilled ? { name: "the count", he: "he" }
-    : acquaintance(c, "corlay") ? { name: "Mademoiselle Corlay", he: "she" } : null;
+  const week = c.service?.week, who = whoTells(c);
   if (!week || !who || c.service?.goldLost) return [];
   const why = drewThemOff(week);
   const near = week.targets.erquy === "destroyed" || week.attention[COVE_DISTRICT] >= NEAR_THE_COVE;
@@ -151,8 +166,8 @@ function farewells(c: Career): string[] {
       ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)}${gone ? ` of yours and ${numberWords(gone)} of ${THEIR_OFFICER}'s` : ""} he writes it in the back of his breviary, and says that he will say a mass for ${(w.killed || w.officers.length) + gone === 1 ? "him" : "them"}${named}.`
       : `The abbé thanks God, and then you, that nobody was lost${left ? " who came away in her" : ""}.`);
     // What the captain has been told of them in the week he can tell the abbé (T284).
-    if (left && heardOfLeft(c.service!.week!)) out.push(`He asks for the ${countWords(left).replace(/^a /, "")} who ${left === 1 ? "was" : "were"} left on the beach, and you tell him what you had from the fishing boat. He leaves a page for ${left === 1 ? "him" : "them"}.`);
-    else if (left) out.push(`Of the ${countWords(left)} who were left on the beach nobody can tell him anything, and he leaves a page for them.`);
+    if (left && heardOfLeft(c.service!.week!)) out.push(`He asks for the ${countWords(left).replace(/^a /, "")} who ${left === 1 ? "was" : "were"} left behind, and you tell him what you had from the fishing boat. He leaves a page for ${left === 1 ? "him" : "them"}.`);
+    else if (left) out.push(`Of the ${countWords(left)} who ${left === 1 ? "was" : "were"} left behind nobody can tell him anything, and he leaves a page for them.`);
   }
   if (acquaintance(c, "corlay")) {
     out.push(w.nights.length ? `Mademoiselle Corlay says she has been aground in a fishing boat often enough, but never before in a King's ship.`
@@ -231,7 +246,9 @@ function inPrivate(c: Career): Beat | null {
     question: "What do you say to him?",
     choices: [
       { label: "Tell him that you saw nobody.", reply: paragraphs(`"Then neither of us has seen anybody," he says, and gives you his hand.`), effects: [] },
-      n ? { label: "Ask him what will become of them now.", reply: paragraphs(`"They'll be fed, and given shoes, and they will drill on the sands here till they are sick of it," he says. "And in the spring, I suppose, somebody will ask me for a hundred men, and I shall have to choose them."`), effects: [] }
+      n || !r.left ? { label: "Ask him what will become of them now.", reply: paragraphs(`"They'll be fed, and given shoes, and they will drill on the sands here till they are sick of it," he says. "And in the spring, I suppose, somebody will ask me for a hundred men, and I shall have to choose them."`), effects: [] }
+        // Told in the week that they were taken, he does not ask to have them fetched. Émigrés in arms were shot by the law, and no cartel took them.
+        : heardOfLeft(c.service!.week!) ? { label: "Ask him whether anything can be done for those who were taken.", reply: paragraphs(`"If they were seamen I could write to Saint-Malo, and have them exchanged by the spring," he says. "The Republic does not exchange these. There is a woman at Saint-Brieuc who can sometimes get bread in to them, and I have sent her some money for it." He looks at the rope under his hand a moment longer, and then wishes you a good passage.`), effects: [] }
         : { label: "Ask him whether anybody can be sent for the others.", reply: paragraphs(`"Not to that beach," he says, "and not this winter." He looks at the rope under his hand a moment longer, and then wishes you a good passage.`), effects: [] },
     ],
   };
@@ -280,7 +297,7 @@ export function serviceClose(c: Career): SceneScript {
     beats: [
       { title: "Gorey roads", shows: c.service?.nephewKilled ? "castle-window" : "fetched-four", lines: paragraphs(
           `The ${ship} comes to an anchor in Gorey roads under the castle in the grey of the morning, and a boat with no colours comes off for the passengers. They have spent a week ashore in France in the clothes that they landed in.`,
-          ...errandTold(c), ...farewells(c), ...soldiersAshore(c)),
+          ...errandTold(c), ...waitedInVain(c), ...farewells(c), ...soldiersAshore(c)),
         question: "How do you part with them?",
         choices: [
           { label: "Go up to the castle with them yourself.",

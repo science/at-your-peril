@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import * as boats from "../../src/orders/boat-officer.ts";
 import { BOAT_WAITING, noNearer } from "../../src/orders/officers.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { aimAbout } from "../../src/orders/kept.ts";
 import { inquiryWords } from "../../src/present/text.ts";
 import { ours, type World } from "../../src/orders/world.ts";
@@ -104,6 +105,17 @@ it("long in coming and out of sight, the first lieutenant says so, and does not 
   const f = noNearer(w, "first-cutter")!;
   expect(f.proposal).toBeNull();
   expect(inquiryWords(f, w)).toBe("The cutter should be coming back to us, sir, and we can't see her.");
+});
+
+it("out of sight and way on the ship, he asks to heave to for her, and not once he has been told to (the pickup played, 2026-12-30)", () => {
+  const w = away("returning", null, { m: 926, hour: 23 }), s = createSession(w, { autoPause: "off" });
+  execute(s, "wait 1");
+  Object.assign(cutter(w)!.ship, { x: 9000, y: -9000 });
+  Object.assign(aimAbout(w, "first-cutter")!, { best: 10, moved: w.t - 600 });
+  ours(w).ship.u = 3 * KNOT; ours(w).crew.manoeuvre = null;
+  expect(noNearer(w, "first-cutter")!.proposal).toEqual({ kind: "heave-to" });
+  issueOrder(w, { kind: "heave-to" });
+  expect(noNearer(w, "first-cutter")).toBeNull();
 });
 
 it("under our lee is within a cable, and to leeward", () => {

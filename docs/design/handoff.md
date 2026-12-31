@@ -30,6 +30,26 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Written:** `docs/references/sea-warriors-notes.md`, from the user's own copy of Woodman's book, read whole. No rule, code or plan was changed.
 - **Read it before building mission 3,** the private signal or a chase: it opens with ten finds, and "What contradicts what we have built" names thirteen places by file.
 - **The book is in copyright and this repository is public.** It stays in `docs/references/sources/local`, which git ignores. Whoever writes from it uses his own words, and compares them with the book by script before committing.
+## A fight on deck: boarding a ship that still fights, B1 and B2 (`boarding-while-fighting.md`, 2026-12-31)
+
+- **Built:** two prototype levels by name, in no menu and no career: `npm start boarders` (you board the *Hermine*) and `npm start boarders -- --repel` (she boards you; the level's own name is `boarders-repel`).
+- **Where:** `src/orders/deck-fight.ts`, the fight alone, which knows no sides and has its own dice; `boarding.ts`, the parties, her captain, the officers' counsel, what is told and when; `her-boarders.ts`, a captain's attack; `boarding-aims.ts`; words in `src/present/boarding-words.ts`; orders in `src/command/boarding-orders.ts`, read
+  only while an enemy is fast alongside (`ParseContext.fast`, and `repels` when she boards us); answers in `src/cli/boarding-deck.ts`; the level in `src/cli/boarders-level.ts`. Help topic `boarders`.
+- **Measured by** `scripts/boarding.ts` (against the accounts), `scripts/boarders-plans.ts [--repel] [--only words]` (the levels by plans). Played on the page by `./scripts/test.sh deck e2e-boarders`.
+- **Found and not mended:** the model is harder on boarders than history (it carries 4 in 100 of the held-back cases that were carried); a carried ship falls in 2 to 6 minutes and not ten; after a beaten rush there is little to do; a beaten French attack is never tried again; seeing where they gather alters nothing; the page shows nothing of the fight (B9).
+- **Waits on the user:** whether the captain may lead (question 1). `LEADS` and the reading of "I'll lead them myself" are there, and it is refused.
+## The channel's night, the boats and the passage by three newcomers (2026-12-30)
+
+The paper is `docs/review/mission-2-newcomer-3.md`. What was built, and where:
+
+- **Whose a yes is** (`src/cli/session.ts`): `runOnAsked` (the old "Run on?" is void once an officer has asked or proposed since), `stepHasTheYes`, `saidByName` ("yes, Mr Penhallow"), and `alertsOf`, which puts the name in the buttons when two are waiting. A new question with a yes of its own must set when it was asked, or an older one takes the answer.
+- **`next` in the channel:** a question asked at that very moment is put once more (`s.nextPut`). Under way, or shut in at her anchor, it runs on without asking (`outward`).
+- **The jolly boat coming home to a ship with way on** (`FOLLOWS` in `src/orders/boat-at-work.ts`): only over 0.7 m/s does she fall in astern and follow; under it she pulls round to her own side.
+- **The cutter back from landing the four, with the soldiers ordered** (`againForMen` in `ferry.ts`, called by `watchLandings`): she is sent by `landAfter`, as any boat is that waits alongside. `Ferried.boat` alone sends nobody. `idleAlongside` tells whether she is truly at it.
+- **A boat whose turn at the tackles has come with another on the boat rope** keeps it (`Waiting.rope` in `src/crew/boats.ts`, `startNext`).
+- **The passage** knows whether the cutter brought any of them off (`ChannelNight.fetched`, `Ferried.cutterHad`; the moment `saw` in `books/hurt.ts`).
+- **The papers:** an entry whose later lines are set in ends at the next line back at its margin (`reading.ts`); four people had been run into one paragraph.
+- **Tests:** `test/cli/pickup-bay.test.ts`, `test/cli/pickup-from-career.test.ts`, `test/exercise/service-close.test.ts`. The play is `docs/review/mission-2-newcomer-5.md`.
 
 ## The player's own ways of saying it, read without Jev (2026-12-30)
 

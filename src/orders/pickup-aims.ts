@@ -44,6 +44,9 @@ export function pickupStep(world: World): LevelStep | null {
   if (!cove) return null;
   const me = ours(world), party = world.shoreParties?.find((p) => p.kind === "passengers");
   if (onErrand(world, "take-off")) return boatAwayStep(world, "with the passengers");
+  // Fast on the ground, she is to be got off before she is to go anywhere: he asked to stand out to sea with her sitting on the sand (a newcomer's play, 2026-12-30).
+  const fast = !!me.ship.aground;
+  if (fast && world.service?.ended) return { aim: `${party?.where === "ship" ? "The passengers are aboard, but the ship" : "There is no more to be done of it tonight, and the ship"} is fast aground: get her off.` };
   const day = dayStep(world);
   if (day) return day;
   if (party?.where === "ship") return {

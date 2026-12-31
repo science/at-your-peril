@@ -9,6 +9,7 @@ import { errandBoat } from "../orders/landing.ts";
 import { mayComeAgain } from "../orders/surf-counsel.ts";
 import { ours, type World } from "../orders/world.ts";
 import { hour } from "./sand-words.ts";
+import { firstLieutenantOf } from "./speaker.ts";
 
 /** When the land is lost to sight by night, from the order to stand out (s). ESTIMATE, as the pilot's channel has it. */
 const OUT_OF_SIGHT = 5400;
@@ -18,7 +19,7 @@ export function pickupOutWords(world: World): string[] {
   const sv = world.service;
   if (!["pickup", "pickup-bay"].includes(world.levelOrders?.id ?? "") || !sv?.ended) return [];
   const me = ours(world), party = world.shoreParties?.find((p) => p.id === sv.party), n = numberWords(party?.count ?? 4), aboard = party?.where === "ship";
-  if (me.ship.aground) return [`She is fast, and Mr Ashby has every man on deck who can find a rope to haul upon. ${aboard
+  if (me.ship.aground) return [`She is fast, and ${firstLieutenantOf(world)} has every man on deck who can find a rope to haul upon. ${aboard
     ? `You have the ${n} passengers brought up out of the cabin with their cloaks on, and tell off the cutter's crew to stand by them, for if she is still here when it is day they must not be found in her.`
     : `You think of the ${n} who are ashore, and who may be looking at her from the land as soon as there is light to see by, with everybody else upon that coast.`}`];
   const away = world.sky && !world.sky.dark

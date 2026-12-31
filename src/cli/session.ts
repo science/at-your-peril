@@ -122,7 +122,7 @@ import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.
 import { offerToSignal, owedWord, tellTomorrow } from "../orders/night-signal.ts";
 import { friendsGone, shoreAwaitsAnswer, unseenWords } from "../orders/lanterns.ts";
 import { ridingToAnchor } from "../orders/boat-officer.ts";
-import { BOAT_BLOW, leaveForTonight, mayComeAgain, oneNight, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
+import { BOAT_BLOW, lastPickupGone, leaveForTonight, leaveThemAshore, mayComeAgain, oneNight, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
 import { lapse, lapsedLately, takeUpAgain } from "../orders/heard.ts";
 import { specOf } from "../orders/findings.ts";
 import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
@@ -313,6 +313,8 @@ export interface Session {
   lettingGo?: boolean;
   /** Standing out to sea with a raid not begun, he has been asked whether to give it up (T229): the order again does. */
   raidLeft?: true;
+  /** Told that she is fast, on the pickup, when he would have stood out to sea: the order again leaves her to the officers. */
+  leftFast?: true;
   /** Working up: save the progress now (cli/saves.ts sets it when there is a save to keep). */
   saveProgress: (() => void) | null;
   /** Whoever answers for the opposing captain, when a live provider is attached (captain-desk.ts); else the coded rules. */
@@ -1417,6 +1419,13 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     // A course that rounds to the nearest she will lie is taken as full and by, without asking (T91).
     let specs = takeNearest(world, compiled.specs);
     // Off to sea with the night's work over (T187, 3): the night ends, as when it is left for tomorrow.
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightAground(world) && world.service!.how === "take-off") {
+      // Those who were fetched are aboard, or it is day: "come back tomorrow" is no name for leaving her to the officers.
+      if (s.leftFast) return [...deckSaid, ...nightOver(s)];
+      s.leftFast = true;
+      return [...deckSaid, spoken("master", "She's fast ashore, sir: she must be got off first. (stand out to sea again leaves that to the officers, and ends the night; or wait until she floats)")];
+    }
+    delete s.leftFast; // any other order goes on with the ship
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightAground(world)) return [spoken("master", `She's fast ashore, sir: she must be got off first. (${oneNight(world) ? "call off the landing" : "come back tomorrow"} leaves her to the officers, and ends the night)`)];
     // From inside the bar there is the channel to go out by first, and that is the captain's to order (channel-words.ts).
     const byChannel = specs[0]!.kind === "steer" && specs[0]!.seaward ? standOutAnswer(world) : null;
@@ -1443,6 +1452,11 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       deckSaid.push(spoken("first-lieutenant", "We'll leave the battery for tonight, then, sir? (stand out to sea again gives it up, and ends the night; any other order goes on with it)"));
     }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && (nightDone(world) || (s.boatLeft && world.service?.ended))) return [...deckSaid, ...nightOver(s)];
+    // The last of the pickup's nights, and too late for a boat: standing out is leaving them there (surf-counsel.ts).
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && lastPickupGone(world) && !ours(world).ship.aground) {
+      onStep(s, world, [leaveThemAshore(world)]); // the career writes it by the event
+      return [...deckSaid, ...nightOver(s)];
+    }
     // The friends gone from the beach, and no other night for it: standing out is leaving it, whether or not the first lieutenant's question of it is open yet. He went on advising
     // it, and the master would not have it: the night could not be ended (a newcomer's play, 2026-12-28).
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && oneNight(world) && !world.service!.ended && friendsGone(world) && !boatsOut(world) && !ours(world).ship.aground) {

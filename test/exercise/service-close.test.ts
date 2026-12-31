@@ -355,13 +355,34 @@ describe("the log and the abbé, by the whole week (found by playing it, docs/re
   it("one man dead is prayed for as one", () => expect(text(SCENES["service-close"]!(pickupEnded(atPickup([], { killed: 1 }), "taken-off")))).toContain("when he is told one he writes it in the back of his breviary, and says that he will say a mass for him."));
   it("the abbé asks for those who were left on the beach, and does not thank God that nobody was lost", () => {
     const at = atPickup([]); at.service!.week!.royalists = royalistsOf(92); const said = text(SCENES["service-close"]!(pickupEnded(at, "taken-off")));
-    expect(said).toContain("Of the twenty-eight who were left on the beach nobody can tell him anything"); expect(said).toContain("that nobody was lost who came away in her");
-    const all = atPickup([]); all.service!.week!.royalists = royalistsOf(120); expect(text(SCENES["service-close"]!(pickupEnded(all, "taken-off")))).not.toMatch(/left on the beach nobody/);
+    expect(said).toContain("Of the twenty-eight who were left behind nobody can tell him anything"); expect(said).toContain("that nobody was lost who came away in her");
+    const all = atPickup([]); all.service!.week!.royalists = royalistsOf(120); expect(text(SCENES["service-close"]!(pickupEnded(all, "taken-off")))).not.toMatch(/left behind nobody/);
   });
   it("and is told what the fishing boat had of them, if the captain has been told it (T284)", () => {
     const at = atPickup([]), w = at.service!.week!; w.royalists = royalistsOf(92); w.day = 9; w.weather = Array.from({ length: 9 }, () => ({ ...w.weather[0]!, force: 3 }));
     const said = text(SCENES["service-close"]!(pickupEnded(at, "taken-off")));
-    expect(said).toContain("He asks for the twenty-eight who were left on the beach, and you tell him what you had from the fishing boat. He leaves a page for them."); expect(said).not.toContain("nobody can tell him anything");
+    expect(said).toContain("He asks for the twenty-eight who were left behind, and you tell him what you had from the fishing boat. He leaves a page for them."); expect(said).not.toContain("nobody can tell him anything");
+  });
+  it("a battery attacked by daylight was not attacked in the night (a newcomer's play, 2026-12-30)", () => {
+    const at = (from: number, until: number) => { const c = atPickup([]), w = c.service!.week!; w.hours = { at: 152, legs: [] } as NonNullable<typeof w.hours>; w.log = [{ day: 2, choice: { kind: "raid", district: "saint-brieuc", battery: "roselier" }, how: "reported", outcome: "beaten-off", words: "", at: from, until }]; return text(SCENES["service-close"]!(pickupEnded(c, "taken-off"))); };
+    expect(at(34, 37.4)).toMatch(/marched off along the coast on the Thursday, because the battery on the Pointe du Roselier had been attacked in the forenoon,/);
+    expect(at(26, 29)).toMatch(/had been attacked in the night,/);
+    expect(at(38, 40)).toMatch(/had been attacked in the afternoon,/);
+  });
+  it("in a week in harbour no fishing boat was spoken, and nobody has told the captain of those who were left behind", () => {
+    const at = atPickup([]), w = at.service!.week!; w.royalists = royalistsOf(92); w.day = 9; w.lay = true; w.weather = Array.from({ length: 9 }, () => ({ ...w.weather[0]!, force: 3 }));
+    expect(text(SCENES["service-close"]!(pickupEnded(at, "taken-off")))).toMatch(/twenty-eight who were left behind nobody can tell him anything/);
+  });
+  it("on the stair he does not ask for men to be sent for when he has been told that they were taken", () => {
+    const at = (day: number) => { const c = atPickup([]), w = c.service!.week!; w.royalists = { ...royalistsOf(0), left: 98, hurt: 22 }; w.day = day; w.weather = Array.from({ length: 9 }, () => ({ ...w.weather[0]!, force: 3 })); return SCENES["service-close"]!(pickupEnded(c, "taken-off")).beats.at(-1)!.choices!.map((x) => `${x.label} ${x.reply.join(" ")}`).join(" ").replace(/\s+/g, " "); };
+    expect(at(2)).toMatch(/anybody can be sent for the others/);
+    expect(at(9)).toMatch(/anything can be done for those who were taken/); expect(at(9)).not.toMatch(/can be sent for the others/);
+  });
+  it("the nights on which they waited for a boat and had no word are spoken of, and nothing is said when there were none", () => {
+    const told = (waited?: number[]) => { const c = atPickup([]); if (waited) c.service!.waited = waited; return text(SCENES["service-close"]!(pickupEnded(c, "taken-off"))); };
+    expect(told([6])).toMatch(/gone down to the beach on the night of the 6th as well/);
+    expect(told([6, 7])).toMatch(/on the nights of the 6th and the 7th as well/);
+    expect(told()).not.toMatch(/as well, and/);
   });
   it("has nothing in it of the soldiers' dead, whom the abbé counts with ours", () => {
     const said = text(SCENES["service-close"]!(bloody(22)));

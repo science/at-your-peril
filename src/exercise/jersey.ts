@@ -17,8 +17,8 @@ export const dauvergneAs = (regard: number): Acquaintance => ({ id: "dauvergne",
 /** The four passengers (invented; decided 7: a risk, not a traitor). */
 export const PASSENGERS: Acquaintance[] = [
   { id: "kerhallec", name: "the Comte de Kerhallec", short: "the count", who: "a passenger, who has the direction of the party", regard: 0 },
-  { id: "armand", name: "the Chevalier Armand de Kerhallec", short: "the chevalier", who: "a passenger: the count's nephew, who would sooner fight than be landed", regard: 0 },
-  { id: "le-moal", name: "the Abbé Le Moal", short: "the abbé", who: "a passenger: a priest, who has the charge of the bag", regard: 0 },
+  { id: "armand", name: "the Chevalier Armand de Kerhallec", short: "the chevalier", who: "a passenger, the count's nephew, who would sooner fight than be landed", regard: 0 },
+  { id: "le-moal", name: "the Abbé Le Moal", short: "the abbé", who: "a passenger and a priest, who has the charge of the bag", regard: 0 },
   { id: "corlay", name: "Mademoiselle Jeanne Corlay", short: "Mademoiselle Corlay", who: "a passenger, who knows the coast as it is now", regard: 0 },
 ];
 

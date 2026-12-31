@@ -1883,7 +1883,9 @@ npm start pickup-bay is the same night in the bay of the pilot's channel. The sh
 sands, and the cutter goes in by the channel, while there is water for her. Ask "when does the bar
 shut?" for the hours, and "can the ship go in?" for why she may not.
 A ship that has gone ashore is not always lost: help anchor says how to heave her off. Not got
-off, come back tomorrow leaves her to your officers and ends the night.
+off, come back tomorrow leaves her to your officers and ends the night (with the four aboard,
+stand out to sea, given twice).
+The 9th is the last night: too late in the tide, stand out to sea ends it, and they are left.
 More: docs/player/landing.md
 ```
 

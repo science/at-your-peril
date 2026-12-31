@@ -5,6 +5,7 @@
  * A replay never writes: it starts from the progress kept in the command log's header.
  */
 import { strandedAt } from "../orders/landing.ts";
+import { toldTomorrow } from "../orders/night-signal.ts";
 import { channelNight } from "./channel-night.ts";
 import { anchorageEnded, channelNightEnded, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { isPickup } from "./career-day.ts";
@@ -230,7 +231,7 @@ export function keepService(s: Session, store: CareerStore, seed: number, level 
     const c = store.load();
     // How she lies as the night ends (J7 1): aground, it costs the career, or the night is played again.
     const stranded = strandedAt(w);
-    if (c) store.save(broughtBack(isPickup(level) ? pickupEnded(c, ended, stranded) : landingEnded(c, ended, seed, stranded, { goldLost: !!w.service?.goldLost, unsignalled: !!w.service?.unsignalled, nephewKilled: w.service?.beach === "fight" }), w));
+    if (c) store.save(broughtBack(isPickup(level) ? pickupEnded(c, ended, stranded, { told: toldTomorrow(w) }) : landingEnded(c, ended, seed, stranded, { goldLost: !!w.service?.goldLost, unsignalled: !!w.service?.unsignalled, nephewKilled: w.service?.beach === "fight" }), w));
   });
   return { practice: false, service: true, quit: () => (written ? "written" : "not-counted") };
 }

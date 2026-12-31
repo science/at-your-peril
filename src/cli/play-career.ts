@@ -29,6 +29,7 @@ import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "
 import { askTold, beginCareerDay, careerLevelSeed, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
 import { coveNightOf, serviceDate, serviceHour, shipsOfficers, broughtBack, type Career } from "../exercise/career.ts";
 import { strandedAt } from "../orders/landing.ts";
+import { toldTomorrow } from "../orders/night-signal.ts";
 import { channelNight } from "./channel-night.ts";
 import { anchorageEnded, anchorageOptionsFor, channelNightEnded, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { anchorageResult, GALE } from "./anchorage-level.ts";
@@ -241,7 +242,7 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     if (!g.written && g.service && !raid && !anchorage && g.level !== "pilots-channel" && w.service?.ended) {
       const c = store.load();
       const stranded = strandedAt(w);
-      if (c) store.save(broughtBack(isPickup(g.level) ? pickupEnded(c, w.service.ended, stranded) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1, stranded, { goldLost: !!w.service.goldLost, unsignalled: !!w.service?.unsignalled, nephewKilled: w.service?.beach === "fight" }), w));
+      if (c) store.save(broughtBack(isPickup(g.level) ? pickupEnded(c, w.service.ended, stranded, { told: toldTomorrow(w) }) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1, stranded, { goldLost: !!w.service.goldLost, unsignalled: !!w.service?.unsignalled, nephewKilled: w.service?.beach === "fight" }), w));
       g.written = true;
       out.push("", `(The night is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
     }

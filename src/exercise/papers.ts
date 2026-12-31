@@ -109,7 +109,7 @@ export function papers(c: Career): string[] {
   for (const p of c.ashore) {
     const notes = c.ledger.filter((e) => e.who === p.id).map((e) => ledgerLine(e, p.id === "corlay" ? p.short : "He"));
     const last = p.last ? ` Last seen: ${p.last}.` : "";
-    out.push(...wrap(`${p.name}, ${p.who}: ${regardLine(p.regard)}.${last} ${notes.join(" ")}`.trim(), "    ", "  "));
+    out.push(...wrap(`${p.name.replace(/^the /, "The ")}, ${p.who}: ${regardLine(p.regard)}.${last} ${notes.join(" ")}`.trim(), "    ", "  "));
   }
   const yards = (Object.keys(YARDS) as Yard[]).filter((y) => yardFavour(c, y) !== 0 || c.ledger.some((e) => e.who === y));
   if (yards.length) out.push("", "THE DOCKYARDS");

@@ -39,7 +39,7 @@ const BERTH_FM = { from: 5, to: 6 }, BERTH_REACH = 4000, BERTH_STEP = 100;
 /** The morning tide is to come yet. */
 const tidesLeft = (world: World): boolean => { const n = world.channel?.night; return !n || world.t <= n.low; };
 /** Aground: how he means to get her off. Null afloat. */
-function groundAdvice(world: World): string | null {
+export function groundAdvice(world: World): string | null {
   const v = ours(world), a = v.ship.aground;
   if (!a) return null;
   const on = `She's fast on the ${groundWords(a.bottom)}, sir`;

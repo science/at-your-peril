@@ -41,7 +41,7 @@ import { orderWreck } from "../orders/wreck.ts";
 import { yaw } from "../orders/yaw.ts";
 import { yawToFire } from "../orders/yaw-fire.ts";
 import { wetSails } from "../orders/wet-sails.ts";
-import { landingToMake, mayComeAgain, oneNight, offerSurfCounsel, offerToLeaveNight, asksBeforeLight, offerToWaitForLight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
+import { landingToMake, lastPickupGone, mayComeAgain, oneNight, offerSurfCounsel, offerToLeaveNight, asksBeforeLight, offerToWaitForLight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
 import { lightNow, showsLights } from "../orders/clarity.ts";
 import { lightsShow } from "../weather/light.ts";
 import { leadOrder } from "../orders/lead.ts";
@@ -84,7 +84,7 @@ import { OWN_BOAT } from "../orders/compile.ts";
 import { dropAim, keepAim } from "../orders/kept.ts";
 import { comingBackNow, gunOfHimself, gunServes, unansweredTo } from "../orders/seeing-done.ts";
 import { signalChecks } from "../orders/midshipman.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, clearAwayNext, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, isOurBoat, landingErrand, hoistOut, hoistWhenIn, hoistOutInTurn, hoistOutNext, hoistOutToTow, menLeft, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, clearAwayNext, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, isOurBoat, landingErrand, hoistOut, hoistWhenIn, hoistOutInTurn, hoistOutNext, hoistOutToTow, menLeft, noBoatLeft, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { signalledWords, awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp, whereSeen, mayHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -1242,7 +1242,10 @@ function anotherNightAnswer(world: World): string {
   switch (whyNotAnotherNight(world)) {
     case "no landing": return "We've nothing here that will wait for tomorrow, sir.";
     case "over": return "The night's work is done, sir.";
-    case "taking off": if (world.service?.water) return `We've time to fetch them yet. ${boatWaterAnswer(world)}`;
+    // The last of the pickup's nights: there is no tomorrow in it, whether there is time yet or none.
+    case "taking off": if (!mayComeAgain(world)) return lastPickupGone(world) ? `There's no other night, sir: this was the last that we were given, and ${noBoatLeft(world) ? "there's not a boat left that will swim" : "it's too late in the tide to send a boat in"}. (stand out to sea)`
+        : `It's the last night that we were given, sir, and we've time to fetch them yet.${world.service?.water ? ` ${boatWaterAnswer(world)}` : ""}`;
+      if (world.service?.water) return `We've time to fetch them yet. ${boatWaterAnswer(world)}`;
       return "They may show their light at any hour tonight, sir: if we've not got them off by daybreak, we'll come back tomorrow night.";
     case "landed": return "They're out of the ship already, sir.";
     case "in the channel": return saidOrders(world, outFirstWords(world));

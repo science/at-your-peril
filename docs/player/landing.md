@@ -337,7 +337,8 @@ It begins after dark, with the ship hove to three miles off.
 - **The cutter goes in by the channel,** steering by the friends' light, and takes the four off the sand at the edge of the water.
 - **The hours are the tide's.** The light first shows when there is water for a boat on the bar: at half past seven on the 6th, half past
   eight on the 7th, half past nine on the 8th and eleven on the 9th. `When does the bar shut?` gives you the hours, and the last time to send her.
-- **Too late in the tide,** she is not sent in, for she could not come out again. `Come back tomorrow` ends the night, except on the 9th.
+- **Too late in the tide,** she is not sent in, for she could not come out again. `Come back tomorrow` ends the night. On the 9th there
+  is no other night to come back on: once it is too late, `stand out to sea` ends it, wherever she is, and the four are left ashore.
 
 ### How the night ends
 
@@ -349,7 +350,8 @@ whether to leave her. Give the order again to leave her, or `next` to wait for h
 
 A ship on the sand is not always lost. The master says when the tide will float her, and an anchor laid out by boat may
 heave her off ([Anchoring](anchoring.md)). If she is still fast when you have had enough, `come back tomorrow` leaves her to
-the officers and ends the night, with her fast ashore. It ends of itself at daybreak.
+the officers and ends the night, with her fast ashore. At the pickup, once the four are aboard, it is `stand out to sea`, ordered twice: the master
+says first that she is fast. `What do I do now?` tells you when the tide will lift her. The night ends of itself at daybreak.
 
 ### Your officers' counsel
 

@@ -19,7 +19,7 @@ import { showsLights } from "./clarity.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { friendsHome } from "./patrol-watch.ts";
 import { channelStage } from "./channel.ts";
-import { tideTooLate } from "./boat-tide.ts";
+import { onlyTooFar, tideTooLate } from "./boat-tide.ts";
 import { toldTomorrow } from "./night-signal.ts";
 import { soldiersOf } from "./ferry.ts";
 import { friendsKnown, hasFour } from "./before-light.ts";
@@ -239,6 +239,24 @@ const LAST_NIGHT = 9, LAST_LANDING = 30;
 export function mayComeAgain(world: World): boolean {
   if (oneNight(world)) return false;
   return new Date(world.epoch!).getUTCDate() < (world.service?.how === "take-off" ? LAST_NIGHT : LAST_LANDING);
+}
+
+/**
+ * The last of the pickup's nights, and nothing more to be done of it: too late in the tide for a boat however near she stood in, or no boat left that will swim. Standing out to
+ * sea is then leaving it. The officers asked for that and the master would not have it for want of land to stand off from, and the night could not be ended (a newcomer's play, 2026-12-30).
+ */
+export function lastPickupGone(world: World): boolean {
+  const sv = world.service;
+  if (sv?.how !== "take-off" || sv.ended || mayComeAgain(world) || world.shoreParties?.find((p) => p.id === sv.party)?.where !== "ashore") return false;
+  if (world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0) return false;
+  return noBoatLeft(world) || (tideTooLate(world) && !onlyTooFar(world));
+}
+
+/** And so left: they are still ashore, and no other night is given to fetch them in. */
+export function leaveThemAshore(world: World): GameEvent {
+  const sv = world.service!, party = world.shoreParties?.find((p) => p.id === sv.party);
+  sv.ended = "left-ashore";
+  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "left-ashore", party: party?.name ?? "" } };
 }
 
 /** Why the landing cannot be left for another night now, or null if it can. */

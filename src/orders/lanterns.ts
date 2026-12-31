@@ -147,6 +147,9 @@ export function lastSeenLantern(world: World): Lantern | null {
 
 /** Whether a light seen ashore waits for our answer: seen by our watch, and not yet answered. */
 export function shoreAwaitsAnswer(world: World): boolean {
+  // The four to be fetched, and in the boat or aboard, or the night over: there is nobody on the beach to answer.
+  const sv = world.service;
+  if (sv?.ended || (sv?.how === "take-off" && world.shoreParties?.some((p) => p.id === sv.party && p.where !== "ashore"))) return false;
   return (world.lanterns ?? []).some((l) => l.watch?.reported !== undefined && l.answered === undefined && l.met === undefined && !goneHome(l, world.t));
 }
 

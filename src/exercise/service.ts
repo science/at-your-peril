@@ -385,7 +385,7 @@ export function weekDone(c: Career): Career {
   if (!week || !home || !home.hours) return out;
   const lay = week.hours ? home.from ?? "offing" : week.station, from = lay === "offing" ? "from the offing" : `from ${districtOf(lay).name}`, long = hoursWords(home.hours);
   if (!home.late) return { ...out, service: { ...out.service, evening: `Master: We were ${long} ${home.beating ? "beating " : ""}back ${from}, sir. You may see the cape from the deck.` } };
-  return { ...out, service: { ...out.service, pickupNight: 7, evening: `Master: It was ${long}${home.beating ? " beating" : ""} back ${from}, sir, and we didn't raise the cape until ${clock(home.arrives)}, in the dark. That was no time to feel our way in and send a boat. The night of the 6th is gone; if they showed their light, they showed it to nobody. We'll go in tonight.` } };
+  return { ...out, service: { ...out.service, pickupNight: 7, waited: [6], evening: `Master: It was ${long}${home.beating ? " beating" : ""} back ${from}, sir, and we didn't raise the cape until ${clock(home.arrives)}, in the dark. That was no time to feel our way in and send a boat. The night of the 6th is gone; if they showed their light, they showed it to nobody. We'll go in tonight.` } };
 }
 
 /** The last night she waits for them (T170): the 9th of December, the third after the 6th. */
@@ -395,8 +395,10 @@ const LAST_PICKUP = 9;
  * A pickup night ended without them taken off (T170): she stands off for the day and comes back the next night, to
  * the 9th; then they are left ashore, an honest attempt, played again from the 6th.
  */
-function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9): Career {
-  const { pickupLost: _before, ...service } = c.service ?? {}, out: Career = { ...structuredClone(c), service };
+function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9, told: boolean): Career {
+  const { pickupLost: _before, waited: before, ...service } = c.service ?? {}, out: Career = { ...structuredClone(c), service };
+  // All four to be played again, none of them has been.
+  const waited = night >= LAST_PICKUP ? [] : [...(before ?? []), ...(told ? [] : [night])]; if (waited.length) out.service = { ...service, waited };
   if (night < LAST_PICKUP) {
     out.service = { ...out.service, pickupNight: (night + 1) as 7 | 8 | 9, evening: "Master: She stood off before daylight, sir, out of sight of the land. We'll be off the cove again tonight, and the moon sets an hour later." };
     return out;
@@ -411,11 +413,11 @@ function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9): Career {
  * (a-particular-service.md, "Outcomes"): one battery destroyed is par ("approved": nothing of this service goes in
  * the Gazette, J7), a second or a prize as well is better, none is empty. By the pilot's channel, the soldiers count too (esteem.ts). Its close is the scene "service-close". Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
  */
-export function pickupEnded(c: Career, ended: ServiceEnd, stranded: Stranded | null = null): Career {
+export function pickupEnded(c: Career, ended: ServiceEnd, stranded: Stranded | null = null, o: { /** They had two lights from her: to look for her on the next night. */ told?: boolean } = {}): Career {
   if (stranded?.bilged) return shipLost(c, "night");
   if (ended !== "taken-off") {
     if (stranded && !stranded.floats) return wrecked(c);
-    return pickupNotMade(c, c.service?.pickupNight ?? 6);
+    return pickupNotMade(c, c.service?.pickupNight ?? 6, !!o.told);
   }
   if (stranded && !stranded.floats) return wrecked(c);
   if (stranded && !c.service?.channel) { c = structuredClone(c); hazarded(c, stranded, "pickup"); }

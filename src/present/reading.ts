@@ -45,18 +45,22 @@ export type Block =
 const FULL = 78;
 const HEAD = /^[^a-z(]*[A-Z][^a-z(]*(\s\([^()]*\))?$/;
 
+/** The block being filled: where its first line stood, the last line put in it, and whether any was set in under the first. */
+interface Open { block: Block; indent: number; last: string; hangs?: boolean }
+
 /** The lines set as paragraphs, headings, columns and choices. Every word of them is kept, in its order. `topics`: names that may stand at the head of a row with one space after them. */
 export function blocksOf(lines: readonly string[], topics: readonly string[] = []): Block[] {
   const out: Block[] = [], names = new Set(topics);
-  let cur: { block: Block; indent: number; last: string } | null = null;
+  let cur: Open | null = null;
   const begin = (block: Block, indent: number, last: string) => { out.push(block); cur = { block, indent, last }; };
   for (const line of lines.flatMap((l) => l.split("\n"))) {
     const text = line.trim(), indent = line.length - line.trimStart().length;
     if (!text) { cur = null; continue; }
-    const was = cur as { block: Block; indent: number; last: string } | null;
+    const was = cur as Open | null;
     if (was && was.block.kind !== "head" && carriesOn(was, line, indent)) {
       was.block.text += ` ${tidy(text)}`;
       was.last = line;
+      was.hangs ||= indent > was.indent;
       continue;
     }
     const choice = /^(\d+)\.\s+(.*)$/.exec(text), row = /^(\S.*?)\s{2,}(\S.*)$/.exec(text), first = text.split(" ")[0]!;
@@ -73,10 +77,12 @@ export function blocksOf(lines: readonly string[], topics: readonly string[] = [
 const tidy = (s: string) => s.trim().replace(/\s{2,}/g, "  ·  ").replace(/\s+/g, " ");
 
 /** Whether a line goes on from the one before it: set in under it, or broken off by the terminal's edge. */
-function carriesOn(was: { block: Block; indent: number; last: string }, line: string, indent: number): boolean {
+function carriesOn(was: Open, line: string, indent: number): boolean {
   if (was.block.kind === "row") return indent > was.indent + 2;
   if (indent > was.indent && was.block.kind === "para") return false;
   if (indent < was.indent || /^(?:\d+\.|-)\s/.test(line.trim())) return false;
+  // Its later lines are set in under it, and this one is back at its margin: another thing (the people in the papers ran together, 2026-12-30).
+  if (was.hangs && indent <= was.indent) return false;
   const broken = was.last.length + 1 + line.trim().split(" ")[0]!.length > FULL || !/[.?!:;)"”’\]]$/.test(was.last);
   // A line set in further belongs to what it is under, unless that was a heading of its own ("6 July, from him to you:").
   return indent > was.indent ? !was.last.endsWith(":") : broken && !/\S\s{3,}\S/.test(line);

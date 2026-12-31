@@ -3,9 +3,9 @@
  * and what the officers' pipeline does with a kind because of it.
  */
 import { describe, expect, it } from "vitest";
-import { FINDINGS, kindsAbout, type FindingSpec } from "../../src/orders/findings.ts";
+import { FINDINGS, kindsAbout, ofKind, type FindingSpec } from "../../src/orders/findings.ts";
 import { BOARD_KINDS, COURSE_KINDS, QUARTERS_KINDS, ROLE_OF } from "../../src/orders/lieutenant.ts";
-import { REASK, SIGNAL_KINDS, stepOfficers, type FindingKind, type Inquiry, type Nature, type OfficerRole } from "../../src/orders/officers.ts";
+import { answerQuestion, REASK, SIGNAL_KINDS, stepOfficers, type FindingKind, type Inquiry, type Nature, type OfficerRole } from "../../src/orders/officers.ts";
 import { DT, ours, type GameEvent } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
@@ -160,6 +160,17 @@ const NATURES: Record<FindingKind, Nature> = {
   "broadside-offered": "harm",
   "let-go-here": "danger", "sail-at-anchor": "danger", "row-her": "danger", // new with T273
 };
+
+describe("told no, when the matter has grown worse since he asked", () => {
+  it("the answer is to it as it stands: he does not ask again in the same second (the pilot and the shoal, 2026-12-30)", () => {
+    const w = frigateAtSea(), o = w.officers, base = { ...ofKind("shoal-water"), facts: {}, proposal: { kind: "heave-to" as const } };
+    o.memory["shoal-water|1,1"] = { kind: "shoal-water", nature: "danger", raises: 1, at: w.t - 60, level: 0, goneSince: null };
+    o.inquiry = { ...base, at: w.t - 60, matter: "shoal-water|1,1" };
+    o.findings = [{ ...base, matter: "1,1", level: 1 }] as typeof o.findings;
+    answerQuestion(w, "no");
+    expect(o.memory["shoal-water|1,1"]!.level).toBe(1);
+  });
+});
 
 describe("the table of the kinds of finding", () => {
   const spec = (k: FindingKind): FindingSpec => FINDINGS[k];

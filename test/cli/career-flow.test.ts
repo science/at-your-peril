@@ -224,7 +224,7 @@ describe("mission 2 closed", () => {
     expect(all).toMatch(/MONT ORGUEIL/);
     expect(all).toMatch(/SIR EDMUND'S LETTER/);
     expect(all).toMatch(/nothing of it goes in\s+the Gazette/);
-    expect(all).toMatch(/There is no more of the career yet\./);
+    expect(all).toMatch(/brought\s+your\s+second\s+service\s+to\s+its\s+end[^]*There is no more of the career yet\.[^]*papers/);
     // Esteem in the service in place of the Gazette, and the letters kept.
     expect(papers(store.now()!).join(" ")).toMatch(/Spoken of in the service: a particular service on the Breton coast, 1796\./);
     expect(store.now()!.letters.at(-1)!.from).toBe("Admiral Sir Edmund Carrow");

@@ -40,6 +40,13 @@ describe("the pickup from a career with the channel", () => {
     const d = career(), t = night(d.dir).session; t.clock.world.service!.ended = "refused"; execute(t, "wait 1"); expect(d.load().missions["a-particular-service"]).toBeUndefined(); expect(d.load().service).toMatchObject({ part: "pickup", pickupNight: 7 });
   });
 });
+it("the last night left by standing out is written, and all of it is offered again; and a night left with no word to them is remembered (2026-12-30)", () => {
+  const c = career({ pickupNight: 9 }), s = night(c.dir).session, w = s.clock.world; w.t = w.service!.water!.until; execute(s, "wait 1");
+  expect(execute(s, "stand out to sea").join(" ")).toMatch(/last of the four nights/);
+  expect(c.load().service).toMatchObject({ pickupNight: 6, pickupLost: true }); expect(c.load().missions["a-particular-service"]!.attempts).toBe(1); expect(c.load().service!.waited).toBeUndefined();
+  const d = career(), t = night(d.dir).session; t.clock.world.service!.ended = "left-ashore"; execute(t, "wait 1"); expect(d.load().service!.waited).toEqual([6]);
+  const e = career(), u = night(e.dir).session; Object.assign(u.clock.world.lanterns![0]!, { answered: u.clock.world.t, answer: 2 }); u.clock.world.service!.ended = "refused"; execute(u, "wait 1"); expect(e.load().service!.waited).toBeUndefined();
+});
 it("sent for in the first words that come, the cutter goes for them (a playtest, 2026-12-28)", () => {
   for (const line of ["send in for them", "hoist out the cutter and send in for them", "send in for the passengers with the cutter"]) {
     const s = night(career().dir).session, said = execute(s, line).join(" "); expect(said, line).toMatch(/We've not had their light, sir\. Shall we wait for it\?/); expect(said, line).not.toMatch(/don't understand/);

@@ -101,6 +101,13 @@ describe("mission 2's opening scenes (T84, T219)", () => {
     expect(with_("cabin")).toEqual([1, 0, -1]); expect(with_("gunroom")).toEqual([0, 1, 0]); expect(with_("tier")).toEqual([-1, 0, 1]);
   });
 
+  it("whatever he asks at supper, he goes to bed knowing whom they call the count, the chevalier and the abbé (a newcomer's play, 2026-12-30)", () => {
+    const { told } = playBook(after("gazetted"), "passengers", ["cabin", "goodnight"]);
+    expect(told).toMatch(/Monsieur le Comte/); expect(told).toMatch(/his nephew the chevalier/); expect(told).toMatch(/Monsieur l'Abbé/);
+    // Berthed in the cable tier, they are not behind the captain's bulkhead.
+    expect(playBook(after("gazetted"), "passengers", ["tier", "goodnight", "putsOff"]).told).not.toMatch(/bulkhead/);
+  });
+
   it("a reproach of Sir Edmund's may be owned to or excused, and he thinks the better or the worse of the captain for it (T219)", () => {
     const as = (o: Outcome, act: string) => regardOf(playBook(after(o), "castle", [act, "asksPilot", "takes", "done"]).c, "dauvergne");
     expect([as("driven-off", "owns"), as("driven-off", "ready"), as("driven-off", "excuses")]).toEqual([2, 1, 0]);

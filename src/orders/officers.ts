@@ -699,6 +699,8 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
   if (world.judging) world.judging.refused = { kind: q.kind, at: world.t };
   // Told no to making for the place, he leaves her to the captain, and the first lieutenant's reminder of it comes by the hour.
   if (q.kind === "stand-in-offered" && world.levelOrders) world.levelOrders.toward = true;
+  // He is answered on it as it stands now: the shoal nearer than when he spoke, he asked again in the same second as the no (a newcomer's play, 2026-12-30).
+  if (r) r.level = Math.max(r.level, o.findings.find((f) => matterOf(f) === q.matter)?.level ?? 0);
   if (r && kind === "noted") r.noted = true;
   if (r && kind === "silence") r.silenced = true;
   if (kind === "silence-kind" && !o.silenced.includes(q.kind)) o.silenced.push(q.kind);
@@ -1207,6 +1209,8 @@ export function noNearer(world: World, id: string): Seen | null {
   // Kept off by our way, she is the master's to speak of (boatChecks); at anchor, or with too little way for him to speak, she is told of here.
   if (bo.standingOff && (!wayNoMatter(world) || me.crew.manoeuvre?.kind === "heave-to")) return null;
   const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = ridingToAnchor(me) || standingOffDanger(me), by = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= UP_WITH_HER;
+  // Told to a moment ago, she has way on her yet: he asked it again as the topsail was backed (a newcomer's play, 2026-12-30).
+  if (way && lyingToForHer(world)) return null;
   const proposal: OrderSpec | null = fast || ((unseen || by) && !way) ? null : way ? { kind: "heave-to" }
     : { kind: "keep-station", target: id, name: `the ${name}`, mode: "station", at: { astern: CABLE } };
   const facts: Record<string, string> = { name, minutes: String(Math.round((world.t - now.since) / 60)), remedy: proposal === null ? "" : way ? "heave-to" : "close", ...(unseen ? { unseen: "yes" } : {}), ...(!unseen && fast ? { fast: againstHer(world, boat) ? "tide" : world.channel ? "sands" : "yes" } : {}) };
