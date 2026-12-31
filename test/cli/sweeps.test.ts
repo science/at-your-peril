@@ -194,10 +194,10 @@ describe("the officers offer the sweeps when they matter (S6)", () => {
     her.ship.x = me.ship.x; her.ship.y = me.ship.y + 0.6 * reachOf(her.cls).long + 0.4 * reachOf(me.cls).carronade;
     expect(Math.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y)).toBeGreaterThan(reachOf(me.cls).carronade);
     execute(s, "beat to quarters");
-    // The first lieutenant asks first whether to get the spare topsails up: one question at a time.
-    expect(waitFor(s, "spare topsails", 3)).toContain("Shall I have them got up into the tops");
-    execute(s, "no");
-    expect(waitFor(s, "has the range of us", 5)).toContain("The Vigilante has the range of us, sir, and there's no wind to close her. Shall we sweep down on her? It will cost the after guns' crews.");
+    // Within a mile of her he asks nothing of the spare topsails, and this is the first that he asks.
+    const said = waitFor(s, "has the range of us", 5);
+    expect(said).not.toContain("spare topsails");
+    expect(said).toContain("The Vigilante has the range of us, sir, and there's no wind to close her. Shall we sweep down on her? It will cost the after guns' crews.");
   });
 });
 
