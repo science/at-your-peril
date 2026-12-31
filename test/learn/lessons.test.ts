@@ -109,6 +109,8 @@ describe("the great guns: she is turned till they bear", () => {
     expect(execute(s, "bring the guns to bear on the cask").join()).toMatch(/I'll yaw her to E(SE| by S)? to bring the starboard broadside to bear, and/);
     expect(page(s).say).toContain("She is turning");
     expect(s.clock.rate, "slowly enough to be seen").toBeLessThan(5);
+    execute(s, "x20"); tick(s, 0.5);
+    expect(page(s).line, "x20 is not offered where it would be undone").toBeUndefined();
     until(s, () => s.learn!.over);
     expect(rangeTo(ours(s.clock.world).ship, cask(s))).toBeLessThan(4 * CABLE);
   });

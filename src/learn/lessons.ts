@@ -449,6 +449,8 @@ const HAND: Readonly<Record<GunSide, string>> = { starboard: "right", larboard: 
 /** Whether she will lie the course that puts the cask square off that side. */
 const canTurnTo = (e: Eye, side: GunSide): boolean => offWind(e.w, squareTo(e, side)) > 70;
 const squareTo = (e: Eye, side: GunSide): number => norm360(bearing(e.w, mark(e.w, "cask")) + (side === "starboard" ? -90 : 90));
+/** Wait, where the lesson keeps the clock slow for him to see it (`slow`): x20 would be undone as soon as he had said it. */
+const watch = (e: Eye, say: string): Page => (e.paused ? { say, line: "resume" } : { say });
 const GUNS: Lesson = {
   id: "guns", seek: "cask", title: "The great guns", about: "Nine of them on a side, and a cask to fire at.",
   opening: [
@@ -488,7 +490,7 @@ const GUNS: Lesson = {
       more: "You may keep them for one great broadside instead: “fire by broadsides”. It is slower, and very much louder.", topic: "gunnery",
       officer: { who: "first-lieutenant", words: "Loaded and run out, sir. May we fire as they bear?" },
     };
-    if (on && d <= CARRY) return { ...waitFor(e, `They bear: the cask is out over the guns on her ${HAND[on]} side, and the gun captains are looking along them.`), look };
+    if (on && d <= CARRY) return { ...watch(e, `They bear: the cask is out over the guns on her ${HAND[on]} side, and the gun captains are looking along them.`), look };
     if (d > TURN_AT) {
       if (making(e.w, "cask") || pointedAt(e.w, cask)) return { ...waitFor(e, `The cask is ${far(e.w, cask)} off, and ahead, where no gun points. Let her run down to it first. At three cables you can turn her.`), look };
       return {
@@ -496,7 +498,7 @@ const GUNS: Lesson = {
         say: "Go down to the cask. Three cables off is near enough.", line: "make for the cask", look, topic: "steering",
       };
     }
-    if (v.yaw) return { ...waitFor(e, "She is turning. Watch the cask go round to her side."), look };
+    if (v.yaw) return { ...watch(e, "She is turning. Watch the cask go round to her side."), look };
     // He turned her, and the cask is over guns that are not run out.
     const wrong = bearSide(e, true);
     if (!canTurnTo(e, side) && canTurnTo(e, other)) return { say: `With the wind where it is she cannot turn her ${HAND[side]} side to the cask. Run out the guns on the other.`, line: `run out the ${other} guns`, topic: "gunnery" };
