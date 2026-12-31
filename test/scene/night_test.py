@@ -9,7 +9,7 @@ BOOK = plan.Book(
            "one": {"room": "supper", "man": "Old", "pose": "lap", "him": [0, 2], "state": "far"}, "also": {"room": "supper", "man": "Old", "pose": "lap", "him": [0, 3]}, "inn-one": {"room": "inn", "man": "Old", "pose": "lap", "him": [0, 2]}},
     cards={"people": {}, "pictures": {n: {"title": n, "place": "cabin", "seen": "They talk.", "size": "3840x2160"} for n in ("one", "two", "also", "inn-one")}},
     cast={"Old": {"who": "old", "cut": "civil", "portrait": "face-old"}, "New": {"who": "new", "cut": "civil"}}, recipes={"New"}, cuts={"civil"}, poses={"lap", "eating"}, worn={"New": ["cap"]}, lights={"supper": ("candle", "lamp")})
-PNG = b"\x89PNG....\0\0\0\0IEND\0\0\0\0"
+PNG = b"\x89PNG....\0\0\0\0IEND\0\0\0\0"      # its eight bytes, and its end mark
 
 
 def exr(short=0):
@@ -55,6 +55,9 @@ class ThePlan(Case):
         self.assertTrue(all("/n1.2/" in o for s in man for o in s.out))
     def test_a_picture_that_was_cut_short_is_not_taken_for_one_that_is_done(self):
         self.list("one"); self.do("coat", "try"); self.say("tries", "one"); self.do("room", "man"); f = f"{self.p.stills}/n1/man/one.away.exr"; self.assertTrue(plan.whole(f)); put(f, exr(3)); self.assertFalse(plan.whole(f)); self.assertIn("man Old in supper (n1): one", self.keys())
+    def test_a_picture_is_whole_though_unreal_writes_its_own_notes_behind_the_end_of_it(self):
+        chunk = lambda k, d: len(d).to_bytes(4, "big") + k + d + b"\0\0\0\0"; png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", b"0" * 13) + chunk(b"IDAT", b"1" * 5000); f = self.d + "/a.png"
+        put(f, png + chunk(b"IEND", b"")); self.assertTrue(plan.whole(f)); put(f, png + chunk(b"IEND", b"") + b"n\0e\0x\0t\0" * 9); self.assertTrue(plan.whole(f)); put(f, png); self.assertFalse(plan.whole(f)); put(f, png[:-900]); self.assertFalse(plan.whole(f))
     def test_a_coat_begun_and_never_ended_is_not_worn(self):
         self.list("one"); s = self.n.look()[1][0]; self.n.note("begun", key=s.key, out=s.out); self.do("coat"); self.assertIn("coat Old lap", self.keys()); self.n.note("done", key=s.key); self.assertNotIn("coat Old lap", self.keys())
     def test_what_failed_twice_is_set_aside_and_the_others_go_on(self):

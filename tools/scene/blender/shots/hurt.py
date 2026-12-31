@@ -29,7 +29,7 @@ VIEWS = {
     "beach-last": view((0.0, -34.0, 2.45), (1.9, 0.0, 1.95), 29),
     "wounded-wood": view((0.0, -9.5, 0.95), (1.2, 30.0, 2.9), 34),
     "wounded-side": view((-0.95, 1.45, 2.95), (-0.20, 5.0, 1.62), 38),
-    "kergoat-down": view((-1.95, 4.55, 3.95), (-0.05, 6.15, 0.55), 46),
+    "kergoat-down": view((-3.75, 5.05, 3.35), (0.35, 6.25, 0.75), 44),
     "wounded-deck": view((-7.5, 0.98, 3.55), (3.0, 0.42, 1.35), 44),
     "gorey-landing": view((5.5, -14.0, 2.5), (1.0, 60.0, 8.2), 30),
     "gorey-weighing": view((-3.9, -4.5, 3.75), (-1.75, 2.2, 2.62), 38),
@@ -276,7 +276,7 @@ def _kergoat_down():
     person("Armand", climb, (GANG, 5.42), 0.0, DECK - 1.62, wear=("coat", "hat:round", "cockade", "beard"), tone={"coat": (0.105, 0.062, 0.034), "breeches": (0.20, 0.17, 0.12), "hair": (0.15, 0.13, 0.11), "stockings": (0.02, 0.016, 0.013)}, seed=1, tall=1.0)
     b = week.boat((GANG + 0.95, 6.75, 0.10), 0.06, 7.0, 0, False); r = random.Random(3)
     for k, (x, y) in enumerate(((2.1, 0.42), (2.1, -0.42), (0.75, 0.48), (0.75, -0.46), (-0.75, 0.46), (-0.75, -0.46))): seaman(k, {**folk.POSES["sits"], "turn": r.uniform(-20, 20), "nod": r.uniform(-24, 4), **({"arm_l": ((0.45, 0.60, 0.45), (0.05, 0.25, 0.95)), "nod": -30} if k == 5 else {})}, (GANG + 0.95 + x, 6.75 + y), face(-1, -0.1), 0.02 + 0.32, ground=False)
-    light((GANG + 0.95 - 2.35, 6.62, 0.40), 4.0); bottom(b, 7.0); wood_ = deck.stuff("7d5c38"); [curve("oar", [(GANG + 0.95 - 1.9, 6.75 + s * (0.55 + 0.07 * k), 0.40 + 0.02 * k), (GANG + 0.95 + 2.6, 6.75 + s * (0.42 + 0.05 * k), 0.50 + 0.02 * k)], 0.024, wood_, res=3) for s in (-1, 1) for k in range(2)]
+    light((GANG + 0.95 - 2.35, 6.62, 0.40), 4.0); point("onhim", (GANG - 1.15, 6.25, 1.25), 5.0, 0.08, "lantern"); bottom(b, 7.0); wood_ = deck.stuff("7d5c38"); [curve("oar", [(GANG + 0.95 - 1.9, 6.75 + s * (0.55 + 0.07 * k), 0.40 + 0.02 * k), (GANG + 0.95 + 2.6, 6.75 + s * (0.42 + 0.05 * k), 0.50 + 0.02 * k)], 0.024, wood_, res=3) for s in (-1, 1) for k in range(2)]
 
 
 def lying(k, at, turn, floor=DECK, cover=True, pose=None):

@@ -94,7 +94,12 @@ def whole(path):
         if os.path.isdir(path): return True
         if not size: return False
         with open(path, "rb") as f:
-            if path.endswith(".png"): f.seek(-12, 2); return f.read()[4:8] == b"IEND"
+            if path.endswith(".png"):      # from part to part to its end mark: Unreal writes notes of its own behind that
+                f.seek(8)
+                while len(h := f.read(8)) == 8:
+                    if h[4:] == b"IEND": return True
+                    f.seek(int.from_bytes(h[:4], "big") + 4, 1)
+                return False
             if path.endswith(".json"): json.load(f); return True
             if not path.endswith(".exr"): return True
             magic, version = struct.unpack("<II", f.read(8))
