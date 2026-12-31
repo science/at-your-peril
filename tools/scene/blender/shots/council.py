@@ -84,7 +84,7 @@ def build(state, view):
             x, y, t = map(float, q.split(":")[1:]); o = P.sheet("list", 0.155, 0.200, folds=(0.5,), mat=paper((0.70, 0.65, 0.52), 0.5), curl=0.004, seed=3.0); o.location, o.rotation_euler.z = (x, y, T + 0.007), t
     if "sleeves" in s:                      # a man in blue at each side of him: the cabin is full
         import hurt
-        for x, k, t in ((-0.72, 1, 0.3), (1.12, 3, -0.35)): hurt.person(("Ashby", "Penhallow")[k // 2], {**hurt.folk.POSES["sits"], "arm_l": ((0.20, 0.45, -0.85), (-0.45, 0.88, 0.0)), "arm_r": ((0.20, 0.45, -0.85), (-0.45, 0.88, 0.0))}, (x, 1.98), t, 0.55, wear=("coat",), tone={"coat": hurt.NAVY}, seed=k, ground=False)
+        for x, k, t in ((-0.72, 1, 0.3), (1.17, 3, -0.35)): hurt.person(("Ashby", "Penhallow")[k // 2], {**hurt.folk.POSES["sits"], "arm_l": ((0.20, 0.45, -0.85), (-0.45, 0.88, 0.0)), "arm_r": ((0.20, 0.45, -0.85), (-0.45, 0.88, 0.0))}, (x, 1.98), t, 0.55, wear=("coat",), tone={"coat": hurt.NAVY}, seed=k, ground=False)
     if "cover" in s: roll((0.0, 1.50, 0.0), 1.18, 0.038)
     directions((-0.66, 1.02), 0.22); lead((0.56, 1.02))
     br = oldbrass(0.7)
