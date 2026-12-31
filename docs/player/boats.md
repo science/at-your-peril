@@ -120,7 +120,7 @@ say `begin boat` with her cleared away.
 
 ## Belaying the boat
 
-- `belay the boats` stops every boat with something in hand, and `belay that` after an order to both boats stops the two of them.
+- `belay the boats` stops every boat with something in hand, and `belay that` after one order to two boats or more stops each of them.
 - `belay hoisting out the cutter` (or `belay the cutter`, `belay readying the cutter`, `avast lowering the boat`, or
   `belay that` straight after the order).
 

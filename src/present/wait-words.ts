@@ -93,10 +93,10 @@ export function thingLooked(world: World, what: WaitThing, told?: number): strin
   }
 }
 
-/** "the cutter's back", "both boats are back, and have done with the soldiers". */
+/** "the cutter's back", "the cutter and the jolly boat are back and done with the soldiers". */
 function boatsNamed(world: World): string {
   const f = soldiersOf(world)?.ferried, b = errandBoat(world), work = shuttles(f), n = work.length + (b || f?.boat ? 1 : 0), ferrying = ferryLeft(world) > 0 && atFerry(f);
-  const who = n > 2 ? "all the boats are back" : n > 1 ? "both boats are back" : work[0] ? `the ${boatName(ours(world).cls, work[0])}'s back` : (!b && !f?.boat && world.channel?.guide?.stage === "coming") ? "the jolly boat's back" : b ? `the ${boatName(ours(world).cls, b.id)}'s back` : f?.boat ? `the ${boatName(ours(world).cls, f.boat)}'s back` : "the boat's back";
+  const who = n > 2 ? "all the boats are back" : n > 1 ? `${[...(b || f?.boat ? [b?.id ?? f!.boat!] : []), ...work].map((id) => `the ${boatName(ours(world).cls, id)}`).join(" and ")} are back` : work[0] ? `the ${boatName(ours(world).cls, work[0])}'s back` : (!b && !f?.boat && world.channel?.guide?.stage === "coming") ? "the jolly boat's back" : b ? `the ${boatName(ours(world).cls, b.id)}'s back` : f?.boat ? `the ${boatName(ours(world).cls, f.boat)}'s back` : "the boat's back";
   return ferrying ? `${who} and done with the soldiers` : who;
 }
 

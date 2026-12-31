@@ -36,7 +36,7 @@ alongside, on the boat rope, for the party to go down into her.
   "I'll hoist out the cutter: Mr Lisle will take them in as soon as she's manned, in eight minutes."
 
 Plainer words do as well: `send the boat in`, `go in for them`, `call them back`, `where are they?`, `call off the landing` (for
-another night). With two boats, `send both boats` and `recall both boats` are an order to each.
+another night). `Send both boats` is an order to the cutter and the jolly boat, and `recall the boats` to every boat that is away.
 
 He pulls in under muffled oars, a little slower than usual and much quieter. He goes in by the
 place's own line in from the sea: sent from off to one side, he first makes for that line by water
@@ -549,7 +549,7 @@ bar, and 64 in the pool. The lead gives little more water in the pool than on th
 Within three cables of the pool the pilot says that you are nearing it, and that is all he says. Nobody tells you when you are in it. Raise the sextant (Alt+X), set it to 64 for the spire and the mill, keep the rock and the mill in one, and let go when they meet. Or say "tell me when the spire and the mill are 64 degrees apart" and the master sings out at it. The pilot speaks again only if she runs on through the middle, with the beach close ahead, or if she loses her way before the anchor is let go.
 
 **The soldiers.** Landing the four is the lesser part. A hundred and twenty royalists wait to be brought off, by what you are told at Jersey, and it is for their sake that the ship is in the pool and not in the offing.
-Their friends watch for you from sunset. They show their light a minute or so after you anchor in the pool, so an early passage in gives your boats more time at the beach. Land the four first; the soldiers come down when they have been met. Have both boats in the water before the light shows.
+Their friends watch for you from sunset. They show their light a minute or so after you anchor in the pool, so an early passage in gives your boats more time at the beach. Land the four first; the soldiers come down when they have been met. Have the cutter and the jolly boat in the water before the light shows.
 "Bring off the soldiers" puts the cutter to it. She takes thirteen at a time beside her own people, and goes to and fro without another order till all are aboard. A trip takes her twenty to twenty-five minutes, by how fast her men get in and out. "Send the jolly boat for the soldiers" puts
 the jolly boat to it too, with nine at a time. The first lieutenant counts them up the side. "How many soldiers are left?" asks him.
 Their officer, M. de Kergoat, comes up the side with the first load, and tells you how it is with them. The game stops for it. He goes back to them in the next boat that goes in.
@@ -559,8 +559,8 @@ As the cutter goes in with the four the first lieutenant asks once whether you w
 
 **You can see the boats at their work** while there is light, and the glass brings them near. The launch pulls ten oars, the cutter eight and the jolly boat four. Pulling into the wind, or with the soldiers in her, a boat is slower. Where she has no room she turns as she lies, one side pulling and the other backing. At the beach two of her men hold her with her bow to the sand while the others get in or out, and she is backed off before she is turned. While the cutter has the one side of the ship, the jolly boat comes to the other, and the launch lies ahead of her there. At the beach each has her own piece of the sand.
 
-**From outside the sands.** You need not take the ship in. Anchor off the entry, and the friends show their light at half past five. There will be water for one trip and no second, so send both boats at once: `answer with one light, and land the passengers, and send the jolly boat for the soldiers`,
-or say yes when the first lieutenant asks it. The four go in the cutter. As many of the soldiers as two boats hold are waiting with the friends, and when the four are out of her they get in: thirteen in the cutter, and nine in the jolly boat. The cutter sent alone brings back her thirteen. The boats are back soon after seven, or later if you lie farther out.
+**From outside the sands.** You need not take the ship in. Anchor off the entry, and the friends show their light at half past five. There will be water for one trip and no second, so send the cutter and the jolly boat at once: `answer with one light, and land the passengers, and send the jolly boat for the soldiers`,
+or say yes when the first lieutenant asks it. The four go in the cutter. As many of the soldiers as those two hold are waiting with the friends, and when the four are out of her they get in: thirteen in the cutter, and nine in the jolly boat. The cutter sent alone brings back her thirteen. The boats are back soon after seven, or later if you lie farther out.
 Their officer keeps the rest in the wood, and will not bring them down without a ship in the pool. It puts nothing at risk, and it leaves the most of them behind.
 
 **The water ends it.** Between the pool and the beach is a flat of sand as high as the banks. By about half past seven the ebb has left too little water on it to float a boat with men in her, and what is left is mud to a man's waist. A boat that comes to it too late turns back with nobody.
@@ -591,7 +591,7 @@ Say yes, or `shift her berth`. It takes about a quarter of an hour, and the boat
 Lying to the east of the line with the anchor up, she may fall off on to the sand while the sails fill. `pull her up to the line` has her swept up to
 it first; the master asks for it himself if you order sail there. When she is on the line he steers down the channel under the sweeps, and sets
 whatever sail you have ordered meanwhile. That is his advice and no more: give the sail order again, or say `now`, and he sets it at once, wherever she lies.
-While you wait for the friends' light the first lieutenant asks once: "We'll want both boats once their light's seen, sir, and they're at the davits yet. Shall I hoist them
+While you wait for the friends' light the first lieutenant asks once: "We'll want the cutter and the jolly boat once their light's seen, sir, and they're at the davits yet. Shall I hoist them
 out now, and have them lie ready?" Say yes, and in seven minutes the jolly boat lies astern on her painter and the cutter alongside. The cutter can then take the
 passengers in as soon as the light is answered, and the jolly boat, when you send her, is away in two minutes and not four. Say no, and he does not ask again. "Hoist out both boats" is the same as the yes, whenever
 you say it.
@@ -603,7 +603,7 @@ for hours, but the marks can be made out only till dusk, and he will not take he
 it, afloat, and runs in and loads when they come. `send the cutter in without the passengers` is the same for the cutter, with her crew alone. Before their friends are known to be there `send the cutter to shore` means that too, if none of the four is in her. If the four are in her they are had up out of her first (`remove the passengers from the cutter` does that by itself). The cutter, with the four in her, waits on the sand after they are out and takes in the first of the soldiers. If nobody has shown a light yet, the
 first lieutenant asks once whether she is to go all the same. A boat that waits can be recalled, and so can one that is still on her way in: she sees the flag or the lantern, and turns back.
 Order her in again before she has seen it, and it is hauled down and she goes on. "Send the jolly boat in" is always for the soldiers, for the four go in the cutter. "Where are the boats?" and "who is in the cutter?" are answered as things stand: of a boat at the beach by night, as far as the first lieutenant knows.
-"Get everybody back" calls back both boats, with whoever is in them, and he says once how many of the soldiers are on the beach yet. "And get us out of here" after it is taken as "take her out" is: in the pool the master gives you the way out and the orders for it, and you give them.
+"Get everybody back" calls back every boat that is away, with whoever is in them, and he says once how many of the soldiers are on the beach yet. "And get us out of here" after it is taken as "take her out" is: in the pool the master gives you the way out and the orders for it, and you give them.
 
 **The night is lost** when the water leaves the beach, at about half past seven, with the four aboard yet: whether or not their light was answered, and whoever of the soldiers has been brought off. A boat that has them is waited for first.
 

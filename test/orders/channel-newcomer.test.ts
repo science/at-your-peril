@@ -373,7 +373,7 @@ describe("the first lieutenant's reminder", () => {
 
   // From half a mile the cutter was not back from the four till twenty-seven minutes to eight, and lay dry on the bar with the second load (2026-12-28).
   it("from further out there is water for the one trip, and he says so", () => {
-    expect(channelStep(outside().clock.world)!.remind).toMatch(/water for this trip, and for no other.*both of them now.*Shall we send them both\?/s);
+    expect(channelStep(outside().clock.world)!.remind).toMatch(/water for this trip, and for no other.*the cutter and the jolly boat now.*Shall we send them both\?/s);
   });
 
   it("outside the sands in the dark, their light showing: what may still be done is laid before him, and a yes sends the four in", () => {

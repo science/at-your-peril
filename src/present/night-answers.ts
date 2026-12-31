@@ -127,7 +127,7 @@ function stillThere(world: World, beach: number): string {
   if (!out && !me.boatRope && !me.crew.moored && !me.ship.aground && !me.anchors?.some((a) => a.where === "down")) return `${there(beach)}, sir. But I can't put a boat in the water for them with way on the ship, and there's no lying to in the channel: she'd have to come to an anchor again first.`;
   if (!boats.length) return `${there(beach)}, sir, and we've no boat here to send for them.${guideAway(world) ? " (recall the jolly boat)" : ""}`;
   if (able.length) {
-    const order = able.length > 1 ? (able.some((b) => b.id === LAUNCH) ? "send all the boats for the soldiers" : "send both boats for the soldiers") : `send the ${able[0]!.id === "jolly-boat" ? "jolly boat" : able[0]!.name} for the soldiers`;
+    const order = able.length > 1 ? (able.some((b) => b.id === LAUNCH) ? "send all the boats for the soldiers" : "send the cutter and the jolly boat for the soldiers") : `send the ${able[0]!.id === "jolly-boat" ? "jolly boat" : able[0]!.name} for the soldiers`;
     const counted = able.every((b) => b.trips !== undefined), room = able.reduce((n, b) => n + (b.trips ?? 0) * b.holds, 0);
     const some = counted && room < beach ? `There's time for some of them yet, sir, but not for all: ${countWords(room)}, at the most, of ${theCount(beach)} on the beach.` : `There's time for it yet, sir. ${there(beach)}.`;
     return `${some}${t!.shut ? " The bar has shut on us, and they needn't hurry back for the tide." : ""} (${order})`;

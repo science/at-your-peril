@@ -200,7 +200,7 @@ export function leftBehind(world: World): string | null {
 /** "Anchor outside the sands": what the master does of it, and then, once, what the first lieutenant says that he gives up by it (the user, 2026-12-28: the safe way "isn't terrible"). */
 export function lieOutsideWords(world: World, r: LiesOut, told: boolean): { master: string; lieutenant?: string } {
   const bar = barWater(world), light = marksUntil(world), still = marksSeen(world) && !!bar && bar.from < light;
-  const gives = told ? undefined : `The boats will do it from there, then, sir, when their friends show the light: the four in the cutter, and one load of the soldiers back in the two boats, for there'll be water for one trip and no more. The rest are left.${still ? ` If you think better of it, the marks can be seen till ${light < Infinity ? aboutTimeWords(light) : "the light goes"}. (make for the entry)` : ""}`;
+  const gives = told ? undefined : `The boats will do it from there, then, sir, when their friends show the light: the four in the cutter, and the jolly boat in with her, and one load of the soldiers back in the two of them, for there'll be water for one trip and no more. The rest are left.${still ? ` If you think better of it, the marks can be seen till ${light < Infinity ? aboutTimeWords(light) : "the light goes"}. (make for the entry)` : ""}`;
   const more = gives ? { lieutenant: gives } : {};
   switch (r.how) {
     case "none": return { master: "I know of no sands here for her to lie outside of, sir. Give me a depth, and I'll anchor her in it. (anchor in ten fathoms)" };

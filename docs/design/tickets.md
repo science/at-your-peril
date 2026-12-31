@@ -40,6 +40,16 @@ Good, and in the game: `wounded-back`, `kergoat-news`, `wounded-deck`, `surgeon-
 
 Both are painted again (`wounded-side.e`, `wounded-sand.f`) and wait on `.claude/day-2026-12-30/pictures/judge-t298c.html`. The rule that came of it is in T286.
 
+### T305. Three boats, where two were counted (the user, 2026-12-31) *Built 2026-12-31.*
+
+The user, playing mission 2: "We now have three boats but in the dialog with the pilot and master I get this 'You have settled that both boats are to be in the water before the friends show their light' which is wrong".
+
+Whoever speaks of two of the boats now names them, in the council, at sea, in the help and in the guide. "Both boats" is still understood, and is the cutter and the jolly boat. The master says at the council why it is twenty men from outside the sands: no more come down than those two can carry (`oneLoad`, `ferry.ts`), so the launch adds nobody there. A vessel is cut out with three boats, and the council says three.
+
+**Found, and left, for the user to decide:**
+- With the launch in the tackles or lying alongside, and the cutter at her davits, "send the cutter for the soldiers" and "send both boats for the soldiers" send the launch in the cutter's place (`shoreBoat`).
+- "Send the boats", "hoist out the boats" and "ready the boats" are the cutter and the jolly boat, though all three lie in tow; "tow the boats" is all three. "Send all the boats", with nothing after it, is not understood.
+
 ### T297. Men struck twice (found by the boarding work, 2026-12-31) *Built 2026-12-31.*
 
 With gun crews made up from other hands, those hands could be struck where they stood and again where they came from, and the killed and wounded could pass the ship's whole company. It was in every level with real damage, the first command among them. Mended at its root: a man is in one place. The rule, what it moved and what is left: `real-damage.md`, "A man is in one place".

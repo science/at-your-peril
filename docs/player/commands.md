@@ -750,14 +750,14 @@ Also found by: boat, cutter, jolly, hoist, hoisting, stove, away, recall, veer, 
 ```text
 THE SHIP'S BOATS
 
-In use: the cutter; if named, the jolly boat (slower, one prize crew) or the launch (for anchors).
+In use: the cutter; if named, the jolly boat (slower, one prize crew) or the launch (holds most).
 
   hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). From the
                               booms six stages, eight minutes in a light breeze; from davits (the
                               sloop's boats) lowered and manned, three. Then she lies alongside
   hoist in the cutter         (or in cutter), when she lies alongside: four and a quarter minutes
                               (to davits, two and a half). Coming back, she is hoisted in when here
-  clear away the cutter       (or ready the cutter; ready both boats) her crew mustered and armed,
+  clear away the cutter       (or ready the cutter; ready all boats) her crew mustered and armed,
                               her officer named: three minutes; out from the hook on, manned soon.
                               secure: stood down. belay: hands stop; afloat, "shall I hoist her in?"
   away the cutter             (or send her away). Her midshipman sails a course you are not told,
@@ -1720,11 +1720,11 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     the tide is short: then a trip at a time, at your word. The hurt
                                     go first, and are slower. No water at the beach by half past
                                     seven. Sent in ahead ("to wait for the soldiers") she lies off.
-                                    "Anchor outside the sands": one trip, so "send both boats"
+                                    "Anchor outside the sands": one trip, by cutter and jolly boat
   have the boats meet us outside    (the pilot's channel) they come out to the ship over the bar;
                                     in the dark, two lanterns over the stern tell them so
-Plain words will do: "send the boat in", "go in for them", "send both boats", "call them back",
-"where are they?", "call off the landing" (the pilot's channel has no other night).
+Plain words will do: "send the boat in", "go in for them", "send both boats" (cutter and jolly),
+"call them back", "where are they?", "call off the landing" (the pilot's channel has one night).
 The party and the place may be left out when there is only one. Ordered while she is being hoisted
 out, she goes when she is manned.
 
@@ -1963,7 +1963,7 @@ answered, the wait goes on. If it is not to be had he says why, and no time pass
   wait until there's water on the bar       (the pilot's channel; "heave to until ..." is the same)
   wait till high water | for low water | until the tide turns | for the ebb | for the flood
   wait until the moon sets | until the moon rises
-  wait for the boat | until the boats are back     both of them, and done with what they are at
+  wait for the boat | until the boats are back     all that are away, and done with their work
   wait until the surf goes down             on the beach your boat is for, once it can be seen
   wait until she floats                     aground, for the tide to lift her
   wait till the way is off her              hove to, till she moves slowly enough to drop a boat

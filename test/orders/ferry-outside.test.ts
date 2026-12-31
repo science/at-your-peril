@@ -73,7 +73,7 @@ describe("from outside the sands", () => {
   });
 
   it("the four landed, he asks for the boats to go for the soldiers while there is time, and then to stand out", () => {
-    expect(channelStep(outside(at(18, 20)).clock.world)!.remind).toMatch(/soldiers.*Shall we send.*\(send both boats for the soldiers/s);
+    expect(channelStep(outside(at(18, 20)).clock.world)!.remind).toMatch(/soldiers.*Shall we send.*\(send the cutter and the jolly boat for the soldiers/s);
     expect(channelStep(outside(at(20, 50)).clock.world)!.remind).toMatch(/stand out/);
   });
 });

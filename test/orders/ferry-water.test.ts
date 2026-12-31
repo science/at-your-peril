@@ -103,7 +103,7 @@ describe("from outside the sands", () => {
   const lit = (): Session => { const s = lying(at(17, 25), { along: -2350, landed: false }); until(s, (x) => !!lastSeenLantern(x), 25); return s; };
   it("the first lieutenant says that there is water for one trip and no other, and a yes sends both boats", () => {
     const s = lit(), w = s.clock.world, step = channelStep(w)!;
-    expect(step.remind).toMatch(/water for this trip, and for no other.*both.*about twenty/); expect(step.remind).not.toMatch(/nine|meet us|outside the bar/);
+    expect(step.remind).toMatch(/water for this trip, and for no other.*the cutter and the jolly boat now.*about twenty/); expect(step.remind).not.toMatch(/nine|meet us|outside the bar/);
     say(s, step.yes!); if (w.officers.inquiry) say(s, "yes");
     const said = until(s, (x) => aboard(x) >= 22, 150);
     expect(said).toMatch(/passengers landed.*thirteen of the soldiers in her/s); expect(said).toMatch(/Twenty-two of the royalists are coming off in the boats/); expect(said).toMatch(/Thirteen of the hurt up the side, sir, and nine more to come in the boats/); expect(said).toMatch(/Kergoat has left|he has left|a hundred and fifty-eight in the wood/); expect(said).toMatch(/midnight/);

@@ -17,11 +17,11 @@ import type { Pt } from "../core/shapes.ts";
 export const wouldSend = (world: World, id: string): boolean => { const f = soldiersOf(world)?.ferried; return id !== LAUNCH || (!f?.launchNo && !!(shuttleOf(f, id) || boatVessel(world, id))); };
 
 /**
- * The order for all that he would send himself: the two boats, and the launch with them when she is in the water, or the captain has said yes to her. That she lies on the booms he says at one moment, and once
+ * The order for all that he would send himself: the cutter and the jolly boat, and the launch with them when she is in the water, or the captain has said yes to her. That she lies on the booms he says at one moment, and once
  * (launch-offer.ts).
  */
 export function sendThem(world: World): string {
-  return wouldSend(world, LAUNCH) && !wantedForAnchor(world, LAUNCH) ? "send all the boats for the soldiers" : "send both boats for the soldiers";
+  return wouldSend(world, LAUNCH) && !wantedForAnchor(world, LAUNCH) ? "send all the boats for the soldiers" : "send the cutter and the jolly boat for the soldiers";
 }
 
 export interface BoatTrips { id: string; name: string; holds: number; /** There and back, with the men in and out of her (s). */ takes: number; /** How many trips there is time for, where the tide sets an end to them. */ trips?: number }

@@ -11,7 +11,7 @@ import { aboard } from "../crew/boats.ts";
 import { boatVessel, hoistOut, hoistOutInTurn, hoistOutNext, shoreBoat, type HoistAnswer } from "./boats.ts";
 import { jollyAt } from "./boat-errand.ts";
 import { barLeft, channelStage } from "./channel.ts";
-import { ferryLeft, JOLLY } from "./ferry.ts";
+import { ferryLeft, JOLLY, LAUNCH } from "./ferry.ts";
 import { noticed } from "./findings.ts";
 import { onErrand } from "./landing.ts";
 import { lastSeenLantern } from "./lanterns.ts";
@@ -34,7 +34,7 @@ export function boatsReadyChecks(world: World): Seen[] {
   if (b.work || b.next || jollyAt(world) || !aboard(b.boats[JOLLY]) || !(aboard(b.boats[cutter]) || (out && me.boatRope?.vessel === cutter)) || onErrand(world, "land")) return [];
   // The anchor and the cable first: nobody at the capstan, and no word of her dragging.
   if (me.anchors?.some((a) => a.work || a.toldDrag)) return [];
-  return [noticed("boats-ready", { grace: QUIET, matter: "the boats", facts: out ? { out: "yes" } : {}, proposal: { kind: "boats-ready" } })];
+  return [noticed("boats-ready", { grace: QUIET, matter: "the boats", facts: out ? { out: cutter === LAUNCH ? "launch" : "yes" } : {}, proposal: { kind: "boats-ready" } })];
 }
 
 /** The captain's yes: the jolly boat out and astern, and the cutter after her, unless she lies alongside already. The seconds till they are both ready, or why not. */

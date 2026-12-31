@@ -542,7 +542,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "send-early": return "send her in to wait for the soldiers";
     case "wait-for-light": return "wait for their light";
     case "embark": return "get the passengers down into the boat";
-    case "boats-ready": return "get both boats ready";
+    case "boats-ready": return "get the cutter and the jolly boat ready";
     case "call-for-light": return "call you when their light shows";
     case "risk-boat": return "risk the boat in the surf";
     case "another-night": return "leave it for tonight and come back tomorrow";

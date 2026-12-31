@@ -58,16 +58,16 @@ describe("the launch offered for the soldiers", () => {
     expect(asks(g.w)).toBe(false); expect(soldiersOf(g.w)!.ferried!.launch).toBeTruthy();
   }, 120_000);
 
-  it("he does not send for them himself with a boat that lies on the booms: he says both boats, till she is in the water", () => {
+  it("he does not send for them himself with a boat that lies on the booms: he names the other two, till she is in the water", () => {
     const { s, w } = inPool(at(17, 20)); Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.place = "cove";
     say(s, "wait 1");
-    expect(say(s, "what about the men on the beach?")).toMatch(/\(send both boats for the soldiers\)/);
+    expect(say(s, "what about the men on the beach?")).toMatch(/\(send the cutter and the jolly boat for the soldiers\)/);
   });
 
   it("with the launch at the work, and the cutter back from landing the four, he asks for the other two", () => {
     const g = game(); landed(g); say(g.s, "yes");
     let asked = ""; for (let i = 0; i < 60 && !/lie idle/.test(asked); i++) { say(g.s, "wait 1"); asked = say(g.s, "what do I do now?"); }
-    expect(asked).toMatch(/The launch is bringing off the royalists, sir, a hundred and [a-z-]+ to come yet, and the cutter and the jolly boat lie idle\. Shall we send them in with her\? \(send both boats for the soldiers\)/);
+    expect(asked).toMatch(/The launch is bringing off the royalists, sir, a hundred and [a-z-]+ to come yet, and the cutter and the jolly boat lie idle\. Shall we send them in with her\? \(send the cutter and the jolly boat for the soldiers\)/);
     expect(say(g.s, "yes")).toMatch(/cutter.*jolly boat/s);
     const f = soldiersOf(g.w)!.ferried!; expect([f.boat, !!f.jolly, !!f.launch]).toEqual(["first-cutter", true, true]);
   }, 120_000);

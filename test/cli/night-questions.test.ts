@@ -83,7 +83,7 @@ describe("the men on the beach", () => {
   const HIS_OWN = /meet|deeper water|outside the bar|come out (?:to|after) us|while (?:the|both) boats/i;
   it("in the pool with the tide to spare: that there is time, and the order for it", () => {
     const s = put(0, at(17, 20), { moored: true, landed: true }), said = say(s, MEN);
-    expect(said).toMatch(/Lieut\.\): There's time for some of them yet, sir, but not for all: [a-z-]+, at the most, of the hundred and twenty on the beach/); expect(said).toMatch(/\(send both boats for the soldiers\)/); expect(said).not.toMatch(HIS_OWN);
+    expect(said).toMatch(/Lieut\.\): There's time for some of them yet, sir, but not for all: [a-z-]+, at the most, of the hundred and twenty on the beach/); expect(said).toMatch(/\(send the cutter and the jolly boat for the soldiers\)/); expect(said).not.toMatch(HIS_OWN);
   });
   it("too late for another trip by his reckoning: what it would cost, and no word that there is nothing else, nor of the captain's own plan", () => {
     const said = say(put(0, at(18, 40), { moored: true, landed: true }), MEN);
@@ -95,7 +95,7 @@ describe("the men on the beach", () => {
     expect(say(put(0, at(19, 40), { moored: true, landed: true }), MEN)).toMatch(/too little water/);
   });
   it("from outside: a load while there is time, and then why not", () => {
-    expect(say(put(-2350, at(18, 20), { moored: true, landed: true }), MEN)).toMatch(/time for .*\(send (?:both boats|the \w+) for the soldiers\)/);
+    expect(say(put(-2350, at(18, 20), { moored: true, landed: true }), MEN)).toMatch(/time for .*\(send (?:the cutter and the jolly boat|the \w+) for the soldiers\)/);
     expect(say(put(-2350, at(19, 5), { moored: true, landed: true }), MEN)).toMatch(/by half past seven .*too little water for a boat to come to them/);
   });
   it("before the four are landed: not lost yet, by day; and after dark from outside, what the boats could do", () => {

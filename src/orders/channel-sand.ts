@@ -241,7 +241,7 @@ function boatsToCome(world: World): Seen[] {
   const seen = boat && whereSeen(world, boat);
   return [noticed("boats-to-come", {
     grace: 0, matter: "clear", proposal: { kind: "heave-to" },
-    facts: { boats: out.join(" and "), ...(out.length > 1 ? { both: "yes" } : {}), ...(seen?.where === "unseen" ? { unseen: "yes" } : {}), ...(sternLanterns(world) ? { lanterns: "yes" } : {}) },
+    facts: { boats: [out.slice(0, -1).join(", "), out.at(-1)!].filter(Boolean).join(" and "), ...(out.length > 1 ? { both: "yes" } : {}), ...(seen?.where === "unseen" ? { unseen: "yes" } : {}), ...(sternLanterns(world) ? { lanterns: "yes" } : {}) },
   })];
 }
 

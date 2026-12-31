@@ -40,8 +40,8 @@ describe("the boats got ready before the light", () => {
     expect(asks(w)).toBe(false);
     const said = until(s, () => asks(w), 15);
     expect(asks(w)).toBe(true); expect(w.officers.inquiry!.role).toBe("first-lieutenant");
-    expect(said).toMatch(/both boats.*Shall I hoist them out now/);
-    expect(said.split("\n").filter((l) => /1st Lieut|First lieutenant/.test(l) && /both boats/.test(l)).join()).not.toMatch(/outside|weigh|meet|stand out|go out/i);
+    expect(said).toMatch(/We'll want the cutter and the jolly boat once their light's seen.*Shall I hoist them out now/);
+    expect(said.split("\n").filter((l) => /1st Lieut|First lieutenant/.test(l) && /the cutter and the jolly boat/.test(l)).join()).not.toMatch(/outside|weigh|meet|stand out|go out/i);
   }, 120_000);
 
   it.each(["execute", "submit"])("yes: the jolly boat first, veered astern, and then the cutter alongside, and he does not ask again (%s)", async (way) => {

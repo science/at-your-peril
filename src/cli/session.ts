@@ -2307,7 +2307,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     if (nightDone(world) && !inChannel && !world.levelOrders?.refused?.includes(OUT_OF_IT)) {
       // Told of the soldiers already, and "next" again: it is not true that there is nothing to wait for (played from outside, 2026-12-28).
       const men = ours(world).crew.moored && tripsFor(world)?.boats.some((b) => b.trips);
-      const words = men ? "There's time yet for the boats to bring some of the soldiers off, sir. Shall we leave them, and stand out to sea? (stand out to sea; or send both boats for the soldiers)"
+      const words = men ? "There's time yet for the boats to bring some of the soldiers off, sir. Shall we leave them, and stand out to sea? (stand out to sea; or send the cutter and the jolly boat for the soldiers)"
         : `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea${s.inCareer ? "" : "; or quit"})`;
       // A yes is to that, and not to running on; it ran the clock on, and he asked again.
       if (world.levelOrders) { s.askedNext = false; world.levelOrders.proposed = { words, t: world.t, key: OUT_OF_IT }; }

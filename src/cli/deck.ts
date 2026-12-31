@@ -646,8 +646,8 @@ function towBoatAnswer(world: World, id: string): string[] {
 export function readyBoatsAnswer(world: World): string[] {
   const r = readyBoats(world);
   if (!r.ok) return hoistAnswer(world, "out", JOLLY, r);
-  return [r.both ? `Hoist out both boats, aye aye, sir. ${ours(world).boats.work?.boat === JOLLY ? "The jolly boat first, to be veered astern on her painter, and the cutter alongside after her" : "The cutter first, to lie alongside, and the jolly boat after her, to be veered astern on her painter"}: they'll both lie ready in ${minutesWords(r.seconds)}.`
-    : `Lower the jolly boat, aye aye, sir. She'll be veered astern on her painter, clear of the cutter, and ready in ${minutesWords(r.seconds)}.`];
+  return [r.both ? `Hoist out the cutter and the jolly boat, aye aye, sir. ${ours(world).boats.work?.boat === JOLLY ? "The jolly boat first, to be veered astern on her painter, and the cutter alongside after her" : "The cutter first, to lie alongside, and the jolly boat after her, to be veered astern on her painter"}: they'll both lie ready in ${minutesWords(r.seconds)}.`
+    : `Lower the jolly boat, aye aye, sir. She'll be veered astern on her painter, clear of the ${boatName(ours(world).cls, shoreBoat(world))}, and ready in ${minutesWords(r.seconds)}.`];
 }
 
 /**
@@ -2427,8 +2427,8 @@ function shuttleSent(world: World, id: string): () => string {
   return () => {
     const b = shuttleOf(f, id);
     if (id !== LAUNCH || had || !b) return "";
-    const turn = waitsFor(ours(world).boats, id);
-    return lay && !b.tackles ? ` She'll be manned and away in ${minutesWords(b.until! - world.t)}.` : ` ${turn ? "The hands will have her out when they've done with the other boat" : "She comes off the booms"}, and she'll be away in ${minutesWords(b.until! - world.t)}.`;
+    const turn = waitsFor(ours(world).boats, id), after = turn ? beforeHer(world, id) : "";
+    return lay && !b.tackles ? ` She'll be manned and away in ${minutesWords(b.until! - world.t)}.` : ` ${turn ? `The hands will have her out after ${after === "her" ? `the ${boatName(ours(world).cls, ours(world).boats.work!.boat)}` : after}` : "She comes off the booms"}, and she'll be away in ${minutesWords(b.until! - world.t)}.`;
   };
 }
 /** The launch has an anchor to lay out: that comes first, and she goes in when she is back from it. */

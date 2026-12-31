@@ -226,7 +226,7 @@ export function channelStep(world: World): LevelStep | null {
       const alone = !f!.boat && !f!.held && !onErrand(world, "take-off") && shuttles(f).join() === LAUNCH, idle = alone ? (tripsFor(world)?.boats ?? []).filter((b) => b.id !== LAUNCH && (b.trips ?? 1) > 0) : [];
       if (idle.length > 1) return withTide(world, {
         aim: `Bring off ${men.name} from the beach, ${countWords(left)} of them, in as many trips as the tide allows. The launch is at it.`, task: true,
-        remind: `The launch is bringing off ${men.name}, sir, ${countWords(left)} to come yet, and the ${idle[0]!.name} and the ${idle[1]!.name} lie idle. Shall we send them in with her? (send both boats for the soldiers)`, yes: "send both boats for the soldiers",
+        remind: `The launch is bringing off ${men.name}, sir, ${countWords(left)} to come yet, and the ${idle[0]!.name} and the ${idle[1]!.name} lie idle. Shall we send them in with her? (send the cutter and the jolly boat for the soldiers)`, yes: "send the cutter and the jolly boat for the soldiers",
       });
       if (atFerry(f)) return withTide(world, { aim: `${atTheWork(world)} bringing off ${men.name}, ${countWords(left)} to come. ${turning ? `Keep the sweeps to her head meanwhile${guideAway(world) ? "" : ", and have the jolly boat back in time to go down to the bar with a light"}` : `Have her head turned to ${out} meanwhile${guideAway(world) ? "" : ", and the jolly boat back in time to go down to the bar with a light"}`}.` });
       // One trip more and no other: another matter than when there was time for several, and he is told of it once, whatever he said to that.

@@ -1288,6 +1288,8 @@ function againstPar(total: number, par: number): string {
   return "Slow, sir.";
 }
 
+/** A boat by the id in an order for her. */
+const boatCalled = (id?: string) => (id === "jolly-boat" ? "jolly boat" : id === "launch" ? "launch" : "cutter");
 const andList = (xs: string[]) => xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 
 function tackOf(world: World): string {
@@ -1472,11 +1474,11 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "darken": { const ask = "Shall I darken ship?"; return [ask, ask]; }
     case "tell-tomorrow": { const ask = f.seen ? "Shall I show them two lights first, for tomorrow night?" : "Shall we lie here till it shows, and answer it with two lights, for tomorrow night?"; return [ask, ask]; }
     case "send-early": if (f.lies) return f.lies === "booms" || f.lies === "cleared" ? ["Shall I have her hoisted out?", "Shall I hoist out the launch for the soldiers?"] : ["Shall I send her in?", "Shall I send the launch for the soldiers?"];
-      return f.both ? (f.four ? [`Shall I have them up out of her, and send both boats in without them?`, "Shall I send them both in without them?"] : ["Are they to go all the same?", "Are they to go in, and wait for them?"]) : f.four ? ["Shall I have them up out of her, and send her in without them?", "Shall I send her in without them?"] : ["Is she to go all the same?", "Is she to go in, and wait for them?"];
+      return f.both ? (f.four ? [`Shall I have them up out of her, and send ${p.also?.length === 1 ? andList([p.order, ...p.also].map((o) => `the ${boatCalled(o.boat)}`)) : "all three boats"} in without them?`, `Shall I send them ${p.also?.length === 1 ? "both" : "all"} in without them?`] : ["Are they to go all the same?", "Are they to go in, and wait for them?"]) : f.four ? ["Shall I have them up out of her, and send her in without them?", "Shall I send her in without them?"] : ["Is she to go all the same?", "Is she to go in, and wait for them?"];
     case "four-in": return f.here ? [`Shall the four go in the ${f.name} now?`, `Shall the four go in the ${f.name} now?`] : [`Shall the four go in with the ${f.name} on her next trip?`, `Shall the four go in with the ${f.name} on her next trip?`];
     case "wait-for-light": { const ask = "Shall we wait for it?"; return [ask, ask]; }
     case "embark": return ["Shall we have them down into her now, and save the time when they show their light?", "Shall we have the passengers down into the boat now?"];
-    case "boats-ready": return f.out ? ["Shall I lower her now, and veer her astern?", "Shall I lower the jolly boat, and veer her astern?"] : ["Shall I hoist them out now, and have them lie ready?", "Shall I hoist out both boats, and have them lie ready?"];
+    case "boats-ready": return f.out ? ["Shall I lower her now, and veer her astern?", "Shall I lower the jolly boat, and veer her astern?"] : ["Shall I hoist them out now, and have them lie ready?", "Shall I hoist out the cutter and the jolly boat, and have them lie ready?"];
     case "call-for-light": { const ask = "Shall I call you when it shows?"; return [ask, ask]; }
     case "risk-boat": { const ask = f.last ? "Shall we risk it?" : f.hard ? "Shall we risk it, or show them two lights and come back tomorrow?" : "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
     case "another-night": { const ask = !f.gone ? "Shall we give it up all the same?" : f.last ? "Shall we stand out to sea?" : "Shall we stand out, and come back tomorrow night?"; return [ask, ask]; }
@@ -1821,7 +1823,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`${would} ${f.lies === "booms" ? `But she's on the booms yet, and it's ${long} before she'd be away` : f.lies === "cleared" ? `She's cleared away, and she'd be out and manned in ${long}` : f.lies === "hand" ? `The hands are at her now, and she'd be away in ${long}` : f.lies === "tow" ? `She's lying astern, and she'd be manned and away in ${long}` : `She's lying alongside, and she'd be manned and away in ${long}`}.`);
     }
     case "boats-ready":
-      return end(f.out ? "We'll want the jolly boat tonight as well as the cutter, sir, and she's at the davits yet." : "We'll want both boats once their light's seen, sir, and they're at the davits yet.");
+      return end(f.out ? `We'll want the jolly boat tonight as well as the ${f.out === "launch" ? "launch" : "cutter"}, sir, and she's at the davits yet.` : "We'll want the cutter and the jolly boat once their light's seen, sir, and they're at the davits yet.");
     case "stand-in-offered": {
       const s = Number(f.seconds), want = s < 2400 ? "half an hour" : hoursWords(Math.round(s / 1800) * 1800);
       if (f.there) return `${capital(f.name!)} bears ${f.bears}, sir, and I'd lie no closer in this wind. Shall I keep her here, off ${f.name}, till their light's due at ${f.due}?`;
@@ -1955,7 +1957,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "sails-drawing":
       return end("The sails are doing the work now, sir.");
     case "tide-lost": return tideLostWords(f);
-    case "boats-to-come": return `We should be well clear of the sands by now, sir, and ${f.boats} ${f.both ? "are" : "is"} still to come out to us.${f.unseen ? ` We can't see ${f.both ? "the cutter" : "her"}, ${f.lanterns ? "but there are our two lanterns to steer by" : "and she may miss us in the dark if we run on"}.` : ""} Shall we heave to for ${f.both ? "them" : "her"}?`;
+    case "boats-to-come": return `We should be well clear of the sands by now, sir, and ${f.boats} ${f.both ? "are" : "is"} still to come out to us.${f.unseen ? ` We can't see ${f.both ? f.boats!.split(/, | and /)[0] : "her"}, ${f.lanterns ? "but there are our two lanterns to steer by" : "and she may miss us in the dark if we run on"}.` : ""} Shall we heave to for ${f.both ? "them" : "her"}?`;
     case "time-to-weigh": return timeToWeighWords(f);
     case "jolly-offered":
       return end("We'll have no marks to go out by, sir, in the dark. One of my mates would go down in the jolly boat with a pole and a dark lantern, and lie at the bar in the middle of the channel. With her light held on the one bearing, we'd have something of a line.");

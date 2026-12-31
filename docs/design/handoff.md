@@ -56,6 +56,12 @@ it once after the rebase, because where both sides changed the same lines both v
 - **On the public site** the file system is in memory and has a `renameSync` of its own (`tools/site/shims/fs.ts`). What is kept in the browser (`tools/site/src/keep.ts`) needed nothing: each round of writing is one IndexedDB transaction, which happens whole or not at all.
 - **Not changed:** the journal, and `record`, which are added to line by line, and the pictures.
 
+## Two boats are named, for she has three (T305, 2026-12-31)
+
+- **The rule for a line:** nobody says "both boats" or "the two boats"; he names them. `test/orders/three-boats-named.test.ts` reads `src/present`, `src/orders` and `src/exercise` for it. The order he puts to the captain is "send the cutter and the jolly boat for the soldiers", which reads as "send both boats for the soldiers" does.
+- **From outside the sands** a trip is twenty-two men, whichever boats go (`oneLoad`), and the master says so at the council (`books/council.ts`, `channel`).
+- **Left:** what `shoreBoat` does to an order that names the cutter while the launch is alongside: T305.
+
 ## A man does one job, and a captain knows his losses (T299 to T301, 2026-12-31)
 
 - **`src/orders/one-job.ts`:** `eachOneJob` draws the watch's men at any work from their stations once she is at quarters (`DrawnAtQuarters`; the sweeps do their own); `boatsLosses` puts those struck in our boats into the ship's count when it is known aboard (`BoatMenDown`; `Rulings.reckoned` is how many are in already).

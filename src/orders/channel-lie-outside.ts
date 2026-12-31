@@ -88,8 +88,8 @@ export function answeredOutside(world: World, asked: { kind: string; facts: Reco
   if (asked.kind === "bar-water" && asked.facts.weigh) liesOut(world);
 }
 
-/** What the tide allows a ship outside, and why both boats are wanted for it. */
-export const ONE_TRIP = "There'll be water for this trip, and for no other, so we'll want both of them now: the four in the cutter, and the jolly boat in with her. The soldiers' officer has a load waiting with the friends, and they'll come back in the boats, about twenty of them.";
+/** What the tide allows a ship outside, and why the cutter and the jolly boat are both wanted for it. */
+export const ONE_TRIP = "There'll be water for this trip, and for no other, so we'll want the cutter and the jolly boat now: the four in the cutter, and the jolly boat in with her. The soldiers' officer has a load waiting with the friends, and they'll come back in the boats, about twenty of them.";
 /** The orders for it. */
 export const BOTH_IN = "answer with one light, and land the passengers, and send the jolly boat for the soldiers";
 

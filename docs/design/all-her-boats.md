@@ -67,7 +67,7 @@ ordered, and that boats in tow cost her way.
 - What each brings off is what she holds less her whole crew at the oars: nineteen, thirteen and nine, forty-one a round. Before, the cutter took sixteen and the jolly boat six.
 - At the ship the launch lies ahead of the jolly boat on the side away from the boat rope; at the beach she goes fourteen metres along the sand from the others.
 - She is got out by the tackles like any boat, in her turn. In the water already, she is manned in two minutes.
-- He offers her when the cutter has cast off with the four (`launch-offer.ts`), if she can bring a load off and the ship be got out by the tide. After a no he names "both boats" and not all. Unasked, he does not name her while she
+- He offers her when the cutter has cast off with the four (`launch-offer.ts`), if she can bring a load off and the ship be got out by the tide. After a no he names the cutter and the jolly boat, and not all. Unasked, he does not name her while she
   lies on the booms: what he counts for "how many trips?" and "how many can the boats carry?" takes her in, with the time she needs to be got out.
 - From outside the sands nothing is changed: as many soldiers come down as the cutter and the jolly boat hold, twenty-two, and he speaks of those two. The launch may be sent, and finds no more to bring.
 - With an anchor to lay out she is kept for it, and the order waits: "She'll go for the soldiers as soon as she's back from it."
