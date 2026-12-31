@@ -76,19 +76,26 @@ export function centred(things: readonly { id: string; pts: readonly { x: number
 export const MARK_S = 0.4;
 
 /**
- * A mark on the land in the middle of the glass: it is offered that its bearing may be measured, and measured only when he asks (Alt+M). It was taken of itself after two seconds, and the master
- * spoke whenever it crossed another (the user, 2026-12-30: "pollutes the dialog box").
+ * A mark on the land in the middle of the glass. One that he has not found yet is found by holding the glass upon it, as long as a ship is held to be studied, and then has its name
+ * (the user, 2026-12-31: "a really nice feature to have to hunt on shore for landmarks with the glass and have them pop up when found"). One that he knows is offered to be measured, and
+ * measured only when he asks (Alt+B; 2026-12-30: measured of itself, the master's talk of it "pollutes the dialog box").
  */
 export class MarkInGlass {
   private id: string | null = null;
   private held = 0;
   private away = 0;
-  /** Fed each frame with the mark in the middle, if any: the one offered now, or null. */
-  update(dt: number, middle: string | null): string | null {
-    if (middle !== null) { this.away = 0; if (middle !== this.id) { this.id = middle; this.held = 0; } this.held += dt; } else if (this.id !== null && (this.away += dt) > GRACE_S) this.id = null;
-    return this.offered;
+  private known = false;
+  private asked = false;
+  /** Fed each frame with the mark in the middle, if any, and whether he has found it: the one that he finds now, once a hold; else null. */
+  update(dt: number, middle: { id: string; found: boolean } | null): string | null {
+    if (middle === null) { if (this.id !== null && (this.away += dt) > GRACE_S) this.id = null; return null; }
+    this.away = 0; if (middle.id !== this.id) { this.id = middle.id; this.held = 0; this.asked = false; }
+    this.held += dt; this.known = middle.found;
+    if (this.known || this.asked || this.held < HOLD_S) return null;
+    this.asked = true; return this.id;
   }
-  get offered(): string | null { return this.id !== null && this.held >= MARK_S ? this.id : null; }
+  /** The one whose bearing is offered now; null, with none there that he knows. */
+  get offered(): string | null { return this.id !== null && this.known && this.held >= MARK_S ? this.id : null; }
 }
 
 /**

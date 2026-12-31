@@ -16,6 +16,8 @@ export interface Reading {
   /** The help topics it names, each to be opened by a click. */
   topics?: string[];
   buttons?: PaperButton[];
+  /** What the button says that puts it away; "Close", if nothing is said. */
+  shut?: string;
   /** Its numbered things are choices: the line a click on one sends is this and the number ("directions 2"; at the menu and in the career, the number alone). */
   choose?: string;
   /** The level menu, drawn: its levels under their headings. Lines before `menuAt` are told above it. */

@@ -54,7 +54,7 @@ import { bookOf } from "./learning.ts";
 import { alertsOf, ruledLines, studyFromPage, submit, type Session } from "./session.ts";
 
 /** What a deck page may send as a study: "study <vessel> [harm] [steady]". */
-const STUDY_LINE = /^study [\w-]+( harm| steady)*$/;
+const STUDY_LINE = /^study [\w-]+( harm| steady| found)*$/;
 import type { LatLon } from "../core/geo.ts";
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
 import { byAccount } from "../present/by-account.ts";
@@ -219,6 +219,8 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
   };
   /** The officers' words and the REPL's replies go to both pages. */
   const logAll = (lines: string[], reply = false, how: LogHow = {}) => {
+    // The level is announced before anything said in it: the page puts away its papers as a new one begins, and with them went the first of this one.
+    if (greet && !ashore) flush();
     const kinds = lineKinds(lines, reply), papers = papersIn(lines, how);
     saidPapers.push(...papers.map(({ open: _now, ...p }) => ({ ...p, at: p.at + said.length })));
     said.push(...lines);

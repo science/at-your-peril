@@ -46,8 +46,8 @@ const UNDER_WAY: Page = {
 
 const TALK: Lesson = {
   id: "talk", title: "A word to your officers", about: "You write, they answer. Begin here.",
+  paper: { title: "You have the command", paragraphs: HOW_YOU_COMMAND },
   opening: [
-    ...HOW_YOU_COMMAND,
     "You have come on deck in HMS Pelican, a sloop of eighteen guns, with Plymouth ten miles behind her and a good northerly breeze going by. She lies stopped, and the master stands by the wheel with his hat pulled down, waiting to hear what you mean to do with her. Nothing happens while you think: her clock stands still until you give an order.",
   ],
   create: (seed) => seaOf({ seed, heading: 65, wind: 0, kn: 13, hove: true }),

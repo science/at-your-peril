@@ -46,6 +46,17 @@ const frames = (msgs: Msg[]) => msgs.filter((m) => m.type === "frames").flatMap(
 let server: VizServer | null = null;
 afterEach(async () => { await server?.close(); server = null; });
 
+describe("a level begun from the menu", () => {
+  it("is announced before anything is said in it: the page puts away its papers at that, and the first of this one went with them (2026-12-31)", async () => {
+    server = await startVizServer(null, { port: 0 });
+    const page = await connect(server.wsUrl.replace(/\/ws$/, "/pov")); await page.waitFor((m) => m.type === "hello");
+    const s = createSession(frigateAtSea(), { scenario: "learn-talk", seed: 1 }); server.use(s); server.log(["The first thing said in it."], false, { typed: "terminal" });
+    await page.waitFor((m) => m.type === "log" && String((m.lines as string[])[0]).startsWith("The first"));
+    const at = (f: (m: Msg) => boolean) => page.msgs.findIndex(f); expect(at((m) => m.type === "hello" && m.scenario === "learn-talk")).toBeGreaterThan(-1);
+    expect(at((m) => m.type === "hello" && m.scenario === "learn-talk")).toBeLessThan(at((m) => m.type === "log" && String((m.lines as string[])[0]).startsWith("The first")));
+  });
+});
+
 describe("the alerts sent to both pages (T145)", () => {
   it("each page is told the open alerts as it connects, and again when they change", async () => {
     const w = frigateAtSea({ heading: 90 });

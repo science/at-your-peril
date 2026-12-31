@@ -107,7 +107,10 @@ a rock staves her bottom in, on any night or day of it. You may still go back an
 Between missions your career is played as scenes: a page or two of what happens, then a choice,
 typed as its number. Each choice is written into your career, and some of them make friends or
 enemies. After the first command (18 October 1796), in this order; a captain who lost his ship sees the Admiral
-after the letters, in November:
+after the letters, in November. On their own pages they are told in paintings: a click, or Enter, goes on from each thing told, or tick **Autoplay** at the
+top right and it goes on by itself.
+
+They are these:
 
 - **The inn** (the afternoon of 21 October 1796, the day you are home): Mr Ashby, your first lieutenant, asks for an hour of your
   time and a favour. It has its own page too, with the same **In words** in the corner. There is a place for a flag lieutenant with an admiral going out to the Mediterranean, and he wants you to

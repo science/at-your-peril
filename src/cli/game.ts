@@ -39,6 +39,7 @@ const spiritsIn = (c: Career | null | undefined): number | undefined => (c ? spi
 import { ours } from "../orders/world.ts";
 import { createSession, execute, learn, type Session } from "./session.ts";
 import { lessonOf } from "../learn/lessons.ts";
+import { paragraphs } from "../exercise/intro.ts";
 
 export interface LevelOptions {
   seed: number;
@@ -256,6 +257,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (!replay && !lesson && !o.askTold && (taskAnswer(world) ?? trialAdvice(world) ?? nextStepAdvice(world)) !== null && !askTold(keeper?.practice ? null : career)) lines.push(ASK_HINT, "");
   const opening = world.board ? [] : trialOpening(world);
   if (opening.length) lines.push(...opening, "");
+  if (lesson?.paper && !replay) { const r = paragraphs(...lesson.paper.paragraphs); session.readings.push({ title: lesson.paper.title, lines: r, shut: "Go on deck", unasked: true }); lines.unshift(...r, ""); }
   if (o.players) return { session, lines, ...(keeper ? { career: keeper } : {}) };
   if (source.store) lines.push(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);
   else if (levels) lines.push(`Progress: ${levels.where} (the menu marks the trial done once accomplished; --no-save keeps none)`);

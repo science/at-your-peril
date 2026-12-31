@@ -20,5 +20,8 @@ export function loadPlaywright<B>(): { chromium: { launch(opts: object): Promise
   throw new Error("Playwright not found");
 }
 
+/** Chromium asks the desktop, by the session's bus, for a group of processes of its own, and so went out of whatever share of the machine the tests had been held to, while the user played (2026-12-31). Without the bus it stays where it was started. */
+const HELD = { ...process.env, DBUS_SESSION_BUS_ADDRESS: "disabled:" };
+
 /** A browser of the test's own; `B` is as much of Playwright's Browser as the test uses. */
-export const launchBrowser = <B>(args: string[] = launchArgs()): Promise<B> => loadPlaywright<B>().chromium.launch({ args });
+export const launchBrowser = <B>(args: string[] = launchArgs()): Promise<B> => loadPlaywright<B>().chromium.launch({ args, env: HELD });

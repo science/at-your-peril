@@ -293,7 +293,7 @@ let steadyAt = 0;
  * first shown, or shown again by a hold: its lines and the study's plot fade by it.
  */
 const glassHold = new GlassHold();
-/** One of the pilot's marks in the middle of the glass: its bearing is offered, and measured by Alt+M. */
+/** One of the pilot's marks in the middle of the glass: its bearing is offered, and measured by Alt+B. */
 const markInGlass = new MarkInGlass();
 let holdAt = 0;
 /** The parts of our own ship that stand in the glass's way (blocked.ts, T117), gathered when she is built. */
@@ -858,7 +858,7 @@ function lookForMarks(f: PovFrame, shape: ShipShape): void {
   const side = shroudSide ?? (f.wind.apparentAngle >= 0 ? 1 : -1);
   const eyes = STATIONS.map((_, i) => { if (i === look.station) return camera.position; const p = stationAt(shape, i, f.own.eye, side); return own!.root.localToWorld(new THREE.Vector3(p.x, p.z, p.y)); });
   // Those he has found; and with the glass up any other, for he is told if a mast is in the way.
-  const wanted = (f.landmarks ?? []).filter((m) => m.taken || look.glass);
+  const wanted = (f.landmarks ?? []).filter((m) => m.found || look.glass);
   hiddenMarks.look(now / 1000, new Map(wanted.map((m) => {
     const points = landmarkGrid(m).map((g) => { const [x, y, z] = offsetToScene(g.dx, g.dy); return new THREE.Vector3(x, y + g.up, z); });
     return [m.id, eyes.map((eye) => { const sails = own!.sailsTo(eye, points); return points.map((p, i) => (sails[i] !== null ? sailWord(shape, sails[i]!) : stopped(eye, [p], ownBlockers!)[0]!)); })];
@@ -1436,7 +1436,7 @@ function stepHold(f: PovFrame, now: number): void {
       scene.set(t.id, on);
       seenOf.push({ id: t.id, range: Math.hypot(t.dx, t.dy), pts });
     }
-    // The pilot's marks too: in the middle, a mark's bearing is offered.
+    // The pilot's marks too: held in the middle, one is found; and found, its bearing is offered.
     for (const m of f.landmarks ?? []) {
       const on = landmarkGrid(m).map((g) => { const [x, y, z] = offsetToScene(g.dx, g.dy); return new THREE.Vector3(x, y + g.up, z); });
       const pts = on.map((v) => projected(v.clone(), camera)).filter((q) => q.z <= 1).map((q) => ({ x: ((q.x + 1) / 2) * window.innerWidth, y: ((1 - q.y) / 2) * window.innerHeight }));
@@ -1458,8 +1458,10 @@ function stepHold(f: PovFrame, now: number): void {
     }
   } else toldHidden = null;
   // Her study gone from the frame while she is held (the game dropped it as she altered), the hold asks again (T126).
-  const mark = middle !== null && !!f.landmarks?.some((m) => m.id === middle);
-  $("glass-ask").hidden = markInGlass.update(dt, mark ? middle : null) === null || !look.glass || sextant.up || !onDeck;
+  const mark = middle === null ? undefined : f.landmarks?.find((m) => m.id === middle), gone = !look.glass || sextant.up || !onDeck;
+  const found = markInGlass.update(dt, gone || !mark ? null : { id: mark.id, found: !!mark.found });
+  if (found !== null && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line: `study ${found} found` }));
+  $("glass-ask").hidden = markInGlass.offered === null || gone;
   if (mark) middle = null;
   const studied = middle !== null && !!f.things.find((t) => t.id === middle)?.study;
   const her = middle === null ? undefined : f.things.find((t) => t.id === middle);
@@ -1469,10 +1471,10 @@ function stepHold(f: PovFrame, now: number): void {
   if (line && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line }));
 }
 
-/** Alt+M: the bearing of the mark in the glass, asked of the game; or, where there are such marks and none is in it, what to do. */
+/** Alt+B: the bearing of the mark in the glass, asked of the game; or, where there are such marks and none is in it, what to do. */
 function measureBearing(): void {
   const id = $("glass-ask").hidden ? null : markInGlass.offered;
-  if (id !== null) { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line: `study ${id}` })); } else if (feed.latest()?.landmarks?.length) addWords([look.glass ? "(No mark in the middle of the glass to measure.)" : "(The glass first: Tab, and a mark in the middle of it.)"]);
+  if (id !== null) { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line: `study ${id}` })); } else if (feed.latest()?.landmarks?.length) addWords([look.glass ? "(Nothing that you know is in the middle of the glass. Hold it upon a thing on the shore for a moment, to make out what it is.)" : "(The glass first: Tab, and a mark that you know in the middle of it.)"]);
 }
 
 /** The rays to the parts of her in the middle of the glass that T117's rule looks along, nearest its centre first. */
@@ -1909,7 +1911,8 @@ function wireInput(): void {
     sound.start();
     const typing = document.activeElement === input && input.value.length > 0;
     if (sheet.key(e, typing)) return;
-    if (e.altKey && e.code === "KeyB" && book.shown) { e.preventDefault(); book.turn(); return; }
+    // The book is in a lesson or a trial, and the pilot's marks in his channel: never both. Alt+B can be reached by the left hand with the right upon the mouse (the user, 2026-12-31).
+    if (e.altKey && e.code === "KeyB") { e.preventDefault(); if (book.shown) book.turn(); else measureBearing(); return; }
     if (e.altKey && e.code === "KeyR") { e.preventDefault(); readOrders(); return; }
     // F6, the ladder: below to the chart or up on deck, sent as typed so it is in the log (the user, 2026-12-17).
     if (e.key === "F6") { e.preventDefault(); send(ladderOrder(feed.latest()?.captain)); return; }
@@ -1937,7 +1940,6 @@ function wireInput(): void {
     }
     // The sextant raised or lowered, and the chart held up on deck, where the pilot's channel has them (the-pilots-channel.md, PC5).
     if (e.altKey && e.code === "KeyX") { e.preventDefault(); if (sextant.up) lowerSextant(true); else raiseSextant(); return; }
-    if (e.altKey && e.code === "KeyM") { e.preventDefault(); measureBearing(); return; }
     if (e.altKey && e.code === "KeyC") { e.preventDefault(); holdChart(!chartUp); return; }
     if (e.key === "Escape" && !$("brief").hidden) { e.preventDefault(); showBrief(null); return; }
     if (e.key === "Escape" && chartUp) { e.preventDefault(); holdChart(false); return; }

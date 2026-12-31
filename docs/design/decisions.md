@@ -192,6 +192,14 @@ The user, having chosen an answer by a click meant to hurry the talk: "the dialo
 - **What is told unrolls upwards above it,** and what was said before stays, dimmer, to be read by going up. The button "What was said before" is gone.
 - **Decided here:** an answer takes no press of the mouse in the first third of a second after it comes up, as that press was meant for something else. The keys are taken at once. The inn and the letter have this too, and the inn's answers stand at the foot.
 
+## 2026-12-31: a mark is found by holding the glass on it, and then measured by asking
+
+The user: "Before they are labeled, the "auto-identify" system (hold in glass for a couple seconds) should be in effect. Once they are labeled, then the "alt-m to measure bearing" system should go into effect."
+
+- **Two steps.** A mark not yet found is found by two seconds' hold, and gets its name; nothing is measured and nobody speaks (`findLandmark`, `Sights.found`). Only then is Alt+M offered on it. This takes the place of "a mark has no name till it is measured", below, by which Alt+M had done both and the hunt was lost.
+- **The key is Alt+B,** and no longer Alt+M (the user: "physically it's hard to press alt-m with one hand while moving the mouse"). In a lesson or a trial Alt+B is the book's, and there are no such marks there.
+- **Decided here:** before it is found the glass gives no sign that a mark is under it. A bearing asked for by name still finds the mark.
+
 ## 2026-12-30: a bearing by the glass is asked for
 
 The user: "instead of auto-measuring a bearing with the telescope ... there will be a popup that says 'press alt-m to measure a bearing' ... The auto-measure causes the master to talk a lot which pollutes the dialog box."

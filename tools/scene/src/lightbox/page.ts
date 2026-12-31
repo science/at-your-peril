@@ -7,8 +7,8 @@ import { bookNamed } from "../../../../src/exercise/council-trials.ts";
 import { begin, frameOf, paintingsAt, play as playSaid, type Book, type Drawn, type Play, type Said } from "../../../../src/exercise/lightbox.ts";
 import { deck, goOn } from "../../../deck/src/follow.ts";
 import { wordsFor } from "../../../deck/src/site.ts";
-import { freshHere } from "../stills.ts";
 import { OwnWords } from "./own.ts";
+import { picks, type Up } from "./pictures.ts";
 import { $, query, Stage } from "./stage.ts";
 
 const stage = new Stage(), { album } = stage, career = query.has("career");
@@ -20,8 +20,8 @@ const at0 = career ? await asked() : null, book = at0?.made ?? bookNamed(at0?.bo
 const reads = career ? !!at0?.own : await fetch("scene/read").then(async (r) => r.ok && ((await r.json()) as { own?: boolean }).own === true).catch(() => false);
 /** What has been said: from the game, if the scene was begun before the page was opened. */
 let said = at0?.said ?? [];
-/** Every painting of it; and the next to be shown, which is of the moment `at` if those asked for have all been up lately. */
-const all = [...new Set(Object.values(book.gallery).flat())], next = (want: readonly string[], at: string) => freshHere(want, album.had, paintingsAt(book, at));
+/** Every painting of it. */
+const all = [...new Set(Object.values(book.gallery).flat())];
 const from = (all: readonly Said[]): Play => playSaid(begin(book, facts, at0?.names), all);
 let play: Play = from(said);
 const NOT_NOW = "No scene is open in the game just now. When you come to one, the game says so, and this page plays it.", GOES_ON = wordsFor("Go back to the terminal: the game goes on there.", "Load this page again, and the game will go on.");
@@ -70,11 +70,12 @@ async function show(mine?: { words: string; told?: string }): Promise<void> {
   $("choices").replaceChildren(); stage.onward(null); stage.keep(() => (f.end ? { choices: [], on: f.leave } : { choices: offered() }));
   if (mine) putHis(mine);
   // The answer first, and time to read it and see how he takes it, before he goes on.
-  if (f.answer) { if (f.answer.shows) void album.show(next(f.answer.shows, asked)); await stage.wait(0.5); stage.line(f.answer.words, cls(f.answer)); await stage.wait(Stage.read(f.answer.words)); }
+  const up = picks(f, { same: asked === at, begun: !!(f.answer || mine), here: paintingsAt(book, at) }), put = (p: Up, seconds?: number) => { const name = p(album.had); if (name) void album.show(name, seconds); };
+  if (f.answer) { put(up.answer); await stage.wait(0.5); stage.line(f.answer.words, cls(f.answer)); await stage.read(f.answer.words, 1, !f.lines.length); }
   for (const [i, l] of f.lines.entries()) {
-    if (l.shows) void album.show(next(l.shows, at), i ? 2.2 : undefined); else if (i === 0 && (f.answer || mine) && !f.end) void album.show(next(f.shows, at));
+    put(up.lines[i]!, l.shows && i ? 2.2 : undefined);
     if (l.toward) { const { seconds, ...view } = l.toward; album.glide(view, seconds); }
-    stage.line(l.words, cls(l)); await stage.wait(Stage.read(l.words) * 0.8);
+    stage.line(l.words, cls(l)); await stage.read(l.words, 0.8, i === f.lines.length - 1);
   }
   if (f.end) { stage.onward(f.leave, () => (career ? void over() : location.reload())); return; }
   offer = () => $("choices").replaceChildren(...offered()); offer();

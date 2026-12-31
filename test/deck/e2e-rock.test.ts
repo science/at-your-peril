@@ -99,7 +99,7 @@ describe.skipIf(!RUN)("the white rock by night", () => {
     const labels = () => page.evaluate(() => document.getElementById("labels")!.textContent ?? ""), held = () => session.history.filter((h) => /study (?:rock|mill)/.test(h.line)).length;
     for (const along of [0, -1500]) for (const lit of [true, false]) {
       await look(along, 0, lit, true, true); await page.waitForTimeout(4 * SLOW);
-      expect(await page.evaluate(() => document.getElementById("glass-ask")!.hidden)).toBe(true); await page.keyboard.press("Alt+KeyM");
+      expect(await page.evaluate(() => document.getElementById("glass-ask")!.hidden)).toBe(true); await page.keyboard.press("Alt+KeyB");
       expect(await labels()).not.toMatch(/white rock|mill/i); expect(held()).toBe(0);
     }
     expect(session.clock.world.channel!.sights?.bearings ?? {}).toEqual({});

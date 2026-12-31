@@ -27,6 +27,8 @@ import { ours, type World } from "./world.ts";
 export interface Sights {
   bearings: Record<string, { t: number; bearing: number; at: { x: number; y: number } }>;
   angles: Record<string, { t: number; deg: number }>;
+  /** Found on the shore by the glass held upon them, and known by their names since; one whose bearing has been had is known without. */
+  found?: string[];
   wait?: { a: string; b?: string; deg: number; was: number; /** Waited for in one, `was` being how far open and to which side. */ one?: true };
 }
 
@@ -54,6 +56,13 @@ export const markOf = (world: World, id: string): Landmark | null => world.chann
 
 /** After dark no bearing is had of any of them, whatever may be seen of one in the glass (the user, 2026-12-29): the white rock and the mill are then for his own eye. */
 const DARK_ANGLE = "It's too dark to measure between the marks, sir.";
+
+/** The glass held upon it till he makes it out: nothing is measured, and nobody says anything. */
+export function findLandmark(world: World, m: Landmark): void {
+  if (!marksSeen(world)) return;
+  const s = sights(world);
+  if (!s.found?.includes(m.id)) (s.found ??= []).push(m.id);
+}
 
 /** "What does the spire bear?": the bearing, ruled on the chart, and her place if it crosses another. */
 export function takeBearing(world: World, m: Landmark): string {

@@ -74,7 +74,7 @@ export interface Count { from: number | readonly { is: number; when?: When }[]; 
 export interface Book {
   id: string; title: string; place: string;
   /** The button that begins it, and the one that ends it. */
-  enter: string; leave: string;
+  enter: string; /** What the button says at the end: where he goes from here, the first whose condition holds. */ leave: string | readonly { words: string; when?: When }[];
   /** The painting it opens on, and the moods: for each, the paintings that will do, the likeliest first. */
   opens: string; gallery: Readonly<Record<string, readonly string[]>>;
   names: Readonly<Record<string, string>>;
@@ -220,7 +220,7 @@ export function frameOf(p: Play): PlayFrame {
   const { book } = p, m = book.moments[p.at]!, all = (s: string | readonly string[]): readonly string[] => (typeof s === "string" ? book.gallery[s] ?? [s] : s);
   const drawn = (l: Line): Drawn => ({ words: fill(p, l.words), ...(l.shows ? { shows: all(l.shows) } : {}), ...(l.toward ? { toward: l.toward } : {}) }), told = (ls: readonly Line[]) => ls.filter((l) => holds(p, l.when)).map(drawn);
   return { title: book.title, place: fill(p, book.place), at: p.at, ...(p.answer ? { answer: drawn(p.answer) } : {}), lines: p.waits ? [] : [...(p.cut ? told(book.cut!.lines) : []), ...told(m.lines), ...(p.end ? told(book.ends.find((e) => e.id === p.end)!.lines) : [])],
-    shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), ...(p.end ? { end: p.end } : ownOf(p) ? { own: true as const } : {}), leave: book.leave, goals: goalsOf(p) };
+    shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), ...(p.end ? { end: p.end } : ownOf(p) ? { own: true as const } : {}), leave: typeof book.leave === "string" ? book.leave : book.leave.find((l) => holds(p, l.when))!.words, goals: goalsOf(p) };
 }
 const plainly = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 /** A choice said in the very words printed for it is that choice, and nobody is asked to read it (a playtest, 2026-12-26). */

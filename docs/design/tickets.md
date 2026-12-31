@@ -26,6 +26,18 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - **Not built:** the setting up. A page before the first: the two keys, each optional, what each is for, that what he writes in his own words is sent to the service whose key it is, and that the game plays without either. Today the terminal's game reads keys from the environment or `credentials/`, and the public site has none. **For the user:** is it wanted now, and is a player's key to be kept in his browser on the public site? A key kept there can be read by any script on the page, and calls made from it are paid by him.
 - The guide (`docs/player/understanding.md`, `help letter`) still says what is sent and to whom, for whoever wants to know.
 
+### T304. The scenes in paintings, from the user's play of mission 2 (2026-12-31) *Done.*
+
+- "When I ask about "serving in the army" I get a picture of the old man, and vice versa ... maybe there is a slideshow running mistakenly underneath this": there was. `tools/scene/src/lightbox/pictures.ts`, `test/scene/pictures.test.ts` (the four asked in every order).
+- "I prefer click to advance, and autoplay could be the other option": a tick at the top right, off to begin with, and kept.
+- "At the end of the dialog with pilot and master it says "go on deck" but I go straight to the charts": before the pilot's channel the button is "Lay off your course on the chart", and the last thing told is that he sits down to it.
+
+### T306. The glass on the shore (the user, playing, 2026-12-31) *Done.*
+
+- "It's a really nice feature to have to hunt on shore for landmarks with the glass and have them pop up when found." Lost on 2026-12-30, when Alt+M took over the measuring and the naming with it. A mark is found again by two seconds' hold, and only one that is found is offered to be measured (decisions.md, 2026-12-31).
+- "Physically it's hard to press alt-m with one hand while moving the mouse": Alt+B.
+- "Nice the various application and subagents": the test browsers had left the group of processes that the session is held to, and had eleven cores; `test/support/browser.ts` keeps them in it.
+
 ### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *The good ones in the game; `wounded-side` and `wounded-sand` painted a third time and waiting; Mr Rennie, `wounded-gunwale` and M. de Kergoat's two portraits wait for the card.*
 
 Good, and in the game: `wounded-back`, `kergoat-news`, `wounded-deck`, `surgeon-below`, `gorey-landing`, `breakfast-rennie-plain`. Good, and to be given a place: `doctor-sisters`, `breakfast-kergoat-plain`. Good as portraits: the doctor, the eldest sister. The user's words on the rest:

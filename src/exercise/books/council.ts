@@ -18,7 +18,7 @@ const said = (act: string): Known => ({ event: "said", has: { act } });
 const MATTER = "Captain {captain}, of the King's sloop {ship}, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cabin.";
 
 export const council: Book = {
-  id: "council", title: "The chart", place: "The {ship}'s cabin, Gorey roads, November 1796", enter: "Go down to the cabin", leave: "Go on deck",
+  id: "council", title: "The chart", place: "The {ship}'s cabin, Gorey roads, November 1796", enter: "Go down to the cabin", leave: [{ words: "Lay off your course on the chart", when: CHANNEL }, { words: "Go on deck" }],
   opens: "council-table", with: "master", names: { captain: "Darrow", ship: "Pelican", master: "Mr Penhallow", ashby: "Mr Ashby" }, called: { master: { post: "master" }, ashby: { post: "first-lieutenant" } },
   gallery: { master: ["council-master", "council-table"], pilot: ["council-renouf", "council-both"], chart: ["council-chart", "council-table"] },
   /** `unsettled`: a career that was at Jersey before a pilot could be asked for there. */
@@ -128,7 +128,7 @@ export const council: Book = {
         { words: "{ashby} has had the cutter pulled round the ship after dark, with the oars muffled, and Mademoiselle Corlay upon the quarterdeck beside him with her back turned. She held up her hand twice, and it was done over again; and the third time she had to be told that the boat was alongside.", when: { fact: "ashby", is: "muffled" } },
         { words: "{ashby} asks you, for the second time, whether there is any boat in particular that you will be wanting, and for what; and is told that he shall know when the land is out of sight.", when: { fact: "ashby", is: "none" } },
         { words: "On the morning of the twenty-eighth the {ship} weighs from Gorey roads, with four passengers on her books as supernumeraries for victuals only, and stands away to the southward for the bay of Saint-Brieuc.", when: COVE },
-        { words: "At four in the morning of the twenty-eighth the {ship} weighs from Gorey roads, with four passengers on her books as supernumeraries for victuals only, and a hundred and twenty muskets in the hold which are not on her books at all, and stands away to the southward for the bay of Saint-Brieuc.", when: CHANNEL },
+        { words: "At four in the morning of the twenty-eighth the {ship} weighs from Gorey roads, with four passengers on her books as supernumeraries for victuals only, and a hundred and twenty muskets in the hold which are not on her books at all, and stands away to the southward for the bay of Saint-Brieuc. You have the chart spread out in your cabin before it is well light, with what Renouf told you written down beside it, and sit down to lay off the way in.", when: CHANNEL },
       ],
     },
   },

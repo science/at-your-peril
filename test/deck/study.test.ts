@@ -35,16 +35,24 @@ describe("what is in the middle of the glass", () => {
 });
 
 describe("a mark in the middle of the glass (the user, 2026-12-30: a bearing is asked for by a key, not taken of itself)", () => {
-  const feed = (g: MarkInGlass, seconds: number, id: string | null) => { let last: string | null = null; for (let t = 0; t < seconds - 1e-9; t += 0.05) last = g.update(0.05, id); return last; };
-  it("is offered once it has rested there a moment, and not as the glass is swept across it", () => {
-    const g = new MarkInGlass(); expect(feed(g, MARK_S / 2, "spire")).toBe(null); expect(feed(g, 2, null)).toBe(null);
-    expect(feed(g, MARK_S + 0.1, "spire")).toBe("spire");
+  /** The glass rests on it, or on nothing, for so long: every one found meanwhile. */
+  const feed = (g: MarkInGlass, seconds: number, id: string | null, found = true) => { const out: string[] = []; for (let t = 0; t < seconds - 1e-9; t += 0.05) { const f = g.update(0.05, id === null ? null : { id, found }); if (f) out.push(f); } return out; };
+  it("not known yet, is found once the glass has been held upon it, and is not offered to be measured till then (the user, 2026-12-31)", () => {
+    const g = new MarkInGlass(); expect(feed(g, HOLD_S - 0.1, "spire", false)).toEqual([]); expect(g.offered).toBe(null);
+    expect(feed(g, 5, "spire", false)).toEqual(["spire"]); expect(g.offered).toBe(null); expect(feed(g, 0.05, "spire")).toEqual([]); expect(g.offered).toBe("spire");
+  });
+  it("is not found by a glass swept along the shore, nor by looks too short of it", () => {
+    const g = new MarkInGlass(); for (let k = 0; k < 5; k++) { expect(feed(g, HOLD_S * 0.6, "spire", false)).toEqual([]); expect(feed(g, GRACE_S + 0.2, null)).toEqual([]); }
+    expect(feed(g, HOLD_S * 0.8, "rock", false)).toEqual([]); expect(feed(g, HOLD_S * 0.8, "mill", false)).toEqual([]);
+  });
+  it("known, is offered once it has rested there a moment, and not as the glass is swept across it", () => {
+    const g = new MarkInGlass(); feed(g, MARK_S / 2, "spire"); expect(g.offered).toBe(null); feed(g, 2, null); expect(g.offered).toBe(null); expect(feed(g, MARK_S + 0.1, "spire")).toEqual([]); expect(g.offered).toBe("spire");
   });
   it("stays offered as she sways it out of the middle, till it is gone longer than the grace", () => {
-    const g = new MarkInGlass(); feed(g, 1, "spire"); expect(feed(g, GRACE_S - 0.1, null)).toBe("spire"); expect(feed(g, 0.3, null)).toBe(null);
+    const g = new MarkInGlass(); feed(g, 1, "spire"); feed(g, GRACE_S - 0.1, null); expect(g.offered).toBe("spire"); feed(g, 0.3, null); expect(g.offered).toBe(null);
   });
   it("gives way to another at its own moment", () => {
-    const g = new MarkInGlass(); feed(g, 1, "rock"); expect(feed(g, 0.05, "mill")).toBe(null); expect(feed(g, MARK_S + 0.1, "mill")).toBe("mill");
+    const g = new MarkInGlass(); feed(g, 1, "rock"); feed(g, 0.05, "mill"); expect(g.offered).toBe(null); feed(g, MARK_S + 0.1, "mill"); expect(g.offered).toBe("mill");
   });
 });
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
 import { openCareer } from "../../src/cli/career-flow.ts";
+import { startLevel } from "../../src/cli/game.ts";
 import { EXAMPLES, HOW_YOU_COMMAND, howToSpeak } from "../../src/exercise/guidance.ts";
 import { LESSONS } from "../../src/learn/lessons.ts";
 
@@ -13,7 +14,10 @@ describe("how the ship is commanded", () => {
     for (const w of [/command/, /officers and crew carry them out/, /plain English/, /ask what you meant/]) expect(told).toMatch(w);
   });
   it("is read as the first lesson begins, and not in the career, between two missions", () => {
-    expect(LESSONS[0]!.opening.slice(0, HOW_YOU_COMMAND.length)).toEqual(HOW_YOU_COMMAND);
+    const st = startLevel("learn-talk", { seed: 1, autoPause: "normal", station: null, save: null, players: true, par: false }); if ("error" in st) throw new Error(st.error);
+    // On a sheet of its own, and not in the book, which is a narrow column: there it pushed the first thing to be done out of sight.
+    expect(st.session.readings).toMatchObject([{ unasked: true, shut: "Go on deck" }]); expect(st.session.readings[0]!.lines.join(" ").replace(/ +/g, " ")).toBe(HOW_YOU_COMMAND.join("  ").replace(/ +/g, " "));
+    expect(st.lines.slice(0, st.session.readings[0]!.lines.length)).toEqual(st.session.readings[0]!.lines); expect(LESSONS[0]!.opening.join(" ")).not.toMatch(/plain English/);
     expect(openCareer({ where: "(memory)", load: () => null, save: () => {} }).lines.join(" ")).not.toMatch(/plain English/);
   });
   it("names no service, no key and no wording that is sent anywhere", () => {

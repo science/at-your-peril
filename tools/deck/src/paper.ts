@@ -179,7 +179,7 @@ export class Sheet {
     for (const b of p.buttons ?? []) button(b.words, () => { this.o.send(b.line); if (b.shuts) this.close(); });
     if (p.also) button(p.also.words, p.also.act);
     foot.append(el("span", undefined, "clock"));
-    if (!waits(p)) button(p.on?.words ?? "Close", () => this.close(), p.on ? undefined : "close");
+    if (!waits(p)) button(p.on?.words ?? p.shut ?? "Close", () => this.close(), p.on || p.shut ? undefined : "close");
     this.box.replaceChildren(...(waits(p) ? [] : [shut]), ...(before.length ? [] : [title]), text, foot);
     this.box.setAttribute("aria-label", p.title);
     this.box.classList.toggle("wide", !!p.menu);

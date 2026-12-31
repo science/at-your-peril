@@ -44,6 +44,12 @@ describe("the marks in the captain's frame", () => {
 });
 
 describe("the glass held on a mark", () => {
+  it("finds it, and gives it its name, with no bearing had and nothing said (the user, 2026-12-31)", () => {
+    const s = session(at(16.25)), spire = () => captainFrame(s.clock.world).landmarks!.find((m) => m.id === "spire")!;
+    expect(spire().found).toBeUndefined(); expect(say(s, "study spire found")).toBe(""); expect(spire()).toMatchObject({ found: true }); expect(spire().taken).toBeUndefined();
+    expect(chartOf(s.clock.world).marks.filter((m) => m.kind === "bearing")).toEqual([]); expect(captainFrame(s.clock.world).landmarks!.filter((m) => m.found).map((m) => m.id)).toEqual(["spire"]);
+    say(s, "what does the lone tree bear?"); expect(captainFrame(s.clock.world).landmarks!.find((m) => m.id === "tree")).toMatchObject({ found: true, taken: {} });
+  });
   it("takes its bearing, as the order does, and once a hold", () => {
     const s = session(at(16.25));
     expect(say(s, "study spire steady")).toMatch(/ruined spire bears .*141 degrees/);

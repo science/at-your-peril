@@ -121,7 +121,7 @@ export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkMo
  * The marks whose names are written over them, and shown at the edge of the picture: those the captain has found, by the glass held on them or a
  * bearing asked for (T255). Till then he looks for them on the shore himself, by what the pilot has said of them.
  */
-export const foundMarks = (list: readonly LandmarkSeen[] | undefined): LandmarkSeen[] => (list ?? []).filter((m) => m.taken);
+export const foundMarks = (list: readonly LandmarkSeen[] | undefined): LandmarkSeen[] => (list ?? []).filter((m) => m.found);
 
 /** Points up a mark, from its foot to its top, for the glass to find: offsets from her and heights above the water (m). */
 export const landmarkGrid = (m: Pick<LandmarkSeen, "dx" | "dy" | "foot" | "top">): { dx: number; dy: number; up: number }[] =>

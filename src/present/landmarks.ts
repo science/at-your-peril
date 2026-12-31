@@ -24,6 +24,8 @@ export interface LandmarkSeen {
   top: number;
   /** How plain it is through the air (0 to 1), as a ship's is. */
   air: number;
+  /** He has made it out on the shore, with the glass held upon it or by its bearing: it has its name from then on. */
+  found?: true;
   /** The bearing last taken of it (deg true, whole), and when (game time, s). */
   taken?: { bearing: number; t: number };
   /** The light on the white rock's top in the dark just now: how pale to draw it, through the glass and to the naked eye (0 to 1). */
@@ -36,7 +38,7 @@ const tenth = (x: number) => Math.round(x * 10) / 10;
 export function landmarksSeen(world: World): LandmarkSeen[] | undefined {
   const c = world.channel;
   if (!c) return undefined;
-  return marksSeen(world) ? standing(world, c.marks).map((m) => { const k = c.sights?.bearings[m.id]; return k ? { ...m, taken: { bearing: k.bearing, t: k.t } } : m; }) : [];
+  return marksSeen(world) ? standing(world, c.marks).map((m) => { const k = c.sights?.bearings[m.id]; return k ? { ...m, found: true as const, taken: { bearing: k.bearing, t: k.t } } : c.sights?.found?.includes(m.id) ? { ...m, found: true as const } : m; }) : [];
 }
 
 /** The light gone, the same marks for the page to draw in what light there is: not to be named, found with the glass or measured. Undefined by day. */

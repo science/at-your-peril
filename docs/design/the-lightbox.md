@@ -20,7 +20,13 @@ of its own with every word and every answer as it was: the old and the new were 
 
 ## How it stands on the page (2026-12-30)
 
-What may be answered has a box of its own at the foot, as large from the first word of a moment as it will need to be, and empty till the talk is told. What is said unrolls upwards above it, and can all be read again by going up. A press on the painting or the words hurries the talk; a press in the box does nothing till there is something in it.
+What may be answered has a box of its own at the foot, as large from the first word of a moment as it will need to be, and empty till the talk is told. What is said unrolls upwards above it, and can all be read again by going up. A press on the painting or the words goes on; a press in the box does nothing till there is something in it.
+
+**He goes on when he likes** (the user, 2026-12-31: "I prefer click to advance, and autoplay could be the other option"). Each thing told stands till a click or Enter; what he may answer comes with the last of them. "Autoplay", ticked at the top right, gives each the time that it takes to read, as it was before, and is kept in the browser (`Stage.read`).
+
+**Which picture is up** (`src/lightbox/pictures.ts`). A picture named for a line is the one that is shown, however lately it was up. A line with none of its own leaves up whoever has just answered. When another moment begins it has one of the moment's, and there one that was up lately is passed over. Until 2026-12-31 the last rule was used for all of them, and at the supper the old gentleman's answer was given under his nephew's face.
+
+**The button at the end** says where he goes (`leave`, one or several with conditions).
 
 ## What a book holds
 

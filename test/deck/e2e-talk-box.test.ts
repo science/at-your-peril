@@ -60,6 +60,16 @@ describe.skipIf(!RUN)("the box for his answers, in a scene of paintings", () => 
     await page.waitForTimeout(450); await page.mouse.click(1080, y); await page.waitForTimeout(100); expect((await page.evaluate(stands)).told).toBeGreaterThan(told);
   }, 60_000);
 
+  it("goes on by a click or a key and not by itself, unless he ticks Autoplay, which is kept for the next scene (the user, 2026-12-31)", async () => {
+    const page = await open("passengers"), told = async () => (await page.evaluate(stands)).told, held = () => page.evaluate(() => document.querySelector("#lines")!.classList.contains("held"));
+    expect(await told()).toBe(1); expect(await held()).toBe(true); await page.waitForTimeout(16_000); expect(await told()).toBe(1);
+    await page.keyboard.press("Enter"); await page.waitForTimeout(60); expect(await told()).toBe(2); await page.mouse.click(300, 400); await page.waitForTimeout(60); expect(await told()).toBe(3);
+    await page.click("#autoplay"); expect(await held()).toBe(false); await page.waitForTimeout(9000); expect(await told()).toBeGreaterThan(3);
+    // Unticked in the middle of a line, that line stands.
+    await page.click("#autoplay"); const now = await told(); expect(await held()).toBe(true); await page.waitForTimeout(9000); expect(await told()).toBe(now); await page.click("#autoplay");
+    await page.goto(`${base}scene.html?book=castle`); await page.waitForSelector("#begin:not([disabled])", { timeout: 30_000 }); expect(await page.evaluate(() => (document.querySelector("#autoplay") as HTMLInputElement).checked)).toBe(true);
+  }, 90_000);
+
   it("takes no notice of a click in it before there is anything to choose", async () => {
     const page = await open("passengers"), was = await page.evaluate(stands); expect(was.offered).toEqual([]);
     for (let i = 0; i < 4; i++) await page.mouse.click(1080, (was.box!.top + was.box!.bottom) / 2);

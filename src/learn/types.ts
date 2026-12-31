@@ -63,6 +63,8 @@ export interface Lesson {
   title: string;
   /** What it is about, for the menu: a few words. */
   about: string;
+  /** Laid before him on a sheet of paper as it begins, over the deck; and printed before the rest at the terminal. */
+  paper?: { title: string; paragraphs: readonly string[] };
   /** Said as he comes on deck: where he is, and why it matters. */
   opening: string[];
   create: (seed: number) => World;

@@ -73,7 +73,9 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
   it("the first lesson: the book lies open, and its own words carry him to the end", async () => {
     expect(await press("#paper", LESSONS[0]!.title)).toBe(true);
     await until("the book, open", async () => (await text("#book")).includes(LESSONS[0]!.opening[0]!.slice(0, 40)));
-    await shot("2-first");
+    // How the ship is commanded lies on a sheet of its own, over the deck, till he goes on deck (the user, 2026-12-31).
+    expect(await text("#paper")).toMatch(/plain English/); await shot("2-first");
+    expect(await click("#paper", "Go on deck")).toBe(true); await until("the paper put away", async () => (await text("#paper")) === ""); expect(await typing()).toBe("cmd-input");
     // Asked why, the book leaves the keyboard where it was: what he types next is an order (docs/review/lessons-stranger.md).
     expect(await click("#book", "Why?")).toBe(true);
     expect(await typing()).toBe("cmd-input");

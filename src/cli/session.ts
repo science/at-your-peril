@@ -93,7 +93,7 @@ import { ENTRY } from "../orders/channel-entry.ts";
 import { ordersText } from "../present/written-orders.ts";
 import { entryUnlaid } from "../orders/channel-entry.ts";
 import { channelAdvice, leftBehind, standOutAnswer } from "../present/channel-words.ts";
-import { markOf, takeBearing } from "../orders/marks.ts";
+import { markOf, findLandmark, takeBearing } from "../orders/marks.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { isSet } from "../ship/ship.ts";
 import { sweepsOut, turnsAtAnchor, paceWords, underSweeps } from "../orders/sweeps.ts";
@@ -2449,7 +2449,7 @@ const SPAN: Record<string, number> = { minute: 60, hour: 3600, day: 86400 };
 export function studyFromPage(s: Session, line: string): string[] {
   const out = execute(s, line);
   if (s.journal) {
-    const world = s.clock.world, words = line.trim().split(/\s+/).slice(1).filter((w) => w !== "harm" && w !== "steady");
+    const world = s.clock.world, words = line.trim().split(/\s+/).slice(1).filter((w) => w !== "harm" && w !== "steady" && w !== "found");
     const vessel = words.join(" ");
     const shown = captainFrame(world).things.find((t) => t.id === vessel)?.study;
     const rec: JournalRecord = {
@@ -2462,15 +2462,17 @@ export function studyFromPage(s: Session, line: string): string[] {
 }
 
 /**
+ * "study <mark> found": a mark on the land that the glass has been held upon till he made it out; "study <mark>": its bearing.
  * "study <vessel> [harm] [steady]": a vessel held in the middle of the glass (the-captains-view.md, "Studying a ship
  * through the glass"). The deck page sends it after two seconds' hold, and with "harm" after five; it can be typed too.
  * A game control, kept in the command log, not an order: it moves nothing.
  */
 function studyCommand(s: Session, rest: string[]): string[] {
-  const world = s.clock.world, words = new Set<string>(rest.filter((w) => w === "harm" || w === "steady"));
+  const world = s.clock.world, words = new Set<string>(rest.filter((w) => w === "harm" || w === "steady" || w === "found"));
   const name = rest.filter((w) => !words.has(w)).join(" ").toLowerCase().replace(/^(?:the|a) /, "");
   // One of the pilot's marks: its bearing is taken, once a hold (the-pilots-channel.md, PC5).
   const mark = onDeck(world) ? markOf(world, name) : null;
+  if (mark && words.has("found")) { findLandmark(world, mark); return []; }
   if (mark) return words.has("harm") ? [] : [spoken("master", takeBearing(world, mark))];
   const id = studiedId(world, name) ?? name;
   const r = studyHer(world, id, { steady: words.has("steady"), harm: words.has("harm") });
