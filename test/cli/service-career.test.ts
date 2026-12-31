@@ -28,6 +28,9 @@ function landing(dir: string) {
   return r;
 }
 
+/** The week as a save of before T290 has it: three choices of two days each, and no hours. Such a save plays on so. */
+function olderWeek(dir: string): void { const store = careerStore("hale", dir), c = store.load()!; delete c.service!.week!.hours; store.save(c); }
+
 describe("mission 2 in the career", () => {
   it("begins with the landing night, played as a level of the mission", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
@@ -49,7 +52,44 @@ describe("mission 2 in the career", () => {
     const next = openCareer(careerStore("hale", dir));
     expect(next.then).toBeUndefined();
     expect(next.lines.join(" ")).toMatch(/lies in the offing at first light/);
-    expect(next.lines.join(" ")).toMatch(/1\. Bréhat.* 7\. Lie in the offing/);
+    expect(next.lines.join(" ")).toMatch(/Where are we to go first, sir\?/);
+    olderWeek(dir);
+    expect(openCareer(careerStore("hale", dir)).lines.join(" ")).toMatch(/1\. Bréhat.* 7\. Lie in the offing/);
+  });
+
+  it("goes by hours (T290): what is laid off is kept at once, and taken up again at the same hour", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-")), kept = () => careerStore("hale", dir).load()!.service!.week!;
+    atWeek(dir);
+    const { flow } = openCareer(careerStore("hale", dir));
+    flowLine(flow, "sail to saint-quay"); flowLine(flow, "wait till dark");
+    expect(kept().hours!.legs).toHaveLength(2);
+    expect(openCareer(careerStore("hale", dir)).lines.join(" ")).toMatch(/1\. Sail to Saint-Quay.*2\. Stand off/);
+    flowLine(flow, "go");
+    const at = kept().hours!.at; expect(at).toBeGreaterThan(16); expect(kept().hours!.legs).toEqual([]);
+    openCareer(careerStore("hale", dir)); expect(kept().hours!.at).toBe(at);
+  });
+
+  it("goes by hours to its end: back at the cove, the week's report, and then the night of the pickup", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atWeek(dir);
+    const { flow } = openCareer(careerStore("hale", dir)); flowLine(flow, "home");
+    const r = flowLine(flow, "go"), c = careerStore("hale", dir).load()!;
+    expect(r.lines.join(" ")).toMatch(/THE WEEK'S END/); expect(c.service!.part).toBe("pickup"); expect(c.service!.pickupNight ?? 6).toBe(6);
+    expect(openCareer(careerStore("hale", dir)).then).toEqual({ level: "pickup", service: true });
+  });
+
+  it("goes by hours, and the raid on Erquy is played as a level at the hour it is: it comes back with its hours gone", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-")), store = careerStore("hale", dir);
+    atWeek(dir);
+    const { flow } = openCareer(store);
+    for (const l of ["sail to erquy", "wait till dark", "raid erquy"]) flowLine(flow, l);
+    const ask = flowLine(flow, "go"), before = store.load()!.service!.week!.hours!.at;
+    expect(flowLine(flow, choiceNumber(ask.lines, /Play it yourself/)!).then).toEqual({ level: "raid-night", service: true });
+    const r = startLevel("raid-night", { seed: 2, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
+    if ("error" in r) throw new Error(r.error);
+    r.session.clock.world.raidLevel!.ended = "left"; execute(r.session, "wait 1"); expect(r.career!.quit()).toBe("written");
+    expect(openCareer(store).lines.join(" ")).toMatch(/came away again/);
+    const week = store.load()!.service!.week!; expect(week.log.at(-1)).toMatchObject({ how: "in-hand", at: before }); expect(week.hours!.at).toBeGreaterThan(before); expect(week.hours!.legs).toEqual([]);
   });
 
   it("keeps each day of the week in the career, so it is taken up again where it was left", () => {
@@ -58,7 +98,7 @@ describe("mission 2 in the career", () => {
     const r = landing(dir);
     r.session.clock.world.service!.ended = "landed";
     execute(r.session, "wait 1");
-    r.career!.quit();
+    r.career!.quit(); olderWeek(dir);
     const { flow } = openCareer(careerStore("hale", dir));
     flowLine(flow, "lie in the offing");
     expect(careerStore("hale", dir).load()!.service!.week!.day).toBe(3);
@@ -72,7 +112,7 @@ describe("mission 2 in the career", () => {
     const r = landing(dir);
     r.session.clock.world.service!.ended = "landed";
     execute(r.session, "wait 1");
-    r.career!.quit();
+    r.career!.quit(); olderWeek(dir);
     const { flow } = openCareer(careerStore("hale", dir));
     let out: string[] = [];
     for (let i = 0; i < 12 && careerStore("hale", dir).load()!.service!.part !== "pickup"; i++) {
@@ -156,7 +196,7 @@ function raidErquy(o: { flow: CareerFlow; lines: string[] }) {
 describe("the raid on Erquy from the week's morning (J3)", () => {
   it("chosen, asks by day or by night, then hands the terminal the raid level as a part of the mission", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
-    atWeek(dir);
+    atWeek(dir); olderWeek(dir);
     const o = openCareer(careerStore("hale", dir));
     const asked = raidErquy(o);
     expect(asked.lines.join(" ")).toMatch(/by day or by night/i);
@@ -167,7 +207,7 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
 
   it("left to chance, the evening names the officer who led it, from the career's people (T233)", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
-    atWeek(dir);
+    atWeek(dir); olderWeek(dir);
     const o = openCareer(careerStore("hale", dir)), ask = flowLine(o.flow, "raid erquy");
     expect(ask.lines.join(" ")).toMatch(/Mr Ashby/);
     expect(flowLine(o.flow, choiceNumber(ask.lines, /Leave it to chance/)!).lines.join(" ")).toMatch(/Left to chance: your first lieutenant, Mr Ashby, led/);
@@ -176,7 +216,7 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
 
   it("its end comes back into the week: the evening's report, then the next morning", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
-    atWeek(dir);
+    atWeek(dir); olderWeek(dir);
     const o = openCareer(careerStore("hale", dir));
     raidErquy(o);
     flowLine(o.flow, "1");
@@ -202,7 +242,7 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
 describe("the raid from the week is the career's day (J6)", () => {
   it("takes the career's ship, date, orders, wind and seed, and a recording of it replays the same day", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
-    atWeek(dir);
+    atWeek(dir); olderWeek(dir);
     const o = openCareer(careerStore("hale", dir));
     raidErquy(o);
     flowLine(o.flow, "2");
@@ -231,7 +271,7 @@ describe("the raid from the week is the career's day (J6)", () => {
 describe("the anchorage from the week's morning (J4)", () => {
   /** The career at the week's first morning, with a westerly blow that day. */
   function atBlow(dir: string): void {
-    atWeek(dir);
+    atWeek(dir); olderWeek(dir);
     const store = careerStore("hale", dir), c = store.load()!;
     delete c.service!.week!.three; // an older save's week, a choice each morning: in a week of three choices the blow is told (week-three-flow.test.ts)
     c.service!.week!.weather[0] = { from: 280, force: 6, blow: true };
@@ -275,7 +315,7 @@ describe("the anchorage from the week's morning (J4)", () => {
 describe("the anchorage from the week is the career's day (J6)", () => {
   it("takes the career's ship, date and seed, and a recording of it replays the same day", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
-    atWeek(dir);
+    atWeek(dir); olderWeek(dir);
     const store = careerStore("hale", dir), c0 = store.load()!;
     delete c0.service!.week!.three; // as above
     c0.service!.week!.weather[0] = { from: 280, force: 6, blow: true };

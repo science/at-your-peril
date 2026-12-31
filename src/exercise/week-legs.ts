@@ -26,9 +26,9 @@ const upToHalf = (h: number): number => Math.ceil(h * 2 - 0.01) / 2;
 export const advised = (leg: Extract<Leg, { kind: "land" | "boats" }>): number => (leg.kind === "land" ? upToHalf(landingTakes(leg.battery)) : BOATS.far);
 
 /** Everything that may be wrong with a leg, or that should be known of it. */
-export type Why = "daylight" | "dusk" | "light-back" | "too-dark" | "sea" | "hands" | "down" | "no-water" | "boats-dry" | "moon" | "late-home" | "late-there" | "past";
+export type Why = "daylight" | "dusk" | "light-back" | "too-dark" | "sea" | "hands" | "spent" | "down" | "no-water" | "boats-dry" | "moon" | "late-home" | "late-there" | "past";
 /** Those for which a thing is not to be done, or is not to be done then; the others he is told of. */
-const WRONG: readonly Why[] = ["daylight", "too-dark", "sea", "hands", "down", "no-water", "late-home"];
+const WRONG: readonly Why[] = ["daylight", "too-dark", "sea", "hands", "spent", "down", "no-water", "late-home"];
 export const isWrong = (w: Why): boolean => WRONG.includes(w);
 
 export interface Reckoned {
@@ -73,25 +73,31 @@ function lightFrom(week: Week, from: number): number {
   const { dawn } = nightOn(week, dayOf(from)); return dawn >= from ? dawn : nightOn(week, dayOf(from) + 1).dawn;
 }
 
-/** What is to be said of a thing that is done at a place, begun at an hour. */
-function notes(week: Week, leg: Leg, from: number, to: number): Why[] {
+/** How long it is before men who have been ashore all night, or at the oars, are fit to go again (an ESTIMATE): they eat, and sleep, and it is the next night. */
+export const RESTED = 12;
+/** When a party or the boats that have really been away were last back, by the log; long ago, if they never were. */
+const lastBack = (week: Week): number => Math.max(-Infinity, ...week.log.filter((l) => l.until !== undefined && (l.choice.kind === "raid" || l.choice.kind === "take") && l.outcome !== "avoided" && (l.raid || l.night || l.led || l.how === "in-hand")).map((l) => l.until!));
+
+/** What is to be said of a thing that is done at a place, begun at an hour; `back`, when the last party or boats before it were aboard again. */
+function notes(week: Week, leg: Leg, from: number, to: number, back: number): Why[] {
   if (leg.kind === "look" || leg.kind === "harbour" || leg.kind === "show") return daylight(week, from) < 0.5 ? ["too-dark"] : [];
   if (leg.kind !== "land" && leg.kind !== "boats") return [];
   const out: Why[] = [], on = daylight(week, from + PULL), off = daylight(week, to - PULL), force = windNow(week).force;
   if (leg.kind === "land" && week.targets[leg.battery] !== "standing") out.push("down");
   if (leg.kind === "land" && shortOfHands(week)) out.push("hands");
+  if (from < back + RESTED - 0.01) out.push("spent");
   if (force >= NO_LANDING_FORCE) out.push("sea");
   if (on >= 1) out.push("daylight"); else if (on > 0) out.push("dusk");
   if (on < 1 && off > 0.3) out.push("light-back");
   if (!on && moonAt(week, from + PULL)) out.push("moon");
-  if (leg.kind === "land") { const at = water(week, leg.battery, from + PULL), back = water(week, leg.battery, to - PULL); if (at === "aground") out.push("no-water"); else if (back === "aground") out.push("boats-dry"); }
+  if (leg.kind === "land") { const at = water(week, leg.battery, from + PULL), off = water(week, leg.battery, to - PULL); if (at === "aground") out.push("no-water"); else if (off === "aground") out.push("boats-dry"); }
   return out;
 }
 
 /** The whole of the plan, reckoned from this hour and this wind. */
 export function reckon(week: Week, legs: readonly Leg[] = week.hours!.legs): Plan {
   const wind = windNow(week), end = endOf(week), tomorrow = eightOn(dayOf(week.hours!.at) + 1), out: Reckoned[] = [];
-  let at = week.hours!.at, spot = whereNow(week), station: Station = week.station, late = false;
+  let at = week.hours!.at, spot = whereNow(week), station: Station = week.station, late = false, away = lastBack(week);
   for (const leg of legs) {
     const from = at, why: Why[] = []; let to = at, p: Passage | undefined, lies = station;
     switch (leg.kind) {
@@ -107,7 +113,7 @@ export function reckon(week: Week, legs: readonly Leg[] = week.hours!.legs): Pla
       case "show": to = from + SHOW; break;
       case "land": case "boats": to = from + (leg.allow ?? advised(leg)); break;
     }
-    why.push(...notes(week, leg, from, to));
+    why.push(...notes(week, leg, from, to, away)); if (leg.kind === "land" || leg.kind === "boats") away = to;
     const back = passageFrom(stationAt(lies), stationAt(COVE_DISTRICT), wind).hours || 0;
     if (!late && to + (lies === COVE_DISTRICT ? 0 : back) > end) { late = true; why.push("late-home"); }
     out.push({ leg, from, to, station: lies, light: lightAt(week, from), ...(p ? { passage: p } : {}), ...(p?.hours && to > tomorrow ? { guessed: true as const } : {}), why });
@@ -135,6 +141,32 @@ export function rub(week: Week, i: number): void {
   const next = legs[i]; if (next?.kind === "sail" && next.by === undefined && !week.hours!.here && reckon(week, legs.slice(0, i)).ends.station === next.to) legs.splice(i, 1);
 }
 
+/** A thing that the officers have proposed or he has settled with them, as a leg; undefined for what is none. */
+function legFor(c: Choice): Leg | undefined {
+  switch (c.kind) {
+    case "offing": return { kind: "sail", to: "offing" }; case "show": return { kind: "show", district: c.district }; case "look": return { kind: "harbour", district: c.district, harbour: c.harbour }; case "beach": return { kind: "look", district: c.district, from: c.from };
+    case "raid": return { kind: "land", district: c.district, battery: c.battery }; case "take": return { kind: "boats", district: c.district, temptation: c.temptation }; default: return undefined;
+  }
+}
+/** The hour at which the officers would have a party go, or the boats: rested, and late, when people are asleep, and yet to be off again before the first light; and an hour or two before that, if the tide or the moon is better then. Undefined, to go at once. */
+function lateHour(week: Week, leg: Extract<Leg, { kind: "land" | "boats" }>, now: number): Until | undefined {
+  const from = Math.max(now, RESTED + Math.max(lastBack(week), ...reckon(week).legs.filter((r) => r.leg.kind === "land" || r.leg.kind === "boats").map((r) => r.to)));
+  const takes = advised(leg), night = [dayOf(from), dayOf(from) + 1].map((d) => nightOn(week, d)).find((n) => n.first - takes > from); if (!night) return undefined;
+  const latest = Math.floor((night.first - takes) * 2) / 2, earliest = Math.max(from, night.dark); let best = latest, worth = -Infinity;
+  for (let t = latest; t >= earliest && t > latest - 5; t -= 0.5) { const v = (leg.kind === "land" && !tideServes(week, leg.battery, t, takes) ? -4 : 0) - (moonAt(week, t + PULL) ? 1.5 : 0) - (latest - t) / 2; if (v > worth) { worth = v; best = t; } }
+  return best > now + 0.25 ? { at: best } : undefined;
+}
+/** One thing after another laid off at the end of the plan, each at an hour that suits it: the late hours of the night for a party or the boats, and daylight for what is to see or be seen. */
+export function layAims(week: Week, aims: readonly Choice[]): void {
+  for (const leg of aims.map(legFor)) {
+    if (!leg) continue; const d = placeOf(leg); if (!d) { lay(week, leg); continue; }
+    if (reckon(week).ends.station !== d || week.hours!.here) lay(week, { kind: "sail", to: d });
+    const { at } = reckon(week).ends, dark = leg.kind === "land" || leg.kind === "boats";
+    const until: Until | undefined = dark ? lateHour(week, leg as Extract<Leg, { kind: "land" | "boats" }>, at) : daylight(week, at) < 0.5 ? "light" : undefined; if (until) lay(week, { kind: "wait", until });
+    lay(week, leg);
+  }
+}
+
 /** The deed of a leg, as the week keeps it; undefined for one that is only time. */
 export function deedOf(leg: Leg): Choice | undefined {
   switch (leg.kind) {
@@ -150,6 +182,7 @@ export function deedOf(leg: Leg): Choice | undefined {
 const ASTRAY = 4;
 /** How long a deed took, by what was done; one that came to nothing, for the sea or for a ship lying there, no longer than it took to look at it. */
 export function deedTook(c: Choice, done: Pick<DayLog, "raid" | "night" | "outcome" | "how">): number {
+  if (done.outcome === "repaired") return 24;
   switch (c.kind) {
     case "beach": return LOOK[c.from];
     case "look": return HARBOUR;

@@ -10,7 +10,7 @@ import { type DistrictId } from "../exercise/week-bay.ts";
 import { BATTERY_NAMES, dayName, morningReport, reporter, weekReport, type Choice, type Settled } from "../exercise/week-day.ts";
 import { carryOn, sendIn, settleUp, type Stopped } from "../exercise/week-carry.ts";
 import { daylight, endOf, lightAt, timeWords, type Leg } from "../exercise/week-hours.ts";
-import { advised, deedOf, lay, reckon, rub, whereNow, type Plan, type Reckoned } from "../exercise/week-legs.ts";
+import { advised, deedOf, lay, layAims, reckon, RESTED, rub, whereNow, type Plan, type Reckoned } from "../exercise/week-legs.ts";
 import { beforeTheyGo, hintWords, homeWords, legHours, legWords, offersAnywhere, offersAt, shipWords, weekday, whyWords } from "../exercise/week-plan-words.ts";
 import { stripOf, type Strip } from "../exercise/week-strip.ts";
 import { isStormed } from "../exercise/storming.ts";
@@ -108,7 +108,7 @@ function stopped(flow: WeekFlow, s: Stopped, before: string[] = []): FlowResult 
   if (s.why === "over") return { lines: [...before, ...overLines(week)], then: MENU };
   if (s.why !== "ask") return { lines: [...before, ...standing(flow)] };
   // What cannot be done at all is told, and is not asked.
-  const first = reckon(week).legs[0]!, not = first.why.filter((w) => w === "sea" || w === "hands" || w === "down");
+  const first = reckon(week).legs[0]!, not = first.why.filter((w) => w === "sea" || w === "hands" || w === "down" || w === "spent");
   if (not.length) { week.hours!.told = [...(week.hours!.told ?? []), ...whyWords(week, { ...first, why: not }).filter((w) => w.wrong).map((w) => w.words)]; return { lines: [...before, ...standing(flow)] }; }
   flow.asking = deedOf(s.leg) as Going; const told = week.hours!.told ?? [];
   return { lines: [...before, "", ...(told.length ? [...paras(told), ""] : []), dateLine(week), ...questionLines(questionOf(flow)!)] };
@@ -130,32 +130,20 @@ function layOff(flow: WeekFlow, legs: Leg[], before?: number): FlowResult {
   if (said.length) (h.told ??= []).push(...said);
   return altered(flow, said);
 }
-/** What was settled at the council, laid off after whatever stands already: each thing at an hour that suits it. */
-function settledLaid(flow: WeekFlow): void {
-  const { week } = flow;
-  for (const c of week.plan?.aims ?? []) {
-    const leg: Leg | null = c.kind === "offing" ? { kind: "sail", to: "offing" } : c.kind === "show" ? { kind: "show", district: c.district } : c.kind === "look" ? { kind: "harbour", district: c.district, harbour: c.harbour } : c.kind === "raid" ? { kind: "land", district: c.district, battery: c.battery } : c.kind === "take" ? { kind: "boats", district: c.district, temptation: c.temptation } : null;
-    if (!leg) continue; if (leg.kind === "sail") { lay(week, leg); continue; }
-    const d = (leg as { district: DistrictId }).district; if (reckon(week).ends.station !== d) lay(week, { kind: "sail", to: d });
-    const at = reckon(week).ends.at, dark = leg.kind === "land" || leg.kind === "boats"; if (dark ? daylight(week, at + 0.5) > 0 : daylight(week, at) < 0.5) lay(week, { kind: "wait", until: dark ? "dark" : "light" });
-    lay(week, leg);
-  }
-}
-
 /** Nothing has come of what he said, and he is told why. */
 function aside(flow: WeekFlow, words: string): FlowResult { flow.reply = words.replace(/^\((.*)\)$/s, "$1"); return { lines: ["", ...wrap(words)] }; }
 /** What wants putting before a leg, at a word, for what is wrong with it. */
 function mendOf(r: Reckoned, n: number): { label: string; line: string } | undefined {
   const has = (...w: Reckoned["why"]) => w.some((x) => r.why.includes(x));
   return has("daylight", "dusk") ? { label: "Wait for the dark first", line: `wait till dark before ${n}` } : has("too-dark") ? { label: "Wait for daylight first", line: `wait till daylight before ${n}` }
-    : has("no-water", "boats-dry") ? { label: "Wait for the tide first", line: `wait till the tide serves before ${n}` } : has("moon") ? { label: "Wait for the moon to set first", line: `wait till the moon is down before ${n}` } : undefined;
+    : has("no-water", "boats-dry") ? { label: "Wait for the tide first", line: `wait till the tide serves before ${n}` } : has("spent") ? { label: "Let them sleep first", line: `wait for ${RESTED} hours before ${n}` } : has("moon") ? { label: "Wait for the moon to set first", line: `wait till the moon is down before ${n}` } : undefined;
 }
 
 /** One line typed in a week by hours. */
 export function planLine(flow: WeekFlow, said: string): FlowResult {
   delete flow.reply;
   const { week } = flow, h = week.hours!, line = said.trim().toLowerCase().replace(/[.!]$/, ""), k = /^\d+$/.test(line) ? Number(line) : 0; delete flow.offered;
-  if (flow.sitting) { const was = week.plan, r = councilLine(flow, said); if (!r.over && !flow.sitting && week.plan && week.plan !== was) { settledLaid(flow); return { lines: [...r.lines.slice(0, -1), ...altered(flow).lines] }; } return { lines: r.over ? [...r.lines, ...standing(flow)] : r.lines }; }
+  if (flow.sitting) { const was = week.plan, r = councilLine(flow, said); if (!r.over && !flow.sitting && week.plan && week.plan !== was) { layAims(week, week.plan.aims); return { lines: [...r.lines.slice(0, -1), ...altered(flow).lines] }; } return { lines: r.over ? [...r.lines, ...standing(flow)] : r.lines }; }
   if (flow.boats) { const r = boatsLine(flow, said); return r.done ? sent(flow, r.done.choice as Going, r.done.settled, r.lines) : { lines: r.over ? [...r.lines, ...standing(flow)] : r.lines }; }
   if (flow.asking) {
     const ways = waysOf(flow), c = flow.asking, yes = replyOffline(line), way = k ? ways[k - 1]?.way : /^play\b/.test(line) ? "play" : /^settle\b/.test(line) ? "settle" : /^(leave|chance)\b/.test(line) ? "chance" : /^(stand off|wait)\b/.test(line) ? "dark" : /^(go in|all the same)\b/.test(line) ? "anyway" : /^(back|chart|not yet)\b/.test(line) || yes === "no" ? "back" : yes === "yes" && ways[0]!.way === "settle" ? "settle" : undefined;
@@ -172,6 +160,7 @@ export function planLine(flow: WeekFlow, said: string): FlowResult {
   if (k && k <= n) { flow.at = chart.places[k - 1]!.id; return { lines: thereLines(flow, flow.at) }; }
   if (k) { const o = offersAnywhere(week, plan)[k - n - 1]; return o ? layOff(flow, [o.leg]) : { lines: footer(week) }; }
   if (/\b(council|officers)\b/.test(line)) { delete flow.at; return { lines: callable(week) ? callCouncil(flow) : wrap("(The officers have gone to their duties. They can be called again tomorrow.)") }; }
+  if (!line) return { lines: standing(flow) };
   const o = readPlan(week, chart, said, plan);
   if (!o) return aside(flow, "(That was not understood. A leg may be put in your own words: sail to Bréhat, look at the landing, wait till dark, land for 3 hours, 2 till 9 pm, rub out 3, home.)");
   switch (o.do) {

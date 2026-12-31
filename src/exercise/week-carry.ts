@@ -32,7 +32,8 @@ function morning(week: Week): void {
 /** The hours told off until then. Every morning that comes in them is turned. `woken`: asked at each of them, and it stops there if it says so. */
 function pass(week: Week, until: number, woken: (at: number) => boolean = () => false): boolean {
   const h = week.hours!;
-  for (let next = eightOn(week.day + 1); next <= until; next = eightOn(week.day + 1)) { h.at = next; morning(week); if (woken(next) && next < until) return false; }
+  // No morning is turned after the last: she is wanted that evening, and what is left is the way home.
+  for (let next = eightOn(week.day + 1); next <= until && week.day <= weekDays(week); next = eightOn(week.day + 1)) { h.at = next; morning(week); if (woken(next) && next < until) return false; }
   h.at = Math.max(h.at, until); return true;
 }
 
@@ -40,7 +41,7 @@ function pass(week: Week, until: number, woken: (at: number) => boolean = () => 
 function sails(week: Week, to: Station, by = 0): { arrived: boolean; passage: Passage } {
   const h = week.hours!, from = whereNow(week), end = stationAt(to), p = from === end ? { nm: 0, course: 0, hours: 0, beating: false } : passageFrom(from, end, week.weather[week.day - 1]!);
   const arrives = Math.max(h.at + p.hours, by), next = eightOn(dayOf(h.at) + 1);
-  if (arrives <= next) { h.at = arrives; week.station = to; delete h.here; if (arrives === next) morning(week); return { arrived: true, passage: p }; }
+  if (arrives <= next || week.day > weekDays(week)) { h.at = arrives; week.station = to; delete h.here; if (arrives === next && week.day <= weekDays(week)) morning(week); return { arrived: true, passage: p }; }
   const part = (next - h.at) / (arrives - h.at);
   h.here = { lat: from.lat + (end.lat - from.lat) * part, lon: from.lon + (end.lon - from.lon) * part }; week.station = "offing"; h.at = next; morning(week);
   return { arrived: false, passage: p };
@@ -74,14 +75,16 @@ export function carryOn(week: Week, does: (c: Choice) => unknown): Stopped {
   settleUp(week);
   for (;;) {
     const leg = h.legs[0];
-    if (!leg) return h.at >= endOf(week) ? goesHome(week) : { why: "done" };
+    // The hour at which she is wanted comes before whatever else is laid off, though he has let it go by.
+    if (h.at >= endOf(week)) { if (leg && leg.kind !== "home") tell(week, "Master: They're looking for us at the cove by now, sir. I've put her head for it."); return goesHome(week); }
+    if (!leg) return { why: "done" };
     switch (leg.kind) {
       case "sail": {
         const { arrived } = sails(week, leg.to, leg.by); if (arrived) { h.legs.shift(); known = faults(reckon(week)); tell(week, arrivedWords(week, leg.to)); } else if (spoiled()) return { why: "wind" };
         break;
       }
       case "wait": {
-        const until = waitEnds(week, leg.until, h.at, week.station), began = h.at; if (!pass(week, until, spoiled)) return { why: "wind" };
+        const until = Math.min(endOf(week), waitEnds(week, leg.until, h.at, week.station)), began = h.at; if (!pass(week, until, spoiled)) return { why: "wind" };
         h.legs.shift(); known = faults(reckon(week)); if (until > began + 0.25) tell(week, `Master: It's ${hourWords(week, h.at)}, sir${WAITED[typeof leg.until === "object" ? "hour" : leg.until]}`);
         break;
       }

@@ -4,7 +4,7 @@ import { passage } from "../../src/exercise/week-bay.ts";
 import { carryOn, sendIn } from "../../src/exercise/week-carry.ts";
 import { reportDay } from "../../src/exercise/week-day.ts";
 import { clockOf, daylight, eightOn, endOf, nightOn, type Leg } from "../../src/exercise/week-hours.ts";
-import { faults, landingTakes, lay, reckon, rub } from "../../src/exercise/week-legs.ts";
+import { faults, landingTakes, lay, layAims, reckon, rub } from "../../src/exercise/week-legs.ts";
 import { royalistsOf } from "../../src/exercise/royalists.ts";
 import { createWeek, type DayWeather, type Week } from "../../src/exercise/week.ts";
 
@@ -72,11 +72,24 @@ describe("the plan carried out", () => {
     const w = week(); lay(w, { kind: "home" }); expect(carryOn(w, does(w)).why).toBe("over"); expect(w.hours).toMatchObject({ at: endOf(w), back: { from: "offing", late: false } }); expect(w.day).toBe(8); expect(w.log.length).toBe(7);
     const late = week([], { station: "brehat" }); late.day = 8; late.hours!.at = endOf(late) - 1; expect(carryOn(late, does(late)).why).toBe("done"); lay(late, { kind: "home" }); expect(carryOn(late, does(late)).why).toBe("over"); expect(late.hours!.back!.late).toBe(true);
   });
+  it("sends her home when she is wanted, whatever else is laid off, and turns no morning after the last", () => {
+    for (const legs of [[{ kind: "wait", until: { at: 400 } }], [{ kind: "sail", to: "brehat" }, { kind: "wait", until: { at: 400 } }, QUAY]] as Leg[][]) {
+      const w = week([], { station: "frehel" }); w.day = 7; w.hours!.at = eightOn(7) + 2; w.hours!.legs = legs; expect(carryOn(w, does(w)).why).toBe("over"); expect(w.hours!.back!.late).toBe(true); expect(w.hours!.at).toBeLessThan(endOf(w) + 24); expect(w.day).toBe(8);
+    }
+  });
+  it("lays off what was settled at late hours of the night, and off again before the first light", () => {
+    const w = week(); layAims(w, [{ kind: "look", district: "saint-quay", harbour: "binic" }, { kind: "raid", district: "saint-quay", battery: "saint-quay" }]); const { legs } = reckon(w), land = legs.at(-1)!;
+    expect(legs.map((l) => l.leg.kind)).toEqual(["sail", "wait", "harbour", "wait", "land"]); expect(clockOf(land.from)).toBeGreaterThan(21); expect(land.why).not.toContain("light-back"); expect(land.why).not.toContain("daylight"); expect(faults(reckon(w))).toEqual([]);
+  });
   it("is a disaster by daylight, and is told as one", () => {
     let beaten = 0, hit = 0; const N = 60;
     for (let seed = 1; seed <= N; seed++) { const w = createWeek(seed, 28, { hours: true, royalists: royalistsOf(120) }); w.weather = w.weather.map(() => WSW); w.station = "saint-quay"; w.hours!.at = 9; lay(w, QUAY); expect(carryOn(w, does(w)).why).toBe("ask"); sendIn(w, () => reportDay(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" }));
       const l = w.log[0]!; if (l.outcome === "beaten-off") beaten++; expect(l.words).toContain("by daylight"); hit += 120 - w.royalists!.fit + w.killed + w.wounded; }
     expect(beaten / N).toBeGreaterThan(0.75); expect(hit / N).toBeGreaterThan(30);
+  });
+  it("does not send the same men again until they have slept", () => {
+    const w = week([], { station: "saint-quay" }); w.hours!.at = 18; w.hours!.legs = [{ ...QUAY, allow: 4 } as Leg, { ...QUAY } as Leg, { kind: "wait", until: { at: 44 } }, { ...QUAY } as Leg]; expect(reckon(w).legs.map((l) => l.why.includes("spent"))).toEqual([false, true, false, false]);
+    w.hours!.legs = [QUAY]; carryOn(w, does(w)); sendIn(w, () => reportDay(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" })); w.targets["saint-quay"] = "standing"; w.killed = 0; w.hours!.legs = [QUAY]; expect(reckon(w).legs[0]!.why).toContain("spent"); w.hours!.at += 12; expect(reckon(w).legs[0]!.why).not.toContain("spent");
   });
   it("throws other dice for the second thing done in a day", () => {
     const w = week([EAST], { station: "saint-quay" }); w.hours!.at = clockOf(18.5); lay(w, QUAY); carryOn(w, does(w)); sendIn(w, () => reportDay(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" }));

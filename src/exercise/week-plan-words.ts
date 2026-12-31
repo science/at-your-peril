@@ -67,6 +67,7 @@ export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boole
     "too-dark": () => r.leg.kind === "show" ? `${one}: They'd not see us at that hour, sir.` : `${one}: There'd be nothing to be seen at that hour, sir. We'd want daylight for it.`,
     sea: () => `Master: No boat can land on this coast in today's wind, sir.`,
     hands: () => `${one}: We've not the hands to land a party, sir, and work the ship as well.`,
+    spent: () => `${one}: They'll have been up all of one night by then, sir, and pulling or marching the most of it. I'd not send them again until they've slept.`,
     down: () => `${one}: There's nothing left there to land for, sir.`,
     "no-water": () => `Master: The boats would take the ground a quarter of a mile from the shore at that hour, sir.`,
     "boats-dry": () => `Master: They'd find the boats high and dry when they came back to them, sir.`,

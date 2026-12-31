@@ -37,6 +37,7 @@ describe("stranded at the landing's end", () => {
     const week = c.service!.week!;
     expect(week.day).toBe(2);
     expect(week.log[0]).toMatchObject({ day: 1, outcome: "repaired" });
+    expect(week.hours!.at).toBe(32);
     expect(c.service!.evening).toMatch(/holed/);
   });
 

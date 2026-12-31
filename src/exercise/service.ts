@@ -11,6 +11,7 @@ import { createWeek, type Choice, type Week } from "./week.ts";
 import { districtOf } from "./week-bay.ts";
 import { hoursWords } from "./week-chart.ts";
 import { clock } from "./cutting-words.ts";
+import { settleUp } from "./week-carry.ts";
 import { anchoragePlayed, endDay, homewardAtLast, NO_LANDING_FORCE, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
 import { raise } from "./week-attention.ts";
 import { lastDeed } from "./week-three.ts";
@@ -47,7 +48,7 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
     return nightNotUsed(c, date, !!night.goldLost);
   }
   if (stranded && !stranded.floats) return wrecked(c);
-  const week = createWeek(seed, date, { three: true });
+  const week = createWeek(seed, date, { hours: true });
   const out: Career = { ...structuredClone(c), service: { ...c.service, part: "week", landed: ended, week, landingNight: date } };
   if (!stranded) return out;
   hazarded(out, stranded, "landing");
@@ -55,6 +56,7 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
   const off = `Master: She came off on the morning flood, sir, ${stranded.seen ? "in plain sight of the shore" : "before first light"}.`;
   if (stranded.rock) {
     endDay(week, { kind: "offing" }, "reported", "repaired", "She was holed forward on the rock, sir. We lay in the offing while the carpenter got a sheet of lead over it, and the pumps kept her.");
+    settleUp(week);
     out.service!.evening = `${off} She was holed forward on the rock: the carpenter will want the day.`;
   } else out.service!.evening = off;
   return out;
@@ -78,7 +80,7 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
     return shipLost({ ...out, service }, "channel");
   }
   if (night.landed) {
-    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { three: true, royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
+    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { hours: true, royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
     if (night.seen && night.afloat) out.service.week!.afloat = true;
     out.service.week!.killed += night.killed ?? 0; out.service.week!.wounded += night.wounded ?? 0;
     return night.shelled ? firedOn(out, night) : out;
