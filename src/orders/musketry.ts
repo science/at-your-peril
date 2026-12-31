@@ -5,6 +5,7 @@
  */
 import { Rng } from "../core/rng.ts";
 import { billFor } from "../crew/quarter-bill.ts";
+import { gunsWait } from "./boarding.ts";
 import { casualtiesOf, noteStruck } from "./damage.ts";
 import { armedEnemy } from "./enemies.ts";
 import { menAway } from "./parties.ts";
@@ -40,11 +41,19 @@ function onDeck(v: Vessel): [string, number][] {
 const muskets = (v: Vessel): number => onDeck(v).find(([id]) => id === "marines")?.[1] ?? 0;
 const hasOpened = (world: World, v: Vessel): boolean => !!v.guns && (!!v.guns.fire || !!v.guns.broadside || (v.guns.lastFired !== undefined && world.t - v.guns.lastFired < STILL));
 
+/** Men at a rope or an axe stand up to do it: this share of the hits is among them, and each puts the work back so long (s). ESTIMATES (the plan). */
+const AT_ROPES = 0.25, PUT_BACK = 10;
+/** One of this ship's people is hit: it may be a man at a rope. */
+export function hitAtRopes(world: World, v: Vessel, dice: Rng): void {
+  const at = world.holds?.work.filter((w) => w.by === v.id) ?? [];
+  if (at.length && dice.next() < AT_ROPES) for (const w of at) w.next += PUT_BACK;
+}
+
 export interface Musketry { dice: Rng; opened: Record<string, true> }
 
 /** One step of it: told to our ship, the marines' opening and theirs. */
 export function stepMusketry(world: World, dt: number): GameEvent[] {
-  if (!world.boarding || world.sailedOnly || world.forecast || Math.floor(world.t / EVERY) === Math.floor((world.t - dt) / EVERY)) return [];
+  if (!world.boarding || world.sailedOnly || gunsWait(world) || world.forecast || Math.floor(world.t / EVERY) === Math.floor((world.t - dt) / EVERY)) return [];
   const told: GameEvent[] = [], me = world.ships[0]!;
   for (const v of world.ships) {
     if (v.cls.boat || !hasOpened(world, v) || v.rulings?.beaten || !atQuarters(world, v)) continue;
@@ -64,6 +73,7 @@ export function stepMusketry(world: World, dt: number): GameEvent[] {
       const [id] = who[st.dice.weighted(who.map(([, men]) => men))]!, r = casualtiesOf(near.o);
       r.out[id] = (r.out[id] ?? 0) + 1;
       noteStruck(world, near.o, 1);
+      hitAtRopes(world, near.o, st.dice);
     }
   }
   return told;

@@ -2,12 +2,12 @@
 import { describe, expect, it } from "vitest";
 import { boardingWords } from "../../src/present/boarding-words.ts";
 import { boardersLevel } from "../../src/cli/boarders-level.ts";
-import { bandState, boardingCost, callBand, CLOSES_S, counsel, cutClear, fighting, grapeAt, hurtThere, post, pressedAt, rally, sendBand, stepBoarding, strikeToHer, marinesAloft } from "../../src/orders/boarding.ts";
+import { bandState, boardingCost, callBand, CLOSES_S, counsel, cutClear, fighting, grapeAt, hurtThere, post, pressedAt, rally, sendBand, strikeToHer, marinesAloft } from "../../src/orders/boarding.ts";
 import { partyBy, sideIn } from "../../src/orders/deck-fight.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
-import type { World } from "../../src/orders/world.ts";
+import { stepWorld, type World } from "../../src/orders/world.ts";
 
-const run = (w: World, seconds: number): GameEvent[] => { const out: GameEvent[] = []; for (let i = 0; i < seconds * 2; i++) { w.t += 0.5; out.push(...stepBoarding(w, 0.5)); } return out; };
+const run = (w: World, seconds: number): GameEvent[] => { const out: GameEvent[] = []; for (let i = 0; i < seconds * 2; i++) out.push(...stepWorld(w)); return out; };
 /** Her guns are silent, so that nothing befalls the party while it is called. */
 const quiet = (w: World) => { for (const g of w.handToHand!.fight.guns) if (g.side === "hers") g.ready = Infinity; return w; };
 const parties = (w: World, side: string) => w.handToHand!.fight.parties.filter((p) => p.side === side && !p.gone);
@@ -179,7 +179,7 @@ describe("after a beaten rush", () => {
   });
 
   it("says a lull once, and is silent while it is of the same mind", () => {
-    const w = quiet(boardersLevel(1)); for (const g of w.handToHand!.fight.guns) g.ready = Infinity;
+    const w = quiet(boardersLevel(1)); w.handToHand!.fight.cuts = "not"; for (const g of w.handToHand!.fight.guns) g.ready = Infinity;
     const lulls = run(w, 900).filter((e) => e.data?.what === "lull");
     expect(lulls.length).toBeLessThan(3);
   });
@@ -187,7 +187,7 @@ describe("after a beaten rush", () => {
   it("goes back to the great guns when she is thirty metres off, with the people each has left, and is not over yet", () => {
     const w = quiet(boardersLevel(1)), b = w.handToHand!, down = b.fight.decks.hers.down;
     cutClear(w);
-    const said = run(w, 200).map((e) => e.data?.what);
+    const said = run(w, 420).map((e) => e.data?.what); // two lashings and the yards to cut, and then she draws off
     expect(said).toContain("guns");
     expect([b.ended, w.sailedOnly, fighting(w)]).toEqual([undefined, undefined, false]);
     const v = w.ships.find((x) => x.id === "hermine")!;
@@ -198,7 +198,7 @@ describe("after a beaten rush", () => {
 
   it("is over when she strikes to the guns, or has got away", () => {
     for (const how of ["struck", "parted"] as const) {
-      const w = quiet(boardersLevel(1)), b = w.handToHand!; cutClear(w); run(w, 200);
+      const w = quiet(boardersLevel(1)), b = w.handToHand!; cutClear(w); run(w, 420);
       const v = w.ships.find((x) => x.id === "hermine")!;
       if (how === "struck") v.rulings!.beaten = { t: w.t, why: "men" }; else v.ship.x += 4000;
       run(w, 1);

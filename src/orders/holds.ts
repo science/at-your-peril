@@ -72,8 +72,9 @@ export interface Work {
   /** Where the men are, on their own deck: they stand up to do it. */
   at: PlaceOn[];
   lash?: Pick<Hold, "onA" | "onB" | "length"> & { bowsprit?: string; mast?: Mast };
-  /** Cutting: the hold in hand. */
+  /** Cutting: the hold in hand; and whether they leave off when it is through. */
   hold?: number;
+  one?: true;
 }
 
 export interface Holds {
@@ -457,6 +458,22 @@ const TAUT = 0.3;
 /** A lashing reaches this far from a mast to a bowsprit (m): two turns of its own length. */
 const MOST_TO_MAST = 2 * LASHING.length;
 
+/** So many lashings already passed, where the sides are nearest: for a level that begins with the ships fast (boarding-ropes.ts). */
+export function lashNow(world: World, by: Vessel, other: Vessel, n: number): void {
+  const hs = holdsIn(world);
+  for (const r of reaches(by, other).sort((p, q) => p.far - q.far).slice(0, n)) {
+    const q = worldToBody(other.ship, r.at), length = Math.max(TAUT, r.far);
+    hs.list.push({ id: hs.next++, kind: "lashing", a: by.id, b: other.id, onA: [r.x, r.y], onB: [q.x, q.y], length, strength: LASHING.strength, stiffness: LASHING.strength / (NEW_ROPE_STRETCH * Math.max(LASHING.length, length)), since: world.t, strain: 0, peak: 0 });
+  }
+}
+
+/** One hold, and no other, cut by this ship's people. */
+export function cutOne(world: World, by: Vessel, h: Hold): void {
+  const hs = holdsIn(world);
+  if (hs.work.some((w) => w.by === by.id && w.what === "cut")) return;
+  hs.work.push({ by: by.id, other: h.a === by.id ? h.b : h.a, what: "cut", next: world.t + CUTTING[h.kind], hold: h.id, at: [whereOf(by, h)], one: true });
+}
+
 /** Where their sides touch, if not at one of the three places. */
 function touchingPlace(world: World, by: Vessel, other: Vessel): { x: number; y: number; at: { x: number; y: number }; far: number } | null {
   const t = Object.values(world.solids?.touching ?? {}).find((x) => (x.a === by.id && x.b === other.id) || (x.b === by.id && x.a === other.id));
@@ -522,6 +539,7 @@ function stepWork(world: World, hs: Holds): Told[] {
       if (h) { if (h.press) { h.press.hooked = false; meetingOf(hs, h).hooks = false; } else hs.list = hs.list.filter((x) => x !== h); }
       const left = holdsOf(world, by.id, other.id).filter(holding);
       if (!left.length) { done(); say(w, "HoldsCut", 2, {}); continue; }
+      if (w.one) { done(); continue; }
       const next = nextToCut(left);
       w.hold = next.id; w.next = t + CUTTING[next.kind]; w.at = [whereOf(by, next)];
     }

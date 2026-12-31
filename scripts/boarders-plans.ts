@@ -4,7 +4,7 @@
  *   npx tsx scripts/boarders-plans.ts [--seeds 60] [--repel] [--only words]     --repel: the French brig boards us (B2); --only: the plans whose names have those words
  */
 import { boardersLevel } from "../src/cli/boarders-level.ts";
-import { bandState, callBand, cutClear, rally, wholeCost, grapeAt, keepFast, lieDown, marinesAloft, musketsAt, overThere, post, pressedAt, recallAll, seenIn, sendBand, stepBoarding, toSend } from "../src/orders/boarding.ts";
+import { bandState, callBand, cutClear, rally, wholeCost, grapeAt, keepFast, lieDown, marinesAloft, musketsAt, overThere, post, pressedAt, recallAll, seenIn, sendBand, toSend } from "../src/orders/boarding.ts";
 import { partyBy } from "../src/orders/deck-fight.ts";
 import { createCaptain } from "../src/orders/captain.ts";
 import { ours, stepWorld, type World } from "../src/orders/world.ts";
@@ -73,7 +73,7 @@ for (const [name, plan] of Object.entries(repel ? REPEL : PLANS)) {
   const ends: Record<string, number> = {}; let killed = 0, down = 0, hers = 0, mins = 0, taken = 0, beaten = 0, eager = 0, followed = 0, atGuns = 0;
   for (let seed = 1; seed <= seeds; seed++) {
     const w = boardersLevel(seed, repel ? { repel } : {}), kept: Record<string, number> = {}, t0 = w.t; let over = 0, broke = false, his = false, came = false;
-    for (let s = 0; s < 2400 && !w.handToHand!.ended && w.handToHand!.guns === undefined; s++) { plan(w, s, kept); for (let j = 0; j < 2; j++) { w.t += 0.5; came = stepBoarding(w, 0.5).some((e) => e.data?.what === "they-come") || came; }
+    for (let s = 0; s < 3600 && !w.handToHand!.ended && w.handToHand!.guns === undefined; s++) { plan(w, s, kept); for (let j = 0; j < 2; j++) { came = stepWorld(w).some((e) => e.data?.what === "they-come") || came; }
       const f = w.handToHand!; broke ||= !!(partyBy(f.fight, "first")?.broken || partyBy(f.fight, "second")?.broken); his ||= f.follows !== undefined; over = Math.max(over, overThere(w.handToHand!.fight)); }
     if (w.handToHand!.guns !== undefined) { byTheGuns(w); atGuns++; }
     if (broke) beaten++; if (his) eager++; if (broke && came) followed++;

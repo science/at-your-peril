@@ -679,6 +679,8 @@ The record's 15 to 30 minutes lies between the two, as it would if ships lay fas
 
 **So the rules of the join are these.** Whoever wants to be clear cuts, and fills: if she lies to leeward she bears away fifty degrees, if to windward she holds her course. The *Hermine*, when it is she who is boarded, wants to be clear, and fills as soon as nothing holds her. When she boards us she wants to stay. If her ropes part she throws her grapnels again, till she has had enough. Then she cuts and fills. With the sides touching and nothing made fast, men can still cross. They cannot when there is a metre and a half between the ships (ESTIMATE: what a man will jump from a rail with a cutlass in his hand). At three metres the ships are apart, as written above.
 
+**A rule changed after the first look, and why** (2026-12-31). The join as first built left two fights of four fast after 90 minutes, with a hundred French aboard the *Hermine* and nobody at the last lashing. It was made fast on her quarterdeck, and they were all in her waist. B1 lets only those who *stand by* a lashing cut it, and never needed more, because its dice for the swell parted the rest. Those dice are gone. So: her officers send hands to a rope wherever it is made fast, so long as nobody of ours holds that part of her deck, and in the same way a hand to her wheel. The rate is the one written for B1, 0.1 a minute, and three tenths of it under our muskets. This was found by looking at fights that would not end, and it is a rule about what men would do, and no figure is moved.
+
 **To be measured:** how long the ships stay fast with nobody cutting; then the plans above, with the whole world stepped.
 
 ## Steps

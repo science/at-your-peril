@@ -79,7 +79,8 @@ import { arrivedEarly } from "./channel-way.ts";
 import { staysOut } from "./channel-lie-outside.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
 import type { Sortie } from "./sortie.ts";
-import { fastTo, stepBoarding, type HandToHand } from "./boarding.ts";
+import { fastTo, gunsWait, stepBoarding, type HandToHand } from "./boarding.ts";
+import { toldByTheFight } from "./boarding-ropes.ts";
 import { stepSortie } from "./sortie-watch.ts";
 import type { NightFleet } from "./night-fleet.ts";
 import type { NightHunter } from "./night-hunter.ts";
@@ -893,8 +894,8 @@ export function stepWorld(world: World): GameEvent[] {
   }
   if (world.cabin) events.push(...stepCabin(world));
   if (me.aloft) events.push(...stepAloft(world));
-  if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev, met)));
-  if (met) events.push(...met.events.filter((x) => x.to.includes(me.id)).map((x) => x.event));
+  if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev, met)).filter((e) => !toldByTheFight(world, e)));
+  if (met) events.push(...met.events.filter((x) => x.to.includes(me.id) && !toldByTheFight(world, x.event)).map((x) => x.event));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.
   if (!world.forecast) for (const v of world.ships) {
     if (v.known && !knownDue(world, DT)) continue;
@@ -946,7 +947,8 @@ export function stepWorld(world: World): GameEvent[] {
   // Made fast: the master's work on her (her speed, her course) ends now, in the step that says "Fast", so
   // that what he gives back is told with it and the game stops once, not again a step later (the-con.md, C1).
   if (events.some((e) => e.type === "Fast")) { followStation(world, me); followCourse(world, me); }
-  if (!world.sailedOnly) {
+  const noGuns = world.sailedOnly || gunsWait(world); // boarded or boarding, the guns of both are the deck fight's (boarding.ts)
+  if (!noGuns) {
     events.push(...stepQuarters(world, me));
     events.push(...stepGuns(world, me));
     events.push(...stepFiring(world, me));
@@ -959,15 +961,15 @@ export function stepWorld(world: World): GameEvent[] {
   if (events.some((e) => e.type === "ShotsFired" || e.type === "SignalGunFired")) world.lastGun = { t, x: me.ship.x, y: me.ship.y };
   events.push(...stepRepairs(world, me));
   // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
-  const aboard = new Map(others.map(({ v }) => [v.id, world.sailedOnly ? [] : [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
+  const aboard = new Map(others.map(({ v }) => [v.id, noGuns ? [] : [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
   if (met) for (const x of met.events) for (const id of x.to) if (id !== me.id) aboard.get(id)?.push(x.event);
   // A course set near the guns fired may take fire (T125): ours told, another ship's burns as she will.
-  if (!world.sailedOnly) {
+  if (!noGuns) {
     const fired = new Map([[me.id, gunsIn(events)], ...others.map(({ v }) => [v.id, gunsIn(aboard.get(v.id)!)] as [string, number])]);
     for (const e of coursesNearGuns(world, fired)) (e.data!.ship === me.id ? events : aboard.get(String(e.data!.ship)))?.push(e);
   }
   // Each shot's fall and strikes are told to the ship that fired it.
-  const shot = world.sailedOnly ? [] : stepShot(world, DT);
+  const shot = noGuns ? [] : stepShot(world, DT);
   // What arrives at our ship of the enemy's shot: its kind and where it was aimed (T106).
   watchEnemyFire(world, shot);
   // What each other vessel fired, as our deck could tell it (T161).
@@ -1007,7 +1009,7 @@ export function stepWorld(world: World): GameEvent[] {
   const burning = stepFires(world, DT);
   events.push(...burning.filter((e) => e.data?.ship === world.ships[0]!.id), ...watchHerFires(world, burning));
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).
-  if (!world.sailedOnly) events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
+  if (!noGuns) events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
   events.push(...stepMarkBearing(world));
   events.push(...stepBoatWork(world), ...landWhenAlongside(world));
   events.push(...stepBacking(world));

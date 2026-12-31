@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { fireAsTheyBear, setGunTarget } from "../../src/orders/firing.ts";
 import { runOut } from "../../src/orders/guns.ts";
-import { hitShare, MUSKET_REACH } from "../../src/orders/musketry.ts";
+import { Rng } from "../../src/core/rng.ts";
+import { hitAtRopes, hitShare, MUSKET_REACH } from "../../src/orders/musketry.ts";
 import { estimateWeatherliness } from "../../src/orders/orders.ts";
 import { beatToQuarters, clearingTime } from "../../src/orders/quarters.ts";
 import { addVessel, createWorld, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
@@ -30,6 +31,15 @@ function lying(gap: number, seconds: number, o: { boarding?: boolean; fire?: boo
 }
 
 describe("musketry between ships", () => {
+  it("puts back men who stand up at a rope or an axe ten seconds for each of them it hits, and one hit in four is among them", () => {
+    const { w } = lying(20, 1), v = w.ships[1]!;
+    w.holds = { list: [], work: [{ by: v.id, other: ours(w).id, what: "cut", next: 100, at: [] }], next: 1, met: {}, phase: {} };
+    const dice = new Rng(5); for (let i = 0; i < 400; i++) hitAtRopes(w, v, dice);
+    const back = w.holds.work[0]!.next - 100;
+    expect(back % 10).toBe(0); expect(back).toBeGreaterThan(700); expect(back).toBeLessThan(1300);
+    hitAtRopes(w, ours(w), dice); expect(w.holds.work[0]!.next - 100).toBe(back);
+  });
+
   it("hits three in the hundred at ten metres, half that at pistol shot, and next to nothing at half a musket shot", () => {
     expect(hitShare(5)).toBe(0.03); expect(hitShare(10)).toBe(0.03); expect(hitShare(45)).toBeCloseTo(0.015); expect(hitShare(MUSKET_REACH)).toBeCloseTo(0.005); expect(hitShare(MUSKET_REACH + 1)).toBe(0);
   });

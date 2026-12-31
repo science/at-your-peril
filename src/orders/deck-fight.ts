@@ -144,6 +144,8 @@ export interface DeckFight {
   ways: Way[];
   parties: Party[];
   guns: DeckGun[];
+  /** What holds the ships is seen to outside (boarding-ropes.ts): no dice for the lashings here, and `parting` is set there. */
+  roped?: true;
   /** The lashings that hold. */
   lashings: string[];
   lashing?: { side: Side; left: number };
@@ -186,7 +188,7 @@ export type FightEvent =
   | { type: "aloft"; side: Side; men: number }
   | { type: "from-aloft"; side: Side; men: number }
   | { type: "colours-down"; side: Side }
-  | { type: "lashing-parted"; lashing: string; left: number }
+  | { type: "lashing-parted"; lashing: string; left: number; /** Something else holds her yet. */ fast?: boolean }
   | { type: "lashed"; side: Side }
   | { type: "apart"; across: number }
   | { type: "over"; how: "carried" | "struck" | "parted"; side?: Side };
@@ -635,7 +637,7 @@ function melee(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
 
 function holdFast(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
   if (f.apart) { cutOff(f, ev); return; }
-  if (f.lashing) {
+  if (f.lashing && !f.roped) {
     f.lashing.left -= dt;
     if (f.lashing.left <= 0) { f.lashings.push(f.lashings.includes("fore") ? "after" : "fore"); ev.push({ type: "lashed", side: f.lashing.side }); delete f.lashing; delete f.parting; }
   }
@@ -644,7 +646,7 @@ function holdFast(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     if (f.axes <= 0) { delete f.axes; delete f.lashing; f.lashings = []; f.parting ??= PART.apartS; }
   }
   if (f.parting !== undefined) {
-    f.parting -= dt;
+    if (!f.roped) f.parting -= dt;
     if (f.parting > 0) return;
     f.apart = true;
     ev.push({ type: "apart", across: f.parties.reduce((n, p) => n + across(p), 0) });
@@ -660,6 +662,7 @@ function holdFast(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     cutOff(f, ev);
     return;
   }
+  if (f.roped) return;
   for (const id of [...f.lashings]) {
     const s: Spot = { deck: "hers", place: f.lashedAt?.[id] ?? (id === "fore" ? "waist" : "quarterdeck") }, cutting = f.cuts !== "not" && f.coded.includes("hers") && !boardsUs(f) && sideIn(f, "hers", s) >= PART.lashMen && sideIn(f, "ours", s) === 0;
     const covered = f.aim.ours?.muskets === s.place ? PART.covered : 1; // men cutting are what our muskets are told to fire at

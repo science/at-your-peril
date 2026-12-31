@@ -17,6 +17,8 @@ import {
   drawPlan, followers, FOLLOWS_S, gathersAt, planned, stepAttack, THEIR_BOARDERS, THEIR_SOLDIERS, type HerAttack,
 } from "./her-boarders.ts";
 import { GUNS_AT, gunsEnd, toTheGuns } from "./boarding-guns.ts";
+import { cutHer, holdHer, makeFast, stepRopes, type Ropes } from "./boarding-ropes.ts";
+import { gapBetween } from "./solids.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type World } from "./world.ts";
 
@@ -75,6 +77,8 @@ export interface HandToHand {
   guess: number;
   /** The boarders are being made up again: which party, when it is done, and who will lead. */
   rallies?: { id: Band; ready: number; leader: string };
+  /** Held by real ropes, the ships free to move (boarding-ropes.ts). Absent, she is held as she lies and her lashings are the fight's own dice. */
+  ropes?: Ropes;
   /** The ships are apart and at the great guns, since when. */
   guns?: number;
   ended?: { how: "carried" | "struck" | "parted" | "lost"; t: number };
@@ -425,8 +429,9 @@ export function marinesAloft(world: World, down = false): AloftAnswer {
 }
 
 /** "Keep her fast": another lashing passed. */
-export function keepFast(world: World): "passing" | "already" | "apart" | "enough" {
+export function keepFast(world: World): "passing" | "already" | "apart" | "enough" | "grapnels" {
   const b = world.handToHand;
+  if (b?.ropes && b.guns === undefined) return holdHer(world, b);
   if (!b || b.fight.apart) return "apart";
   if (b.fight.lashing) return "already";
   delete b.fight.axes;
@@ -441,7 +446,7 @@ export function cutClear(world: World): { how: "cutting" | "asks" | "apart"; ove
   const going = b.fight.parties.some((p) => p.side === "ours" && !p.gone && !!p.crossing);
   const hurt = hurtThere(b);
   if ((over || going || hurt) && b.told.leave === undefined) { b.told.leave = world.t; return { how: "asks", over, ...(hurt && !over && !going ? { hurt } : {}) }; }
-  b.fight.axes ??= PART.axes;
+  if (b.ropes) cutHer(world, b); else b.fight.axes ??= PART.axes;
   return { how: "cutting", over };
 }
 
@@ -522,16 +527,17 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
     else { const a = assess(b); tell({ what: "formed", ...(b.repels ? { repels: true, at: at ?? "waist" } : {}), band: id, men: p.men, guns: partyBy(f, "guns")?.men ?? 0, ...a, first: b.told.opinion === undefined }, 2, id === "first"); b.told.opinion = t; }
   }
   if (b.rallies) rallied(b, t, tell);
-  // Back from a beaten rush and given nothing to do, they get down out of the fire without being told.
+  // Back from a beaten rush, or having hung back from it, and given nothing to do, they get down out of the fire without being told.
   for (const p of f.parties) if (p.side === "ours" && (p.id === "first" || p.id === "second")) {
     const key = `idle:${p.id}`;
-    if (p.gone || p.lying || p.broken || p.crossing || p.task.kind !== "hold" || across(p) || (b.told[`home:${p.id}`] === undefined && b.attack?.beaten === undefined)) { delete b.told[key]; continue; }
+    if (p.gone || p.lying || p.broken || p.crossing || p.task.kind !== "hold" || across(p) || (b.told[`home:${p.id}`] === undefined && b.told[`hung:${p.id}`] === undefined && b.attack?.beaten === undefined)) { delete b.told[key]; continue; }
     if (t - (b.told[key] ??= t) >= IDLE_S) p.lying = true;
   }
-  if (b.closes) { closing(b, dt, tell); return out; }
+  if (b.closes) { closing(b, dt, tell); if (!b.closes) makeFast(world, b); return out; }
   herCaptain(world, b, tell);
   herPeople(b, tell);
   const rng = Rng.fromState(b.dice);
+  if (b.ropes) for (const e of stepRopes(world, b, dt, rng)) said(b, t, e, tell);
   for (const e of stepFight(f, dt, rng)) said(b, t, e, tell);
   b.dice = rng.getState();
   b.news = b.news.filter((n) => { if (t < n.at) return true; tell(n.data, n.significance, n.data.stop === true); return false; });
@@ -553,7 +559,7 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   }
   if (f.over && !b.ended) finish(world, b, tell);
   // Nobody of either is in the other, and there is water between them.
-  else if (f.apart && Math.abs(b.lies.y) >= GUNS_AT && !f.parties.some((p) => across(p) > 0)) { toTheGuns(world, b); tell({ what: "guns" }, 2, true); }
+  else if (f.apart && (b.ropes ? gapBetween(ours(world), world.ships.find((x) => x.id === b.enemy)!) : Math.abs(b.lies.y)) >= GUNS_AT && !f.parties.some((p) => across(p) > 0)) { toTheGuns(world, b); tell({ what: "guns" }, 2, true); }
   return out;
 }
 
@@ -607,16 +613,25 @@ function herPeople(b: HandToHand, tell: Tell): void {
   }
 }
 
+/** The level begins with the ships fast: she is laid against us once, and then both are free, with real ropes between them. */
+export function layFast(world: World): void {
+  lieAlongside(world, world.handToHand!, 0);
+  makeFast(world, world.handToHand!);
+}
+
+/** The fight is on deck, and the guns of both are the deck fight's: the ordinary gunnery waits till there is water between them. */
+export const gunsWait = (world: World): boolean => !!world.handToHand && world.handToHand.guns === undefined && !world.handToHand.ended;
+
 /** She lies where she lay while she is fast, and opens when she is clear. */
 function lieAlongside(world: World, b: HandToHand, dt: number): void {
   const me = ours(world), v = world.ships.find((x) => x.id === b.enemy);
-  if (!v) return;
+  if (!v || (b.ropes && !b.closes)) return;
   if (b.fight.apart && Math.abs(b.lies.y) < CLEAR) b.lies.y += Math.sign(b.lies.y || 1) * OPENS * dt;
   const c = b.closes, k = c ? c.left / c.whole : 0, h = (me.ship.heading * Math.PI) / 180, dh = b.lies.dh, x = b.lies.x + (c ? (c.from.x - b.lies.x) * k : 0), y = b.lies.y + (c ? (c.from.y - b.lies.y) * k : 0); // x ahead, y to starboard
   v.ship.x = me.ship.x + x * Math.sin(h) + y * Math.cos(h);
   v.ship.y = me.ship.y + x * Math.cos(h) - y * Math.sin(h);
   v.ship.heading = (me.ship.heading + dh + 360) % 360;
-  v.ship.u = me.ship.u; v.ship.v = me.ship.v;
+  v.ship.u = me.ship.u; v.ship.v = me.ship.v; v.ship.r = me.ship.r;
 }
 
 /** An event of the fight as it reaches the quarterdeck: what is near is seen, and what is at her far end is heard of. */
@@ -626,7 +641,7 @@ function said(b: HandToHand, t: number, e: FightEvent, tell: Tell): void {
   switch (e.type) {
     case "over-first": if (mine) tell({ what: "over-first", band, way: e.way, at: e.to.place }, 2); else tell({ what: "they-come", way: e.way, at: e.to.place, who: "first-lieutenant" }, 3, true); return;
     case "over-all": if (mine) tell({ what: "over-all", band, men: p!.men }, 1); return;
-    case "hang-back": if (!mine) tell({ what: "they-hang", at: e.party }, 1); else tell({ what: "hang-back", band, over: across(p!), leader: !!p!.leader?.up, bows: p!.at.place === "forecastle" || (p!.task.kind !== "home" && "to" in p!.task && p!.task.to.place === "forecastle") }, 2, true); return;
+    case "hang-back": if (!mine) tell({ what: "they-hang", at: e.party }, 1); else { b.told[`hung:${band}`] = t; tell({ what: "hang-back", band, over: across(p!), leader: !!p!.leader?.up, bows: p!.at.place === "forecastle" || (p!.task.kind !== "home" && "to" in p!.task && p!.task.to.place === "forecastle") }, 2, true); } return;
     case "contact": return;
     case "taken-place": {
       if (e.at.deck === "ours") return tell({ what: mine ? "cleared" : "lost-place", at: e.at.place }, 3, true);
@@ -654,7 +669,7 @@ function said(b: HandToHand, t: number, e: FightEvent, tell: Tell): void {
     case "aloft": if (e.side === "ours") tell({ what: "aloft" }, 1); return;
     case "from-aloft": if (e.side === "ours" && !f.apart) tell({ what: "from-aloft" }, 1); return;
     case "colours-down": if (e.side === "hers") tell({ what: "colours" }, 2); return;
-    case "lashing-parted": tell({ what: "lashing", left: e.left, over: overThere(f), aft: e.lashing === "after" }, 2, e.left === 0); return;
+    case "lashing-parted": tell({ what: "lashing", left: e.left, ...(e.fast ? { fast: true } : {}), over: overThere(f), aft: e.lashing === "after" }, 2, e.left === 0); return;
     case "lashed": tell({ what: "lashed" }, 1); return;
     case "apart": tell({ what: "apart", over: e.across }, 2, false); return;
     case "over": return;

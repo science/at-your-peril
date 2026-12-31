@@ -96,6 +96,7 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
       case "already": return say("They're passing one now, sir.");
       case "enough": return say("She's held by all we can put on her, sir.");
       case "apart": return say("She's out of our reach, sir.");
+      case "grapnels": return say("Grapnels, there! Haul her in, if they'll bite. She's not two boat's lengths off, sir.");
     }
     // falls through never
     case "cut-clear": {

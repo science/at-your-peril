@@ -10,7 +10,7 @@ import { PAR_TEMPER } from "../crew/company.ts";
 import { sparesBelow } from "../crew/bending.ts";
 import { crewCompany, crewQuality } from "../crew/enemy-company.ts";
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
-import { beginBoarding } from "../orders/boarding.ts";
+import { beginBoarding, layFast } from "../orders/boarding.ts";
 import { showColours } from "../orders/colours.ts";
 import type { LevelOrders } from "../orders/level-orders.ts";
 import { createOfficers } from "../orders/officers.ts";
@@ -44,19 +44,22 @@ export function boardersLevel(seed = 1, o: { repel?: true } = {}): World {
   world.damage = "real";
   for (const s of [me, v]) { beatToQuarters(world, s); s.quarters!.readyAt = START - 600; }
   me.quarters!.reported = true; me.quarters!.sailAsked = true;
-  world.sailedOnly = true; // the guns of both are the deck fight's (boarding.ts)
+  world.sailedOnly = true; // these ten minutes are only sailed
+  issueOrder(world, { kind: "heave-to" }, v); // she lies to as we do: with her topsails drawing she would tear loose in two minutes
   // The spare topsails are in the tops, and she has lain with her main topsail to the mast these ten minutes.
   me.ship.roused = Object.fromEntries(sparesBelow(me.cls, me.ship, me.crew.bending).map((id) => [id, true]));
   for (let i = 0; i < 1200; i++) stepWorld(world);
+  delete world.sailedOnly; world.boarding = true;
   world.t = START; me.quarters!.readyAt = v.quarters!.readyAt = START;
   delete world.reckoned;
   // The twenty minutes before: a dozen of ours down, and of hers from fifteen to thirty-five.
   const ourDown = Math.round(dice.range(8, 16)), herDown = Math.round(o.repel ? dice.range(20, 35) : dice.range(15, 35));
   world.handToHand = beginBoarding(world, {
-    enemy: v.id, careful: dice.next() < 0.6, ...(o.repel ? { repels: true as const, lies: { x: -10, y: -10, dh: 0 } } : { lies: { x: 10, y: 10, dh: 0 } }),
+    enemy: v.id, careful: dice.next() < 0.6, ...(o.repel ? { repels: true as const, lies: { x: -10, y: -9.3, dh: 0 } } : { lies: { x: 10, y: 9.3, dh: 0 } }),
     ours: { company: 121, down: ourDown, temper: PAR_TEMPER, beam: ALBATROSS.hull.beam },
     hers: { ...(o.repel ? HERS_BOARDING : HERS), down: herDown, temper: { ...PAR_TEMPER, quality: crewQuality(v.ship.crew) }, beam: ALBATROSS.hull.beam },
   });
+  if (!o.repel) layFast(world);
   const r = rulingsOf(me);
   r.real = true; r.killed = Math.round(ourDown / 3); r.wounded = ourDown - r.killed;
   world.aims = [o.repel ? "Keep the ship" : "Take the Hermine"];
