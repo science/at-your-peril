@@ -358,3 +358,25 @@ Two brigs of 400 tonnes, one lying stopped, twenty seeds each. The plan's figure
 - **Boats keep the rules they had,** and so do buoys and the hoy. A prize lashed alongside is not pushed off.
 - **Left out:** yards and stays catching, one bowsprit against another, heel and pitch, and a bow riding up on a low side.
 - **No layer in the god view.** It shows the ships where they lie, but not the blows or the harm.
+
+## B4's figures, written down before the first measure (2026-12-30)
+
+Written before anything was run, and before the odd-numbered cases were read for how long ships stayed together. "Source" means a figure from a book. Everything else is an ESTIMATE with its reason.
+
+### Shrouds that give
+
+- **How many, and how thick (source).** Steel's tables (*Rigging and Seamanship*, 1794, vol. 2), lower shrouds on each side: a ship of 951 tons, seven of 9 inches round; of 677 tons, seven of 8; of 450 and 400 tons, seven of 7; a sloop of 300 tons, six of 7. So the *Apollo* has seven of 9, the *Thames* class seven of 8, and the *Albatross* six of 7. The gun-brig, five of 6½, is an ESTIMATE carried down from these. So are the lugger, three of 5, and the chasse-marée, two of 4.
+- **How strong (source).** A fifth of the square of the circumference in tons, for plain rope, from the *Book of Allowances* quoted by Luce (*Seamanship*, 1868). Shrouds are cable-laid, and Luce gives plain to cable-laid as 8.7 to 6. So a 7-inch shroud parts at 67 kN, an 8-inch at 88, a 9-inch at 111.
+- **How far they stretch (source, with one step of reasoning).** The *Book of Allowances* again: hemp rope "stretches from one seventh to one fifth" before breaking, 17 in the hundred between them. But Steel has every pair of shrouds hove out by a windlass, before it is fitted, until it has gained one and a half times the length of its eye. For a brig that is about 2.4 m on 27, or 9 in the hundred, and it is gone before the shroud is set up. That leaves **8 in the hundred.** A modern test agrees: six samples of hemp rope, the strain measured on the rope itself, parted at a mean of 6.7 in the hundred, and the pull rose in a straight line up to then (Abdulla, Cunningham and Gillie, *Engineering Structures* 245, 2021, table 3).
+- **How it takes a bowsprit.** The spar pushes the shroud aside like a finger on a string, at the height where it lies. The push is worked out from the stretch. ESTIMATES: two shrouds take it together, for they stand about 0.6 m apart and the ratlines tie them; they are set up to a tenth of their strength; the rope takes up four tenths of critical damping, as the tow's hawser does.
+- **When they part,** the spar goes through between the others and is stopped by nothing more of that mast's.
+- **The bowsprit breaks by bending.** It is held at the stem and pushed where the shrouds are. Only the part of the push square to it bends it. Green fir breaks at about 53 N/mm² in small clear pieces; three fifths of that, 32, for a great spar, the same share as before. A push along the spar does nothing.
+
+### Holds
+
+- **A grapnel** parts at 30 kN and gives 1 m before it does (`hulk-drift-and-boarding.md`). A throw is made every 20 seconds from each end that can reach her. The chance that it holds is 0.6 close to and at the same speed, falling to nothing at 8 m or at one knot between the ships, as at the hoy. A dozen men haul in the slack at a quarter of a metre a second, with 3 kN.
+- **A lashing** is six parts of 5-inch hawser: 50 kN each by the same rule, seven tenths of that because they never share evenly, 210 kN in all. It is 3 m long and gives 17 in the hundred. It takes a minute, and needs her side within a metre, or a bowsprit over the rail.
+- **A bowsprit in shrouds** pushes and does not hold, unless its gear hooks. The chance is a half: a yard crosses it, and guys and stays run from it. Hooked, it holds until 31 kN, the strength of 4-inch rope, for a brig. Other ships go by the square of their beam.
+- **An anchor** may hook when a bow touches a side abreast of a mast's shrouds: one chance in five. It holds until two of those shrouds part.
+- **Yards** may lock when ships touch within thirty degrees of parallel: three chances in ten. They hold until 31 kN, for a brig.
+- **Cutting** goes hold by hold, one party: ten seconds for a grapnel's line, forty for a lashing, ninety to clear fouled gear.

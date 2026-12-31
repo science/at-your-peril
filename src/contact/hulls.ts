@@ -277,12 +277,12 @@ export function collide(a0: Pose, a1: Moving, b0: Pose, b1: Moving, dt: number, 
   return out;
 }
 
-/** Where two bodies touch, if they lie within so much (m) of each other, and the way from the first to the second. */
-export function touch(a: Pose, A: Shape, b: Pose, B: Shape, within: number): { at: Pt; n: Pt } | null {
+/** Where two bodies touch, if they lie within so much (m) of each other: half-way between their faces, with the gap (less than nothing, how deep), and the way from the first to the second. */
+export function touch(a: Pose, A: Shape, b: Pose, B: Shape, within: number): { at: Pt; n: Pt; gap: number } | null {
   const m = manifold(placed(A, a), placed(B, b), within);
   if (!m) return null;
   const k = m.points.length;
-  return { n: m.n, at: { x: m.points.reduce((o, p) => o + p.x, 0) / k, y: m.points.reduce((o, p) => o + p.y, 0) / k } };
+  return { n: m.n, gap: m.gap, at: { x: m.points.reduce((o, p) => o + p.x, 0) / k, y: m.points.reduce((o, p) => o + p.y, 0) / k } };
 }
 
 /** How deep (m) two bodies are one in the other: 0 clear or only touching. */
