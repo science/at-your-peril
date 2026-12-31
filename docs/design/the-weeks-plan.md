@@ -2,7 +2,15 @@
 
 The user, 2026-12-30, having come to the first morning of the week with a hundred and twenty soldiers aboard: "It's not currently possible to select a mission upwind that gets us there by daylight and then stand off until nightfall, and then land a shore party to attack. Since we don't know the area, it would be prudent to try to get closer to look at the landing during early evening while there is still light out? ... we should be able to choose the landing time regardless of how long it takes to get there - it just eats into the 7 day 'clock' of available time. I think there's a kind of mission planning tool here which is multiple way points and time. Sail to one location, wait for dark, raid (assume x hours long), recover the party, then sail to the next location: show how long that will take. Allow assumptions for each piece of the mission, but the sailing times are all computed for them, as is waiting for dusk or dark. This is a kind of calipers and protractors story?"
 
-Status: proposed 2026-12-30. Nothing is built. It waits on the user's answers (the end of this page).
+Status: agreed by interview, 2026-12-30. WP1 to WP5 being built.
+
+## The user's answers (2026-12-30)
+
+1. **The hours take the place of the three choices.** "But the 1st LT or the captain of the royalists will notice if he is trying to conduct a raid at 8am in the morning: 'We'll likely be cut to pieces if we land at this time' and the raid will be a disaster if he carries through with it. So unlikely to be able to conduct 4 raids successfully: patience being the better part of valor: holding off shore until it's darker and safer to make a way into a landing."
+2. **How he knows Erquy:** he went as a volunteer with Sir Sidney Smith in the *Diamond* in March 1796.
+3. **Where he is in the raid on Erquy** was asked back: "does the captain just sit in the boat while the soldiers and sailors go ashore? Or he plans the thing from the cabin of the ship, and the 1st lt leads the party based on his strategy?" The second is how it is built. It stays so unless the user says otherwise.
+4. **A raiding party is 57 men in one trip,** more of them royalists and fewer of them seamen, and "the raids are scaled to make them about the same difficulty as now when faced with 57 soldiers". That is the work of T289.
+5. **To be considered:** "could they land fewer men and bring a carronade with them?" See "A carronade", below.
 
 ## How it stands
 
@@ -48,6 +56,13 @@ The user: "Maybe for one of the raids, the french royalist leader should have kn
 - The risk is the fisherman. What he was paid, and who else has paid him, is not known until the boats are alongside.
 - Whether there was such a jetty in 1796 is to be looked up. If not, another place on the bay is chosen that had one.
 
+## A carronade
+
+- **Her own are too heavy.** A 32-pounder carronade is about 17 hundredweight (860 kg) without its slide, and the battery at Erquy stands 50 to 70 m up.
+- **A boat's carronade is another thing.** Launches were fitted to carry a 12- or 18-pounder in the bow. A 12-pounder is about 6 hundredweight (300 kg; to be sourced). On a wheeled carriage a score of men might drag it up a road, slowly and with noise.
+- **What it would be good for** is not the battery, which is taken by surprise and from behind. It is the garrison's soldiers, who come down on the party as it leaves. A load of grape on the track or the beach holds them off.
+- **Proposed:** the launch's own carronade, in her bow, covers the beach as the party comes off. It costs the seats of the men who serve it. Whether to land it on wheels is a second question, for the user.
+
 ## The order of the work
 
 - **WP1. The clock.** The week goes by hours, and not by three choices. The older weeks in saves go on as they are.
@@ -58,3 +73,5 @@ The user: "Maybe for one of the raids, the french royalist leader should have kn
 - **WP6. Erquy and the captain. WP7. The jetty.**
 
 WP1 to WP3 answer what the user met. The others can follow one at a time.
+
+**A landing by daylight** (the user's first answer) belongs to WP2 and WP5: whoever has the best right to say it, the first lieutenant or M. de Kergoat, says it when the plan is laid, and once more before the boats go. If the captain goes on, the party is seen from the first, and is cut up.

@@ -110,6 +110,10 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 - **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
 - **Done when** the review is written and landed, and it says plainly what was not played.
 
+### T290. The week planned on the chart (the user, 2026-12-30) *Being built.*
+
+`the-weeks-plan.md` has the user's words, the answers and the steps. The week goes by hours and not by three choices. The captain lays off legs on the chart: sail, look at the landing, wait for the dark, land, take them off, sail on. The passages and the waits are reckoned for him, and a strip shows the days, the nights and what is left. WP6 (he was at Erquy as a volunteer) is small and is done by the lead. WP7 (the fishing jetty) comes last.
+
 ### T289. All her boats, in the pool and in a raid, by one rule (the user, 2026-12-30) *Being built.*
 
 The user: "How can we send 70 men on a raid with two boats, if we could only pull off 20 royalists in one (presumably with 8 sailors on the oars) and 6 in the other"; and then: "If I had four boats available for the pool then why wouldn't I have used all four boats for the pool? It seems like maybe this smaller sloop should only have two boats? Or historically would four have been right ... If there's a smaller launch, we should use it in the pool and it makes the mission easier."
@@ -124,7 +128,7 @@ The user: "How can we send 70 men on a raid with two boats, if we could only pul
 3. In a raid the twenty of ours are at the oars going in, and land; a few men stay with each boat. The council names the boats, and says why one trip.
 **Decided by the user the same day, in place of the four boats above:** "I think we should limit this ship to 3 boats. Launch, cutter, jolly boat." The second cutter goes. "I think the way to win the channel/landing mission would be to hove to and tow all three boats behind the ship well before entering the channel. Then it's fast to pull boats forward, load them, and send them ashore." So all three can be towed at once, each seen or at least named by a label when he looks aft. The first lieutenant offers the launch "as soon as the cutter casts off with to land": "It takes a while to put in the water especially if it wasn't readied in advance, so more competence about the ship yields an easier mission." Nobody tells the captain that towing all three in is the good way. Three boats hold fewer than the raid's seventy: the figures are to be put to the user before the raid is changed.
 
-4. **Asked of the user, and not to be built till answered:** may the captain land all hundred and twenty in more trips than one, at the risk of it?
+4. **The raid, answered by interview the same day:** "57 in one trip, but more royalists make up the total group and fewer sailors. The raids are scaled to make them about the same difficulty as now when faced with 57 soldiers." So no second trip. The first lieutenant says why.
 
 ### T288. Our boats seen, and at work in the world (the user, 2026-12-30) *Being built.*
 
