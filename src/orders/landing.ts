@@ -14,7 +14,8 @@
  */
 import { secondsIn } from "./seats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
-import { ferryBack, flatServes, flatServesFour, loadFor, onFlat, waitingWithFriends, type Ferried } from "./ferry.ts";
+import { ferryBack, flatServes, flatServesFour, onFlat, takesIn, waitingWithFriends, type Ferried } from "./ferry.ts";
+import { intoHer } from "./hurt-first.ts";
 import { patrolOf, patrolVessel } from "./patrol.ts";
 import { roundTold, type MetRound } from "./cove-rounds.ts";
 import { cliffEnds } from "./cliff-watch.ts";
@@ -104,8 +105,9 @@ export interface Landing {
   cut?: { why: "hailed" | "called" | "seen" | "coming"; out: string[] };
   /** She could not take the ground, and lay at the water's edge held on her oars while the party went over (NB19). */
   afloat?: true;
-  /** Men brought off by loads (ferry.ts): how many are in her; and whether she is over the edge of the flat before the beach, or has found too little water there and turned back. */
+  /** Men brought off by loads (ferry.ts): how many are in her, and how many of those are hurt (hurt-first.ts); and whether she is over the edge of the flat before the beach, or has found too little water there and turned back. */
   load?: number;
+  hurt?: number;
   flat?: "over" | "turned";
   /** What the rounds at the cove came to for her (cove-rounds.ts). */
   round?: MetRound;
@@ -231,7 +233,7 @@ const partyIn = (o: BoatOfficer) => !!o.landing && ((o.landing.how === "land") !
 function stopsIn(world: World, boat: Vessel, o: BoatOfficer, party: ShoreParty, place: ShorePlace): number {
   const l = o.landing!, light = draughtOf(boat, o);
   if (l.how !== "take-off" || !party.ferried) return light;
-  const takes = loadFor(world, boat.id) * PER_HEAD[party.kind] + SHOVES_OFF, falls = tideHeight(world, world.t, place) - tideHeight(world, world.t + takes, place);
+  const men = takesIn(world, boat.id), takes = intoHer(men.load, men.hurt) + SHOVES_OFF, falls = tideHeight(world, world.t, place) - tideHeight(world, world.t + takes, place);
   return falls > 0 ? boat.cls.hull.draught + LADEN + falls + KEEPS_AFLOAT : light;
 }
 
@@ -495,8 +497,9 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
   const takingOff = l.how === "take-off" || !!l.broughtOff;
   if (takingOff && !(party.where === "ashore" && party.place === l.place)) return;
   // Of men brought off by loads she takes her fill, or what is left (ferry.ts); the rest wait for her on the beach.
-  const by = takingOff && party.ferried ? (l.load ??= loadFor(world, boat.id)) : party.count;
-  if (l.until === undefined) { l.until = world.t + by * PER_HEAD[party.kind]; return; }
+  const loads = takingOff && !!party.ferried;
+  if (loads && l.load === undefined) Object.assign(l, takesIn(world, boat.id));
+  if (l.until === undefined) { l.until = world.t + (loads ? intoHer(l.load!, l.hurt) : party.count * PER_HEAD[party.kind]); return; }
   if (world.t < l.until) return;
   delete l.until;
   l.done = true;
@@ -511,7 +514,7 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
     for (const lt of world.lanterns ?? []) if (lt.party === party.id && lt.met === undefined) lt.met = world.t;
     soldiersComeDown(world, party);
     const waiting = party.kind === "passengers" && party.met !== false ? waitingWithFriends(world, boat.id, l.place) : 0;
-    if (waiting) { l.load = waiting; l.until = world.t + waiting * PER_HEAD.armed; delete l.done; }
+    if (waiting) { Object.assign(l, takesIn(world, boat.id)); l.until = world.t + intoHer(l.load!, l.hurt); delete l.done; }
   }
   else if (!party.ferried) { Object.assign(party, { where: "boat", boat: boat.id }); delete party.place; }
 }
@@ -666,14 +669,14 @@ export function watchLandings(world: World): Said[] {
     const party = partyOf(world, due.landing.party);
     // A load of the men she goes to and fro for: counted when they are up the side (ferry.ts).
     if (party?.ferried && due.landing.recalled && !due.landing.load) continue; // called back with nobody in her
-    if (party?.ferried && !due.landing.gaveUp) { ferryBack(world, due.landing); continue; }
+    if (party?.ferried && !due.landing.gaveUp) { said.push(...ferryBack(world, due.landing)); continue; }
     if (party?.where === "boat" && party.boat === due.boat) {
       party.where = "ship"; delete party.boat;
       // Called back, they sit in her till she is sent again or they are had out of her (seats.ts).
       if (due.landing.recalled && boat && boatInPlace(world) === due.boat && !me.boats.hoistWhenIn) me.boats.seats = { boat: due.boat, party: party.id, done: party.count * PER_HEAD[party.kind], at: world.t, going: 0 };
     }
     said.push(landingReport(world, due.boat, due.landing));
-    if (due.landing.load) ferryBack(world, due.landing); // soldiers with him, from the trip that landed the four
+    if (due.landing.load) said.push(...ferryBack(world, due.landing)); // soldiers with him, from the trip that landed the four
   }
   return said;
 }

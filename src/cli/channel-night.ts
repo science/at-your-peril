@@ -14,9 +14,9 @@ import type { Session } from "./session.ts";
  * is over, for the officers take her out while there is water.
  */
 export function channelNight(s: Session): ChannelNight | null {
-  const w = s.clock.world, landed = w.service?.ended === "landed", brought = soldiersOf(w)?.ferried?.aboard ?? 0;
-  if (w.channel?.night?.lost || ours(w).bilged !== undefined) return { landed, brought, lost: true };
+  const w = s.clock.world, landed = w.service?.ended === "landed", men = soldiersOf(w)?.ferried, brought = men?.aboard ?? 0, sick = men?.hurtAboard ? { hurt: men.hurtAboard } : {};
+  if (w.channel?.night?.lost || ours(w).bilged !== undefined) return { landed, brought, ...sick, lost: true };
   if (!s.dayEnded && (!landed || !!shutIn(w) || (!!ours(w).ship.aground && !onSand(w)?.lifts))) return null;
   const harm = harmOf(w);
-  return { landed, brought, ...(w.channel?.seen ? { seen: true as const } : {}), ...(w.channel?.seen === "afloat" ? { afloat: true as const } : {}), ...(harm ? { shelled: true as const } : {}), ...(harm?.killed ? { killed: harm.killed } : {}), ...(harm?.wounded ? { wounded: harm.wounded } : {}) };
+  return { landed, brought, ...sick, ...(w.channel?.seen ? { seen: true as const } : {}), ...(w.channel?.seen === "afloat" ? { afloat: true as const } : {}), ...(harm ? { shelled: true as const } : {}), ...(harm?.killed ? { killed: harm.killed } : {}), ...(harm?.wounded ? { wounded: harm.wounded } : {}) };
 }

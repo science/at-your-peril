@@ -5,6 +5,7 @@
 import { boatOfficerOf, emptiesSlower } from "./boat-officer.ts";
 import { boatInPlace } from "./boats.ts";
 import { shuttleOf, soldiersOf } from "./ferry.ts";
+import { HURT_IN, HURT_OUT, yetToGo } from "./hurt-first.ts";
 import { partyOf, PER_HEAD } from "./landing.ts";
 import { seatedIn } from "./seats.ts";
 import type { Vessel, World } from "./world.ts";
@@ -17,22 +18,24 @@ const togo = (world: World, until: number, each: number, most: number): number =
 export function inHer(world: World, v: Vessel): InHer {
   const o = boatOfficerOf(v), f = soldiersOf(world)?.ferried, l = o?.landing, each = PER_HEAD.armed;
   const soldiers = (count: number, getting?: "in" | "out"): InHer => ({ count, ...(count || getting ? { who: "soldiers" as const } : {}), ...(getting ? { getting } : {}) });
+  // The hurt before the others, and slower (hurt-first.ts).
+  const slower = emptiesSlower(world), getIn = (until: number, load: number, hurt = 0) => yetToGo(until - world.t, load, hurt, each, HURT_IN), getOut = (until: number, load: number, hurt = 0) => yetToGo(until - world.t, load, hurt, each * slower, HURT_OUT * slower);
   if (o?.duty === "at-work") {
     const b = shuttleOf(f, v.id), load = (b ? b.load : o.work?.load) ?? 0;
-    if (b?.stage === "loading") return soldiers(load - togo(world, b.until ?? world.t, each, load), "in");
-    if (b?.stage === "emptying") return soldiers(togo(world, b.until ?? world.t, each * emptiesSlower(world), load), "out");
+    if (b?.stage === "loading") return soldiers(load - getIn(b.until ?? world.t, load, b.hurt), "in");
+    if (b?.stage === "emptying") return soldiers(getOut(b.until ?? world.t, load, b.hurt), "out");
     return soldiers(load);
   }
   const s = seatedIn(world, v.id);
   if (s) return { count: s.in, who: s.party.kind === "passengers" ? "passengers" : "soldiers", ...(s.going > 0 ? { getting: "in" as const } : s.going < 0 ? { getting: "out" as const } : {}) };
-  if (!l) return f?.emptied !== undefined && boatInPlace(world) === v.id ? soldiers(togo(world, f.emptied, each * emptiesSlower(world), f.load ?? 0), "out") : { count: 0 };
+  if (!l) return f?.emptied !== undefined && boatInPlace(world) === v.id ? soldiers(getOut(f.emptied, f.load ?? 0, f.loadHurt), "out") : { count: 0 };
   const party = partyOf(world, l.party), who = party?.kind === "passengers" ? "passengers" as const : "soldiers" as const, all = party?.count ?? 0, per = party ? PER_HEAD[party.kind] : each;
   const working = l.stage === "beached" && l.until !== undefined;
   // The four are out of her, and soldiers who waited with their friends are getting in, or are in her.
-  if (l.how === "land" && l.load) return working ? soldiers(l.load - togo(world, l.until!, each, l.load), "in") : soldiers(l.load);
+  if (l.how === "land" && l.load) return working ? soldiers(l.load - getIn(l.until!, l.load, l.hurt), "in") : soldiers(l.load);
   if (l.how === "land" && !l.done) return working ? { count: togo(world, l.until!, per, all), who, getting: "out" } : { count: all, who };
   if (l.how === "land" && !l.broughtOff) return { count: 0 };
   const load = party?.ferried ? l.load ?? 0 : all;
   if (l.done) return { count: load, ...(load ? { who } : {}) };
-  return working ? { count: load - togo(world, l.until!, per, load), who, getting: "in" } : { count: 0 };
+  return working ? { count: load - (party?.ferried ? getIn(l.until!, load, l.hurt) : togo(world, l.until!, per, load)), who, getting: "in" } : { count: 0 };
 }

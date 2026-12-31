@@ -189,7 +189,7 @@ describe("the soldiers brought off, and the ship out after them", () => {
 
   it("most of them are aboard, and she is over the bar while there is water on it", () => {
     const { s, played } = evening();
-    expect(played.off, `at ${played.from}, asked ${played.asked}, out ${played.at}`).toBeGreaterThanOrEqual(38);
+    expect(played.off, `at ${played.from}, asked ${played.asked}, out ${played.at}`).toBeGreaterThanOrEqual(35);
     expect(played.said).toMatch(/up the side, sir/);
     expect(played.said).not.toMatch(/taken the ground/);
     expect(played.out).toBeLessThan(-2100);

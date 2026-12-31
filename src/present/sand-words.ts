@@ -3,7 +3,7 @@
  * docs/references/period-language.md, the scene by narrator-style-guide.md. Invented.
  */
 import { aboutTimeWords } from "../core/clock.ts";
-import { aboutWords, numberWords } from "../core/words.ts";
+import { aboutWords, countWords, numberWords } from "../core/words.ts";
 import type { RunForBar } from "../orders/channel-sand.ts";
 
 type Facts = Record<string, string>;
@@ -54,8 +54,8 @@ export function tideLostWords(f: Facts): string {
 }
 
 /** The one night missed (the user, 2026-12-28: "means destruction of the 120 man military unit and failure of the mission"): what became of the men who were waiting, as it is heard afterwards. */
-export const woodBeaten = (all: string): string => `You keep the sea off that coast for news of them, and on the third day you stop a fishing boat from Erquy, whose master has it from the priest there. The wood was beaten at daybreak on the 29th, with a battalion on either side of it and another drawn up along the sand. Of ${all} who had come down to meet your boats, some thirty were killed in the wood, and the rest were marched to Saint-Brieuc and shot there, M. de Kergoat the last of them, because he had asked leave to call his list over first.`;
+export const woodBeaten = (all: string, found?: { count: number; hurt: number }): string => `You keep the sea off that coast for news of them, and on the third day you stop a fishing boat from Erquy, whose master has it from the priest there. The wood was beaten at daybreak on the 29th, with a battalion on either side of it and another drawn up along the sand. ${found ? `There were ${countWords(found.count)} of them, and ${countWords(found.hurt)} were hurt or sick, for other bands had carried their hurt to that beach to wait for you. Some thirty` : `Of ${all} who had come down to meet your boats, some thirty`} were killed in the wood, and the rest were taken to Saint-Brieuc and shot there, M. de Kergoat the last of them, because he had asked leave to call his list over first.`;
 /** The same, of those who were left when others had been brought off, their officer with them. */
-export const restBeaten = (left: string): string => `You keep the sea off that coast for news of the men whom you had to leave, and on the third day you stop a fishing boat from Erquy, whose master has it from the priest there. The wood was beaten at daybreak on the 29th, with a battalion on either side of it and another drawn up along the sand. Of ${left} who had gone back into it some were killed there, and the rest were marched to Saint-Brieuc and shot. M. de Kergoat has the list of them, and asks you to let him tell his men of it himself.`;
+export const restBeaten = (left: string): string => `You keep the sea off that coast for news of the men whom you had to leave, and on the third day you stop a fishing boat from Erquy, whose master has it from the priest there. The wood was beaten at daybreak on the 29th, with a battalion on either side of it and another drawn up along the sand. Of ${left} who had gone back into it some were killed there, and the rest were taken to Saint-Brieuc and shot. M. de Kergoat has the list of them, and asks you to let him tell his men of it himself.`;
 /** The same, heard from the ship herself, fast on the sand at daylight. */
 export const woodHeard = (all: string): string => `Soon after it is light there is musketry in the wood above the cove, where ${all} had come down to meet your boats, and it goes on for a quarter of an hour. When it stops a battalion comes out upon the sand with some of them in the midst of it, marching two and two, and takes them away by the road to Saint-Brieuc.`;

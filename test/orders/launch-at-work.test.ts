@@ -2,12 +2,13 @@
  * All her boats in the pilot's pool (docs/design/all-her-boats.md, "2. The pool"; the user, 2026-12-30: "If there's a smaller launch, we should use it in the pool and it makes the mission easier").
  * The launch goes to and fro for the soldiers besides the cutter and the jolly boat, each with a place of her own at the ship's side and at the beach.
  */
+import { FOUND } from "../../src/orders/hurt-first.ts";
 import { describe, expect, it } from "vitest";
 import type { Session } from "../../src/cli/session.ts";
 import { depthAt } from "../../src/coast/coast.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
-import { holdsOf, onBeach, SOLDIERS, soldiersOf } from "../../src/orders/ferry.ts";
+import { holdsOf, onBeach, soldiersOf } from "../../src/orders/ferry.ts";
 import { inHer } from "../../src/orders/in-the-boat.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
@@ -81,7 +82,7 @@ describe("all three of them", () => {
         for (const c of out) if (c !== a) expect(Math.hypot(a.ship.x - c.ship.x, a.ship.y - c.ship.y), `${a.id} and ${c.id} at ${w.t}: ${JSON.stringify(ferried(w))}`).toBeGreaterThan(3);
       }
       const n = out.reduce((x, v) => x + inHer(w, v).count, 0);
-      expect(ferried(w).aboard + onBeach(w)).toBeLessThanOrEqual(SOLDIERS); expect(n).toBeLessThanOrEqual(41);
+      expect(ferried(w).aboard + onBeach(w)).toBeLessThanOrEqual(FOUND.count); expect(n).toBeLessThanOrEqual(41);
     });
     expect(seen).toContain(LAUNCH); expect(seen).toContain(JOLLY);
   }, 240_000);

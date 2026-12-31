@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { beachTold } from "./wounded-words.ts";
 import { mayMeanUp } from "../orders/round-up.ts";
 import { tideLostWords, timeToWeighWords } from "./sand-words.ts";
 import { gunOpensWords, shutInWords } from "./shut-in-words.ts";
@@ -956,6 +957,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     // The night orders (night-orders.ts): the officer of the watch sends down for the captain.
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
     case "FerryCount": return ferryWords(d);
+    case "FerryStory": return beachTold(d);
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${cap(String(d.officer))} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "NightPatrol": return patrolWords(d);
     case "SeaMeeting": return sortieWords(d, world);

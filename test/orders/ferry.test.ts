@@ -14,6 +14,7 @@ import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { guideChecks as pilotChecksOf } from "../../src/orders/channel-lead.ts";
 import { ferryLeft, holdsOf, onBeach, SOLDIERS, soldiersOf } from "../../src/orders/ferry.ts";
+import { FOUND } from "../../src/orders/hurt-first.ts";
 import { partyFor } from "../../src/orders/landing.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
@@ -78,19 +79,19 @@ describe("a boat sent for them", () => {
   it("goes to and fro till she has them all, and the first lieutenant counts them up the side", () => {
     const s = inPool(at(17, 10)), w = s.clock.world, from = w.t;
     expect(say(s, "bring off the soldiers")).toMatch(/cutter.*thirteen at a time/s);
-    const said = until(s, () => ferryLeft(w) === 107, 40);
-    expect(said).toMatch(/Ashby.*Thirteen of them up the side, sir, and a hundred and seven on the beach yet\. The cutter's away again\./);
-    const first = w.t, more = until(s, () => ferryLeft(w) === 81, 60);
-    expect(more).toMatch(/eighty-one on the beach yet/);
+    const said = until(s, () => ferryLeft(w) === 167, 40);
+    expect(said).toMatch(/Ashby.*Thirteen of the hurt up the side, sir, and a hundred and seven more to come before the sound men\..*The cutter's away again, with M\. de Kergoat in her, /);
+    const first = w.t, more = until(s, () => ferryLeft(w) === 141, 60);
+    expect(more).toMatch(/twenty-six|thirty-nine aboard, all of them hurt, and/);
     // From the pool a trip is a matter of a quarter of an hour or so, and from the offing it would be two hours.
     expect((w.t - first) / 2 / 60).toBeGreaterThan(10);
-    expect((w.t - first) / 2 / 60).toBeLessThan(25);
+    expect((w.t - first) / 2 / 60).toBeLessThan(30);
     expect((first - from) / 60).toBeLessThan(35);
   }, 120_000);
 
   it("brings off the last of them, and then lies alongside with nothing more to do", () => {
     const s = inPool(), w = s.clock.world;
-    soldiersOf(w)!.count = 20;
+    soldiersOf(w)!.count = 20; delete soldiersOf(w)!.ferried!.unknown;
     say(s, "bring off the soldiers");
     const said = until(s, () => ferryLeft(w) === 0 && !boatOfficerOf(boatVessel(w, "first-cutter")), 70);
     expect(said).toMatch(/Ashby.*That's the last of them, sir: twenty aboard/);
@@ -103,11 +104,11 @@ describe("a boat sent for them", () => {
     say(s, "bring off the soldiers");
     until(s, () => (boatOfficerOf(boatVessel(w, "first-cutter"))?.landing?.load ?? 0) > 0, 40);
     say(s, "recall the cutter");
-    const said = until(s, () => ferryLeft(w) === 107, 40);
-    expect(said).toMatch(/Thirteen.*a hundred and seven on the beach/s);
+    const said = until(s, () => ferryLeft(w) === 167, 40);
+    expect(said).toMatch(/Thirteen.*a hundred and seven more to come/s);
     until(s, () => false, 3);
     expect(boatOfficerOf(boatVessel(w, "first-cutter"))).toBeFalsy();
-    expect(ferryLeft(w)).toBe(107);
+    expect(ferryLeft(w)).toBe(167);
   }, 120_000);
 
   it("before the passengers are ashore she has them to land first, and waits there for the soldiers after", () => {
@@ -121,14 +122,14 @@ describe("a boat sent for them", () => {
   it("is kept alongside once she could not be back in time for the bar, and goes again at the captain's word", () => {
     const s = inPool(at(18, 10)), w = s.clock.world;
     say(s, "bring off the soldiers");
-    const said = until(s, () => ferryLeft(w) === 107, 40);
+    const said = until(s, () => ferryLeft(w) === 167, 40);
     expect(said).toMatch(/If the cutter goes in again she'll not be back till .*the bar shuts at .*I've kept her alongside/);
     until(s, () => false, 3);
     expect(boatOfficerOf(boatVessel(w, "first-cutter"))).toBeFalsy();
     // One boat more is one, and he is asked again (scripted evenings, 2026-12-28: at his word she went to and fro till the beach was empty and the bar shut).
     expect(say(s, "bring off the soldiers")).toMatch(/One boat more, aye aye, sir.*thirteen of them.*ask you again/);
     expect(boatOfficerOf(boatVessel(w, "first-cutter"))?.duty).toBe("landing");
-    expect(until(s, () => ferryLeft(w) === 88, 40)).toMatch(/If the cutter goes in again she'll not be back till .*I've kept her alongside/);
+    expect(until(s, () => ferryLeft(w) === 154, 40)).toMatch(/If the cutter goes in again she'll not be back till .*I've kept her alongside/);
     until(s, () => false, 3);
     expect(boatOfficerOf(boatVessel(w, "first-cutter"))).toBeFalsy();
   }, 120_000);
@@ -166,7 +167,7 @@ describe("a boat sent for them", () => {
 describe("the jolly boat put to it as well", () => {
   it("goes to and fro with nine at a time beside the cutter, and neither counts the other's men twice", () => {
     const s = inPool(), w = s.clock.world, f = soldiersOf(w)!.ferried!;
-    soldiersOf(w)!.count = 30;
+    soldiersOf(w)!.count = 30; delete f.unknown;
     say(s, "bring off the soldiers");
     expect(say(s, "send the jolly boat for the soldiers")).toMatch(/jolly boat.*nine at a time/s);
     const said = until(s, () => ferryLeft(w) === 0, 90);
@@ -182,7 +183,7 @@ describe("the jolly boat put to it as well", () => {
     until(s, () => (soldiersOf(w)!.ferried!.jolly?.load ?? 0) > 0, 30);
     expect(say(s, "send the jolly boat to the bar with a lantern")).toMatch(/as soon as she has put her soldiers aboard/);
     until(s, () => !!w.channel!.guide, 30);
-    expect(ferryLeft(w)).toBe(111);
+    expect(ferryLeft(w)).toBe(171);
     expect(w.channel!.guide).toMatchObject({ want: "lie" });
     expect(soldiersOf(w)!.ferried!.jolly).toBeUndefined();
     // She has one errand, the last one ordered: called off the bar for it, she comes back first (boat-errand.ts).
@@ -249,6 +250,7 @@ describe("the soldiers in the god view", () => {
     until(s, () => (seen()?.inBoat ?? 0) > 0, 40);
     const f = seen()!;
     expect(f.inBoat).toBe(13);
-    expect(f.inBoat + f.aboard + f.beach + (f.jolly?.load ?? 0)).toBe(SOLDIERS);
+    expect(f.inBoat + f.aboard + f.beach + (f.jolly?.load ?? 0)).toBe(FOUND.count);
+    expect(f.hurt).toEqual({ inBoat: 13, aboard: 0, beach: 107 }); // as it is, though nobody aboard the ship knows it yet
   });
 });

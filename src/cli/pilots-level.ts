@@ -15,6 +15,7 @@ import { estimateWeatherliness } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { tackleOf } from "../orders/anchors.ts";
 import { flatDries, SOLDIERS } from "../orders/ferry.ts";
+import { FOUND } from "../orders/hurt-first.ts";
 import { shipPilot } from "../orders/pilot-aboard.ts";
 import { knownPoint } from "../orders/dead-reckoning.ts";
 import type { LevelOrders } from "../orders/level-orders.ts";
@@ -70,8 +71,8 @@ export function pilotsLevel(seed = 1): World {
   world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(role === "surgeon" ? { french: "poor" as const } : french ? { french } : {}) }));
   world.shorePlaces = [{ ...PILOTS_COVE }];
   world.shoreParties = [{ id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship", names: ["the count", "his nephew", "the priest", "the young woman"] },
-    // Why it is the ship that goes in (the user, 2026-12-28): a hundred men to be brought off, trip after trip (ferry.ts).
-    { id: "soldiers", name: "the royalists", count: SOLDIERS, kind: "armed", where: "ashore", ferried: { aboard: 0, until: DISPERSE } }];
+    // Why it is the ship that goes in (the user, 2026-12-28): men to be brought off, trip after trip (ferry.ts): so many as the captain was told, and there are more of them, most of them hurt (hurt-first.ts).
+    { id: "soldiers", name: "the royalists", count: SOLDIERS, kind: "armed", where: "ashore", ferried: { aboard: 0, unknown: { ...FOUND }, until: DISPERSE } }];
   world.lanterns = [{ id: "friends", name: "the light on the shore", x: PILOTS_COVE.x, y: 40, height: 16, from: LIGHT_FROM, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", surfTold: true };
   world.aims = ["Take her in by the pilot's marks before the light goes", "Land the passengers at the cove", "Bring off as many of the royalists as the tide allows", "Have her out before the ebb leaves her there"];

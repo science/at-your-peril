@@ -27,3 +27,17 @@ it("with only a load of them come down to the beach, the last page does not have
   const w = pilotsLevel(1); w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; soldiersOf(w)!.ferried!.most = 22;
   expect(nightOutWords(w).join(" ")).toMatch(/Twenty-two of the hundred and twenty came down to the beach, and waited for your boats until you were gone\. The rest had not left the wood, and they have only until daybreak/);
 });
+
+// Two in three of them hurt (docs/design/the-wounded-first.md; the user, 2026-12-30).
+it("the hurt are told of on the last page: those between decks, and those who are still ashore", () => {
+  const w = pilotsLevel(1), p = soldiersOf(w)!, f = p.ferried!; w.shoreParties!.find((x) => x.kind === "passengers")!.where = "ashore";
+  p.count = 180; f.hurt = 120; delete f.unknown; f.leader = "ashore";
+  const at = (n: number) => { f.aboard = n; f.hurtAboard = Math.min(120, n); p.where = n === 180 ? "ship" : "ashore"; return nightOutWords(w).join(" "); };
+  expect(at(91)).toMatch(/Ninety-one of the hundred and eighty are aboard, all of them hurt or sick.*step over.*the three sisters/); expect(at(91)).toMatch(/names of the eighty-nine who are still ashore, twenty-nine of them hurt/);
+  expect(at(123)).toMatch(/hundred and twenty who are hurt or sick.*the three sound men/); expect(at(123)).toMatch(/names of the fifty-seven who are still ashore, all of them sound/);
+  expect(at(180)).toMatch(/the sixty sound men.*M\. de Kergoat.*takes a lantern/); expect(at(180)).not.toMatch(/still ashore/);
+});
+it("a night lost before any of them could tell it: it is heard afterwards how many they were", () => {
+  const w = pilotsLevel(1); w.service!.ended = "refused";
+  expect(nightLostWords(w).join(" ")).toMatch(/a hundred and eighty of them.*hurt/);
+});

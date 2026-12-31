@@ -27,6 +27,7 @@ describe("the night's words in the god view", () => {
     expect(errandText({ how: "take-off", place: "the cove", party: "the soldiers", stage: "pulling", ferry: { inBoat: 13, aboard: 22, beach: 16, launch: { stage: "in", load: 0 } } })).toMatch(/16 on the beach; the launch pulling in, 0 in her$/);
     expect(errandText({ how: "take-off", place: "the cove", party: "the soldiers", stage: "pulling", ferry: { inBoat: 16, aboard: 22, beach: 16, jolly: { stage: "out", load: 6 } } }))
       .toBe("taking off the soldiers from the cove: pulling; 16 in her, 22 aboard us, 16 on the beach; the jolly boat coming off, 6 in her");
+    expect(errandText({ how: "take-off", place: "the cove", party: "the soldiers", stage: "pulling", ferry: { inBoat: 13, aboard: 125, beach: 42, hurt: { inBoat: 2, aboard: 118, beach: 0 } } })).toMatch(/; 13 in her \(2 hurt\), 125 aboard us \(118 hurt\), 42 on the beach \(0 hurt\)$/);
     expect(errandText({ how: "take-off", place: "the cove", party: "the party", stage: "pulling" }))
       .toBe("taking off the party from the cove: pulling");
   });

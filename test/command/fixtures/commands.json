@@ -8117,6 +8117,32 @@
       "model": []
     },
     {
+      "id": "sound-first",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bring off the sound men before the wounded",
+      "service": "take-off",
+      "soldiers": true,
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sound-first"
+        }
+      },
+      "lexicon": [
+        "bring off the sound men before the wounded",
+        "send the fit men first",
+        "I want the men who can fight first",
+        "take the able-bodied men first and leave the hurt",
+        "leave the wounded till last",
+        "only the healthy ones in the next boat",
+        "tell M. de Kergoat to send his fighting men first",
+        "the wounded can wait"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "rock-light",
       "section": "deck",
       "status": "active",

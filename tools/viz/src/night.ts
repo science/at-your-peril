@@ -35,7 +35,8 @@ const JOLLY_WORDS: Record<string, string> = { lowering: "being lowered", in: "pu
 export function errandText(e: NonNullable<ShipFrame["errand"]>): string {
   const what = e.how === "land" ? `landing ${e.party} at ${e.place}` : `taking off ${e.party} from ${e.place}`;
   const f = e.ferry, too = f ? ([["jolly boat", f.jolly], ["launch", f.launch]] as const).map(([n, b]) => (b ? `; the ${n} ${JOLLY_WORDS[b.stage] ?? b.stage}, ${b.load} in her` : "")).join("") : "";
-  return `${what}: ${STAGE_WORDS[e.stage] ?? e.stage}${f ? `; ${f.inBoat} in her, ${f.aboard} aboard us, ${f.beach} on the beach${too}` : ""}`;
+  const sick = (k: "inBoat" | "aboard" | "beach") => (f?.hurt ? ` (${f.hurt[k]} hurt)` : "");
+  return `${what}: ${STAGE_WORDS[e.stage] ?? e.stage}${f ? `; ${f.inBoat} in her${sick("inBoat")}, ${f.aboard} aboard us${sick("aboard")}, ${f.beach} on the beach${sick("beach")}${too}` : ""}`;
 }
 
 /** How a lantern is drawn: filled while it shows, a ring between flashes; green once answered. */

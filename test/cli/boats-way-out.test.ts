@@ -57,11 +57,11 @@ it("told to have the boats meet her outside with the four aboard, he obeys, and 
   expect(say(s, "have the boats meet us outside")).not.toMatch(/four aboard yet/);
 }, 120_000);
 
-it("the first count of the soldiers is three sentences at the most, and has his hour in it", () => {
+it("the first count of the soldiers is three sentences at the most: how slow it is, and where the doctor and his officer are gone", () => {
   for (const d of [{ how: "again" }, { how: "stopped" }, { how: "four" }]) {
-    const said = ferryWords({ load: 16, left: 104, aboard: 16, name: "cutter", officer: true, ...d });
+    const said = ferryWords({ load: 13, left: 167, aboard: 13, name: "cutter", begins: true, with: true, hurt: { load: 13, aboard: 13, left: 107 }, ...d });
     expect(said.split(/(?<=[^rM]\.) /).filter((x) => !/^M$/.test(x)).length, said).toBeLessThanOrEqual(3);
-    expect(said).toMatch(/Kergoat.*midnight.*disperse and hide.*low water/);
+    expect(said).toMatch(/slow work.*doctor.*surgeon/);
   }
 });
 
@@ -82,9 +82,9 @@ describe("the water gone from the beach with the four aboard", () => {
     expect(friendsGone(w)).toBe(false);
   }, 120_000);
   it("what is told of the men says who were brought off, and who were left", () => {
-    const { w } = from(working), f = soldiers(w).ferried!; w.service!.ended = "refused"; f.aboard = 94;
+    const { w } = from(working), f = soldiers(w).ferried!; w.service!.ended = "refused"; f.aboard = 154;
     const said = nightLostWords(w).join(" "); expect(said).toMatch(/twenty-six/); expect(said).not.toMatch(/hundred and twenty/);
-    f.aboard = 120; soldiers(w).where = "ship"; expect(nightLostWords(w).join(" ")).not.toMatch(/shot|killed/);
+    f.aboard = 180; soldiers(w).where = "ship"; expect(nightLostWords(w).join(" ")).not.toMatch(/shot|killed/);
   }, 120_000);
 });
 
@@ -113,7 +113,7 @@ it("the last of the men brought off in the one boat, the other comes home, and t
   // As the cutter's last load up the side leaves it, with the jolly boat on her way in for men who are gone.
   Object.assign(soldiers(w), { where: "ship", place: undefined }); f.aboard = soldiers(w).count; delete f.boat; delete f.load; delete f.emptied;
   const said = until(s, () => !f.jolly, 25);
-  expect(said).toMatch(/jolly boat's back, sir, with nobody in her but her crew/); expect(f.aboard).toBe(120);
+  expect(said).toMatch(/jolly boat's back, sir, with nobody in her but her crew/); expect(f.aboard).toBe(180);
 }, 120_000);
 
 it("with a boat in the water at our side and none away, to call off the landing is to give it up, as he says it is, and no recall", () => {

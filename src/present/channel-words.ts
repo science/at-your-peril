@@ -298,7 +298,7 @@ export const yardsSaid = (y: number): string => `${y < 100 ? numberWords(y) : `$
 /** "Ask the soldiers to put a lantern on the white rock" (rock-light.ts): it is the captain's own thought, and the first lieutenant has it done. */
 export function rockWords(r: RockAnswer, mill = false): string {
   if (mill && r !== "none") return "There's a road by the mill, sir, and it's half an hour's walk from the beach: a light there would be seen by others before it was seen by us.";
-  if (typeof r === "object") return `Aye aye, sir. ${r.goes === "boat" ? "I'll put a dark lantern into the next boat that goes in" : "I'll put a dark lantern into the first boat that goes in"}, and M. de Kergoat shall write them a line to go with it. Two of the men can carry it round by the sand, and set it in the lee of the rock, dark to the land. They'll want a quarter of an hour for it from when the boat's at the beach.${r.goes === "boat" ? "" : " (send the jolly boat for the soldiers)"}`;
+  if (typeof r === "object") return `Aye aye, sir. ${r.goes === "boat" ? "I'll put a dark lantern into the next boat that goes in" : "I'll put a dark lantern into the first boat that goes in"}, with a line to M. de Kergoat to go with it. Two of his men can carry it round by the sand, and set it in the lee of the rock, dark to the land. They'll want a quarter of an hour for it from when the boat's at the beach.${r.goes === "boat" ? "" : " (send the jolly boat for the soldiers)"}`;
   switch (r) {
     case "none": return "There's no such rock here that I know of, sir.";
     case "nobody": return "There's nobody ashore now to set it for us, sir.";

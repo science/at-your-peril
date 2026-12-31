@@ -16,7 +16,7 @@ import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
 import { hisLine, LINE, lineFirst } from "./to-the-line.ts";
 import { boatName } from "./boats.ts";
-import { atFerry, ferryLeft, JOLLY, LAUNCH, shuttles, soldiersGone, soldiersOf, tripsTillGone } from "./ferry.ts";
+import { atFerry, ferryLeft, JOLLY, LAUNCH, shuttles, soldiersGone, soldiersOf, tooShoalFor } from "./ferry.ts";
 import { backWithFour, sendThem, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
@@ -203,7 +203,7 @@ export function channelStep(world: World): LevelStep | null {
     const lost = men?.where === "ashore" && !f!.left && left > 0 ? " There's no time from here for a boat to come to the soldiers who are left before the water goes from that beach." : "";
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: `The four are ashore, sir, and she's clear of the sands.${lost} There's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)` };
     // On the sand with men yet on the beach: the boats float where she does not, and nobody said so (played on the page, 2026-12-29).
-    if (sand && !sand.lifts && men?.where === "ashore" && left && !f!.held && !atFerry(f) && tripsFor(world)?.boats.some((b) => tripsTillGone(world, b.takes, b.id) > 0)) return {
+    if (sand && !sand.lifts && men?.where === "ashore" && left && !f!.held && !atFerry(f) && tripsFor(world)?.boats.some((b) => !tooShoalFor(world, men, b.id))) return {
       aim: `She is on the sand till the morning tide. Bring off ${men.name} meanwhile, ${countWords(left)} of them: the boats float where she does not.`,
       remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are on the beach, sir, ${countWords(left)} of them, and the boats can go in from where she lies, sand or no sand. Shall we send for them? (${sendThem(world)})`, task: true,
     };

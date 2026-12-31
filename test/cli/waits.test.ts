@@ -89,7 +89,7 @@ describe("the boats going to and fro for the soldiers", () => {
     for (const x of Object.values(p.v.ship.sails)) x.stage = "furled";
     p.v.lights = "darkened"; delete p.w.channel!.planning;
     Object.assign(four, { where: "ashore", place: "cove", met: true }); p.w.service!.ended = "landed";
-    Object.assign(soldiersOf(p.w)!, { place: "cove", count });
+    Object.assign(soldiersOf(p.w)!, { place: "cove", count }); delete soldiersOf(p.w)!.ferried!.unknown;
     p.say("let go the anchor"); return p;
   };
   it.each(["wait until the boats are back", "wait for the boat"])("%s: till they have done, and he says they are back", (line) => {

@@ -5,6 +5,7 @@
  * What the captain may think of for himself is his to think of (the user, 2026-12-29). The first lieutenant never says that there is nothing to be done where the boats might
  * yet meet the ship outside (channel-meet.ts), and he does not speak of that either: he says what his own way costs. The pilot gives his marks, and marks no chart.
  */
+import { hurtAboard, hurtAshore } from "./wounded-words.ts";
 import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { aboutWords, countWords, numberWords, theCount } from "../core/words.ts";
@@ -76,13 +77,13 @@ function waitOutside(world: World, sir: string, opens: number, from: string, las
 
 // ---- "Is there truly no way to get those poor devils off?" ----
 
-const there = (n: number): string => `There ${n === 1 ? "is one" : `are ${countWords(n)}`} of them on the beach yet`;
+const thereAre = (n: number, hurt = ""): string => `There ${n === 1 ? "is one" : `are ${countWords(n)}`} of them on the beach yet${hurt}`;
 
 /** The first lieutenant's to answer: how it stands with the men on the beach, and what an ordinary order would still do for them. */
 export function wayOffAnswer(world: World): string {
   const p = soldiersOf(world), f = p?.ferried;
   if (!p || !f) return partyAnswer(world);
-  const have = f.aboard ? ` We have ${countWords(f.aboard)} aboard.` : "";
+  const have = f.aboard ? ` We have ${countWords(f.aboard)} aboard${hurtAboard(world)}.` : "", there = (n: number) => thereAre(n, hurtAshore(world, n));
   if (p.where !== "ashore") return `They're off, sir: all ${countWords(p.count)} of them are aboard, and there's nobody left on the beach.`;
   if (soldiersGone(world) || (!p.place && !onErrand(world, "land") && flatDries(world) < world.t)) {
     const boats = ferryLeft(world);
@@ -90,7 +91,7 @@ export function wayOffAnswer(world: World): string {
   }
   if (!p.place) return notDownYet(world, f.downAt !== undefined);
   const left = ferryLeft(world), beach = onBeach(world), wood = inTheWood(world);
-  if (!left && wood) return `Not from out here, sir. All who came down to the beach are aboard, ${countWords(f.aboard)} of them. The other ${countWords(wood)} are in the wood, and their officer won't put them on the open sand without a ship in the pool.${shipIn(world)}`;
+  if (!left && wood) return `Not from out here, sir. All who came down to the beach are aboard, ${countWords(f.aboard)} of them. The other ${countWords(wood).replace(/^an? /, "")} are in the wood, and their officer won't put them on the open sand without a ship in the pool.${shipIn(world)}`;
   if (!beach) return `They're off the beach, sir: the last ${numberWords(left)} of them are in our boats now.${have}`;
   if (atFerry(f) || onErrand(world, "take-off")) return `We're at it now, sir. ${there(beach)}${f.outside && !outsideTheBar(world) ? ", and the boats are to come out to us over the bar, as you ordered" : ", and the boats are going to and fro for them"}.${have} (how many trips can we make?)`;
   return `${stillThere(world, beach)}${have}`;
@@ -120,6 +121,7 @@ function shipIn(world: World): string {
 
 /** Men on the beach, and no boat at the work. */
 function stillThere(world: World, beach: number): string {
+  const there = (n: number) => thereAre(n, hurtAshore(world, n));
   const p = soldiersOf(world)!, f = p.ferried!, me = ours(world), t = tripsFor(world), out = outsideTheBar(world), bar = barWater(world);
   const boats = (t?.boats ?? []).filter((b) => wouldSend(world, b.id)), able = boats.filter((b) => b.trips === undefined || b.trips > 0);
   if (!out && !me.boatRope && !me.crew.moored && !me.ship.aground && !me.anchors?.some((a) => a.where === "down")) return `${there(beach)}, sir. But I can't put a boat in the water for them with way on the ship, and there's no lying to in the channel: she'd have to come to an anchor again first.`;

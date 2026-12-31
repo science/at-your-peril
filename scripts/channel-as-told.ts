@@ -7,6 +7,7 @@ import { writeFileSync } from "node:fs";
 import { pilotsLevel } from "../src/cli/pilots-level.ts";
 import { createSession, execute } from "../src/cli/session.ts";
 import { ours } from "../src/orders/world.ts";
+import { soldiersOf } from "../src/orders/ferry.ts";
 import { marksAsSeen } from "../src/orders/channel-sight.ts";
 import { channelStage } from "../src/orders/channel.ts";
 /** Does what the officers put to him: yes to a question; the order in brackets; and in the channel the course the pilot gives. */
@@ -34,5 +35,5 @@ for (const seed of process.argv[3]!.split(",").map(Number)) {
   if (process.argv[4] === "outside") say("anchor outside the sands and send the boats in"); else { say("lay off the entry for me"); say("take us in"); }
   obey(s, say);
   writeFileSync(`${process.argv[2]}-${seed}.txt`, all.join("\n"));
-  console.log("SEED", seed, "ended", w.service?.ended, "pool", pool.toFixed(2), "aground", ground.toFixed(2), "at", (8 + w.t / 3600).toFixed(2), "lines", all.length / 2);
+  console.log("SEED", seed, "ended", w.service?.ended, "brought", soldiersOf(w)?.ferried?.aboard, "hurt", soldiersOf(w)?.ferried?.hurtAboard ?? 0, "pool", pool.toFixed(2), "aground", ground.toFixed(2), "at", (8 + w.t / 3600).toFixed(2), "lines", all.length / 2);
 }

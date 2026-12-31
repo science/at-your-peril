@@ -20,6 +20,14 @@ The user: "yes, you can build the 12 pdr carronade at the bow of the launch and 
 - **They take away a share of the soldiers' fire at the beach, and do nothing anywhere else.** The shares are estimates, and were not changed after they were measured.
 - **It is the captain's to choose, everywhere.** The first lieutenant says once what it is and what it costs. Left to himself he leaves it in the ship.
 - **A boat that fires wakes the coast,** with a swivel as with a carronade.
+## 2026-12-30: the hurt go first on the pilot's beach
+
+The user's rules are in `the-wounded-first.md`: a hundred and eighty men, a hundred and twenty of them hurt or sick, and no sound man goes before them. Decided in the building of it:
+
+- **The ship does not know it till the first load is alongside.** Until then every officer reckons with the hundred and twenty sound men of whom Captain d'Auvergne spoke, and the counts say so. The boats at the beach find it as it is.
+- **The doctor and the three sisters take up no seat and no time,** and are in no count. They come off with M. de Kergoat in the first boat that brings anybody.
+- **M. de Kergoat goes back in the next boat in,** and is told of as aboard again when the last load is up. From outside the sands there may be no other boat, and he says that he will go if there is.
+- **He is asked for nothing by the captain.** The sound men ordered first is answered by whoever is there: M. de Kergoat himself, or the first lieutenant when he is ashore.
 
 ## 2026-12-30: the raiding week goes by hours, on a plan laid off on the chart (T290)
 

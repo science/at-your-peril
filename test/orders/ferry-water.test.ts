@@ -3,6 +3,7 @@
  * on it to float a boat there is mud to a man's waist. The boat's officer reports it, once. Whoever is not fetched by midnight has orders to disperse and hide. From outside the
  * sands there is water for one trip: the four go in, and a load of the soldiers, who waited with their friends, comes back in the same boats.
  */
+import { beachTold } from "../../src/present/wounded-words.ts";
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
@@ -89,8 +90,7 @@ describe("with no boat at it", () => {
 
 describe("the commander, as he comes aboard", () => {
   it("says that whoever is not fetched by midnight is to disperse and hide, for the French walk the sands", () => {
-    const words = ferryWords({ load: 16, left: 104, aboard: 16, name: "cutter", how: "again", officer: true });
-    expect(words).toMatch(/Kergoat.*midnight.*disperse and hide.*French walk the sands at low water/s);
+    for (const last of [true, false]) expect(beachTold({ what: "kergoat", count: 180, hurt: 120, last })).toMatch(/Kergoat.*midnight.*scatter and hide.*French walk the sands at low water/s);
     expect(ferryWords({ load: 16, left: 88, aboard: 32, name: "cutter", how: "again" })).not.toMatch(/midnight/);
   });
   it("the master has the hour that the water leaves the beach, on the page he begins at, and nobody says nine o'clock", () => {
@@ -106,7 +106,7 @@ describe("from outside the sands", () => {
     expect(step.remind).toMatch(/water for this trip, and for no other.*both.*about twenty/); expect(step.remind).not.toMatch(/nine|meet us|outside the bar/);
     say(s, step.yes!); if (w.officers.inquiry) say(s, "yes");
     const said = until(s, (x) => aboard(x) >= 22, 150);
-    expect(said).toMatch(/passengers landed.*thirteen of the soldiers in her/s); expect(said).toMatch(/Twenty-two of the royalists are coming off in the boats/); expect(said).toMatch(/Thirteen of them up the side, sir, and nine to come in the boats yet/); expect(said).toMatch(/Kergoat has left|he has left|ninety-eight in the wood/); expect(said).toMatch(/midnight/);
+    expect(said).toMatch(/passengers landed.*thirteen of the soldiers in her/s); expect(said).toMatch(/Twenty-two of the royalists are coming off in the boats/); expect(said).toMatch(/Thirteen of the hurt up the side, sir, and nine more to come in the boats/); expect(said).toMatch(/Kergoat has left|he has left|a hundred and fifty-eight in the wood/); expect(said).toMatch(/midnight/);
     expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(20, 0)); expect(count(said, /waist/)).toBeLessThanOrEqual(1);
     expect(say(s, "send both boats for the soldiers")).not.toMatch(/aye aye/); until(s, () => false, 30); expect(aboard(w)).toBe(22);
   }, 120_000);

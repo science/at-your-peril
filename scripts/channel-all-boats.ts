@@ -11,7 +11,8 @@ import { pilotsLevel } from "../src/cli/pilots-level.ts";
 import { onTheLine, PILOTS_LINE } from "../src/coast/pilots-bay.ts";
 import { boatVessel } from "../src/orders/boats.ts";
 import { boatOfficerOf } from "../src/orders/boat-officer.ts";
-import { onBeach, SOLDIERS, soldiersOf } from "../src/orders/ferry.ts";
+import { soldiersOf } from "../src/orders/ferry.ts";
+import { FOUND } from "../src/orders/hurt-first.ts";
 import { ours } from "../src/orders/world.ts";
 
 const arg = (name: string, or: string): string => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? or : process.argv[i + 1]!; };
@@ -36,7 +37,7 @@ function night(seed: number): string {
   }
   w.t = (begins - 8) * 3600;
   say("let go the anchor");
-  const men = () => soldiersOf(w), aboard = () => (men() ? SOLDIERS - onBeach(w) : 0);
+  const men = () => soldiersOf(w);
   // One line for each time that the count of those aboard went up.
   const came: string[] = []; let last = men()?.ferried?.aboard ?? 0, four = 0, light = 0, sent = "", done = "", end = 0;
   const look = (): void => {
@@ -60,8 +61,7 @@ function night(seed: number): string {
     turn("wait 1");
   }
   if (loud) console.log(all.join("\n"));
-  void aboard;
-  return `seed ${seed}: ${last} of ${SOLDIERS} aboard, the last at ${clock(end)}; light seen ${light ? clock(light) : "never, for the boats had met their friends"}, the four ashore ${clock(four)}; sent early:${sent || " none"}; ${came.join(", ")}`;
+  return `seed ${seed}: ${last} of ${FOUND.count} aboard, ${men()?.ferried?.hurtAboard ?? 0} of them hurt, the last at ${clock(end)}; light seen ${light ? clock(light) : "never, for the boats had met their friends"}, the four ashore ${clock(four)}; sent early:${sent || " none"}; ${came.join(", ")}`;
 }
 console.log(`${told ? "as told" : "as early as may be"}: ${boats.join(", ")}, ${from}, at anchor at ${clock(begins)}`);
 for (let seed = lo; seed <= (hi ?? lo); seed++) console.log(night(seed));

@@ -8,7 +8,7 @@ import { boatWorkInHand, boatWorkScale, secondsOut, waiting } from "../crew/boat
 import { channelStage, barWater, outsideTheBar, guideAway } from "./channel.ts";
 import { boatName, boatVessel, FIRST_CUTTER, shoreBoat } from "./boats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
-import { ferryLeft, flatDries, GETTING_OUT, carriesOff, JOLLY, LAUNCH, loadWithFour, MANNED_IN, shuttleOf, soldiersGone, soldiersOf, tripsTillGone, tripTakes, wantedForAnchor } from "./ferry.ts";
+import { ferryLeft, flatDries, GETTING_OUT, carriesOff, JOLLY, LAUNCH, loadWithFour, MANNED_IN, shuttleOf, soldiersGone, soldiersOf, tripsInTime, tripTakes, wantedForAnchor } from "./ferry.ts";
 import { landsOf } from "./raid-ashore.ts";
 import { ours, type World } from "./world.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -62,14 +62,14 @@ export function tripsFor(world: World, from: Pt = knownAt(world), three = !outsi
   const p = soldiersOf(world), left = ferryLeft(world);
   if (!p || !left || soldiersGone(world)) return null;
   const bar = barWater(world), inside = !outsideTheBar(world), shut = inside && !!bar && world.t < bar.from, by = inside && bar && !shut ? bar.until - GETTING_OUT : undefined;
-  const tide = (takes: number, late: number) => (by === undefined ? Infinity : Math.floor((by - world.t - late) / takes)), till = flatDries(world);
+  const till = flatDries(world);
   const boats = [roper(world), JOLLY, ...(three ? [LAUNCH] : [])].filter((id, i, all) => all.indexOf(id) === i && sound(world, id) && !(id === JOLLY && guideAway(world)) && !wantedForAnchor(world, id));
+  // The launch is long in getting out: her first trip begins so much later.
+  const time = tripsInTime(world, boats.map((id) => ({ id, late: id === LAUNCH && !shuttleOf(p.ferried, id) ? awayIn(world, id) : 0 })), from, by);
   return {
     left, ...(by !== undefined ? { by } : {}), ...(by === undefined && Number.isFinite(till) ? { gone: till } : {}), ...(shut ? { shut: true as const } : {}),
     boats: boats.map((id) => {
-      // The launch is long in getting out: her first trip begins so much later.
-      const takes = tripTakes(world, p, id, from), late = id === LAUNCH && !shuttleOf(p.ferried, id) ? awayIn(world, id) : 0;
-      const n = Math.max(0, Math.min(tide(takes, late), tripsTillGone(world, takes, id, from, late)));
+      const takes = tripTakes(world, p, id, from), n = time[id]!;
       return { id, name: boatName(ours(world).cls, id), holds: carriesOff(world, id), takes, ...(Number.isFinite(n) ? { trips: n } : {}) };
     }),
   };

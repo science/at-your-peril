@@ -16,6 +16,8 @@ import { loadsOf, tripCarries } from "../orders/raid-ashore.ts";
 import { boatsHold, knownAt, tripsFor, type BoatTrips } from "../orders/trips.ts";
 import { ours, type World } from "../orders/world.ts";
 import { partyAnswer } from "./service-answers.ts";
+import { andHurt } from "./wounded-words.ts";
+import { hurtLeft } from "../orders/hurt-first.ts";
 
 const list = (xs: string[]): string => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 const trips = (n: number): string => (n === 0 ? "no more" : n === 1 ? "one trip" : `${numberWords(n)} trips`);
@@ -35,7 +37,7 @@ export function tripsAnswer(world: World): string {
   if (men && !t && inTheWood(world)) return "No more tonight, sir, from out here: all who came down to the beach are aboard, and the rest are in the wood. They won't come down without a ship in the pool.";
   if (men && !t) return `There are no more to fetch, sir: we have all ${countWords(men.count)} of them aboard.`;
   if (!t) return oneTrip(world);
-  const first = t.boats[0], still = `${countWords(t.left)} still to come`;
+  const first = t.boats[0], hurt = Math.min(t.left, hurtLeft(world)), still = `${countWords(t.left)} still to come${andHurt(world, t.left, hurt)}`, slow = hurt ? " They'll be quicker about it with the sound men, for the hurt are slow to get in and out." : "";
   if (!first) return `We've no boat left to send for them, sir, and there are ${still}.`;
   const pool = fromThePool(world);
   if (pool) {
@@ -45,12 +47,12 @@ export function tripsAnswer(world: World): string {
   }
   if (t.shut && t.boats.every((b) => !(b.trips ?? 1))) return `None, sir: there's too little water left for a boat to come to them. There are ${still}.`;
   if (t.shut) return `As many as the water will let us, sir, now the bar has shut on us: we can't have her out before the next tide.${t.gone === undefined ? "" : ` There'll be none for a boat to come to them after ${tillWords(t.gone)}.`} ${each(t.boats).replace(", sir,", ",")}. There are ${still}.`;
-  if (t.by === undefined) return `${each(t.boats)}. There are ${still}.`;
+  if (t.by === undefined) return `${each(t.boats)}. There are ${still}.${slow}`;
   const room = t.boats.reduce((n, b) => n + b.trips! * b.holds, 0);
   if (!room) return `There's no time for another, sir, if the ship's to be out over the bar on this tide. There are ${still}.`;
   const can = list(t.boats.map((b) => `${trips(b.trips!)} ${b.trips ? "of" : "for"} the ${b.name}`));
   const end = room >= t.left ? `That's time enough for the ${still.replace(/^an? /, "")}, if we keep them at it` : `That's ${countWords(room)} at the most, and there are ${still}`;
-  return `${each(t.boats)}. To be out over the bar we must weigh by ${tillWords(t.by)}, and till then there's time for ${can}. ${end}.`;
+  return `${each(t.boats)}. To be out over the bar we must weigh by ${tillWords(t.by)}, and till then there's time for ${can}. ${end}.${slow}`;
 }
 
 /** One boatload, and one trip. */

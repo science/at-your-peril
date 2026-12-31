@@ -18,6 +18,8 @@ const kept = keptWorld(() => {
   Object.assign(four(w), { where: "ashore", place: "cove", met: true }); soldiers(w).place = "cove";
   say(s, "send the cutter for the soldiers");
   until(s, () => (boatOfficerOf(cutter(w))?.landing?.load ?? 0) > 0, 25);
+  // Sound men, all of them: it is of the hooking on, and not of the time that the hurt take to be got out of her (hurt-first.ts).
+  delete soldiers(w).ferried!.unknown; delete boatOfficerOf(cutter(w))!.landing!.hurt;
   say(s, "weigh anchor"); until(s, () => !ours(w).crew.moored, 15);
   return w;
 });
@@ -77,7 +79,7 @@ describe("the bar and the tide", () => {
   it("do not keep the boat alongside when the ship is standing out: she comes after us", () => {
     const g = standingOut(2.5), men = soldiers(g.w).ferried!;
     g.w.t = at(18, 5);
-    const said = on(g, 2.5, () => men.aboard >= 13, 25);
+    const said = on(g, 2.5, () => men.aboard >= 13, 35);
     expect(said).not.toMatch(/bar shuts|kept her alongside/);
   }, 120_000);
 

@@ -3,6 +3,7 @@
  * ashore, the passengers, whether we are seen, how near we can get and how long it will take; and the orders to stand in
  * nearer, to wait for something, and to be gone. Each reads the whole clause, as the normaliser leaves it.
  */
+import { readHurtAsked } from "./hurt-words.ts";
 import type { ParseContext } from "./context.ts";
 import type { Intent } from "../orders/directive.ts";
 import { numberWords } from "./normalise.ts";
@@ -168,6 +169,8 @@ export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   if (ctx.raid && !ctx.service && ROYALISTS_ASKED.test(said)) return { kind: "ask", about: "party", of: "royalists" };
   if (!ctx.service) return any(TASK, said) ? { kind: "ask", about: "task" } : null;
   // The men in the wood and the passengers are two parties, and are asked after apart.
+  const hurt = readHurtAsked(said, ctx);
+  if (hurt) return hurt;
   if (ctx.soldiers && (/^how many have we(?: got)?(?: (?:now|so far|already|up to now|by now))*$/.test(said) || PARTY_ASKED[0]!.test(said) || ROYALISTS_ASKED.test(said))) return { kind: "ask", about: "party", of: "soldiers" };
   if (any(PARTY_ASKED, said)) return { kind: "ask", about: "party" };
   if (any(ARRIVAL, said)) return { kind: "ask", about: "arrival" };

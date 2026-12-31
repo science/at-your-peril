@@ -51,7 +51,19 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The council by the plan (WP5):** the officers' plans in legs are `council-legs.ts` (`legsOf`, `whole`, `aimsLaid`); what was put to him, until she is under way, is `Week.put`; `theirs`, `pencil` and `settledOnChart` in `plan-flow.ts` show them, lay one off, and settle it by carrying it out. In `council-words.ts` a line that speaks of two days is behind `byThree` or `twoDays`, and one that speaks of hours behind `week.hours`: a new line for the council wants the same care. `test/exercise/council-hours.test.ts` reads forty weeks for words that are false by hours.
 - **Left:** two lines or more for Jev's record of the council by hours ("put them on the chart", "what of my own plan?"), at the next paid run; WP7, the jetty.
 
-## Three boats, and what a boat holds (T289, 2026-12-30; being built)
+## The wounded first: the beach and the pool (2026-12-30)
+
+The rules are `the-wounded-first.md`. Jersey and the week after are another worker's; this is what happens from the beach to the ship.
+
+- **Two numbers.** `SOLDIERS` (`ferry.ts`, 120) is what Captain d'Auvergne has it that there are, and the ship goes by it. `FOUND` (`hurt-first.ts`, 180 of whom 120 are hurt) is who is truly there. The truth stands in `Ferried.unknown` till the first load is alongside; then `toldOfThem` makes it the party's `count` and `Ferried.hurt`.
+  Boats at the beach go by the truth (`hurtThere`), and whoever reckons aboard goes by what is known (`hurtKnown`, `hurtLeft`). With neither `unknown` nor `hurt` all are sound: a save from before plays on so, and a test that sets `count` itself must `delete ferried.unknown`.
+- **Time.** `HURT_IN` and `HURT_OUT` (twenty and thirty seconds) beside `PER_HEAD.armed` (ten). `intoHer(load, hurt)` and `upTheSide(load, hurt)` are the only two sums, for boats and officers alike. `tripsInTime` counts the trips of all the boats together, for they share the hurt between them, and the later trips are the quicker.
+- **What is told** (`beach-seen.ts`; the words in `present/wounded-words.ts`): the event `FerryStory`. `kergoat` stops the clock at every rate (significance 3); the others are told in passing, each once (`Ferried.seenDone`). Where he is stands in `Ferried.leader`. The counts have the hurt in `FerryCount`'s `hurt`.
+- **"Send the sound men first"** is the intent `sound-first` (`src/command/hurt-words.ts`, `soundFirst`): answered, and nothing changes. It waits for its Jev verb in `rerecord-queue.md`.
+- **The night's result:** `ChannelNight.hurt` beside `brought` (`src/cli/channel-night.ts`).
+- **The god view** has the beach as it is, before the captain knows it (`FerryFrame.hurt`).
+- **To measure a night:** `scripts/channel-all-boats.ts` (from the booms, cleared away, or in tow) and `scripts/channel-as-told.ts`.
+
 ## Three boats, and what a boat holds (T289, 2026-12-30)
 
 - **Built:** the Albatross class has a launch, a cutter (id `first-cutter`) and a jolly boat. `src/ship/boat-holds.ts` (`boatHolds`, `boatCrew`, `boatKeepers`) is the one rule for the seats of a boat; its sources are in `ships-boats.md`, "What a boat holds".

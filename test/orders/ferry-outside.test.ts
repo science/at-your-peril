@@ -128,7 +128,7 @@ describe("how many come down", () => {
     const s = outside(at(18, 0)), w = s.clock.world; say(s, "wait 1"); expect(onBeach(w)).toBe(22); expect(ferryLeft(w)).toBe(22);
     expect(say(s, "send both boats for the soldiers")).toMatch(/thirteen of them.*rest.*wood/s);
     const said = until(s, (x) => aboard(x) >= 22 && !soldiersOf(x)!.ferried!.jolly, 170);
-    expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(20, 45)); expect(said).toMatch(/ninety-eight in the wood/); expect(said).not.toMatch(/last of them, sir|away again/);
+    expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(20, 45)); expect(said).toMatch(/other hundred and fifty-eight in the wood, ninety-eight of them hurt/); expect(said).not.toMatch(/last of them, sir|away again/);
     expect(soldiersOf(w)!.where).toBe("ashore"); expect(soldiersOf(w)!.ferried!.boat).toBeUndefined();
     // Nobody sends for more, and nothing more is said of it as the night goes on.
     expect(channelStep(w)!.remind).toMatch(/stand out/); expect(tripsAnswer(w)).toMatch(/^None, sir/); expect(say(s, "bring off the soldiers")).toMatch(/must be left/);
