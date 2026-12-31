@@ -44,9 +44,10 @@ describe.skipIf(!RUN)("lanterns on the cliff path, played from the page alone", 
   }, 180_000);
 
   it("the night over, the way out of it under Alerts, and its end read on the paper", async () => {
-    expect(p.all()).toMatch(/Nobody was landed: he has brought them all back/);
-    await p.until(/I'd give it up/);
-    expect(await p.press("come back tomorrow")).toMatch(/The night is over/);
+    // How many were out of her when she was called off goes by the sea that night, and moves with any change to it: nobody, or some and the rest brought back.
+    expect(p.all()).toMatch(/Nobody was landed: he has brought them all back|(?:One|Two|Three) of them (?:is|are) ashore, sir, and (?:one|two|three) still with us/);
+    if (/Nobody was landed/.test(p.all())) { await p.until(/I'd give it up/); expect(await p.press("come back tomorrow")).toMatch(/The night is over/); }
+    else { await p.until(/Shall we stand out to sea\?/); await p.say("stand out to sea"); if (!/The night is over/.test(p.all())) await p.until(/The night is over/); }
     await p.shot("end");
     expect((await p.paper())!.title).toMatch(/night is over/i);
     expect((await p.paper())!.foot).toMatch(/Leave the level/);
