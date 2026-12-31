@@ -102,7 +102,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
   const ship = target ? world.ships.find((v) => v.id === target && v !== ours(world)) : undefined;
   if (ship && i.kind === "make-for") return { kind: "chase", target: ship.id, name: called(ship.id) ?? ship.ship.name, how: "pursue" };
   // Nor is there a place to stop beside her while she sails on: she is closed.
-  if (ship && i.kind === "bring-to" && toKnots(Math.hypot(ship.ship.u, ship.ship.v)) > STOPPED_KN) return { kind: "keep-station", target: ship.id, name: called(ship.id) ?? ship.ship.name, mode: "close" };
+  if (ship && i.kind === "bring-to" && toKnots(Maths.hypot(ship.ship.u, ship.ship.v)) > STOPPED_KN) return { kind: "keep-station", target: ship.id, name: called(ship.id) ?? ship.ship.name, mode: "close" };
   switch (i.kind) {
     case "steer": {
       const heading = resolveCourse(world, i.course);
