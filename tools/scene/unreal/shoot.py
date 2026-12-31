@@ -36,7 +36,7 @@ if "man" in steps:
     for (room, who), ns in people.items():
         if E.get("MAN", who) != who: continue
         env = {"AYP_PROJECT": os.path.expanduser("~/.local/opt/unreal/projects/Portrait/Portrait.uproject"), **E, "MAN": who, "ROOM": room, "OUT": F + "/man", "PROBES": P + "/probes", "COATS": os.path.expanduser("~/.local/opt/unreal/work"), "SHOTS": W + "/tools/scene/shots.json", "ONLY": ",".join(ns), "TRACE": trace, "SIZE": E.get("SIZE", "1080"), "FRAMES": "1"}
-        r = subprocess.run(["flock", LOCK, W + "/scripts/gate.sh", "--mb", "12000", "--cores", "6", "--label", f"unreal: {who} in {room}", "--", "./job.sh", "sitting.py", str(400 + 420 * len(ns))], cwd=W + "/tools/scene/unreal", env=env, capture_output=True, text=True); open(f"{F}/man/{who}-{room}.txt", "a").write(r.stdout + r.stderr)
+        r = subprocess.run(["flock", LOCK, W + "/scripts/gate.sh", "--mb", "12000", "--cores", "2", "--label", f"unreal: {who} in {room}", "--", "./job.sh", "sitting.py", str(400 + 420 * len(ns))], cwd=W + "/tools/scene/unreal", env=env, capture_output=True, text=True); open(f"{F}/man/{who}-{room}.txt", "a").write(r.stdout + r.stderr)
         print(*[l[-230:] for l in (r.stdout + r.stderr).splitlines() if "Error" in l or "AYP in " in l or "peak" in l or "took" in l][-14:], sep="\n", flush=True)
 if "still" in steps:
     r = subprocess.run([B, "-b", "--factory-startup", "-P", W + "/tools/scene/unreal/still.py", "--", F, ",".join(names)], cwd=W + "/tools/scene/unreal", env={**E, "CUDA_VISIBLE_DEVICES": ""}, capture_output=True, text=True); print(*[l for l in (r.stdout + r.stderr).splitlines() if "AYP" in l or "Error" in l or "line " in l], sep="\n")
