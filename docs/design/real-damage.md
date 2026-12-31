@@ -402,3 +402,36 @@ with how long since the last report.
   names what is not built (the French pumps, their resolve moved by what they see). The god view's guide
   describes the panel.
 
+### A man is in one place (T297, 2026-12-31)
+
+**The fault.** At quarters the first lieutenant makes up a gun crew too few to work its gun, from crews that cannot work theirs, the
+idlers and the hands to spare. The umpire's sum (`putOut` in `rulings.ts`) counted men by the quarter bill, not by where they stood. So:
+
+- *Men back for every ball of one step.* A crew made up of ten had ten to lose to each ball that arrived in the same half second, not ten in all.
+- *Struck where they came from too.* The hands to spare are sail trimmers. Struck at the guns, they could be struck again as sail trimmers; so could men away at the pumps, in a boat or in a prize.
+- *The dead sent back.* When more had been struck at the guns than there were hands to lend, the rest were forgotten, and stood at the guns again. A ship fired into for thirty seconds without end lost 1,092 men of 264.
+- *Men drowned from a swamped boat* were counted killed and went back to their stations with her.
+
+**The rule now** (`parties.ts`: `menAt`, `atHome`, `strikeMan`). A shot strikes those who stand at a station at that moment: its own men, less those gone to
+a party or another gun, and those lent to it (`GunsState.lent`). Whoever is struck is counted out where he belongs, and is gone at once from the party or the crew that lent him.
+A crew's own men are struck first, then those lent to it. In `Rulings.out` the hands to spare and the idlers have names of their own, `surplus` and `idlers`, as they have in a party.
+There is no cap on any total. Whoever puts men out of action must do it by `strikeMan` and count them with `menAt`, and not by `g.men - out`.
+
+**What holds it:** `test/orders/one-place.test.ts` (every kind of party, round shot and grape, until few are left) and `test/cli/one-place-fights.test.ts` (whole fights): at every step, for every ship, the
+killed, the wounded and the fit are the company she began with.
+
+**What it moved** (`npx tsx scripts/struck.ts`, real damage, the same seeds before and after; the change with its standard error):
+
+- *The first command by the demo's orders, 60 seeds.* A man was struck twice in 27 of the 60, 146 men in all, two or three a fight; once a ship lost more than her company. The sloop won 50 and now 53: three lost days became won, and none the other way, which chance does one time in four.
+  Our loss 1.3 fewer (1.4), the lugger's 0.7 fewer (0.4), the brig's 0.8 more (0.8), the fight 0.9 minutes shorter (1.2). In 42 of the 60 nothing changed at all. **If it is easier, it is by less than can be told from chance.**
+- *The first command by the coded captain, 20 seeds.* Struck twice in 8, 57 men; in two the brig lost 90 and 82 men of 80. Won 6 and now 4, lost 2 and 2, the rest not ended in six hours, for the lugger gets away. The brig's loss 2.0 fewer (0.8), the lugger's 1.6 fewer (0.8), ours 0.6 more (0.7).
+- *The sham fight with real shot, 20 seeds.* Struck twice in 8, 49 men. Won 19 and 19; losses and length unchanged within their error.
+- *Coded matches with the umpires, 20 seeds:* the Circe beaten in 20 and 20; three of the twenty fights went a little otherwise.
+- *The fight measures* (`./scripts/test.sh escorts demo straight hunt --escorts coordinated`, 20 seeds each): with the umpires all 60 fights are the same to the man. With real damage 9 of the 60 differ. Hunting the
+  lugger first won 19 and 19 (one lost day won, one won day lost); going straight at the brig won 5 and 4, the fifth not ended in its time; the demo's captain there won none and none. Our own loss is the same within a tenth of a man in all three.
+
+**Found, and not mended here:**
+
+- *Men of the watch do two things at once.* A boat manned, or the pumps, before she beats to quarters take men "of the watch", who are nobody in the quarter bill. When she then goes to quarters they are at their guns as well (the sweeps alone draw their men again). Nobody is struck twice by it, but the work is done for nothing.
+- *A boat of ours fired into* keeps her own count of men struck. They are not in the ship's count, and come back whole. It did not happen in any fight measured.
+- *Her captain is told only of three or more men down at one moment* (`ROUGH_MEN`). So the Vigilante at seed 5 lost all of her eighty to the coded captain, and struck for her guns, not for her men.

@@ -18,6 +18,10 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 ## Underway (handed out 2026-12-19, during the UAT)
 
 
+### T297. Men struck twice (found by the boarding work, 2026-12-31) *Prepared on a branch, 2026-12-31; not landed until the figures have been read.*
+
+With gun crews made up from other hands, those hands could be struck where they stood and again where they came from, and the killed and wounded could pass the ship's whole company. It was in every level with real damage, the first command among them. Mended at its root: a man is in one place. The rule, what it moved and what is left: `real-damage.md`, "A man is in one place".
+
 ### T296. The same sums in every browser (from `sharing-the-game.md`, 2026-12-30) *Built 2026-12-31.*
 
 `Math.sin`, `cos`, `atan2`, `exp`, `pow` and their like are left by the language to each browser, and the last digit differs between Chromium, Firefox and Safari. A player's record from Firefox played another game here in Node, and a save carried between browsers in the middle of a day at sea could bring back another day.

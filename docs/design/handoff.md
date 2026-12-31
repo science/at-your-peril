@@ -32,6 +32,15 @@ it once after the rebase, because where both sides changed the same lines both v
 - **On the public site** the file system is in memory and has a `renameSync` of its own (`tools/site/shims/fs.ts`). What is kept in the browser (`tools/site/src/keep.ts`) needed nothing: each round of writing is one IndexedDB transaction, which happens whole or not at all.
 - **Not changed:** the journal, and `record`, which are added to line by line, and the pictures.
 
+## A man is in one place (T297, 2026-12-31)
+
+- **What was wrong:** a hand lent to a gun crew could be struck there and again where he came from, and a crew made up had its men back for every ball of one step (`putOut`, `rulings.ts`). In 27 of 60 first commands somebody was struck twice; the worst brig lost 90 of 80.
+- **The rule:** `menAt(v, group)` in `parties.ts` is who stands at a station now, and `strikeMan` strikes one of them and counts him out where he belongs. **Use these two for anything that puts men out of action**; `g.men - out` is wrong once anybody is lent. `GunsState.lent` says whose men each made-up crew has.
+- **`Rulings.out` has two keys that are no group of the quarter bill:** `surplus` (hands to spare, who are sail trimmers) and `idlers` (of the officers' group). A sum over the bill's groups misses them; `menOut` does not.
+- **Men lost out of a boat** are charged to where they were drawn from (`loseFrom`, `damage.ts`), in real damage.
+- **The property:** `musterWrong` (`test/orders/muster.ts`) finds every man of a ship; call it at each step of anything new that lends or strikes men.
+- **The measure:** `npx tsx scripts/struck.ts [demo] [coded] [sham] [--seeds 1-20] [--json file]`. The figures, and what was found and not mended, are in `real-damage.md`, "A man is in one place".
+- **The golden check:** one game of all moved, `boarders-repel`: the boatswain was offered hands to spare and sail trimmers who were dead, and is now offered men from the after guns.
 
 ## The same sums in every browser (T296, 2026-12-31)
 
