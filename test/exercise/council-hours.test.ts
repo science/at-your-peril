@@ -37,6 +37,12 @@ describe("a plan of theirs, in legs", () => {
     expect(his.map((l) => l.kind)).toEqual(["look", "wait", "land"]); expect(lisle.map((l) => l.kind)).toEqual(["wait", "land"]); expect(his[0]).toMatchObject({ from: "far" });
     const late = week(3, { station: "saint-quay" }); late.hours!.at = 20; expect(legsOf(late, { by: "order", aims }).some((l) => l.kind === "look")).toBe(false);
   });
+  it("that begins by landing them over the dry sand says so with its hours, and no other does", () => {
+    let dry = 0; for (let seed = 1; seed <= 6; seed++) for (const day of [1, 3]) {
+      const w = createWeek(seed, 29, { hours: true, royalists: royalistsOf(120) }); w.day = day; w.hours!.at = eightOn(day); const c = companyOf(null, w);
+      const sand = proposals(w, c).some((p) => reckon(w, legsOf(w, p)).legs.find((x) => deeds([x.leg]).length)?.why.includes("sand")), says = JSON.stringify(councilOf(w, c).book).includes("It's dry there at that hour, but the tide would bring the boats in for us before we were back."); expect(says, `${seed} ${day}`).toBe(sand); if (says) dry++;
+    } expect(dry).toBeGreaterThan(0);
+  });
   it("that begins with keeping out of sight waits until the next morning for the rest of it", () => {
     const w = week(), legs = legsOf(w, { by: "surgeon", aims: [{ kind: "offing" }, { kind: "raid", district: "brehat", battery: "brehat" }] }), r = reckon(w, legs).legs;
     expect(r.find((x) => x.leg.kind === "land")!.from).toBeGreaterThan(nightOn(w, 2).dusk); expect(r[0]!.to).toBeCloseTo(eightOn(2), 1);
