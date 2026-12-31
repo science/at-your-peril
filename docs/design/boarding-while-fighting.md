@@ -629,6 +629,19 @@ Some had been driven there while they were still told off to the guns, and the r
 
 **What it changes.** Her gunners come back to their guns, so she is harder to carry by one rush and does us more harm. After grape she is carried in 30 and not 48. **What was said of the plans against each other still holds:** marines in the tops help (taken in 78 against 60, with fewer of ours down), a rally after a beaten rush settles far more than doing nothing, cutting clear settles most and costs more men than the rally, and aiming at her officers does nothing that can be shown. With 40 seeds a difference of less than about 20 in 100 is not to be relied on, and the marines' is just under that.
 
+**When she boards us, measured again** (40 seeds; of 100; the fight now goes on at the guns after the ships part, so more fall than in B2's figures):
+
+- Nothing done: lost 48, parted 43, she strikes 10; 50 of ours down.
+- Pikes on the quarterdeck: lost 73, parted 23, she strikes 5; 51 down.
+- The same, and grape held: lost 13, parted 73, she strikes 13, going on 3; 77 down.
+- Grape held, and lying down: lost 35, parted 53, she strikes 10, going on 3; 58 down.
+- Grape held, and help sent: lost none, parted 88, she strikes 13; 88 down.
+- Grape held, lying down, and help sent: lost 3, parted 83, she strikes 8, going on 8; 77 down.
+- By where they gather: lost none, parted 75, she strikes 18, going on 8; 87 down.
+- And following them back: lost none, carried 40, she strikes 20, parted 20, going on 20; 48 down.
+
+Holding the grape and sending help still keep the ship. Following them back still takes her most often, and it now costs far fewer men than letting her go and fighting on at the guns. Pikes alone do no better than nothing, and may do worse: 73 lost against 48 is more than chance should give at this number, and it is not explained. Drawing men from the guns to stand in the open is the likely reason, and is not tested.
+
 **So a rush at once, with nothing done after it, is still undecided after forty minutes in 70 of 100.** That is the dullness spoken of above, and the mend has not cured it.
 
 ## B1's lashings joined to B4's holds, written down before it is built (2026-12-31)
