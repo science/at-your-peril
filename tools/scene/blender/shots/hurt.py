@@ -13,6 +13,7 @@ from mathutils import Quaternion
 
 import deck
 import folk
+import gun
 import roads
 import room
 import week
@@ -258,7 +259,7 @@ def _wounded_gunwale():
 
 def _wounded_side():
     """One comes up her side in a chair on a tackle; two seamen bend to it and a third is on his knees."""
-    week.ship(True); week.night(); starlit(); week.sea(0.12, 0.05); week.wet(); light((GANG - 0.66, 3.42, DECK), 3.2); week.low_coast(900, 22); x, y, z = GANG + 0.05, 4.62, DECK + 0.62
+    week.ship(True); gun.rearm(); week.night(); starlit(); week.sea(0.12, 0.05); week.wet(); light((GANG - 0.66, 3.42, DECK), 3.2); week.low_coast(900, 22); x, y, z = GANG + 0.05, 4.62, DECK + 0.62
     wood_, hemp = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6), cloth((0.24, 0.18, 0.10), 260.0, 0.95, 0.25, 0.5); g = [box("seat", (0.44, 0.42, 0.030), (0, 0, 0), mat=wood_, bev=0.006)]
     g += [box("leg", (0.038, 0.038, 0.46), (sx * 0.19, -0.18, -0.23), mat=wood_, bev=0.004) for sx in (-1, 1)] + [box("post", (0.038, 0.038, 0.98), (sx * 0.19, 0.19, 0.04), mat=wood_, bev=0.004) for sx in (-1, 1)] + [box("rail", (0.36, 0.022, 0.075), (0, 0.19, h), mat=wood_, bev=0.004) for h in (0.26, 0.46)]
     top = (0.0, 0.02, 1.62); g += [curve("sling", [(sx * 0.225, sy * 0.21, -0.03), (sx * 0.21, sy * 0.17, 0.45), top], 0.013, hemp, res=4) for sx in (-1, 1) for sy in (-1, 1)] + [lathe("block", [(0, -0.10), (0.05, -0.07), (0.062, 0), (0.05, 0.07), (0, 0.10)], at=(0, 0.02, 1.76), mat=wood_, seg=24)] + [curve("fall", [(dx, 0.02, 1.84), (dx * 2.2, 0.02, 7.5)], 0.013, hemp, res=3) for dx in (-0.025, 0.0, 0.025)]
@@ -271,7 +272,7 @@ def _wounded_side():
 
 def _kergoat_down():
     """He goes back down the side; the empty boat waits for him with six men and a lantern in her stern."""
-    week.ship(True); week.night(); starlit(); week.sea(0.12, 0.05); climb = {"arm_l": ((0.30, 0.55, 0.10), (-0.10, 0.45, 0.88)), "arm_r": ((0.30, 0.55, -0.15), (-0.10, 0.50, 0.85)), "leg_l": ((0.08, 0.62, -0.78), (0.02, -0.12, -1.0)), "leg_r": ((0.06, 0.12, -1.0), (0.02, -0.25, -0.97)), "bend": 20, "nod": 38, "turn": 24}
+    week.ship(True); gun.rearm(); week.night(); starlit(); week.sea(0.12, 0.05); climb = {"arm_l": ((0.30, 0.55, 0.10), (-0.10, 0.45, 0.88)), "arm_r": ((0.30, 0.55, -0.15), (-0.10, 0.50, 0.85)), "leg_l": ((0.08, 0.62, -0.78), (0.02, -0.12, -1.0)), "leg_r": ((0.06, 0.12, -1.0), (0.02, -0.25, -0.97)), "bend": 20, "nod": 38, "turn": 24}
     person("Armand", climb, (GANG, 5.42), 0.0, DECK - 1.62, wear=("coat", "hat:round", "cockade", "beard"), tone={"coat": (0.105, 0.062, 0.034), "breeches": (0.20, 0.17, 0.12), "hair": (0.15, 0.13, 0.11), "stockings": (0.02, 0.016, 0.013)}, seed=1, tall=1.0)
     b = week.boat((GANG + 0.95, 6.75, 0.10), 0.06, 7.0, 0, False); r = random.Random(3)
     for k, (x, y) in enumerate(((2.1, 0.42), (2.1, -0.42), (0.75, 0.48), (0.75, -0.46), (-0.75, 0.46), (-0.75, -0.46))): seaman(k, {**folk.POSES["sits"], "turn": r.uniform(-20, 20), "nod": r.uniform(-24, 4), **({"arm_l": ((0.45, 0.60, 0.45), (0.05, 0.25, 0.95)), "nod": -30} if k == 5 else {})}, (GANG + 0.95 + x, 6.75 + y), face(-1, -0.1), 0.02 + 0.32, ground=False)
@@ -300,14 +301,14 @@ def tended():
 
 def _wounded_deck():
     """Her deck from abaft: there is nowhere to put a foot down for men, under coats and blankets and a piece of a sail, and one lantern that is carried."""
-    week.ship(False); week.night((0.026, 0.030, 0.037), (0.008, 0.011, 0.019), 0.26); starlit(); week.sea(0.12, 0.05); r = random.Random(2); k = 0
+    week.ship(False); gun.rearm((2, 3, 4, 5)); gun.rearm((2, 3, 4, 5), -1); week.night((0.026, 0.030, 0.037), (0.008, 0.011, 0.019), 0.26); starlit(); week.sea(0.12, 0.05); r = random.Random(2); k = 0
     for row, (y0, way) in enumerate(((-2.35, 1), (-0.95, -1), (0.75, 1), (2.25, -1))):
         for i in range(13):
             x = -5.2 + i * 0.86 + r.uniform(-0.12, 0.12); k += 1
             if abs(x - 1.0) < 0.75 and abs(y0) < 1.3 or abs(x + 3.0) < 0.5 and row == 1: continue
             if r.random() < 0.24: breton(k, list(DOES.values())[k % 7], (x, y0 + r.uniform(-0.2, 0.2)), r.uniform(-2.6, 2.6), DECK, hat=r.random() < 0.5, more=("bound:arm_l:0.5",) if k % 2 else ()); continue
             lying(k, (x, y0 + r.uniform(-0.15, 0.15)), (0 if way > 0 else math.pi) + r.uniform(-0.22, 0.22))
-    for x, y, t in ((-4.6, 3.55, 0.2), (-3.0, 3.6, -0.3), (-1.7, 3.55, 0.3), (0.9, 3.6, 0.0), (2.9, 3.6, -0.2), (-4.0, -3.55, 2.9), (-2.3, -3.6, 3.3), (0.2, -3.6, 3.0), (2.2, -3.55, 3.2)): k += 1; breton(k, list(DOES.values())[(k * 3) % 7], (x, y), t + 0.5 * math.sin(k * 2.1), DECK)
+    for x, y, t in ((-3.85, 3.55, 0.2), (-3.05, 3.6, -0.3), (-0.75, 3.55, 0.3), (0.05, 3.6, 0.0), (2.7, 3.6, -0.2), (-3.8, -3.55, 2.9), (-3.0, -3.6, 3.3), (-0.3, -3.6, 3.0), (2.6, -3.55, 3.2)): k += 1; breton(k, list(DOES.values())[(k * 3) % 7], (x, y), t + 0.5 * math.sin(k * 2.1), DECK)
     breton(3, {**folk.POSES["kneels"], "arm_r": ((0.14, 0.70, -0.65), (-0.15, 0.95, 0.15))}, (-2.55, -0.05), face(0.3, 1), DECK, hat=False); seaman(5, {**folk.POSES["stoops"], "bend": 50}, (2.0, -1.65), face(-0.2, 1), DECK, "hat:cap")      # one gives another to drink; a seaman lays a piece of sail over somebody
     e, q = person("Corlay", {**folk.POSES["holds-lantern"], "bend": 26, "nod": 14, "arm_l": ((0.12, 0.50, -0.86), (-0.10, 0.60, -0.75))}, (-1.55, 0.05), face(-0.5, -1), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.055, 0.056, 0.064)}, tall=1.07); h = q("middle_01_r"); light(h, 1.7, True)
     seaman(1, {**folk.POSES["walks"], "arm_r": ((0.20, 0.10, -0.98), (0.10, 0.25, -0.96)), "leg_l": ((0.05, 0.75, -0.66), (0.02, -0.10, -1.0))}, (0.8, 1.55), face(-1, -0.2), DECK, "hat:round"); iron_ = iron(0.2); group([lathe("kettle", [(0, 0), (0.12, 0), (0.135, 0.06), (0.12, 0.17), (0.07, 0.20), (0, 0.21)], mat=iron_, seg=32), curve("bail", [(-0.11, 0, 0.17), (0, 0, 0.32), (0.11, 0, 0.17)], 0.007, iron_, res=3)], (0.72, 1.86, DECK + 0.42), (0, 0, 0), "kettle")
@@ -394,7 +395,7 @@ CAP = (-2.35, 0.0)                              # where her capstan is manned in
 
 def _gorey_weighing():
     """Six in the evening at Gorey: seamen and Bretons together at the capstan bars, a boy sitting on the top of it, and the castle beyond with one window lit."""
-    week.ship(False); week.night((0.034, 0.039, 0.048), (0.009, 0.013, 0.022), 0.45); starlit(); week.sea(0.10, 0.04); deck.CASTLE[:] = [150.0, 560.0]; deck.shore(True, False); x, y = CAP; oak, iron_ = deck.stuff("7d5c38"), iron(0.2); bar = timber((0.12, 0.080, 0.045), (0.34, 0.24, 0.14), "X", 60.0, 0.6, wear=0.9, dirt=0.6)
+    week.ship(False); gun.rearm((2, 3)); week.night((0.034, 0.039, 0.048), (0.009, 0.013, 0.022), 0.45); starlit(); week.sea(0.10, 0.04); deck.CASTLE[:] = [150.0, 560.0]; deck.shore(True, False); x, y = CAP; oak, iron_ = deck.stuff("7d5c38"), iron(0.2); bar = timber((0.12, 0.080, 0.045), (0.34, 0.24, 0.14), "X", 60.0, 0.6, wear=0.9, dirt=0.6)
     lathe("barrel", [(0, 0), (0.44, 0), (0.44, 0.08), (0.30, 0.16), (0.26, 0.70), (0.30, 0.86), (0.52, 0.88), (0.54, 0.93), (0.54, 1.10), (0.50, 1.14), (0, 1.14)], at=(x, y, DECK), mat=oak, seg=40); lathe("hoop", [(0.545, 0.90), (0.552, 0.92), (0.545, 0.94)], at=(x, y, DECK), mat=iron_, seg=40); n = 6
     for k in range(6): a = math.pi / 3 * k; box("whelp", (0.10, 0.11, 0.66), (x + 0.32 * math.cos(a), y + 0.32 * math.sin(a), DECK + 0.45), (0, 0, a), mat=oak, bev=0.01)
     for t in range(3): curve("messenger", [(x + 0.37 * math.cos(q), y + 0.37 * math.sin(q), DECK + 0.28 + 0.075 * t + 0.01 * q) for q in np.linspace(0, 6.28, 30)], 0.034, cloth((0.20, 0.15, 0.085), 260.0, 0.95, 0.25, 0.5), res=5)

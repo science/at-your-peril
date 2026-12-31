@@ -168,10 +168,12 @@ def dense(p):
 LARBOARD = (-11.1, -8.0, -5.0, -1.9, 1.2, 4.3, 7.3, 10.4)
 
 
-def rearm(which=(3, 4)):
-    """The page's guns taken off her larboard deck at those places, with all their ropes, and these put there."""
+def rearm(which=(3, 4), side=1):
+    """The page's guns taken off her larboard deck at those places (`side=-1`: her starboard), with all their ropes, and these put there."""
     for o in list(bpy.data.objects):
         if o.type != "MESH" or not o.name.startswith("ship ") or not any(c in o.name for c in ("37373b", "7d5c38", "3b2a1b", "6e5c40", "b8913f")): continue
-        b = bmesh.new(); b.from_mesh(o.data); gone = [f for f in b.faces for c in [f.calc_center_median()] if 2.4 < c.y < 4.66 and c.z < 1.90 and any(abs(c.x - LARBOARD[k]) < 0.80 for k in which)]
+        b = bmesh.new(); b.from_mesh(o.data); gone = [f for f in b.faces for c in [f.calc_center_median()] if 2.4 < c.y * side < 4.66 and c.z < 1.90 and any(abs(c.x - LARBOARD[k]) < 0.80 for k in which)]
         bmesh.ops.delete(b, geom=gone, context="FACES"); b.to_mesh(o.data); b.free()
-    return [carronade(LARBOARD[k]) for k in which]
+    out = [carronade(LARBOARD[k]) for k in which]
+    for e in out if side < 0 else (): e.rotation_euler[2] = math.pi
+    return out
