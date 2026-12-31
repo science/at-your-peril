@@ -20,6 +20,11 @@ export function puffAt(age: number, wind: number): { flash: number; radius: numb
   return { flash, radius, rise, drift, opacity };
 }
 
+/** A musket's smoke is spent so many times sooner than a gun's. ESTIMATE. */
+export const SMALL_QUICK = 2.2;
+/** A puff of a small arm: its breadth and its rise by its size. */
+export function smaller(p: ReturnType<typeof puffAt>, size: number): ReturnType<typeof puffAt> { return size >= 1 ? p : { ...p, radius: p.radius * size, rise: p.rise * 0.5, drift: p.drift / SMALL_QUICK }; }
+
 /**
  * Where the gun was, from where its ball is first seen (m east, m north of our ship) and the ships
  * near (their centres and half-breadths): at the side of a ship within 80 m, toward the ball; else
@@ -71,18 +76,19 @@ function smoke(): THREE.Texture {
 
 /** The puffs in the scene: started where a gun fires, moved on each picture, gone when spent. */
 export class Puffs {
-  private readonly live: { sprite: THREE.Mesh; flash: THREE.Mesh; at: { dx: number; dy: number; z: number }; born: number }[] = [];
+  private readonly live: { sprite: THREE.Mesh; flash: THREE.Mesh; at: { dx: number; dy: number; z: number }; born: number; size: number }[] = [];
   private readonly plane = new THREE.PlaneGeometry(1, 1);
   /** Drawn as squares turned to face the eye (`camera`). */
   constructor(private readonly scene: THREE.Scene, private readonly camera: THREE.Camera) {}
 
-  fire(at: { dx: number; dy: number; z: number }, t: number): void {
+  /** `size`: of a gun's puff, for a musket's or a pistol's, which is gone the sooner. */
+  fire(at: { dx: number; dy: number; z: number }, t: number, size = 1): void {
     const sprite = new THREE.Mesh(this.plane, new THREE.MeshBasicMaterial({ map: smoke(), color: 0xd6d2ca, transparent: true, depthWrite: false, fog: false }));
     const flash = new THREE.Mesh(this.plane, new THREE.MeshBasicMaterial({ map: smoke(), color: 0xffc46b, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
     sprite.renderOrder = flash.renderOrder = 2;
     this.scene.add(sprite, flash);
-    this.live.push({ sprite, flash, at, born: t });
-    if (this.live.length > 60) this.drop(0);
+    this.live.push({ sprite, flash, at, born: t, size });
+    if (this.live.length > 60) this.drop(Math.max(0, this.live.findIndex((p) => p.size < 1)));
   }
 
   /**
@@ -93,14 +99,14 @@ export class Puffs {
     for (let i = this.live.length - 1; i >= 0; i--) {
       const p = this.live[i]!, age = t - p.born;
       if (age >= PUFF_LIFE || age < -1) { this.drop(i); continue; }
-      const s = puffAt(age, wind), at = place(p.at.dx, p.at.dy), air = fade(Math.hypot(p.at.dx, p.at.dy));
+      const s = smaller(puffAt(p.size < 1 ? age * SMALL_QUICK : age, wind), p.size), at = place(p.at.dx, p.at.dy), air = fade(Math.hypot(p.at.dx, p.at.dy));
       p.sprite.position.set(at[0] + toward.x * s.drift, at[1] + p.at.z + s.rise + s.radius * 0.4, at[2] + toward.z * s.drift);
       p.sprite.scale.setScalar(s.radius * 2);
       p.sprite.quaternion.copy(this.camera.quaternion);
       p.flash.quaternion.copy(this.camera.quaternion);
       (p.sprite.material as THREE.MeshBasicMaterial).opacity = s.opacity * air;
       p.flash.position.set(at[0], at[1] + p.at.z, at[2]);
-      p.flash.scale.setScalar(2.5);
+      p.flash.scale.setScalar(2.5 * Math.max(0.25, p.size));
       p.flash.visible = s.flash > 0;
       (p.flash.material as THREE.MeshBasicMaterial).opacity = s.flash * air;
     }

@@ -94,9 +94,11 @@ export function roomAt(shape: ShipShape, x: number): number {
 
 /**
  * Who stands where on a decked ship. `weather` is the weather side (+1 starboard, −1 larboard): the
- * officer of the watch keeps it; `quarters` puts the guns' crews at their guns; `brought`, men brought off a beach, sit about the deck. Open boats carry none.
+ * officer of the watch keeps it; `quarters` puts the guns' crews at their guns; `brought`, men brought off a beach, sit about the deck; `fight`, whose ship this is of two that are fighting on deck. Open boats carry none.
  */
-export function crewPosts(shape: ShipShape, weather: 1 | -1, quarters: boolean, brought = 0): Post[] {
+export function crewPosts(shape: ShipShape, weather: 1 | -1, quarters: boolean, brought = 0, fight?: "ours" | "hers"): Post[] {
+  // With a fight on deck her people are where it has them (melee.ts): of ours only the helmsmen, the officers and the lookouts are here, and of hers the lookouts.
+  if (fight) return crewPosts(shape, weather, false).filter((p) => p.role === "lookout" || (fight === "ours" && p.role !== "hand" && p.role !== "marine" && p.role !== "gunner"));
   const h = shape.hull, L = h.lwl, out: Post[] = [];
   if (h.open) return out;
   const add = (id: string, role: Role, x: number, y: number, facing: number, fixed = false, z?: number, gun?: string) => {

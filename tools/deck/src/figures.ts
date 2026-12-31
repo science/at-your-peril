@@ -93,6 +93,8 @@ export interface CrewState {
   brought?: number;
   /** The guns whose crews are at work on them now, by id (T142): they stand to them. Absent: none. */
   working?: ReadonlySet<string>;
+  /** There is a fight on deck (B9), and this is our ship in it or hers: the rest of her people are drawn by it. Absent: none. */
+  fight?: "ours" | "hers";
 }
 
 export interface Crew {
@@ -155,11 +157,11 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
   let batch: THREE.BatchedMesh | null = null;
   let key = "";
   let seated: Seated[] | null = null;
-  const ensure = (weather: 1 | -1, quarters: boolean, brought = 0) => {
-    const k = seated ? `boat:${seated.map((p) => p.id + (p.stands ?? "")).join()}` : `${weather}:${quarters}:${brought}`;
+  const ensure = (weather: 1 | -1, quarters: boolean, brought = 0, fight?: "ours" | "hers") => {
+    const k = seated ? `boat:${seated.map((p) => p.id + (p.stands ?? "")).join()}` : `${weather}:${quarters}:${brought}:${fight}`;
     if (k === key) return;
     key = k;
-    const posts: Post[] = seated ? seated.map((p) => ({ id: p.id, role: p.role, x: p.x, y: p.y, z: p.z, facing: p.facing, fixed: true })) : crewPosts(shape, weather, quarters, brought);
+    const posts: Post[] = seated ? seated.map((p) => ({ id: p.id, role: p.role, x: p.x, y: p.y, z: p.z, facing: p.facing, fixed: true })) : crewPosts(shape, weather, quarters, brought, fight);
     // A new batch for the new posts; a man still at his post keeps where he stood.
     const was = new Map(men);
     men.clear();
@@ -183,7 +185,7 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
     boat: null,
     update(s) {
       seated = shape.hull.open && this.boat ? boatmen(shape, this.boat.going, this.boat.oars, s.time, this.boat.sides, this.boat) : null;
-      ensure(s.weather, s.quarters, s.brought);
+      ensure(s.weather, s.quarters, s.brought, s.fight);
       let i = 0;
       for (const m of men.values()) {
         const seat = seated?.[i];

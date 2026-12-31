@@ -56,6 +56,8 @@ import { landAway, landBySight, type LandBySight } from "./ashore.ts";
 import { fadeStep, seeThroughHole, wantsFade, REST_S, type Hole } from "./sail-fade.ts";
 import { buildCrew, type Crew } from "./figures.ts";
 import { Folk, Wardrobe } from "./fine/folk.ts";
+import { Band } from "./band.ts";
+import { LIMITS, Melee, type Noise } from "./melee.ts";
 import { sinksBy } from "./fine/boatmen.ts";
 import { asideOf, dwellStep, roomAt } from "./crew.ts";
 import { mastAt } from "./rigging.ts";
@@ -236,6 +238,8 @@ let run = { east: 0, north: 0, t: -1 };
 
 /** Her people, the wakes (ours and each vessel's, kept in the water), and the deck's sounds (the-deck-drawn.md). */
 let crew: Crew | null = null;
+/** The people of a fight on deck, ours and hers (`PovFrame.fight`, B9): the men (melee.ts), and what draws them on each deck. Null: there is none. */
+let fray: { enemy: string; men: Melee; ours: Band; hers: Band } | null = null;
 let dwell = { gaze: 0, held: 0 };
 /** The captain's eye last drawn, in her body axes (x forward, y starboard). */
 let eyeAt = { x: 0, y: 0 };
@@ -623,6 +627,7 @@ function clearWorld(): void {
   holes.clear(); blows.clear(); harmDue.clear(); flights.clear(); theirFire = -99; ballsNew = null; toFire = [];
   if (own) { scene.remove(own.root); own.dispose(); own = null; ownBow?.dispose(); ownBow = null; }
   if (crew) { crew.dispose(); crew = null; }
+  endFray();
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) { scene.remove(w.mesh.mesh); w.mesh.dispose(); }
   wakes.clear(); ownWake = null;
   run = { east: 0, north: 0, t: -1 };
@@ -735,7 +740,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   crew?.update({
     weather: f.wind.apparentAngle >= 0 ? 1 : -1, quarters: !!f.told.quarters, time: wall, dt,
     eye: { x: station.x, y: station.z }, gaze: look.yaw, held: dwell.held, onDeck: f.captain?.at !== "below",
-    working: new Set(f.own.working ?? []), brought: f.own.brought ?? 0,
+    working: new Set(f.own.working ?? []), brought: f.own.brought ?? 0, ...(f.fight ? { fight: "ours" as const } : {}),
   });
   // The left button held with the glass up steadies it for a while (swayFactor), until the arms tire.
   // Up to a second a picture, so a slow page steadies and tires at the same pace as a quick one.
@@ -761,6 +766,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   own.seeThrough(lastHole);
 
   drawThings(f, wall);
+  drawFray(f, shape, onDeck && look.station < 4 ? { x: station.x, y: station.z } : null);
   nightShow.update(f, onDeck ? f.night : undefined, flashShow.at(wall), camera, window.innerHeight, (x, z) => sea.heightAt(x, z));
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z), (id) => shapeDrawn(id)?.hull.lwl ?? 7);
   landView.place(f.land);
@@ -785,6 +791,33 @@ function drawFrame(f: PovFrame, wall: number): void {
   }
   const toward = (f.wind.from + 180) * RAD, density = fogDensity(seen);
   puffs.update(f.t, f.wind.speed, { x: Math.sin(toward), z: -Math.cos(toward) }, (dx, dy) => offsetToScene(dx - run.east, dy - run.north), (d) => Math.exp(-((density * d) ** 2)));
+}
+
+function endFray(): void { if (!fray) return; for (const b of [fray.ours, fray.hers]) { b.root.removeFromParent(); b.dispose(); } fray = null; }
+
+/** The fight on deck (B9): the men of both sides where the frame has them, their smoke and the noise of it. */
+function drawFray(f: PovFrame, shape: ShipShape, eye: { x: number; y: number } | null): void {
+  const t = f.fight && f.things.find((x) => x.id === f.fight!.enemy), v = t && vessels.get(t.id);
+  if (!f.fight || !t || !v || !own || !crew) { endFray(); return; }
+  if (fray?.enemy !== t.id) { endFray(); fray = { enemy: t.id, men: new Melee({ ours: shape, hers: v.model.shape }, fine ? LIMITS.fine : LIMITS.plain), ours: new Band({ shadows: true }), hers: new Band({ shadows: true }) }; own.root.add(fray.ours.root); }
+  if (fray.hers.root.parent !== v.model.root) v.model.root.add(fray.hers.root);
+  const at = aboutHer(t, f.own.heading), kept = Object.values(crew.where());
+  fray.men.step(f.fight, { ahead: at.ahead, right: at.right, turned: ((t.heading - f.own.heading + 540) % 360) - 180 }, f.t, eye, kept);
+  fray.ours.update(fray.men.on("ours"), pace.motion); fray.hers.update(fray.men.on("hers"), pace.motion); fray.hers.fade(Math.sqrt(t.air), fogColour);
+  own.root.updateMatrixWorld(true); v.model.root.updateMatrixWorld(true);
+  for (const n of fray.men.noises()) frayNoise(n, n.deck === "ours" ? own.root : v.model.root, f);
+}
+function frayNoise(n: Noise, on: THREE.Object3D, f: PovFrame): void {
+  const p = on.localToWorld(new THREE.Vector3(n.x, n.z, n.y)), at = { dx: p.x, dy: -p.z }, off = Math.hypot(at.dx - camera.position.x, at.dy + camera.position.z), q = aboutHer(at, f.own.heading);
+  const d = new THREE.Vector3(Math.cos(n.toward), 0, Math.sin(n.toward)).transformDirection(on.matrixWorld);
+  if (n.kind === "gun") {
+    if (sound instanceof FineSound) sound.fired(off, q, latestRate); else sound.gun(`grape:${f.t.toFixed(1)}:${n.x.toFixed(1)}`, off, latestRate, q);
+    if (fine) fine.smoke.gun({ x: p.x + run.east, y: p.y, z: p.z - run.north }, d, 0.13, f.t); else puffs.fire({ dx: at.dx + d.x + run.east, dy: at.dy - d.z + run.north, z: p.y }, f.t, 0.55);
+    return;
+  }
+  if (n.kind === "musket" || n.kind === "pistol") {
+    const long = n.kind === "musket" ? 1.2 : 0.5; if (!fine) puffs.fire({ dx: at.dx + d.x * long + run.east, dy: at.dy - d.z * long + run.north, z: p.y }, f.t, n.kind === "musket" ? 0.13 : 0.09);
+  }
 }
 
 /** What of ours stands between the eye and each of the pilot's marks, from where he stands and from every other place on deck (hidden.ts). */
@@ -1097,7 +1130,7 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
     if (v.crew instanceof Folk) { v.crew.away = Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1); blowOver(v.crew, f, t.heading); }
     v.crew.update({
       weather: off >= 0 ? 1 : -1, quarters: false, time: wall, dt: Math.max(0, Math.min(1, wall - lastWall)),
-      eye: { x: 0, y: 0 }, gaze: 0, held: 0, onDeck: false,
+      eye: { x: 0, y: 0 }, gaze: 0, held: 0, onDeck: false, ...(f.fight?.enemy === t.id ? { fight: "hers" as const } : {}),
     });
     v.crew.fade(Math.sqrt(t.air), fogColour);
   }
@@ -2074,7 +2107,7 @@ const benchHost = {
       case "sky": return [sea.sky];
       case "fog-wall": return [fogWall.root];
       case "own-ship": return own ? [own.root] : [];
-      case "own-people": return crew ? [crew.root] : [];
+      case "own-people": return crew ? [crew.root, ...(fray ? [fray.ours.root] : [])] : [];
       case "other-ships": return [...vessels.values()].map((v) => v.model.root);
       case "wakes": return [...[...wakes.values(), ...(ownWake ? [ownWake] : [])].map((w) => w.mesh.mesh), ...(ownBow ? [ownBow.mesh] : []), ...[...vessels.values()].map((v) => v.bow.mesh)];
       case "marks": return [...marks.values()].map((m) => m.model.root);
@@ -2299,6 +2332,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   words: () => [...words],
   /** Where each of her people stands now (body x, y), and how long the captain's eye has rested. */
   crew: () => crew?.where() ?? {},
+  /** The men of a fight on deck as drawn, by the deck they are on (B9); null when there is none. */
+  fray: () => (fray ? { ours: fray.men.on("ours"), hers: fray.men.on("hers") } : null),
   /** How many hulls the sea keeps its water out of now (T29): ours, and others near the eye. */
   get dryHulls() { return dryNow; },
   get dwell() { return dwell.held; },

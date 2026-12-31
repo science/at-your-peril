@@ -166,8 +166,8 @@ export class Folk implements Crew {
 
   private ensure(s: CrewState): void {
     this.seated = this.shape.hull.open && this.boat ? boatmen(this.shape, this.boat.going, this.boat.oars, s.time, this.boat.sides, this.boat) : null;
-    const k = this.seated ? `boat:${this.seated.map((p) => p.id).join()}` : `${s.weather}:${s.quarters}:${s.brought ?? 0}`; if (k === this.key) return; this.key = k;
-    const posts: Post[] = this.seated ? this.seated.map((p) => ({ id: p.id, role: p.role, x: p.x, y: p.y, z: p.z, facing: p.facing, fixed: true })) : crewPosts(this.shape, s.weather, s.quarters, s.brought).map((p) => besideBoat(this.shape, p)), dressed = muster(posts), had = new Map(this.men.map((m) => [m.post.id, m]));
+    const k = this.seated ? `boat:${this.seated.map((p) => p.id).join()}` : `${s.weather}:${s.quarters}:${s.brought ?? 0}:${s.fight}`; if (k === this.key) return; this.key = k;
+    const posts: Post[] = this.seated ? this.seated.map((p) => ({ id: p.id, role: p.role, x: p.x, y: p.y, z: p.z, facing: p.facing, fixed: true })) : crewPosts(this.shape, s.weather, s.quarters, s.brought, s.fight).map((p) => besideBoat(this.shape, p)), dressed = muster(posts), had = new Map(this.men.map((m) => [m.post.id, m]));
     this.men = posts.map((p, i) => { const w = had.get(p.id), a = (p.facing * Math.PI) / 180; return { ...dressed[i]!, post: p, row: i, x: w?.x ?? p.x, y: w?.y ?? p.y, aside: w?.aside ?? false, fresh: !w, low: w?.low ?? 0, way: w?.way ?? a, phase: w?.phase ?? dressed[i]!.seed, stride: w?.stride ?? 0, work: 0, ready: 0, look: 0, was: { x: w?.x ?? p.x, y: w?.y ?? p.y }, hands: null }; });
     this.data = new Float32Array(WIDE * 4 * Math.max(1, this.men.length)); this.u.uMen.value?.dispose();
     const t = new THREE.DataTexture(this.data, WIDE, Math.max(1, this.men.length), THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; this.u.uMen.value = t;

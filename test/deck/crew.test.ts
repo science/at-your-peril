@@ -8,6 +8,7 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { SIT_ON_DECK, asideOf, clearOfCaptain, crewPosts, crouches, crouchStep, deckAt, dwellStep, offGaze, roomAt, stepsAside, walk, CAPTAIN_ROOM, CROUCH, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
+import { KEPT } from "../../tools/deck/src/melee.ts";
 import { stationAt } from "../../tools/deck/src/stations.ts";
 
 describe("the people on deck", () => {
@@ -36,6 +37,12 @@ describe("the people on deck", () => {
     // Those already sat down keep their places as more come up the side.
     expect(all.slice(0, 6)).toEqual(sat(6));
     expect(sat(60, true)).toEqual([]);
+  });
+
+  it("leaves the deck to a fight on it, but for the helmsmen, the officers and the lookouts, and in the other ship but for her lookouts (B9)", () => {
+    expect(new Set(crewPosts(brig, 1, true, 0, "ours").map((p) => p.role))).toEqual(new Set(["helmsman", "master", "officer", "midshipman", "lookout"]));
+    expect(crewPosts(brig, 1, true, 0, "ours").filter((p) => p.role !== "lookout")).toHaveLength(KEPT);
+    expect(new Set(crewPosts(brig, 1, false, 0, "hers").map((p) => p.role))).toEqual(new Set(["lookout"]));
   });
 
   it("keeps the captain's room: no man stands within reach of him at any of his places, and none off her deck (T29)", () => {
