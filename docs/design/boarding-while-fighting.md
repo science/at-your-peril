@@ -379,6 +379,55 @@ And 100 fights each, to see which part of the good plan does the work:
 - **Unfair?** Her grape as she touches can break the party that was sent to meet her before anybody has struck a blow, as in the first play. The first lieutenant says so beforehand and lying down lessens it.
 - **The captain wounded** was thought of and not built. The machinery there is (`wounded.ts`) hands the ship to a first lieutenant who fights the guns and knows nothing of a fight on deck. For B6.
 
+## Looking for the cause: why what happened was hardly possible (2026-12-31)
+
+The coordinator's question after B1 and B2: the model carried 4 in 100 of the held-back cases that were carried in truth. That is not "harder than history". It says that what happened could hardly happen. A cause was to be looked for, and not a figure.
+
+**What is a check now, and what is not.** All the small-ship cases have been seen, the even ones too, so *none of them is a check any more.* The new check is the larger ships, and the cases that `sea-warriors-notes.md` lists as perhaps missing from ours, once any doubles are taken out. None of them has been set up or run in the model.
+The larger ships' accounts were read when the history was written, and by me, so they are unmeasured and not unseen. They are to be set up by the rules of this section and run once, when this is done.
+
+### The ten carried cases, one by one
+
+James was read again in full for each, not in my own short notes (volumes 3 to 6, the pages given in `boarding-cases.md`). What he says of the crew **at the moment of the rush**, and what the model had been told:
+
+- **16, *Gamo*.** After 45 minutes of guns, about 40 men rushed "from every part of her" at once. Ten minutes, hardest in the waist. The boarders lost one killed and three wounded. By Cochrane's own story the Spaniards' colours were hauled down by his order while they still fought, and he called for fifty more men whom he had not got.
+  *The model:* two parties, 46 men, a full crew at its places. **Nothing in the account that was left out,** but for the two ruses.
+- **18, *Virgen del Rosario*.** An hour of guns; her bowsprit lashed to the brig's capstan; and "the British crew in an instant were on the Spanish ship's decks". *The model:* 30 men in single file, eight a minute. **Wrong:** too few, and four minutes to get over.
+- **28, *Jeune-Richard*.** She had been beaten once. A gun with grape and a hundred musket balls had just gone into her people as they formed to come again. *The model* had the losses, and **was not told that the round had just been fired.**
+- **30, *Carnation*.** The captain was dead, and "all her principal officers" killed or badly wounded; the boatswain commanded. 45 or 50 men were on deck. Eight or ten stood, and the rest fled below behind the sergeant of marines. *The model:* **82 men at their places,** counted from the books, and only the captain down.
+- **31, *Aimable-Nelly*.** One in the morning, at anchor. She was carried "after a fruitless attempt to board". *The model:* **a fresh crew, formed at its places.** The rush of her own that had just failed was not there.
+- **33, *Barbier-de-Séville*.** The brig's broadside at touching, and the boarders in its smoke. All her officers but one were hit. *The model* had the losses and that she was surprised, but **neither the broadside just fired nor the officers down.**
+- **34, *Maraudeur*.** Her people "being all upon deck, now attempted to board, but were repulsed by the *Rinaldo*'s crew; who, in their turn", boarded. *The model:* **a fresh crew, formed,** as in the *Aimable-Nelly*.
+- **35, *Mamelouck*.** She meant to board, and the brig ran alongside first. "In a few minutes" carried; seven hurt of 45. **Nothing left out that the account gives.**
+- **45, *Frolic*.** Swept from end to end twice, seventeen men on deck. *The model* was told so, and carries her 87 times in 100.
+- **51, *Reindeer*.** Her own rush just beaten, raked "with dreadful effect" as she fell aboard, every officer down. *The model* had the losses and the captain. It carries her 80 times.
+
+**The cause, as I read it.** In eight of the ten the account says what had *just* broken the crew. In seven of those eight I had left it out, or part of it, and in the eighth the model is right. Four of the ten were boarded **on the heels of their own beaten rush.** The model was asked again and again to carry a fresh crew, formed and officered, and it
+answered that this is hard. By the accounts it is. B2 had said the same from the other side: following her people back when they break takes her in 58 fights of 100.
+
+**The beaten cases, read by the same rule,** or the correction would only go the way one wants:
+
+- **1, *Antelope*.** The privateer's broadside at touching killed the captain and shot the mate just before the first rush. **Left out.** Four were down and not two.
+- **22, *Lilly*.** Her deck was swept by the privateer's guns before the first rush. **Left out.**
+- **51, *Wasp*, boarded from the *Reindeer*.** The captain who was to lead was shot dead as he climbed. The model had him leading. **Left out.**
+- *Lord Nelson*, *Buonaparte*, *Phaéton*, *Phosphorus*, *Briseis*, *Laura*, *Dominica*, *Windsor Castle*: nothing found that had been left out. The *Guadeloupe*'s account was not found again in the scan.
+
+The first two should make the model do *worse* where it now does well.
+
+**A second thing found: the ten minutes.** "The middle figure is ten minutes" counts the thirteen accounts that give a number. It leaves out those that say "a few minutes", which `boarding-cases.md` mentions in the same line. For small ships carried at a rush these are the *Phipps*, *Rosario*, *Pique* ("a very few minutes") and *Rinaldo*
+("soon"), beside the *Concepcion*'s four minutes. So two to six minutes is **not** the plain fault that I called it: most of the small ones went as fast. One change that was made to the model leaned on that figure (3 above: the odds of being boarded spread over ten minutes for a crew that was formed). It is left alone here, and is weaker than it was.
+
+### What is changed in the cases, written before the measure
+
+In `scripts/boarding-cases.ts`, and nothing in the model of the fight:
+
+- *A rush of their own just beaten* (31, 34): that rush is **played first,** by the men who made it. The fights in which it succeeds are put aside, because in truth it did not. The boarders go as soon as it breaks. The losses before it are those of the first half of the same case.
+- *Raked, or swept with grape, just before* (1, 22, 28, 33, 51): the shock of it, once, by `nerve.ts`'s odds, as in the *Frolic*.
+- *Officers down* (30, 33, 51): that shock too.
+- *Men on deck* (30): 47, and 40 down.
+- *The Pasley's crew* (18): 45 men, at the gangway's 25 a minute.
+- *The Antelope* (1): four down, captain and mate among them. *The Reindeer's rush* (51): nobody leading.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
