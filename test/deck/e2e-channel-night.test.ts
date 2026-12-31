@@ -24,7 +24,7 @@ describe.skipIf(!RUN)("the channel's night on the pages alone", () => {
     const over = await g.doAsTold();
     await g.shot("the-night-over");
     expect(over).toMatchObject({ title: "The night is over", on: "Leave the level" });
-    expect(over.words).toMatch(/the passengers are ashore, and [a-z-]+ of/);
+    expect(over.words).toMatch(/the passengers are ashore, and [a-z -]+ of/);
     await g.pressOn((o) => o.path === "/scene/week.html");
     await g.page.waitForFunction(() => document.querySelectorAll("#places button").length > 5, undefined, { timeout: 60_000 });
     await g.shot("the-first-morning");
