@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
 import { PAR_TEMPER } from "../../src/crew/company.ts";
-import { across, contested, createFight, grape, menIn, nerveOf, partyBy, recall, send, sideIn, stepFight, type DeckFight, type FightEvent, type Party } from "../../src/orders/deck-fight.ts";
+import { across, contested, createFight, grape, menIn, nerveOf, partyBy, recall, send, sideIn, standIn, stepFight, type DeckFight, type FightEvent, type Party } from "../../src/orders/deck-fight.ts";
 
 const Q = { deck: "hers", place: "quarterdeck" } as const, W = { deck: "hers", place: "waist" } as const, F = { deck: "hers", place: "forecastle" } as const;
 const man = (id: string, side: "ours" | "hers", men: number, place: "forecastle" | "waist" | "quarterdeck", more: Partial<Party> = {}) => ({ id, side, name: id, men, arms: "cutlass" as const, temper: { ...PAR_TEMPER }, at: { deck: side, place }, ...more });
@@ -140,6 +140,14 @@ describe("the fight on deck", () => {
     const mid = t.sort((a, b) => a - b)[20]!;
     expect(mid).toBeGreaterThan(90);
     expect(mid).toBeLessThan(900);
+  });
+
+  it("men whose nerve has gone hang back on their own deck as they would at the rail: a shaken crew does not cut down as many as a steady one", () => {
+    // The Carnation (30): of 45 or 50 on deck eight or ten stood.
+    const met = (shaken: number) => { const f = fight([man("a", "ours", 30, "waist", { at: Q }), man("b", "hers", 30, "quarterdeck")], { coded: [] }); partyBy(f, "b")!.jolts = shaken; return f; };
+    const lost = (shaken: number) => { let n = 0; for (let s = 1; s <= 60; s++) { const f = met(shaken); run(f, 30, s); n += 30 - partyBy(f, "a")!.men; } return n / 60; };
+    expect(standIn(met(0.7), "hers", Q)).toBeLessThan(15);
+    expect(lost(0.7)).toBeLessThan(0.75 * lost(0));
   });
 
   it("a party half cut to pieces gives way: it does not fight to the last man", () => {

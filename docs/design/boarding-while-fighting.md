@@ -480,6 +480,39 @@ I had said B would stay unless it made the whole plainly worse, and I call that 
 - **What it can't be.** I had read these accounts, and knew the answers when I set the cases up. The rules were fixed first, and that is all the protection there is.
 - **What would count as passing.** The model tells the two kinds apart by at least as much as on the small ships: carried where carried 44 or more, beaten where beaten 68 or more. Anything less is written down as it comes, and nothing is changed for it.
 
+**The run** (200 fights each, once): beaten where beaten, **91 in 100** (15 rushes); carried at the first where carried, **29 in 100** (9). **It passes on the one and fails on the other.** Over all it beats 83 in 100, and the record of these 24 is 62.
+
+- Carried in the model: *Ambuscade* 70, *Chesapeake* 57, *Alcmène* 33, *San Nicolas* 26, *San Augustin* 25, *Thetis* 24, *Cléopâtre* 20, *Warren Hastings* 15, *Fougueux* 9.
+- **What it says plainly.** "4 in 100" was wrong by the set-up, and most of what happened is now possible. It is still too rare. **On large ships a rush is harder in the model than it was in history (83 beaten in 100 against 62). On the small ones the total agrees (63 against 62), but it is not always the right ones that are beaten.**
+- **What I notice, and have not tried.** The model does well where the officers were down. It does badly where a crew that had been beaten at the guns for an hour gave up as soon as it was boarded: the *Warren Hastings* ("little resistance"), the *Fougueux*, the *San Augustin*. It counts the men who are left, and gives too little to the fact that they had already lost. That is a candidate for a cause and not a finding.
+  It would need its own reasons and a fresh check, and there are no unread cases left here to check it with. The captures of 1793 to 1815 in Troude and Clowes that James tells otherwise, or the American war of 1775 to 1783, would be the place to look.
+- For the player it means that going too early is punished a little more than it would have been. The level opens after twenty minutes of guns, with a crew that is not beaten, and there the record is on the model's side.
+
+## After a beaten rush: what he can do next (2026-12-31)
+
+What captains did next, by the accounts, and whether our captain could do it before this was written:
+
+- **Rake her from where she lies.** *He could:* grape into her quarterdeck and waist, as she lies. The rest is B5's.
+- **Meet her people when they come after his own.** *He was told he could, and could not.* The first lieutenant offers "first party to the waist". The reader took it as an order to go over to *her* waist. That is a plain fault.
+- **Cut clear, stand off and batter her.** *He could cut clear, and the level then ended.* So the thing that most captains did was no choice at all.
+- **Haul her in again.** *He had no order.* When the last lashing went he watched her go, however near she was. The *Blanche* and *Pique* came loose and were lashed again; the *Lilly*'s enemy came back time after time.
+- **Rally, and go again under another officer.** *Half of it.* A master's mate took the lead without a word said, and the party went again with whoever was left. In the accounts it was made up from the rest of the ship.
+- **Get the wounded home.** *Nobody mentioned them.* Those who fell over there were counted as down and forgotten.
+
+**What is built for each:**
+
+1. *The waist is his own waist* while her people are aboard him or coming.
+2. *Cut clear, and the guns take over.* When the ships are thirty metres apart both go back to the ordinary gunnery of the game, with the people they have left. She has a captain with a mind of his own. It ends when one strikes, or when they are a mile and a half apart, or after an hour. **He cannot lay her aboard a second time:** that is B6.
+3. *"Haul her in again":* grapnels thrown while she is within ten metres (ESTIMATE: a grapnel of a few kilos on a line, thrown by hand from a rail). It takes twenty seconds. The odds are even at five metres, better nearer, and none at ten. If one holds she is hauled in, and is fast by one lashing.
+4. *"Rally the boarders":* those home of both parties, made up from the hands at the braces and guns to what the first party was, or as near as can be had, with somebody named to lead. A minute, as at the first muster. Tired men stay tired: nobody's heart is mended by it.
+5. *The hurt who lie over there.* A party called back in order brings its hurt with it; one that breaks leaves them. If the ships part they are prisoners. He is told of them once, and asked once more before he cuts.
+
+*Mentions.* Each of these is named by an officer once at most, when it can be done, and never again unless he is asked what he would advise.
+
+*The clock.* A lull is told once. While the first lieutenant's mind is the same he does not say it again and the game does not stop for it, so "next" runs on to something new.
+
+*No figure in the fight is changed.* What is looked for is that a beaten rush leaves the captain a choice. Whether it wins is as it comes.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.
