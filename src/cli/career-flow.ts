@@ -28,6 +28,7 @@ import type { CareerPutBy, CareerStore } from "./saves.ts";
 import { NO_MORE_YET } from "./players-words.ts";
 import { dayInHand, inHandLevel, landingSkipped, lieAtGorey, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
+import { coveOf } from "../exercise/week-bay.ts";
 import { weekOver } from "../exercise/week-three.ts";
 import { countWords } from "../core/words.ts";
 import { allBrought } from "../exercise/royalists.ts";
@@ -212,7 +213,7 @@ function service(f: CareerFlow): FlowResult {
   // A day taken in hand and not yet played to its end: its level again (J3).
   const pending = c.service?.pending;
   if (pending) {
-    const what = pending.choice.kind === "anchorage" ? "The blow, at anchor in the cove"
+    const what = pending.choice.kind === "anchorage" ? `The blow, at anchor ${coveOf(c.service!.week!).rides}`
       : `${capital(BATTERY_NAMES[pending.choice.battery] ?? pending.choice.battery)}, ${pending.night ? "by night" : "by day"}`;
     // A raid left unfinished (T229, the user: "there's no way to proceed forward"): he may come away from it, and the week goes on.
     if (pending.choice.kind === "raid") {

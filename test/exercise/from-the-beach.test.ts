@@ -37,6 +37,11 @@ describe("the passage from the beach to Jersey", () => {
     const day = scene(over(143, 120, { seen: true, afloat: true })).told; expect(day).toMatch(/forenoon of the 29th/); expect(day).toMatch(/salt has dried/); expect(day).not.toMatch(/that night|a little before eight|two in the morning/);
     const night = scene(over(143, 120)).told; expect(night).toMatch(/that night/); expect(night).not.toMatch(/forenoon|afternoon|noon\b/);
   });
+  it("and so it is if the morning's tide let her out before it was light: it is late when she comes to Jersey, but nobody has seen her (a night on the sand till five, played from the page, 2026-12-31)", () => {
+    const c = over(143, 120, { late: true, shelled: true }), day = scene(c).told, gorey = scene(c, "gorey").told;
+    expect(day).toMatch(/forenoon of the 29th/); expect(day).not.toMatch(/that night|a little before eight|two in the morning/);
+    expect(gorey).toMatch(/late in the afternoon of the 29th/); expect(gorey).toMatch(/still dark/); expect(gorey).not.toMatch(/by daylight|double guard/);
+  });
   it("those in the launch are told of where there were any, and others to change with them", () => {
     expect(scene(over(180, 120, { launch: 25 })).told).toMatch(/the launch is hauled up/); for (const o of [{}, { launch: 60 }]) expect(scene(over(180, 120, o)).told).not.toMatch(/launch/);
   });

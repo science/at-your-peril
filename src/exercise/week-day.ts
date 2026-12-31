@@ -551,11 +551,12 @@ export function anchoragePlayed(week: Week, r: AnchoragePlayed): { outcome: Outc
   const choice: Choice = { kind: "anchorage" };
   week.killed += r.killed;
   const lost = r.killed ? ` ${capital(men(r.killed))} killed, sir.` : "";
+  const { rides, pilots } = coveOf(week), from = pilots ? "from under the land" : "from the cove";
   const cables = r.cablesLost > 1 ? ` We have lost ${numberWords(r.cablesLost)} anchors with their cables.` : "";
-  if (r.outcome === "put-to-sea") return endDay(week, choice, "in-hand", "put-to-sea", `We put to sea from the cove in the blow, sir, and rode it out in the offing.${cables}${lost}`);
-  if (r.outcome === "lost-anchor") return endDay(week, choice, "in-hand", "lost-anchor", `We rode out the blow at anchor in the cove, sir, but lost an anchor and its cable in the worst of it.${cables}${lost}`);
-  if (r.outcome === "dragged") return endDay(week, choice, "in-hand", "dragged", `We rode out the blow at anchor in the cove, sir, but she dragged in the worst of it, and brought up again.${lost}`);
-  return endDay(week, choice, "in-hand", "rode-it-out", `We rode out the blow at anchor in the cove, sir: she held.${lost}`);
+  if (r.outcome === "put-to-sea") return endDay(week, choice, "in-hand", "put-to-sea", `We put to sea ${from} in the blow, sir, and rode it out in the offing.${cables}${lost}`);
+  if (r.outcome === "lost-anchor") return endDay(week, choice, "in-hand", "lost-anchor", `We rode out the blow at anchor ${rides}, sir, but lost an anchor and its cable in the worst of it.${cables}${lost}`);
+  if (r.outcome === "dragged") return endDay(week, choice, "in-hand", "dragged", `We rode out the blow at anchor ${rides}, sir, but she dragged in the worst of it, and brought up again.${lost}`);
+  return endDay(week, choice, "in-hand", "rode-it-out", `We rode out the blow at anchor ${rides}, sir: she held.${lost}`);
 }
 
 /**
@@ -697,7 +698,7 @@ export function dayDone(log: DayLog, week: Week): string {
     const { rides } = coveOf(week);
     if (log.outcome === "dragged") return `rode out the blow ${rides}, dragging once`;
     if (log.outcome === "lost-anchor") return `rode out the blow ${rides}, and lost an anchor`;
-    if (log.outcome === "put-to-sea") return "anchored in the cove from the blow, and put to sea from it";
+    if (log.outcome === "put-to-sea") return coveOf(week).pilots ? "anchored under the land from the blow, and put to sea" : "anchored in the cove from the blow, and put to sea from it";
     return `rode out the blow at anchor ${rides}`;
   }
   const d = districtOf(c.district);

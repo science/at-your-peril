@@ -128,6 +128,10 @@ describe("the night over", () => {
     const s = night(career().dir).session, w = s.clock.world; landed(s, 80); Object.assign(ours(w).ship, onTheLine(0)); w.t = 12 * 3600;
     expect(channelNight(s)).toBeNull();
   });
+  it("kept inside over low water, and out again with the morning's tide before it is light, she is late, and has not been seen", () => {
+    const s = night(career().dir).session, w = s.clock.world; landed(s, 80); w.channel!.night = { low: 16 * 3600, high: 22 * 3600 }; w.t = 15 * 3600; Object.assign(ours(w).ship, onTheLine(-3000)); delete ours(w).ship.aground;
+    expect(channelNight(s)).not.toHaveProperty("late"); w.t = 21.5 * 3600; expect(channelNight(s)).toMatchObject({ landed: true, late: true }); expect(channelNight(s)).not.toHaveProperty("seen");
+  });
 });
 
 it("a career for trying it may be made to have that night", () => { expect(careerAtService("James Darrow", { channel: true }).service?.channel).toBe(true); expect(careerAtService("James Darrow").service?.channel).toBeUndefined(); });

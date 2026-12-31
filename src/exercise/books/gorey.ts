@@ -6,7 +6,7 @@
 import type { Book, Known, When } from "../lightbox.ts";
 
 const came = (...is: string[]): When => ({ fact: "came", is }), both = (...all: When[]): When => ({ all }), at = (has: Record<string, string>): Known => ({ event: "at-gorey", has });
-const LATE: When = { fact: "hour", is: "afternoon" }, EARLY: When = { fact: "hour", is: "morning" }, SHELLED: When = { fact: "gun", is: "yes" }, MARINES: When = { fact: "marines", is: "lent" };
+const LATE: When = { fact: "hour", is: "afternoon" }, EARLY: When = { fact: "hour", is: "morning" }, SEEN = both(LATE, { fact: "seen", is: "yes" }), SHELLED: When = { fact: "gun", is: "yes" }, MARINES: When = { fact: "marines", is: "lent" };
 const SOMEBODY = came("hurt", "some", "all"), SOUND = came("some", "all"), NOBODY = came("none"), OURS = came("none", "hurt");
 
 export const gorey: Book = {
@@ -14,9 +14,9 @@ export const gorey: Book = {
   opens: "council-sails", with: "dauvergne", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby", all: "a hundred and forty-two", hurt: "hundred and nineteen", sound: "twenty-three", left: "thirty-seven" },
   called: { ashby: { post: "first-lieutenant" }, all: { event: "at-gorey", fact: "all" }, hurt: { event: "at-gorey", fact: "hurt" }, sound: { event: "at-gorey", fact: "sound" }, left: { event: "at-gorey", fact: "left" } },
   gallery: { plain: ["dauvergne-plain", "castle-room"], chart: ["dauvergne-chart", "dauvergne-plain"], weighing: ["dauvergne-weighing", "dauvergne-plain"], pleased: ["dauvergne-pleased", "dauvergne-plain"], cool: ["dauvergne-cool", "dauvergne-weighing"] },
-  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], gun: ["no", "yes"], marines: ["none", "lent"] },
+  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], seen: ["yes", "no"], gun: ["no", "yes"], marines: ["none", "lent"] },
   known: {
-    came: (["all", "hurt", "none"] as const).map((is) => ({ is, when: at({ came: is }) })), hour: [{ is: "afternoon", when: at({ hour: "afternoon" }) }],
+    came: (["all", "hurt", "none"] as const).map((is) => ({ is, when: at({ came: is }) })), hour: [{ is: "afternoon", when: at({ hour: "afternoon" }) }], seen: [{ is: "no", when: at({ seen: "no" }) }],
     gun: [{ is: "yes", when: at({ gun: "yes" }) }], marines: [{ is: "lent", when: at({ marines: "lent" }) }],
   },
   trials: [
@@ -31,7 +31,8 @@ export const gorey: Book = {
       lines: [
         { words: "The {ship} lets go her anchor under the castle at Gorey at nine in the morning of the 29th, with the sun upon the whole height of the wall, and people come out along the top of it to look at her.", when: both(EARLY, SOMEBODY), shows: ["gorey-landing"] },
         { words: "The {ship} lets go her anchor under the castle at Gorey at nine in the morning of the 29th, with the sun upon the whole height of the wall, and people come out along the top of it to look at her.", when: both(EARLY, NOBODY), shows: ["council-sails"] },
-        { words: "It is late in the afternoon of the 29th before the {ship} lets go her anchor under the castle at Gorey, for she had to wait among the sands until the tide would let her out of them, and the whole of that shore has had a look at her by daylight.", when: LATE, shows: ["deck-evening"] },
+        { words: "It is late in the afternoon of the 29th before the {ship} lets go her anchor under the castle at Gorey, for she had to wait among the sands until the tide would let her out of them, and the whole of that shore has had a look at her by daylight.", when: SEEN, shows: ["deck-evening"] },
+        { words: "It is late in the afternoon of the 29th before the {ship} lets go her anchor under the castle at Gorey, for she had to wait among the sands until the morning's tide would let her out of them, though it was still dark when she crossed the bar.", when: both(LATE, { fact: "seen", is: "no" }), shows: ["deck-evening"] },
         { words: "None of your people has been to bed. The castle sends off three boats as soon as {ashby} has hailed it, and a great many people have come down to the pier with blankets, though nobody can have told them why.", when: SOMEBODY },
         { words: "Mr Rennie sees each of them over the side in a chair, with the doctor who came off that beach standing by him, and one of the three sisters in each of the castle's boats to receive them; and it is four hours before the last of the {hurt} is on shore.", when: SOUND },
         { words: "Mr Rennie sees each of them over the side in a chair, and will not be hurried, and he goes in with the last of the {hurt} himself, to show the surgeon at the castle what he has done.", when: came("hurt") },
@@ -64,7 +65,7 @@ export const gorey: Book = {
         { words: `"Of Kergoat's people {sound} can march, and he asks me already when they are to go back," he says. "I put them at your disposal till the 6th, with him to command them. They know every lane upon that coast, and when a sentry calls out to them they can answer him."`, when: SOUND },
         { words: `"I have nobody to give you for the raids," he says. "You must make them with your own seamen, and with Sir Edmund's marines, whom he will want back."`, when: both(OURS, MARINES) },
         { words: `"I have nobody to give you for the raids," he says. "You must make them with your own seamen."`, when: both(OURS, { not: MARINES }) },
-        { words: `"You were seen there by daylight, and by tonight there will be a double guard on every battery from Bréhat to Saint-Cast. That can't be helped now. You must choose your place with the more care."`, when: LATE },
+        { words: `"You were seen there by daylight, and by tonight there will be a double guard on every battery from Bréhat to Saint-Cast. That can't be helped now. You must choose your place with the more care."`, when: SEEN },
         { words: `He puts his finger upon the road from Erquy to Lamballe. "My friends have a week's business over there, and there are soldiers on that road. If there is a noise made at Bréhat, or at Saint-Quay, the soldiers are marched off to it, and my friends may go where they please; and if there is none they must lie in a barn. You fetch them off on the night of the 6th. When do you sail?"` },
       ],
       says: [{ act: "sails", words: "Before it is light, sir. Time and tide wait for no man, and I have only the six days." }, { act: "lies", words: "I shall lie here until the 6th, sir, and go over for the four of them then." }],
