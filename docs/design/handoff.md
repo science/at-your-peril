@@ -15,6 +15,12 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## Three boats, and what a boat holds (T289, 2026-12-30; being built)
+
+- **Built:** the Albatross class has a launch, a cutter (id `first-cutter`) and a jolly boat. `src/ship/boat-holds.ts` (`boatHolds`, `boatCrew`, `boatKeepers`) is the one rule for the seats of a boat; its sources are in `ships-boats.md`, "What a boat holds".
+- **Not yet on the rule:** `holdsOf` (`ferry.ts`), and `boatCarries` and `tripCarries` (`raid-ashore.ts`). The raid keeps the places of the boat that is gone by a stand-in, `BOAT_SHE_HAD`, till the user has settled how many land.
+- The plan, with what a raid of thirty-seven royalists is worth beside one of fifty: `all-her-boats.md`.
+
 ## The copy of the raiding week revised (2026-12-30)
 
 The user: "AI writing concerns through a fair bit of the copy, but it's not terrible." `council-words.ts` (most of it), `storming-words.ts`, `cutting-words.ts`, and a few lines of `week-day.ts`, `week-between.ts` and

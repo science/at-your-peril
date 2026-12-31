@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: the sloop has three boats, and one rule says what a boat holds
+
+The user: "I think we should limit this ship to 3 boats. Launch, cutter, jolly boat." And, before it: "How can we send 70 men on a raid with two boats, if we could only pull off 20 royalists in one".
+
+- **The *Pelican*'s second cutter is gone** (T289, `all-her-boats.md`). Her cutter is "the cutter". The frigates keep both of theirs. An order in an old log that names a second cutter is answered: we carry none.
+- **What a boat holds is one rule** (`src/ship/boat-holds.ts`), from May's figures, which are totals and are taken to count the crew: the launch 30, the cutter 23, the jolly boat 14. The pool and the raid go over to it in later landings.
+- **The raid's seventy stands for the present,** though three boats land fifty-seven by the rule. The figures are with the user.
+
 ## 2026-12-30: a boat with only her crew in her goes in at the plain word
 
 The user, playing: "I seem to be fighting Ashby to send the cutter manned to shore without the passengers. He won't allow it, and that's not what you and I agreed to for the rules, I think?" It was not. The rule (T287) is that the four wait for the light; a boat with her crew alone may go when the captain likes.
