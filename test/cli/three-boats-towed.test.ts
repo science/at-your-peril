@@ -111,6 +111,44 @@ describe("three in tow", () => {
     expect(snapshot(w).ships[0]!.boats!.filter((b) => b.towed).map((b) => b.id).sort()).toEqual([CUTTER, JOLLY, LAUNCH]);
   }, 60_000);
 
+  it("empty, going at our speed: nobody pulls an oar in her", () => {
+    const s = towed(), w = world(s);
+    say(s, "make sail topsails"); say(s, "steer west"); sail(w, 600);
+    expect(toKnots(ours(w).ship.u)).toBeGreaterThan(3);
+    for (const id of ALL) expect(captainFrame(w).things.find((t) => t.id === id)!.boat!.going).toBe("lying");
+  });
+
+  it("hoist in all the boats: one after another, till all three are stowed", () => {
+    const s = towed();
+    const said = say(s, "hoist in all the boats");
+    for (const b of ["cutter", "jolly boat", "launch"]) expect(said).toContain(b);
+    until(s, (w) => ALL.every((id) => ours(w).boats.boats[id]!.stage === "stowed"), 3000);
+  });
+
+  it("one hauled up: those astern of her come up to their places by degrees, and none jumps through another", () => {
+    const s = towed(), w = world(s), at = () => Object.fromEntries([JOLLY, LAUNCH].map((id) => [id, astern(w, id)]));
+    let was = at();
+    say(s, "haul up the cutter");
+    for (let i = 0; i < 240; i++) {
+      sail(w, 0.5);
+      const now = at();
+      for (const id of [JOLLY, LAUNCH]) expect(Math.abs(now[id]! - was[id]!)).toBeLessThan(1.5);
+      expect(now[LAUNCH]! - now[JOLLY]!).toBeGreaterThan(8);
+      was = now;
+    }
+    expect(astern(w, JOLLY)).toBeCloseTo(ours(w).cls.hull.lwl / 2 + 15, 0);
+    // Veered astern again, she lies last of the three, and the others keep their places.
+    say(s, "tow the cutter"); sail(w, 5);
+    expect(astern(w, CUTTER)).toBeGreaterThan(astern(w, LAUNCH) + 8);
+    expect(astern(w, JOLLY)).toBeCloseTo(was[JOLLY]!, 0);
+  });
+
+  it("at anchor, turning under sweeps, and going astern: none is lost, and none comes near our hull", () => {
+    const s = (() => { const c = channel(); say(c, "heave to"); say(c, "tow all three boats"); until(c, (w) => inTow(w).length === 3, 2400); return c; })(), w = world(s);
+    const clear = () => { expect(inTow(w)).toEqual(ALL); for (const id of ALL) expect(astern(w, id) - boatVessel(w, id)!.cls.hull.lwl / 2).toBeGreaterThan(ours(w).cls.hull.lwl / 2 + 5); };
+    for (const line of ["take in all sail", "out sweeps", "turn her head to the north west", "lay all aback", "take in all sail", "let go the anchor"]) { say(s, line); for (let i = 0; i < 6; i++) { sail(w, 60); clear(); } }
+  }, 60_000);
+
   it("each has her own drag, and three cost her more way than one", () => {
     const s = towed(), w = world(s), drag = (ours(w).ship.dragging ?? []).filter((d) => d.id.startsWith("towed-"));
     expect(drag.map((d) => d.id).sort()).toEqual(["towed-first-cutter", "towed-jolly-boat", "towed-launch"]);

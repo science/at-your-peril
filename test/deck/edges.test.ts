@@ -124,5 +124,6 @@ describe("where a thing's name is marked above her (markHeight)", () => {
     expect(markHeight({ height: 20 })).toBe(22);
     expect(markHeight({ height: 1 })).toBe(5);
     expect(markHeight({ height: 9, alongside: "starboard" })).toBe(1.5);
+    expect(markHeight({ height: 9, towed: true })).toBe(2); // T289
   });
 });
