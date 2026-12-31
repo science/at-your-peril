@@ -220,6 +220,8 @@ export interface OwnShip {
   working: string[];
   /** Men brought off a beach by loads and aboard now (T252, ferry.ts), as counted up the side. Absent: none. */
   brought?: number;
+  /** Her boats that are off her deck, by id: in the water, or stove and gone. Absent: every one is aboard. */
+  boatsOut?: string[];
   /**
    * The heading she is steered for (deg, whole), for the ribbon of bearings (the user's UAT, 2026-12-17; T165): the
    * captain's compass course, or the master's aim (full and by, the wind less the angle she lies at; keeping station,
@@ -441,9 +443,14 @@ function ownShip(world: World, me: Vessel): OwnShip {
     chase: chaseGuns(me),
     working: gunsWorked(world, me),
     ...(broughtUp(world) ? { brought: broughtUp(world) } : {}),
+    ...(boatsOut(world, me).length ? { boatsOut: boatsOut(world, me) } : {}),
     ...courseOf(world, me),
   };
 }
+
+/** Those off her deck: from the moment she takes the water, on her falls still, to the moment she leaves it; and one that is stove. */
+const boatsOut = (world: World, me: Vessel): string[] => Object.entries(me.boats?.boats ?? {})
+  .filter(([id, b]) => b.stage === "afloat" || b.stage === "stove" || (b.stage !== "stowed" && world.ships.some((v) => v.id === id))).map(([id]) => id);
 
 /** Those brought off who are up the side, and not in the launch astern. */
 const broughtUp = (world: World): number => (soldiersOf(world)?.ferried?.aboard ?? 0) - inLaunch(world);

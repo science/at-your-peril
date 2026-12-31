@@ -57,6 +57,8 @@ export interface RigState {
   gunsOut?: { larboard: boolean; starboard: boolean };
   /** Her guns standing at a chase port, by gun id, and whether each is run out there (T17). Absent: every gun at its broadside port. */
   chase?: Record<string, { port: "bow" | "stern"; out: boolean }>;
+  /** Her boats that are off her deck, by id: not drawn on the booms (the user, 2026-12-31: all three towed, "and there's still a boat rendered on board"). */
+  boatsOut?: string[];
   /** The colours she shows (a nation), or none; and the nation whose pennant she wears, if it is known. */
   colours?: string | null;
   pennant?: string | null;
@@ -155,8 +157,9 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   const fine = new THREE.Group(); // what is left off a far ship
   root.add(fine);
 
+  const stowed: Stowed[] = [];
   if (h.open) buildBoat(shape, root, addKit, o.hull);
-  else buildHull(shape, outline, root, fine, { lambert, addKit, shadows, maker: o.hull, own: o.own ?? false });
+  else buildHull(shape, outline, root, fine, { lambert, addKit, shadows, maker: o.hull, own: o.own ?? false, stowed });
 
   // Masts in sections, so a section carried away can be taken out.
   const mastMat = lambert(COLORS.mast);
@@ -486,6 +489,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     sparsRoot,
     shape,
     update(state) {
+      showStowed(stowed, state.boatsOut);
       const lost = new Set(state.lost);
       takeDown(state.lost);
       for (const sec of sections) {
@@ -624,12 +628,25 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   };
 }
 
+/** A boat on the booms, apart from the ship, to be taken off when she is hoisted out; `screens`, her plain shape that a mark on the land may be behind. */
+export interface Stowed { id: string; group: THREE.Group; screens: THREE.Mesh[] }
+
+/** The boats that are aboard, shown; and those that are `out`, neither drawn nor in the way of a mark on the land. */
+export function showStowed(stowed: readonly Stowed[], out: readonly string[] = []): void {
+  for (const b of stowed) {
+    const aboard = b.group.visible = !out.includes(b.id);
+    for (const mesh of b.screens) if (aboard) mesh.layers.enable(0); else mesh.layers.disable(0); // a ray passes what is in no layer
+  }
+}
+
 interface HullKit {
   lambert: (color: number, extra?: THREE.MeshLambertMaterialParameters) => THREE.MeshLambertMaterial;
   addKit: (kit: Kit, parent?: THREE.Object3D, cast?: boolean) => THREE.Mesh[];
   shadows: (mesh: THREE.Object3D, cast: boolean, receive: boolean) => THREE.Object3D;
   maker?: HullMaker | undefined;
   own: boolean;
+  /** Filled as they are built. */
+  stowed: Stowed[];
 }
 
 /** Where the wheel stands: abaft the mizzen on the quarterdeck, or well aft in a ship with none. */
@@ -875,13 +892,16 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
       for (const side of [-0.9, 0.9]) rod(fit, "wood", 0.14, [to + 0.5, side, boomZ], [from - 0.5, side, boomZ]);
       boats.forEach((b, i) => {
         const len = Math.min(b.length, span + 2) * (i === 0 ? 1 : 0.82);
-        if (k.maker) { if (i === 0) k.maker.boat(fit, len, to + span / 2, 0, boomZ + 0.30, boomZ + 0.10); } else boatHull(fit, len, to + span / 2, 0, boomZ + 0.15 + i * 0.35, 0, "paint", "paleWood");
+        if (k.maker && i > 0) return;
+        const kit = new Kit(), stowed = new THREE.Group();
+        if (k.maker) k.maker.boat(kit, len, to + span / 2, 0, boomZ + 0.30, boomZ + 0.10); else boatHull(kit, len, to + span / 2, 0, boomZ + 0.15 + i * 0.35, 0, "paint", "paleWood");
+        k.addKit(kit, stowed); stowed.name = `boat on the booms: ${b.id}`; fine.add(stowed); k.stowed.push({ id: b.id, group: stowed, screens: [] });
       });
       // Their plain shape, not drawn: a mark on the land may be behind them (hidden.ts).
       if (k.own && boats[0]) {
         const shapeOfThem = new Kit();
         boatHull(shapeOfThem, Math.min(boats[0].length, span + 2), to + span / 2, 0, boomZ + (k.maker ? 0.30 : 0.15));
-        for (const mesh of k.addKit(shapeOfThem, fine, false)) { mesh.visible = false; screens(mesh, "boats on the booms"); }
+        for (const mesh of k.addKit(shapeOfThem, fine, false)) { mesh.visible = false; k.stowed[0]!.screens.push(screens(mesh, "boats on the booms")); }
       }
     }
   }

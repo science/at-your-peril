@@ -340,10 +340,12 @@ describe("our boat in the water (T122, the user's UAT: 'it seems like the cutter
     const { frigateAtSea } = await import("../orders/support.ts");
     const { hoistOut, FIRST_CUTTER } = await import("../../src/orders/boats.ts");
     const w = frigateAtSea({ preset: "bare poles", heading: 0, windKn: 8.5, speedKn: 0 });
+    expect(captainFrame(w).own.boatsOut).toBeUndefined();
     hoistOut(w);
     sail(w, 900, (types) => types.includes("BoatInWater"));
     const t = captainFrame(w).things.find((x) => x.id === FIRST_CUTTER);
     expect(t).toMatchObject({ kind: "vessel", name: "the cutter" });
+    expect(captainFrame(w).own.boatsOut).toEqual([FIRST_CUTTER]); // and so she is not drawn on the booms as well (2026-12-31)
     // The wind from the north, her head north: the wind dead ahead, she comes to the side the master names her lee.
     const side = ours(w).boatRope!.y > 0 ? "starboard" : "larboard";
     expect(t!.alongside).toBe(side);

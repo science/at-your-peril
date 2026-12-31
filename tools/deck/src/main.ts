@@ -1031,6 +1031,7 @@ function ownRig(f: PovFrame, wall: number): RigState {
     windFrom: f.wind.apparentAngle, windSpeed: flagWind ?? f.wind.apparentSpeed, time: wall,
     rudder: f.own.rudder, gunsOut: gunsOut(f.told.quarters), colours: f.own.colours ?? null, pennant: f.own.nation ?? "british",
     chase: Object.fromEntries((f.own.chase ?? []).map((c) => [c.gun, { port: c.port, out: c.out }])),
+    ...(f.own.boatsOut ? { boatsOut: f.own.boatsOut } : {}),
   };
 }
 

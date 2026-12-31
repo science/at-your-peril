@@ -42,7 +42,7 @@ export interface ShipShape {
   /** Where each gun her class may shift to a chase port stands there (chasers.md; T17). */
   chase: ChaseShape[];
   /** The boats on her booms: their lengths (m). */
-  boats: { length: number }[];
+  boats: { id: string; length: number }[];
 }
 
 /**
@@ -194,7 +194,7 @@ function build(cls: ShipClass): ShipShape {
     const sail = foreAftSail(s, cls, hull, masts, rig, bowsprit);
     if (sail) sails.push(sail);
   }
-  const boats = (cls.boats ?? []).map((b) => ({ length: b.lengthFt * FOOT }));
+  const boats = (cls.boats ?? []).map((b) => ({ id: b.id, length: b.lengthFt * FOOT }));
   return { id: cls.id, hull, masts, ...(bowsprit ? { bowsprit } : {}), sails, guns: gunsOf(cls, hull), chase: chaseOf(cls, hull), boats };
 }
 

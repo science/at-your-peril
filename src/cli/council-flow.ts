@@ -45,7 +45,7 @@ export const goOn = (week: Week): void => agreeNext(week);
 /** What stands of the scene, in words, and what may be said. `held`: it is not to be broken off. */
 export function playLines(p: Play, own = false, held = false): string[] {
   const f = frameOf(p), told = [...(f.answer ? [f.answer.words] : []), ...f.lines.map((l) => l.words)].flatMap((l) => ["", ...wrap(l)]);
-  return f.end ? told : [...told, "", ...f.says.flatMap((s, i) => wrap(`${i + 1}. ${s.words}`, "     ", "  ")), "", ...wrap(f.own && own ? `(1 to ${f.says.length}, or say it in your own words, which are sent to Jev to be read; leave to break it off.)` : held ? (f.says.length > 1 ? `(Choose 1 to ${f.says.length}.)` : "(1 to go on.)") : f.says.length > 1 ? `(Choose 1 to ${f.says.length}; leave to break it off.)` : "(1 to go on; leave to break it off.)")];
+  return f.end ? told : [...told, "", ...f.says.flatMap((s, i) => wrap(`${i + 1}. ${s.words}`, "     ", "  ")), "", ...wrap(f.own && own ? `(1 to ${f.says.length}, or say it in your own words; leave to break it off.)` : held ? (f.says.length > 1 ? `(Choose 1 to ${f.says.length}.)` : "(1 to go on.)") : f.says.length > 1 ? `(Choose 1 to ${f.says.length}; leave to break it off.)` : "(1 to go on; leave to break it off.)")];
 }
 
 /** The officers called. */

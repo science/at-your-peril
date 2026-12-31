@@ -36,6 +36,7 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 
 - "It's a really nice feature to have to hunt on shore for landmarks with the glass and have them pop up when found." Lost on 2026-12-30, when Alt+M took over the measuring and the naming with it. A mark is found again by two seconds' hold, and only one that is found is offered to be measured (decisions.md, 2026-12-31).
 - "Physically it's hard to press alt-m with one hand while moving the mouse": Alt+B.
+- "I'm towing all three boats and there's still a boat rendered on board": each boat on the booms is drawn apart from the ship, and is not drawn while the frame says that she is off the deck (`OwnShip.boatsOut`; `showStowed` in `ship3d.ts`). The boats at the davits are not drawn at all yet.
 - "Nice the various application and subagents": the test browsers had left the group of processes that the session is held to, and had eleven cores; `test/support/browser.ts` keeps them in it.
 
 ### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *The good ones in the game; `wounded-side` and `wounded-sand` painted a third time and waiting; Mr Rennie, `wounded-gunwale` and M. de Kergoat's two portraits wait for the card.*
