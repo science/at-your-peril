@@ -3,6 +3,7 @@
  * officers resolved by the week's dice, weighted by the district's attention, and reported in the first
  * lieutenant's words that evening. The day taken in hand (an episode) comes with WK7; the temptations with WK8.
  */
+import { beatenAt, wearyAt } from "./week-reckless.ts";
 import { ROUSED, UNEASY } from "../orders/cove-watch.ts";
 import { roundsWords } from "./cove-kept.ts";
 import { Rng } from "../core/rng.ts";
@@ -169,7 +170,7 @@ export function nightFor(week: Week, c: Extract<Choice, { kind: "take" }>, leade
   return nightOf({
     kind: t.kind === "gun-boat" ? "gun-boat" : "privateer", harbour: t.harbour, day: week.day, first: week.first, weather: week.weather[week.day - 1]!, leaders,
     roused: roused(week, c.district), armed: (week.patrols[c.district] ?? []).filter((p) => p !== "chasse-maree").length, strength: Math.max(0, 1 - week.killed / COMPANY),
-    battery: districtOf(c.district).batteries.some((b) => week.targets[b] === "standing"), ...byHours(week, 1),
+    battery: districtOf(c.district).batteries.some((b) => week.targets[b] === "standing"), ...byHours(week, 1), weary: wearyAt(week),
   }, diceOf(week));
 }
 
@@ -181,7 +182,7 @@ function asKnown(week: Week, d: DistrictId): Pick<Parameters<typeof raidNightOf>
 export function raidNightFor(week: Week, c: Extract<Choice, { kind: "raid" }>, leaders: readonly [Leader, Leader] = whoMayLead(week)): RaidNight {
   return raidNightOf({
     battery: c.battery, day: week.day, first: week.first, weather: week.weather[week.day - 1]!, leaders,
-    roused: rousedForRaid(week, c.district), armed: (week.patrols[c.district] ?? []).filter((p) => p !== "chasse-maree").length, strength: Math.max(0, 1 - week.killed / COMPANY), royalists: week.royalists?.fit, warned: week.alarmed, sitting: !!sitUpFor(week, c.district), ...asKnown(week, c.district),
+    roused: rousedForRaid(week, c.district), armed: (week.patrols[c.district] ?? []).filter((p) => p !== "chasse-maree").length, strength: Math.max(0, 1 - week.killed / COMPANY), royalists: week.royalists?.fit, warned: week.alarmed, sitting: !!sitUpFor(week, c.district), ...asKnown(week, c.district), weary: wearyAt(week), again: !!beatenAt(week, c.battery),
   }, diceOf(week));
 }
 
@@ -252,6 +253,12 @@ function feintTold(week: Week, d: DistrictId, outcome: Outcome): string {
   return gone && outcome === "destroyed" ? ` Half the guard had been marched off to look for us at ${name(gone)}, by what the prisoners say, and were not back.` : "";
 }
 
+/** What came of doing it against all advice, for the man who gave the advice has to report it (week-reckless.ts); nothing, if it was carried all the same. */
+function recklessTold(week: Week, c: Choice, outcome: Outcome): string {
+  if (outcome !== "beaten-off" && outcome !== "failed") return "";
+  return `${c.kind === "raid" && beatenAt(week, c.battery) ? " There were a good many more men in it than the last time, and they were waiting for us where we landed." : ""}${wearyAt(week) ? " The people had had no sleep, sir. They were slow, and I could not keep them together." : ""}`;
+}
+
 /** A raid left to the officers carries the battery this often at the ordinary watch, and this much less when roused (ESTIMATES). */
 const RAID_CARRIES = 0.6, RAID_ROUSED = 0.75;
 
@@ -268,6 +275,8 @@ const THEY_CARRY = 0.2, WARNED_LEAVES = 0.6;
 const SITTING_LEAVES = 0.8;
 /** And how much oftener a man is hit then, in a week that was never told of any royalists. */
 const DEARER = 1.5;
+/** What is left of the chance with men who have had no sleep, and at a place that has beaten them off before; and what is put on the danger, as in storming.ts (ESTIMATES). */
+const TIRED = { leaves: 0.6, danger: 45 }, AGAIN = { leaves: 0.8, danger: 60 };
 /** The danger of it there, carried or not, as storming.ts has it of the other batteries (ESTIMATES). */
 const DANGER_CARRIED = 32, DANGER_BEATEN = 52, DANGER_ROUSED = 20;
 /** What daylight takes from the chance of it, and puts on the danger, as in storming.ts (ESTIMATES). */
@@ -419,7 +428,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
         alarmAlong(att);
         if (carried) { t.state = "taken"; week.prizes.push(t.id); }
         outcome = carried ? "taken" : called ? "withdrawn" : "failed";
-        said = `${nightWords(came, plan, t.kind === "privateer" ? "the privateer" : "the gun-boat", harbour, night)}${did ? BOATS_DID[did][night.battery ? 0 : 1] : ""} ${costWords(came.wounded, came.killed)}${whom(lost)}${came.leader ? ` The ${led.replace(/-/g, " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
+        said = `${nightWords(came, plan, t.kind === "privateer" ? "the privateer" : "the gun-boat", harbour, night)}${did ? BOATS_DID[did][night.battery ? 0 : 1] : ""} ${costWords(came.wounded, came.killed)}${whom(lost)}${came.leader ? ` The ${led.replace(/-/g, " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}${recklessTold(week, choice, outcome)}`;
       }
     } else {
       const name = BATTERY_NAMES[choice.battery] ?? choice.battery, blows = week.weather[week.day - 1]!.force;
@@ -443,20 +452,20 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
         outcome = came.state === "destroyed" ? "destroyed" : came.state === "spiked" ? "spiked" : came.went === "beaten" ? "beaten-off" : "withdrawn";
         said = `${raidWords(came, plan, name, led === "first-lieutenant" && !came.leader ? "I" : `The ${led.replace("-", " ")}`, didOf(night, plan), night)} ${both?.words ?? `${costWords(came.wounded, came.killed)}${came.missing ? ` ${capital(men(came.missing))} missing ashore.` : ""}${alone.words}`}${whom(lost)}${came.leader ? ` The ${led.replace("-", " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
         if (patrols.length) { met = { patrols: [...patrols] }; said += ` ${capital(patrolWords(patrols))} lay under the battery${quiet ? (plan.then === "signal" || plan.then === "light" ? `, and did not stir, though they must have seen your ${plan.then === "light" ? "light" : "rockets"}` : ", and never knew that we were there") : " and gave the alarm"}.`; }
-        said += feintTold(week, d.id, outcome);
+        said += recklessTold(week, choice, outcome) || feintTold(week, d.id, outcome);
         return endDay(week, choice, "reported", outcome, said, met, led, done);
       }
       led = firstLieutenantAway(week) ? "master's-mate" : "first-lieutenant";
       const he = led === "first-lieutenant" ? "I" : "The master's mate", r = rousedForRaid(week, d.id), sitting = !!sitUpFor(week, d.id), dearer = sitting ? DEARER : 1;
       const armed = patrols.filter((p) => p !== "chasse-maree").length;
-      const p = partyOf(week.royalists?.fit ?? 0), lands = byHours(week, PULL).by, day = lands?.day ?? 0, when = `${byLight(day)}, sir, at ${lands ? timeWords(lands.at) : "seven in the evening"}`;
-      const carried = rng.chance((RAID_CARRIES + THEY_CARRY * helpOf(p.theirs)) * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week) * (1 - DAYLIGHT.leaves * day) * (week.alarmed ? WARNED_LEAVES : sitting ? SITTING_LEAVES : 1), "week: the raid carries the battery");
+      const p = partyOf(week.royalists?.fit ?? 0), lands = byHours(week, PULL).by, day = lands?.day ?? 0, weary = wearyAt(week), again = beatenAt(week, choice.battery) ? 1 : 0, when = `${byLight(day)}, sir, at ${lands ? timeWords(lands.at) : "seven in the evening"}`;
+      const carried = rng.chance((RAID_CARRIES + THEY_CARRY * helpOf(p.theirs)) * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week) * (1 - DAYLIGHT.leaves * day) * (1 - TIRED.leaves * weary) * (1 - AGAIN.leaves * again) * (week.alarmed ? WARNED_LEAVES : sitting ? SITTING_LEAVES : 1), "week: the raid carries the battery");
       let wounded = 0, killed = 0;
       for (let i = 0; i < WOUND_ROLLS; i++) if (rng.chance((0.15 + 0.3 * r) * dearer, "week: a man wounded")) wounded++;
       for (let i = 0; i < KILL_ROLLS; i++) if (rng.chance((0.05 + 0.15 * r) * dearer, "week: a man killed")) killed++;
       // Drawn last, and only if there are any with them, so that no other die is moved. In a week that has been told of any, it costs what a raid does by the user's rule (storming.ts).
       const die = () => 1 + Math.floor(rng.next() * 100);
-      if (week.royalists || week.alarmed || day) ({ wounded, killed } = tollOf((carried ? DANGER_CARRIED : DANGER_BEATEN) + DANGER_ROUSED * r + 4 * armed + DAYLIGHT.danger * day, { killed: die(), wounded: die(), ...(week.alarmed ? { warned: { stoodOff: !carried } } : sitting ? { sitting: true as const } : {}) }, p.theirs ? p.all : SEAMEN_LANDED + marines));
+      if (week.royalists || week.alarmed || day || weary || again) ({ wounded, killed } = tollOf((carried ? DANGER_CARRIED : DANGER_BEATEN) + DANGER_ROUSED * r + 4 * armed + DAYLIGHT.danger * day + TIRED.danger * weary + AGAIN.danger * again, { killed: die(), wounded: die(), ...(week.alarmed ? { warned: { stoodOff: !carried } } : sitting ? { sitting: true as const } : {}) }, p.theirs ? p.all : SEAMEN_LANDED + marines));
       const lost = shareLost({ wounded, killed }, p.theirs ? marinesLanded(marines, p) : marines, p.theirs ? p.all : SEAMEN_LANDED + marines, marines || p.theirs ? Array.from({ length: p.theirs ? 100 : WOUND_ROLLS + KILL_ROLLS }, die) : [], p.theirs), ours = oursOf(lost), both = lostTogether(week, lost, !carried, p.all), alone = ownDead(week, lost, !carried, p.all);
       const party = p.theirs ? `${numberWords(p.ours)} of our own people and ${countWords(p.theirs)} of ${THEIR_OFFICER}'s` : marines ? `${numberWords(SEAMEN_LANDED)} seamen and ${numberWords(marines)} marine${marines === 1 ? "" : "s"}` : "the party";
       week.wounded += ours.wounded;
@@ -470,7 +479,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
         ? `${he} took ${party} in under ${name} ${when}, and we carried it: the guns spiked and the magazine blown. ${both?.words ?? `${costWords(wounded, killed)}${alone.words}`}${whom(lost)}`
         : `${he} took ${party} in to try ${name} ${when}, and we were beaten off${day > 0.5 ? SEEN_ALL_THE_WAY.replace("was beaten off", "") : ": they were awake and ready for us."} ${both?.words ?? `${costWords(wounded, killed)}${alone.words}`}${whom(lost)}`;
       if (patrols.length) { met = { patrols: [...patrols] }; said += ` ${capital(patrolWords(patrols))} lay under the battery and gave the alarm.`; }
-      said += feintTold(week, d.id, outcome);
+      said += recklessTold(week, choice, outcome) || feintTold(week, d.id, outcome);
     }
     if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take" && !(choice.kind === "beach" && choice.from === "far" && !done.noticed)) {
       met = { patrols: [...patrols] };

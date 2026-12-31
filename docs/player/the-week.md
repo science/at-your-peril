@@ -48,7 +48,7 @@ The chart has six places on it, numbered from west to east: Bréhat, Saint-Quay,
 
 Each leg begins when the one before it ends. If you lay off something at a place where she would not be, the passage to it is put in before it.
 
-**What does not fit is said beside the leg,** by the man whose matter it is: that it would be daylight, that no boat can land in this sea, that the boats would find no water, that the men have not slept since they were last away, or that she would be late at the cove.
+**What does not fit is said beside the leg,** by the man whose matter it is: that it would be daylight, that no boat can land in this sea, that the boats would find no water, that the men have not slept since they were last away, that the same battery has beaten them off already, or that she would be late at the cove.
 The plan is yours, and most of these you may go on with. In too much sea, with too few men, or with men who have not slept since they were last ashore, nobody is sent.
 
 **Nobody knows tomorrow's wind.** A passage on a later day is reckoned by today's, and says so.
@@ -81,7 +81,9 @@ She goes on from leg to leg, and you are told what passes. She stops when someth
 
 **A landing by daylight** is seen from the first boat. You are told so when it is laid off, and once more before the boats go. You may stand off till dark, or go in all the same, and then the party is most likely beaten off with heavy loss.
 
-**After a night ashore, or at the oars, the men sleep.** Nobody is sent in again within twelve hours.
+**After a night ashore, or at the oars, the men must sleep,** and they want twelve hours of it. You may send them in again before that. You are told what will come of it when it is laid off, and once more before the boats go, and may let them sleep first. Sent in all the same, they are heard, they do not hold together, and they are most likely beaten off with heavy loss. It is so for the boats' crews as well as for a landing party.
+
+**A battery that has beaten you off** has more men in it afterwards, and they know where you land. Your officers call it reckless to try the same one again in the week, and say so twice. You may do it, and it will most likely fail, and cost more men than the first time.
 
 A week that was begun before this rule, and is kept in a career, goes on by its three choices, or with a choice each morning, until it ends.
 

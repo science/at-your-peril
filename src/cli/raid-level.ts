@@ -15,6 +15,7 @@
  * - the strand below the town: the sand flat of Erquy's anchorage, out of every arc, drying 750 m out, a longer climb,
  *   and the village and its troops 600 m off.
  */
+import { beatenAt, wearyAt } from "../exercise/week-reckless.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { raiseAlarm } from "../orders/battery-commander.ts";
 import { createAlarm } from "../orders/alarm.ts";
@@ -64,6 +65,8 @@ export interface RaidLevelOptions {
   warned?: true;
   /** They are sitting up for her since another raid in the week, at this place, and she has been seen nowhere else since (week-feint.ts; raid-warned.ts): the guards half as many again, and awake. */
   sitting?: string;
+  /** Against all advice (week-reckless.ts): how weary the party is, from a half to one; and that it has been beaten off from here before in the week, so that there are soldiers in the battery, and it stands to its guns. */
+  weary?: number; again?: true;
   /** The Jersey pilot aboard (T219). */
   pilot?: true;
   /** The royalist soldiers aboard, fit to go with the party (the-royalists.md, R4). Kept beside the marines, and not in the day. */
@@ -109,10 +112,10 @@ export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career
   if (!week) return out;
   const weather = week.weather[week.day - 1] ?? week.weather.at(-1)!, kn = forceToKnots(weather.force);
   // The noise of the raid that they are sitting up for is in that, and is not counted here as well.
-  const roused = rousedForRaid(week, ERQUY_DISTRICT) >= ROUSED_AT, sitting = sitUpFor(week, ERQUY_DISTRICT);
+  const roused = rousedForRaid(week, ERQUY_DISTRICT) >= ROUSED_AT, sitting = sitUpFor(week, ERQUY_DISTRICT), weary = wearyAt(week), again = !!beatenAt(week, ERQUY);
   return {
     ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), orders: "service",
-    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...(week.alarmed ? { warned: true as const } : {}), ...(sitting ? { sitting: districtOf(sitting.choice.district).name } : {}), ...pilotOf(c), ...(week.royalists?.fit ? { royalists: week.royalists.fit } : {}),
+    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...(week.alarmed ? { warned: true as const } : {}), ...(weary ? { weary } : {}), ...(again ? { again: true as const } : sitting ? { sitting: districtOf(sitting.choice.district).name } : {}), ...pilotOf(c), ...(week.royalists?.fit ? { royalists: week.royalists.fit } : {}),
   };
 }
 
@@ -171,12 +174,12 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   placeBattery(world, { id: "erquy-point", name: "the gun on the point", aliases: ["the point gun", "the battery on the point", "the detached gun"], ...site(-750, 150), facing: 315, arc: 60, works: "none", guns: [gun("g1", 0)], gunners: 11, district: "erquy" });
   world.batteries!.find((b) => b.id === ERQUY)!.furnace = {};
   world.shorePlaces = RAID_PLACES.map((p) => ({ id: p.id, name: p.name, x: post.x + p.dx, y: post.y + p.dy, seaward: p.seaward }));
-  const nearer = opts.warned ? WARNED.march : 1;
+  const nearer = opts.warned || opts.again ? WARNED.march : 1;
   world.raidGround = {
     climbS: Object.fromEntries(RAID_PLACES.map((p) => [p.id, p.climbS])), marchS: 20 * 60 * nearer, troops: 60,
     marchFrom: Object.fromEntries(RAID_PLACES.flatMap((p) => ('marchS' in p ? [[p.id, p.marchS * nearer]] : []))),
     ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.sergeantLost ? { sergeantLost: true as const } : {}),
-    ...(opts.royalists ? { royalists: opts.royalists } : {}), ...(opts.warned ? { warned: { picket: { ...WARNED.picket } } } : opts.sitting ? { sitting: { since: opts.sitting } } : {}),
+    ...(opts.royalists ? { royalists: opts.royalists } : {}), ...(opts.weary ? { weary: opts.weary } : {}), ...(opts.warned || opts.again ? { warned: { picket: { ...WARNED.picket }, ...(opts.again ? { again: true as const } : {}) } } : opts.sitting ? { sitting: { since: opts.sitting } } : {}),
   };
   world.raidLevel = { battery: ERQUY };
   world.levelOrders = raidOrders(world, !!opts.night, opts.orders === "service", !!opts.warned);
@@ -190,7 +193,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   world.alarm = createAlarm(world);
   // Erquy roused by the week (T88): every battery alarmed from the start, its guard ready and its furnace to be lit.
   // Nothing is given at the post: the coast is up already.
-  if (opts.roused) for (const b of world.batteries!) raiseAlarm(world, b, "roused");
+  if (opts.roused || opts.again) for (const b of world.batteries!) raiseAlarm(world, b, "roused");
   world.damage = "real"; // no umpires aboard: a King's ship against the enemy, as in the first command (the T90 UAT)
   world.aims = ["Take the battery on the cape: spike its guns, or destroy them", "Bring the party off"];
   // On the career's day the sea goes on as the land lets it: the wind off the shore raises little there (T229).

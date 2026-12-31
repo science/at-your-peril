@@ -2,6 +2,7 @@
  * The week by hours at the chart (docs/design/the-weeks-plan-as-built.md; T290, WP3): the plan is laid off a leg at a time, at the terminal or on the chart's page, and carried out as far as the next thing that wants him. What is typed is
  * read by plan-said.ts; the rules are in week-legs.ts and week-carry.ts.
  */
+import { lastBack, RESTED } from "../exercise/week-reckless.ts";
 import { wrap } from "../exercise/intro.ts";
 import { numberWords } from "../core/words.ts";
 import { replyOffline } from "../command/replies.ts";
@@ -10,8 +11,8 @@ import { type DistrictId } from "../exercise/week-bay.ts";
 import { BATTERY_NAMES, dayName, morningReport, reporter, weekReport, type Choice, type Settled } from "../exercise/week-day.ts";
 import { carryOn, sendIn, settleUp, type Stopped } from "../exercise/week-carry.ts";
 import { daylight, endOf, lightAt, timeWords, type Leg } from "../exercise/week-hours.ts";
-import { advised, deedOf, lay, reckon, RESTED, rub, whereNow, type Plan, type Reckoned } from "../exercise/week-legs.ts";
-import { beforeTheyGo, hintWords, homeWords, legHours, legWords, lengthWords, offersAnywhere, offersAt, shipWords, weekday, whyWords } from "../exercise/week-plan-words.ts";
+import { advised, deedOf, lay, reckon, rub, whereNow, type Plan, type Reckoned } from "../exercise/week-legs.ts";
+import { beforeTheyGo, RECKLESS, hintWords, homeWords, legHours, legWords, lengthWords, offersAnywhere, offersAt, shipWords, weekday, whyWords } from "../exercise/week-plan-words.ts";
 import { stripOf, type Strip } from "../exercise/week-strip.ts";
 import { isStormed } from "../exercise/storming.ts";
 import { weekOver } from "../exercise/week-three.ts";
@@ -81,22 +82,24 @@ const standing = (flow: WeekFlow): string[] => { const { week } = flow; return [
 const overLines = (week: Week): string[] => ["", ...(week.hours!.told?.length ? [...paras(week.hours!.told), ""] : []), "THE WEEK'S END", "", ...paras(weekReport(week)), ""];
 
 const going = (flow: WeekFlow): Extract<Leg, { kind: "land" | "boats" }> => flow.week.hours!.legs[0] as Extract<Leg, { kind: "land" | "boats" }>;
-type Way = "play" | "settle" | "chance" | "anyway" | "dark" | "back";
-/** What may be answered with the boats alongside: how it is to be done, or by daylight whether it is to be done at all. */
+type Way = "play" | "settle" | "chance" | "anyway" | "dark" | "sleep" | "back";
+/** What of the leg that is next he is to be asked about once more, for he does it against all advice. */
+const reckless = (week: Week): Reckoned["why"] => reckon(week).legs[0]!.why.filter((w) => RECKLESS.includes(w));
+/** What may be answered with the boats alongside: how it is to be done, or, if it is against all advice, whether it is to be done at all. */
 function waysOf(flow: WeekFlow): { way: Way; label: string }[] {
   const { week } = flow, c = flow.asking!, day = daylight(week, week.hours!.at) >= 0.5, boats = c.kind === "take", back = { way: "back" as const, label: "Not yet. Back to the chart." }, played = flow.inHand?.(c);
   const play = played ? [{ way: "play" as const, label: `Play it yourself, ${day ? "by daylight" : "in the dark"}${HIS_GROUND}` }] : [];
-  if (day) return [{ way: "dark", label: "Stand off until it is dark." }, ...play, { way: "anyway", label: "Go in all the same." }, back];
+  const against = reckless(week); if (day || against.length) return [...(day ? [{ way: "dark" as const, label: "Stand off until it is dark." }] : []), ...(against.includes("spent") ? [{ way: "sleep" as const, label: "Let them sleep first." }] : []), ...play, { way: "anyway", label: "Go in all the same." }, back];
   if (c.kind === "raid" && !isStormed(c.battery)) return [...play, { way: "chance", label: `Leave it to chance: ${leads(flow)}, the dice decide, and you hear of it when it is over.` }, back];
   return [...(canSettle(flow) ? [{ way: "settle" as const, label: "Settle with your officers how it is to be done, and be on deck for it." }] : []), { way: "chance", label: `Leave all of it to them: ${hisName(flow)} leads the ${boats ? "boats" : "party"} in his own way, and you hear of it when it is over.` }, back];
 }
 function questionOf(flow: WeekFlow): { of: string; words: string[]; answers: string[] } | null {
   const { week } = flow, c = flow.asking; if (!c) return null;
-  const leg = going(flow), day = daylight(week, week.hours!.at) >= 0.5, rest = whyWords(week, reckon(week).legs[0]!).filter((w) => !/ broad day/.test(w.words) && !/It will take as long/.test(w.words)).map((w) => w.words);
+  const leg = going(flow), day = daylight(week, week.hours!.at) >= 0.5, first = reckon(week).legs[0]!, against = reckless(week), rest = whyWords(week, { ...first, why: first.why.filter((w) => !against.includes(w)) }).filter((w) => !/It will take as long/.test(w.words)).map((w) => w.words);
   const what = c.kind === "raid" ? BATTERY_NAMES[c.battery] ?? c.battery : legWords(week, leg).replace(/^Send in the boats for /, ""), settle = canSettle(flow);
   return {
     of: `${legWords(week, leg)}.`, answers: waysOf(flow).map((w) => w.label),
-    words: [...(c.kind === "raid" && c.battery === "erquy" && flow.inHand?.(c) ? [beenThere(reporter(week))] : []), ...(day ? [beforeTheyGo(week, leg), ...rest] : [...rest, c.kind === "raid" && !isStormed(c.battery) ? `(Outside the story) How is the raid on ${what} to be done?${flow.inHand ? "" : " It can't be played from the week by itself. In your career it can."}`
+    words: [...(c.kind === "raid" && c.battery === "erquy" && flow.inHand?.(c) ? [beenThere(reporter(week))] : []), ...(day || against.length ? [...beforeTheyGo(week, leg, against), ...rest] : [...rest, c.kind === "raid" && !isStormed(c.battery) ? `(Outside the story) How is the raid on ${what} to be done?${flow.inHand ? "" : " It can't be played from the week by itself. In your career it can."}`
       : `${reporter(week)}: We're off the place, sir, and it's time that the ${c.kind === "raid" ? "party" : "boats"} went. ${settle ? "Will you settle with us how it's to be done?" : "There's no lieutenant on his legs to settle it with, and the master's mate must have them. Is it to be done?"}`])],
   };
 }
@@ -112,7 +115,7 @@ function stopped(flow: WeekFlow, s: Stopped, before: string[] = []): FlowResult 
   if (s.why === "over") return { lines: [...before, ...overLines(week)], then: MENU };
   if (s.why !== "ask") return { lines: [...before, ...standing(flow)] };
   // What cannot be done at all is told, and is not asked.
-  const first = reckon(week).legs[0]!, not = first.why.filter((w) => w === "sea" || w === "hands" || w === "down" || w === "spent");
+  const first = reckon(week).legs[0]!, not = first.why.filter((w) => w === "sea" || w === "hands" || w === "down");
   if (not.length) { week.hours!.told = [...(week.hours!.told ?? []), ...whyWords(week, { ...first, why: not }).filter((w) => w.wrong).map((w) => w.words)]; return { lines: [...before, ...standing(flow)] }; }
   flow.asking = deedOf(s.leg) as Going; const told = week.hours!.told ?? [];
   return { lines: [...before, "", ...(told.length ? [...paras(told), ""] : []), dateLine(week), ...questionLines(questionOf(flow)!)] };
@@ -182,10 +185,11 @@ export function planLine(flow: WeekFlow, said: string): FlowResult {
   }
   if (flow.boats) { const r = boatsLine(flow, said); return r.done ? sent(flow, r.done.choice as Going, r.done.settled, r.lines) : { lines: r.over ? [...r.lines, ...standing(flow)] : r.lines }; }
   if (flow.asking) {
-    const ways = waysOf(flow), c = flow.asking, yes = replyOffline(line), way = k ? ways[k - 1]?.way : /^play\b/.test(line) ? "play" : /^settle\b/.test(line) ? "settle" : /^(leave|chance)\b/.test(line) ? "chance" : /^(stand off|wait)\b/.test(line) ? "dark" : /^(go in|all the same)\b/.test(line) ? "anyway" : /^(back|chart|not yet)\b/.test(line) || yes === "no" ? "back" : yes === "yes" && ways[0]!.way === "settle" ? "settle" : undefined;
+    const ways = waysOf(flow), c = flow.asking, yes = replyOffline(line), way = k ? ways[k - 1]?.way : /^play\b/.test(line) ? "play" : /^settle\b/.test(line) ? "settle" : /^(leave|chance)\b/.test(line) ? "chance" : /^(stand off|wait)\b/.test(line) ? (ways.find((w) => w.way === "dark" || w.way === "sleep")?.way ?? "back") : /\b(sleep|rest)\b/.test(line) ? "sleep" : /^(go in|all the same)\b/.test(line) ? "anyway" : /^(back|chart|not yet)\b/.test(line) || yes === "no" ? "back" : yes === "yes" && ways[0]!.way === "settle" ? "settle" : undefined;
     if (!way || !ways.some((w) => w.way === way)) return { lines: [`(Choose 1 to ${ways.length}.)`] };
     if (way === "back") { delete flow.asking; return { lines: standing(flow) }; }
     if (way === "dark") { h.legs.unshift({ kind: "wait", until: "dark" }); return carried(flow); }
+    if (way === "sleep") { h.legs.unshift({ kind: "wait", until: { at: lastBack(week) + RESTED } }); return carried(flow); }
     if (way === "settle") { delete flow.asking; return { lines: openBoats(flow, c) }; }
     if (way === "play") { delete flow.asking; flow.play = { choice: c as NonNullable<WeekFlow["play"]>["choice"], night: daylight(week, h.at) < 0.5 }; return { lines: [], then: { level: flow.play.night ? "raid-night" : "raid", service: true } }; }
     return sent(flow, c);

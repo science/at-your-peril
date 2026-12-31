@@ -40,6 +40,8 @@ export interface RaidSituation {
   alarmed: boolean;
   /** A coast that was warned, or that is sitting up for her: the guard keeps awake, and looks for a party as an alarmed one does; but it has seen nobody yet. */
   watchful?: boolean;
+  /** How weary the party is, from a half to one (week-reckless.ts); absent, when it is not. */
+  weary?: number;
   /** Driven from its guns by the ship's fire. */
   slackened: boolean;
   /** The ship standing in to draw the battery's eyes. */
@@ -141,8 +143,10 @@ export const MOST_ROYALISTS = 47;
 /** How many of the lent marines go, where so many of ours do: those there is room for beside the ten. */
 export const marinesAmong = (lent: number, ours: number): number => Math.max(0, Math.min(lent, ours - OURS_WITH_THEM));
 
+/** Men who have had no sleep: how much oftener they are heard on the climb, and how much less they are worth at the bank (ESTIMATES); and they lose as many men again for it. */
+const WEARY = { noise: 0.5, fights: 0.5 };
 /** A noise on the climb. Royalists are of the country and lead the way up by paths they know: with them nobody falls. */
-export const noiseChance = (plan: RaidPlan, dark: boolean): number => (plan.royalists ? 0 : dark ? NOISE.night : NOISE.day);
+export const noiseChance = (plan: RaidPlan, dark: boolean, weary = 0): number => (plan.royalists ? 0 : dark ? NOISE.night : NOISE.day) + WEARY.noise * weary;
 
 /** The share of the climb on which the party can be seen. In the dark a sentry who challenges the royalists is answered in his own language, so that only ours are to be known for strangers. */
 export function discoveryChance(plan: RaidPlan, sit: RaidSituation, noise: boolean): number {
@@ -156,8 +160,8 @@ export function discoveryChance(plan: RaidPlan, sit: RaidSituation, noise: boole
 
 /** The chance the party carries the battery. */
 export function assaultChance(plan: RaidPlan, sit: RaidSituation, ready: boolean): number {
-  const ours = (plan.men + (plan.royalists ?? 0) * ROYALIST) * LEADS[plan.leader] + plan.marines * MARINE;
-  return 1 / (1 + (guardStrength(sit, ready) / ours) ** 2);
+  const ours = (plan.men + (plan.royalists ?? 0) * ROYALIST) * LEADS[plan.leader] + plan.marines * MARINE, fights = ours * (1 - WEARY.fights * (sit.weary ?? 0));
+  return 1 / (1 + (guardStrength(sit, ready) / fights) ** 2);
 }
 
 /** The raid's beats rolled on its dice (`rng`, the raid's own). */
@@ -165,7 +169,7 @@ export function rollRaid(plan: RaidPlan, sit: RaidSituation, rng: Rng): RaidOutc
   const beats: RaidBeat[] = [];
   let t = sit.boatsS, lost = 0;
   beats.push({ beat: "landed", t });
-  const noise = rng.chance(noiseChance(plan, sit.dark), "raid.noise");
+  const noise = rng.chance(noiseChance(plan, sit.dark, sit.weary), "raid.noise");
   const climb = sit.climbS * (0.85 + 0.3 * rng.next());
   if (noise) beats.push({ beat: "noise", t: t + climb * rng.next() });
   const discovered = rng.chance(discoveryChance(plan, sit, noise), "raid.seen");
@@ -177,7 +181,7 @@ export function rollRaid(plan: RaidPlan, sit: RaidSituation, rng: Rng): RaidOutc
   beats.push({ beat: "assault", t });
   const ready = discovered || sit.alarmed;
   const taken = rng.chance(assaultChance(plan, sit, ready), "raid.assault");
-  const fell = poisson(rng, guardStrength(sit, ready) * (taken ? ASSAULT_LOSS.won : ASSAULT_LOSS.lost));
+  const fell = poisson(rng, guardStrength(sit, ready) * (1 + (sit.weary ?? 0)) * (taken ? ASSAULT_LOSS.won : ASSAULT_LOSS.lost));
   // Heard, the troops march from the assault; by day and against a ready guard always, and no die is drawn.
   const heardP = assaultHeardChance(sit, ready);
   if (heardP >= 1 || rng.chance(heardP, "raid.heard")) alarmAt = Math.min(alarmAt, t);

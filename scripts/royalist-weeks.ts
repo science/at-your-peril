@@ -9,7 +9,7 @@
  * The week goes by three choices of two days each (T260); `--every-morning` plays it as it was before, with a choice on every morning.
  *
  * `--by-hours` (T290): the plan laid off in legs. The first two captains lay off what is put to them, each thing at the first hour that suits it. The others ask nobody, and go to the nearest battery that stands: the patient one looks at
- * the landing by daylight from well out, and waits for the late hours of the night; two more do as he does, but the one looks from close in and the other does not look at all; another lands in the first dark hour without a look; and the last lands at whatever hour he comes there, by daylight too.
+ * the landing by daylight from well out, and waits for the late hours of the night; two more do as he does, but the one looks from close in and the other does not look at all; another lands in the first dark hour without a look; another lands at whatever hour he comes there, by daylight too. All of these let the men sleep, and none goes back to a battery that has beaten him; the last, who is reckless, does neither of those things.
  *
  * Three captains: one takes the first plan put to him; the second a plan with a raid in it whenever there is one; the third asks nobody, and raids a battery with every choice that he can. A vessel that she finds by looking in is tried for on the day after. On a coast that has been warned the
  * officers put forward no raids, so that only the first and the third are of any interest there.
@@ -21,7 +21,8 @@ import { oursOf, royalistsOf } from "../src/exercise/royalists.ts";
 import { giveChoice } from "../src/exercise/week-between.ts";
 import { morningChoices, reportDay } from "../src/exercise/week-day.ts";
 import { carryOn, sendIn } from "../src/exercise/week-carry.ts";
-import { batteryAt, deedOf, isWrong, lay, layAims, reckon, RESTED } from "../src/exercise/week-legs.ts";
+import { batteryAt, deedOf, isWrong, lay, layAims, reckon } from "../src/exercise/week-legs.ts";
+import { RESTED } from "../src/exercise/week-reckless.ts";
 import { endOf } from "../src/exercise/week-hours.ts";
 import { DISTRICTS } from "../src/exercise/week-bay.ts";
 import { nextStep } from "../src/exercise/week-three.ts";
@@ -32,11 +33,11 @@ const seeds = Number(flag("--seeds", "1500")), numbers = flag("--came", "0,16,50
 
 const FIRST = "the first plan put to him", RAID = "a raid whenever one is put to him", ALONE = `a raid ${three ? "with every choice" : "on every day"} that he can, whatever they say`;
 type Captain = string;
-const PATIENT = "the nearest battery, looked at by day, and landed at late in the night", CLOSE = "the nearest battery, looked at from close in, and landed at late in the night", LATE = "the nearest battery, late in the night, with no look", DARK = "the nearest battery, in the first dark hour, with no look", DAY = "the nearest battery at whatever hour he comes to it", hours = process.argv.includes("--by-hours");
+const PATIENT = "the nearest battery, looked at by day, and landed at late in the night", CLOSE = "the nearest battery, looked at from close in, and landed at late in the night", LATE = "the nearest battery, late in the night, with no look", DARK = "the nearest battery, in the first dark hour, with no look", DAY = "the nearest battery at whatever hour he comes to it", RECKLESS = "the nearest battery that stands, in the dark, though it has beaten him already, and the men not let sleep", hours = process.argv.includes("--by-hours");
 
 /** What he lays off next, if there is time for it before she must be home. */
 function laid(w: Week, captain: Captain): boolean {
-  const h = w.hours!, fits = (): boolean => { const p = reckon(w); return p.home.spare >= 0 && !p.legs.some((r) => r.why.some((x) => isWrong(x) && x !== "daylight" && x !== "sea")); };
+  const h = w.hours!, fits = (): boolean => { const p = reckon(w); return p.home.spare >= 0 && !p.legs.some((r) => r.why.some((x) => isWrong(x) && x !== "daylight" && x !== "sea" && !(captain === RECKLESS && (x === "spent" || x === "again")))); };
   if (captain === FIRST || captain === RAID) {
     const plans = proposals(w, companyOf(null, w)), plan = (captain === FIRST ? undefined : plans.find((p) => p.aims.some((a) => a.kind === "raid"))) ?? plans[0]; if (!plan) return false;
     h.legs = legsOf(w, plan); settled(w, plan, []); return h.legs.length > 0;
@@ -57,7 +58,7 @@ function byHours(w: Week, captain: Captain): void {
     const s = carryOn(w, does); if (s.why === "dark" || s.why === "wind") h.legs = [];
     if (s.why !== "ask") continue; const why = reckon(w).legs[0]!.why;
     // Too much sea to land: he waits for the next morning's weather. Nobody left to land, or nothing to land for: he thinks again.
-    if (why.includes("sea")) h.legs.unshift({ kind: "wait", until: { at: 24 * w.day + 8 } }, ...(captain === DAY ? [] : [{ kind: "wait" as const, until: "dark" as const }])); else if (why.includes("hands") || why.includes("down") || why.includes("spent")) h.legs = []; else sendIn(w, () => does(deedOf(s.leg)!));
+    if (why.includes("sea")) h.legs.unshift({ kind: "wait", until: { at: 24 * w.day + 8 } }, ...(captain === DAY ? [] : [{ kind: "wait" as const, until: "dark" as const }])); else if (why.includes("hands") || why.includes("down") || (captain !== RECKLESS && why.includes("spent"))) h.legs = []; else sendIn(w, () => does(deedOf(s.leg)!));
   }
 }
 
@@ -80,7 +81,7 @@ function week(seed: number, came: number, captain: Captain, alarmed: boolean) {
   return n;
 }
 
-const PLAYED: [boolean, Captain][] = hours ? [[false, FIRST], [false, RAID], [false, PATIENT], [false, CLOSE], [false, LATE], [false, DARK], [false, DAY], [true, FIRST], [true, PATIENT], [true, DARK]] : [[false, FIRST], [false, RAID], [true, FIRST], [true, ALONE]];
+const PLAYED: [boolean, Captain][] = hours ? [[false, FIRST], [false, RAID], [false, PATIENT], [false, CLOSE], [false, LATE], [false, DARK], [false, DAY], [false, RECKLESS], [true, FIRST], [true, PATIENT], [true, DARK]] : [[false, FIRST], [false, RAID], [true, FIRST], [true, ALONE]];
 for (const [alarmed, captain] of PLAYED) {
   console.log(`\n${alarmed ? "A coast that was warned" : "An ordinary coast"}; the captain takes ${captain}. For each week, over ${seeds}:`);
   for (const came of numbers) {

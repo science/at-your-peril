@@ -1472,7 +1472,8 @@ the chart, the list of legs, and a strip of all the hours that are left. Or type
   go                        carry it out
 On the page: 1 to 6 open a place, letters lay a thing off, Backspace rubs out, Enter carries it out.
 What does not fit is said beside the leg. By daylight a landing party is seen from the first boat,
-and you are warned twice. Men who have been ashore, or away in the boats, sleep twelve hours first.
+and you are warned twice. So you are of men sent in again before they have slept for twelve hours,
+and of a battery tried again that has beaten you off: both go badly.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast
@@ -1486,7 +1487,7 @@ way, the soldiers march there, and the second is no harder.
 A raid on the Cap d'Erquy, close to your own cove (you're warned once), asks how, outside the story:
   1. Play it                by day or by night; in a career only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told when it is over
-A raid on any other battery, or a vessel cut out, isn't played: the dice decide, by your plan.
+Any other battery, or a vessel cut out, isn't played: the dice decide, by your plan.
   1. Settle it              a battery: where they land, who stays with the boats, and whether the
                             guns are spiked or burst. A vessel: who leads, how far they pull, what
                             they do if she is awake. The hour is the one laid off. Then there is
@@ -1496,8 +1497,7 @@ In force 6 or more no boat can land, or cut a vessel out: nobody is sent, and no
 The master says how many hours the plan leaves over. Off the cove after six on the last evening, she
 is late, and loses a night. What the French know of you is never a number: it shows in fishermen's
 news (which may be wrong), smoke and patrol craft. A corvette comes out when the coast is roused.
-Back at the cove: the week's report, and the word on the coast about Erquy. quit leaves it.
-See docs/player/the-week.md
+At the cove: the week's report, and the word on Erquy. quit leaves it. See docs/player/the-week.md
 ```
 
 ## help royalists: Royalist soldiers in the raids

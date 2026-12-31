@@ -32,6 +32,8 @@ import { ours, type GameEvent, type World } from "./world.ts";
 export interface Warned {
   /** The landing place that the picket is on, and its men. */
   picket: { place: string; men: number };
+  /** The party has been beaten off from here before in the week, and the captain has sent it again (the user, 2026-12-30: "severe casualities and failure"): soldiers have been brought into the battery, and it stands to its guns. */
+  again?: true;
   /** Our deck has made the picket out, and the captain has been told. */
   told?: true;
 }
@@ -40,12 +42,16 @@ export const WARNED: { picket: Warned["picket"]; march: number } = { picket: { p
 
 /** They are sitting up for her after another raid: where that was, by its name. */
 export interface SittingUp { since: string }
-const SITTING_GUARD = 0.5;
+/** And so many soldiers brought in where a party has been beaten off before, which is not told of a double guard and goes in to fight (ESTIMATE). */
+const SITTING_GUARD = 0.5, BROUGHT_IN = 60;
 
 /** The soldiers put into a battery beside its gunners: as many again on a coast that was warned, and half as many where they are sitting up for her. */
-export const guardAdded = (world: World, b: Battery): number => (world.raidGround?.warned ? b.gunners : world.raidGround?.sitting ? Math.round(b.gunners * SITTING_GUARD) : 0);
+export const guardAdded = (world: World, b: Battery): number => (world.raidGround?.warned?.again ? BROUGHT_IN : world.raidGround?.warned ? b.gunners : world.raidGround?.sitting ? Math.round(b.gunners * SITTING_GUARD) : 0);
 /** Whether the sentries keep awake and look for a party; and our own people know it, and will not fight it out. */
 export const awaited = (g: { warned?: Warned; sitting?: SittingUp } | undefined): boolean => !!g?.warned || !!g?.sitting;
+
+/** A party that has been told of the guard falls back at the first fire; one that is sent again to where it was beaten goes in to fight. */
+export const fallsBack = (g: Parameters<typeof awaited>[0]): boolean => awaited(g) && !g?.warned?.again;
 
 /** They turn back if there are so many against each of them, the soldiers of the village being up at the battery first (ESTIMATE: at two to one or less a leader would still try it). */
 const TOO_MANY = 2;

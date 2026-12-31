@@ -8,6 +8,7 @@ settled questions.
 The user's direction is in `the-weeks-plan.md`. Decided in the building of it:
 
 - **All new weeks go by hours,** the career's and `npm start the-week`. Weeks that were begun before go on as they were.
+- **Tired men may be landed, and the same battery tried again, and both go badly** (the user, the same day, in place of a bar on the first): "the consequences are dire", "warned as reckless and yields severe casualities and failure". A battery whose guns were destroyed is still not worth a second landing.
 - **The men sleep.** Nobody is sent ashore or away in the boats within twelve hours of coming back. Without this a captain could make twelve raids in a week. How many he can make was not aimed at: with it, one who spares nobody makes about four, and carries two.
 - **A landing by daylight is allowed, and is a disaster.** He is told so when he lays it off, and once more before the boats go.
 - **The hours that he allows for a landing are for his plan.** Ashore it takes the time that the ground and the work take.

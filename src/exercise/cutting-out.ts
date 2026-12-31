@@ -52,24 +52,26 @@ export function waterAt(high: number, t: number, afloat: number | null): Water {
 }
 
 /** What is so on the night. `roused`: how far the coast is above its ordinary watch, 0 to 1, and `armed` the craft that keep it, neither of which the captain is told; `strength`: what is left of her company, as a share; `battery`: whether the guns over the place still stand. */
-export function nightOf(o: { kind: Night["kind"]; harbour: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; battery: boolean; by?: { at: number; day: number } | undefined }, rng: Rng): Night {
+export function nightOf(o: { kind: Night["kind"]; harbour: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; battery: boolean; by?: { at: number; day: number } | undefined; /** The boats' crews have not slept (week-reckless.ts). */ weary?: number | undefined }, rng: Rng): Night {
   const eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), dries = DRIES.includes(o.harbour) ? AFLOAT : null, at = place(o.harbour);
   let moon: number | null = null;
   if (moonPhase(eve).fraction > 0.1) for (let t = 18; t < 31; t += 0.25) if (skyPlace("moon", eve + (t - 20) * 3_600_000, at).altitude > 0) moon = t;
-  const day = o.by?.day ?? 0, water = (h: Hour) => waterAt(high, o.by?.at ?? HOURS[h], dries), die = (_what: string) => 1 + Math.floor(rng.next() * 100), times = (n: number, what: string) => Array.from({ length: n }, () => die(what));
+  const day = o.by?.day ?? 0, weary = o.weary ?? 0, water = (h: Hour) => waterAt(high, o.by?.at ?? HOURS[h], dries), die = (_what: string) => 1 + Math.floor(rng.next() * 100), times = (n: number, what: string) => Array.from({ length: n }, () => die(what));
   return {
     ...(o.by ? { at: o.by.at } : {}), kind: o.kind, harbour: o.harbour, leaders: o.leaders, battery: o.battery, high, low: high + TIDE / 2, moon: moon !== null && moon >= 19.5 ? moon : null,
     water: { evening: water("evening"), middle: water("middle"), morning: water("morning") },
-    quiet: Math.round((o.kind === "privateer" ? 52 : 44) - 40 * o.roused - 10 * o.armed - BY_DAY.quiet * day),
+    quiet: Math.round((o.kind === "privateer" ? 52 : 44) - 40 * o.roused - 10 * o.armed - BY_DAY.quiet * day - TIRED.quiet * weary),
     // On a roused coast there are soldiers put aboard of her. A light air will not take her out, and a strong breeze makes the pull and the boarding harder.
-    hold: Math.round((o.kind === "privateer" ? 72 : 68) * o.strength - 20 * o.roused) - (o.weather.force <= 1 ? 8 : o.weather.force >= 5 ? 6 : 0) + (o.battery ? 0 : 6) - Math.round(BY_DAY.hold * day),
-    danger: Math.round(20 * o.roused + BY_DAY.danger * day) + 4 * o.armed - (o.battery ? 0 : 6),
+    hold: Math.round((o.kind === "privateer" ? 72 : 68) * o.strength - 20 * o.roused) - (o.weather.force <= 1 ? 8 : o.weather.force >= 5 ? 6 : 0) + (o.battery ? 0 : 6) - Math.round(BY_DAY.hold * day + TIRED.hold * weary),
+    danger: Math.round(20 * o.roused + BY_DAY.danger * day + TIRED.danger * weary) + 4 * o.armed - (o.battery ? 0 : 6),
     dice: { seen: die("they are seen"), carry: die("she is carried"), sign: die("what is seen from the ship"), wounds: times(6, "a man wounded"), deaths: times(3, "a man killed"), leader: die("the officer who leads"), fell: times(9, "whether a man lost was a marine") },
   };
 }
 
 /** The boats pulling in by daylight, as in storming.ts (ESTIMATES). */
 const BY_DAY = { quiet: 100, hold: 40, danger: 50 };
+/** Boats' crews who have had no sleep since they were last away, as in storming.ts (ESTIMATES). */
+const TIRED = { quiet: 15, hold: 45, danger: 40 };
 /** The hour at which a plan has them alongside, and which of the three it is nearest to. */
 export const alongsideAt = (n: Pick<Night, "at">, hour: Hour): number => n.at ?? HOURS[hour];
 export const nearestHour = (at: number): Hour => (at < 22.5 ? "evening" : at < 27 ? "middle" : "morning");

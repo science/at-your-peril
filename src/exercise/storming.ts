@@ -58,6 +58,8 @@ export interface RaidNight {
   sitting?: { stoodOff: boolean };
   /** In a week that goes by hours (T290): the hour at which they land, on the same clock, but from eight in the morning to eight the next; how much of the day there is then, from one to nothing; and when it begins to be light. Absent in an older week, where he has three hours to choose from. */
   at?: number; day?: number; first?: number;
+  /** How weary the party is, from a half to one; and that it has been beaten off from here before in the week (week-reckless.ts). Absent, when it is not so. */
+  weary?: number; again?: true;
   /** How well the landing is known to those who are sent, from having been looked at by day: not at all, from well out, or from close in (T290, WP4). Absent in an older week. */
   known?: Known;
   /** When the moon sets, if there is light enough in her to matter. */
@@ -68,19 +70,19 @@ export interface RaidNight {
 }
 
 /** What is so on the night; what is given is as in `nightOf` (cutting-out.ts). */
-export function raidNightOf(o: { battery: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; royalists?: number | undefined; /** Every battery has been told of her, and stands to its guns (`Week.alarmed`). */ warned?: boolean | undefined; /** They are sitting up for her after another raid (week-feint.ts). */ sitting?: boolean | undefined; /** The hour that he has laid it off for, and the light at it (T290). */ by?: { at: number; day: number; first: number } | undefined; /** How well the landing is known (T290). */ known?: Known | undefined }, rng: Rng): RaidNight {
-  const day = o.by?.day ?? 0, site = SITES[o.battery]!, eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), at = place(BATTERY_PLACES[o.battery]!);
+export function raidNightOf(o: { battery: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; royalists?: number | undefined; /** Every battery has been told of her, and stands to its guns (`Week.alarmed`). */ warned?: boolean | undefined; /** They are sitting up for her after another raid (week-feint.ts). */ sitting?: boolean | undefined; /** The hour that he has laid it off for, and the light at it (T290). */ by?: { at: number; day: number; first: number } | undefined; /** How well the landing is known (T290). */ known?: Known | undefined; /** Against all advice (week-reckless.ts). */ weary?: number | undefined; again?: boolean | undefined }, rng: Rng): RaidNight {
+  const day = o.by?.day ?? 0, weary = o.weary ?? 0, again = o.again ? 1 : 0, less = (k: "quiet" | "hold" | "clear" | "danger") => TIRED[k] * weary + AGAIN[k] * again, site = SITES[o.battery]!, eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), at = place(BATTERY_PLACES[o.battery]!);
   let moon: number | null = null;
   if (moonPhase(eve).fraction > 0.1) for (let t = 18; t < 31; t += 0.25) if (skyPlace("moon", eve + (t - 20) * 3_600_000, at).altitude > 0) moon = t;
   const die = (_what: string) => 1 + Math.floor(rng.next() * 100), times = (n: number, what: string) => Array.from({ length: n }, () => die(what));
   const night: RaidNight = {
-    battery: o.battery, site, force: o.weather.force, leaders: o.leaders, high, low: high + 6.21, moon: moon !== null && moon >= 18.5 ? moon : null, ...(o.royalists !== undefined ? { royalists: o.royalists } : {}), ...o.by, ...(o.known ? { known: o.known } : {}),
-    quiet: Math.round(60 - 40 * o.roused - 8 * o.armed - BY_DAY.quiet * day), hold: Math.round(72 * o.strength - 20 * o.roused) - 4 * o.armed + site.hold - { "first-lieutenant": 0, "second-lieutenant": 5, "master's-mate": 10 }[o.leaders[0]] - Math.round(BY_DAY.hold * day),
-    clear: Math.round(86 - 26 * o.roused) + site.clear - (o.weather.force >= 5 ? 6 : 0), danger: Math.round(20 * o.roused + BY_DAY.danger * day) + 4 * o.armed,
+    battery: o.battery, site, force: o.weather.force, leaders: o.leaders, high, low: high + 6.21, moon: moon !== null && moon >= 18.5 ? moon : null, ...(o.royalists !== undefined ? { royalists: o.royalists } : {}), ...o.by, ...(o.known ? { known: o.known } : {}), ...(weary ? { weary } : {}), ...(again ? { again: true as const } : {}),
+    quiet: Math.round(60 - 40 * o.roused - 8 * o.armed - BY_DAY.quiet * day - less("quiet")), hold: Math.round(72 * o.strength - 20 * o.roused) - 4 * o.armed + site.hold - { "first-lieutenant": 0, "second-lieutenant": 5, "master's-mate": 10 }[o.leaders[0]] - Math.round(BY_DAY.hold * day + less("hold")),
+    clear: Math.round(86 - 26 * o.roused - less("clear")) + site.clear - (o.weather.force >= 5 ? 6 : 0), danger: Math.round(20 * o.roused + BY_DAY.danger * day + less("danger")) + 4 * o.armed,
     dice: { way: die("the way is lost"), seen: die("they are seen"), carry: die("it is carried"), clear: die("they are off in time"), work: die("the spikes are in when they are called"), sign: die("what is seen from the ship"), missing: die("somebody is left behind"), wounds: times(8, "a man wounded"), deaths: times(4, "a man killed"), leader: die("the officer who leads"), fell: times(15, "whether a man lost was a marine") },
   };
   const up = (die: number): Pick<RaidNight, "sitting"> => (o.sitting && !o.warned ? { sitting: { stoodOff: die <= SAT_UP } } : {});
-  if (o.royalists === undefined && !o.warned && !day) return o.sitting ? { ...night, ...up(die("those who sat up for them stand them off")) } : night;
+  if (o.royalists === undefined && !o.warned && !day && !weary && !again) return o.sitting ? { ...night, ...up(die("those who sat up for them stand them off")) } : night;
   // Drawn last, so that no other die is moved.
   const toll = { killed: die("how many are killed"), wounded: die("how many are wounded") }, stood = die("a guard that was warned stands them off"); night.dice.fell.push(...times(90, "who each man lost was"));
   return { ...night, ...up(stood), toll: { ...toll, ...(o.warned ? { warned: { stoodOff: stood <= STOOD_OFF } } : o.sitting ? { sitting: true } : {}) } };
@@ -109,6 +111,8 @@ export function tollOf(danger: number, toll: NonNullable<RaidNight["toll"]>, par
 
 /** By daylight they are seen from the first, there are men standing to the guns before they are off the beach, and they are fired on the whole way up and the whole way down (the user, 2026-12-30: "cut to pieces"; the figures ESTIMATES): so much is taken from the chances and put on the cost when the sun is up, and by dusk a part of it. */
 const BY_DAY = { quiet: 100, hold: 60, danger: 60 };
+/** Men who have had no sleep since they were last ashore: they are heard, they do not hold together at the wall, and they are slow down to the boats, with the wounded to carry. And a place that has beaten them off before: there are more men in it, awake, and laid where the boats came in the last time. So much is taken from the chances and put on the cost (ESTIMATES, set to the user's words of 2026-12-30: "dire", and "severe casualities and failure"). */
+const TIRED = { quiet: 25, hold: 50, clear: 25, danger: 45 }, AGAIN = { quiet: 40, hold: 80, clear: 15, danger: 60 };
 /** The hour at which a plan lands them; and which of the three hours it is nearest to, for what is said of it and for the porter at the castle, who lets down his bridge before it is light. */
 export const landsAt = (n: Pick<RaidNight, "at">, hour: LandingHour): number => n.at ?? LANDS[hour];
 export const hourNear = (at: number): LandingHour => (at < 21.5 ? "early" : at < 27 ? "midnight" : "late");

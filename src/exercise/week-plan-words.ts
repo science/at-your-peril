@@ -67,7 +67,9 @@ export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boole
     "too-dark": () => r.leg.kind === "show" ? `${one}: They'd not see us at that hour, sir.` : `${one}: There'd be nothing to be seen at that hour, sir. We'd want daylight for it.`,
     sea: () => `Master: No boat can land on this coast in today's wind, sir.`,
     hands: () => `${one}: We've not the hands to land a party, sir, and work the ship as well.`,
-    spent: () => `${one}: They'll have had no sleep since they were last away, sir. I'd not send them in again until they have.`,
+    spent: () => `${one}: They'd have had no sleep since they were last away, sir. Men as tired as that can't keep quiet, and can't keep together. I think they'd be beaten off, and we'd lose a great many.`,
+    again: () => speaker(week) === THEIR_OFFICER ? `${THEIR_OFFICER}: They have beaten us off from there once, Captain. They will have brought more men into it since, and they know where we come ashore. It is reckless to try it again. We shall not get in, and we shall lose more than we did the last time.`
+      : `${one}: They've beaten us off from there once, sir. They'll have brought more men into it since, and they know where we land. I must call it reckless to try it again. We'll not get in, and we'll lose more than we did the last time.`,
     down: () => `${one}: There's nothing left there to land for, sir.`,
     "no-water": () => `Master: The boats would take the ground a quarter of a mile from the shore at that hour, sir.`,
     "boats-dry": () => `Master: They'd find the boats high and dry when they came back to them, sir.`,
@@ -83,8 +85,12 @@ export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boole
 }
 const placeNamed = (leg: Leg): string => ("district" in leg ? stationName(leg.district) : "");
 
-/** What is said once more with the boats alongside, if they are to go in by daylight. */
-export const beforeTheyGo = (week: Week, leg: Leg): string => (leg.kind === "boats" ? `${reporter(week)}: It's as light as noon, sir, and there's nobody ashore who can't see us. Are we to go?`
+/** The things that he may do against all advice, and that he is asked about once more with the boats alongside. */
+export const RECKLESS: readonly Why[] = ["daylight", "again", "spent"];
+/** What is said then, for each of them that is so. */
+export const beforeTheyGo = (week: Week, leg: Leg, why: readonly Why[]): string[] => RECKLESS.filter((w) => why.includes(w)).map((w) => (w === "daylight" ? byDay(week, leg) : w === "spent" ? `${reporter(week)}: They've turned out, sir, and half of them are asleep on their feet. If they go in like this, a good many of them won't come back.`
+  : speaker(week) === THEIR_OFFICER ? `${THEIR_OFFICER}: They are waiting for us there, Captain. I believe that we shall be beaten again, and lose more men than the last time.` : `${reporter(week)}: They're waiting for us there, sir. I believe we'll be beaten again, and lose more men than the last time.`));
+const byDay = (week: Week, leg: Leg): string => (leg.kind === "boats" ? `${reporter(week)}: It's as light as noon, sir, and there's nobody ashore who can't see us. Are we to go?`
   : speaker(week) === THEIR_OFFICER ? `${THEIR_OFFICER}: It is day, Captain, and they are awake. We shall be cut to pieces if we land now. I will go if you order it.` : `${reporter(week)}: They can see us as plainly as we see them, sir. We'll likely be cut to pieces if we land now.`);
 
 /** The way home from the end of the plan, and what is left. */

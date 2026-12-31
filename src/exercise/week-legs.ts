@@ -5,6 +5,7 @@
 import type { LatLon } from "../core/geo.ts";
 import { waterAt } from "./cutting-out.ts";
 import { shortOfHands } from "./royalists.ts";
+import { beatenAt, lastBack, RESTED } from "./week-reckless.ts";
 import { afloatIn, ashore, SITES, type Known } from "./storming.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { districtOf, passageFrom, stationAt, type DistrictId, type Passage, type Station } from "./week-bay.ts";
@@ -30,9 +31,9 @@ const upToHalf = (h: number): number => Math.ceil(h * 2 - 0.01) / 2;
 export const advised = (leg: Extract<Leg, { kind: "land" | "boats" }>, unseen = false): number => (leg.kind === "land" ? upToHalf(landingTakes(leg.battery, "far", unseen)) : BOATS.far);
 
 /** Everything that may be wrong with a leg, or that should be known of it. */
-export type Why = "daylight" | "dusk" | "light-back" | "too-dark" | "sea" | "hands" | "spent" | "down" | "no-water" | "boats-dry" | "moon" | "late-home" | "late-there" | "past" | "unseen";
+export type Why = "daylight" | "dusk" | "light-back" | "too-dark" | "sea" | "hands" | "spent" | "again" | "down" | "no-water" | "boats-dry" | "moon" | "late-home" | "late-there" | "past" | "unseen";
 /** Those for which a thing is not to be done, or is not to be done then; the others he is told of. */
-const WRONG: readonly Why[] = ["daylight", "too-dark", "sea", "hands", "spent", "down", "no-water", "late-home"];
+const WRONG: readonly Why[] = ["daylight", "too-dark", "sea", "hands", "spent", "again", "down", "no-water", "late-home"];
 export const isWrong = (w: Why): boolean => WRONG.includes(w);
 
 export interface Reckoned {
@@ -79,11 +80,6 @@ function lightFrom(week: Week, from: number): number {
   const { dawn } = nightOn(week, dayOf(from)); return dawn >= from ? dawn : nightOn(week, dayOf(from) + 1).dawn;
 }
 
-/** How long it is before men who have been ashore all night, or at the oars, are fit to go again (an ESTIMATE): they eat, and sleep, and it is the next night. */
-export const RESTED = 12;
-/** When a party or the boats that have really been away were last back, by the log; long ago, if they never were. */
-const lastBack = (week: Week): number => Math.max(-Infinity, ...week.log.filter((l) => l.until !== undefined && (l.choice.kind === "raid" || l.choice.kind === "take") && l.outcome !== "avoided" && (l.raid || l.night || l.led || l.how === "in-hand")).map((l) => l.until!));
-
 /** The better of two sights of a place. */
 const better = (a: Known | undefined, b: Known | undefined): Known | undefined => (a === "near" || b === "near" ? "near" : (a ?? b));
 /**
@@ -103,6 +99,7 @@ function notes(week: Week, leg: Leg, from: number, to: number, back: number, uns
   if (leg.kind === "land" && week.targets[leg.battery] !== "standing") out.push("down");
   if (leg.kind === "land" && shortOfHands(week)) out.push("hands");
   if (from < back + RESTED - 0.01) out.push("spent");
+  if (leg.kind === "land" && beatenAt(week, leg.battery)) out.push("again");
   // Nobody knows tomorrow's sea.
   if (force >= NO_LANDING_FORCE && dayOf(from) <= dayOf(week.hours!.at)) out.push("sea");
   if (on >= 1) out.push("daylight"); else if (on > 0) out.push("dusk");

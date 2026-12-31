@@ -10,6 +10,7 @@
  * A week goes by three choices, each of two days (week-three.ts; T260): when a day is done the week goes on by itself, telling the days between, until he is to be asked something (`goesOn`). A save from before that has a choice
  * every morning still.
  */
+import { beatenAt } from "../exercise/week-reckless.ts";
 import { replyOffline } from "../command/replies.ts";
 import { numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
@@ -188,7 +189,7 @@ const ROUSES_THE_COVE = "The cove is under that same cape, sir, where we're to t
 export function forewarned(flow: WeekFlow, c: Extract<Choice, { kind: "raid" }>): string[] {
   const { week } = flow, out: string[] = [], raid = sitUpFor(week, c.district);
   if (c.battery === "erquy" && !week.coveTold) { week.coveTold = true; out.push(rousesTheCove(week)); }
-  if (raid && week.sittingTold !== raid.day && !(isStormed(c.battery) && whenDone(week, c)?.day === 0 && blows(flow))) {
+  if (raid && !beatenAt(week, c.battery) && week.sittingTold !== raid.day && !(isStormed(c.battery) && whenDone(week, c)?.day === 0 && blows(flow))) {
     week.sittingTold = raid.day; const P = districtOf(raid.choice.district).name, at = districtOf(c.district).name;
     out.push(`They know at every battery on this coast that we've been at ${P}, sir, and they'll be sitting up for us ${P === at ? "there" : `at ${at}`}. ${choicesLeft(week) > 1 ? "I'd sooner show her off some other place first, or look into a harbour there, and land nobody. They'd see her either way, and march their soldiers to it." : "If they had seen her off some other place since, half of them would have been marched to it by now."}`);
   }

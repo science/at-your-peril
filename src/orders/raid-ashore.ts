@@ -28,7 +28,7 @@ import { boatName, boatVessel } from "./boats.ts";
 import { KILLED_SHARE } from "./damage.ts";
 import { boatOfficerOf, obeyRecall } from "./boat-officer.ts";
 import { boatLost } from "./boat-lost.ts";
-import { awaited, guardAdded, picketSees, tooMany, type SittingUp, type Warned } from "./raid-warned.ts";
+import { awaited, fallsBack, guardAdded, picketSees, tooMany, type SittingUp, type Warned } from "./raid-warned.ts";
 import { Rng, poisson } from "../core/rng.ts";
 import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
 import { boatHolds, boatKeepers } from "../ship/boat-holds.ts";
@@ -60,6 +60,8 @@ export interface RaidGround {
   troops: number;
   /** The coast was warned (raid-warned.ts): what the French have made ready. */
   warned?: Warned;
+  /** How weary the party is, from a half to one: they have not slept since they were last ashore (week-reckless.ts). Absent, when they have. */
+  weary?: number;
   /** They are sitting up for her after another raid (raid-warned.ts). Never with `warned`. */
   sitting?: SittingUp;
   /** The first lieutenant has said why he would land where he would (raid-council.ts): once in the raid. */
@@ -596,7 +598,7 @@ function situation(world: World, r: Raid, b: Battery): RaidSituation {
     guard: b.gunners - b.down + guardAdded(world, b) + (r.picketMet ? g.warned!.picket.men : 0) + (troopsUp ? g.troops : 0),
     alarmed: !!b.alarm, ...(awaited(g) ? { watchful: true } : {}), slackened: (b.slackUntil ?? 0) > world.t || b.silenced !== undefined,
     drawing: Math.hypot(me.ship.x - b.x, me.ship.y - b.y) <= REACH && batterySees(world, b, me),
-    marchS: marchFor(g, r.plan.place), covered: coversBeach(world, place), boatsS: 0,
+    ...(g.weary ? { weary: g.weary } : {}), marchS: marchFor(g, r.plan.place), covered: coversBeach(world, place), boatsS: 0,
   };
 }
 
@@ -692,7 +694,7 @@ export function stepRaid(world: World): GameEvent[] {
     r.stage = "climbing";
     r.climbS = sit.climbS * (0.85 + 0.3 * dice.next());
     r.until = t + r.climbS;
-    r.noise = dice.chance(noiseChance(plan, sit.dark), "raid.noise");
+    r.noise = dice.chance(noiseChance(plan, sit.dark, sit.weary), "raid.noise");
     if (!r.discovered && dice.chance(discoveryChance(plan, sit, r.noise), "raid.seen")) r.discoverAt = t + r.climbS * (0.3 + 0.6 * dice.next());
     party.place = b.id; // up the cliff, not on the beach: the boat waits for them there
     if (r.loads) { for (const l of r.loads) if (l.landed) partyOf(world, l.party)!.place = b.id; waitThere(world, r); }
@@ -709,7 +711,7 @@ export function stepRaid(world: World): GameEvent[] {
     say("RaidDiscovered", 2);
   }
   // The soldiers of the village at the battery before them: a party that was told of them goes no farther (raid-warned.ts).
-  if (r.stage === "climbing" && awaited(g) && troopsUp && tooMany(situation(world, r, b).guard, inSeamen(r, party))) {
+  if (r.stage === "climbing" && fallsBack(g) && troopsUp && tooMany(situation(world, r, b).guard, inSeamen(r, party))) {
     r.turnedBack = true;
     goDown(world, r, (t - (r.until - r.climbS!)) / r.climbS!);
     say("RaidTurnedBack", 2);
@@ -718,7 +720,7 @@ export function stepRaid(world: World): GameEvent[] {
     const sit = situation(world, r, b);
     const ready = !!r.discovered || sit.alarmed;
     r.taken = dice.chance(assaultChance(up(r), sit, ready), "raid.assault");
-    const fell = Math.min(ashoreNow(r, party) - (r.taken ? 1 : 0), poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : awaited(g) ? RAID.assaultLoss.brokenOff : RAID.assaultLoss.lost)));
+    const fell = Math.min(ashoreNow(r, party) - (r.taken ? 1 : 0), poisson(dice, guardStrength(sit, ready) * (1 + (sit.weary ?? 0)) * (r.taken ? RAID.assaultLoss.won : fallsBack(g) ? RAID.assaultLoss.brokenOff : RAID.assaultLoss.lost)));
     fall(world, r, Math.max(0, fell));
     // Heard, the troops march from the assault: by day or against a ready guard always, and no die is drawn; by
     // night, a guard surprised, by half (batteries.md Decided here 12). Repulsed, they are heard going down.
