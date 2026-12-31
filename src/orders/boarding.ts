@@ -428,6 +428,9 @@ export function marinesAloft(world: World, down = false): AloftAnswer {
   return men ? { how: "going", men, left: p!.men } : { how: "nobody" };
 }
 
+/** Grape is wasted when it has gone where nobody stands for so long (s), with so many of them in reach of it elsewhere. */
+const WASTED_S = 60, CROWD = 10;
+
 /** "Keep her fast": another lashing passed. */
 export function keepFast(world: World): "passing" | "already" | "apart" | "enough" | "grapnels" {
   const b = world.handToHand;
@@ -543,6 +546,11 @@ export function stepBoarding(world: World, dt: number): GameEvent[] {
   b.news = b.news.filter((n) => { if (t < n.at) return true; tell(n.data, n.significance, n.data.stop === true); return false; });
   const r = ours(world).rulings, c = boardingCost(b); // the surgeon's count is of all her people
   if (r) { const before = Math.round(c.before / 3); r.killed = before + c.killed; r.wounded = c.before - before + c.wounded; }
+  // The guns still at a part of her where nobody stands, and her people in plain sight of others of them: he says it once of each place.
+  const aim = f.aim.ours?.grape, others = f.guns.filter((g) => g.side === "ours" && g.bears.deck === "hers" && g.bears.place !== aim).sort((x, y) => sideIn(f, "hers", y.bears) - sideIn(f, "hers", x.bears))[0];
+  if (aim && !f.over && !f.apart && others && sideIn(f, "hers", { deck: "hers", place: aim }) <= 3 && sideIn(f, "hers", others.bears) >= CROWD && sideIn(f, "ours", others.bears) === 0) {
+    if (t - (b.told.wasted ??= t) >= WASTED_S && b.told[`empty:${aim}`] === undefined) { b.told[`empty:${aim}`] = t; tell({ what: "nobody-there", at: aim, to: others.bears.place, seen: seenIn(b, others.bears) }, 2, true); }
+  } else delete b.told.wasted;
   // Nothing new these two minutes: how it stands, and what he would do.
   if (!f.over && t - (b.told.last ?? t) >= LULL_S * Math.min(3, 1 + (b.told.lulls ?? 0))) {
     const mind = counsel(b), again = b.mind === mind;
@@ -669,7 +677,7 @@ function said(b: HandToHand, t: number, e: FightEvent, tell: Tell): void {
     case "aloft": if (e.side === "ours") tell({ what: "aloft" }, 1); return;
     case "from-aloft": if (e.side === "ours" && !f.apart) tell({ what: "from-aloft" }, 1); return;
     case "colours-down": if (e.side === "hers") tell({ what: "colours" }, 2); return;
-    case "lashing-parted": tell({ what: "lashing", left: e.left, ...(e.fast ? { fast: true } : {}), over: overThere(f), aft: e.lashing === "after" }, 2, e.left === 0); return;
+    case "lashing-parted": tell({ what: "lashing", left: e.left, ...(e.fast ? { fast: true } : {}), over: overThere(f), aft: e.lashing === "after", ...(e.left === 1 ? { holds: f.lashings[0] } : {}) }, e.left > 1 ? 1 : 2, e.left === 0); return;
     case "lashed": tell({ what: "lashed" }, 1); return;
     case "apart": tell({ what: "apart", over: e.across }, 2, false); return;
     case "over": return;

@@ -17,7 +17,12 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
     await p.until(/She's fast, sir/, 2);
   };
   /** What keeps the ships together is always seen to; nothing else is done but wait. */
-  const keepFast = async () => { const b = (await p.alerts()).flatMap((a) => a.answers); if (!b.includes("keep her fast")) return false; await p.press("keep her fast"); return true; };
+  /** He keeps her fast, and shifts the grape when he is told that nobody is where it goes. */
+  const keepFast = async () => {
+    const b = (await p.alerts()).flatMap((a) => a.answers), said = ["keep her fast", "clear her waist with grape"].find((x) => b.includes(x) && (x === "keep her fast" || b.length === 1));
+    if (!said) return false;
+    await p.press(said); return true;
+  };
   const end = async (name: string) => {
     await p.until(/The level is over/, 90, keepFast);
     await p.shot(`${name}-end`);

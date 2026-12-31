@@ -10,6 +10,7 @@ import {
   type HandToHand, type GrapeAnswer, type SendAnswer,
   FULL, leadOf,
 } from "../orders/boarding.ts";
+import { madeFast } from "../orders/holds.ts";
 import { ours, type World } from "../orders/world.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -76,7 +77,8 @@ export function boardingWords(d: Record<string, unknown>, world: World): string 
     case "he-calls": return Number(d.over) ? `They're leaving their guns to come at our people, sir, ${byEye(Number(d.seen))} of them. (second party after him; or clear her waist with grape)` : `He has seen our boarders, sir. They're leaving their guns and crowding up to the rail to meet us, ${byEye(Number(d.seen))} of them. They stand thick for grape. (clear her waist with grape; or boarders lie down; or boarders away)`;
     case "he-sends-back": return "They're going back to their guns, sir.";
     case "colours": return "Her colours are down, sir! Somebody has cut the halyards. They're fighting on forward for all that.";
-    case "lashing": return Number(d.left) ? `The ${d.aft ? "after" : "forward"} lashing has parted, sir. She's held by the ${d.aft ? "forward" : "after"} one. (keep her fast)` : d.fast ? "The last lashing's gone, sir, but we're foul of her yet, and that holds her. (keep her fast)" : `The last lashing's gone, sir, and there's nothing to hold her.${Number(d.over) ? ` There's ${n(Number(d.over))} of ours over there. (recall the boarders; or keep her fast)` : " (keep her fast)"}`;
+    case "nobody-there": return `There's nobody left ${inOn(d.at as Place, "her")} to fire at, sir. I can see ${byEye(Number(d.seen))} of them ${inOn(d.to as Place, "her")}. (clear her ${String(d.to)} with grape)`;
+    case "lashing": return Number(d.left) > 1 ? `One of the ropes ${d.aft ? "aft" : "forward"} has gone, sir. There are ${n(Number(d.left))} on her yet.` : Number(d.left) ? `The ${d.aft ? "after" : "forward"} lashing has parted, sir. She's held by the ${(d.holds ? d.holds === "fore" : d.aft) ? "forward" : "after"} one. (keep her fast)` : d.fast ? "The last lashing's gone, sir, but we're foul of her yet, and that holds her. (keep her fast)" : `The last lashing's gone, sir, and there's nothing to hold her.${Number(d.over) ? ` There's ${n(Number(d.over))} of ours over there. (recall the boarders; or keep her fast)` : " (keep her fast)"}`;
     case "lashed": return "She's fast again, sir.";
     case "apart": return Number(d.over) ? "There's water between us now, sir. Nobody will jump that." : "There's water between us, sir, and nobody of ours over there.";
     case "ended": return endWords(d);
@@ -138,7 +140,7 @@ export function howWords(world: World): string {
   if (!all.length) {
     const a = assess(b), first = bandState(b, "first");
     const have = first === "stations" ? "Mr Lisle has not called his people yet" : first === "coming" ? "Mr Lisle's people are coming up" : first === "gone" ? "There's nobody left of Mr Lisle's party to send" : partyBy(b.fight, "first")!.leader?.up === false ? `There's ${n(partyBy(b.fight, "first")!.men)} of Mr Lisle's people in the waist, and nobody to lead them` : `Mr Lisle has ${n(partyBy(b.fight, "first")!.men)} in the waist`;
-    return `${have}, sir. I make it ${byEye(a.seen)} of them on their feet over there, ${byEye(a.aft)} aft${a.formed ? ", and they've left their guns for the rail" : ""}. She's held by ${b.fight.lashings.length ? `${n(b.fight.lashings.length)} lashing${b.fight.lashings.length > 1 ? "s" : ""}` : "nothing"}.`;
+    return `${have}, sir. I make it ${byEye(a.seen)} of them on their feet over there, ${byEye(a.aft)} aft${a.formed ? ", and they've left their guns for the rail" : ""}. She's held by ${b.fight.lashings.length ? `${n(b.fight.lashings.length)} ${b.fight.lashings.length > 3 ? "ropes" : b.fight.lashings.length > 1 ? "lashings" : "lashing"}` : madeFast(world, ours(world).id, b.enemy) ? "nothing but the gear that's foul" : "nothing"}.`;
   }
   return all.map((h) => {
     const who = h.band === "marines" ? "The marines" : cap(h.leader ? headOf(b, h.band) : `${headOf(b, h.band)}'s people`), plural = !h.leader || h.band === "marines";

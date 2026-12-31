@@ -29,7 +29,7 @@ const PLANS: Record<string, Plan> = {
   "muskets alone, from the tops": (w, s, k) => { if (once(k, "tops", s)) { marinesAloft(w); musketsAt(w, "quarterdeck"); } fast(w); },
   "at once, rallied and again": (w, s, k) => { PLANS["at once"]!(w, s, k); again(w, s, k); },
   "after grape, rallied and again": (w, s, k) => { PLANS["after grape"]!(w, s, k); again(w, s, k); },
-  "beaten, then cut clear": (w, s, k) => { PLANS["at once"]!(w, s, k); if (k.go !== undefined && s > k.go + 60 && !overThere(w.handToHand!.fight) && !partyBy(w.handToHand!.fight, "first")?.crossing && once(k, "cut", s)) { cutClear(w); cutClear(w); } },
+  "beaten, then cut clear": (w, s, k) => { if (k.cut === undefined) PLANS["at once"]!(w, s, k); /* and no new lashing passed after it */ if (k.go !== undefined && s > k.go + 60 && !overThere(w.handToHand!.fight) && !partyBy(w.handToHand!.fight, "first")?.crossing && once(k, "cut", s)) { cutClear(w); cutClear(w); } },
   "cut clear at once": (w, s, k) => { if (once(k, "cut", s)) cutClear(w); },
   "called back after two minutes": (w, s, k) => { PLANS["at once"]!(w, s, k); if (k.go !== undefined && s === k.go + 120) recallAll(w); },
   "grape alone": (w, s, k) => { if (once(k, "grape", s)) { grapeAt(w, "quarterdeck"); musketsAt(w, "quarterdeck"); } fast(w); },

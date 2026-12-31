@@ -145,6 +145,22 @@ describe("a rush of ours beaten", () => {
   });
 });
 
+describe("what is said of the ropes and of grape that finds nobody", () => {
+  it("does not say she hangs by one rope while others hold, nor ask for another", () => {
+    const w = boardersLevel(1);
+    expect(boardingWords({ what: "lashing", left: 5, over: 0, aft: false, fast: true }, w)).toBe("One of the ropes forward has gone, sir. There are five on her yet.");
+    expect(boardingWords({ what: "lashing", left: 1, over: 0, aft: false, fast: true }, w)).toMatch(/held by the after one\. \(keep her fast\)/);
+  });
+  it("says once that there is nobody where the grape goes, and where they are", () => {
+    const w = quiet(boardersLevel(1)), f = w.handToHand!.fight; f.cuts = "not"; run(w, 1); grapeAt(w, "quarterdeck");
+    for (const p of f.parties) if (p.side === "hers") { p.at = { deck: "hers", place: "waist" }; p.task = { kind: "hold" }; }
+    const es = run(w, 200).filter((e) => e.data?.what === "nobody-there");
+    expect(es).toHaveLength(1);
+    expect(boardingWords(es[0]!.data!, w)).toMatch(/^There's nobody left on her quarterdeck to fire at, sir\. .*in her waist\. \(clear her waist with grape\)$/);
+    grapeAt(w, "waist"); expect(run(w, 200).some((e) => e.data?.what === "nobody-there")).toBe(false);
+  });
+});
+
 describe("after a beaten rush", () => {
   const home = (seed: number): World => { const w = quiet(boardersLevel(seed)); callBand(w, "first"); run(w, 62); return w; };
 
