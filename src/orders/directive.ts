@@ -258,6 +258,8 @@ export type DeckIntent =
    * left out, the nearest), the guns to be spiked unless "destroy" was said.
    */
   | { kind: "storm"; battery?: string; work?: "spike" | "destroy"; place?: string; /** How many of the royalists aboard go with them (the-royalists.md, R4). */ royalists?: number | "all" | "half" }
+  /** The 12-pounder carronade put in the launch's bow for a raid, or (`out`) taken out of her again (boat-guns.ts, T292); `boat`, the boat that he named. */
+  | { kind: "boat-gun"; boat: string; out?: true }
   /** Recall the raiding party: they give up what they are about and fall back to the boats (model 8). */
   | { kind: "withdraw" }
   /** The captain below wounded hands the fight back to the first lieutenant: "fight her as you see fit" (the-captain-wounded.md, W3). */
@@ -334,7 +336,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, embark: true, "night-signal": true, "draw-off": true, "turn-away": true, "meet-outside": true, "rock-light": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, embark: true, "boat-gun": true, "night-signal": true, "draw-off": true, "turn-away": true, "meet-outside": true, "rock-light": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

@@ -214,7 +214,7 @@ function raidWords(c: RaidCame, p: RaidPlan, name: string, he: string, did: Raid
     : c.went === "called" ? (c.state === "spiked" ? "came off at your signal, with the guns spiked and nothing more done." : "came off at your signal, with nothing done to the guns.")
     : c.went === "cut" ? "carried it; but the soldiers came before the powder was laid, and the guns are only spiked."
     : c.state === "spiked" ? "carried it, and spiked the guns: they'll have them drilled out within the day." : "carried it: the guns burst and the magazine blown.";
-  return `${went} ${how}${c.chased ? ` They were followed to the boats${c.boat ? ", and one of the boats was left there" : ""}.` : ""}${did ? RAID_DID[did] : ""}`;
+  return `${went} ${how}${c.chased ? ` They were followed to the boats${c.boat ? ", and one of the boats was left there" : ""}.${c.fired === "carronade" ? " The launch fired grape from her bow while they got in." : ""}` : ""}${did ? RAID_DID[did] : ""}`;
 }
 
 /** How dark it was; and what is said of a party that went in by daylight, and was beaten off. */
@@ -438,7 +438,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
         return endDay(week, choice, "reported", "withdrawn", `We stood in for ${name} at dusk, sir, but it blew a ${beaufortName(blows)}, and there was too much sea on the shore for a boat to land. We came away: nobody was sent, and nobody's hurt. The people know that you kept them off that beach.`);
       }
       if (isStormed(choice.battery)) {
-        const own = settled && "raid" in settled ? settled : undefined, night = own?.raid ?? raidNightFor(week, choice), plan = own?.plan ?? hisRaid(night, inTime(week, choice.district).raid), came = comesOf(night, plan), quiet = came.state === "standing" && !came.seen && !came.fought;
+        const own = settled && "raid" in settled ? settled : undefined, night = own?.raid ?? raidNightFor(week, choice), plan = own?.plan ?? hisRaid(night, inTime(week, choice.district).raid), came = comesOf(night, plan), quiet = came.state === "standing" && !came.seen && !came.fought && !came.fired;
         led = night.leaders[0];
         const lost = lostAshoreBy(night, plan, came, marines), ours = oursOf(lost), both = lostTogether(week, lost, came.went === "beaten", landedIn(night, plan)), alone = ownDead(week, lost, came.went === "beaten", landedIn(night, plan));
         done = { raid: { went: came.went, plan, ...(own?.plan ? { settled: true as const } : {}) }, ...fell(lost), ...(both ?? alone).dead, ...(!quiet && came.state === "standing" && came.went !== "beaten" ? { woke: true as const } : {}) };

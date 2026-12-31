@@ -1410,7 +1410,30 @@ function readDisguise(said: string): DeckIntent | null {
   return null;
 }
 
+/** "Put the carronade in the launch", "take the carronade out of her bow" (T292). A boat must be named: the ship's own guns are carronades. */
+const BOAT_GUN = "(?:a |her |our |boat )?(?:12 (?:pounder|pdr) )?(?:carronade|smasher|gun)(?: and (?:its|her) slide)?";
+const GUN_BOAT = `(?<boat>${Object.keys(BOAT_WORDS).join("|")})`;
+const GUN_IN = [
+  new RegExp(`^(?:put|ship|mount|fit|get|hoist|rig|sway|place|set|lower|load)(?: up)? ${BOAT_GUN} (?:in|into|in to|on|aboard)(?: bows? of)? ${GUN_BOAT}(?:'s)?(?: bows?)?(?: up)?$`),
+  new RegExp(`^(?:arm|fit|rig|load) ${GUN_BOAT} with ${BOAT_GUN}$`),
+  new RegExp(`^(?:give|let) ${GUN_BOAT} (?:have )?${BOAT_GUN}$`),
+  new RegExp(`^(?:ship|mount|fit|rig) ${GUN_BOAT}'s (?:12 (?:pounder|pdr) )?(?:carronade|gun)$`),
+];
+const GUN_OUT = [
+  new RegExp(`^(?:take|get|hoist|sway|lift|remove|unship)(?: out)? ${BOAT_GUN}(?: out)?(?: back)? (?:of|from|out of)(?: bows? of)? ${GUN_BOAT}(?:'s)?(?: bows?)?$`),
+  new RegExp(`^(?:unship|dismount|remove|strike) ${GUN_BOAT}'s (?:12 (?:pounder|pdr) )?(?:carronade|gun)$`),
+];
+function readBoatGun(said: string): DeckIntent | null {
+  for (const [out, frames] of [[false, GUN_IN], [true, GUN_OUT]] as const) for (const f of frames) {
+    const m = f.exec(said);
+    if (m) return { kind: "boat-gun", boat: BOAT_WORDS[m.groups!.boat!]!, ...(out ? { out: true as const } : {}) };
+  }
+  return null;
+}
+
 function readRaid(said: string): DeckIntent | null {
+  const gun = readBoatGun(said);
+  if (gun) return gun;
   if (DISCRETION.some((f) => f.test(said))) return { kind: "discretion" };
   const disguise = readDisguise(said);
   if (disguise) return disguise;

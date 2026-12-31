@@ -136,7 +136,7 @@ describe("the marines who are left", () => {
   it("are counted as they go down into the boats, when some are gone; and their corporal has them, if the sergeant was lost", () => {
     const w = week(1, "brehat"), c = lent(w), BOATS: NightPlan = { who: 1, hour: "middle", pull: "near", awake: "on", then: "leave" };
     const raid = (k: Career, again = 0) => JSON.stringify(storming(raidNightFor(w, BREHAT), companyOf(k, w), DATE, { again }).book), boats = (k: Career) => told(cuttingOut(nightFor(week(1, "saint-quay"), TAKE), companyOf(k, w), DATE).book, boatActs(BOATS));
-    for (const again of [0, 1]) { expect(raid(c, again)).not.toMatch(/twelve/); expect(raid(after(c, 5), again)).toMatch(/seven/); expect(raid(after(c, 12), again)).not.toMatch(/marine|sergeant/); expect(raid(after(c, 4, true), again)).not.toMatch(/sergeant/); expect(raid(after(c, 4, true), again)).toMatch(/corporal/); }
+    for (const again of [0, 1]) { expect(raid(c, again)).not.toMatch(/twelve(?!-pounder)/); expect(raid(after(c, 5), again)).toMatch(/seven/); expect(raid(after(c, 12), again)).not.toMatch(/marine|sergeant/); expect(raid(after(c, 4, true), again)).not.toMatch(/sergeant/); expect(raid(after(c, 4, true), again)).toMatch(/corporal/); }
     expect(boats(after(c, 5))).toMatch(/seven/); expect(boats(after(c, 12))).not.toMatch(/marine/); expect(boats(after(c, 4, true))).not.toMatch(/sergeant/);
   });
   it("are fewer on the next day of the same sitting, and not only when the career is opened again", () => {

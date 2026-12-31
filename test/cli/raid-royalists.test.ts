@@ -91,11 +91,11 @@ describe("the council, with royalists aboard (R4)", () => {
     expect(plan(s)).toMatchObject({ men: 26, royalists: 4 });
   });
 
-  it("with none aboard the council is as it was: five things, and no word of them", () => {
+  it("with none aboard there are five things to settle and the carronade, and no word of them", () => {
     const { s, say } = atCouncil(0), said = say("storm the battery");
     expect(plan(s)).not.toHaveProperty("royalists");
-    expect(said).not.toMatch(/royalist|Kergoat|6\./);
-    expect(councilOpen(s.clock.world)!.answers).toEqual(["carry on", "1", "2", "3", "4", "5", "belay"]);
+    expect(said).not.toMatch(/royalist|Kergoat|7\./);
+    expect(councilOpen(s.clock.world)!.answers).toEqual(["carry on", "1", "2", "3", "4", "5", "6", "belay"]);
     expect(say("sixty royalists")).toMatch(/Beg pardon/);
   });
 

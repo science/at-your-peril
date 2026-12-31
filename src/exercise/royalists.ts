@@ -31,15 +31,15 @@ export const FULL = MOST_ROYALISTS;
 export const LANDED = 50;
 /** The most who land: what the launch, the cutter and the jolly boat hold in one trip. */
 export const PARTY_FULL = OURS_WITH_THEM + FULL;
-/** The party that lands: how many of ours, and how many of theirs. Any more stay in the ship for another night. */
-export function partyOf(fit: number): { ours: number; theirs: number; all: number } {
-  const theirs = Math.min(fit, FULL), ours = Math.max(OURS_WITH_THEM, LANDED - theirs);
+/** The party that lands: how many of ours, and how many of theirs. Any more stay in the ship for another night. With fewer `seats` (the launch's carronade, T292) it is the royalists who stay, for ours carry the powder. */
+export function partyOf(fit: number, seats = PARTY_FULL): { ours: number; theirs: number; all: number } {
+  const all = Math.min(fit, FULL), ours = Math.min(seats, Math.max(OURS_WITH_THEM, LANDED - all)), theirs = Math.min(all, seats - ours);
   return { ours, theirs, all: ours + theirs };
 }
 /** How many of the lent marines land with a party: the others stay in the ship. */
 export const marinesLanded = (lent: number, party: { ours: number }): number => marinesAmong(lent, party.ours);
 /** What they do for a raid, from nothing to one: their numbers, that they know the ground, and that a sentry is answered in French. All of it with a full party, which does what fifty of them did with twenty of ours (the user, 2026-12-28 and 30), and no more with more. */
-export const helpOf = (fit: number): number => partyOf(fit).theirs / FULL;
+export const helpOf = (fit: number, seats = PARTY_FULL): number => partyOf(fit, seats).theirs / FULL;
 
 /** Her company (the Albatross class's complement); and so many of them must be left in the ship to work her, when a party is on shore (ESTIMATE). */
 export const COMPANY = 121;

@@ -9,7 +9,7 @@
 import { boatOfficerOf } from "./boat-officer.ts";
 import { boatVessel } from "./boats.ts";
 import { outsideTheBar } from "./channel.ts";
-import { ferryLeft, holdsOf, LAUNCH, shuttleOf, soldiersGone, soldiersOf } from "./ferry.ts";
+import { ferryLeft, carriesOff, LAUNCH, shuttleOf, soldiersGone, soldiersOf } from "./ferry.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import { awayIn, tripsFor } from "./trips.ts";
@@ -30,5 +30,5 @@ export function launchChecks(world: World): Seen[] {
   const s = awayIn(world), trips = tripsFor(world)?.boats.find((x) => x.id === LAUNCH)?.trips;
   if (trips === undefined || trips < 1) return [];
   const lies = duty ? "tow" : boatVessel(world, LAUNCH) ? "side" : me.boats.work?.boat === LAUNCH ? "hand" : b.stage === "cleared away" ? "cleared" : "booms";
-  return [noticed("launch-offered", { matter: "the launch", facts: { lies, seconds: String(Math.round(s)), count: String(holdsOf(me.cls, LAUNCH)) }, proposal: { kind: "send-early", order: { kind: "take-off", boat: LAUNCH, party: soldiersOf(world)!.id } } })];
+  return [noticed("launch-offered", { matter: "the launch", facts: { lies, seconds: String(Math.round(s)), count: String(carriesOff(world, LAUNCH)) }, proposal: { kind: "send-early", order: { kind: "take-off", boat: LAUNCH, party: soldiersOf(world)!.id } } })];
 }

@@ -77,10 +77,10 @@ export class FineSound implements Sounds {
 
   /** The frame's shot tells of one gun for a whole side: the new view finds each (fired.ts) and calls `fired`. */
   gun(): void {}
-  fired(distance: number, at: { ahead: number; right: number }, rate = 1): void {
+  fired(distance: number, at: { ahead: number; right: number }, rate = 1, loud = 1): void {
     const band = distance < 60 ? 0 : distance < 220 ? 1 : distance < 650 ? 2 : distance < 1900 ? 3 : 4;
     // Guns of a side are never fired quite together.
-    this.once(`gun${band}`, Math.min(1.7, 3.2 * v.carry(distance)), [at.ahead, at.right, 0], soundDelay(distance) / Math.max(1, rate) + 0.22 * this.chance(), 0.88 + 0.26 * this.chance(), v.airOf(distance));
+    this.once(`gun${band}`, loud * Math.min(1.7, 3.2 * v.carry(distance)), [at.ahead, at.right, 0], soundDelay(distance) / Math.max(1, rate) + 0.22 * this.chance(), 0.88 + 0.26 * this.chance(), v.airOf(distance));
   }
   /** A ball going by, `late` seconds from now. */
   passed(at: { ahead: number; right: number }, late: number): void { this.once("passing", 0.75 * Math.min(1, 7 / Math.max(3, Math.hypot(at.ahead, at.right, 2))), [at.ahead, at.right, 2], Math.max(0, late - 0.30) + 0.25 * this.chance(), 0.85 + 0.3 * this.chance()); }

@@ -11,6 +11,7 @@
  */
 import { skyPlace } from "../core/sky.ts";
 import { barWater, BOAT_AHEAD, channelStage, outByLine, outsideTheBar } from "./channel.ts";
+import { gunSeats } from "./boat-guns.ts";
 import { boatInPlace, boatName, boatOfficerName, boatVessel, forgetErrand, hoistOutNext, hoistOutToTow, shoreBoat } from "./boats.ts";
 import { tackleOf } from "./anchors.ts";
 import { boatWorkInHand, strikeOff, waitsFor } from "../crew/boats.ts";
@@ -137,6 +138,12 @@ export function holdsOf(cls: ShipClass, boatId: string): number {
   return b ? Math.max(1, boatHolds(b) - boatCrew(b)) : 0;
 }
 
+/** The same as she is: the launch with the carronade in her bow (boat-guns.ts) has the room of eight men fewer. */
+export function carriesOff(world: World, boatId: string): number {
+  const cls = ours(world).cls, b = cls.boats?.find((x) => x.id === boatId);
+  return b ? Math.max(1, holdsOf(cls, boatId) - gunSeats(world, b)) : 0;
+}
+
 /** Those in our boats, from the beach to the ship's side. */
 function inBoats(world: World, f: Ferried): number {
   return world.ships.reduce((n, v) => n + (boatOfficerOf(v)?.landing?.load ?? 0), 0) + (world.landingsDue ?? []).reduce((n, d) => n + (d.landing.load ?? 0), 0) + (f.load ?? 0) + shuttles(f).reduce((n, id) => n + (shuttleOf(f, id)!.load ?? 0), 0);
@@ -153,7 +160,7 @@ function goingIn(world: World, f: Ferried): boolean {
 export const soldiersGone = (world: World): boolean => { const p = soldiersOf(world), f = p?.ferried; return p?.where === "ashore" && (dispersed(world, f!) || (!!f!.left && !goingIn(world, f!))); };
 
 /** As many as two boats hold: so many are brought down to the open sand for a ship that lies outside. */
-export const oneLoad = (world: World): number => [...new Set([shoreBoat(world), JOLLY])].reduce((n, id) => n + holdsOf(ours(world).cls, id), 0);
+export const oneLoad = (world: World): number => [...new Set([shoreBoat(world), JOLLY])].reduce((n, id) => n + carriesOff(world, id), 0);
 /** How many their officer keeps in the wood, there being no ship in the pool. */
 export function inTheWood(world: World): number { const p = soldiersOf(world); return p?.where === "ashore" && p.ferried!.most !== undefined && !soldiersGone(world) ? p.count - p.ferried!.most : 0; }
 /** Who comes down to the beach, by where the ship lies. */
@@ -179,7 +186,7 @@ export function onBeach(world: World): number {
 /** How many a boat at the beach takes in: her fill, or what is left there. */
 export function loadFor(world: World, boatId: string): number {
   const p = soldiersOf(world), f = p?.ferried;
-  return !f || dispersed(world, f) ? 0 : Math.min(holdsOf(ours(world).cls, boatId), (f.most ?? p.count) - f.aboard - inBoats(world, f));
+  return !f || dispersed(world, f) ? 0 : Math.min(carriesOff(world, boatId), (f.most ?? p.count) - f.aboard - inBoats(world, f));
 }
 
 /** A trip there and back, and up the side (s), as he reckons it; `from`, where the ship lies for it. */
@@ -226,7 +233,7 @@ export function flatDries(world: World, boatId: string = shoreBoat(world), from 
   return t;
 }
 /** Her fill of men into her at the beach, and out over the flat again (s). */
-const loads = (world: World, boatId: string): number => holdsOf(ours(world).cls, boatId) * PER_HEAD.armed + SHOVES_OFF + PILOTS_FLAT.wide / PULL_RECKONED;
+const loads = (world: World, boatId: string): number => carriesOff(world, boatId) * PER_HEAD.armed + SHOVES_OFF + PILOTS_FLAT.wide / PULL_RECKONED;
 /** A boat comes to the edge of the flat, or is upon it. */
 export const onFlat = (world: World, at: Pt): boolean => !!world.channel && byTheLine(at).along >= PILOTS_FLAT.along - EDGE;
 /** With the four in her: whether she can be in, put them out and be off again with water under her (the user, 2026-12-30: she turns back with them as she does for a load of men). */
@@ -255,7 +262,7 @@ export function waitingWithFriends(world: World, boatId: string, place: string):
 export function loadWithFour(world: World, awayIn: number, boats: readonly string[], from: Pt = ours(world).ship): number {
   const p = soldiersOf(world), four = world.shoreParties?.find((x) => x.kind === "passengers");
   if (!p || !four) return 0;
-  return boats.reduce((n, id) => n + (world.t + awayIn + four.count * PER_HEAD.passengers <= lastToBeach(world, p, id, from) ? holdsOf(ours(world).cls, id) : 0), 0);
+  return boats.reduce((n, id) => n + (world.t + awayIn + four.count * PER_HEAD.passengers <= lastToBeach(world, p, id, from) ? carriesOff(world, id) : 0), 0);
 }
 /** The last that a boat may leave a ship lying at `from`, and have a load of them (game time). */
 export function lastToBeach(world: World, party: ShoreParty, boatId: string, from: Pt = ours(world).ship): number {

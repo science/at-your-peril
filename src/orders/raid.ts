@@ -22,6 +22,8 @@ export interface RaidPlan {
   /** The ShorePlace landed at. */
   place: string;
   work: RaidWork;
+  /** The carronade goes in the launch's bow (boat-guns.ts). */
+  carronade?: true;
   /** Game time to land at; now if absent. */
   at?: number;
 }

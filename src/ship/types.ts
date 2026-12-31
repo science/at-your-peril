@@ -166,6 +166,10 @@ export interface BoatSpec {
    * landing only when named, never chosen by the first lieutenant.
    */
   heavy?: true;
+  /** She may ship the 12-pounder carronade in her bow, at the captain's word (boat-guns.ts, T292). */
+  carronade?: true;
+  /** Half-pounder swivels on her rails, always with her on a raid. */
+  swivels?: number;
 }
 
 /** A captain's cabin: how far it is from the quarterdeck, and whether it is within hail of it. */

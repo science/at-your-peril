@@ -4,7 +4,7 @@
  * and the game stands still: a number changes an item (and a second number sets it), "carry on" sends the party,
  * "belay" gives it up. "Recall the party" brings them down to the boats.
  */
-import { belayCouncil, carryOn, councilItems, councilOptions, councilPick, openCouncil, royalistsGo } from "../orders/raid-council.ts";
+import { belayCouncil, carryOn, councilItems, councilOptions, councilPick, gunGoes, openCouncil, royalistsGo } from "../orders/raid-council.ts";
 import { recallRaid } from "../orders/raid-ashore.ts";
 import { MOST_ROYALISTS, OURS_WITH_THEM } from "../orders/raid.ts";
 import { royalistsAtCouncil, type RoyalistsSaid } from "../command/royalist-words.ts";
@@ -45,6 +45,12 @@ export function withdrawAnswer(world: World): string[] {
 const CARRY_ON = /^(?:carry on|make it so|send them|very good|aye|yes|go|proceed|so be it)$/;
 const BELAY = /^(?:belay(?: that| it)?|0|no|never mind|cancel|give it up)$/;
 
+const GUN = "(?:(?:12 (?:pounder|pdr) )?carronade|launch's (?:carronade|gun))", INTO = "(?: (?:in|into|in to|on|aboard)(?: bows? of)? launch(?:'s)?(?: bows?)?)?";
+const GUN_STAYS = new RegExp(`^(?:(?:go |we'll go |i'll go )?without ${GUN}|no ${GUN}|(?:leave|keep) ${GUN}(?: (?:aboard|behind|here|in ship|out|out of launch|on board))?|(?:take|get) ${GUN} out(?: of launch)?)$`);
+const GUN_GOES = new RegExp(`^(?:(?:put|ship|mount|fit|take|bring|send|use|have|with|we'll have|i'll have|let us have)(?: in| up)? ${GUN}${INTO}(?: (?:shipped|mounted|in|too|as well))?|${GUN}(?: (?:goes|too))?)$`);
+/** The launch's carronade to go, or to stay, said across the table (T292); null where the words are not of it. */
+export const carronadeAtCouncil = (said: string): boolean | null => (GUN_STAYS.test(said) ? false : GUN_GOES.test(said) ? true : null);
+
 /** What the council waits for, and the lines that answer it, as an alert (T145): its plan, or the thing in it that is being changed; null when none sits. */
 export function councilOpen(world: World): { text: string; answers: string[] } | null {
   const c = world.council;
@@ -77,6 +83,11 @@ export function councilAnswer(world: World, text: string): string[] {
   if (world.raidGround?.royalists) {
     const plain = normalise(text).text.replace(/\bthe /g, ""), asked = world.council!.asking === "royalists" && /^\d+$/.test(plain) && Number(plain) > councilOptions(world, "royalists").length ? Number(plain) : royalistsAtCouncil(plain);
     if (asked !== null) { royalistsGo(world, asked); return [...tooMany(world, asked), ...councilLines(world)]; }
+  }
+  // The launch's carronade, in plain words; not when she is stove, and it is no part of the plan.
+  if (councilItems(world).includes("carronade")) {
+    const gun = carronadeAtCouncil(normalise(text).text.replace(/\bthe /g, ""));
+    if (gun !== null) { gunGoes(world, gun); return councilLines(world); }
   }
   const n = /^\d+$/.test(said) ? Number(said) : NaN;
   if (!Number.isNaN(n)) {

@@ -51,13 +51,15 @@ describe("the raid's council (BA8b)", () => {
     expect(w.council!.plan).toMatchObject({ leader: "first-lieutenant", men: 10, marines: 0 });
   });
 
-  it("lies among the Alerts with a button for each thing in it, the royalists the sixth when there are any", () => {
+  it("lies among the Alerts with a button for each thing in it, the royalists the sixth when there are any, and the launch's carronade last", () => {
     const parts = (royalists: number) => { const w = raidLevel(1); w.raidGround!.royalists = royalists; openCouncil(w); const { text, answers } = councilOpen(w)!; return { rows: text.split("\n").filter((l) => /^\d\. /.test(l)), answers }; };
-    expect(parts(0).rows).toHaveLength(5);
+    expect(parts(0).rows).toHaveLength(6);
+    expect(parts(0).rows[5]).toMatch(/^6\. .*carronade/i);
     const { rows, answers } = parts(60);
-    expect(rows).toHaveLength(6);
+    expect(rows).toHaveLength(7);
+    expect(rows[6]).toMatch(/^7\. .*carronade/i);
     expect(rows[5]).toMatch(/^6\. .*royalists/i);
-    expect(answers).toEqual(["carry on", "1", "2", "3", "4", "5", "6", "belay"]);
+    expect(answers).toEqual(["carry on", "1", "2", "3", "4", "5", "6", "7", "belay"]);
   });
 
   it("opens on the battery with the plan's defaults: the first lieutenant, thirty men, the place out of its arc, spike, now", () => {

@@ -213,7 +213,7 @@ const along = (p: Pt, deg: number, m: number): Pt => ({ x: p.x + m * Math.sin(ra
 const bearing = (a: Pt, b: Pt) => (Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI;
 
 /** The bearing from the place out to sea: its own, or from the place toward the boat. */
-function seawardOf(place: ShorePlace, boat: Pt): number {
+export function seawardOf(place: ShorePlace, boat: Pt): number {
   return place.seaward ?? bearing(place, boat);
 }
 
@@ -612,11 +612,13 @@ function holdOff(world: World, boat: Vessel, o: BoatOfficer, party: ShoreParty, 
 
 /** How fast the water's edge moves out along the seaward line (m/s), over the next minute. */
 function edgeSpeed(world: World, place: ShorePlace, seaward: number): number {
-  const edge = (t: number) => {
-    for (let m = 0; m < 3000; m += 1) if (depthAt(world, along(place, seaward, m), t) > 0) return m;
-    return 3000;
-  };
-  return (edge(world.t + 60) - edge(world.t)) / 60;
+  return (edgeAt(world, place, seaward, world.t + 60) - edgeAt(world, place, seaward)) / 60;
+}
+
+/** How far the water's edge is from the place, along the seaward line (m). */
+export function edgeAt(world: World, place: ShorePlace, seaward: number, t = world.t): number {
+  for (let m = 0; m < 3000; m += 1) if (depthAt(world, along(place, seaward, m), t) > 0) return m;
+  return 3000;
 }
 
 /**

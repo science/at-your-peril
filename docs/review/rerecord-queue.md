@@ -25,6 +25,10 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 The heading, the passengers into a boat, the boat asked after and three questions, below, and the three prototypes, whose verbs wait until the user joins them to a mission.
 
+**The carronade in the launch (T292, 2026-12-30), built, and read by the lexicon.** Intent `{ kind: "boat-gun"; boat; out?: true }`: the 12-pounder carronade put in the launch's bow for a raid, or taken out of her again. Jev: one verb `boat_gun`: "Put the
+carronade in a boat's bow, or take it out of her", with the boat and `out` read from the words (`readBoatGun`, `deck-lexicon.ts`). A boat must be named, for the ship's own guns are carronades: "load the carronades" is `load`. Jev lines: "I want that twelve-pounder in the
+launch before she goes", "get that gun out of the launch, she'll want the room". Fixture groups `boat-gun-in`, `boat-gun-out`, `boat-gun-cutter`.
+
 **All the boats in one order (T289, 2026-12-30), read by the lexicon: more wordings of verbs Jev has.** `hoist_out_boat`, an order for each boat, as the parser makes "both boats" two: "tow the boats", "tow all three boats", "take all the boats in tow", "hoist out all the boats and tow them", "put all the boats in the water",
 "ready every boat". "Both boats" are the cutter and the jolly boat; "all the boats" are every one she can use. Fixture groups `boats-tow-all`, `boats-out-all`, `boats-ready-all`.
 In the pilot's channel (`test/command/crews-alone.test.ts`), the verb that sends a boat for the soldiers, once for each boat: "send all the boats for the soldiers", "bring off the soldiers with all the boats", "send the launch and the cutter for the soldiers", "use the launch for the soldiers", "send the launch in to wait for the soldiers".

@@ -56,7 +56,7 @@ export function soundsWanted(search: string): { flogging: boolean } {
 /** What the sound is told of each picture; the last four are for the new view's (fine/sound.ts). */
 export interface Heard { wind: number; speed: number; waveHeight: number; period: number; flogging: boolean; t: number; running: boolean; below: boolean; wall: number; roll: number; pitch?: number; yaw?: number; force?: number }
 /** What the page asks of its sounds, today's or the new view's. */
-export interface Sounds { muted: boolean; start(): void; setMuted(m: boolean): void; update(o: Heard): void; gun(key: string, distance: number, rate?: number, at?: { ahead: number; right: number }): void; fall?(kind: string, ahead: number, right: number): void }
+export interface Sounds { muted: boolean; start(): void; setMuted(m: boolean): void; update(o: Heard): void; gun(key: string, distance: number, rate?: number, at?: { ahead: number; right: number }, loud?: number): void; fall?(kind: string, ahead: number, right: number): void }
 
 /** The deck's sounds, played in the page's browser. */
 export class DeckSound implements Sounds {
@@ -147,12 +147,12 @@ export class DeckSound implements Sounds {
   }
 
   /** A gun fired `distance` m off, heard when its sound arrives (sooner by the clock's rate); `key` says which, so it is heard once. */
-  gun(key: string, distance: number, rate = 1): void {
+  gun(key: string, distance: number, rate = 1, _at?: { ahead: number; right: number }, size = 1): void {
     const ctx = this.ctx;
     if (!ctx || this.heard.has(key)) return;
     this.heard.add(key);
     if (this.heard.size > 400) this.heard = new Set([...this.heard].slice(-200));
-    const when = ctx.currentTime + soundDelay(distance) / Math.max(1, rate), loud = Math.min(1, 900 / Math.max(150, distance));
+    const when = ctx.currentTime + soundDelay(distance) / Math.max(1, rate), loud = size * Math.min(1, 900 / Math.max(150, distance));
     const len = Math.floor(ctx.sampleRate * 1.6), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * (0.12 + 0.25 * (1 - loud))));
     const src = ctx.createBufferSource();

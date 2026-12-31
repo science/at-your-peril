@@ -6555,6 +6555,69 @@
       ]
     },
     {
+      "id": "boat-gun-in",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put the carronade in the launch",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat-gun",
+          "boat": "launch"
+        }
+      },
+      "lexicon": [
+        "put the carronade in the launch",
+        "ship the twelve-pounder carronade in the launch's bow",
+        "mount a carronade in the bow of the launch",
+        "arm the launch with the carronade",
+        "ship the launch's carronade",
+        "Mr Ashby, get the gun into the launch"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "boat-gun-out",
+      "section": "deck",
+      "status": "active",
+      "canonical": "take the carronade out of the launch",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat-gun",
+          "boat": "launch",
+          "out": true
+        }
+      },
+      "lexicon": [
+        "take the carronade out of the launch",
+        "take the carronade out of the launch's bow",
+        "unship the launch's carronade",
+        "get the gun out of the launch"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "boat-gun-cutter",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put the carronade in the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat-gun",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "put the carronade in the cutter"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "storm-battery",
       "section": "deck",
       "status": "active",

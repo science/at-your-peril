@@ -145,9 +145,10 @@ export const ALBATROSS: ShipClass = {
   // Her ground tackle (anchoring.md, M2): Steel between his 300- and 400-ton columns: three of 24 cwt, a stream of 7½, a kedge of 3½ (anchors.md, 1).
   groundTackle: steelTackle(367),
   boats: [
+    // The launch's carronade and the swivels, two in each of the larger boats: docs/references/boat-guns.md (the number to a boat an ESTIMATE).
     // The launch (anchoring.md, Decided here 23): ten oars and the boatswain, kept for laying out anchors. ESTIMATE.
-    { id: "launch", name: "launch", lengthFt: 22, vessel: "cutter", crew: 11, prizeCrews: 2, prizeCrew: 5, officer: "the boatswain", drag: LAUNCH_DRAG, drawn: 22 / 25, heavy: true },
-    { id: "first-cutter", name: "cutter", lengthFt: 21, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle", stowage: "quarter-davits" },
+    { id: "launch", name: "launch", lengthFt: 22, vessel: "cutter", crew: 11, prizeCrews: 2, prizeCrew: 5, officer: "the boatswain", drag: LAUNCH_DRAG, drawn: 22 / 25, heavy: true, carronade: true, swivels: 2 },
+    { id: "first-cutter", name: "cutter", lengthFt: 21, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle", stowage: "quarter-davits", swivels: 2 },
     // The jolly boat (the-convoy-orders.md, 5): a coxswain and four oars, one prize crew of three. She sails as
     // the cutter with a drag that slows her on every point and is drawn at her length, 16 ft of the cutter's 25.
     { id: "jolly-boat", name: "jolly boat", lengthFt: 16, vessel: "cutter", crew: 5, prizeCrews: 1, prizeCrew: 3, officer: "the master's mate", drag: JOLLY_DRAG, drawn: 16 / 25, stowage: "stern-davit" },

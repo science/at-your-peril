@@ -59,6 +59,7 @@ import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
 import { DeckSound, soundsWanted, type Sounds } from "./sound.ts";
 import { FineSound } from "./fine/sound.ts";
 import { WHEEL, wheelChoice } from "./wheel.ts";
+import { newRounds } from "./boat-guns3d.ts";
 import { muzzleOf, Puffs } from "./puffs.ts";
 import { HoleBook } from "./holes.ts";
 import { Due } from "./due.ts";
@@ -361,6 +362,7 @@ function connect(): void {
       }
       lastShot = frame.shot;
       if (fine) fineGuns(frame, fresh);
+      boatsFired(frame, (msg.rate as number) || 1);
       // Strikes seen on a hull become holes in it.
       const ownShape = shapes[frame.own.shape];
       if (ownShape) {
@@ -861,6 +863,21 @@ function glassAt(f: PovFrame): { x: number; z: number } {
   return { x: Math.sin(a) * d, z: -Math.cos(a) * d };
 }
 
+/** Our boats firing on soldiers at a beach (T292): each round heard when its sound has come, and seen where the flash was in sight, from the boat's bow for the carronade. */
+const roundsTold = new Set<string>();
+const BOAT_BORE = { carronade: 0.115, swivel: 0.04 }, BOAT_LOUD = { carronade: 0.6, swivel: 0.25 };
+function boatsFired(frame: PovFrame, rate: number): void {
+  for (const s of newRounds(roundsTold, frame.boatGuns)) {
+    const h = s.heading * RAD, dx = s.dx + Math.sin(h) * 3.5, dy = s.dy + Math.cos(h) * 3.5, off = Math.hypot(dx, dy), at = aboutHer({ dx, dy }, frame.own.heading);
+    if (sound instanceof FineSound) sound.fired(off, at, rate, BOAT_LOUD[s.gun]);
+    else sound.gun(`boat:${s.t}:${s.gun}`, off, rate, at, BOAT_LOUD[s.gun]);
+    if (!s.flash) continue;
+    if (!fine) { puffs.fire({ dx: dx + run.east, dy: dy + run.north, z: 1.2 }, frame.t); continue; }
+    const p = offsetToScene(dx, dy);
+    fine.smoke.gun({ x: p[0] + run.east, y: 1.2 + sea.heightAt(p[0], p[2]) * 0.6, z: p[2] - run.north }, { x: Math.sin(h), y: 0.02, z: -Math.cos(h) }, BOAT_BORE[s.gun], frame.t);
+  }
+}
+
 /** The guns fired, for the new view: found from two sightings of each ball (fine/fired.ts), and shown when the picture comes to their moment. */
 /** The new view's balls (fine/flights.ts): each leaves its gun with the flash. */
 const flights = new Flights(), flown: THREE.Mesh[] = [];
@@ -1044,6 +1061,7 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   // Nor has she them out at the sand, where her bowmen hold her and people wade beside her (T288).
   const boated = !!t.alongside || !!t.towed || !!t.boat?.held;
   if (t.boat) oarsDrawn.set(t.id, model.oars(t.alongside || t.towed ? "sail" : boated ? "lying" : t.boat.going, boated ? 0 : t.boat.oars, wall, t.boat.sides));
+  if (t.boat) model.boatGuns(t.boat);
   model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: flagWind ?? f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
   model.holes(holes.of(t.id));
   if (fine) showHarm(t.id, model, f, t.heading, wall);

@@ -26,6 +26,7 @@ import type { SailMaker } from "./fine/sails.ts";
 import type { HullMaker } from "./fine/hull.ts";
 import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
 import { blocks, screens } from "./blocked.ts";
+import { boatGunsKit } from "./boat-guns3d.ts";
 import { oarPoses, splashOf, type Sides } from "./oars.ts";
 
 /** How each sail stands, as the page knows it. */
@@ -80,6 +81,8 @@ export interface ShipModel {
    * sails; her mast is stepped only while she sails. Returns how many oars are drawn.
    */
   oars(going: "sail" | "oars" | "lying", count: number, time: number, sides?: Sides): number;
+  /** The guns in a boat of ours (boat-guns3d.ts, T292): built when they are first there, and taken away with them. */
+  boatGuns(guns: { carronade?: true; swivels?: number } | undefined): void;
   /** Shot holes in her side (holes.ts): each drawn outside and in, where it struck. */
   holes(list: readonly { x: number; side: 1 | -1; z: number; scar?: true }[]): void;
   /** Each gun that may go to a chase port, as drawn: at its broadside port or the chase port, in or out, and which way it points (body x, y). */
@@ -375,6 +378,8 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
 
   const levelOf = (section: string) => (section.endsWith("-topgallant") ? 2 : section.endsWith("-top") ? 1 : 0);
   const runningPts: P3[] = [];
+  let boatGunsKey = "false:0";
+  const boatGuns = new THREE.Group();
   // A boat's oars (T167): made when first out, each a loom and blade turned about its rowlock; and whether her mast is stepped.
   let oarGroup: THREE.Group | null = null, stepped = true;
   const oarLength = 0.62 * h.lwl, oarMat = lambert(COLORS.mast), splashMat = lambert(0xa9b6bb);
@@ -602,6 +607,16 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       if (ratlines) ratlines.visible = distance < 500;
     },
     oars: drawOars,
+    boatGuns(guns) {
+      const key = `${!!guns?.carronade}:${guns?.swivels ?? 0}`;
+      if (key === boatGunsKey) return;
+      boatGunsKey = key;
+      root.remove(boatGuns);
+      boatGuns.traverse((x) => { if (x instanceof THREE.Mesh) x.geometry.dispose(); });
+      boatGuns.clear();
+      addKit(boatGunsKit(h, guns ?? {}), boatGuns);
+      root.add(boatGuns);
+    },
     dispose() {
       root.traverse((x) => { if (x instanceof THREE.Mesh || x instanceof THREE.LineSegments) x.geometry.dispose(); });
       for (const { m } of materials) m.dispose();

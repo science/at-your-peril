@@ -46,7 +46,7 @@ import { unseenWords, type Unseen } from "../orders/lanterns.ts";
 import { UNSURE_AT_MARK } from "../orders/waypoints.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
-import { raidReportWords, raidTripWords } from "./raid-words.ts";
+import { boatGunsWords, raidReportWords, raidTripWords } from "./raid-words.ts";
 import { runDone } from "./keep-on-words.ts";
 import { readyWords, rowedDone } from "./sweeps-words.ts";
 import { fallingOffWords, sandOr, headTurnedWords, helmDownWords, letGoWords, roundedUpWords, sailAtAnchorWords } from "./coming-to-words.ts";
@@ -1012,6 +1012,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       : d.where === "battery"
       ? "The firing on the heights has stopped, sir, and their colours are still flying. Nobody's come down. I fear the party's taken."
       : "The firing by the beach has died away, sir, and nobody's come down to the boat. I fear the party's taken.";
+    case "BoatGunsOpened": return boatGunsWords(d);
     case "RaidTroops": return "Musketry by the beach, sir: the troops are up!";
     case "RaidReported": return raidReportWords(d);
     case "RaidEnded": return null; // the session gives the letter and ends the level

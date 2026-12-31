@@ -27,6 +27,7 @@
 import { boatName, boatVessel } from "./boats.ts";
 import { KILLED_SHARE } from "./damage.ts";
 import { boatOfficerOf, obeyRecall } from "./boat-officer.ts";
+import { boatsFire, carronadeIn, gunSeats, shipCarronade, type BoatGuns } from "./boat-guns.ts";
 import { boatLost } from "./boat-lost.ts";
 import { awaited, fallsBack, guardAdded, picketSees, tooMany, type SittingUp, type Warned } from "./raid-warned.ts";
 import { Rng, poisson } from "../core/rng.ts";
@@ -66,6 +67,8 @@ export interface RaidGround {
   sitting?: SittingUp;
   /** The first lieutenant has said why he would land where he would (raid-council.ts): once in the raid. */
   placeSaid?: true;
+  /** He has said what the launch's carronade would cost: once in the raid. */
+  gunSaid?: true;
   /** Marines lent, who go with the party, and their sergeant may lead it. */
   marines?: number;
   /** Royalist soldiers aboard and fit, whom the captain may send with the party (the-royalists.md, R4). */
@@ -129,6 +132,8 @@ export interface Raid {
   troopsTold?: boolean;
   /** The ship's grape on the beach when it was last read. */
   covered?: boolean;
+  /** The boats' guns have fired on the soldiers at the beach (boat-guns.ts). */
+  boatGuns?: BoatGuns;
   /** Every man of the party killed, wounded or taken ashore: none came off. */
   lostAll?: boolean;
   /** Where they were lost: storming the battery, waiting by the beach, or in the boat lost on the rocks. */
@@ -372,21 +377,25 @@ export function soundBoats(world: World): BoatSpec[] {
   return (me.cls.boats ?? []).filter((b) => me.boats.boats[b.id]?.stage !== "stove" && !boatLost(world, b.id)).sort((p, q) => boatHolds(q) - boatHolds(p));
 }
 
-/** The armed men whom a boat lands: all that she holds but those of her crew who stay with her at the beach (boat-holds.ts), for the party pull her in themselves. The launch 26, the cutter 19, the jolly boat 12. */
-export const landsOf = (b: BoatSpec): number => Math.max(0, boatHolds(b) - boatKeepers(b));
-const placesIn = (boats: readonly BoatSpec[]): number => boats.reduce((n, b) => n + landsOf(b), 0);
+/** The armed men whom a boat lands: all that she holds but those of her crew who stay with her at the beach (boat-holds.ts), for the party pull her in themselves. The launch 26, or eighteen with the carronade in her bow, the cutter 19, the jolly boat 12. */
+export const landsOf = (world: World, b: BoatSpec): number => Math.max(0, boatHolds(b) - boatKeepers(b) - gunSeats(world, b));
+const placesIn = (world: World, boats: readonly BoatSpec[]): number => boats.reduce((n, b) => n + landsOf(world, b), 0);
 
 /**
- * What a party of our own goes in by: the cutter and the launch together, one vessel here standing for the two (batteries.md, Decided here 14), or either alone when the other is stove; the jolly boat
+ * The boats that go in with a party: every one of them for a party with royalists in it (`all`); for a party of our own the cutter and the launch together, one vessel here standing for the two (batteries.md, Decided here 14), or either alone when the other is stove; the jolly boat
  * alone, when it is she that is sent.
  */
-export function boatCarries(world: World, boatId: string): number {
-  const all = ours(world).cls.boats ?? [], spec = all.find((x) => x.id === boatId), two = (b: BoatSpec) => b.id === RAID_BOAT || !!b.heavy;
-  return !spec ? placesIn(all.filter(two)) : placesIn([spec, ...(two(spec) ? soundBoats(world).filter((b) => two(b) && b !== spec) : [])]);
+export function boatsThatGo(world: World, boatId: string, all = false): BoatSpec[] {
+  if (all) return soundBoats(world);
+  const boats = ours(world).cls.boats ?? [], spec = boats.find((x) => x.id === boatId), two = (b: BoatSpec) => b.id === RAID_BOAT || !!b.heavy;
+  return !spec ? boats.filter(two) : [spec, ...(two(spec) ? soundBoats(world).filter((b) => two(b) && b !== spec) : [])];
 }
 
+/** How many of our own they land. */
+export const boatCarries = (world: World, boatId: string): number => placesIn(world, boatsThatGo(world, boatId));
+
 /** What all her boats land in one trip: with royalists to go, every boat goes. */
-export const tripCarries = (world: World): number => placesIn(soundBoats(world));
+export const tripCarries = (world: World): number => placesIn(world, soundBoats(world));
 
 /** The loads that a party with royalists goes in by: ours in the first, and as many royalists as there is room for; then royalists alone. */
 export function loadsOf(world: World, plan: RaidPlan): { count: number; royalists: number }[] {
@@ -435,6 +444,7 @@ export function beginRaid(world: World, plan: RaidPlan): Raid | null {
   // The boat on the boat rope, whichever she is (the T90 UAT: the cutter stove, the jolly boat alongside).
   const boat = ours(world).boatRope?.vessel ?? plan.boats[0];
   if (!boat || !world.raidGround?.climbS[plan.place]) return null;
+  if (plan.carronade) shipCarronade(world, true);
   const royalists = Math.min(plan.royalists ?? 0, world.raidGround.royalists ?? 0, MOST_ROYALISTS), carries = royalists ? tripCarries(world) : boatCarries(world, boat);
   const { royalists: _asked, ...own } = plan;
   plan = { ...own, boats: [boat], men: Math.max(0, Math.min(plan.men, carries - plan.marines)), ...(royalists ? { royalists } : {}) };
@@ -443,6 +453,7 @@ export function beginRaid(world: World, plan: RaidPlan): Raid | null {
   // The boat lands them and lies off until they come down again (NB11), then brings them off.
   const sent = sendToLand(world, "land", boat, RAIDERS, plan.place, { wait: true });
   if (!sent.ok) { world.shoreParties = world.shoreParties.filter((p) => p.id !== RAIDERS); return null; }
+  gunFirst(world, boat);
   world.raid = { plan, party: RAIDERS, boat, stage: "boats", until: Infinity, lost: 0, beats: [] };
   return world.raid;
 }
@@ -453,7 +464,14 @@ function beginByLoads(world: World, plan: RaidPlan, boat: string): Raid | null {
   const before = world.shoreParties ?? [];
   world.shoreParties = [...before, ...loads.map((l) => ({ id: l.party, name: RAIDERS_NAME, count: l.count, kind: "armed" as const, where: "ship" as const }))];
   if (!sendToLand(world, "land", boat, RAIDERS, plan.place, { wait: loads.length === 1 }).ok) { world.shoreParties = before; return null; }
+  gunFirst(world, boat);
   return (world.raid = { plan, party: RAIDERS, boat, stage: "boats", until: Infinity, lost: 0, beats: [], loads });
+}
+
+/** They do not leave the side till the carronade is in the launch's bow, if she is to have it. */
+function gunFirst(world: World, boat: string): void {
+  const l = boatOfficerOf(boatVessel(world, boat))?.landing, ready = carronadeIn(world) ? ours(world).boats.carronade!.ready : 0;
+  if (l?.until !== undefined) l.until = Math.max(l.until, ready);
 }
 
 /** The boat's errand, if she is on one of the raid's. */
@@ -785,7 +803,7 @@ export function stepRaid(world: World): GameEvent[] {
   if (troopsUp && !r.partLost && party.where === "ashore" && r.stage !== "climbing" && r.stage !== "assault") {
     const place = placeOf(world, r.plan.place)!;
     r.covered = coversBeach(world, place);
-    const hit = poisson(dice, (RAID.troopFire / 60) * DT * (r.covered ? RAID.covered : 1));
+    const hit = poisson(dice, (RAID.troopFire / 60) * DT * (r.covered ? RAID.covered : 1) * boatsFire(world, r, out));
     fall(world, r, Math.min(ashoreNow(r, party), hit));
     if (ashoreNow(r, party) <= 0) {
       // None left to come off (the T90 UAT: 191 lost of 40): the party is taken, and the boat waits for nobody.
@@ -797,7 +815,7 @@ export function stepRaid(world: World): GameEvent[] {
   if (r.stage !== "boats" && (r.loads ? r.loads.every((l) => home(world, r, l)) : party.where === "ship")) {
     r.stage = "over";
     beat(world, r, "off");
-    say("RaidReported", 2, { leader: r.plan.leader, taken: !!r.taken, done: !!r.done, destroyed: !!r.destroyed, lost: r.lost, discovered: !!r.discovered, recalled: !!r.recalled, work: r.plan.work, ...(r.turnedBack ? { turnedBack: true, ...(r.picketMet ? { picket: true } : {}) } : {}), ...(r.loads ? royalistsTold(world) : {}) });
+    say("RaidReported", 2, { leader: r.plan.leader, taken: !!r.taken, done: !!r.done, destroyed: !!r.destroyed, lost: r.lost, discovered: !!r.discovered, recalled: !!r.recalled, work: r.plan.work, ...(r.turnedBack ? { turnedBack: true, ...(r.picketMet ? { picket: true } : {}) } : {}), ...(r.boatGuns ? { boatGuns: r.boatGuns.carronade ? "carronade" : "swivels" } : {}), ...(r.loads ? royalistsTold(world) : {}) });
   }
   return out;
 }

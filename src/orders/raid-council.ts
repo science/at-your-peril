@@ -11,16 +11,17 @@ import { REACH } from "./battery-commander.ts";
 import { DAYLIGHT_LUX, luxAt, skyLight } from "../weather/light.ts";
 import { batteryBears, type Battery } from "./battery.ts";
 import { hoistOut } from "./boats.ts";
+import { carronadeIn, shipCarronade } from "./boat-guns.ts";
 import { placeFor, placeOf } from "./landing.ts";
-import { beginRaid, boatCarries, loadsOf, marchFor, RAID_BOAT, tripCarries } from "./raid-ashore.ts";
+import { beginRaid, boatCarries, loadsOf, marchFor, RAID_BOAT, soundBoats, tripCarries } from "./raid-ashore.ts";
 import { flawsIn, marinesAmong, MOST_ROYALISTS, OURS_WITH_THEM, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
 import { awaited, guardAdded } from "./raid-warned.ts";
 import { ours, type World } from "./world.ts";
 
-export type CouncilItem = "leader" | "men" | "place" | "work" | "when" | "royalists";
+export type CouncilItem = "leader" | "men" | "place" | "work" | "when" | "royalists" | "carronade";
 const COUNCIL_ITEMS: readonly CouncilItem[] = ["leader", "men", "place", "work", "when"];
-/** What may be settled: with royalists aboard (the-royalists.md, R4), how many of them go, last, so that the others keep their numbers. */
-export const councilItems = (world: World): readonly CouncilItem[] => (world.raidGround?.royalists ? [...COUNCIL_ITEMS, "royalists"] : COUNCIL_ITEMS);
+/** What may be settled: with royalists aboard (the-royalists.md, R4), how many of them go; and last, whether the launch ships her carronade (boat-guns.ts): both after the others, that those may keep their numbers. */
+export const councilItems = (world: World): readonly CouncilItem[] => [...COUNCIL_ITEMS, ...(world.raidGround?.royalists ? ["royalists" as const] : []), ...(soundBoats(world).some((b) => b.carronade) ? ["carronade" as const] : [])];
 
 export interface Council {
   plan: RaidPlan;
@@ -30,6 +31,8 @@ export interface Council {
   menSet?: true;
   /** He says why he would land at the place that he would: as the plan is first laid before the captain, and not again (`RaidGround.placeSaid`). */
   advises?: true;
+  /** He says what the launch's carronade is and what room it takes: the same, once (`RaidGround.gunSaid`). */
+  gunTold?: true;
 }
 
 /** The seamen whom the first lieutenant sends when there are no royalists. */
@@ -72,6 +75,16 @@ export function royalistsGo(world: World, said: number | "all" | "half"): number
  * an hour on an open beach going in and the last of them for as long coming off, and costs far more than it wins (batteries.md, "Royalists in the raid").
  */
 export const inOneTrip = (world: World): number => Math.max(0, Math.min(royalistsToGo(world), tripCarries(world) - OURS_WITH_THEM));
+
+/** The launch to have her carronade in the bow, or not: the party made up again to the room that is left. As many of the royalists as went in one trip go so still; a number that he has named himself he keeps. */
+export function gunGoes(world: World, on: boolean): void {
+  const c = world.council!, p = c.plan, filled = p.royalists === inOneTrip(world);
+  c.asking = null;
+  if (on) p.carronade = true;
+  else delete p.carronade;
+  if (p.royalists && filled) p.royalists = inOneTrip(world);
+  makeUp(world);
+}
 
 /** The trips the boats make to land the party as it stands. */
 export const councilTrips = (world: World, plan: RaidPlan): number => (plan.royalists ? loadsOf(world, plan).length : 1);
@@ -154,11 +167,12 @@ export function openCouncil(world: World, opts: { battery?: string; work?: RaidW
   if (!place) return { ok: false, why: "no ground" };
   const boat = raidBoat(world);
   world.council = {
-    plan: { battery: b.id, leader: "first-lieutenant", ...oursWith(world, 0, boat, "first-lieutenant"), boats: [boat], place, work: opts.work ?? "spike" },
+    plan: { battery: b.id, leader: "first-lieutenant", ...oursWith(world, 0, boat, "first-lieutenant"), boats: [boat], place, work: opts.work ?? "spike", ...(carronadeIn(world) ? { carronade: true as const } : {}) },
     asking: null,
   };
   const g = world.raidGround!;
   if (places.length > 1 && !g.placeSaid) g.placeSaid = world.council.advises = true;
+  if (!g.gunSaid && councilItems(world).includes("carronade")) g.gunSaid = world.council.gunTold = true;
   if (g.royalists) royalistsGo(world, opts.royalists ?? inOneTrip(world));
   return { ok: true };
 }
@@ -175,6 +189,7 @@ export function councilOptions(world: World, item: CouncilItem): (string | numbe
     case "royalists": return royalistSizes(world, c.plan);
     case "place": return placesFor(world, (world.batteries ?? []).find((x) => x.id === c.plan.battery) ?? b!);
     case "work": return ["spike", "destroy"];
+    case "carronade": return ["aboard", "shipped"];
     case "when": return nextDark(world) === null ? ["now"] : ["now", "dark"];
   }
 }
@@ -183,6 +198,7 @@ export function councilOptions(world: World, item: CouncilItem): (string | numbe
 export function councilPick(world: World, n: number): { asking: CouncilItem } | { set: CouncilItem } | { refused: true } {
   const c = world.council!;
   delete c.advises;
+  delete c.gunTold;
   if (!c.asking) {
     const item = councilItems(world)[n - 1];
     if (!item) return { refused: true };
@@ -198,6 +214,7 @@ export function councilPick(world: World, n: number): { asking: CouncilItem } | 
   else if (item === "royalists") royalistsGo(world, value as number);
   else if (item === "place") p.place = value as string;
   else if (item === "work") p.work = value as RaidWork;
+  else if (item === "carronade") gunGoes(world, value === "shipped");
   else if (value === "now") delete p.at;
   else p.at = nextDark(world)!;
   return { set: item };
@@ -231,6 +248,7 @@ export function councilFlaws(world: World): { who: string; flaw: FlawId }[] {
 export function carryOn(world: World): { ok: true; waiting?: true; /** The boat now being hoisted out for them. */ out?: string } {
   const plan = world.council!.plan;
   delete world.council;
+  shipCarronade(world, !!plan.carronade);
   if (plan.at !== undefined && plan.at > world.t) {
     world.raidDue = { plan, at: plan.at };
     return { ok: true };

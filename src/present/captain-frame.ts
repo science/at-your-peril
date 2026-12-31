@@ -43,8 +43,9 @@ import { soldiersOf } from "../orders/ferry.ts";
 import { HER_BOAT_OARS, herBoatsSeen } from "../orders/her-boat.ts";
 import { byEye } from "../core/distance.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
-import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
-import { skyLight } from "../weather/light.ts";
+import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, lightNow, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
+import { carronadeIn } from "../orders/boat-guns.ts";
+import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
 import { numberWords } from "./brief.ts";
 import { skyPlace } from "../core/sky.ts";
 import { lanternLit } from "../orders/lanterns.ts";
@@ -124,6 +125,11 @@ export interface PovFrame {
   /** Where shot fell or struck in the last seconds, where seen; a strike with what it struck and the ball's height (m), as the eye sees it strike. */
   /** `mark`: a hull strike as ruled, a hole or a scar, within the glass's range of us (T163): beyond it no mark is made out. */
   falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" | "earth"; part?: string; z?: number; mark?: "hole" | "scar" }[];
+  /**
+   * A gun of our boats' fired upon soldiers at a beach in the last seconds (orders/boat-guns.ts, T292): when, and where the boat lies from us (m). `flash`: the flash was in sight, in the dark or because the
+   * boat is; heard in any case. Absent when none has.
+   */
+  boatGuns?: { t: number; gun: "carronade" | "swivel"; dx: number; dy: number; heading: number; flash: boolean }[];
   /** What the captain is told: the text game's view of the same beliefs. */
   told: CaptainView;
   /** Where he is (the-chart-table.md, model 1): on deck or below, and where he is going if he is on the ladder. */
@@ -272,7 +278,7 @@ export interface SeenThing {
    * A boat: how she goes, under sail, under oars (pulled), or lying on her oars; and how many oars she pulls, by her crew
    * (T167, the user's UAT: "Jolly boat shows no sail apparently while at sea").
    */
-  boat?: { going: "sail" | "oars" | "lying"; oars: number; /** What each side does, where they are not both pulling (T288). */ sides?: Sides; /** How many are in her beside her crew, and who; whether they are getting in or out; and that she is held at the sand for it (T288, in-the-boat.ts). */ aboard?: number; who?: "soldiers" | "passengers"; getting?: "in" | "out"; held?: true };
+  boat?: { going: "sail" | "oars" | "lying"; oars: number; /** What each side does, where they are not both pulling (T288). */ sides?: Sides; /** How many are in her beside her crew, and who; whether they are getting in or out; and that she is held at the sand for it (T288, in-the-boat.ts). */ aboard?: number; who?: "soldiers" | "passengers"; getting?: "in" | "out"; held?: true; /** The carronade is in her bow; and how many swivels are on her rails, for a raid (T292). */ carronade?: true; swivels?: number };
   /** The colours she shows, when made out (model 4). */
   colours?: Nation;
   /** A vessel whose rig is made out: her heel, her yards and which sails are set (by sail id); her flags. */
@@ -454,7 +460,16 @@ function hoistsOf(world: World, v: Vessel): HoistSeen[] {
 }
 
 /** What the ship sees and knows, as the deck view needs it. */
-function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported" | "ghosts" | "shot" | "falls"> {
+/** What guns are in a boat of ours: the carronade in the launch when it is shipped, and the swivels in a boat that is on a raid. */
+function gunsIn(world: World, id: string): { carronade?: true; swivels?: number } {
+  const b = ours(world).cls.boats?.find((x) => x.id === id), r = world.raid;
+  return { ...(b?.carronade && carronadeIn(world) ? { carronade: true as const } : {}), ...(b?.swivels && r?.boat === id && r.stage !== "over" ? { swivels: b.swivels } : {}) };
+}
+
+/** So long (s) the page is told of a round fired from a boat. */
+const SHOWN_S = 5;
+
+function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported" | "ghosts" | "shot" | "falls" | "boatGuns"> {
   const things: SeenThing[] = [], reported: PovFrame["reported"] = [], ghosts: Ghost[] = [];
   const at = me.ship;
   for (const o of world.objects) {
@@ -486,7 +501,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     if (struck) base.struck = struck;
     if (v.cls.boat) {
       const { count, who, getting } = inHer(world, v), o = boatOfficerOf(v);
-      base.boat = { ...boatGoing(world, v), ...(rig && who ? { aboard: count, who, ...(getting ? { getting } : {}) } : {}), ...(o?.work?.sand || o?.landing?.stage === "beached" ? { held: true as const } : {}) };
+      base.boat = { ...boatGoing(world, v), ...(rig && who ? { aboard: count, who, ...(getting ? { getting } : {}) } : {}), ...(o?.work?.sand || o?.landing?.stage === "beached" ? { held: true as const } : {}), ...(rig ? gunsIn(world, v.id) : {}) };
     }
     // Her colours: as last read of a strange sail; of one known by name, when they can be read now.
     const flown = named ? (colours(v) !== null && canMakeOut(world, me, "deck", v, "colours") ? colours(v) : null) : (k?.made?.colours?.nation ?? null);
@@ -533,7 +548,11 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     ...(e.kind === "strike" && e.part ? { part: e.part } : {}), ...(e.kind === "strike" && e.z !== undefined ? { z: e.z } : {}),
     ...(e.kind === "strike" && e.mark && Math.hypot(e.x - at.x, e.y - at.y) <= holesSeenWithin(true) ? { mark: e.mark } : {}),
   }));
-  return { things, reported, ghosts, shot, falls };
+  const boat = world.raid?.boatGuns && world.ships.find((v) => v.id === world.raid!.boat), night = lightNow(world) < DAYLIGHT_LUX;
+  const boatGuns = boat ? world.raid!.boatGuns!.shots.filter((s) => world.t - s.t < SHOWN_S).map((s) => ({
+    t: s.t, gun: s.gun, dx: boat.ship.x - at.x, dy: boat.ship.y - at.y, heading: boat.ship.heading, flash: night || seenPoint(boat.ship.x, boat.ship.y, 2),
+  })) : [];
+  return { things, reported, ghosts, shot, falls, ...(boatGuns.length ? { boatGuns } : {}) };
 }
 
 function ghostOf(world: World, me: Vessel, k: Known): Ghost {

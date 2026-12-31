@@ -94,6 +94,8 @@ export interface Waiting { boat: string; tow?: true; clear?: true; at?: number }
 export interface BoatsState {
   /** Every boat she carries, by its id in her class. */
   boats: Record<string, BoatState>;
+  /** The carronade is in the launch's bow (orders/boat-guns.ts), and when she is ready there. */
+  carronade?: { ready: number };
   /** The evolution in hand, if any. */
   work: BoatWork | null;
   /** Hoisted out to take possession of a struck vessel: when manned she goes to her (orders/boats.ts). */
