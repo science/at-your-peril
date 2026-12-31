@@ -110,6 +110,17 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 - **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
 - **Done when** the review is written and landed, and it says plainly what was not played.
 
+### T292. The boats' guns (the user, 2026-12-30) *Next, when a worker is free.*
+
+The user: "yes, you can build the 12 pdr carronade at the bow of the launch and two swivel guns on the launch and the cutter. That can "clear the beach" to make raids safer on retreat." Taken to mean two swivels in each of the two boats. The research is `docs/references/boat-guns.md`: the carronade is sourced for a large sloop's launch; the number of swivels to a boat is not, and is an ESTIMATE.
+
+1. **The carronade is shipped for a raid at the captain's word.** It stays in the bow and never lands. It costs about eight seats, so that 49 land in place of 57 (ESTIMATE). The first lieutenant speaks of it once, as the raid is settled, with its price.
+2. **The swivels** cost no seats, or one each (to be settled by what a man needs to serve one). They reach a much shorter way, and fire musket balls.
+3. **What they do:** when soldiers come down on the party as it comes off, the boats lying off the beach fire on them, to about 200 yards with grape from the carronade. The party loses fewer in coming off. They do nothing at the battery, and nothing for a party cut off inland. A boat's gun that has fired tells everybody where the boats are.
+4. **Both raids:** Erquy's, which is played (`src/orders/raid*.ts`), and the week's (`storming.ts`). Measured before and after. No tuning toward a result.
+5. **Not in the pool.** The launch goes for the wounded without her gun, for the seats are wanted. If the captain orders it shipped there, it costs him the seats.
+6. Seen in the boat, in both views of the deck; and in the pictures of the raids where a launch is seen, at the next painting.
+
 ### T291. The wounded first: the landing night, Jersey and the raids (the user, 2026-12-30) *Being built.*
 
 `the-wounded-first.md` has the user's words, what is settled and what was measured. In the pool: 180 men, the 120 hurt before the 60 sound, a doctor and three nurses, M. de Kergoat's news. Then a night at Jersey, and the raiding week begun from there. The launch's gun waits on `docs/references/boat-guns.md`.
