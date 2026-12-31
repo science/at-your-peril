@@ -97,7 +97,7 @@ their own. Once a rush has been beaten, the ship that came to board may be the o
   **Estimate:** under half a minute for a party already formed; three to five minutes to call men from the guns.
 - **Till it was over, when she was carried.** Thirteen cases give a figure: 4 minutes (*Concepcion*), 4 to 10 (*Chesapeake*), 10 (*Utile*, *Gamo*, *Nymphe*,
   *Fougueux*, *Laura*), 10 to 15 (*Pelham*), 15 (*Désirée*, *Virgen*), 15 to 20 (two ships of the line together), about 20 (*Alcmène*), up to 30 (*Palinure*'s
-  own account); others say only "a few minutes". **The middle figure is ten minutes.**
+  own account); others say only "a few minutes". **The middle of those that give a number is ten minutes;** with the "few minutes" counted in it is shorter, and for small ships carried at a rush it may be about five.
 - **When it failed.** No account times a single beaten rush; a few minutes at most is an **Estimate**. But the ships could lie fast long after: 10 minutes (*Revanche*), 15 (*Dido*), 45
   (*Phosphorus*), an hour (*Briseis*), two to three hours (*Blanche*, *Windsor Castle*, *Brunswick*).
 

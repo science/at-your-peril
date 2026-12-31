@@ -398,6 +398,9 @@ export function follow(f: DeckFight, p: Party): number {
   return p.leader && !p.leader.up ? x * FOLLOW.leaderless : x;
 }
 
+/** Men of a side in a place who stand and fight: by the same rule as those who follow over a rail. The rest hang back. */
+export const standIn = (f: DeckFight, side: Side, s: Spot): number => f.parties.reduce((n, p) => n + (p.side === side ? menIn(p, s) * follow(f, p) : 0), 0);
+
 function cross(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
   for (const p of f.parties) {
     const c = p.crossing;
@@ -419,7 +422,7 @@ function cross(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     c.due += (way.perMin * will * dt) / 60;
     while (c.due >= 1 && c.left > 0 && !p.gone) {
       c.due -= 1;
-      const against = homeward ? 0 : sideIn(f, other(p.side), c.to), manned = Math.min(1, against / frontOf(f, c.to));
+      const manned = homeward ? 0 : Math.min(1, standIn(f, other(p.side), c.to) / frontOf(f, c.to));
       const struck = rng.next() < BETWEEN + AT_THE_SIDE * manned;
       if (struck) { strike(f, p, c.from, 1, rng, ev, c.over === 0 ? 0.34 : 0); if (p.gone) break; continue; }
       const first = c.over === 0, enemy = sideIn(f, other(p.side), c.to), friends = sideIn(f, p.side, c.to);
@@ -508,7 +511,8 @@ function melee(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     if (!contested(f, s)) continue;
     const here = f.parties.filter((p) => menIn(p, s) > 0), n = { ours: sideIn(f, "ours", s), hers: sideIn(f, "hers", s) };
     const sides = new Set(here.filter((p) => p.side !== deck && p.came).map((p) => `${p.came!.deck}:${p.came!.place}`)).size, front = frontOf(f, s) * Math.max(1, sides);
-    const fight = { ours: Math.min(n.ours, front, UPON_ONE * n.hers), hers: Math.min(n.hers, front, UPON_ONE * n.ours) };
+    const stand = { ours: standIn(f, "ours", s), hers: standIn(f, "hers", s) };
+    const fight = { ours: Math.min(stand.ours, front, UPON_ONE * n.hers), hers: Math.min(stand.hers, front, UPON_ONE * n.ours) };
     const arms = (side: Side) => here.filter((p) => p.side === side).reduce((x, p) => x + ((p.broken ? 0 : ARMS[p.arms]) * menIn(p, s)) / n[side], 0);
     const a = { ours: arms("ours"), hers: arms("hers") };
     strikeSide(f, "hers", s, about((CUT_DOWN * a.ours * fight.ours * dt) / 60, rng), rng, ev);

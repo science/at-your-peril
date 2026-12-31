@@ -270,7 +270,7 @@ Each is begun with the men, the losses and the officers that its account gives a
 - Where the first rush was beaten, the model beats it 87 times in 100.
 - Where it carried her, the model carries her at the first 48 times in 100: the *Frolic* 85, *Reindeer* 81 and *Barbier-de-Séville* 58, but the *Mamelouck* 11 and the *Aimable-Nelly* 5. Those two had crews formed and hardly hurt,
   and nothing in the accounts says why they fell so easily. Left as it is.
-- **When she is carried it takes 2 to 6 minutes, and the record's middle figure is ten.** The accounts may count the time until all was quiet below. It is not mended, and is the plainest fault that is left.
+- **When she is carried it takes 2 to 6 minutes, and the middle of the accounts that give a number is ten.** I called this the plainest fault left. It is not one, or not plainly: see "Looking for the cause", the ten minutes.
 - A beaten rush costs the boarders' ship about three men for one.
 - The *Antelope* is carried in the end 85 times in 100. In truth 24 men beat off 61, three times. That is the kind of fight that gets into a history, and is left as it is too.
 
@@ -455,6 +455,30 @@ I had said B would stay unless it made the whole plainly worse, and I call that 
 
 - **D. The crews' quality** (written before it was measured; in the cases only). Every crew has been "ordinary" where the account does not speak of it. That is a thing we do not know, played as if we knew it, and it leaves out the few very good and very bad ones that a history remembers. Each side is now a band poorer, ordinary or a band better, with equal odds, in each fight.
   This is kept whatever it does to the figures.
+
+**D measured, with A in** (200 fights a case, all 24): carried at the first where it was so, 44 in 100; beaten where it was so, 68; over all 63, where the record has 62. The record's men were not all alike, and saying so moves the rare cases from "never" to "sometimes": the *Gamo* 7 in 100, the *Virgen* 15, the *Jeune-Richard* 13, the *Maraudeur* 20, the *Mamelouck* 25.
+
+**Where it ends.**
+
+- *The cause was mostly in how I had set up the cases,* and in one fault of the model: men whose nerve had gone still stood and fought at full strength. From 26 in 100 to 44, with one rule changed and no figure.
+- *It is not all found.* The *Gamo* (7), *Jeune-Richard* (13) and *Virgen* (15) are still rare in the model. In all three a few men went at many more and the many gave way almost at once. The model has a crew give way by its losses and by shocks; it has nothing for a crew that simply will not fight, or for a ruse. The *Gamo* is remembered because it was astonishing, so a low figure there may be right.
+  I can't tell from ten cases which it is, and no figure is moved for it.
+- *What is worse than it was:* the *Antelope* (29 beaten, and it was beaten) and the *Phaéton* (50). A few people who had been hurt first and then held against many are rarer in the model than in the record.
+- *How far to trust the 44.* Seven versions were run on the same 24 cases, by somebody who knew the answers. The figure flatters the model by some amount that I don't know. That is what the new check is for.
+
+**With this I am done: nothing in the model of the fight is changed after this line on account of the accounts.** The larger ships are set up next, by the same rules, and run once.
+
+**The threshold that was moved, in so many words** (for the user to see). In B2 the nerve below which a beaten crew stands open to being followed (`FOLLOWS_NERVE`) was written as 0.6 before the measure. At 0.6 it never happened once in 139 beaten rushes. **I then moved it to 0.45, after seeing that, and partly because a level where it never happens is dull.** It has a reason of its own, since 0.45 is where the game already calls a crew
+"flagging" (`FLAGGING` in `nerve.ts`), but that reason was found after the need for it. It is kept, by the coordinator's word. No other figure has been moved for liveliness, and none will be.
+
+### The new check: how it is set up (written before it was run)
+
+- **Which.** Every case in the second list of `boarding-cases.md` in which men tried to cross and the account gives something to set it up by: 24 rushes in 22 fights, in `scripts/boarding-cases.ts` (`LARGE`), played by `scripts/boarding.ts --large`. 9 carried at the first and 15 were beaten.
+- **Left out, and why.** Those in which nobody tried to cross (3, 8, 10, 11, 14, 23, 24, 29, 30, 31). The *Victory* (18): five men got over, because the curve of the two hulls kept the rest from it, and the model has no such thing. The *Alcmène*'s own rush (33): James doubts that it was one.
+- **The seven from *The Sea Warriors* are no check.** I looked for doubles, and one of them is in `boarding-in-action.md` already (*Bonne Citoyenne*). In none of the seven did anybody cross. They are about ships that steered to board and were refused, which is B4's and B6's matter.
+- **What is not known.** Volume 2 of James is not at hand, so 6, 7, 9, 12 and 13 are set up from our own two notes, and the crews and beams from general knowledge of the class: *estimates*. The first party is 40 in a frigate and 60 in a ship of the line where no number is given. The losses before are by the same rule as the small ships'.
+- **What it can't be.** I had read these accounts, and knew the answers when I set the cases up. The rules were fixed first, and that is all the protection there is.
+- **What would count as passing.** The model tells the two kinds apart by at least as much as on the small ships: carried where carried 44 or more, beaten where beaten 68 or more. Anything less is written down as it comes, and nothing is changed for it.
 
 ## Steps
 
