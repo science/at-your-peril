@@ -9,6 +9,7 @@ The user: "I think we should limit this ship to 3 boats. Launch, cutter, jolly b
 
 - **The *Pelican*'s second cutter is gone** (T289, `all-her-boats.md`). Her cutter is "the cutter". The frigates keep both of theirs. An order in an old log that names a second cutter is answered: we carry none.
 - **What a boat holds is one rule** (`src/ship/boat-holds.ts`), from May's figures, which are totals and are taken to count the crew: the launch 30, the cutter 23, the jolly boat 14. The pool and the raid go over to it in later landings.
+- **All three may be towed astern at once,** each on her own painter in a place of her own. No officer says that it is the good way into the channel, and neither help nor the guide does (the lead, from the user's words: "more competence about the ship yields an easier mission").
 - **The raid's seventy stands for the present,** though three boats land fifty-seven by the rule. The figures are with the user.
 
 ## 2026-12-30: the captain had been at Erquy, and commands that raid from the deck

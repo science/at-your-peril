@@ -109,6 +109,7 @@ describe("three in tow", () => {
     say(c, "heave to"); say(c, "tow all three boats"); until(c, (x) => inTow(x).length === 3, 2400);
     expect(captainFrame(n).things.filter((t) => t.towed).map((t) => t.name)).toEqual(["the cutter", "the jolly boat", "the launch"]);
     expect(snapshot(w).ships[0]!.boats!.filter((b) => b.towed).map((b) => b.id).sort()).toEqual([CUTTER, JOLLY, LAUNCH]);
+    expect(snapshot(w).ships.filter((x) => x.going === "tow").map((x) => x.id).sort()).toEqual([CUTTER, JOLLY, LAUNCH]);
   }, 60_000);
 
   it("empty, going at our speed: nobody pulls an oar in her", () => {

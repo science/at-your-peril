@@ -7,7 +7,7 @@ import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts
 import type { AnchorFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 
 type Words = Pick<ShipFrame, "name" | "tag" | "struck" | "colours" | "nation" | "convoy" | "prize" | "holding" | "going" | "patrol">;
-const GOING: Record<NonNullable<ShipFrame["going"]>, string> = { sail: "under sail", oars: "under oars", lying: "lying on her oars" };
+const GOING: Record<NonNullable<ShipFrame["going"]>, string> = { sail: "under sail", oars: "under oars", lying: "lying on her oars", tow: "in tow" };
 
 /**
  * The colours she flies, empty when she shows none. False when they are not her nation's, unless she is

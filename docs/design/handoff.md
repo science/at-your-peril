@@ -18,6 +18,9 @@ it once after the rebase, because where both sides changed the same lines both v
 ## Three boats, and what a boat holds (T289, 2026-12-30; being built)
 
 - **Built:** the Albatross class has a launch, a cutter (id `first-cutter`) and a jolly boat. `src/ship/boat-holds.ts` (`boatHolds`, `boatCrew`, `boatKeepers`) is the one rule for the seats of a boat; its sources are in `ships-boats.md`, "What a boat holds".
+- **Built, all of them in tow** (`test/cli/three-boats-towed.test.ts`): the boats waiting for the tackles are a list (`waiting`, `waitsFor`, `strikeOff` in `src/crew/boats.ts`; never read `boats.next` alone), and so are
+  those to be hoisted in as they come alongside (`toHoistIn`, `dropHoistIn`; never `hoistWhenIn` alone). `holdTow` (`boat-officer.ts`) places them by `since`, and eases each forward (`BoatOfficer.astern`). The words for "all the boats" are `boatsEach` in
+  `src/command/plain-service.ts`. The frames mark a boat in tow: `SeenThing.towed`, `BoatFrame.towed`, `ShipFrame.going` "tow". `scripts/channel-all-boats.ts` plays a night in the pool with the boats named, from the booms, cleared away, or in tow.
 - **Not yet on the rule:** `holdsOf` (`ferry.ts`), and `boatCarries` and `tripCarries` (`raid-ashore.ts`). The raid keeps the places of the boat that is gone by a stand-in, `BOAT_SHE_HAD`, till the user has settled how many land.
 - The plan, with what a raid of thirty-seven royalists is worth beside one of fifty: `all-her-boats.md`.
 

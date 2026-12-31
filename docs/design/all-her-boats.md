@@ -35,6 +35,18 @@ One rule, `boatHolds` in `src/ship/boat-holds.ts`, for the pool and for a raid.
 4. From in tow a boat is hauled up, manned and loaded without waiting on another boat's place.
 5. Coming to anchor, turning with the sweeps and going astern, no boat is lost, and none is drawn through the hull.
 
+**As built, 2026-12-30.** The acceptance test is `test/cli/three-boats-towed.test.ts`.
+
+- One boat is in the tackles at a time, and any number wait behind her (`BoatsState.next` and `after`). The answer gives each her place: "The launch after the jolly boat". It takes about a quarter of an hour
+  to have all three out from their stowage and astern.
+- Each lies a painter and a boat's length further aft than the one before, in the order in which they were veered. When one is hauled up, those astern of her come up to their new places at a
+  metre a second (ESTIMATE). Veered again, she lies last.
+- "Hoist in all the boats" has them in one after another. Two could not be ordered in before: the second lay alongside for ever.
+- Nobody is in a boat towed, and no oars are out in her. The label by her says "in tow", by day and by night, and stays when she is hidden behind the taffrail. The painters are drawn on the
+  deck and in the god view.
+- What they cost under topsails in force 3: 5.21 knots with none, 5.17 with the cutter, 5.11 with all three. The drag of each boat was there already, and nothing was tuned.
+- Hauling up is still to the one place on the boat rope. A second place, on the other side, comes with the pool.
+
 ## 2. The pool
 
 1. A boat sent for the soldiers besides the one on the boat rope is a `Shuttle`, whichever she is. `Ferried.jolly` becomes one entry for each boat, and `boat-at-work.ts` takes the

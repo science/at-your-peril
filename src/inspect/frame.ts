@@ -636,8 +636,8 @@ export interface ShipFrame {
   lit?: boolean;
   /** A boat sent to land a party or take one off (model 7): what, where, and the stage it is at. */
   errand?: { how: "land" | "take-off"; place: string; party: string; stage: string; ferry?: FerryFrame };
-  /** A boat: how she goes, under sail, under oars or lying on her oars (T167). */
-  going?: BoatGoing;
+  /** A boat: how she goes, under sail, under oars or lying on her oars (T167), or in tow astern of another, with nobody in her (T289). */
+  going?: BoatGoing | "tow";
   /** Her signal hoists, going up or flying (added 2026-12-06; absent when she has none). */
   hoists?: HoistFrame[];
   /**
@@ -1380,7 +1380,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(officer ? { officer } : {}),
     ...(world.epoch !== undefined ? { lit: showsLights(v) && lightsShow(skyFrame(world).lux) } : {}),
     ...errandFrame(world, v),
-    ...(cls.boat ? { going: boatGoing(world, v).going } : {}),
+    ...(cls.boat ? { going: boatOfficerOf(v)?.duty === "in-tow" ? "tow" as const : boatGoing(world, v).going } : {}),
     ...(hoists.length ? { hoists } : {}),
     ...(sight ? { sight } : {}),
     ...(ship.aground ? { aground: { at: ship.aground.at, bottom: ship.aground.bottom, lacking: Math.round(ship.aground.lacking * 100) / 100, ...(ship.aground.bilged !== undefined ? { bilged: true as const } : {}) } } : {}),
