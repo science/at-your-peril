@@ -8,7 +8,7 @@
  * her before is left, and he can say so.
  */
 import { numberWords } from "../core/words.ts";
-import { strikeOff, turnHoistIn, waitsFor } from "../crew/boats.ts";
+import { dropHoistIn, strikeOff, toHoistIn, turnHoistIn, waitsFor } from "../crew/boats.ts";
 import { boatOfficerOf, holdInTowOnly, officerOf } from "./boat-officer.ts";
 import { boatVessel, leftAfloat } from "./boats.ts";
 import { jollyAfloat } from "./boat-at-work.ts";
@@ -79,7 +79,7 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
   if (want !== "hoist") {
     const turned = turnHoistIn(b, id);
     if (turned) out.push(turned === "back" ? "back" : "unhooked");
-    if (b.hoistWhenIn === id) { delete b.hoistWhenIn; out.push("hoist"); }
+    if (dropHoistIn(b, id)) out.push("hoist");
   }
   if (want !== "tow") {
     if (b.towWhenIn === id) { delete b.towWhenIn; out.push("tow"); }
@@ -180,7 +180,7 @@ export function nextFor(world: World, id: string): string {
   const me = ours(world), b = me.boats, there = me.boatRope?.vessel === id && !me.boatRope.to, l = b.landAfter;
   const party = (x: string) => partyOf(world, x)?.name ?? "the party";
   const when = b.seats?.boat === id ? `when ${party(b.seats.party)} are out of her` : there ? "as soon as the hands are free" : "when she's alongside";
-  if (b.hoistWhenIn === id) return `, to be hoisted in ${when}`;
+  if (toHoistIn(b).includes(id)) return `, to be hoisted in ${when}`;
   if (b.towWhenIn === id) return `, to be veered astern ${when}`;
   if (l?.boat === id) {
     const go = l.how === "land" ? `to take ${party(l.party)} in` : `to go in for ${party(l.party)}`;

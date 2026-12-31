@@ -31,7 +31,7 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
-import { aboard, boatWorkInHand, hookOnWhen, queueClearAway, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, strikeOff, waiting, waitsFor, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
+import { aboard, boatWorkInHand, hookOnWhen, queueClearAway, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, dropHoistIn, setHoistIn, strikeOff, toHoistIn, waiting, waitsFor, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
 import type { Weatherliness } from "../crew/master.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
@@ -93,7 +93,7 @@ export type BoatGoing = "sail" | "oars" | "lying";
 export function boatGoing(world: World, v: Vessel): { going: BoatGoing; oars: number; sides?: Sides } {
   const oars = oarsOf(world, v), sides = strokesOf(world, v);
   if (v.cls.sails.some((x) => isSet(v.ship.sails[x.id]!))) return { going: "sail", oars };
-  const o = boatOfficerOf(v), pulled = o?.work ? pulledAtWork(o) : !!o?.oars || toKnots(v.ship.u) > PULLED_KN;
+  const o = boatOfficerOf(v), pulled = o?.duty === "in-tow" ? false : o?.work ? pulledAtWork(o) : !!o?.oars || toKnots(v.ship.u) > PULLED_KN;
   // One side backing, or holding water, while the other pulls: said only when they differ, or when both back her.
   return { going: pulled ? "oars" : "lying", oars, ...(pulled && sides && (sides.port !== "pull" || sides.starboard !== "pull") ? { sides } : {}) };
 }
@@ -458,9 +458,9 @@ export function hoistWhenIn(world: World, id: string = FIRST_CUTTER, then: "hois
   const goingOut = b.work?.boat === id && b.work.kind === "hoist-out"; // she lies alongside when that is done
   if (!comingBack(world, id) && boatInPlace(world) !== id && !goingOut) return false;
   if (goingOut) b.sendTo = null; // whatever she was going out for
-  delete b.hoistWhenIn;
-  delete b.towWhenIn;
-  if (then === "hoist") b.hoistWhenIn = id; else b.towWhenIn = id;
+  const others = toHoistIn(b).filter((x) => x !== id);
+  setHoistIn(b, then === "hoist" ? [...others, id] : others);
+  if (then === "tow") b.towWhenIn = id; else if (b.towWhenIn === id) delete b.towWhenIn;
   return true;
 }
 
@@ -469,17 +469,17 @@ export function hoistWhenIn(world: World, id: string = FIRST_CUTTER, then: "hois
  * on, waiting for the way to come off the ship if there is any. Sent about something else, she is no longer to come in.
  */
 export function hoistWaiting(world: World): Omit<GameEvent, "t">[] {
-  const me = ours(world), tow = me.boats.towWhenIn, id = me.boats.hoistWhenIn ?? tow;
-  if (!id || me.boats.work) return [];
-  if (me.boats.seats?.boat === id) return []; // when they are up out of her (seats.ts)
-  const lies = boatInPlace(world) === id && !boatOfficerOf(boatVessel(world, id));
-  if (!lies) {
-    if (!comingBack(world, id) && boatInPlace(world) !== id) { delete me.boats.hoistWhenIn; delete me.boats.towWhenIn; }
+  const me = ours(world), tow = me.boats.towWhenIn, all = [...toHoistIn(me.boats), ...(tow ? [tow] : [])];
+  if (!all.length || me.boats.work) return [];
+  const forget = (x: string) => { dropHoistIn(me.boats, x); if (tow === x) delete me.boats.towWhenIn; };
+  if (me.boats.seats && all.includes(me.boats.seats.boat)) return []; // when they are up out of her (seats.ts)
+  const id = all.find((x) => boatInPlace(world) === x && !boatOfficerOf(boatVessel(world, x)));
+  if (!id) {
+    for (const x of all) if (!comingBack(world, x) && boatInPlace(world) !== x) forget(x);
     return [];
   }
   if (world.landingsDue?.some((d) => d.boat === id)) return [];
-  delete me.boats.hoistWhenIn;
-  delete me.boats.towWhenIn;
+  forget(id);
   if (id === tow) return veerAstern(world, id).ok ? [{ type: "BoatVeered", significance: 1, data: { boat: id, name: boatName(me.cls, id), back: true } }] : [];
   const r = hoistIn(world, id);
   if (r.ok && Math.abs(toKnots(me.ship.u)) > SAFE_WAY) hookOnWhen(me.boats, "way-off");

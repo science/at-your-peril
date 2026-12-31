@@ -29,7 +29,7 @@ import { stopHeaving, tackleOf } from "./anchors.ts";
 import { aimAbout, ANCHORS, dropAim } from "./kept.ts";
 import { mooring } from "./moor.ts";
 import { turningToWeigh } from "./turn-first.ts";
-import { belayBoatWork, waiting, type BoatBelayed } from "../crew/boats.ts";
+import { belayBoatWork, toHoistIn, waiting, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { boatName, boatParty, boatVessel, forgetErrand } from "./boats.ts";
 import { giveUp, jollyAt } from "./boat-errand.ts";
@@ -170,7 +170,7 @@ export interface BoatInHand { boats: string[]; label: string; at: number; what: 
 export function boatsInHand(world: World, named?: string): BoatInHand[] {
   const v = ours(world), b = v.boats, w = b.work, turns = waiting(b), name = (id: string) => `the ${boatName(v.cls, id)}`, out: BoatInHand[] = [];
   const working = w && (w.kind === "hoist-out" || w.kind === "clear-away") ? w : null;
-  if ((working && b.hoistWhenIn !== working.boat) || turns.length) {
+  if ((working && !toHoistIn(b).includes(working.boat)) || turns.length) {
     // "hoisting out the cutter, the jolly boat and the launch", what is done with each said where it changes.
     const each = [...(working ? [{ boat: working.boat, clear: working.kind === "clear-away" }] : []), ...turns].map((x) => ({ boat: x.boat, doing: x.clear ? "clearing away" : "hoisting out" }));
     const said = each.map((x, i) => `${x.doing === each[i - 1]?.doing ? "" : `${x.doing} `}${name(x.boat)}`);
@@ -188,7 +188,7 @@ export function boatsInHand(world: World, named?: string): BoatInHand[] {
 function errandLabel(world: World, id: string, named: boolean): string | null {
   const v = ours(world), b = v.boats, the = `the ${boatName(v.cls, id)}`, rope = v.boatRope, o = officerOf(world, id), l = b.landAfter?.boat === id ? b.landAfter : null;
   const party = (x: string) => partyOf(world, x)?.name ?? "the party";
-  if ((b.work?.kind === "hoist-in" && b.work.boat === id) || b.hoistWhenIn === id) return `hoisting in ${the}`;
+  if ((b.work?.kind === "hoist-in" && b.work.boat === id) || toHoistIn(b).includes(id)) return `hoisting in ${the}`;
   if (b.towWhenIn === id) return `veering ${the} astern`;
   if (l) return `${l.how === "land" ? "landing" : "taking off"} ${party(l.party)}${l.light ? " when their light shows" : ""}`;
   const s = seatedIn(world, id);

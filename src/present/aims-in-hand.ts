@@ -2,6 +2,7 @@
  * The captain's orders in hand that want an outcome (kept.ts, T247), in words: what was wanted, and how it stands. Shown with his
  * written orders, on the page and in the text game. Only what he has ordered: a boat coming back of herself is not among them.
  */
+import { toHoistIn } from "../crew/boats.ts";
 import { anchorName } from "../ship/ground-tackle.ts";
 import { courseWords } from "../core/angles.ts";
 import { boatDistanceWords, boatOfficerOf, BOAT_KEEP_MILES } from "../orders/boat-officer.ts";
@@ -58,7 +59,7 @@ export function aimsInHand(world: World): AimWords[] {
     if (a.want === "lay-out") return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be carried out${a.where?.way ? ` ${a.where.way}` : ""}`, stands: "the launch is wanted for it, and is not free yet" };
     if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be let go`, stands: "its cable is being bent" };
     if (a.about === LINE) return { id: a.about, at: a.at, words: a.then?.length ? "Sail to be set, once she is on the pilot's line" : "To be pulled up to the pilot's line", stands: "the sweeps are pulling her up to it" };
-    const then = me.boats.hoistWhenIn === a.about ? ", and be hoisted in" : me.boats.towWhenIn === a.about ? ", and be veered astern" : "";
+    const then = toHoistIn(me.boats).includes(a.about) ? ", and be hoisted in" : me.boats.towWhenIn === a.about ? ", and be veered astern" : "";
     const words = a.want === "alongside" ? `to come alongside${then}` : a.step ? stepWords(world, a.step) : a.prize ? `to take possession of the ${world.ships.find((v) => v.id === a.prize)?.ship.name ?? "prize"}` : "to do as she was signalled";
     return { id: a.about, at: a.at, words: `The ${boatName(me.cls, a.about)} ${words}`, stands: boatStands(world, a) };
   }));

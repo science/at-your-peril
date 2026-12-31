@@ -34,7 +34,7 @@ import { bearingTo, headingToMake } from "../core/relative.ts";
 import type { Rng } from "../core/rng.ts";
 import type { Pt } from "../core/shapes.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
-import { boatWorkScale, stoveChance } from "../crew/boats.ts";
+import { boatWorkScale, stoveChance, toHoistIn } from "../crew/boats.ts";
 import { makeSail } from "../crew/master.ts";
 import { followRoute, keep, navigateTo } from "../crew/pilot.ts";
 import { sailsInHandToRead } from "../crew/sail-handling.ts";
@@ -164,6 +164,8 @@ export interface BoatOfficer extends Clearing {
   men?: number;
   /** In tow: the prize she is towed astern of. */
   towedBy?: string;
+  /** In tow: how far astern of the middle of her tow she lies now (m): less by degrees, when one that lay between is gone (T289). */
+  astern?: number;
   /** Pulling the last stretch to his prize under oars, her sails down (ticket T24). */
   oars?: boolean;
   /** Coming alongside, he has run in to the ship's side under sail and missed it. */
@@ -734,6 +736,8 @@ export function pullOff(world: World, boat: Vessel, o: BoatOfficer, me: Vessel):
   pull(world, boat, o, bodyToWorld({ x: s.x, y: s.y, heading: o.sheer }, CLEAR, 0), Infinity, false);
 }
 
+/** A painter shortened in from the taffrail by two or three hands (m/s; ESTIMATE). */
+const SHORTEN = 1;
 /** The painter's length from the prize's stern to the boat's stem, in tow (m; ESTIMATE). */
 export const TOW_PAINTER = 15;
 
@@ -746,6 +750,7 @@ function takeInTow(world: World, boat: Vessel, o: BoatOfficer, her: Vessel): voi
   o.duty = "in-tow";
   o.towedBy = her.id;
   o.since = world.t;
+  delete o.astern;
   boat.crew.route = null;
   setSail(world, boat, "bare poles");
   holdTow(world, boat, her);
@@ -753,15 +758,19 @@ function takeInTow(world: World, boat: Vessel, o: BoatOfficer, her: Vessel): voi
 
 /**
  * A boat in tow lies a painter's length astern of her tow, and astern of every boat taken in tow by her before
- * (T58): the jolly boat on her own painter astern of the cutter, each a painter and a boat's length further aft.
+ * (T58): the jolly boat on her own painter astern of the cutter, each a painter and a boat's length further aft. One of
+ * them gone, those astern of her are hauled up to their new places by degrees (T289).
  */
 function holdTow(world: World, boat: Vessel, her: Vessel): void {
-  let aft = her.cls.hull.lwl / 2 + TOW_PAINTER;
+  const mine = boatOfficerOf(boat);
+  let place = her.cls.hull.lwl / 2 + TOW_PAINTER, before = true;
   for (const v of world.ships) {
-    if (v === boat) break;
+    if (v === boat) { before = false; continue; }
     const o = boatOfficerOf(v);
-    if (o?.duty === "in-tow" && o.towedBy === her.id) aft += v.cls.hull.lwl + TOW_PAINTER;
+    if (o?.duty === "in-tow" && o.towedBy === her.id && mine && (o.since < mine.since || (o.since === mine.since && before))) place += v.cls.hull.lwl + TOW_PAINTER;
   }
+  const aft = mine?.astern === undefined ? place : Math.max(place, mine.astern - SHORTEN * DT);
+  if (mine) mine.astern = aft;
   const p = bodyToWorld(her.ship, -aft, 0);
   const b = boat.ship;
   b.x = p.x;
@@ -1106,7 +1115,7 @@ export const mayHaulUp = (me: Vessel): boolean => ridingToAnchor(me) || !!me.shi
 /** Room for her at the boat rope at the captain's word: nobody there, or a boat with nothing to wait there for, who is veered astern for her (clearRope). */
 export function placeFor(world: World, id: string): boolean {
   const { boatRope, boats } = ours(world), lies = boatRope?.vessel;
-  return !lies || lies === id || (!ropeBusy(world, id) && ![boats.landAfter?.boat, boats.seatAfter?.boat, boats.hoistWhenIn, boats.towWhenIn].includes(lies));
+  return !lies || lies === id || (!ropeBusy(world, id) && ![boats.landAfter?.boat, boats.seatAfter?.boat, ...toHoistIn(boats), boats.towWhenIn].includes(lies));
 }
 
 /**

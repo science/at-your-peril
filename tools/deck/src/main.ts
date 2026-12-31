@@ -1042,15 +1042,16 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   // A boat's oars, out while she is pulled or lies on them; her mast stepped only under sail (T167). Before update, which hides the mast.
   // On her boat rope alongside her oars are boated: she is held by the rope, not her oars.
   // Nor has she them out at the sand, where her bowmen hold her and people wade beside her (T288).
-  const boated = !!t.alongside || !!t.boat?.held;
-  if (t.boat) oarsDrawn.set(t.id, model.oars(t.alongside ? "sail" : boated ? "lying" : t.boat.going, boated ? 0 : t.boat.oars, wall, t.boat.sides));
+  const boated = !!t.alongside || !!t.towed || !!t.boat?.held;
+  if (t.boat) oarsDrawn.set(t.id, model.oars(t.alongside || t.towed ? "sail" : boated ? "lying" : t.boat.going, boated ? 0 : t.boat.oars, wall, t.boat.sides));
   model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: flagWind ?? f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
   model.holes(holes.of(t.id));
   if (fine) showHarm(t.id, model, f, t.heading, wall);
   model.fade(Math.sqrt(t.air), fogColour);
   model.detail(Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1));
   // Her people, when she is near enough to make them out (or the glass brings her so near).
-  const near = t.shape !== "sail" && Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1) < PEOPLE_RANGE;
+  const near = t.shape !== "sail" && !t.towed && // nobody is in a boat towed astern
+    Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1) < PEOPLE_RANGE;
   if (near && !v.crew) { v.crew = wardrobe ? new Folk(model.shape, {}, wardrobe) : buildCrew(model.shape); model.root.add(v.crew.root); }
   if (!near && v.crew) { model.root.remove(v.crew.root); v.crew.dispose(); v.crew = undefined; }
   if (v.crew) {

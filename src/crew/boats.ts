@@ -116,6 +116,8 @@ export interface BoatsState {
   after?: Waiting[];
   /** A boat coming back, to be hoisted in as soon as she lies alongside (orders/boats.ts, hoistWaiting). */
   hoistWhenIn?: string;
+  /** Others to be hoisted in likewise, as each comes to lie alongside (T289); absent with none. Read by `toHoistIn`. */
+  hoistAfter?: string[];
   /** The same, to be veered astern on her painter when she comes (T247). */
   towWhenIn?: string;
   /**
@@ -348,6 +350,19 @@ export function queueHoistOut(boats: BoatsState, id: string, windKn: number, cre
 export function queueClearAway(boats: BoatsState, id: string, windKn: number, crew: CrewSkill = AVERAGE_CREW): BoatAnswer {
   if (boats.boats[id]?.stage === "cleared away") return { ok: false, why: "cleared away" };
   return queue(boats, id, { boat: id, clear: true }, false, windKn, crew);
+}
+
+/** The boats to be hoisted in as soon as they lie alongside, in the order in which it was said. */
+export const toHoistIn = (boats: BoatsState): string[] => [...(boats.hoistWhenIn ? [boats.hoistWhenIn] : []), ...(boats.hoistAfter ?? [])];
+export function setHoistIn(boats: BoatsState, all: string[]): void {
+  if (all[0]) boats.hoistWhenIn = all[0]; else delete boats.hoistWhenIn;
+  if (all.length > 1) boats.hoistAfter = all.slice(1); else delete boats.hoistAfter;
+}
+/** She is no longer to be hoisted in when she comes, and the others are: whether she was. */
+export function dropHoistIn(boats: BoatsState, id: string): boolean {
+  const all = toHoistIn(boats);
+  if (all.includes(id)) setHoistIn(boats, all.filter((x) => x !== id));
+  return all.includes(id);
 }
 
 /** The boats waiting their turns at the tackles, in their order. */
