@@ -42,14 +42,14 @@ export function dropDay(save: string, dir = SAVES_DIR): void { rmSync(dayFile(sa
 
 /** This many seconds of the game may be lost with no order given in them. */
 const EVERY_S = 10;
-const NO_LINES: readonly RuledLeg[] = [];
 
 /** Begun before the level is, so that it has the saves as they were: then told of the game many times a minute, and at its end. */
 export function dayKeeper(save: string, begun: DayBegun, build: string | null, dir = SAVES_DIR): { keep(s: Session, legs?: readonly RuledLeg[]): void; done(): void } {
   const saves = savesNow(save, dir);
-  let orders = -1, t = -Infinity, lines = NO_LINES;
+  const none: readonly RuledLeg[] = []; // one list, so that no lines twice over is no change
+  let orders = -1, t = -Infinity, lines = none;
   return {
-    keep(s, legs = NO_LINES) {
+    keep(s, legs = none) {
       const now = s.clock.world.t;
       if (s.history.length === orders && Math.abs(now - t) < EVERY_S && legs === lines) return;
       orders = s.history.length; t = now; lines = legs;
