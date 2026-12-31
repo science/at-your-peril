@@ -518,7 +518,7 @@ What captains did next, by the accounts, and whether our captain could do it bef
 Items 1, 2, 4 and 5 and the clock are built (`rally` and `hurtThere` in `boarding.ts`; `boarding-guns.ts`). Hauling her in again waits for B4's holds, below. Measured with 40 seeds each, after a first rush that went at once and so was mostly beaten:
 
 - *Nothing more is done:* settled within 40 minutes in 20 of 100. This was the dull half-hour.
-- *Rallied, more grape, and over again:* settled in 55 (she is carried in 15 and strikes in 40), after 23 minutes on average, with 29 of ours down.
+- *Rallied, more grape, and over again:* settled in 55 (she is carried in 15 and strikes in 40), after 23 minutes on average, with 29 of ours down. Measured again after B5's first changes, with soldiers in a careful captain's tops: settled in 68 (23 and 45), with 29 down. The two runs differ by no more than 40 seeds can.
 - *Cut clear, and fought with the guns:* she strikes in 73, after 40 minutes, with 48 of ours down.
 
 So there are two roads, and they differ: one is quicker and cheaper, and leaves nearly half undecided; the other is slower and surer, and costs many more men. Both ships were fought by the coded captains after they parted, and a player may do better or worse.
@@ -595,6 +595,21 @@ None of this touches the fight on deck of B1, which has its own guns. It matters
 - **Musketry between ships** works as it was written down, and is small. It is held to one condition that was not written: a ship's marines fire only once her captain has given the word to the great guns, so that nobody spoils false colours for him.
 - **Men at a rope or an axe** are not yet struck by it: that waits for B4's holds.
 - **The first lieutenant** names the tops once, in the first lull. He says at the beginning when her tops are manned.
+
+## B1's lashings joined to B4's holds, written down before it is built (2026-12-31)
+
+B1 pretends. Two lashings part by dice, and the *Hermine* is put back in her place against us at every step. B4 has real ropes between ships that are free to move. The two `boarders` levels are to use them.
+
+- **The levels turn `--boarding` on.** The ships are laid as they lie now, with two real lashings already passed (`src/orders/holds.ts`). From then on nobody puts the *Hermine* anywhere: wind, sea and ropes move them both. When she boards us she is still brought in along her course, and is free once she touches.
+- **Fast is `madeFast`.** The fight on deck no longer throws dice for its lashings. It is told what holds. A lashing that parts, parts because of the strain on it.
+- **The orders are B4's.** "Keep her fast" is `lash`, and takes its sixty seconds. "Cut her clear" is `cutClear`, forty seconds for each lashing, ninety for fouled gear.
+- **Her people cut in the same way.** When some of hers stand by a lashing and none of ours is there, they begin on it at the rate they do now, 0.1 a minute. A captain who has had enough orders all of it cut. Musketry told at that place puts them back ten seconds for each man hit.
+- **The ships are apart when nothing holds and there are three metres between them.** Nobody can get across that. Men who are going over when a rope parts can still go, while the sides are close.
+- **"Haul her in again".** Grapnels, while she is within their reach. It is offered once, when the last rope has gone. If they bite, the men haul, and she is fast when one lashing is passed.
+
+**The time.** In the record a bow in the quarter lay fast for 15 to 30 minutes. By B1's dice two lashings that nobody renews are gone in about a quarter of an hour, and with axes at them in three or four minutes. By real ropes it will be whatever it is. One reason for a short time may be that nobody works the sails to stay. If the ropes part early, that is to be looked at first, as something the captain can order, and no strength of rope is to be moved.
+
+**To be measured:** how long the ships stay fast with nobody cutting; then the plans above, with the whole world stepped.
 
 ## Steps
 
