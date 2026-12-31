@@ -733,6 +733,51 @@ It is in `src/orders/boarding-ropes.ts`. Both levels now turn `--boarding` on, a
 
 **Played from the page again (eleven plays, all to their end).** With real ropes it is better for a captain who acts: his fights end in three to ten minutes, and cutting, hauling in and keeping fast are now things he sees done. **For a captain who only keeps her fast it is as dull as before, and longer:** two of the plays went on for three to four and a half hours of the game's time. The clock runs through it, but nothing in it is worth having. This is not cured.
 
+## B6, first: what the fight on deck still wanted (2026-12-31)
+
+Four things were left wanting by the work above. This part was written before anything in the model was changed for it, except where it says otherwise.
+
+### a. Why a ship already beaten does not give up when she is boarded
+
+**The state of each ship when she was boarded,** set out from the accounts for the first time (James again, for the larger ships; the losses are of her whole company, before the rush):
+
+- *Carried at the first rush.* *Cléopâtre*: 19 in 100 down; the captain and all three lieutenants; mizzen mast and wheel gone; 45 minutes. *San Nicolas*: 22; fore topmast gone, and foul of another ship; about two hours. *Ambuscade*: 21; every officer; mizzen mast and wheel; over an hour. *Fougueux*: 29; the captain
+  dying; a full broadside at a hundred metres just before; nearly two hours. *San Augustin*: 27; mizzen mast and colours gone; her upper deck swept. *Thetis*: about 48; the captain, and all but three of the officers; on fire; "completely silenced"; over three hours. *Chesapeake*: 20 to 25; every officer on deck. *Frolic*: 53; both
+  officers; unmanageable. *Reindeer*: 50; every officer. *Jeune-Richard*: 54. *Carnation*: 34; every officer. *Gamo*: 11, the captain. *Barbier*: 18, all her officers but one. *Virgen*: 13. The *Alcmène*, *Mamelouck*, *Maraudeur* and *Aimable-Nelly* had lost few.
+- *Beaten off at the first.* *Thames* 15 in 100; *Blanche* 5; *Dido* 3; *Andromache* 2; *Mars* 7, the captain; *Leander* 16; *San Fiorenzo* 5; *Psyché* 25; *Cleopatra* 15; *Phoenix* 5; *Tonnant* 5; *Aigle* 18; *Centaur* 2; *Amethyst* 9; *Junon* 13, the captain and officers. The small ones: from none to 23, and 9 on the average.
+- **So the losses tell the two kinds apart, and the officers.** About 25 in 100 against 10 in the larger ships. Officers were down in most of the first list and in two or three of the second. Masts and minutes go the same way, but they go *with* the losses, and I can't separate them. No rule is made for either.
+
+**What was wrong in the set-up** (`scripts/boarding-cases.ts`), found by reading for the state and not for the outcome:
+
+- **The *Warren Hastings* had struck** before the ships touched. James is plain: she hauled her colours down, and then fell foul of the frigate. She was no ship that still fought. She is taken out.
+- *Cléopâtre*: her three lieutenants were down, and the case had only the captain. *Thetis*: her captain was dead, and the case had him standing.
+- **Everybody was on the upper deck.** The case put all the fit men of a ship of the line, 480 of them, on her forecastle, waist and quarterdeck. In a frigate about half the people serve guns on the deck below (the game's own quarter bill: 130 of 264 in the *Apollo*). In a two-decker it is about two in three (ESTIMATE, from two gun decks). A brig has no such
+  deck, and that is one reason why the small ships came out right and the large ones too hard. *The change:* those on deck are half in a frigate or an Indiaman and 35 in 100 in a ship of the line. A third of those below come up a minute after the first man is over, by the rule for following (the four from each gun that Smyth gives, and `MUSTER_S`). The rule is the same for the beaten cases, and should make the model do worse there.
+
+**What was wrong in the model.** One thing, and it is not a figure. `nerve.ts`, whose rules this fight says it uses, wears a group by the share of *its own men* struck since the action began, and by the ship's. The deck fight began every party afresh: it counted a party's own losses from the moment the ships were fast. So a crew that had lost a third at the guns went into the fight on deck as if each of its parties
+were whole. *The change:* a party begins with the share of its own people already lost that the ship has (`Party.lost`). It holds for both sides, and for boarders too: men who have been cut up at the guns are slower to go. And men who make up a party again bring their own past with them.
+
+*A look at it before the measure,* because it can be worked by hand. The *Carnation* had 34 in 100 down. By the rule as it was, 13 of her 47 on deck would stand; by the rule as it is in `nerve.ts`, 6. James: "not more than eight or 10".
+
+**Tiredness** has one witness (Troude, of the *Didon*) and is not given a figure. **Masts** likewise.
+
+**How it is checked.** All the cases above have now been read several times. The fresh ones are from another war: the American war of 1775 to 1783, and the wars before it, in G. W. Allen's *Naval History of the American Revolution* (1913) and Clowes, volumes 3 and 4. They were fetched and not opened. When the model is closed they are searched for boardings, set up by the rules of this plan, and run once.
+
+### b. A fight that stands still
+
+**What they did in the record** when a rush had failed and the ships lay fast: they went on firing the great guns with the sides touching (*Blanche*, *Brunswick*, *Mars*, *Telegraph*, *Phosphorus*, *Briseis*, *Windsor Castle*), rushed again, or cut or threw off what held them (*Curieux*, *Antelope*); and it ended because one of them struck. In the two levels three of those four could not happen.
+
+- **No great guns.** They have been silent while the ships are fast, but for one round of grape at a time into one place. When that place is empty nothing is fired at all.
+- **Her captain did not strike as he would have at the guns.** `STRIKES` in `deck-fight.ts` says that it is `MOST_MEN` of `strike.ts`. That is the *cap*, the share past which nobody fights on. The rule itself is `BEATEN_MEN` times his resolve: 30 in 100 for a careful man and 42 for an eager one. So a captain who would have struck under the guns fought on to 60 in 100 because a rope held him.
+  Men with the enemy among them did fight on past a third (*Reindeer*, *Dominica*), so the cap is kept while we are aboard her or coming. *The change:* with nobody aboard her, he goes by the rule he has at the guns.
+- **Nobody decided anything.** *The change:* an officer on either side who has seen it stand still for some minutes says or does the next thing. See "what is built" below.
+
+### c. A deck with hardly anybody on it
+
+The case is the *Carnation*, and James gives the reason in so many words. The *Palinure* was "greatly disabled" and had not meant to board. Then: "Finding that the British were not, as usual, ready to rush on board their vessel, the French took confidence, and became themselves the assailants." So yes: a crew that had been hurt, and that did not mean to come, came when it saw nobody ready. *The rule* (`EMPTY` in `deck-fight.ts`, one constant, and nothing happens if it is taken out): where a place across a way has had fewer than one of ours to four of theirs who could go, and nobody has fired on them for three minutes (ESTIMATE), they go over, and at a walk: by the rule for following, at a nerve of not less than `FLAGGING`.
+
+### d. "Cut her clear", 40 where it was 73
+
 ## Steps
 
 Each can be played or measured, and none touches the career.

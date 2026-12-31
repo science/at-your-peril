@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { boardingWords } from "../../src/present/boarding-words.ts";
 import { boardersLevel } from "../../src/cli/boarders-level.ts";
 import { bandState, boardingCost, callBand, CLOSES_S, counsel, cutClear, fighting, grapeAt, hurtThere, post, pressedAt, rally, sendBand, strikeToHer, marinesAloft } from "../../src/orders/boarding.ts";
+import { toTheGuns } from "../../src/orders/boarding-guns.ts";
+import { strikesWhy, toldOf } from "../../src/orders/strike.ts";
 import { partyBy, sideIn } from "../../src/orders/deck-fight.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { stepWorld, type World } from "../../src/orders/world.ts";
@@ -210,6 +212,17 @@ describe("after a beaten rush", () => {
     expect(v.officer?.kind).toBe("captain");
     expect(Object.values(v.rulings!.out).reduce((n, x) => n + x, 0)).toBeGreaterThanOrEqual(down);
     expect(boardingCost(b).taken).toBe(0);
+  });
+
+  it("her captain at the guns has not forgotten the men he saw fall while she was fast, and strikes on the next that fall and not on none", () => {
+    // The plan, "Cut her clear", 40 where it was 73: he began to count afresh when the ships parted.
+    const w = quiet(boardersLevel(1)), b = w.handToHand!, v = w.ships.find((x) => x.id === "hermine")!;
+    b.fight.decks.hers.down = b.fight.decks.hers.company / 2;
+    toTheGuns(w, b);
+    expect(toldOf(v.rulings!).men).toBeCloseTo(v.cls.complement / 2, 0);
+    expect(strikesWhy(w, v)).toBeNull();
+    v.rulings!.told!.push({ t: w.t, items: [{ what: "men", by: "first-lieutenant", after: 0, men: 3 }] });
+    expect(strikesWhy(w, v)).toBe("men");
   });
 
   it("is over when she strikes to the guns, or has got away", () => {

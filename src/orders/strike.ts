@@ -80,12 +80,18 @@ export function strikesWhy(world: World, v: Vessel): NonNullable<Rulings["beaten
   if (r.wheel && new Set(r.cut.map((c) => c.group).filter((g) => BRACED.has(g))).size >= 2) return "unmanageable";
   const resolve = resolveOf(world, v), told = toldOf(r);
   const most = Math.min(MOST_MEN, BEATEN_MEN * resolve) * v.cls.complement;
+  if (told.men <= (r.borne ?? -1)) return gunsGone(v, told.gunIds, resolve);
   if (told.men >= most) return "men";
   // His people gone below (K4): only with nerve on, and only if she has nerve at quarters.
   if (told.men + menBelow(world, v) >= most) return "nerve";
+  return gunsGone(v, told.gunIds, resolve);
+}
+
+/** Whether he strikes for the guns of one side dismounted. */
+function gunsGone(v: Vessel, gunIds: readonly string[], resolve: number): "guns" | null {
   const arm = v.cls.armament ?? [], perSide = arm.filter((g) => g.side === "starboard").length;
   if (perSide) {
-    const bySide = (side: GunSide) => told.gunIds.filter((id) => arm.find((g) => g.id === id)?.side === side).length;
+    const bySide = (side: GunSide) => gunIds.filter((id) => arm.find((g) => g.id === id)?.side === side).length;
     if (Math.max(bySide("starboard"), bySide("larboard")) >= Math.min(perSide, BEATEN_GUNS * resolve * perSide)) return "guns";
   }
   return null;

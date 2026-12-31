@@ -90,6 +90,8 @@ export interface Party {
   men: number;
   /** With how many it began. */
   began: number;
+  /** The share of its own people struck before the ships were fast (nerve.ts counts from the first gun). */
+  lost?: number;
   arms: Arms;
   /** Muskets in it. */
   muskets: number;
@@ -209,9 +211,19 @@ export const sideIn = (f: DeckFight, side: Side, s: Spot): number => f.parties.r
 
 export const partyBy = (f: DeckFight, id: string): Party | undefined => f.parties.find((p) => p.id === id);
 
+/** The share of a party's own people struck since the action began: at the guns, and since the ships were fast. */
+export const ownLoss = (p: Party): number => 1 - (1 - (p.lost ?? 0)) * (p.began ? Math.min(1, p.men / p.began) : 1);
+
+/** So many men join a party, who have lost such a share of those about them: it is made up, and its past is theirs and its own by their numbers. */
+export function join(p: Party, men: number, theirLoss: number): void {
+  const own = ownLoss(p), all = p.men + men;
+  p.lost = all ? (own * p.men + theirLoss * men) / all : own;
+  p.men = p.began = all;
+}
+
 /** What the fight and the ship's losses have left of a party's nerve, 1 fresh. */
 export function nerveOf(f: DeckFight, p: Party): number {
-  const d = f.decks[p.side], ship = Math.min(1, d.down / Math.max(1, d.company)), own = p.began ? 1 - p.men / p.began : 0;
+  const d = f.decks[p.side], ship = Math.min(1, d.down / Math.max(1, d.company)), own = ownLoss(p);
   const wear = wearCurve((OWN_WEIGHT * own + SHIP_WEIGHT * ship) / breakShare(p.temper));
   return Math.min(1, Math.max(0, 1 - wear - p.jolts - p.tired + (p.leader?.up ? LIFT.leader : 0)));
 }
@@ -755,6 +767,6 @@ export function createFight(o: Pick<DeckFight, "ways"> & Partial<Pick<DeckFight,
   const deck = (d: { beam: number; company: number; before: number; captain?: boolean; captainName?: string }): Deck => ({ beam: d.beam, company: d.company, before: d.before, down: d.before, captain: { name: d.captainName ?? "the captain", up: d.captain ?? true }, colours: true, held: 0 });
   return {
     t: 0, decks: { ours: deck(o.decks.ours), hers: deck(o.decks.hers) }, ways: o.ways, guns: o.guns ?? [], lashings: o.lashings ?? ["fore", "after"], ...(o.lashedAt ? { lashedAt: o.lashedAt } : {}), aim: o.aim ?? {}, coded: o.coded ?? ["hers"], helpAt: {},
-    parties: o.parties.map((p) => ({ task: { kind: "hold" }, muskets: 0, loaded: true, began: p.men, ...p, jolts: 0, tired: 0 })),
+    parties: o.parties.map((p) => ({ task: { kind: "hold" }, muskets: 0, loaded: true, began: p.men, lost: Math.min(1, o.decks[p.side].before / Math.max(1, o.decks[p.side].company)), ...p, jolts: 0, tired: 0 })),
   };
 }

@@ -8,6 +8,7 @@ import { billFor } from "../crew/quarter-bill.ts";
 import type { HandToHand } from "./boarding.ts";
 import { captainOf, createCaptain } from "./captain.ts";
 import { rulingsOf } from "./rulings.ts";
+import { toldOf } from "./strike.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
 /** Side from side so far (m) that the guns are the guns again: they no longer touch her, and her people cannot be fought from ours. ESTIMATE. */
@@ -26,12 +27,20 @@ function lose(v: Vessel, n: number): void {
   }
 }
 
+/** Her captain stood among them: he knows what share of her people is down. He has borne that much and fought on, and thinks of striking when more fall. */
+function knows(t: number, v: Vessel, share: number): void {
+  const r = rulingsOf(v), men = share * v.cls.complement;
+  if (men > toldOf(r).men) (r.told ??= []).push({ t, items: [{ what: "men", by: "first-lieutenant", after: 0, men: men - toldOf(r).men }] });
+  r.borne = toldOf(r).men;
+}
+
 /** The deck fight is done with, and the ships are ships again. */
 export function toTheGuns(world: World, b: HandToHand): void {
   const v = world.ships.find((x) => x.id === b.enemy)!, me = ours(world), f = b.fight;
   const gone = (side: "ours" | "hers") => f.decks[side].down + f.parties.reduce((n, p) => n + (p.side === side ? p.taken ?? 0 : 0), 0);
   lose(me, gone("ours")); lose(v, gone("hers"));
   rulingsOf(v).real = true;
+  knows(world.t, v, gone("hers") / Math.max(1, f.decks.hers.company));
   v.officer = createCaptain(me.id, { temperament: b.careful ? "careful" : "eager" });
   delete world.sailedOnly;
   b.guns = world.t;

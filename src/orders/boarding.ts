@@ -11,7 +11,7 @@ import * as Maths from "../core/maths.ts";
 import { Rng, type RngState } from "../core/rng.ts";
 import { PAR_TEMPER, type Temper } from "../crew/company.ts";
 import {
-  across, aloft, callDown, contested, createFight, hold, lash, menIn, nerveOf, partyBy, PART, recall, send, sideIn, standing, stepFight, TOPS, waysTo,
+  across, aloft, callDown, contested, createFight, hold, join, lash, menIn, nerveOf, ownLoss, partyBy, PART, recall, send, sideIn, standing, stepFight, TOPS, waysTo,
   type DeckFight, type FightEvent, type Party, type Place, type Side, type Spot, type Way,
 } from "./deck-fight.ts";
 import {
@@ -164,7 +164,7 @@ function sheBoards(b: HandToHand, s: BoardingSetup, rng: Rng): void {
   const [one, two] = [gathersAt(f, b.attack.waves[0]!.to), gathersAt(f, b.attack.waves[1]!.to)];
   f.parties = f.parties.filter((p) => p.side === "ours");
   const his = (id: string, men: number, place: Place, more: Partial<Party> = {}): Party => ({
-    id, side: "hers", name: id, men, began: men, arms: "tools", temper: s.hers.temper, at: { deck: "hers", place }, muskets: Math.round(men * 0.15), loaded: true, task: { kind: "hold" }, jolts: 0, tired: 0, ...more,
+    id, side: "hers", name: id, men, began: men, lost: 1 - share, arms: "tools", temper: s.hers.temper, at: { deck: "hers", place }, muskets: Math.round(men * 0.15), loaded: true, task: { kind: "hold" }, jolts: 0, tired: 0, ...more,
   });
   f.parties.push(
     his(THEIR_BOARDERS, boarders, one, { arms: "cutlass", muskets: Math.round(boarders / 4), leader: { name: "their second captain", up: true } }), his(THEIR_SOLDIERS, soldiers, two, { arms: "bayonet", muskets: soldiers, leader: { name: "their sergeant", up: true } }),
@@ -245,12 +245,12 @@ function rallied(b: HandToHand, t: number, tell: Tell): void {
   const q = bandOf(b, r.id === "first" ? "second" : "first");
   if (q && !q.gone && !q.crossing && !across(q) && !q.broken && p.men < FULL) {
     p.jolts = (p.jolts * p.men + q.jolts * q.men) / Math.max(1, p.men + q.men); p.tired = (p.tired * p.men + q.tired * q.men) / Math.max(1, p.men + q.men);
-    p.men += q.men; p.muskets += q.muskets; p.fallen = (p.fallen ?? 0) + (q.fallen ?? 0); q.fallen = 0; q.men = 0; q.gone = "home";
+    join(p, q.men, ownLoss(q)); p.muskets += q.muskets; p.fallen = (p.fallen ?? 0) + (q.fallen ?? 0); q.fallen = 0; q.men = 0; q.gone = "home";
   }
   const guns = partyBy(f, "guns"), trims = Math.min(b.trimmers, Math.max(0, FULL - p.men)), more = Math.min(Math.floor((guns?.men ?? 0) / 2), Math.max(0, FULL - p.men - trims)), old = p.men;
   b.trimmers -= trims;
   if (guns && more) { guns.men -= more; guns.began -= more; }
-  p.men += trims + more; p.began = p.men;
+  join(p, trims + more, f.decks.ours.before / Math.max(1, f.decks.ours.company));
   // The new men have not been across: the others are as tired and as shaken as they were.
   p.jolts *= old / Math.max(1, p.men); p.tired *= old / Math.max(1, p.men);
   p.leader = { name: r.leader, up: true };
@@ -263,7 +263,7 @@ function forms(b: HandToHand, id: Band): Party {
   if (fromGuns) { guns!.men -= fromGuns; guns!.began -= fromGuns; }
   b.trimmers -= trims;
   const men = fromGuns + trims, p: Party = {
-    id, side: "ours", name: `${LEADS[id]}'s party`, men, began: men, arms: "cutlass", muskets: Math.round(men / 4), loaded: true, temper: partyBy(f, "guns")?.temper ?? PAR_TEMPER,
+    id, side: "ours", name: `${LEADS[id]}'s party`, men, began: men, lost: f.decks.ours.before / Math.max(1, f.decks.ours.company), arms: "cutlass", muskets: Math.round(men / 4), loaded: true, temper: partyBy(f, "guns")?.temper ?? PAR_TEMPER,
     at: { deck: "ours", place: "waist" }, task: { kind: "hold" }, leader: { name: LEADS[id], up: true }, jolts: 0, tired: 0,
   };
   f.parties.push(p);

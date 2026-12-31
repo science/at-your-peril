@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
-import { PAR_TEMPER } from "../../src/crew/company.ts";
-import { across, aloft, callDown, contested, createFight, grape, menIn, nerveOf, partyBy, recall, send, sideIn, standIn, stepFight, type DeckFight, type FightEvent, type Party } from "../../src/orders/deck-fight.ts";
+import { breakShare, PAR_TEMPER } from "../../src/crew/company.ts";
+import { wearCurve } from "../../src/orders/nerve.ts";
+import { across, aloft, callDown, contested, createFight, grape, join, menIn, nerveOf, ownLoss, partyBy, recall, send, sideIn, standIn, stepFight, type DeckFight, type FightEvent, type Party } from "../../src/orders/deck-fight.ts";
 
 const Q = { deck: "hers", place: "quarterdeck" } as const, W = { deck: "hers", place: "waist" } as const, F = { deck: "hers", place: "forecastle" } as const;
 const man = (id: string, side: "ours" | "hers", men: number, place: "forecastle" | "waist" | "quarterdeck", more: Partial<Party> = {}) => ({ id, side, name: id, men, arms: "cutlass" as const, temper: { ...PAR_TEMPER }, at: { deck: side, place }, ...more });
@@ -79,6 +80,23 @@ describe("the fight on deck", () => {
   it("losses before the ships met weigh on nerve", () => {
     const f = fight([man("a", "hers", 20, "waist")]), g = fight([man("a", "hers", 20, "waist")], { decks: { ours: { beam: 9.3, company: 121, before: 0 }, hers: { beam: 9.3, company: 121, before: 50 } } });
     expect(nerveOf(g, partyBy(g, "a")!)).toBeLessThan(nerveOf(f, partyBy(f, "a")!) - 0.2);
+  });
+
+  it("a party's own losses are counted from when the guns began, as nerve.ts counts them, and not from when the ships met", () => {
+    // The Carnation (30): a third of her down before anybody came aboard, and eight or ten of forty-seven stood.
+    const f = fight([man("a", "hers", 47, "waist")], { decks: { ours: { beam: 9.3, company: 100, before: 0 }, hers: { beam: 9.3, company: 117, before: 40 } } });
+    expect(partyBy(f, "a")!.lost).toBeCloseTo(40 / 117);
+    expect(nerveOf(f, partyBy(f, "a")!)).toBeCloseTo(1 - wearCurve(40 / 117 / breakShare(PAR_TEMPER)));
+    expect(standIn(f, "hers", W)).toBeLessThan(10);
+  });
+
+  it("men who join a party bring their own past with them", () => {
+    const f = fight([man("a", "ours", 10, "waist"), man("b", "ours", 10, "waist")]);
+    const a = partyBy(f, "a")!, b = partyBy(f, "b")!;
+    a.lost = 0; a.began = 20; b.lost = 0;
+    join(a, 10, ownLoss(b));
+    expect(a).toMatchObject({ men: 20, began: 20 });
+    expect(ownLoss(a)).toBeCloseTo(0.25);
   });
 
   it("with the lashings gone the ships part, and the men across are cut off", () => {

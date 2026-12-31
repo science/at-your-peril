@@ -284,6 +284,8 @@ export interface Rulings {
   harmed?: number;
   /** Real damage: what has been told the captain, and when (damage.ts), for `status`. */
   told?: { t: number; items: Finding[] }[];
+  /** Her people were fought hand to hand: the men down he knew of when the ships parted, and fought on (strike.ts). */
+  borne?: number;
   /** Real damage: the holes she has taken (water.ts), and the well's last sounding. */
   holes?: Hole[];
   sounded?: { t: number; feet: number; gain?: number; rising?: number; toldAt?: number };
