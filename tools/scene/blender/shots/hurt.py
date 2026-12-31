@@ -1,0 +1,378 @@
+"""
+The night the hurt were brought off, and the morning after at Jersey (docs/design/night-pictures.md, groups G2, G3, G5 and G6): the beach by lantern, her gangway and her deck full of men, and Gorey in the first sun.
+Every picture here is of plain figures (../folk.py), small, dark or turned away, over what week.py, deck.py and roads.py make. On the processor alone:
+  THREADS=3 SET=hurt ../week.sh wounded-sand <folder> 24 0.25
+On the beach the water's edge runs along X at nought, the land lies toward +Y and the sea toward -Y. On her deck X runs forward and Y to larboard, as in deck.py.
+Nothing on the beach may show where it is: no white rock, mill, spire or lone tree, and not the shape of the sands (the user).
+"""
+import json
+import os
+
+import numpy as np
+from mathutils import Quaternion
+
+import deck
+import folk
+import roads
+import room
+import week
+from folk import person
+from kit import *  # noqa: F403
+from week import DECK, GANG, NAVY, SLOP, view
+
+GROUPS = [*week.GROUPS, "sun"]
+VIEWS = {
+    "wounded-gunwale": view((1.75, 5.9, 1.62), (0.20, 0.9, 0.74), 32),
+    "wounded-sand": view((0.6, -8.6, 1.35), (0.7, 6.0, 1.05), 24),
+    "wounded-back": view((0.35, -7.2, 1.62), (-0.05, 6.0, 1.05), 26),
+    "beach-last": view((0.0, -34.0, 1.10), (1.5, 0.0, 1.55), 30),
+    "wounded-wood": view((0.0, -9.5, 0.95), (1.2, 30.0, 2.9), 34),
+    "wounded-side": view((-0.95, 1.45, 2.95), (-0.20, 5.0, 1.62), 38),
+    "kergoat-down": view((-1.95, 4.55, 3.95), (-0.05, 6.15, 0.55), 46),
+    "wounded-deck": view((-7.5, 0.98, 3.55), (3.0, 0.42, 1.35), 44),
+    "gorey-landing": view((5.5, -14.0, 2.5), (1.0, 60.0, 8.2), 30),
+    "gorey-weighing": view((-3.9, -4.5, 3.75), (-1.75, 2.2, 2.62), 38),
+}
+BREADTH = [("Armand", 1.0), ("Renouf", 0.98), ("AbbeTwo", 1.03), ("Ashby", 0.94), ("Penhallow", 1.02), ("Lisle", 0.97)]      # six bodies, and none of them the height he was
+BROWNS = [(0.080, 0.058, 0.038), (0.058, 0.056, 0.052), (0.050, 0.042, 0.034), (0.095, 0.075, 0.050), (0.038, 0.046, 0.050), (0.070, 0.050, 0.036)]
+HATS = ("hat:breton", "hat:breton", "hat:cap", "hat:breton", "hat:cap", None)
+JACK = {"coat": NAVY, "breeches": (0.11, 0.105, 0.095), "stockings": (0.12, 0.12, 0.115)}
+
+
+def build(state, name):
+    bpy.context.scene.render.threads = int(os.environ.get("THREADS", 6))
+    globals()["_" + name.replace("-", "_")](); return {}
+
+
+# ---------------------------------------------------------------- people
+
+def face(dx, dy): return math.atan2(dx, -dy)
+
+
+def breton(k, pose, at, turn, floor=0.0, hat=True, more=(), **kw):
+    """One of the men from the wood, the k-th: brown or grey, wide short breeches, a broad hat or a wool cap, here and there a sheepskin or a beard."""
+    who, tall = BREADTH[k % 6]; r = random.Random(k * 13 + 5); wear = ["jacket", "breeches", *more]; h = HATS[k % len(HATS)]
+    if hat and h: wear.append(h)
+    if k % 4 == 0: wear.append("fleece")
+    if k % 3 != 1: wear.append("beard")
+    if k % 5 == 2: wear.append("cockade")
+    return person(who, pose, at, turn, floor, wear=tuple(wear), tone={"coat": BROWNS[k % 6], "breeches": BROWNS[(k + 3) % 6], "hair": [(0.05, 0.03, 0.018), (0.02, 0.016, 0.014), (0.16, 0.12, 0.09)][k % 3], "stockings": r.choice([(0.15, 0.13, 0.10), (0.10, 0.10, 0.095)])}, seed=k % 6, tall=tall, **kw)
+
+
+def seaman(k, pose, at, turn, floor=0.0, hat=None, more=(), **kw):
+    who, tall = BREADTH[(k * 2 + 1) % 6]; hat = hat or ("hat:round", "hat:cap")[k % 2]; return person(who, pose, at, turn, floor, wear=("jacket", hat, *more), tone=JACK, seed=k % 4, tall=tall, **kw)
+
+
+def middle(*p): return sum((Vector(q) for q in p), Vector()) / len(p)
+
+
+# ---------------------------------------------------------------- what they carry and what lights them
+
+def light(at, k=1.0, hang=False, turn=0.4):
+    """A ship's lantern standing at a place, or hanging from it by its ring. Its flame is to be seen here, for these pictures are not moved by the page."""
+    parts, panes, fl = room.lantern("hanging" if hang else "horn"); up = 0.0 if hang else 0.295; group(parts + panes, (at[0], at[1], at[2] + up), (0, 0, turn), "lantern"); z = at[2] + up + fl
+    o = lathe("flame", [(0, -0.008), (0.0055, 0.0), (0.0045, 0.010), (0, 0.026)], at=(at[0], at[1], z), mat=deck.emit((1.0, 0.52, 0.17), 160 * k), seg=12); o.lightgroup, o.visible_shadow = "lantern", False; point("flamelight", (at[0], at[1], z + 0.004), 9.0 * k, 0.012, "lantern")
+    if hang: point("spill", (at[0], at[1] - 0.05, at[2] - 0.34), 3.0 * k, 0.05, "lantern")       # what comes out below the foot of it as it swings
+    return z
+
+
+def hurdle(a, b, wide=0.68):
+    """A hurdle pulled out of a hedge: rods woven about stakes, from one place to another."""
+    a, b = Vector(a), Vector(b); d = b - a; l = d.length; stake, rod = timber((0.050, 0.034, 0.022), (0.18, 0.125, 0.078), "X", 60.0, 0.85, wear=0.6, dirt=0.9), timber((0.060, 0.045, 0.030), (0.24, 0.18, 0.12), "X", 90.0, 0.85, wear=0.5, dirt=0.9); n = 7; r = random.Random(4); g = []
+    for k in range(n): x = l * (k + 0.5) / n; g.append(curve("stake", [(x, -wide / 2 - r.uniform(0.02, 0.07), 0), (x + r.uniform(-.02, .02), wide / 2 + r.uniform(0.02, 0.07), 0)], 0.016, stake, res=3))
+    for k in range(15):
+        y = -wide / 2 + wide * (k + 0.5) / 15; s = 1 if k % 2 else -1; g.append(curve("rod", [(-0.06 - r.uniform(0, .08) + (l + 0.15) * i / 28, y + r.uniform(-.004, .004), s * 0.017 * math.cos(math.pi * (n * i / 28 - 0.5) * 1.0)) for i in range(29)], 0.0095, rod, res=2))
+    for y in (-wide / 2, wide / 2): g.append(curve("pole", [(-0.42, y, -0.02), (l / 2, y, -0.035), (l + 0.42, y, -0.02)], 0.021, stake, res=4))
+    e = group(g, a, (0, 0, 0), "hurdle"); e.rotation_mode = "QUATERNION"; e.rotation_quaternion = d.to_track_quat("X", "Z"); return e
+
+
+def blanket(who, wide=0.95, foot=1.0, head=-0.22, floor=0.0, color=(0.13, 0.115, 0.095), seed=0, gather=0.0):
+    """A blanket or a piece of sail laid over somebody: it falls from the top of him to the ground on both sides. `head` and `foot` are how far it goes each way from his hips, toward his head and his feet."""
+    bpy.context.view_layer.update(); pts = []
+    for o in who.children:
+        if o.type == "MESH": v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", v); m = np.array(o.matrix_world); pts.append(v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])
+    p = np.concatenate(pts); m = who.matrix_world; o = np.array(m.translation); ux, uy = np.array(m.to_3x3())[:, 0], np.array(m.to_3x3())[:, 1]; a, b, z = (p - o) @ ux, (p - o) @ uy, p[:, 2]; nx, ny = 46, 62; x, y = np.linspace(-wide / 2, wide / 2, nx), np.linspace(-foot, -head, ny); top = np.full((ny, nx), floor)
+    i, j = np.round((a - x[0]) / (x[1] - x[0])).astype(int), np.round((b - y[0]) / (y[1] - y[0])).astype(int); ok = (i >= 0) & (i < nx) & (j >= 0) & (j < ny); np.maximum.at(top, (j[ok], i[ok]), z[ok])
+    for _ in range(3): q = np.pad(top, 1, mode="edge"); top = np.maximum(top, np.maximum.reduce([q[:-2, 1:-1], q[2:, 1:-1], q[1:-1, :-2], q[1:-1, 2:]]) - 0.028)      # it spans from high to high, and falls away steeply
+    for _ in range(4): q = np.pad(top, 1, mode="edge"); top = (4 * top + q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 8
+    v = []
+    for jj in range(ny):
+        for ii in range(nx): f = mnoise.noise((x[ii] * 5.0 + seed, y[jj] * 2.2, seed * 3.1)) + 0.5 * mnoise.noise((x[ii] * 11, y[jj] * 5, seed + 7.0)); q = o + ux * (x[ii] + 0.03 * mnoise.noise((y[jj] * 3, seed, 1.0))) + uy * (y[jj] + 0.03 * mnoise.noise((x[ii] * 4, seed, 5.0))); v.append((q[0], q[1], max(floor + 0.006, top[jj, ii] + 0.016 + 0.022 * f)))
+    s = mesh("blanket", v, [(k * nx + i, k * nx + i + 1, (k + 1) * nx + i + 1, (k + 1) * nx + i) for k in range(ny - 1) for i in range(nx - 1)], cloth(color, 300.0, 0.95, 0.25, 0.7), True); t = s.modifiers.new("t", "SOLIDIFY"); t.thickness = 0.006; return s
+
+
+# ---------------------------------------------------------------- the beach
+
+def slope(y): return 0.052 * y + 0.0009 * max(0, y) ** 2 if y > 0 else max(0.17 * y, -1.05 + 0.02 * y)
+
+
+def starlit():
+    """The starlight is a sun to Blender, and would lie on the water as one."""
+    bpy.data.objects["starlight"].visible_glossy = False
+
+
+def beach(trees=24.0, wood_up=9.0):
+    """A strip of wet sand between the water and a black wood, on a night without a moon."""
+    week.night((0.020, 0.023, 0.029), (0.0060, 0.0085, 0.015), 0.62); starlit(); week.sea(0.06, 0.028)
+    n = N("wetsand"); c = n.coords(); _, y, _ = n.sep(c); a, b = n.noise(n.map(c, (0.35, 1.1, 1)), 1.4, 6, 0.62), n.noise(c, 38.0, 4, 0.7); dry = n.rng(n.math("ADD", y, n.math("MULTIPLY", n.math("SUBTRACT", a, 0.5), 7.0)), 2.0, 13.0)
+    rip = n.noise(n.map(c, (0.5, 3.2, 1)), 2.2, 4, 0.55); m = n.done(n.bsdf(n.mix(dry, (0.070, 0.056, 0.039), n.mix(n.rng(n.math("ADD", y, n.math("MULTIPLY", a, 3.0)), trees - 3.2, trees - 0.6), n.mix(a, (0.185, 0.150, 0.105), (0.255, 0.210, 0.150)), (0.012, 0.012, 0.008))), n.mix(dry, (0.16,) * 3, (0.92,) * 3), normal=n.bump(n.math("ADD", n.math("MULTIPLY", rip, 0.8), n.math("MULTIPLY", b, 0.10)), 0.55, 0.05)))
+    X = np.concatenate([np.linspace(-60, -12, 40), np.linspace(-11.7, 11.7, 150), np.linspace(12, 60, 40)]); Y = np.concatenate([np.linspace(-14, -0.4, 40), np.linspace(-0.3, 16, 150), np.linspace(16.4, 60, 50)]); v = [(x, y, slope(y) + 0.045 * mnoise.noise((x * 0.35, y * 0.6, 2)) * min(1, abs(y) * 0.4 + 0.1) + 0.018 * mnoise.noise((x * 1.7, y * 2.3, 5)) + (0.35 * mnoise.noise((x * 0.12, y * 0.2, 8)) + 0.7 if y > 17 else 0) * min(1, max(0, y - 17) / 3)) for y in Y for x in X]; w = len(X)
+    mesh("sand", v, [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(Y) - 1) for i in range(w - 1)], m, True); wood(trees, wood_up)
+
+
+def wood(at=24.0, up=9.0, seed=3):
+    """The edge of a wood: stems, low bushes, and crowns that close into one black mass. No tree stands by itself or above the others."""
+    r = random.Random(seed); bark, leaf = plain((0.020, 0.017, 0.014), 0.95), N("leaf"); c = leaf.coords(); h = leaf.noise(c, 3.0, 5, 0.7); leaf = leaf.done(leaf.bsdf(leaf.mix(h, (0.006, 0.007, 0.005), (0.020, 0.021, 0.014)), 0.95, normal=leaf.bump(h, 1.0, 0.4), Specular_IOR_Level=0.1)); blobs = []
+    for k in range(5):                                                      # five clumps of leaves, used over and over
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, radius=1.0); o = bpy.context.object; me = o.data
+        for q in me.vertices: d = q.co.normalized(); q.co = d * (0.78 + 0.34 * mnoise.noise(d * 1.7 + Vector((k * 5, 0, 0))) + 0.22 * mnoise.noise(d * 4.5 + Vector((0, k * 5, 0))) + 0.17 * mnoise.noise(d * 11 + Vector((0, 0, k * 5))) + 0.10 * mnoise.noise(d * 24.0))
+        me.materials.clear(); me.materials.append(leaf); blobs.append(me); bpy.data.objects.remove(o)
+    def clump(p, s): o = link(bpy.data.objects.new("leaves", r.choice(blobs))); o.location = p; o.scale = (s[0], s[1], s[2]); o.rotation_euler = (r.random() * 0.6, r.random() * 0.6, r.random() * 6.3)
+    for k in range(120):
+        x = -52 + 104 * k / 119 + r.uniform(-0.7, 0.7); y = at + abs(r.gauss(0, 3.4)) + 1.2 * math.sin(x * 0.21); z = slope(min(y, 60)) + 0.2; h = up * r.uniform(0.62, 0.86); lean = r.uniform(-0.7, 0.7)
+        curve("stem", [(x, y, z - 0.6), (x + lean * 0.3, y, z + h * 0.45), (x + lean, y + r.uniform(-0.4, 0.4), z + h)], r.uniform(0.09, 0.19), bark, radii=[1.25, 0.95, 0.6], res=3)
+        for q in range(2): a = r.uniform(-1, 1); curve("bough", [(x + lean * 0.4, y, z + h * r.uniform(0.40, 0.6)), (x + lean + a * 1.4, y - r.uniform(0, 1.2), z + h * 0.86)], 0.05, bark, radii=[1.2, 0.5], res=2)
+        clump((x + lean, y + r.uniform(-0.6, 0.8), z + h + r.uniform(-0.3, 0.6)), (r.uniform(1.7, 2.8), r.uniform(1.5, 2.3), r.uniform(1.3, 2.1)))
+        if k % 2: clump((x + r.uniform(-1, 1), y - r.uniform(0.3, 1.8), z + 0.35), (r.uniform(0.8, 1.6), r.uniform(0.6, 1.1), r.uniform(0.5, 1.0)))
+    for x in range(-60, 61, 5): clump((x, at + 9 + r.uniform(-1, 1), slope(at + 9) + up * 0.50), (5.2, 3.2, up * 0.50))      # and dark all behind the stems
+
+
+def ground(y): return slope(y)
+
+
+def pair_with_hurdle(x, y, dx, dy, ks, laid=0, long=1.9, high="carries-end", cover=True):
+    """Two men with a hurdle between them and one of the hurt upon it, going one way."""
+    d = Vector((dx, dy, 0)).normalized(); t = face(d.x, d.y); ends = []
+    for s, k in ((1, ks[0]), (-1, ks[1])): p = Vector((x, y, 0)) + d * s * (long / 2 + 0.24); _, q = breton(k, high, (p.x, p.y), t, ground(p.y)); ends.append(middle(q("middle_01_l"), q("middle_01_r")))
+    a, b = ends[1] + d * 0.24, ends[0] - d * 0.24; hurdle(a, b); m = (a + b) / 2; e, _ = breton(laid, "lies", (m.x, m.y), t + math.pi, m.z + 0.02, hat=False, laid="back", more=("bound:leg_l:0.6",)); blankets = blanket(e, 0.62, 0.75, -0.20, m.z + 0.02, seed=laid) if cover else None; return a, b
+
+
+def pick_a_back(x, y, dx, dy, k, boy):
+    d = Vector((dx, dy, 0)).normalized(); t = face(d.x, d.y); z = ground(y); breton(k, "bears", (x, y), t, z); p = Vector((x, y, 0)) - d * 0.20; person("Lisle", "on-back", (p.x, p.y), t, z + 1.02, wear=("jacket", "breeches", "barefoot", "bound:leg_r:0.8"), tone={"coat": BROWNS[boy % 6], "hair": (0.10, 0.07, 0.045)}, seed=2, tall=0.88, ground=False)
+
+
+def hand_chair(x, y, dx, dy, ks, sat):
+    """Two of them with their hands locked under a third, his arms about their necks."""
+    d = Vector((dx, dy, 0)).normalized(); t = face(d.x, d.y); side = Vector((-d.y, d.x, 0)); z = ground(y)
+    for s, k, pose in ((1, ks[0], {"arm_r": ((0.02, 0.35, -0.94), (0.72, 0.50, -0.30)), "arm_l": ((0.10, 0.45, -0.88), (-0.60, 0.60, -0.10))}), (-1, ks[1], {"arm_l": ((0.02, 0.35, -0.94), (0.72, 0.50, -0.30)), "arm_r": ((0.10, 0.45, -0.88), (-0.60, 0.60, -0.10))})):
+        p = Vector((x, y, 0)) + side * s * 0.50; breton(k, {**folk.POSES["shoulders"], **pose, "turn": -14 * s, "bend": 12, "lean": 5 * s}, (p.x, p.y), t, z)
+    p = Vector((x, y, 0)) + d * 0.10; breton(sat, "carried", (p.x, p.y), t, z + 0.93, hat=False, more=("bound:leg_l:0.7",), ground=False)
+
+
+def bottom(e, long):
+    """The boards in the bottom of a boat, or the sea would be seen inside her."""
+    o = mesh("bottom", [(t * long / 2, s * long * 0.115 * max(0.02, (1 - max(0, t) ** 2.7)) * (1 - 0.32 * max(0, -t) ** 2.4), 0.02) for s, ts in ((-1, np.linspace(-0.96, 0.9, 24)), (1, np.linspace(0.9, -0.96, 24))) for t in ts], [tuple(range(48))], timber((0.050, 0.034, 0.022), (0.20, 0.135, 0.085), "X", 40.0, 0.5, wear=0.7, dirt=0.9)); o.parent = e
+
+
+def aboard(x, y=-4.25, turn=math.pi / 2, long=6.6):
+    """Our own boat about the camera, her bow on the sand before us, two oars laid in along her."""
+    bottom(week.boat((x, y, 0.10), turn, long, 0), long); wood_ = deck.stuff("7d5c38")
+    for s in (-1, 1): curve("oar", [(x + s * 0.50, y - 2.6, 0.47), (x + s * 0.34, y + 1.9, 0.58)], 0.024, wood_, res=4)
+
+
+def _wounded_sand():
+    """From the side: they come down over the wet sand, and everybody who can walk is carrying somebody."""
+    beach(21.0, 8.5); y = 5.2
+    pair_with_hurdle(1.9, y, -1, -0.10, (0, 5), laid=1); e, q = breton(3, {**folk.POSES["holds-lantern"], "leg_l": ((0.05, -0.30, -0.96), (0.02, -0.45, -0.90)), "leg_r": ((0.05, 0.14, -1.0), (0.02, -0.05, -1.0))}, (-0.55, y - 0.35), face(1, 0.12), ground(y)); h = q("middle_01_r"); light((h.x + 0.02, h.y - 0.03, h.z - 0.02), 3.2, True)
+    hand_chair(-2.75, y + 0.9, -1, -0.25, (1, 2), 4); pick_a_back(4.7, y + 0.5, -1, -0.15, 4, 3); r = random.Random(8)
+    for k, (x, dy, pose) in enumerate(((-5.4, 1.6, "walks"), (6.8, 2.8, "walks"), (7.6, 5.4, "walks"), (3.4, 6.6, "walks"), (4.4, 7.6, "walks"), (-1.6, 7.9, "walks"), (8.8, 7.4, "walks"))): breton(k + 6, pose, (x, y + dy), face(-1, r.uniform(-0.6, -0.1)), ground(y + dy))
+    pick_a_back(1.0, y + 5.2, -1, -0.5, 8, 1)
+
+
+def _wounded_back():
+    """Their backs, and the boat's own stern in the corner: they go up again to the black edge of the wood for the next."""
+    beach(25.0, 8.5)
+    d = Vector((0.80, 0.60, 0)); m = Vector((-1.45, 5.0, 0)); hands = []
+    for i, k in ((-1, 0), (1, 5)): p = m + d * i * 0.80; _, q = breton(k, "shoulders", (p.x, p.y), face(d.x, d.y), ground(p.y)); hands.append(q("middle_01_l"))
+    z = Vector((0, 0, -0.42)); h = hurdle(hands[0] + z - d * 0.35, hands[1] + z + d * 0.35, 0.62); h.rotation_quaternion = h.rotation_quaternion @ Quaternion((1, 0, 0), 1.20)
+    breton(3, {**folk.POSES["half-turned"], "arm_l": folk.HANG}, (1.35, 3.6), face(-0.2, 1), ground(3.6)); breton(4, {**folk.POSES["walks"], "arm_l": ((0.12, 0.45, -0.88), (-0.45, 0.80, 0.10)), "arm_r": ((0.12, 0.45, -0.88), (-0.55, 0.75, 0.05)), "nod": 14}, (-3.6, 6.4), face(0.35, 1), ground(6.4))
+    e, k = breton(1, {**folk.POSES["walks"], "arm_r": ((0.22, 0.10, -0.97), (0.10, 0.22, -0.97))}, (0.75, 9.6), face(-0.05, 1), ground(9.6)); h = k("middle_01_r"); light((h.x, h.y, h.z), 9.0, True)
+    for i, (x, y) in enumerate(((2.6, 9.8), (-1.5, 11.6), (2.0, 13.4), (-3.9, 9.4), (4.4, 7.0), (-0.3, 15.2))): breton(i + 6, "walks", (x, y), face(random.Random(i).uniform(-0.25, 0.25), 1), ground(y))
+    aboard(0.15)
+
+
+def _beach_last():
+    """From the last boat: small figures at the water's edge, one lantern set down before them, and its line on the water."""
+    beach(17.0, 9.5); light((0.4, 1.0, ground(1.0) + 0.02), 14.0); r = random.Random(5)
+    for k in range(15): x = 0.6 + (k - 7) * 0.92 + r.uniform(-0.35, 0.35); y = 2.0 + r.uniform(0, 1.9) + 0.02 * abs(k - 7) ** 2; breton(k, r.choice(("stands", "stands", "walks", "looks-back")) if k != 6 else {"arm_r": ((0.20, 0.35, -0.92), (-0.55, 0.70, 0.15)), "nod": 12}, (x, y), face(r.uniform(-0.25, 0.25), -1), ground(y), hat=k != 6)
+    breton(2, "sits-ground", (4.6, 2.0), face(-0.2, -1), ground(2.0)); breton(5, "sits-ground", (-4.4, 2.2), face(0.3, -1), ground(2.2))
+    wood_ = deck.stuff("7d5c38")
+    for s, x in ((-1, -3.9), (1, 4.3)):                                     # the blades of two oars, one at each side of the picture
+        for k in range(2): d = Vector((s * (0.50 + 0.16 * k), 0.86, -0.10)).normalized(); a = Vector((s * 1.0, -34.4 - 0.6 * k, 0.66)); q = a + d * (5.0 - 0.3 * k); curve("oar", [tuple(a), tuple(q)], 0.026, wood_, res=3); b = box("blade", (0.14, 0.95, 0.02), tuple(q), mat=wood_, bev=0.004); b.rotation_mode = "QUATERNION"; b.rotation_quaternion = d.to_track_quat("Y", "X")
+
+
+def _wounded_wood():
+    """From the bow of the boat going in: legs and hems along the whole foot of the wood, by one lantern a long way off."""
+    beach(30.0, 9.0); r = random.Random(11); light((2.2, 22.0, ground(22) + 0.75), 30.0, True)
+    for k in range(34):
+        x = -13 + 27 * k / 33 + r.uniform(-0.5, 0.5); y = 25.5 + abs(r.gauss(0, 2.2)); pose = r.choice(("stands", "stands", "walks", "sits-ground", "looks-back")); breton(k, pose, (x, y), face(r.uniform(-0.6, 0.6), -1), ground(y))
+    pair_with_hurdle(5.0, 19.0, -0.5, -1, (1, 3), laid=2); pick_a_back(-1.6, 20.5, 0.1, -1, 4, 3); breton(5, "walks", (-4.4, 19.0), face(0.3, -1), ground(19))
+    aboard(0.75, -5.6); seaman(1, {"arm_r": ((0.35, 0.55, -0.75), (0.10, 0.85, -0.35)), "arm_l": ((0.35, 0.55, -0.75), (0.10, 0.85, -0.35)), "leg_l": ((0.14, 1.0, 0.02), (0.02, 0.05, -1.0)), "leg_r": ((0.14, 1.0, 0.02), (0.02, 0.05, -1.0)), "bend": 26}, (0.35, -4.25), face(0.10, 1), 0.42, "hat:round", ground=False)
+
+
+def _wounded_gunwale():
+    """Over the boat's side: four men in the sea to their waists hand one in, and two seamen take him under the arms."""
+    beach(26.0, 8.0); bottom(week.boat((0.0, 0.0, 0.10), 0.0, 6.6, 0), 6.6); e = -0.80      # her bow toward us and to the right; the sea bed is let down here, for they stand in it
+    [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith("sand")]
+    high = {"arm_l": ((0.10, 0.86, -0.42), (-0.02, 0.93, 0.36)), "arm_r": ((0.10, 0.86, -0.42), (-0.02, 0.93, 0.36)), "bend": 8, "nod": 12}; hands = []
+    for x, y, k, s in ((1.12, 1.42, 0, -1), (1.16, 2.12, 2, -1), (0.02, 1.46, 3, 1), (-0.02, 2.20, 4, 1)): _, q = breton(k, high, (x, y), face(s, -0.05), e); hands += [q("middle_01_l"), q("middle_01_r")]
+    z = sum(h.z for h in hands) / 8 - 0.02; breton(1, {**folk.POSES["lies"], "nod": 26, "arm_l": ((0.75, 0.10, -0.55), (0.35, 0.25, 0.30)), "leg_l": ((0.10, 0.10, -1.0), (0.05, -0.10, -1.0))}, (0.56, 1.78), 0.0, z, hat=False, laid="back", more=("bound:leg_l:0.35", "bound:head:0"))
+    for x, k in ((0.98, 0), (0.16, 1)): seaman(k, {**folk.POSES["reaches-down"], "bend": 40, "arm_l": ((0.05, 0.80, -0.55), (-0.15, 0.95, 0.0)), "arm_r": ((0.05, 0.80, -0.55), (-0.15, 0.95, 0.0))}, (x, 0.05), face(0.56 - x, 1), -0.12)
+    seaman(3, "pulls", (-1.6, 0.0), face(0.6, 1), -0.05); light((1.30, 0.25, 0.13), 4.0); light((-0.55, 0.15, 0.13), 4.0)
+    # the next pair, waiting with theirs, and one behind them with the other lantern
+    for x, y, k, s in ((-2.05, 2.75, 5, -1), (-3.05, 2.65, 1, 1)): breton(k, {**high, "nod": 0, "turn": 18 * s}, (x, y), face(s, 0), e)
+    breton(3, "carried", (-2.55, 2.75), face(0.5, -1), 0.42, hat=False, ground=False); _, q = breton(4, "holds-high", (-0.95, 2.45), face(1, -0.45), e); h = q("middle_01_r"); light(h, 1.3, True)
+
+
+# ---------------------------------------------------------------- her side and her deck
+
+def _wounded_side():
+    """One comes up her side in a chair on a tackle; two seamen bend to it and a third is on his knees."""
+    week.ship(True); week.night(); starlit(); week.sea(0.12, 0.05); week.wet(); light((GANG - 1.05, 3.55, DECK), 2.6); week.low_coast(900, 22); x, y, z = GANG + 0.05, 4.62, DECK + 0.62
+    wood_, hemp = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6), cloth((0.24, 0.18, 0.10), 260.0, 0.95, 0.25, 0.5); g = [box("seat", (0.44, 0.42, 0.030), (0, 0, 0), mat=wood_, bev=0.006)]
+    g += [box("leg", (0.038, 0.038, 0.46), (sx * 0.19, -0.18, -0.23), mat=wood_, bev=0.004) for sx in (-1, 1)] + [box("post", (0.038, 0.038, 0.98), (sx * 0.19, 0.19, 0.04), mat=wood_, bev=0.004) for sx in (-1, 1)] + [box("rail", (0.36, 0.022, 0.075), (0, 0.19, h), mat=wood_, bev=0.004) for h in (0.26, 0.46)]
+    top = (0.0, 0.02, 1.62); g += [curve("sling", [(sx * 0.225, sy * 0.21, -0.03), (sx * 0.21, sy * 0.17, 0.45), top], 0.013, hemp, res=4) for sx in (-1, 1) for sy in (-1, 1)] + [lathe("block", [(0, -0.10), (0.05, -0.07), (0.062, 0), (0.05, 0.07), (0, 0.10)], at=(0, 0.02, 1.76), mat=wood_, seg=24)] + [curve("fall", [(dx, 0.02, 1.84), (dx * 2.2, 0.02, 7.5)], 0.013, hemp, res=3) for dx in (-0.025, 0.0, 0.025)]
+    group(g, (x, y, z), (0.05, 0, 0.12), "chair")
+    e, _ = person("Lisle", {**folk.POSES["slung"], "arm_l": ((0.30, 0.55, -0.35), (-0.35, 0.10, 0.92)), "arm_r": ((0.16, 0.25, -0.95), (-0.20, 0.80, -0.20)), "bend": 4, "nod": 16}, (x, y + 0.02), 0.12, z + 0.10, wear=("jacket", "breeches", "barefoot", "bound:leg_l:0.55", "bound:leg_l:0.82", "beard"), tone={"coat": BROWNS[0]}, seed=1, ground=False)
+    stick = curve("stick", [(x + 0.24, y - 0.10, z + 0.05), (x + 0.30, y - 1.05, z - 0.06)], 0.014, timber((0.05, 0.035, 0.02), (0.2, 0.14, 0.09), "Y", 60.0, 0.8), res=4); link_ = None
+    seaman(0, {**folk.POSES["stoops"], "nod": 24}, (x + 0.88, y - 0.42), face(-1, 0.10), DECK, "hat:cap"); seaman(1, {**folk.POSES["stoops"], "bend": 46}, (x - 0.86, y - 0.30), face(1, 0.12), DECK, "hat:round"); seaman(3, "kneels", (x + 0.62, y - 1.55), face(-0.35, 1), DECK, "hat:cap")
+    week.boat((GANG + 0.6, 6.5), 0.04, 7.2, 8, False, up=0.42, seed=9); point("below", (GANG - 0.6, 5.7, 1.35), 2.0, 0.06, "lantern")
+
+
+def _kergoat_down():
+    """He goes back down the side; the empty boat waits for him with six men and a lantern in her stern."""
+    week.ship(True); week.night(); starlit(); week.sea(0.12, 0.05); climb = {"arm_l": ((0.30, 0.55, 0.10), (-0.10, 0.45, 0.88)), "arm_r": ((0.30, 0.55, -0.15), (-0.10, 0.50, 0.85)), "leg_l": ((0.08, 0.62, -0.78), (0.02, -0.12, -1.0)), "leg_r": ((0.06, 0.12, -1.0), (0.02, -0.25, -0.97)), "bend": 10, "nod": 34, "turn": 24}
+    person("Armand", climb, (GANG, 5.42), 0.0, DECK - 1.62, wear=("coat", "hat:round", "cockade", "beard"), tone={"coat": (0.105, 0.062, 0.034), "breeches": (0.20, 0.17, 0.12), "hair": (0.15, 0.13, 0.11), "stockings": (0.02, 0.016, 0.013)}, seed=1, tall=1.0)
+    b = week.boat((GANG + 0.95, 6.75, 0.10), 0.06, 7.0, 0, False); r = random.Random(3)
+    for k, (x, y) in enumerate(((2.1, 0.42), (2.1, -0.42), (0.75, 0.48), (0.75, -0.46), (-0.75, 0.46), (-0.75, -0.46))): seaman(k, {**folk.POSES["sits"], "turn": r.uniform(-20, 20), "nod": r.uniform(-24, 4), **({"arm_l": ((0.45, 0.60, 0.45), (0.05, 0.25, 0.95)), "nod": -30} if k == 5 else {})}, (GANG + 0.95 + x, 6.75 + y), face(-1, -0.1), 0.02 + 0.32, ground=False)
+    light((GANG + 0.95 - 2.35, 6.62, 0.40), 4.0); bottom(b, 7.0); wood_ = deck.stuff("7d5c38"); [curve("oar", [(GANG + 0.95 - 1.9, 6.75 + s * (0.55 + 0.07 * k), 0.40 + 0.02 * k), (GANG + 0.95 + 2.6, 6.75 + s * (0.42 + 0.05 * k), 0.50 + 0.02 * k)], 0.024, wood_, res=3) for s in (-1, 1) for k in range(2)]
+
+
+def lying(k, at, turn, floor=DECK, cover=True, pose=None):
+    r = random.Random(k * 7 + 1); pose = pose or r.choice(("lies", {**folk.POSES["lies"], "turn": -22, "arm_r": ((0.25, 0.25, -0.95), (-0.55, 0.50, -0.30))}, {**folk.POSES["lies"], "leg_l": ((0.16, 0.62, -0.75), (0.04, -0.45, -0.85)), "turn": 30})); e, _ = breton(k, pose, at, turn, floor, hat=False, laid="back", more=(("bound:head:0",) if k % 4 == 1 else ("bound:arm_l:0.5",) if k % 4 == 3 else ()))
+    if cover: blanket(e, r.uniform(0.80, 1.05), r.uniform(0.80, 1.0), r.uniform(-0.42, -0.12), floor, r.choice([(0.13, 0.115, 0.095), (0.24, 0.215, 0.165), (0.085, 0.080, 0.080), (0.16, 0.12, 0.085)]), k)
+    return e
+
+
+def lifting():
+    """Behind M. de Kergoat as he speaks (`kergoat-news`, a film picture in deck.py): two seamen hand another of them in at the gangway."""
+    for x, k, s in ((-0.22, 1, 1), (0.74, 0, -1)): seaman(k, {**folk.POSES["shoulders"], "arm_l": ((0.10, 0.55, -0.82), (-0.10 if s > 0 else -0.62, 0.72, -0.10)), "arm_r": ((0.10, 0.55, -0.82), (-0.62 if s > 0 else -0.10, 0.72, -0.10)), "bend": 16, "nod": 14}, (x, 4.12), face(0.35 * s, -1), DECK, ("hat:round", "hat:cap")[k])
+    breton(4, "carried", (0.26, 4.02), 0.0, DECK + 0.90, hat=False, more=("bound:leg_l:0.7", "bound:head:0"), ground=False)
+
+
+def tended():
+    """What the doctor and the eldest sister have about them (`doctor-sisters`, a film picture in deck.py): the man they have begun on, another who waits, the second sister with a bucket, and the youngest, who looks for a dry plank."""
+    e, _ = breton(2, {**folk.POSES["lies"], "arm_r": ((0.70, 0.25, -0.60), (0.20, 0.90, 0.10)), "turn": 14, "nod": 14}, (-2.98, 3.02), math.pi * 0.42, DECK, hat=False, laid="back", more=("bound:leg_l:0.5",)); blanket(e, 0.9, 0.95, -0.05, DECK, (0.115, 0.10, 0.085), 5); breton(5, "sits-ground", (-1.75, 4.05), -0.4, DECK, hat=False, more=("bound:arm_l:0.5",))
+    person("Corlay", {**folk.POSES["walks"], "arm_r": ((0.16, 0.05, -0.99), (0.04, 0.12, -0.99)), "bend": 8, "nod": 12}, (-2.02, 3.35), face(-0.9, 0.5), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.050, 0.050, 0.060)}, seed=1, tall=1.07)
+    wood_ = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6); group([lathe("bucket", [(0, 0), (0.105, 0), (0.135, 0.26), (0.125, 0.26), (0.10, 0.02), (0, 0.02)], mat=wood_, seg=40), curve("bail", [(-0.13, 0, 0.25), (0, 0, 0.42), (0.13, 0, 0.25)], 0.007, iron(0.2), res=4)], (-2.20, 3.24, DECK + 0.30), (0, 0, 0.6), "bucket")
+    person("Corlay", {**folk.POSES["stands"], "arm_l": ((0.20, 0.40, -0.88), (-0.60, 0.60, 0.20)), "nod": 24, "turn": -26}, (-3.55, 4.15), face(-0.3, -1), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.085, 0.060, 0.045)}, seed=2, tall=1.0)
+
+
+def _wounded_deck():
+    """Her deck from abaft: there is nowhere to put a foot down for men, under coats and blankets and a piece of a sail, and one lantern that is carried."""
+    week.ship(False); week.night((0.026, 0.030, 0.037), (0.008, 0.011, 0.019), 0.26); starlit(); week.sea(0.12, 0.05); r = random.Random(2); k = 0
+    for row, (y0, way) in enumerate(((-2.35, 1), (-0.95, -1), (0.75, 1), (2.25, -1))):
+        for i in range(13):
+            x = -5.2 + i * 0.86 + r.uniform(-0.12, 0.12); k += 1
+            if abs(x - 1.0) < 0.75 and abs(y0) < 1.3 or abs(x + 3.0) < 0.5 and row == 1: continue
+            if r.random() < 0.20: breton(k, {**folk.POSES["sits-ground"], "turn": r.uniform(-30, 30), "nod": r.uniform(0, 26)}, (x, y0 + r.uniform(-0.2, 0.2)), r.uniform(-2.2, 0.6), DECK, hat=r.random() < 0.5); continue
+            lying(k, (x, y0 + r.uniform(-0.15, 0.15)), (0 if way > 0 else math.pi) + r.uniform(-0.22, 0.22))
+    for x, y, t in ((-4.6, 3.55, 0.2), (-3.0, 3.6, -0.3), (-1.7, 3.55, 0.3), (0.9, 3.6, 0.0), (2.9, 3.6, -0.2), (-4.0, -3.55, 2.9), (-2.3, -3.6, 3.3), (0.2, -3.6, 3.0), (2.2, -3.55, 3.2)): k += 1; breton(k, "sits-ground", (x, y), t, DECK)
+    e, q = person("Corlay", {**folk.POSES["holds-lantern"], "bend": 26, "nod": 14, "arm_l": ((0.12, 0.50, -0.86), (-0.10, 0.60, -0.75))}, (-1.55, 0.05), face(-0.5, -1), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.055, 0.056, 0.064)}, tall=1.07); h = q("middle_01_r"); light(h, 1.7, True)
+    seaman(1, {**folk.POSES["walks"], "arm_r": ((0.20, 0.10, -0.98), (0.10, 0.25, -0.96)), "leg_l": ((0.05, 0.75, -0.66), (0.02, -0.10, -1.0))}, (0.8, 1.55), face(-1, -0.2), DECK, "hat:round"); iron_ = iron(0.2); group([lathe("kettle", [(0, 0), (0.12, 0), (0.135, 0.06), (0.12, 0.17), (0.07, 0.20), (0, 0.21)], mat=iron_, seg=32), curve("bail", [(-0.11, 0, 0.17), (0, 0, 0.32), (0.11, 0, 0.17)], 0.007, iron_, res=3)], (0.72, 1.86, DECK + 0.42), (0, 0, 0), "kettle")
+
+
+# ---------------------------------------------------------------- Gorey, the morning after, and her deck before light
+
+RED, WHITE = (0.30, 0.030, 0.022), (0.46, 0.44, 0.38)
+
+
+def soldier(k, pose, at, turn, floor=0.0, **kw):
+    """One of the garrison: a red coat, white breeches, black gaiters and a round hat."""
+    who, tall = BREADTH[(k + 3) % 6]; return person(who, pose, at, turn, floor, wear=("jacket", "hat:round"), tone={"coat": RED, "breeches": WHITE, "stockings": (0.03, 0.028, 0.026)}, seed=k % 3, tall=tall, **kw)
+
+
+def woman(k, pose, at, turn, floor=0.0, **kw): return person(("Corlay", "AbbeTwo")[k % 2], pose, at, turn, floor, wear=("gown", "hat:coif"), tone={"gown": [(0.10, 0.045, 0.036), (0.055, 0.065, 0.085), (0.12, 0.095, 0.060), (0.050, 0.048, 0.046)][k % 4]}, seed=k % 3, tall=0.98, **kw)
+
+
+def edge(y): return 8.5 + 0.075 * (y - 20) + 2.4 * math.sin(y * 0.055)                 # where the water stops, at each distance from us
+
+
+def shore_at(x, y): d = edge(y) - x; return 0.055 * d + 0.0005 * max(0, d) ** 2 if d > 0 else 0.14 * d
+
+
+def moor(name, at, turn): roads.moored(name, at, turn); next(o for o in bpy.data.objects if o.type == "EMPTY" and o.name.startswith(name) and o.location.x == at[0]).location.z = 0.0      # roads.py's water lies far below its castle's window
+
+
+def _gorey_landing():
+    """From a boat off the broken jetty, with the sun just up behind us: the castle all gold over the beach, and people come down to it with hurdles."""
+    week.ship(False); moor("pelican", (46.0, 205.0), 2.55); paint = lambda c: plain(c, 0.55)
+    roads.small(16, paint((0.030, 0.027, 0.022)), [(0.10, 17)]); moor("hoy", (24.0, 240.0), 2.9); roads.small(7, paint((0.055, 0.075, 0.085)), [(0.22, 6), (-0.2, 5)], False); moor("boat", (33.0, 118.0), 2.3)
+    deck.CASTLE[:] = [-62.0, 390.0]; deck.shore(False, False); deck.world("sunup"); deck.sea(0.05, 0.05)
+    for n in bpy.context.scene.world.node_tree.nodes:
+        if n.type == "BACKGROUND": n.inputs[1].default_value *= 0.55                      # so that the sun is what one sees by
+    n = N("shingle"); c = n.coords(); a, b, d = n.noise(c, 0.35, 5, 0.6), n.noise(c, 7.0, 4, 0.7), n.noise(c, 24.0, 3, 0.6); _, _, z = n.sep(c); wet = n.rng(z, 0.10, 0.62); col = n.mix(b, n.mix(a, (0.115, 0.095, 0.070), (0.175, 0.150, 0.115)), n.mix(a, (0.300, 0.260, 0.200), (0.235, 0.215, 0.180)))
+    m = n.done(n.bsdf(n.mix(wet, (0.050, 0.041, 0.031), col), n.mix(wet, (0.22,) * 3, (0.95,) * 3), normal=n.bump(n.math("ADD", b, n.math("MULTIPLY", d, 0.4)), 0.8, 0.09))); X, Y = np.concatenate([np.linspace(-150, -40, 40), np.linspace(-39, 26, 170)]), np.concatenate([np.linspace(-6, 75, 180), np.linspace(77, 340, 60)]); w = len(X)
+    mesh("shingle", [(x, y, min(shore_at(x, y), 6.5) + 0.10 * mnoise.noise((x * 0.35, y * 0.35, 1)) + 0.035 * mnoise.noise((x * 1.9, y * 1.9, 4))) for y in Y for x in X], [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(Y) - 1) for i in range(w - 1)], m, True); r = random.Random(4)
+    # The jetty: great rough stones without mortar, its outer end fallen into the water, weed upon the lower courses.
+    stone, weed = castle_stone(), plain((0.030, 0.034, 0.016), 0.6); x = -17.0
+    while x < 12.5:
+        l = r.uniform(0.9, 1.7); top = 1.75 - (0.0 if x < 6.5 else (x - 6.5) * 0.30) + r.uniform(-0.10, 0.08); y0 = 33.0 + 0.10 * x
+        for q in range(4): h = 0.62; zz = top - h * (q + 0.5); rock((x + l / 2 + r.uniform(-.1, .1), y0 - 1.55 - 0.10 * q + r.uniform(-.06, .06), zz), (l * 0.99, 1.1, h * 1.02), weed if zz < 0.35 else stone, r)
+        rock((x + l / 2, y0 + 0.5, top - 0.5), (l * 0.98, 3.2, 1.0), stone, r); x += l
+    for k in range(26): x = 9.0 + abs(r.gauss(0, 3.4)); rock((x, 34.0 + r.gauss(0, 1.7), r.uniform(-0.35, 0.65) - 0.07 * (x - 9)), (r.uniform(0.6, 1.5), r.uniform(0.6, 1.3), r.uniform(0.4, 0.9)), weed if r.random() < 0.6 else stone, r, 0.5)
+    for x in (-3.0, 5.2): curve("post", [(x, 31.6, -0.5), (x + 0.03, 31.6, 2.75)], 0.12, plain((0.075, 0.058, 0.040), 0.9), radii=[1.1, 0.9], res=4)
+    # The foot of a wall behind the beach with a slip through it, and some low houses.
+    for k in range(52):
+        x = -118 + 2.3 * k
+        if -56 < x < -49: continue
+        for q in range(4): rock((x + (0.9 if q % 2 else 0), 92.0 + 0.10 * x + r.uniform(-.08, .08), shore_at(x, 92) * 0.55 + 0.4 + 1.05 * q), (2.28, 1.4, 1.04), stone, r)
+    for x, y, w_, d_, h_, t_ in ((-104, 116, 11, 6, 3.4, 0.08), (-90, 113, 8, 6, 4.8, -0.05), (-79, 118, 10, 6, 3.2, 0.12), (-66, 114, 9, 6, 3.3, -0.10), (-44, 120, 10, 6, 5.0, 0.06), (-33, 116, 7, 6, 3.1, 0.2)): week.house(x, y, 4.6, w_, d_, h_, None, t_)
+    # The boats at the stones and on the shingle, and the people.
+    top = 1.76; week.boat((6.2, 28.6, 0.0), 0.10, 6.6, 6, False, seed=21); week.boat((13.6, 25.0, 0.0), -0.35, 6.6, 6, True, seed=22); week.boat((3.4, 20.5, 0.12), 2.75, 5.8, 0, False)
+    def carried(x, y, dx, dy, ks, z=None, red=False):
+        d = Vector((dx, dy, 0)).normalized(); t = face(d.x, d.y); e = []; f = (lambda p: z) if z is not None else (lambda p: shore_at(p.x, p.y))
+        for s, k in ((1, ks[0]), (-1, ks[1])): p = Vector((x, y, 0)) + d * s * 1.18; _, q = (soldier if red else breton)(k, "carries-end", (p.x, p.y), t, f(p)); e.append(middle(q("middle_01_l"), q("middle_01_r")))
+        hurdle(e[1] + d * 0.24, e[0] - d * 0.24); m = middle(*e); q, _ = breton(ks[0] + 2, "lies", (m.x, m.y), t + math.pi, m.z + 0.02, hat=False, laid="back"); blanket(q, 0.66, 0.80, -0.15, m.z + 0.02, (0.33, 0.30, 0.24) if ks[0] % 2 else (0.13, 0.10, 0.075), ks[0])
+    carried(-4.2, 33.2, -1, -0.06, (0, 1), top, True); carried(-11.5, 32.2, -1, -0.10, (2, 5), top, True); carried(-9.5, 22.0, -1, 0.25, (4, 3)); carried(-23.0, 40.0, -1, 0.7, (1, 2), None, True)
+    for k, (x, y, pose, t) in enumerate(((3.0, 33.0, "reaches-down", face(0.3, -1)), (4.6, 33.2, "stoops", face(0.2, -1)), (1.2, 32.6, "stands", face(1, -0.4)))): soldier(k + 5, pose, (x, y), t, top)
+    woman(0, {**folk.POSES["stoops"], "bend": 30}, (-5.0, 21.4), face(-0.9, 0.2), shore_at(-5.0, 21.4)); breton(7, "sits-ground", (-5.9, 21.6), face(0.4, -1), shore_at(-5.9, 21.6)); woman(1, "lifts", (-13.4, 25.5), face(1, -0.6), shore_at(-13.4, 25.5)); woman(2, "walks", (-17.5, 27.5), face(1, -0.5), shore_at(-17.5, 27.5)); woman(3, "stands", (-15.2, 30.6), face(0.8, -1), shore_at(-15.2, 30.6))
+    for k, (x, y) in enumerate(((-7.4, 25.2), (-8.6, 26.0), (-10.0, 26.6), (-12.0, 29.4), (-20.5, 33.0))): e, _ = breton(k + 8, "sits-ground", (x, y), face(r.uniform(-0.8, 0.8), -1), shore_at(x, y)); 
+    for k, (x, y, dx) in enumerate(((-2.6, 24.0, -1), (-19.0, 24.6, 1), (-27.0, 46.0, -1), (-30.0, 52.0, 1), (-14.6, 36.4, -1))): breton(k + 14, "walks", (x, y), face(dx, 0.3), shore_at(x, y) if y < 32 or x < -17 else top)
+    person("Penhallow", {**folk.POSES["lifts"], "bend": 24}, (0.4, 20.0), face(1, 0.2), shore_at(0.4, 20.0) - 0.12, wear=("jacket", "breeches", "hat:cap", "beard"), tone={"coat": (0.05, 0.065, 0.085), "hair": (0.35, 0.33, 0.30)}, seed=3)      # a fisherman holds a boat in
+    fx, fy, fz = -34.0, 392.0, 92.0; curve("staff", [(fx, fy, 60), (fx, fy, fz + 9)], 0.22, plain((0.30, 0.27, 0.2), 0.8), res=2); union(fx, fy, fz + 3.6, 8.6, 5.0)
+    d = bpy.data.lights.new("sun", "SUN"); d.energy, d.angle, d.color = 5.2, 0.012, (1.0, 0.74, 0.46); o = link(bpy.data.objects.new("sun", d)); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = Vector((-0.34, 0.90, -0.21)).to_track_quat("-Z", "Y"); o.lightgroup, o.visible_camera = "sun", False
+
+
+def castle_stone(): return deck.granite_far((0.215, 0.185, 0.150))
+
+
+def rock(at, size, mat, r, tumbled=0.05):
+    o = box("stone", size, at, mat=mat, bev=min(size) * 0.13, seg=2); o.rotation_euler = tuple(r.uniform(-tumbled, tumbled) for _ in range(3)); return o
+
+
+def union(x, y, z, w, h):
+    """The union flag as it was before 1801: Saint George's cross upon Saint Andrew's, and nothing of Saint Patrick's."""
+    n = N("union"); u, v, _ = n.sep(n.coords("UV")); f = lambda op, *q: n.math(op, *q); a, b = f("ABSOLUTE", f("SUBTRACT", u, 0.5)), f("ABSOLUTE", f("SUBTRACT", v, 0.5)); g = lambda q, t: f("LESS_THAN", q, t); salt = f("MINIMUM", f("ABSOLUTE", f("SUBTRACT", u, v)), f("ABSOLUTE", f("SUBTRACT", f("ADD", u, v), 1.0)))
+    white = f("MAXIMUM", g(salt, 0.10), f("MAXIMUM", g(a, 0.10), g(b, 0.17))); red = f("MAXIMUM", g(a, 0.06), g(b, 0.10)); m = n.done(n.bsdf(n.mix(red, n.mix(white, (0.014, 0.022, 0.10), (0.62, 0.59, 0.52)), (0.36, 0.022, 0.022)), 0.9)); nx, ny = 24, 10; vs = [(x + w * i / nx, y + 0.55 * math.sin(i * 0.55 + 0.25 * j) * i / nx, z + h * j / ny - 0.9 * (i / nx) ** 2) for j in range(ny + 1) for i in range(nx + 1)]
+    mesh("union", vs, [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)], m, True, uvs=[(i / nx, j / ny) for j in range(ny + 1) for i in range(nx + 1)])
+
+
+CAP = (-2.35, 0.0)                              # where her capstan is manned in the picture: the page's stands close abaft her main mast, where no man could walk round it
+
+
+def _gorey_weighing():
+    """Six in the evening at Gorey: seamen and Bretons together at the capstan bars, a boy sitting on the top of it, and the castle beyond with one window lit."""
+    week.ship(False); week.night((0.034, 0.039, 0.048), (0.009, 0.013, 0.022), 0.45); starlit(); week.sea(0.10, 0.04); deck.CASTLE[:] = [150.0, 560.0]; deck.shore(True, False); x, y = CAP; oak, iron_ = deck.stuff("7d5c38"), iron(0.2); bar = timber((0.12, 0.080, 0.045), (0.34, 0.24, 0.14), "X", 60.0, 0.6, wear=0.9, dirt=0.6)
+    lathe("barrel", [(0, 0), (0.44, 0), (0.44, 0.08), (0.30, 0.16), (0.26, 0.70), (0.30, 0.86), (0.52, 0.88), (0.54, 0.93), (0.54, 1.10), (0.50, 1.14), (0, 1.14)], at=(x, y, DECK), mat=oak, seg=40); lathe("hoop", [(0.545, 0.90), (0.552, 0.92), (0.545, 0.94)], at=(x, y, DECK), mat=iron_, seg=40); n = 6
+    for k in range(6): a = math.pi / 3 * k; box("whelp", (0.10, 0.11, 0.66), (x + 0.32 * math.cos(a), y + 0.32 * math.sin(a), DECK + 0.45), (0, 0, a), mat=oak, bev=0.01)
+    for t in range(3): curve("messenger", [(x + 0.37 * math.cos(q), y + 0.37 * math.sin(q), DECK + 0.28 + 0.075 * t + 0.01 * q) for q in np.linspace(0, 6.28, 30)], 0.034, cloth((0.20, 0.15, 0.085), 260.0, 0.95, 0.25, 0.5), res=5)
+    k = 0
+    for i in range(n):
+        a = 2 * math.pi * i / n + 0.30; u, w = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)); curve("bar", [tuple(Vector((x, y, DECK + 1.01)) + u * 0.42), tuple(Vector((x, y, DECK + 1.01)) + u * 2.15)], 0.036, bar, radii=[1.15, 0.85], res=6)
+        for d in (1.05, 1.72):                                              # they push the bar before them, breast to it
+            p = Vector((x, y, 0)) + u * d - w * 0.50; t = face(w.x, w.y); pose = {"arm_l": ((0.16, 0.62, -0.72), (-0.05, 0.98, 0.10)), "arm_r": ((0.16, 0.62, -0.72), (-0.05, 0.98, 0.10)), "leg_l": ((0.05, 0.55 if k % 2 else -0.25, -0.88), (0.02, -0.20 if k % 2 else -0.70, -0.92)), "leg_r": ((0.05, -0.25 if k % 2 else 0.55, -0.88), (0.02, -0.70 if k % 2 else -0.20, -0.92)), "bend": 30, "nod": 6 + 6 * (k % 3)}
+            (seaman if k % 3 == 0 else breton)(k, pose, (p.x, p.y), t, DECK); k += 1
+    person("Lisle", {**folk.POSES["sits-ground"], "arm_l": ((0.35, 0.10, -0.95), (0.05, -0.05, -1.0)), "arm_r": ((0.35, 0.10, -0.95), (0.05, -0.05, -1.0)), "nod": 0, "turn": 20, "bend": 4}, (x, y), face(-0.4, -1), DECK + 1.14, wear=("jacket", "breeches", "barefoot"), tone={"coat": BROWNS[1], "hair": (0.10, 0.07, 0.045)}, seed=2, tall=0.80)
+    light((x + 0.35, y - 2.75, DECK), 7.0)
+    for q, (wx, wz) in enumerate(((150 + 20, 78),)): o = lathe("window", [(0.9, 0), (0.9, 1.9), (0, 1.9)], at=(wx, 560 - 1.5 + 14 + 20 - 12.4, wz), mat=deck.emit((1.0, 0.56, 0.20), 60), seg=10); o.lightgroup = "town"

@@ -70,6 +70,24 @@ class ThePlan(Case):
         self.say("tries", "two"); [self.do(k) for k in ("room", "man", "still", "head", "port")]; self.say("stills", "two"); self.say("stills", "face-new"); w, todo, _, _ = self.n.look(); self.assertEqual([s.what for s in plan.ready(todo, w)], ["face-new (1.1)"])
 
 
+class Tonight(unittest.TestCase):
+    """The list of the wounded, Jersey and the breakfasts (tools/scene/night/lists/tonight.json) against the shots, the cards, the figures, the clothes and the sets as they are."""
+    def setUp(self):
+        t = tempfile.TemporaryDirectory(prefix="tonight-"); self.addCleanup(t.cleanup); self.list = plan.read_list(CODE + "/tools/scene/night/lists/tonight.json"); self.n = night.Night("t", main=t.name + "/main", ue=t.name + "/ue"); os.makedirs(self.n.f); self.book = plan.Book.read(CODE)
+        with open(self.n.path("list.json"), "w") as f: json.dump(self.list, f)
+    def test_nothing_in_it_is_held_back_for_want_of_a_shot_a_card_a_recipe_a_cut_or_a_posture(self): self.assertEqual(self.n.look()[2], {})
+    def test_every_plain_picture_has_its_camera_and_its_making(self):
+        code = open(CODE + "/tools/scene/blender/shots/hurt.py").read()
+        for n, more in self.list["pictures"].items():
+            if more.get("set") == "hurt": self.assertIn(f'"{n}": view(', code); self.assertIn(f"def _{n.replace('-', '_')}():", code)
+    def test_every_look_that_is_asked_for_is_in_the_book_of_looks(self):
+        faces = open(CODE + "/tools/scene/unreal/faces.py").read(); book = self.book
+        for n in self.list["pictures"]: [self.assertIn(f'"{m["look"]}": dict(', faces) for m in plan.men_of(book.shots.get(n, {}))]
+    def test_the_surgeon_has_his_coat_off_only_when_he_works(self):
+        c = self.book.cast["Rennie"]; self.assertEqual([plan.cut_of(c, "wiping"), plan.cut_of(c, "tying"), plan.cut_of(c, None)], ["civil", "shirt", "civil"])
+        cuts = {s.key: s.run[0][0][-1] for s in self.n.look()[1] if s.kind == "coat"}; self.assertEqual(cuts["coat Rennie tying"], "shirt"); self.assertEqual(cuts["coat Rennie wiping"], "civil")
+
+
 class ANight(Case):
     """The whole of it, with stages that take no time."""
     def runner(self, **more):
@@ -84,8 +102,10 @@ class ANight(Case):
         pages.sheet = shown; self.addCleanup(lambda: setattr(pages, "sheet", sheet)); self.lines = []
         return night.Runner(self.n, **{"until": time.time() + 36000, "money": 1, "say": lambda s, flush=0: self.lines.append(s), "why": lambda *_: [], "plays": lambda: None, **more})
     def play(self, r, turns=400, eye=lambda stop, name: "good"):
-        for _ in range(turns):
+        end = time.time() + 120          # turns in which something is still at work are not counted, for the machine may be full of other tests
+        while turns > 0 and time.time() < end:
             if not r.turn(): return True
+            turns -= not r.busy
             if not r.busy:
                 for stop, names in self.n.waiting(self.n.look()[3]).items():
                     for x in names: (v := eye(stop, x)) and self.say(stop, x, v)
@@ -132,7 +152,7 @@ class TheBook(unittest.TestCase):
     """What the runner reads out of the scripts that it cannot run."""
     def test_finds_the_rooms_people_and_cuts(self):
         b = plan.Book.read(CODE); self.assertEqual(b.lights["supper"], ("candle", "lamp")); self.assertIn("deck", b.lights); self.assertLessEqual({"Lisle", "Renouf"}, b.recipes); self.assertIn("standing-kneels", b.poses)
-        for who, c in b.cast.items(): self.assertIn(c["cut"], b.cuts, who); self.assertIn(c["who"], {**b.cards["people"], "carrow": 0}, who)
+        for who, c in b.cast.items(): self.assertIn(c["cut"], b.cuts, who); self.assertIn(c["who"], {**b.cards["people"], **words.WHO, "carrow": 0}, who)
     def test_writes_the_words_for_a_picture_with_the_portraits_beside_it_and_what_was_wrong(self):
         b = plan.Book.read(CODE); w = plan.World(); w.has = lambda f: True; j = words.write("supper-count", "/x/photo.png", {"pictures": {"supper-count": {"light": "One candle."}}, "people": {}}, b, w, "/main", "The flag is wrong.")
         self.assertEqual(j["from"], ["/x/photo.png", "/main/raw/jersey/painted/supper-table.e.png", "/main/raw/jersey/painted/face-count.b.png"]); self.assertEqual(j["size"], b.cards["pictures"]["supper-count"].get("size", "2048x1152"))

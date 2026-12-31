@@ -1,0 +1,29 @@
+{
+ "_": "The nineteen of docs/design/night-pictures.md, in its order, each new face before the first picture it is in.",
+ "pictures": {
+  "face-rennie": {"how": "head", "man": "Rennie"},
+  "breakfast-rennie-plain": {},
+  "breakfast-rennie-grave": {},
+  "breakfast-lisle-stubborn": {},
+  "breakfast-lisle-crestfallen": {},
+  "breakfast-lisle-eager": {},
+  "breakfast-lisle-telling": {},
+  "face-kergoat": {"how": "head", "man": "Kergoat"},
+  "kergoat-news": {},
+  "wounded-gunwale": {"how": "scene", "set": "hurt"},
+  "wounded-sand": {"how": "scene", "set": "hurt"},
+  "wounded-back": {"how": "scene", "set": "hurt"},
+  "beach-last": {"how": "scene", "set": "hurt"},
+  "wounded-side": {"how": "scene", "set": "hurt"},
+  "kergoat-down": {"how": "scene", "set": "hurt"},
+  "wounded-deck": {"how": "scene", "set": "hurt"},
+  "face-doctor": {"how": "head", "man": "Doctor"},
+  "face-sister-elder": {"how": "head", "man": "SisterElder"},
+  "surgeon-below": {},
+  "doctor-sisters": {},
+  "face-kergoat-shaved": {"how": "head", "man": "KergoatShaved"},
+  "breakfast-kergoat-plain": {},
+  "gorey-landing": {"how": "scene", "set": "hurt"},
+  "gorey-weighing": {"how": "scene", "set": "hurt"}
+ }
+}

@@ -17,14 +17,14 @@ From an idea to a judged painting, for an agent who knows nothing else. The stag
 ## The way of a picture
 
 1. **The card.** What is seen, who is there and where, in `tools/scene/cards.json`: under `pictures` if a scene asks for it, under `planned` if none does yet. By an agent.
-2. **The people.** A new one is a recipe in `unreal/people.py` (a mix of Epic's ready-made faces, his body, skin and hair) and a line in `night/cast.json` (the cut of his clothes, his portrait). By an agent. The runner makes a quick sheet of him, and after your word makes him, builds him for film and cuts his clothes.
+2. **The people.** A new one is a recipe in `unreal/people.py` (a mix of Epic's ready-made faces, his body, skin and hair) and a line in `night/cast.json` (the cut of his clothes, another cut for one posture if he needs it (`cuts`), his portrait). By an agent. The runner makes a quick sheet of him, and after your word makes him, builds him for film and cuts his clothes.
 3. **The shot.** In `shots.json`: the room, the camera (`eye`, `at`, `fov`), its `state` (the light and what stands there), and each person with his place, his `pose` (`POSES` in `unreal/coat/coat.py`), his `look` (`unreal/faces.py`), how he turns and bends. By an agent. `unreal/README.md` explains every word.
 4. **The small try.** The room with everybody as a plain blue figure, half a minute. Here the composition is settled, while it costs nothing.
 5. **The photograph.** The room in Blender; the light at each face taken from the room itself (the probe); each person in Unreal, once for each light; all laid together and developed.
 6. **The painting.** The photograph, an approved painting of the same place to hang beside, and the portraits go to OpenAI's image model with words made by `night/words.py`. About 11 cents, 20 for a wide one.
 7. **The eye,** then what must be put right by hand (below), then the user's.
 
-A picture in which no face is seen needs no Unreal. It is a scene of plain figures (`blender/shots/week.py` is one), and the paint makes them people.
+A picture in which no face is seen needs no Unreal. It is a scene of plain figures, and the paint makes them people. `blender/shots/week.py` is one such set, with small blocked figures. `blender/shots/hurt.py` is another, with real bodies: `blender/folk.py` takes the figures that Unreal has already made, puts them in a posture (`POSES`: walking, lifting, sitting on the ground, carried, lying, on another's back) and cuts plain clothes on them (`wear`: jacket, gown, broad hat, bandage). It needs the bodies in `~/.local/opt/unreal/work`, so it runs only on this machine. Such figures may also stand behind film figures: the state words `lift` and `tended` in `deck.py`, `sleeves` in `council.py`.
 
 ## A night
 

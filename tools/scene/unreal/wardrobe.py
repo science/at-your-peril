@@ -26,7 +26,11 @@ OWN = {"Count": dict(blue=(0.030, 0.0165, 0.0085), white=(0.33, 0.27, 0.18)),   
        "Abbe": dict(blue=(0.0110, 0.0098, 0.0082), white=(0.0150, 0.0135, 0.0115), breeches=(0.0120, 0.0108, 0.0092)),                       # black gone rusty
        "Corlay": dict(blue=(0.0055, 0.0080, 0.0170), white=(0.030, 0.024, 0.022), cloak=(0.030, 0.0185, 0.0105)),
        "Renouf": dict(blue=(0.0065, 0.0110, 0.0230), white=(0.30, 0.27, 0.21)),
-       "Penhallow": dict(white=(0.30, 0.245, 0.155))}
+       "Penhallow": dict(white=(0.30, 0.245, 0.155)),
+       "Rennie": dict(blue=(0.0070, 0.0115, 0.0240), white=(0.31, 0.28, 0.21)),                             # plain blue, no uniform: surgeons had none before 1805
+       "Kergoat": dict(blue=(0.0420, 0.0240, 0.0125), white=(0.34, 0.32, 0.27), breeches=(0.13, 0.105, 0.070)),                              # a farmer's brown coat over the old white waistcoat of the King's regiment
+       "SisterElder": dict(blue=(0.0300, 0.0310, 0.0340), white=(0.36, 0.34, 0.30))}                         # grey wool
+OWN["KergoatShaved"] = OWN["Kergoat"]
 for new, old in {"AbbeOne": "Abbe", "AbbeTwo": "Abbe"}.items(): OWN[new] = OWN[old]          # the faces made on 2026-12-29 wear what the man they are to be wore
 HANDS = {"Carrow": (0.50, 0.285, 0.205)}                              # years ashore and in a cabin: paler than a man's who stands a watch
 if os.environ.get("MAN") in HANDS: CLOTHS["hand"] = (CLOTHS["hand"][0], HANDS[os.environ["MAN"]], *CLOTHS["hand"][2:])
@@ -113,7 +117,7 @@ def wear(name):
     return meshes
 
 
-WORN = {"Corlay": ["cap"], "Abbe": ["specs-up"], "AbbeOne": ["specs-down"], "AbbeTwo": [], "Renouf": ["ring", "specs-up"]}           # on the head itself (coat/worn.py), and turns with it
+WORN = {"Corlay": ["cap"], "Abbe": ["specs-up"], "AbbeOne": ["specs-down"], "AbbeTwo": [], "SisterElder": ["cap"], "Renouf": ["ring", "specs-up"]}           # on the head itself (coat/worn.py), and turns with it
 
 
 OF = {"cap": "linen", "hood": "cloak", "specs": "steel", "ring": "gold"}

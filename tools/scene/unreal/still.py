@@ -22,10 +22,11 @@ ROOM["deck morning"] = dict(sky=(1.5, (.93, .97, 1)), sun=(1.6, (1, .93, .84)))
 ROOM["deck sunup"] = dict(sky=(1.1, (1, .97, .93)), sun=(1.5, (1, .76, .48)))
 ROOM["deck dusk"] = dict(sky=(1.0, (1, 1, 1)), lantern=(.9, (1, .58, .26)), town=(2.0, (1, .6, .3)))
 ROOM["supper"] = dict(candle=(8.5, (1, .60, .30)), lamp=(3.0, (1, .58, .28)))
+ROOM["surgeon"] = dict(lantern=(9, (1, .58, .26)), candle=(10, (1, .58, .28)))
 ROOM["council"] = dict(sky=(2.6, (1, .945, 1.0)))
 # In a room whose own light he is lit by, one number does for them all: what Unreal's picture is short of Blender's.
 LIT = float(os.environ.get("LIT", "1"))
-HIM = {"deck sunup": dict(sky=1.9, sun=1.4), "deck dusk": dict(sky=2.6, lantern=5.0, town=1), "supper": dict(candle=1.7, lamp=1.6), "council": dict(sky=1.55), "deck night": dict(sky=3.0, lantern=3.3, town=1), "castle": dict(sky=1.9, sun=1.4, fire=2.0), "inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
+HIM = {"deck sunup": dict(sky=1.9, sun=1.4), "deck dusk": dict(sky=2.6, lantern=5.0, town=1), "supper": dict(candle=1.7, lamp=1.6), "council": dict(sky=1.55), "surgeon": dict(lantern=1.7, candle=1.7), "deck night": dict(sky=3.0, lantern=3.3, town=1), "castle": dict(sky=1.9, sun=1.4, fire=2.0), "inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
 BEYOND = {"castle": dict(sky=(.85, (1, 1, 1)), sun=(.75, (1, .92, .8)))}
 
 # How bright the harbour is through the glass.

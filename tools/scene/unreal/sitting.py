@@ -40,6 +40,7 @@ FLAMES = {"lantern": dict(up=1.128, roof=(.080, .055)), "candle": dict(up=.9015)
 ROOMS["deck"] = dict(floor=100, probe=("sky", "sun", "lantern", "town"), fov=30, wide=16 / 9)
 SUNUP = (.35, .86, -.36)        # which way the low sun goes over her deck: SUN of ../blender/shots/deck.py
 ROOMS["supper"] = dict(probe=("candle", "lamp"), fov=30, wide=16 / 9)
+ROOMS["surgeon"] = dict(probe=("lantern", "candle"), fov=30, wide=16 / 9)
 ROOMS["council"] = dict(probe=("sky",), fov=30, wide=16 / 9)
 ROOMS["castle"] = dict(probe=("sky", "sun", "fire"), beam=(-20, 17), opening=((-1.62, 5.05, .84), (-.62, 5.05, 2.20)), fov=30, wide=16 / 9)
 room = ROOMS[os.environ.get("ROOM", "flagship")]

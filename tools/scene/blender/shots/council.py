@@ -1,7 +1,7 @@
 """
 The council over the bay of Saint-Brieuc (docs/design/the-jersey-scenes.md), by grey morning light: the cabin of supper.py with the chart unrolled on the table, held down by the book
 of sailing directions, the lead with its line, and the dividers. Her cabin has no stern windows (../room.py): the day comes down by the skylight, and by the door behind the captain.
-State `breakfast`: plates, cups and the coffee-pot stand on it. State `cover`: the chart is rolled up on the far side as high as a man's wrists. State `off`: the dividers are in somebody's hand.
+State `breakfast`: plates, cups and the coffee-pot stand on it (`pot:x:y`: there). State `list:x:y:turn`: a folded paper. State `sleeves`: a man in blue sits at each side. State `cover`: the chart is rolled up on the far side as high as a man's wrists. State `off`: the dividers are in somebody's hand.
 """
 import os
 
@@ -55,7 +55,7 @@ def directions(at, turn):
     group(out, (*at, T + 0.003), (0, 0, turn), "directions")
 
 
-def breakfast():
+def breakfast(pot=(0.02, 1.36)):
     """Pewter and coffee on the bay of Saint-Brieuc, as there is no other table."""
     pew, coffee = supper.tin(0.32, 0.30), plain((0.012, 0.006, 0.003), 0.12); bacon, crumb = supper.meat("bacon", (0.17, 0.040, 0.020), (0.34, 0.19, 0.11), 60), supper.meat("biscuit", (0.30, 0.19, 0.085), (0.42, 0.29, 0.15), 40)
     H = T + 0.0045
@@ -66,7 +66,7 @@ def breakfast():
     for k, (x, y) in enumerate(((-0.17, 1.42), (0.22, 1.43), (0.50, 0.98))):
         lathe("cup", [(0, 0.004), (0.030, 0.004), (0.036, 0.03), (0.038, 0.072), (0.040, 0.074), (0.042, 0.072), (0.039, 0.03), (0.034, 0.0), (0, 0)], at=(x, y, H), mat=pew, seg=64); lathe("coffee", [(0, 0.054), (0.0365, 0.054)], at=(x, y, H), mat=coffee, seg=48)
         curve("ear", [(x + 0.039, y, H + 0.060), (x + 0.066, y + 0.004, H + 0.058), (x + 0.066, y + 0.004, H + 0.026), (x + 0.037, y, H + 0.018)], 0.0036, pew, res=8)
-    x, y = 0.02, 1.36
+    x, y = pot
     lathe("pot", [(0, 0), (0.058, 0), (0.062, 0.006), (0.060, 0.05), (0.047, 0.13), (0.043, 0.165), (0.047, 0.172), (0.044, 0.180), (0.028, 0.196), (0.008, 0.202), (0.010, 0.212), (0, 0.216)], at=(x, y, H), mat=pew, seg=96)
     curve("spout", [(x - 0.052, y - 0.02, H + 0.05), (x - 0.095, y - 0.04, H + 0.085), (x - 0.105, y - 0.045, H + 0.140), (x - 0.125, y - 0.052, H + 0.158)], 0.012, pew, radii=[1.5, 1.0, 0.7, 0.6], res=10)
     curve("handle", [(x + 0.044, y + 0.015, H + 0.150), (x + 0.110, y + 0.035, H + 0.150), (x + 0.112, y + 0.036, H + 0.070), (x + 0.056, y + 0.018, H + 0.045)], 0.0062, plain((0.05, 0.033, 0.018), 0.45), res=10)
@@ -78,7 +78,13 @@ def breakfast():
 def build(state, view):
     s = set(state); supper.company(s); supper.table(False)
     chart_sheet("chart", 1.12, 0.95, (0.0, 1.14, T + 0.002), 0.0, ROSE, curl=0.02)
-    if "breakfast" in s: breakfast()
+    if "breakfast" in s: breakfast(next((tuple(map(float, q.split(":")[1:])) for q in state if q.startswith("pot:")), (0.02, 1.36)))
+    for q in state:
+        if q.startswith("list:"):           # a folded paper under his hand, with names on it
+            x, y, t = map(float, q.split(":")[1:]); o = P.sheet("list", 0.155, 0.200, folds=(0.5,), mat=paper((0.70, 0.65, 0.52), 0.5), curl=0.004, seed=3.0); o.location, o.rotation_euler.z = (x, y, T + 0.007), t
+    if "sleeves" in s:                      # a man in blue at each side of him: the cabin is full
+        import hurt
+        for x, k, t in ((-0.66, 1, 0.3), (0.98, 3, -0.35)): hurt.person(("Ashby", "Penhallow")[k // 2], {**hurt.folk.POSES["sits"], "arm_l": ((0.20, 0.45, -0.85), (-0.45, 0.88, 0.0)), "arm_r": ((0.20, 0.45, -0.85), (-0.45, 0.88, 0.0))}, (x, 1.98), t, 0.55, wear=("coat",), tone={"coat": hurt.NAVY}, seed=k, ground=False)
     if "cover" in s: roll((0.0, 1.50, 0.0), 1.18, 0.038)
     directions((-0.66, 1.02), 0.22); lead((0.56, 1.02))
     br = oldbrass(0.7)

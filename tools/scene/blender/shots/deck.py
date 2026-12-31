@@ -265,6 +265,9 @@ def build(state, view):
     for q in lamps: lantern(q[:2])
     for q in state:
         if q.startswith("bag:"): k, *at = q.split(":")[1:]; bag(k, *map(float, at))
+    if s & {"lift", "tended"}:              # men who are only shapes, about those who are photographed: the night the hurt were brought off (hurt.py)
+        import hurt
+        hurt.lifting() if "lift" in s else hurt.tended()
     if "casks" in s: casks((2.2, -2.9))
     if "binnacle" in s: point("binnacle", (-8.45, 0.0, 1.78), 4.0, 0.03, "lantern")
     if s & {"morning"}:

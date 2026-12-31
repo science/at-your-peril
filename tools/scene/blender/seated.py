@@ -11,7 +11,7 @@ HIP = 0.55                                                          # how high h
 
 
 def sit(who, pose, at, turn, seen, down=0.0, bend=0.0):
-    f = os.path.expanduser(f"~/.local/opt/unreal/work/{who}-{pose}.npz")
+    f = f"{os.environ.get('WORK') or os.path.expanduser('~/.local/opt/unreal/work')}/{who}-{pose}.npz"
     if not os.path.exists(f):
         print("RENDERED without him: no", f); return
     import numpy as np

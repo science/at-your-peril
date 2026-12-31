@@ -9,6 +9,16 @@ FOLDER = "/Game/Looks"
 LOOKS = {
     # Hears you out.
     "plain": dict(head=(4, 2, 0), eyes=(0, 0), look=16, face=dict(browLateral=.10, eyeSquintInner=.12, mouthPressU=.08, mouthPressD=.08)),
+    # He does not agree, and is too polite to say how much: his chin down, his lower lip out, and he looks from under his brows.
+    "stubborn": dict(head=(6, 12, 3), eyes=(-2, -13), look=8, face=dict(browDown=.34, browLateral=.16, eyeSquintInner=.18, mouthLowerLipRollOut=.30, mouthPressU=.20, mouthPressD=.10, jawChinRaiseD=.42, jawChinRaiseU=.16, mouthCornerDepress=.22, jawClench=.25)),
+    # Tired, with a number to give: he looks straight at you, and there is no more in it than that.
+    "grave": dict(head=(3, 5, 1), eyes=(0, -4), look=6, face=dict(browRaiseIn=.14, browDown=.10, browLateral=.16, eyeSquintInner=.16, mouthPressU=.16, mouthPressD=.16, mouthCornerDepress=.10)),
+    # He looks up from his work under one brow.
+    "dry": dict(head=(5, 10, -4), eyes=(0, -11), look=9, face=dict(browRaiseOuterL=.44, browRaiseInL=.26, browDownR=.14, eyeSquintInner=.20, mouthPressU=.22, mouthPressD=.22, mouthCornerPullL=.16, mouthDimpleL=.24)),
+    # Hears nothing of what is said to him; he looks at what is under his hands.
+    "tends": dict(head=(0, 16, 4), eyes=(0, 16), look=0, face=dict(browDown=.22, browLateral=.14, eyeSquintInner=.22, eyeBlink=.10, mouthPressU=.14, mouthPressD=.14)),
+    # Asking, and he would go this minute.
+    "eager": dict(head=(2, 1, 2), eyes=(0, -2), look=12, face=dict(browRaiseIn=.34, browRaiseOuter=.40, eyeWiden=.26, eyeCheekRaise=.14, jawOpen=.12, mouthUpperLipRaise=.08, mouthCornerPull=.14, noseNostrilDilate=.2)),
     # The offer comes to him; or a kind word. Glad, and trying not to be seen to be.
     "glad": dict(head=(6, 3, -2), eyes=(0, 0), look=20, face=dict(browRaiseIn=.12, browRaiseOuter=.22, eyeCheekRaise=.42, eyeSquintInner=.18, mouthCornerPull=.34, mouthDimple=.30, mouthPressU=.22, mouthPressD=.22, noseNasolabialDeepen=.20)),
     # Ashamed of being glad, or caught in a doubt: he looks at the table.

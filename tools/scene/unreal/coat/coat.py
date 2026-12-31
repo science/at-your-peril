@@ -60,14 +60,17 @@ def cloth(n, rgb, rough=0.85):
 # fall: a collar that turns down, and of what; shut: buttoned to the throat; kerchief: knotted about the neck, of its own cloth; ease: cut for a stouter man, in centimetres.
 CUTS = {"lieutenant": dict(facing="white", edge="white"), "admiral": dict(lace=3, bullion=True), "captain": dict(bullion=True), "captain-stock": dict(bullion=True, stock=True),
         "civil": dict(button="horn", fall="blue"), "gentleman": dict(button="horn", fall="velvet", ease=0.7), "riding": dict(button="horn", fall="blue", shut=True),
-        "jacket": dict(button="horn", fall="blue", kerchief=True, ease=0.4), "gown": dict(button="horn", gown=True, shut=True)}
+        "jacket": dict(button="horn", fall="blue", kerchief=True, ease=0.4), "gown": dict(button="horn", gown=True, shut=True),
+        "shirt": dict(button="horn", fall="linen", shut=True, shirt=True, ease=1.3)}      # a man at work in his shirt, the sleeves of it turned up above the elbow and his forearms bare
 CUT = CUTS[rank]
 CLOAK = os.environ.get("CLOAK") == "1"
 if CLOAK: made_for += "-cloak"
 BLUE, WHITE, LINEN, GILT = cloth("blue", (0.012, 0.018, 0.045)), cloth("white", (0.62, 0.59, 0.51)), cloth("linen", (0.78, 0.76, 0.71)), cloth("gilt", (0.83, 0.58, 0.22), 0.32)
 HORN, VELVET, STOCK, KERCHIEF, WOOL = cloth("horn", (0.03, 0.022, 0.016), 0.4), cloth("velvet", (0.035, 0.022, 0.014)), cloth("stock", (0.008, 0.008, 0.009), 0.6), cloth("kerchief", (0.30, 0.03, 0.02)), cloth("cloak", (0.05, 0.03, 0.02))
 BREECHES = WHITE if rank.split("-")[0] in ("lieutenant", "admiral", "captain") else cloth("breeches", (0.08, 0.066, 0.05))      # an officer's are white as his waistcoat; a landsman's of darker stuff
-NAMED = {"white": WHITE, "blue": BLUE, "velvet": VELVET, "horn": HORN, "gilt": GILT}
+if CUT.get("shirt"): BLUE = LINEN
+STEEL = cloth("steel", (0.40, 0.40, 0.41), 0.35)
+NAMED = {"white": WHITE, "blue": BLUE, "linen": LINEN, "velvet": VELVET, "horn": HORN, "gilt": GILT}
 CUT_HAT = cloth("felt", (0.012, 0.011, 0.010), 0.9)
 AT_NECK = KERCHIEF if CUT.get("kerchief") else STOCK if CUT.get("stock") else LINEN
 
@@ -141,6 +144,26 @@ POSES = {
     # presses the hilt down, so that the scabbard stands out behind him. `room`: these ways are the room's, for he is leaned forward afterwards by KNEEL.
     "standing-kneels": {"r": dict(upper=(0.14, 0.77, -0.62), fore=(-0.27, 0.83, 0.48), lie=30, wrist=20, curl=(16, 22, 14), first=(10, 16, 9), thumb=(2, 10), room=True, free=True),
                         "l": dict(upper=(0.42, -0.70, -0.48), fore=(-0.16, -0.22, -0.96), lie=60, curl=(46, 54, 28), first=(38, 46, 20), thumb=(10, 20), room=True, free=True)},
+    # He has come out of turn to say something (`kergoat-news`): his wet hat in his left hand, the right open and a little out. And she rolls her sleeve up as she looks about her.
+    "standing-news": {"r": dict(upper=(0.34, 0.26, -0.90), fore=(0.26, 0.90, -0.16), lie=140, curl=(12, 18, 11), first=(4, 10, 6), thumb=(-4, 4), free=True),
+                      "l": dict(upper=(0.30, 0.20, -0.93), fore=(-0.36, 0.88, -0.22), lie=100, curl=(38, 44, 24), first=(32, 38, 18), thumb=(12, 22), free=True)},
+    "standing-rolls": {"r": dict(upper=(0.26, 0.40, -0.88), fore=(-0.86, 0.50, 0.12), lie=20, curl=(34, 40, 22), first=(26, 34, 16), thumb=(12, 22), free=True),
+                       "l": dict(upper=(0.24, 0.24, -0.94), fore=(-0.40, 0.90, 0.16), lie=60, curl=(26, 32, 18), first=(18, 26, 14), thumb=(6, 14), free=True)},
+    # On one knee by a man who lies there, as at the carronade but with no sword: two fingers on his wrist, the other hand beside him.
+    "standing-tends": {"r": dict(upper=(0.20, 0.60, -0.77), fore=(-0.24, 0.72, -0.65), lie=20, curl=(24, 30, 18), first=(6, 14, 8), thumb=(6, 14), room=True, free=True),
+                       "l": dict(upper=(0.20, 0.52, -0.83), fore=(-0.16, 0.66, -0.73), lie=30, curl=(20, 26, 15), first=(12, 18, 10), thumb=(4, 12), room=True, free=True)},
+    # Both hands about a tin cup before him, for the warmth. And bent over a man on the table (`bend` 30, as `stooping`), both hands at one arm of his.
+    "cup": {"r": dict(upper=(0.26, 0.46, -0.85), fore=(-0.50, 0.86, 0.0), lie=66, curl=(34, 40, 22), first=(26, 34, 16), thumb=(10, 20)),
+            "l": dict(upper=(0.26, 0.46, -0.85), fore=(-0.50, 0.86, 0.0), lie=66, curl=(36, 42, 23), first=(28, 36, 17), thumb=(10, 20))},
+    # At breakfast: he wipes a small knife clean on his napkin, as he would an instrument; he turns a crust over and over; two fingers mark a place on the chart.
+    "wiping": {"r": dict(upper=(0.26, 0.42, -0.87), fore=(-0.56, 0.80, 0.22), lie=58, curl=(40, 46, 26), first=(18, 26, 14), thumb=(12, 20), free=True),
+               "l": dict(upper=(0.26, 0.42, -0.87), fore=(-0.58, 0.80, 0.16), lie=44, curl=(42, 48, 26), first=(34, 42, 20), thumb=(16, 26), free=True)},
+    "crust": {"r": dict(upper=(0.26, 0.40, -0.88), fore=(-0.54, 0.84, 0.0), lie=60, curl=(38, 44, 24), first=(26, 34, 16), thumb=(14, 24)),
+              "l": dict(upper=(0.26, 0.36, -0.90), fore=(-0.62, 0.78, 0.0), lie=14, curl=(18, 22, 12), first=(12, 18, 10), thumb=(4, 12))},
+    "points": {"r": dict(upper=(0.24, 0.50, -0.83), fore=(-0.36, 0.93, 0.0), lie=30, curl=(52, 60, 30), first=(4, 10, 6), thumb=(16, 28), on=80.0),
+               "l": dict(upper=(0.34, 0.50, -0.80), fore=(-0.24, 0.97, 0.0), lie=4, wrist=8, curl=(4, 7, 5), first=(1, 5, 3), thumb=(-4, 4), on=81.5)},
+    "tying": {"r": dict(upper=(0.20, 0.62, -0.76), fore=(-0.30, 0.94, 0.12), lie=48, curl=(36, 42, 24), first=(24, 32, 16), thumb=(12, 24), free=True),
+              "l": dict(upper=(0.20, 0.56, -0.80), fore=(-0.34, 0.93, 0.06), lie=36, curl=(32, 38, 22), first=(20, 28, 14), thumb=(10, 20), free=True)},
     "standing-hail": {"r": dict(upper=(0.30, 0.34, -0.89), fore=(0.20, 0.92, 0.10), lie=150, curl=(8, 12, 8), first=(2, 6, 4), thumb=(-6, 2), free=True),
                       "l": dict(upper=(0.18, 0.02, -0.98), fore=(0.0, 0.26, -0.96), lie=80, curl=(20, 26, 15), first=(14, 20, 10), thumb=(4, 10), free=True)},
 }
@@ -152,8 +175,9 @@ def leaned(v):
 def in_room(x, y, z):
     """A place by the deck (he looks along -y), as it is on him before he is leaned and let down."""
     b = math.radians(KNEEL["bend"]); z += KNEEL["drop"] - 55; return (x, y * math.cos(b) + z * math.sin(b), -y * math.sin(b) + z * math.cos(b) + 55 + RISE)
-for q in POSES["standing-kneels"].values(): q["upper"], q["fore"] = leaned(q["upper"]), leaned(q["fore"])
-KNEELS = pose == "standing-kneels"
+for n_ in ("standing-kneels", "standing-tends"):
+    for q in POSES[n_].values(): q["upper"], q["fore"] = leaned(q["upper"]), leaned(q["fore"])
+KNEELS = pose in ("standing-kneels", "standing-tends")
 if CLOAK: POSES["standing"] = {k: dict(upper=(0.20, 0.10, -0.97), fore=(0.04, 0.22, -0.97), lie=80, curl=(20, 24, 14), first=(14, 20, 10), thumb=(4, 10), on=80.0) for k in "rl"}      # under it his arms hang
 from mathutils import Quaternion
 
@@ -258,7 +282,7 @@ for v in vs:
     is_hand = False
     if w:
         c = J["hand_" + ("l" if s > 0 else "r")]
-        is_hand = bool(arms) and (v - b).dot((c - b).normalized()) > (c - b).length - 3
+        is_hand = bool(arms) and ((v - b).dot((c - b).normalized()) > (c - b).length - 3 if not CUT.get("shirt") else along > (b - a).length - 7)      # in a shirt with its sleeves turned up, his forearms too
         core = a + (b - a).normalized() * along                     # the coats of the time sat close on the arm: his is drawn in towards its bone
         if BEFORE:                                                  # where this would be if his arm hung
             q = core + (v - core) * (1 - 0.20 * w); hangs.append(a + Matrix.Rotation(s * DOWN * w, 3, "Y") @ (q - a))
@@ -345,8 +369,9 @@ def coat_is(p):
     if not BEFORE and p.y < J["spine_05"].y - 17 and any((p - A.C).dot((A.C - A.B).normalized()) > -2.5 and (p - A.C).length < 26 for A in arms.values()): return False
     if STANDS and not BEFORE and p.y > 13.5 and any((p - A.C).length < 24 and (p - A.C).dot((A.C - A.B).normalized()) > -2.5 for A in arms.values()): return False
     if STANDS and p.z < 145 and abs(p.x) > 17.5 - 3.4 * ease(145, 141, p.z): return False      # his sleeves are made apart: so near his back they would be torn off it; and his sides (`side`, below)
+    if CUT.get("shirt") and any(-1 < (p - A.B).dot((A.C - A.B).normalized()) < A.lb + 20 and (p - A.B).cross((A.C - A.B).normalized()).length < 9.5 for A in (arms.values() if not BEFORE else ())): return False      # and no rag of it below the roll
     arm = sleeve(p)
-    if arm and (arm[0] > 12 or abs(p.x) > 19): return arm[0] < arm[1] - 2.5
+    if arm and (arm[0] > 12 or abs(p.x) > 19): return arm[0] < (arm[1] - 2.5 if not CUT.get("shirt") else (J["lowerarm_l"] - J["upperarm_l"]).length - 5)
     if p.z < 90 or (p.y < J["spine_05"].y and abs(p.x) < opening(p.z)): return False
     return not (ring(p) < (8.6 if CUT.get("shut") else 9.4) and p.z > (152.5 if CUT.get("shut") else 148)) and p.z < 168
 
@@ -430,10 +455,21 @@ if MADE_FOOT:
 coat_whole = BVHTree.FromPolygons([v.co.copy() for v in coat.data.vertices], [list(p.vertices) for p in coat.data.polygons])
 FACING = NAMED[CUT.get("facing", "blue")]
 TOP, FOOT = 155.6, 112.0 + HIGHER
-if CUT.get("shut") and not CUT.get("gown"):                          # one row of buttons down the middle, the left front lapped over the right
+if CUT.get("shut") and not CUT.get("gown") and not CUT.get("shirt"):                          # one row of buttons down the middle, the left front lapped over the right
     rows = soft([[front(coat_all, -1.6 + 3.4 * j / 9, 153.5 - (41 - HIGHER) * i / 40, 0.5 + 0.12 * math.sin(i * 0.9)) or Vector((0, -12, 150)) for j in range(10)] for i in range(41)])
     strip("lap", rows, BLUE, 0.4)
     for k in range(8): button(f"front{k}", rows[1 + 5 * k][5] + Vector((0, -0.35, 0)), Vector((0, -1, 0.08)), 0.95)
+if CUT.get("shirt"):                                                # a surgeon's apron over it, hung from the neck, for the shirt's own breast is the dummy's too closely
+    xs, zs = [[(j / 30 - 1) * (9.5 + 3.0 * ease(155, 141, 156 - 55 * i / 45)) for j in range(61)] for i in range(46)], [156 - (55 - HIGHER) * i / 45 for i in range(46)]
+    ys = np.array([[(front(coat_all, xs[i][j], zs[i], 0.8) or Vector((0, 99, 0))).y for j in range(61)] for i in range(46)]); ys[ys > 50] = np.nan; ys = np.where(np.isnan(ys), np.nanmedian(ys, 1)[:, None], ys)
+    for times, how in ((3, "over"), (30, "soft")):                  # over the highest of what is under it, and then drawn smooth
+        for _ in range(times): e = np.pad(ys, 1, "edge"); n4 = (e[:-2, 1:-1], e[2:, 1:-1], e[1:-1, :-2], e[1:-1, 2:]); ys = np.minimum.reduce([ys, *n4]) if how == "over" else (4 * ys + sum(n4)) / 8
+    rows = []
+    for i in range(46):
+        h = i / 45; row = []
+        for j in range(61): u = j / 30 - 1; row.append(Vector((xs[i][j], ys[i][j] - 0.3 - 0.8 * h - (0.5 + 0.8 * h) * (0.5 + noise.noise(Vector((u * 5.5, h * 1.5, 4)))) + 2.4 * ease(0.78, 1.0, abs(u)) + 1.3 * math.exp(-(u * 14) ** 2) * ease(0.40, 0.05, h), zs[i])))
+        rows.append(row)
+    strip("breast", rows, LINEN, 0.3)
 for s in () if CUT.get("shut") else (1, -1):
     rows, ups = [], 34
     for i in range(ups):
@@ -604,8 +640,14 @@ def cuff(A, k):
     strip(f"wrist{k}", [[p + (A.C - p).normalized() * (1.0 - i / 15) for p in r] for i, r in enumerate(tube(-4.0, 1.4, -0.45, 16, 0.25, 0.28, skin))], LINEN, 0.12, closed=True)
 
 
-for s, A in arms.items(): cuff(A, s)
-for k in range(6):                                                  # the waistcoat's own buttons
+def turned_up(A, k):
+    """The shirt's sleeve turned up on itself above the elbow: a thick soft roll."""
+    d = (A.B - A.a).normalized(); c = A.a + d * (A.la - 6); e1 = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((0, 1, 0))).normalized(); e2 = d.cross(e1)
+    strip(f"roll{k}", [[c + d * (2.6 * math.sin(q) + 0.35 * noise.noise(Vector((math.cos(t) * 2, math.sin(t) * 2, k)))) + (e1 * math.cos(t) + e2 * math.sin(t)) * (6.0 + 0.95 * math.cos(q) + 0.35 * noise.noise(Vector((math.cos(t) * 3 + q, math.sin(t) * 3, 5 + k)))) for t in np.linspace(0, 2 * math.pi, 40, endpoint=False)] for q in np.linspace(-math.pi, math.pi, 14)], LINEN, 0.12, closed=True)
+
+
+for s, A in arms.items(): turned_up(A, s) if CUT.get("shirt") else cuff(A, s)
+for k in range(0 if CUT.get("shirt") else 6):                       # the waistcoat's own buttons
     z = 140 - 5.6 * k
     p = front(vest_all, 0.5, z, 0.1)
     if p is not None: button(f"vest{k}", p, Vector((0, -1, 0.05)), 0.72)
@@ -636,6 +678,20 @@ if pose == "writing":                                               # the pen: i
     strip("pen", rows, LINEN, 0.02, closed=True)
     for q, wide in ((1, 1.25), (-1, 0.75)):
         strip(f"feather{q}", [[point + lie * 23 * h + Vector((-1.6, 0.6, -0.5)) * h * h + aside * q * wide * u * (ease(0.36, 0.5, h) * (1 - ease(0.86, 1.0, h) * 0.8)) + lie * 1.1 * u + lie.cross(aside) * 0.25 * u * u for u in np.linspace(0, 1, 6)] for h in np.linspace(0.36, 0.985, 50)], LINEN, 0.02)
+def turned(n, c, up, line, mat, seg=48):
+    """Something round, held at `c` and standing along `up`: `line` is its half-width at each height, from the foot."""
+    e1 = up.cross(Vector((0, 1, 0.1))).normalized(); e2 = up.cross(e1); strip(n, [[c + up * h + (e1 * math.cos(q) + e2 * math.sin(q)) * w for q in np.linspace(0, 2 * math.pi, seg, endpoint=False)] for w, h in line], mat, 0.02, closed=True)
+
+
+HELD = lambda k, *names: sum((arms[1 if k == "l" else -1].at(J[f"{n}_{k}"]) for n in names), Vector()) / len(names) if arms else None
+if pose == "cup":                                                   # a tin cup between his two hands, its rim a finger's breadth above them
+    c = (HELD("l", "middle_02", "thumb_03") + HELD("r", "middle_02", "thumb_03")) / 2; turned("tincup", Vector((c.x, c.y, BOARD + 0.5)), Vector((0, 0, 1)), [(0.1, 0.0), (3.7, 0.0), (3.9, 0.3), (3.9, 9.2), (4.1, 9.5), (3.9, 9.7), (3.7, 9.4), (3.7, 7.6), (0.1, 7.6)], STEEL)
+if pose == "wiping":                                                # the knife in his right hand, its blade drawn through the napkin in his left
+    a, b = HELD("r", "index_02", "thumb_03"), HELD("l", "index_02", "thumb_03"); d = (b - a).normalized(); up_ = d.cross(Vector((0, 1, 0))).normalized(); deep = d.cross(up_)
+    for n, h0, h1, w, t, mat in (("haft", -7.5, 2.0, 0.85, 0.55, HORN), ("blade", 1.8, 13.5, 0.75, 0.10, STEEL)): strip(n, [[a + d * (h0 + (h1 - h0) * h) + up_ * math.cos(q) * w * (1 if n == "haft" or h < 0.7 else 1 - ((h - 0.7) / 0.31) ** 2) + deep * math.sin(q) * t for q in np.linspace(0, 2 * math.pi, 14, endpoint=False)] for h in np.linspace(0, 1, 24)], mat, 0.02, closed=True)
+    strip("napkin", [[b + Vector(((u - 0.5) * 9 * (0.35 + 0.65 * h) + 1.6 * noise.noise(Vector((u * 3, h * 2, 1))), -1.5 + 2.6 * noise.noise(Vector((u * 5, h * 1.5, 7))), 2.2 - 15 * h)) for u in np.linspace(0, 1, 40)] for h in np.linspace(0, 1, 40)], LINEN, 0.05)
+if pose == "crust":                                                 # the end of a loaf
+    c = HELD("r", "index_03", "thumb_03") + Vector((0, -0.6, -0.4)); turned("crust", c - Vector((2.6, 0, 0)), Vector((0.94, -0.2, 0.28)).normalized(), [(0.1 if h in (0, 1) else (2.5 + 0.35 * noise.noise(Vector((h * 4, 2, 2)))) * math.sin(math.pi * (0.10 + 0.72 * h)) ** 0.6, 6.2 * h) for h in np.linspace(0, 1, 16)], HORN)
 if pose == "measuring":                                             # a pair of brass dividers, by the joint between his finger and thumb, and their points on the chart
     A = arms[-1]; grip = (A.at(J["thumb_03_r"]) + A.at(J["index_03_r"])) / 2 + Vector((0, -0.8, 0.2)); top_ = grip + Vector((0.3, 0.6, 2.6))
     for q in (-1, 1):
@@ -651,7 +707,7 @@ if pose in ("standing-sword", "standing-lays", "standing-kneels"):              
 if pose == "standing-holds":                                        # the small leather bag that he will not put down
     c = sum((A.C for A in arms.values()), Vector()) / 2 + Vector((0, 3.0, 1.0)); pw = lambda x: math.copysign(abs(x) ** 0.45, x)
     strip("bag", [[c + Vector((13.0 * pw(math.cos(b_)) * pw(math.cos(a_)), 4.4 * pw(math.cos(b_)) * pw(math.sin(a_)), 9.5 * pw(math.sin(b_)))) + Vector((0, 0, 0.5 * noise.noise(Vector((a_, b_ * 2, 1))))) for a_ in np.linspace(0, 2 * math.pi, 48, endpoint=False)] for b_ in np.linspace(-1.56, 1.56, 24)], HORN, 0.1, closed=True)
-if pose == "standing-rail":                                         # his round hat, held by the brim, the crown away from him
+if pose in ("standing-rail", "standing-news"):                                         # his round hat, held by the brim, the crown away from him
     A = arms[1]; palm_ = (A.at(J["thumb_03_l"]) + A.at(J["middle_03_l"])) / 2; out_ = Vector((-0.10, -0.80, 0.35)).normalized(); e1 = out_.cross(Vector((0, 0, 1))).normalized(); e2 = e1.cross(out_); c = palm_ + (Vector((-15.0, 0, -4.0)) - out_ * Vector((-15.0, 0, -4.0)).dot(out_))
     strip("hat", [[c + (e1 * math.cos(q) * 0.94 + e2 * math.sin(q) * 1.06) * r * 0.92 + out_ * (h + (1.6 * math.cos(q) ** 2 if r > 12 else 0)) for q in np.linspace(0, 2 * math.pi, 64, endpoint=False)] for r, h in ((0.2, 11.2), (6.0, 11.4), (8.2, 11.0), (8.9, 9.8), (8.7, 5.0), (8.9, 1.0), (9.6, 0.2), (12.5, 0.0), (16.6, 0.3))], CUT_HAT, 0.35, closed=True)
 made = {}
@@ -689,7 +745,7 @@ if arms:
             a, b_, c_ = A.a, A.B, A.C; F = (c_ - b_).normalized()
             top_ = lambda x: max((v.co.z for v in coat.data.vertices if abs(v.co.x * s - x) < 0.8), default=a.z + 6)      # as high as the coat's own shoulder there, and just over it past the seam
             q_, t_ = abs(a.x), top_(abs(a.x) - 1.0)                    # its head is a dome, for a limb's rings lie flat: it has to come down from the shoulder
-            arm_ = limb(f"sleeve{s}", [(Vector((s * (q_ - 1.8), a.y, t_ + 0.35)), 1.2, 1.3), (Vector((s * (q_ - 1.4), a.y, t_ - 0.9)), 4.6, 5.0), (Vector((s * (q_ - 0.8), a.y, t_ - 3.6)), 6.9, 7.4), (Vector((s * (q_ + 0.4), a.y, t_ - 8.5)), 7.4, 8.0), (a.lerp(b_, 0.5), 6.6, 7.2), (b_ - (b_ - a).normalized() * 3, 6.0, 6.6), (b_ + F * 4, 5.8, 6.4), (b_.lerp(c_, 0.6), 5.2, 5.6), (c_ - F * 3.0, 4.7, 5.0)], BLUE)
+            arm_ = limb(f"sleeve{s}", [(Vector((s * (q_ - 1.8), a.y, t_ + 0.35)), 1.2, 1.3), (Vector((s * (q_ - 1.4), a.y, t_ - 0.9)), 4.6, 5.0), (Vector((s * (q_ - 0.8), a.y, t_ - 3.6)), 6.9, 7.4), (Vector((s * (q_ + 0.4), a.y, t_ - 8.5)), 7.4, 8.0), (a.lerp(b_, 0.5), 6.6, 7.2), *([(b_ - (b_ - a).normalized() * 6, 6.3, 6.8)] if CUT.get("shirt") else [(b_ - (b_ - a).normalized() * 3, 6.0, 6.6), (b_ + F * 4, 5.8, 6.4), (b_.lerp(c_, 0.6), 5.2, 5.6), (c_ - F * 3.0, 4.7, 5.0)])], BLUE)
             # Under the arm, where the trunk was cut from the arm it hung in one skin with, a side is let in, just within the coat's own line: one saw the shirt or the lining through the hole.
             rows, mid_ = [], J["spine_05"].y - 1.0
             for i in range(44):
@@ -732,6 +788,7 @@ if arms:
             if s < 0: sewn([bpy.data.objects[q] for q in ("hips", "thigh1", "thigh-1")], 40)
             if KNEELS: limb(f"shin{s}", [(K(16, -69, 47), 5.6, 6.0), (K(16, -66.5, 35), 5.6, 6.6), (K(16, -64, 20), 4.2, 4.8), (K(16, -62, 5), 3.6, 4.2)] if s > 0 else [(K(-11, -46, 7.5), 5.6, 6.0), (K(-11, -34, 8.5), 5.6, 6.4), (K(-11, -18, 9.0), 4.4, 4.8), (K(-11, 0, 11.5), 3.6, 4.2)], BREECHES)
             else: limb(f"shin{s}", [((s * 10.5, -1, 50 + up), 5.6, 6.0), ((s * 11, 1, 36 + up), 5.6, 6.6), ((s * 11.5, 2, 20 + up), 4.2, 4.8), ((s * 12, 2, 4 + up), 3.6, 4.2)], BREECHES)      # worsted, of the breeches' colour: linen burned in the light of a lantern on the deck
+            if CUT.get("shirt"): continue                             # tucked in: nothing hangs
             # The skirts, from the waist to the knee, hanging in their pleats from the two buttons at his back, and open between them.
             rows = []
             for i in range(28):
@@ -744,7 +801,7 @@ if arms:
                 rows.append(row)
             strip(f"skirt{s}", rows, BLUE, 0.45)
             button(f"hip{s}", Vector((s * 5.5, 14.6, 95.5 + up)), Vector((s * 0.2, 1, 0)), 1.1)
-    for s in () if STANDS or pose == "stooping" else (1, -1):
+    for s in () if STANDS or pose in ("stooping", "tying") else (1, -1):
         limb(f"thigh{s}", [((s * 8, 4, 57 + up), 9.5, 8.5), ((s * 9.5, -14, 58 + up), 9.2, 8.0), ((s * 11, -30, 57 + up), 8.0, 7.2), ((s * 12, -43, 54.5 + up), 6.8, 6.6), ((s * 12, -48.5, 47 + up), 6.0, 6.0), ((s * 12, -48, 40 + up), 5.4, 5.6)], WHITE)
         limb(f"shin{s}", [((s * 12, -48.2, 42 + up), 5.0, 5.2), ((s * 12, -46, 32 + up), 5.4, 6.0), ((s * 12, -45, 20 + up), 4.4, 4.8), ((s * 12, -45, 6 + up), 3.4, 3.9)], LINEN)
 
@@ -845,7 +902,7 @@ if CLOAK:
         hood.append(line)
     hood = [[hood[i][j] for i in range(26)] for j in range(120)]
     strip("hood", hood, WOOL, 0.3, closed=True)
-for m in dict.fromkeys((BREECHES, BLUE, WHITE, LINEN, GILT, SKIN, HORN, CUT_HAT, VELVET, STOCK, KERCHIEF, WOOL)):
+for m in dict.fromkeys((BREECHES, BLUE, WHITE, LINEN, GILT, STEEL, SKIN, HORN, CUT_HAT, VELVET, STOCK, KERCHIEF, WOOL)):
     parts = [o for o in bpy.data.objects if o.type == "MESH" and o is not face and o.data.materials and o.data.materials[0] == m]
     if not parts: continue
     bpy.ops.object.select_all(action="DESELECT")
@@ -873,7 +930,7 @@ bpy.ops.export_scene.fbx(filepath=f"{WORK}/{made_for}-coat.fbx", use_selection=T
 
 if arms:                                                            # and his whole shape, to shade the table he sits at (../../blender/shots/flagship.py)
     save = {"lift": SEAT}
-    for part, objs in (("dark", [made[k] for k in ("blue", "cloak", "velvet", "stock", "breeches", "horn", "felt") if k in made]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [face] + [made[k] for k in ("hand",) if k in made])):
+    for part, objs in (("dark", [made[k] for k in ("blue", "cloak", "velvet", "stock", "breeches", "horn", "felt") if k in made]), ("light", [made[k] for k in ("white", "linen", "gilt", "steel") if k in made]), ("skin", [face] + [made[k] for k in ("hand",) if k in made])):
         v_, f_, n_ = [], [], 0
         for o in objs:
             v_ += [tuple(v.co) for v in o.data.vertices]

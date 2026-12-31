@@ -1,5 +1,5 @@
 {
- "_": "Who is who for the night's runner (night.py): the figure's name in ../unreal/people.py; `who` in ../cards.json; the cut of his clothes (CUTS in ../unreal/coat/coat.py); his approved painted portrait in raw/jersey/painted. A figure made for a new person has a new name and a line here; `portrait` is written in when his is approved, and until then the night has one painted first.",
+ "_": "Who is who for the night's runner (night.py): the figure's name in ../unreal/people.py; `who` in ../cards.json; the cut of his clothes (CUTS in ../unreal/coat/coat.py), and `cuts` where a posture has another; his approved painted portrait in raw/jersey/painted. A figure made for a new person has a new name and a line here; `portrait` is written in when his is approved, and until then the night has one painted first.",
  "Ashby": {"who": "ashby", "cut": "lieutenant", "portrait": "ashby-evening.b"},
  "Lisle": {"who": "lisle", "cut": "lieutenant", "portrait": "face-lisle"},
  "PrinceThree": {"who": "dauvergne", "cut": "captain", "portrait": "face-dauvergne.b"},
@@ -9,5 +9,10 @@
  "Corlay": {"who": "corlay", "cut": "gown", "portrait": "face-corlay.c"},
  "Renouf": {"who": "renouf", "cut": "jacket", "portrait": "face-renouf.b"},
  "Penhallow": {"who": "penhallow", "cut": "civil", "portrait": "face-penhallow.d"},
- "Carrow": {"who": "carrow", "cut": "admiral", "portrait": null}
+ "Carrow": {"who": "carrow", "cut": "admiral", "portrait": null},
+ "Rennie": {"who": "rennie", "cut": "civil", "cuts": {"tying": "shirt"}, "portrait": null},
+ "Kergoat": {"who": "kergoat", "cut": "riding", "portrait": null},
+ "KergoatShaved": {"who": "kergoat-shaved", "cut": "riding", "portrait": null},
+ "Doctor": {"who": "doctor", "cut": "shirt", "portrait": null},
+ "SisterElder": {"who": "sister-elder", "cut": "gown", "portrait": null}
 }

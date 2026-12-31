@@ -45,10 +45,11 @@ class Place:
 
 def table(path, name):
     """The keys of a table of a script that cannot be run here (it wants Unreal), or the whole of it if it is plain."""
-    for n in ast.parse(open(path).read()).body:
-        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == name:
+    body = [n for n in ast.parse(open(path).read()).body if isinstance(n, ast.Assign)]
+    for n in body:
+        if getattr(n.targets[0], "id", "") == name:
             try: return ast.literal_eval(n.value)
-            except ValueError: return {k.value: None for k in n.value.keys if isinstance(k, ast.Constant)}
+            except ValueError: return {**{k.value: None for k in n.value.keys if isinstance(k, ast.Constant)}, **{t.slice.value: None for m in body for t in m.targets if isinstance(t, ast.Subscript) and getattr(t.value, "id", "") == name and isinstance(t.slice, ast.Constant)}}      # and those written in below it
     raise KeyError(name)
 
 
@@ -76,6 +77,7 @@ def read_list(path):
 
 
 def men_of(shot): return [{**shot, **m} for m in shot.get("men", [shot]) if m.get("man")]
+def cut_of(who, pose): return who.get("cuts", {}).get(pose, who["cut"])      # a surgeon has his coat off when he works
 def layer(name, shot, m): return f"{name}.{m['man']}" if "men" in shot else name
 def probe_of(room, m): return "probe-%s-%d-%d-%d" % (room, *(round(100 * v) for v in (*m["him"][:2], m.get("face", 1.25)))) + m.get("probe", "")      # as shoot.py names it
 
@@ -167,7 +169,7 @@ def stages(night, book, p, w):
         if how == "scene": s = {"room": more.get("set", "week")}
         if s is None: held[n] = "it has no shot in shots.json: its camera and its people are to be written first"; continue
         if how in ("people", "blocks") and s["room"] not in book.lights: held[n] = f"the room {s['room']} is not lit by its own probe: not a room the night can photograph"; continue
-        men = men_of(s); bad = [m["pose"] for m in men if m["pose"] and m["pose"] not in book.poses] + [f"no line for {m['man']} in night/cast.json" for m in men if m["man"] not in cast] + [f"no cut {cast[m['man']]['cut']}" for m in men if m["man"] in cast and cast[m["man"]]["cut"] not in book.cuts]
+        men = men_of(s); bad = [m["pose"] for m in men if m["pose"] and m["pose"] not in book.poses] + [f"no line for {m['man']} in night/cast.json" for m in men if m["man"] not in cast] + [f"no cut {cut_of(cast[m['man']], m['pose'])}" for m in men if m["man"] in cast and cut_of(cast[m["man"]], m["pose"]) not in book.cuts]
         if bad: held[n] = "not known: " + ", ".join(bad); continue
         if not n.startswith("face-") and n not in book.cards["pictures"] and not more.get("seen"): held[n] = "it has no card in cards.json, and no `seen` in the list: the paint could not be told what it is"; continue
         if "drop" in [w.verdict(s_, n)[1] for s_ in STOPS]: held[n] = "dropped by the eye"; continue
@@ -211,7 +213,7 @@ def stages(night, book, p, w):
         for m in men: coats.setdefault((m["man"], m["pose"]), []).append(n); [worns.setdefault((m["man"], x), []).append(n) for x in wears(m) if how != "blocks"]
     for (who, pose), ns in coats.items():
         env = {"WORK": p.work, **({"POSE": pose.removesuffix("-cloak")} if pose else {}), **({"CLOAK": "1"} if (pose or "").endswith("-cloak") else {})}; stem = f"{p.work}/{who}-{pose}"
-        todo.append(Stage("coat", f"{who} {pose or 'for his portrait'}", "cpu", 1.6, 3000, [coat(who, pose)] + ([stem + ".npz", stem + ".json"] if pose else []), [f"{p.work}/{who}-joints.json"], [wrap(p, "cpu", 1500, 3, f"blender: a coat for {who}", [BLENDER, "-b", "--factory-startup", "-t", "4", "-P", "coat/coat.py", "--", who, cast[who]["cut"]], env)], ns, "tries"))
+        todo.append(Stage("coat", f"{who} {pose or 'for his portrait'}", "cpu", 1.6, 3000, [coat(who, pose)] + ([stem + ".npz", stem + ".json"] if pose else []), [f"{p.work}/{who}-joints.json"], [wrap(p, "cpu", 1500, 3, f"blender: a coat for {who}", [BLENDER, "-b", "--factory-startup", "-t", "4", "-P", "coat/coat.py", "--", who, cut_of(cast[who], pose)], env)], ns, "tries"))
     for (who, x), ns in worns.items():
         todo.append(Stage("worn", f"{who} {x}", "cpu", .5, 3000, [f"{p.work}/{who}-{x}-coat.fbx"], [f"{p.work}/{who}-joints.json"], [wrap(p, "cpu", 1500, 3, f"blender: {x} for {who}", [BLENDER, "-b", "--factory-startup", "-t", "4", "-P", "coat/worn.py", "--", who, x], {"WORK": p.work})], ns, "tries"))
 
