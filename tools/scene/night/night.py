@@ -177,6 +177,7 @@ class Runner:
         for n, why in held.items(): self.tell(n, why)
         if stop and not self.busy: self.say(f"stopped by {stop}"); return False
         can = [s for s in plan.ready(todo, w) if s.key not in keys]; kept = []
+        heavy = [b[0] for b in self.busy.values() if b[0].mb > 1000]; first = any(s.kind == "film" for s in heavy) or any(s.kind == "film" and not self.barred(s) for s in can)      # the figures for film want nearly all the memory there is
         for s in [] if stop else list(can):
             if s.kind == "words": self.say(f"words written for {write_words(self.n, w, *s.run[0])}"); return True
             why = self.why(s, self.n.p.raw, "card" in self.busy, self.now()) if s.lane not in self.busy else []
@@ -184,6 +185,7 @@ class Runner:
             if self.processor and s.lane != "cpu": why, _ = ["only the processor is used in this run"], can.remove(s)
             elif self.now() + s.minutes * 60 > self.until: why, _ = [f"would end after {clock(self.until)}"], can.remove(s)
             elif s.lane == "paint" and self.n.spent() + s.cost > self.money: why, _ = [f"the night's money is at its end (${self.n.spent():.2f} of ${self.money:.2f})"], can.remove(s)
+            if first and s in can and s.mb > 1000 and (s.kind != "film" or heavy): why = ["what is running ends first"] if s.kind == "film" else ["the figures for film go first"]
             if s.lane not in self.busy and not why: self.begin(s); can.remove(s)
             elif why: kept.append(s); self.tell(s.key, "waits: " + "; ".join(why))
         running = [b[0] for b in self.busy.values()]; new = due(look, self.n.shown, todo, can, running)
@@ -192,6 +194,10 @@ class Runner:
         if not self.busy and not can and not stop and not new:
             if self.now() > self.until or not any(waits.values()): self.say("the night is over: " + ("the time is up" if self.now() > self.until else "there is nothing more that it can do")); return False
         return True
+
+    def barred(self, s):
+        """What keeps this stage back that is none of our own doing."""
+        return self.processor or self.now() + s.minutes * 60 > self.until or self.why(s, self.n.p.raw, "card" in self.busy, self.now())
 
     def show(self, stop, items):
         k = 1 + len([f for f in self.n.sheets() if f.split("-")[1] == stop]); cards = (self.n.book_ or plan.Book.read(self.n.p.code)).cards["pictures"]

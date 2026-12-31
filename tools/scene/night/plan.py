@@ -187,6 +187,7 @@ def stages(night, book, p, w):
     for n, (_, _, men, _) in pictures.items():
         for m in men: waits_for.setdefault(m["man"], []).append(n)
     fresh, sheets = [], {}
+    films = []
     for who, ns in waits_for.items():
         if w.has(bp(who)): continue
         fresh.append(who)
@@ -204,7 +205,12 @@ def stages(night, book, p, w):
         else:
             made = [f"{p.work}/{who}-{f}" for f in ("joints.json", "Body.obj", "Face.obj")]
             todo.append(Stage("made", who, "card", 3.2, MADE, made, [], [unreal(p, f"{who} made and rigged", "born.py", 420, {"MAN": who, "OUT": p.work}, 20000, 8)], ns, "tries"))
-            if any(w.verdict("tries", n)[1] == "good" or pictures[n][0] in ("head", "scene") for n in ns): todo.append(Stage("film", who, "card", 4.5, FILM, [bp(who)], made, [unreal(p, f"{who} built for film", "cine.py", 900, {"MAN": who, "SKIN": "8k"}, 24000, 8)], ns))
+            if any(w.verdict("tries", n)[1] == "good" or pictures[n][0] in ("head", "scene") for n in ns) and (all(map(w.has, made)) or not films): films.append((who, made, ns))
+    # Those who are ready are made one after another under one word from the gate, or a suite of tests would begin between two of them and each would wait again (2026-12-30: an hour lost).
+    ripe = [f for f in films if all(map(w.has, f[1]))] or films
+    if ripe:
+        names = [f[0] for f in ripe]; each = 'bad=0; for m in "$@"; do MAN=$m ./job.sh cine.py 900 || bad=1; done; exit $bad'
+        todo.append(Stage("film", ",".join(names), "card", 4.5 * len(ripe), FILM, [bp(x) for x in names], sum((f[1] for f in ripe), []), [wrap(p, "card", 24000, 8, "unreal: built for film: " + ", ".join(names), ["bash", "-c", each, "film", *names], {"AYP_PROJECT": f"{p.ue}/projects/Portrait/Portrait.uproject", "SKIN": "8k", "NEED": str(FILM), "WAIT_MEM": "600"}, lock=True)], sorted({n for f in ripe for n in f[2]})))
     for (a, f), group in sheets.items():
         for g in ([group] if not f else [[x] for x in group]):      # once all together; those that failed, one by one
             names = [x[0] for x in g]; todo.append(Stage("sheet", ",".join(names) + f" ({a})", "card", 1.4 + .35 * len(g), UNREAL, [v for x in g for v in x[2]], [], [(["mkdir", "-p", g[0][1]], {}, p.code), unreal(p, "a quick sheet of faces", "sheet.py", 600, {"CAST": ",".join(names), "BUILD": "1", "OUT": g[0][1], "FRAMES": "1"})], names, "faces"))

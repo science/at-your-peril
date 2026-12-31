@@ -4,7 +4,8 @@
 UE=$HOME/.local/opt/unreal; P=${AYP_PROJECT:-$UE/projects/FaceTrial/FaceTrial.uproject}
 # unreal.sh refuses to start when less than 16 GB is free, and says so where nobody reads it: so wait here for the memory, up to WAIT_MEM seconds (an hour), and never lower that limit.
 free() { awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo; }
-w=0; while [ "$(free)" -lt 16600 ]; do [ $w = 0 ] && echo "waits for memory: $(free) MB free of the 16600 Unreal wants"; [ $w -ge "${WAIT_MEM:-3600}" ] && { echo "NOT STARTED: only $(free) MB free after $w s"; exit 1; }; sleep 5; w=$((w+5)); done
+w=0; NEED=${NEED:-16600}      # a figure for film says 25000 (../night/plan.py)
+while [ "$(free)" -lt "$NEED" ]; do [ $w = 0 ] && echo "waits for memory: $(free) MB free of the $NEED Unreal wants"; [ $w -ge "${WAIT_MEM:-3600}" ] && { echo "NOT STARTED: only $(free) MB free after $w s"; exit 1; }; sleep 5; w=$((w+5)); done
 LOG=$(dirname "$P")/Saved/Logs/$(basename "$P" .uproject).log; t=$(date +%s); rm -f "$LOG.done"
 systemctl --user is-active -q unreal-editor.scope && { echo "Unreal is already open: close it first."; exit 1; }
 systemctl --user is-failed -q unreal-editor.scope && systemctl --user reset-failed unreal-editor.scope      # one that was stopped at its limit of memory leaves its name taken, and the next would never start

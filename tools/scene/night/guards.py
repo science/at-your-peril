@@ -65,7 +65,8 @@ def reasons(stage, where, ours, now):
             used = re.findall(r"\d+", said("nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"))
             if not used: out.append("the card does not answer")
             elif int(used[0]) > BUSY_CARD: out.append(f"something else has {used[0]} MB of the card")
-    if free_mb() < stage.mb: out.append(f"{free_mb()} MB of memory free of the {stage.mb} it wants")
+    # A figure for film: a film figure takes its place at the gate first, and job.sh waits there for the memory: nothing new can then begin before it
+    if stage.kind != "film" and free_mb() < stage.mb: out.append(f"{free_mb()} MB of memory free of the {stage.mb} it wants")
     if stage.mb >= 20000 and in_backup(now, stage.minutes, backup_over(now)): out.append("it would lie over the backup at 03:15")
     room = shutil.disk_usage(where).free / 1e9; want = 60 if stage.kind in ("made", "film") else 15
     if room < want: out.append(f"{room:.0f} GB of disk free of the {want} wanted")

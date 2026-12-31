@@ -287,15 +287,16 @@ def lying(k, at, turn, floor=DECK, cover=True, pose=None):
 
 def lifting():
     """Behind M. de Kergoat as he speaks (`kergoat-news`, a film picture in deck.py): two seamen hand another of them in at the gangway."""
-    for x, k, s in ((-0.22, 1, 1), (0.74, 0, -1)): seaman(k, {**folk.POSES["shoulders"], "arm_l": ((0.10, 0.55, -0.82), (-0.10 if s > 0 else -0.62, 0.72, -0.10)), "arm_r": ((0.10, 0.55, -0.82), (-0.62 if s > 0 else -0.10, 0.72, -0.10)), "bend": 16, "nod": 14}, (x, 4.12), face(0.35 * s, -1), DECK, ("hat:round", "hat:cap")[k])
-    breton(4, "carried", (0.26, 4.02), 0.0, DECK + 0.90, hat=False, more=("bound:leg_l:0.7", "bound:head:0"), ground=False)
+    seaman(1, {**folk.POSES["shoulders"], "arm_l": ((0.12, 0.70, -0.60), (-0.35, 0.90, 0.10)), "arm_r": ((0.12, 0.70, -0.60), (-0.35, 0.90, 0.10)), "bend": 18, "nod": 6, "turn": 30}, (-0.02, 3.62), face(0.42, 1), DECK, "hat:cap")      # his back to us: he has him round the body
+    seaman(0, {**folk.POSES["stoops"], "bend": 34, "nod": 20}, (0.86, 4.0), face(-1, 0.05), DECK, "hat:round")      # and he takes the legs
+    breton(4, {**folk.POSES["carried"], "arm_l": ((0.45, 0.70, 0.05), (-0.30, 0.90, -0.25)), "arm_r": ((0.45, 0.70, 0.05), (-0.30, 0.90, -0.25)), "bend": 20, "nod": 34, "turn": 26}, (0.24, 4.06), face(-0.42, -1), DECK + 0.86, hat=False, more=("bound:leg_l:0.7", "bound:head:0"), ground=False)
 
 
 def tended():
     """What the doctor and the eldest sister have about them (`doctor-sisters`, a film picture in deck.py): the man they have begun on, another who waits, the second sister with a bucket, and the youngest, who looks for a dry plank."""
-    breton(2, {**SITS, "arm_r": ((0.42, 0.55, -0.70), (0.25, 0.90, 0.05)), "leg_l": ((0.16, 0.99, 0.04), (0.02, 1.0, -0.04)), "bend": -8, "nod": 8, "turn": 14}, (-2.62, 3.22), face(-0.55, -1), DECK, hat=False, more=("bound:leg_l:0.5",)); breton(5, DOES["looks"], (-1.15, 3.95), face(-0.5, -1), DECK, hat=False, more=("bound:arm_l:0.5",))
-    person("Corlay", {**folk.POSES["walks"], "arm_r": ((0.16, 0.05, -0.99), (0.04, 0.12, -0.99)), "bend": 8, "nod": 12}, (-4.45, 3.35), face(0.9, 0.6), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.050, 0.050, 0.060)}, seed=1, tall=1.07)
-    wood_ = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6); group([lathe("bucket", [(0, 0), (0.105, 0), (0.135, 0.26), (0.125, 0.26), (0.10, 0.02), (0, 0.02)], mat=wood_, seg=40), curve("bail", [(-0.13, 0, 0.25), (0, 0, 0.42), (0.13, 0, 0.25)], 0.007, iron(0.2), res=4)], (-4.32, 3.16, DECK + 0.30), (0, 0, 0.6), "bucket")
+    breton(2, {**SITS, "arm_r": ((0.42, 0.55, -0.70), (0.25, 0.90, 0.05)), "leg_l": ((0.16, 0.99, 0.04), (0.02, 1.0, -0.04)), "bend": -8, "nod": 8, "turn": 14}, (-2.48, 3.24), face(-0.45, -1), DECK, hat=False, more=("bound:leg_l:0.5",)); breton(5, DOES["looks"], (-1.15, 3.95), face(-0.5, -1), DECK, hat=False, more=("bound:arm_l:0.5",))
+    person("Corlay", {**folk.POSES["walks"], "arm_r": ((0.16, 0.05, -0.99), (0.04, 0.12, -0.99)), "bend": 8, "nod": 12}, (-4.35, 3.75), face(0.9, 0.2), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.050, 0.050, 0.060)}, seed=1, tall=1.07)
+    wood_ = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6); group([lathe("bucket", [(0, 0), (0.105, 0), (0.135, 0.26), (0.125, 0.26), (0.10, 0.02), (0, 0.02)], mat=wood_, seg=40), curve("bail", [(-0.13, 0, 0.25), (0, 0, 0.42), (0.13, 0, 0.25)], 0.007, iron(0.2), res=4)], (-4.16, 3.60, DECK + 0.30), (0, 0, 0.6), "bucket")
     person("Corlay", {**folk.POSES["stands"], "arm_l": ((0.20, 0.40, -0.88), (-0.60, 0.60, 0.20)), "nod": 24, "turn": -26}, (-3.42, 4.05), face(-0.3, -1), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.085, 0.060, 0.045)}, seed=2, tall=1.0)
 
 

@@ -135,6 +135,13 @@ class ANight(Case):
         r = self.runner(money=1); self.assertTrue(self.play(r)); self.assertTrue(os.path.exists(f"{self.p.painted}/one.b.png")); self.assertEqual(open(f"{self.p.painted}/one.png", "rb").read(), PNG)
     def test_waits_for_the_eye_and_does_meanwhile_what_does_not_hang_upon_it(self):
         r = self.runner(); self.play(r, 80, eye=lambda stop, name: "good" if name != "two" else None); self.assertTrue(os.path.exists(f"{self.p.painted}/one.png")); self.assertFalse(os.path.exists(f"{self.p.stills}/n1/two.png"))
+    def test_the_figures_for_film_are_made_all_at_one_sitting_and_nothing_else_is_begun_before_or_beside_them(self):
+        S = lambda kind, what, lane, mb, **k: plan.Stage(kind, what, lane, 1, mb, [self.d + "/" + what], [], [(["sleep", "30"], {}, self.d)], [what], **k); todo = [S("coat", "c", "cpu", 3000)]; real = self.n.look
+        self.n.look = lambda: (plan.World(), list(todo), {}, {x: [] for x in plan.STOPS}); no = [None]; r = self.runner(why=lambda s, *_: [no[0]] if no[0] and s.kind == "film" else []); self.addCleanup(lambda: r.close("the end of the test"))
+        r.turn(); self.assertEqual([b[0].what for b in r.busy.values()], ["c"]); todo += [S("room", "r", "card", 7000), S("film", "A,B", "card", plan.FILM)]
+        r.turn(); self.assertEqual([b[0].what for b in r.busy.values()], ["c"])                       # the card is free, and is kept for them until the coat is cut
+        r.close("the coat is cut"); todo.pop(0); r.turn(); self.assertEqual([b[0].what for b in r.busy.values()], ["A,B"]); todo.append(S("coat", "d", "cpu", 3000)); r.turn(); self.assertEqual(list(r.busy), ["card"])
+        r.close("stopped"); no[0] = "it would lie over the backup"; r.turn(); self.assertEqual({b[0].what for b in r.busy.values()}, {"r", "d"})      # what keeps them back is not of our making, so the others go on
     def test_closes_what_runs_when_the_user_comes_back_and_begins_it_again_when_the_game_is_shut(self):
         self.list("one"); game = [None]; r = self.runner(plays=lambda: game[0], why=lambda s, *_: [game[0]] if game[0] and s.lane != "paint" else []); real = plan.stages
         plan.stages = lambda *a: (lambda t, h, l: ([setattr(s, "run", [(["sleep", "30"], {}, self.d)]) or s for s in t], h, l))(*real(*a)); r.turn(); self.assertTrue(r.busy); job = r.busy["cpu"][1]; game[0] = "the game is open"; r.turn(); self.assertFalse(r.busy); self.assertIsNotNone(job.returncode)
