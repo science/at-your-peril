@@ -7,7 +7,11 @@ import { toTheGuns } from "../../src/orders/boarding-guns.ts";
 import { strikesWhy, toldOf } from "../../src/orders/strike.ts";
 import { partyBy, sideIn } from "../../src/orders/deck-fight.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
-import { stepWorld, type World } from "../../src/orders/world.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { billFor } from "../../src/crew/quarter-bill.ts";
+import { drawInOrder, GUN_CREWS, partyMen, partyOf } from "../../src/orders/parties.ts";
+import { enforce, menOut, rulingsOf } from "../../src/orders/rulings.ts";
+import { musterOf } from "./muster.ts";
 
 const run = (w: World, seconds: number): GameEvent[] => { const out: GameEvent[] = []; for (let i = 0; i < seconds * 2; i++) out.push(...stepWorld(w)); return out; };
 /** Her guns are silent, so that nothing befalls the party while it is called. */
@@ -243,6 +247,20 @@ describe("after a beaten rush", () => {
     expect(strikesWhy(w, v)).toBeNull();
     v.rulings!.told!.push({ t: w.t, items: [{ what: "men", by: "first-lieutenant", after: 0, men: 3 }] });
     expect(strikesWhy(w, v)).toBe("men");
+  });
+
+  it("those who fell on deck are gone from where they stood, the hands lent to the guns among them (T297)", () => {
+    const w = quiet(boardersLevel(1)), b = w.handToHand!, me = ours(w), crew = billFor(me.cls).groups.find((g) => g.guns)!;
+    rulingsOf(me).out = { [crew.id]: crew.men };
+    enforce(w, me);
+    drawInOrder(w, me, "pumps", 12);
+    enforce(w, me);
+    const fit = () => { const m = musterOf(me); return m.stations + m.parties; };
+    expect(partyMen(partyOf(me, GUN_CREWS))).toBeGreaterThan(0);
+    b.fight.decks.ours.down = Math.round(0.9 * me.cls.complement);
+    toTheGuns(w, b);
+    expect(menOut(me)).toBe(b.fight.decks.ours.down);
+    expect(fit() + menOut(me)).toBe(me.cls.complement);
   });
 
   it("is over when she strikes to the guns, or has got away", () => {

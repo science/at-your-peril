@@ -8,6 +8,7 @@ import { billFor } from "../crew/quarter-bill.ts";
 import type { HandToHand } from "./boarding.ts";
 import { captainOf, createCaptain } from "./captain.ts";
 import { gunsAgain } from "./laying-on.ts";
+import { menAt, strikeMan, strikeOf } from "./parties.ts";
 import { menOut, rulingsOf } from "./rulings.ts";
 import { toldOf } from "./strike.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -22,15 +23,13 @@ const OPEN_AWAY = 4 * NAUTICAL_MILE, OPEN_LONG_S = 4 * 3600;
 /** With so many of our people down there are not hands to brace her yards and serve one gun as well, and somebody hauls the colours down whatever the captain says. ESTIMATE. */
 const NOBODY_LEFT = 0.75;
 
-/** So many of her people out of action in all: those the guns had not put out already are spread over her quarter bill as it stood. */
+/** So many of her people out of action in all: those the guns had not put out already are taken from every station by who stands there, and then from the parties (T297). */
 function lose(v: Vessel, n: number): void {
-  const r = rulingsOf(v), bill = billFor(v.cls).groups, up = bill.map((g) => Math.max(0, g.men - (r.out[g.id] ?? 0))), all = up.reduce((s, m) => s + m, 0), more = Math.min(all, Math.max(0, n - menOut(v)));
+  const { out } = rulingsOf(v), at = billFor(v.cls).groups.map((g) => ({ id: g.id, men: menAt(v, g.id) })), all = at.reduce((s, g) => s + g.men, 0), more = Math.max(0, n - menOut(v));
   let left = more;
-  for (const [i, g] of bill.entries()) {
-    const share = Math.min(up[i]!, i === bill.length - 1 ? left : Math.min(left, Math.round((more * up[i]!) / Math.max(1, all))));
-    r.out[g.id] = (r.out[g.id] ?? 0) + share;
-    left -= share;
-  }
+  for (const g of at) for (let k = Math.min(g.men, left, Math.round((Math.min(more, all) * g.men) / Math.max(1, all))); k > 0 && strikeMan(v, out, g.id); k--) left--;
+  for (const g of at) while (left > 0 && strikeMan(v, out, g.id)) left--; // what the rounding left
+  for (const p of v.parties ?? []) while (left > 0 && strikeOf(p, out)) left--;
 }
 
 /** Her captain stood among them: he knows what share of her people is down. He has borne that much and fought on, and thinks of striking when more fall. */

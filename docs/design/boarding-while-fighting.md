@@ -838,7 +838,7 @@ Forty fights each, in the hundred; two plans must differ by about twenty before 
 - **Was there something to decide all the time?** Alongside, yes, every half minute or so. At the guns there are stretches of ten minutes and more in which the master works round for a berth, and there the ordinary game's "next" carries him over.
 - **Did he know what was going on?** By the words, yes. By the picture, less well: she often lies on the quarter, behind the captain's shoulder, and the view does not turn to her of itself. Struck down, he has no picture at all and reads what is sent down to him.
 - **Mended because of the plays:** advice that named no order; an order to board that was dropped when the captain fell; a boarding given up with a grapnel already fast; a dead leader named as if he stood; orders sent up from the cockpit told out of their order; "no or so killed"; a ship of dead men that was said to have got away.
-- **Found, and not mended here:** with gun crews made up from other hands, those hands can be struck twice over, and the count of killed and wounded can pass the ship's whole company (`putOut` in `rulings.ts`). It is in every fight with real damage, and mending it moves the first command's figures. Here the total is only held to her company.
+- **Found, and not mended here:** with gun crews made up from other hands, those hands can be struck twice over, and the count of killed and wounded can pass the ship's whole company (`putOut` in `rulings.ts`). Mended since (T297): `real-damage.md`, "A man is in one place".
 
 ## Steps
 
