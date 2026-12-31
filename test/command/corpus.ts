@@ -44,6 +44,8 @@ export interface Group {
   raid?: ParseContext["raid"];
   /** Moved by her sweeps alone, for this group's lines alone (T271). */
   rowed?: true;
+  /** An enemy fast alongside, for this group's lines alone (B1). */
+  fast?: true;
 }
 
 export interface Corpus {
@@ -60,7 +62,7 @@ export function loadCorpus(): Corpus {
 
 /** The context a group's lines are read in: the shared one, with the group's own places. */
 export function contextOf(corpus: Corpus, g: Group): ParseContext {
-  if (!g.places && !g.tags && !g.picks && !g.vessels && !g.ours && !g.service && !g.raid && !g.rowed) return corpus.context;
+  if (!g.places && !g.tags && !g.picks && !g.vessels && !g.ours && !g.service && !g.raid && !g.rowed && !g.fast) return corpus.context;
   return {
     ...corpus.context,
     marks: [...corpus.context.marks, ...(g.places ?? [])],
@@ -72,6 +74,7 @@ export function contextOf(corpus: Corpus, g: Group): ParseContext {
     ...(g.soldiers ? { soldiers: true as const } : {}),
     ...(g.raid ? { raid: g.raid } : {}),
     ...(g.rowed ? { rowed: g.rowed } : {}),
+    ...(g.fast ? { fast: g.fast } : {}),
   };
 }
 

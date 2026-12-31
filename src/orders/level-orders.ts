@@ -17,6 +17,7 @@ import { pickupStep } from "./pickup-aims.ts";
 import { keepPassage } from "./stand-in-offer.ts";
 import { raidStep } from "./raid-aims.ts";
 import { falseLightsStep } from "./night-fleet-watch.ts";
+import { boardingStep } from "./boarding-aims.ts";
 import { sortieStep } from "./sortie-aims.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
@@ -110,6 +111,7 @@ const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> 
   "pickup-watched": cliffStep,
   "false-lights": falseLightsStep,
   "called-on-deck": sortieStep,
+  boarders: boardingStep,
   "pilots-channel": channelStep,
   anchorage: anchorageStep,
   raid: raidStep, "raid-night": raidStep,

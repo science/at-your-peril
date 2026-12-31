@@ -141,6 +141,7 @@ import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStat
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { convoyStatus, firstCommandReport } from "../exercise/first-command.ts";
 import { blownOverWords, strangerEndWords } from "./anchorage-level.ts";
+import { boardingReport } from "../present/boarding-words.ts";
 import { meetingReport } from "../present/sortie-words.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
@@ -490,6 +491,13 @@ function onEvent(s: Session, e: GameEvent): void {
     const line = `[${shipsTime(e.t).slice(0, 5)}] ${text}`;
     // What M. de Kergoat has to tell is laid before him, with the picture of him at the head of it (docs/design/night-pictures.md).
     s.pending.push(...(e.type === "FerryStory" && e.data?.what === "kergoat" ? reading(s, { title: "M. de Kergoat", lines: [line], shows: "kergoat-news", unasked: true }) : [line]));
+  }
+  // A ship boarded, however it came out (boarding.ts).
+  if (e.type === "DeckFight" && e.data?.what === "ended") {
+    s.pending.push("", ...ending(s, "It is over", boardingReport(s.clock.world)), "", "(The level is over. Quit to leave it.)");
+    s.dayEnded = true;
+    pause(s.clock);
+    return;
   }
   if (e.type === "ConvoyEnded") {
     // The day over, however it ended, nothing more happens (T79, the agent's UAT: her people went on bending a new
@@ -2112,7 +2120,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     const step = rest[0] === undefined ? stepForNext(world) : null;
     if (step) return [spoken("first-lieutenant", step)];
     // Among the French fleet by night he waits for what is seen, not for a course to be steadied on or a sail set (the-false-lights.md).
-    if (rest[0] === undefined && ((world.nightFleet && !world.nightFleet.ended) || (world.sortie && !world.sortie.watch.over))) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
+    if (rest[0] === undefined && ((world.nightFleet && !world.nightFleet.ended) || (world.sortie && !world.sortie.watch.over) || (world.handToHand && !world.handToHand.ended))) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
     if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || shuttles(soldiersOf(world)?.ferried).length || anchorInHand(world) || (world.service && !world.service.ended)) return rest[0] !== undefined ? compress(s, Number(rest[0]) * 60, true) : runOn(s);
     s.askedNext = true;

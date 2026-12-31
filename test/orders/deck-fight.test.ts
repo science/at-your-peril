@@ -134,12 +134,19 @@ describe("the fight on deck", () => {
     expect(below).toBeLessThan(back / 5); // those few whose friends were driven out before them
   });
 
-  it("two bodies of equal men fight for minutes, not for one: about ten, by the record", () => {
+  it("two bodies of equal men fight for minutes, not for one", () => {
     const t: number[] = [];
     for (let s = 1; s <= 41; s++) { let n = 0; const g = fight([man("a", "ours", 30, "waist", { at: Q }), man("b", "hers", 30, "quarterdeck")], { coded: [] }), r = new Rng(s); while (contested(g, Q) && n < 2400) { stepFight(g, 1, r); n++; } t.push(n); }
     const mid = t.sort((a, b) => a - b)[20]!;
-    expect(mid).toBeGreaterThan(180);
-    expect(mid).toBeLessThan(1200);
+    expect(mid).toBeGreaterThan(90);
+    expect(mid).toBeLessThan(900);
+  });
+
+  it("a party half cut to pieces gives way: it does not fight to the last man", () => {
+    // The Aimable-Nelly (31) lost ten men in all, and the Tactique (37) went off with most of hers.
+    const left: number[] = [];
+    for (let s = 1; s <= 41; s++) { const f = fight([man("lisle", "ours", 30, "waist"), man("after", "hers", 60, "quarterdeck")]), p = partyBy(f, "lisle")!; send(p, Q); run(f, 900, s); left.push(p.men); }
+    expect(left.sort((a, b) => a - b)[20]!).toBeGreaterThan(5);
   });
 
   it("a gun's crew not called to arms fights with what it has in its hands for half a minute", () => {

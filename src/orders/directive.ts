@@ -135,6 +135,17 @@ export type Intent =
  * alongside the order in force. They never replace the helm or sail order, and never end a
  * sequence. Each is answered by the officer who carries it out (src/cli/deck.ts).
  */
+/**
+ * With an enemy fast alongside (boarding-while-fighting.md, B1): the boarders called, sent, held and recalled, `who` being the second party or the marines where he names them, and `at`
+ * the part of her deck; grape and muskets at a part of it; the lashings kept or cut; and how they do.
+ */
+export interface DeckFightIntent {
+  kind: "deck-fight";
+  what: "stand-by" | "lie-down" | "stand-up" | "away" | "hold" | "recall" | "grape" | "cease" | "muskets" | "how" | "keep-fast" | "cut-clear" | "lead";
+  who?: "first" | "second" | "marines";
+  at?: "forecastle" | "waist" | "quarterdeck";
+}
+
 export type DeckIntent =
   /** `quietly`: without the drum and fife, the word passed (the-convoy-and-the-summons.md, 3b). */
   | { kind: "quarters"; beat: "to" | "retreat"; quietly?: true }
@@ -266,6 +277,7 @@ export type DeckIntent =
   | { kind: "storm"; battery?: string; work?: "spike" | "destroy"; place?: string; /** How many of the royalists aboard go with them (the-royalists.md, R4). */ royalists?: number | "all" | "half" }
   /** The 12-pounder carronade put in the launch's bow for a raid, or (`out`) taken out of her again (boat-guns.ts, T292); `boat`, the boat that he named. */
   | { kind: "boat-gun"; boat: string; out?: true }
+  | DeckFightIntent
   /** Recall the raiding party: they give up what they are about and fall back to the boats (model 8). */
   | { kind: "withdraw" }
   /** The captain below wounded hands the fight back to the first lieutenant: "fight her as you see fit" (the-captain-wounded.md, W3). */
@@ -342,7 +354,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, embark: true, "boat-gun": true, "night-signal": true, "draw-off": true, "turn-away": true, "sound-first": true, "meet-outside": true, "rock-light": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, embark: true, "boat-gun": true, "deck-fight": true, "night-signal": true, "draw-off": true, "turn-away": true, "sound-first": true, "meet-outside": true, "rock-light": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

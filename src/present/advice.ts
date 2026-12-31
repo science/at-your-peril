@@ -13,6 +13,7 @@ import { berthsWords, boatAwayAdvice } from "./patrol-words.ts";
 import { boatsHome } from "../orders/patrol-watch.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { answerReminder, lastSeenLantern } from "../orders/lanterns.ts";
+import { boardingAdvice } from "./boarding-words.ts";
 import { sortieAdvice } from "./sortie-words.ts";
 import { counselUnanswered, surfNow } from "../orders/surf-counsel.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
@@ -123,6 +124,7 @@ function aimAdvice(world: World): string | null {
   if (choosingBerth(world)) return berthsWords(berthCosts(world), nightFacts(world));
   // Vessels come out to look at us: what might be done with them now.
   if (world.sortie) return sortieAdvice(world);
+  if (world.handToHand) return boardingAdvice(world);
   // The boat in, on a night with people on the cliff: whether to leave her or call her off, by what the deck can see.
   if (world.cliff && !world.service?.ended && errandBoat(world)) return boatInAdvice(world);
   // The night of the cliff path: what the first lieutenant would do next is the advice, once the light is due.

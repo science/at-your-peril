@@ -47,6 +47,7 @@ Type help <topic> for any of these:
   anchor     come to an anchor, veer and heave in, weigh, slip or cut, a spring, kedging off
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   lead       the leadsman in the chains, his calls, and what water she is in
+  boarders   a prototype: a French brig fast alongside, and when to send your people over
   cliff      a prototype: lanterns come along the cliff while your boat is on the sand
   pickup-watched a prototype: fetching your people off a beach that the week has roused
   patrol     a prototype: the landing with an armed lugger beating along the shore by night
@@ -1357,6 +1358,40 @@ only within a cable. Lying still, or past ten fathoms, the leadsman calls only o
 Told to make for a place on a coast, he lays her way among the shoals himself, a cable off at the
 tide's lowest in two hours, more for his doubt of her place; with no such way he says so.
 The Breton chart is old: rocks left off, half a mile out. Trust the lead. More: docs/player/lead.md
+```
+
+## help boarders: Boarding a ship that still fights
+
+Also found by: boarding a brig, hermine, board, deck fight, second party, lashings. The guide's page: [Boarding a ship that still fights](boarders.md).
+
+```text
+BOARDING A SHIP THAT STILL FIGHTS
+
+npm start boarders     a prototype, started by name. You have run your bows in on the quarter of
+a French brig of your own size, and two lashings hold her. Your career has nothing of it.
+
+Your gangway is against her quarterdeck, your bowsprit over her forecastle. Mr Lisle leads.
+"next" runs on to the next thing seen.
+
+  stand by to board         two men from every gun, and topmen: thirty-six, in a minute. Your
+                            guns are slow while they are gone, and her captain may see them
+  boarders lie down         out of the way of her grape, behind the hammocks
+  boarders away             over the gangway to her quarterdeck. One man at a time gets over
+  second party after him    the boatswain's, from the braces: or "take her forecastle with the
+                            second party", by the bowsprit, so that she must look two ways
+  clear her quarterdeck with grape      or her waist: each gun as it is loaded, some two
+                            minutes. Men crowded at a rail are what it is for
+  marines, fire at her quarterdeck      muskets; they also keep axes off the lashings
+  send the marines over
+  hold what you have        they stand where they are
+  recall the boarders       they must get back to the rail and over it, and may be cut down doing it
+  how does Mr Lisle do?     what can be seen of it from here
+  keep her fast             another lashing. If the last goes, whoever is in her is lost to you
+  cut her clear             he asks once if your people are in her
+
+While she is fast you can neither steer nor sail. The guess at her numbers is by eye.
+A party that is beaten comes back by itself. Given some minutes it can go again.
+More: docs/player/boarders.md
 ```
 
 ## help cliff: Lanterns on the cliff path

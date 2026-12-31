@@ -8,7 +8,7 @@
  * first measure, and is not moved for the player's comfort. The history is docs/references/boarding-cases.md.
  */
 import type { Rng } from "../core/rng.ts";
-import { breakShare, type ShockKind, type Temper } from "../crew/company.ts";
+import { BREAKING_S, breakShare, FLAGGING, type ShockKind, type Temper } from "../crew/company.ts";
 import { CONTAGION, JOLT_S, OWN_WEIGHT, SHIP_WEIGHT, shockOdds, wearCurve } from "./nerve.ts";
 
 export type Side = "ours" | "hers";
@@ -51,14 +51,16 @@ export const TIRES = 0.04;
 export const FOLLOW = { none: 0.2, all: 0.8, leaderless: 0.5 } as const;
 /** To go from one place to the next, and form (s). */
 export const FORM_S = 15;
-/** The leader is struck at so many times the rate of a man in the front. */
-export const LEADER_FALLS = 3;
+/** The leader is struck at so many times the rate of the men about him. Written down first as 3: at that he fell in 9 fights of 10, and in the odd cases it was 4 (the plan, "What the measure changed"). */
+export const LEADER_FALLS = 1;
+/** A few of his own people keep by him: he is never reckoned as standing there with fewer. Without it the first man struck, when one or two were over, was always he. */
+export const ABOUT_HIM = 6;
 /** Her quarterdeck held so long (s) unopposed, somebody has her colours down. */
 export const COLOURS_S = 60;
 /** The next party goes to help of one attacked after so long (s). */
 export const HELP_S = 25;
-/** A lashing parts by the swell, and by men cutting it whom nobody stops, a minute; with none left they are apart in so long; a new one takes so long and so many hands. */
-export const PART = { swell: 0.03, cut: 0.1, apartS: 60, lashS: 75, lashMen: 4 } as const;
+/** A lashing parts by the swell, and by men cutting it whom nobody stops, a minute; with none left they are apart in so long; a new one takes so long and so many hands. Men cutting under our muskets do so much of it; and our own people with axes have her clear in `axes` seconds. */
+export const PART = { swell: 0.03, cut: 0.1, apartS: 60, lashS: 75, lashMen: 4, covered: 0.3, axes: 20 } as const;
 /** Her captain strikes with this share of her people down or below (strike.ts, MOST_MEN). */
 export const STRIKES = 0.6;
 
@@ -111,7 +113,7 @@ export interface Party {
 export interface Way { id: string; name: string; ours: Place; hers: Place; perMin: number }
 
 /** A gun that bears on a place of the other's deck (or of its own), and the party that serves it. */
-export interface DeckGun { id: string; side: Side; at: Place; bears: Spot; party: string; need: number; ready: number }
+export interface DeckGun { id: string; side: Side; at: Place; bears: Spot; party: string; need: number; ready: number; /** The hands it is served by when they are all there. */ full?: number }
 
 export interface Deck {
   beam: number;
@@ -134,6 +136,8 @@ export interface DeckFight {
   /** The lashings that hold. */
   lashings: string[];
   lashing?: { side: Side; left: number };
+  /** Our people are cutting her clear: seconds left. */
+  axes?: number;
   /** Coming apart: seconds left; and apart. */
   parting?: number;
   apart?: true;
@@ -246,7 +250,7 @@ function strike(f: DeckFight, p: Party, s: Spot, n: number, rng: Rng, ev: FightE
   if (p.crossing && same(p.crossing.from, s)) p.crossing.left -= k;
   p.men -= k;
   f.decks[p.side].down += k;
-  if (leads && rng.next() < 1 - Math.pow(1 - Math.min(1, (LEADER_FALLS * front) / here), k)) {
+  if (leads && rng.next() < 1 - Math.pow(1 - Math.min(1, (LEADER_FALLS * front) / Math.max(here, ABOUT_HIM)), k)) {
     p.leader!.up = false;
     p.jolts += JOLT.leaderDown;
     ev.push({ type: "leader-down", party: p.id, name: p.leader!.name });
@@ -414,7 +418,7 @@ function cross(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
       const against = homeward ? 0 : sideIn(f, other(p.side), c.to), manned = Math.min(1, against / frontOf(f, c.to));
       const struck = rng.next() < BETWEEN + AT_THE_SIDE * manned;
       if (struck) { strike(f, p, c.from, 1, rng, ev, c.over === 0 ? 0.34 : 0); if (p.gone) break; continue; }
-      const first = c.left === p.men, enemy = sideIn(f, other(p.side), c.to), friends = sideIn(f, p.side, c.to);
+      const first = c.over === 0, enemy = sideIn(f, other(p.side), c.to), friends = sideIn(f, p.side, c.to);
       c.left -= 1; c.over += 1;
       if (first && !homeward) {
         p.came = c.from;
@@ -460,7 +464,7 @@ function fire(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     // Never into their own people of itself.
     if (sideIn(f, g.side, g.bears) > 0) continue;
     if (sideIn(f, other(g.side), g.bears) === 0) continue;
-    g.ready = f.t + SERVE_S;
+    g.ready = f.t + SERVE_S * Math.max(1, (g.full ?? 0) / p.men); // fewer hands, slower
     grape(f, g.side, g.bears, rng, ev);
   }
 }
@@ -485,7 +489,7 @@ function targetOf(f: DeckFight, p: Party): Spot | undefined {
   const enemy = other(p.side), i = PLACES.indexOf(p.at.place), told = f.aim[p.side]?.muskets;
   const clear = (s: Spot) => sideIn(f, enemy, s) > 0 && sideIn(f, p.side, s) === 0;
   const near: Spot[] = [i - 1, i + 1].filter((j) => j >= 0 && j < 3).map((j) => ({ deck: p.at.deck, place: PLACES[j]! }));
-  const over: Spot[] = f.apart ? [] : f.ways.filter((w) => w[p.at.deck] === p.at.place).map((w) => spotOf(w, other(p.at.deck)));
+  const over: Spot[] = f.apart ? [] : f.ways.filter((w) => Math.abs(PLACES.indexOf(w[p.at.deck]) - i) <= 1).map((w) => spotOf(w, other(p.at.deck)));
   const all = [...near, ...over].filter(clear);
   return all.find((s) => s.place === told) ?? all[0];
 }
@@ -512,7 +516,9 @@ function melee(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
       if (p.arms === "tools" && p.hand >= SNATCH_S) p.arms = "cutlass"; // they have snatched up something better by now
       if (p.broken) continue;
       const press = Math.min(PRESS.most, Math.max(PRESS.least, coming(f, other(p.side), s) / Math.max(1, coming(f, p.side, s))));
-      if (rng.next() < 1 - Math.exp((-shockOdds("boarded", nerveOf(f, p), p.temper) * press * dt) / BOARDED_S)) breaks(f, p, ev);
+      // Fresh men stand for the length of a fight; flagging ones are gone in a minute, as at the guns (nerve.ts).
+      const nerve = nerveOf(f, p), over = nerve < FLAGGING ? BREAKING_S : BOARDED_S;
+      if (rng.next() < 1 - Math.exp((-shockOdds("boarded", nerve, p.temper) * press * dt) / over)) breaks(f, p, ev);
     }
     // The place is won: those who hold it are the better for it.
     if (contested(f, s)) continue;
@@ -529,6 +535,10 @@ function holdFast(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
   if (f.lashing) {
     f.lashing.left -= dt;
     if (f.lashing.left <= 0) { f.lashings.push(f.lashings.includes("fore") ? "after" : "fore"); ev.push({ type: "lashed", side: f.lashing.side }); delete f.lashing; delete f.parting; }
+  }
+  if (f.axes !== undefined) {
+    f.axes -= dt;
+    if (f.axes <= 0) { delete f.axes; delete f.lashing; f.lashings = []; f.parting ??= PART.apartS; }
   }
   if (f.parting !== undefined) {
     f.parting -= dt;
@@ -549,7 +559,8 @@ function holdFast(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
   }
   for (const id of [...f.lashings]) {
     const s: Spot = { deck: "hers", place: id === "fore" ? "waist" : "quarterdeck" }, cutting = f.coded.includes("hers") && !boardsUs(f) && sideIn(f, "hers", s) >= PART.lashMen && sideIn(f, "ours", s) === 0;
-    if (rng.next() < 1 - Math.exp((-(PART.swell + (cutting ? PART.cut : 0)) * dt) / 60)) {
+    const covered = f.aim.ours?.muskets === s.place ? PART.covered : 1; // men cutting are what our muskets are told to fire at
+    if (rng.next() < 1 - Math.exp((-(PART.swell + (cutting ? PART.cut * covered : 0)) * dt) / 60)) {
       f.lashings.splice(f.lashings.indexOf(id), 1);
       ev.push({ type: "lashing-parted", lashing: id, left: f.lashings.length });
       if (!f.lashings.length) f.parting = PART.apartS;
@@ -621,6 +632,9 @@ function think(f: DeckFight, side: Side): void {
     if (p.arms === "tools") p.arms = "cutlass";
     f.helpAt[key] = f.t;
   }
+  // Nobody leaves a quarterdeck empty for long: a party driven off it by fire goes back when its nerve has.
+  for (const p of f.parties) if (p.side === side && !p.gone && !p.moving && !p.crossing && !p.broken && p.task.kind === "hold" && p.fell && p.came && p.came.deck === side && !contested(f, p.at)
+    && sideIn(f, other(side), p.came) === 0 && nerveOf(f, p) >= FLAGGING + 0.1) { const back = p.came; delete p.fell; send(p, back); }
   // Her guns: at the fullest place of ours that one of them bears on.
   const best = f.guns.filter((g) => g.side === side).map((g) => ({ g, n: sideIn(f, other(side), g.bears) })).filter((x) => sideIn(f, side, x.g.bears) === 0).sort((a, b) => b.n - a.n)[0];
   if (best && best.n > 0) (f.aim[side] ??= {}).grape = best.g.bears.place;

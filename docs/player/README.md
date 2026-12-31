@@ -78,6 +78,7 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 34. [The people's nerve in action](nerve.md): with `--nerve`, gun crews flagging and breaking under
    fire, the first lieutenant's word of it, and "how are the people?".
 35. [Command reference](commands.md): the in-game help, every topic, word for word.
+36. [Boarding a ship that still fights](boarders.md): a prototype level, a French brig fast alongside, and when to send your people over.
 
 ## The shortest possible start
 

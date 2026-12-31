@@ -5,6 +5,7 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { deckFightAnswer } from "./boarding-deck.ts";
 import { boatGunAnswer } from "./boat-gun-deck.ts";
 import { hurtAshore, soundFirst } from "../present/wounded-words.ts";
 import { patrolVessel } from "../orders/patrol.ts";
@@ -1438,6 +1439,8 @@ function boatOrdered(world: World, said: DeckIntent): string[] {
 }
 
 function deckOrder(world: World, order: DeckIntent): string[] {
+  const fight = deckFightAnswer(world, order); // an enemy fast alongside
+  if (fight || order.kind === "deck-fight") return fight ?? [];
   if (order.kind === "make-port") return [makePortAnswer(world)];
   if (order.kind === "another-night") return [anotherNightAnswer(world)];
   if (order.kind === "glass-aloft") return [aloftAnswer(world, !!order.down)];

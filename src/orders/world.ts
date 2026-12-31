@@ -78,6 +78,7 @@ import { arrivedEarly } from "./channel-way.ts";
 import { staysOut } from "./channel-lie-outside.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
 import type { Sortie } from "./sortie.ts";
+import { fastTo, stepBoarding, type HandToHand } from "./boarding.ts";
 import { stepSortie } from "./sortie-watch.ts";
 import type { NightFleet } from "./night-fleet.ts";
 import type { NightHunter } from "./night-hunter.ts";
@@ -314,6 +315,8 @@ export interface World {
   nightFleet?: NightFleet;
   /** Vessels come out from under a battery by day to look at us (sortie.ts): what they are about, and what our officers have said of it. Its level alone. */
   sortie?: Sortie;
+  /** A ship fast alongside, and the fight on her deck and ours (boarding.ts). Its level alone. */
+  handToHand?: HandToHand;
   /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
   shorePlaces?: ShorePlace[];
   /** A raid on a battery (raid-ashore.ts, batteries.md model 8), and its ground: the climbs and the troops. */
@@ -910,6 +913,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast && world.nightFleet) events.push(...stepNightFleet(world));
   // Vessels come out from under a battery to look at us (called-on-deck.md).
   if (!world.forecast && world.sortie) events.push(...stepSortie(world));
+  // Fast to an enemy, and the people going across (boarding-while-fighting.md, B1).
+  if (!world.forecast && world.handToHand) events.push(...stepBoarding(world, DT));
   // The land made out, and made out again after it was lost to sight (night-and-boats.md, NB12).
   if (!world.forecast && world.coast) events.push(...watchTheLand(world, DT));
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.
@@ -1262,7 +1267,7 @@ function contactEvents(world: World, prev: { x: number; y: number; heading: numb
   // A boat on our boat rope lies against the side by intent, and is hauled in against it: that is no collision.
   const roped = ours(world).boatRope?.vessel;
   if (roped) delete world.contacts.touching[roped];
-  const bodies = world.ships.length > 1 ? [...world.objects, ...world.ships.slice(1).filter((v) => v.id !== roped && !heldAtSide(v) && !(met && solid(world, v))).map(bodyOf)] : world.objects;
+  const bodies = world.ships.length > 1 ? [...world.objects, ...world.ships.slice(1).filter((v) => v.id !== roped && !heldAtSide(v) && !fastTo(world, v.id) && !(met && solid(world, v))).map(bodyOf)] : world.objects;
   const r = detectContacts(world.contacts, cls.hull, prev, now, DT, bodies);
   // The ships that are solid have been tried already, by their outlines: told and kept as any other touch.
   for (const x of met?.begun ?? []) if (x.a === ours(world).id) {
@@ -1373,7 +1378,7 @@ function closeQuarters(world: World): GameEvent[] {
   const cry = (a: Approach) => a.touches && (!meant.has(a.object) || (a.object === fighting && (a.closingKn ?? 0) > HARD_KN));
   const touching = closestApproaches(world, CLOSE_QUARTERS * 2, ours(world), { byTouch: true }).filter(cry);
   for (const a of touching) {
-    if (a.inSeconds > CLOSE_QUARTERS || w.closeQuarters[a.object]) continue;
+    if (a.inSeconds > CLOSE_QUARTERS || fastTo(world, a.object) || w.closeQuarters[a.object]) continue;
     w.closeQuarters[a.object] = true;
     events.push({ t, type: "CloseQuarters", significance: 3, data: { object: a.object, inSeconds: a.inSeconds } });
   }

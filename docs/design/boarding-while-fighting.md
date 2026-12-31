@@ -250,23 +250,29 @@ Each is begun with the men, the losses and the officers that its account gives a
 
 ## What the measure changed (2026-12-30)
 
-No figure written before the first measure has been moved. Six things in how the model or the cases were built were wrong, and each was asked for by odd-numbered cases:
+**One figure written before the first measure has been moved,** the leader's (9 below). Eight other things in how the model or the cases were built were wrong. Each was asked for by odd-numbered cases:
 
 1. **The men behind count** (33, 45). A party was judged by the few already over, and broke as a whole because the first five were outnumbered. Now those still coming over press on those in front, and both sides see them.
 2. **Tools for half a minute** (33). A crew not called to arms had cutlasses after one second. It has them after thirty (`SNATCH_S`).
-3. **The odds of `nerve.ts` were charged twice** (all that were carried: they fell in about a minute, where the record's middle figure is ten). Its odds for being boarded are for the whole event. Hand to hand
+3. **The odds of `nerve.ts` were charged twice** (all that were carried: they fell in about a minute, and the record's middle figure is ten). Its odds for being boarded are for the whole event. Hand to hand
    they are now spread over ten minutes (`BOARDED_S` 600), and they fall all at once, as the first man comes over, only on a crew that was not called to meet him.
 4. **Driven back on their friends** (19, 25). A party driven from its place went below if every other place was being fought for. Now it falls back on friends who still fight.
 5. **In the cases, side by side, men go over at all three places** (33, 35), as the record says, and not in a file at one.
 6. **In the cases, what had just befallen her people is rolled for** (45, 51): a captain down, or a raking broadside, by `nerve.ts`'s odds. In the *Frolic* "almost nobody stood", and the case had put them all at the rail.
+7. **They fought to the last man** (31, 37): the *Aimable-Nelly* lost 33 of hers in the model, and ten in truth. A party that flags, in `nerve.ts`'s sense, is now gone in a minute, as at the guns (its own `FLAGGING` and `BREAKING_S`).
+8. **Muskets reach the place across and the next to it.** They reached only the place straight across, and marines on a quarterdeck could fire at nobody. Not asked for by a case: a mistake.
+9. **The leader** (1, 21, 33, 51). He fell in more than 9 fights of 10. In the odd cases he is told to have fallen in 4 of 10. He is now struck at the same rate as the men about him (`LEADER_FALLS` 1, written down as 3), and is never reckoned as
+   standing with fewer than six about him (`ABOUT_HIM`). He falls in 25 to 62 of 100.
 
-**The odd cases after that** (200 fights each). Over all, the first rush is beaten in 67 of 100; in the record in 45 of 72, which is 62.
+**The odd cases after that** (100 fights each):
 
-- Where the first rush was beaten, the model beats it 80 times in 100.
-- Where it carried her, the model carries her at the first 51 times in 100: the *Barbier-de-Séville* 72, *Frolic* 75, *Reindeer* 58, but the *Mamelouck* 30 and the *Aimable-Nelly* 21. Those two had crews formed and unhurt, and nothing in the accounts says why they fell so easily. Left as it is.
-- Carried after 2 to 14 minutes, the middle about 8.
+- Over all, the first rush is beaten in 73 of 100. In the record it is 45 of 72, or 62; among these twelve it was 7. The plan asked for somewhat more than the list, because failures were seldom written down.
+- Where the first rush was beaten, the model beats it 87 times in 100.
+- Where it carried her, the model carries her at the first 48 times in 100: the *Frolic* 85, *Reindeer* 81 and *Barbier-de-Séville* 58, but the *Mamelouck* 11 and the *Aimable-Nelly* 5. Those two had crews formed and hardly hurt,
+  and nothing in the accounts says why they fell so easily. Left as it is.
+- **When she is carried it takes 2 to 6 minutes, and the record's middle figure is ten.** The accounts may count the time until all was quiet below. It is not mended, and is the plainest fault that is left.
 - A beaten rush costs the boarders' ship about three men for one.
-- The *Antelope* is carried in the end 76 times in 100. In truth 24 men beat off 61, three times. That is the kind of fight that gets into a history, and is left as it is too.
+- The *Antelope* is carried in the end 85 times in 100. In truth 24 men beat off 61, three times. That is the kind of fight that gets into a history, and is left as it is too.
 
 ## Steps
 

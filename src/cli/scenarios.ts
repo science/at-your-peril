@@ -5,6 +5,7 @@ import { pilotsLevel } from "./pilots-level.ts";
 import { pickupBayLevel } from "./pickup-bay-level.ts";
 import { pickupWatchedLevel } from "./pickup-watched-level.ts";
 import { falseLightsLevel } from "./false-lights-level.ts";
+import { boardersLevel } from "./boarders-level.ts";
 import { calledOnDeckLevel } from "./called-on-deck-level.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { BECALMED } from "../weather/beaufort.ts";
@@ -206,6 +207,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, at six in the evening, the 16th of December 1796, dark, at quarters, on the weather quarter of a French fleet "
       + "standing out before an easterly wind. Learn their night signals by what the ships do, and make them back.",
     create: (seed?: number) => falseLightsLevel(seed ?? 1),
+  },
+  // A ship boarded that still fights (boarding-while-fighting.md, B1): a prototype, started by name, in no menu and no career.
+  boarders: {
+    title: "Boarders: a French brig fast alongside (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "Boarders: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, the 3rd of October 1796, half past ten in the forenoon, twelve miles north of the Isle of Batz. The French brig Hermine is fast alongside, after twenty minutes' firing. "
+      + "Her people are still at their guns, not four yards away, and you can hear them being told what to do. Mr Lisle has his sword out and is trying to look as if he had only just thought of it.",
+    create: (seed?: number) => boardersLevel(seed ?? 1),
   },
   // A meeting at sea in the middle of mission 2's week (called-on-deck.md): a prototype, started by name, in no menu and no career.
   "called-on-deck": {

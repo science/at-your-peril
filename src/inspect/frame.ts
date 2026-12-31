@@ -6,6 +6,7 @@
  * The frame is a contract. Viewers and recordings depend on it, not on World, so it is versioned
  * and only grows by adding fields.
  */
+import { partiesDoing } from "../orders/boarding.ts";
 import { hurtThere } from "../orders/hurt-first.ts";
 import { consortWords } from "../orders/consort.ts";
 import { endOf } from "../orders/tow.ts";
@@ -1479,7 +1480,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...convoyFrame(world, v),
     ...(isOurs(world, v) ? {} : struckWord(world, v)),
     ...(v.prize ? { prize: { pendant: v.prize.pendant, doing: prizeWords(world, v)! } } : {}),
-    ...(patrolOf(v) ? { patrol: patrolDoing(world, v) } : nightShipOf(v) ? { patrol: nightDoing(world, v) } : hunterOf(v) ? { patrol: hunterDoing(v) } : sortieShip(world, v.id) ? { patrol: sortieDoing(world, v.id) } : {}),
+    ...(world.handToHand && partiesDoing(world, v.id) ? { patrol: partiesDoing(world, v.id)! } : patrolOf(v) ? { patrol: patrolDoing(world, v) } : nightShipOf(v) ? { patrol: nightDoing(world, v) } : hunterOf(v) ? { patrol: hunterDoing(v) } : sortieShip(world, v.id) ? { patrol: sortieDoing(world, v.id) } : {}),
   };
 }
 

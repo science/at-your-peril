@@ -1,0 +1,75 @@
+/**
+ * The orders of a captain with an enemy fast alongside (docs/design/boarding-while-fighting.md, B1), in the words he would use. Read before anything else while she
+ * is fast, and nowhere else: there "fire at her quarterdeck" is grape, "hold on" is said to the men across, and "how is he doing?" is asked of Mr Lisle.
+ */
+import type { DeckFightIntent } from "../orders/directive.ts";
+import type { ParseContext } from "./context.ts";
+
+type Place = NonNullable<DeckFightIntent["at"]>;
+
+const PLACES: [RegExp, Place][] = [
+  [/\b(?:fore ?castle|fo'?c'?s'?le|foc ?sle|bows?|head|forward|fore part|front)\b/, "forecastle"],
+  [/\b(?:waist|midships|amidships|gangways?|middle|main ?deck)\b/, "waist"],
+  [/\b(?:quarter ?deck|aft|stern|poop|after part|wheel|helm|back)\b/, "quarterdeck"],
+];
+const placeOf = (s: string): Place | undefined => PLACES.find(([re]) => re.test(s))?.[1];
+
+const SECOND = /\b(?:second (?:party|lot|wave|boarders|division)|(?:mr )?coombe|boatswain|bosun|bo'?sun|other (?:party|lot|half)|the rest(?: of (?:them|the boarders))?|reserves?|reinforcements?|more (?:men|hands|boarders)|everybody else)\b/;
+const MARINES = /\b(?:marines?|soldiers|jollies|red ?coats|lobsters|sergeant|musketry|muskets|musket men|sharpshooters)\b/;
+const FIRST = /\b(?:first (?:party|lot)|(?:mr )?lisle|boarders|boarding party)\b/;
+/** Over she goes: any way of sending men across. */
+const GO = /\b(?:away|over (?:you go|the bows?|her bows?|her rail|with (?:you|them)|the side|the rail|there)|(?:go|get|send|jump|follow|charge|rush|board|attack|storm|cross|lead)\b.*|go|board(?: her| them)?|at (?:them|her)|after (?:him|them|her)|follow him|across)\b/;
+
+/** Null unless it is one of them. */
+export function readDeckFight(text: string, ctx: ParseContext): DeckFightIntent | null {
+  if (!ctx.fast) return null;
+  const s = text.replace(/^(?:mr (?:ashby|lisle|coombe|tilley|penhallow) )?(?:please |now |then |and |right |very well |quick(?:ly)? )*/, (m) => (/lisle|coombe/.test(m) ? m : "")).trim();
+  const at = placeOf(s), who = SECOND.test(s) ? "second" as const : MARINES.test(s) ? "marines" as const : FIRST.test(s) ? "first" as const : undefined;
+  const k = (what: DeckFightIntent["what"], more: Partial<DeckFightIntent> = {}): DeckFightIntent => ({ kind: "deck-fight", what, ...more });
+
+  // What is none of these, though it has their words in it.
+  if (/\b(?:cheer|under way|how fast|surgeon|cutter|launch)\b|^load\b/.test(s)) return null;
+  if (/\b(?:i|i'll|i'm|me|myself|captain)\b.*\b(?:lead|go|going|board|cross|join|over)\b|\bfollow me\b/.test(s) && !/\b(?:let|tell) me\b/.test(s)) return k("lead");
+  // Asked how it goes.
+  if (/^(?:how|what|where|who|is|are|has|have (?:they|we|you|our)|can you see)\b/.test(s)) {
+    return /\b(?:lisle|boarders|they|it|he|our (?:people|men)|marines|coombe|boatswain|party|fight|fighting|over there|going|happening)\b/.test(s) && /\b(?:do(?:ing)?|does|goes?|going|fare|faring|getting on|stand|happening|news|holding|see|see of|are|is|winning|like)\b/.test(s)
+      && !/\b(?:advise|suggest|wind|course|speed|time|damage|men have we lost|many (?:men )?have we)\b/.test(s) ? k("how") : null;
+  }
+  if (/^(?:report|any (?:news|word)\b.*|what news\b.*)$/.test(s)) return k("how");
+
+  // Cutting her clear, and keeping her.
+  if (/\b(?:do not|don'?t|never) (?:let|allow) (?:her|them)\b/.test(s)) return k("keep-fast");
+  if (/\b(?:cut|cast|chop|hack)\b.*\b(?:clear|loose|free|adrift|off|away|lashings?|grapnels?|lines|ropes)\b|\b(?:break|get|shove|push|sheer|bear|fend) (?:us |her |ourselves )?(?:clear|off|away)\b|^cast off$|^let (?:her|go of her|them) go$|\b(?:axes|separate)\b/.test(s)) return k("cut-clear");
+  if (/\b(?:keep|hold|make|lash|tie|secure|bind) (?:her|the ships?|us|them)\b.*\b(?:fast|together|alongside|close|there|to us|again)\b|\b(?:another|more|new|fresh|pass(?: a| the)?|renew(?: the)?|double(?: the)?|see to the|mend(?: the)?|replace(?: the)?) (?:lashings?|grapnels?|lines?|ropes?)\b|^(?:lash|grapple|make fast)(?: her)?$|\bdon'?t let her (?:go|get away|break away)\b|^lash her\b/.test(s)) return k("keep-fast");
+
+  // Calling them home.
+  if (/\b(?:recall|call (?:back|off)|call .* back|bring .* (?:back|home)|fetch .* back|fall back|come back|back aboard|get .* back|pull .* back|retreat|withdraw|retire|sound the recall|return)\b/.test(s)) return k("recall");
+
+  // Down, and up.
+  if (/\b(?:lie|lay|get|keep|stay|take|crouch|kneel|duck)\b.*\b(?:down|cover|low|flat)\b|^(?:down|cover|heads down|crouch|kneel)\b/.test(s)) return k("lie-down");
+  if (/\b(?:stand up|on your feet|get up|up with (?:you|them)|rise)\b/.test(s)) return k("stand-up");
+
+  // The guns: anything fired but muskets.
+  if (/^(?:cease|stop|check|hold (?:your |the )?|no more|belay|vast) ?(?:the )?(?:fir(?:e|ing)|grape|guns?)\b/.test(s)) return k("cease");
+  const fires = /\b(?:fire|firing|shoot|shot|grape|canister|guns?|carronades?|broadside|sweep|clear|rake|pour|blast|give (?:her|them)|open (?:up )?on|aim|pick off|volley)\b/.test(s);
+  if (fires && !/\bfire(?:s)? (?:in|on board|below)\b/.test(s)) {
+    // "Clear her waist" said to a party that is over there is an order to go on.
+    if (who === "marines") return k("muskets", at ? { at } : {});
+    if (/\b(?:pick off|volley|small arms)\b/.test(s)) return k("muskets", at ? { at } : {});
+    if (!who) return k("grape", at ? { at } : {});
+  }
+
+  // Standing by.
+  if (/^(?:the )?(?:boarders|boarding party)$/.test(s)) return k("stand-by");
+  if (/\b(?:stand by|ready|prepare|muster|assemble|form|call|turn (?:up|out)|make ready|get .* ready|gather|arm)\b/.test(s) && (who || /\bboard(?:ers|ing)?\b/.test(s)) && who !== "marines") return k("stand-by", who === "second" ? { who } : {});
+
+  // Hold there.
+  if (/^(?:hold|stay|stop|stand fast|halt|keep)\b.*\b(?:what (?:you|they|he)(?:'ve| have| has|'s)?|on|there|where (?:you|they)|fast|ground|it|got|(?:her|the) (?:quarter ?deck|fore ?castle|waist))\b|^(?:hold|halt|hold fast|stand fast|no further)$/.test(s)) return k("hold");
+
+  // Over, and where to.
+  if (/^every(?:one|body) over\b|^all (?:hands )?over\b/.test(s)) return k("away");
+  if (at && who && who !== "marines" && /\b(?:to|on to|onto|into|for|at|in)\b/.test(s)) return k("away", { who, at });
+  if (/^(?:take|seize|carry|clear|storm|rush|attack|go for|get|push|press|make for|drive|advance|on to|on)\b/.test(s) && (at || who || /\b(?:her|on|them|deck|ship)\b/.test(s))) return k("away", { ...(who ? { who } : {}), ...(at ? { at } : {}) });
+  if ((who || /\bboard\b|^away|^over|^at (?:them|her)|^after|^go\b|^follow|^charge/.test(s)) && GO.test(s)) return k("away", { ...(who ? { who } : {}), ...(at ? { at } : {}) });
+  return null;
+}

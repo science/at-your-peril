@@ -4,6 +4,7 @@
  * resolved here, against the ship as she is when the order is given; marks are named as the
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
+import { FAST_TO_HER, heldFast } from "./boarding.ts";
 import { seaByTheLine } from "./channel.ts";
 import { friendsGone } from "./lanterns.ts";
 import { lastPickupGone } from "./surf-counsel.ts";
@@ -22,6 +23,7 @@ import { enemyOf } from "./gun-reports.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knownOf, nameOf } from "./known.ts";
 import { shipSees, targetOf } from "./clarity.ts";
+import { isDeckIntent } from "./directive.ts";
 import type { AskAbout, AskJob, Course, Directive, Intent } from "./directive.ts";
 import type { OrderSpec } from "./types.ts";
 import { notUpWords, whyNotUp } from "./round-up.ts";
@@ -75,6 +77,8 @@ export const CANNOT_INTERCEPT = "She's the faster ship on that course, sir: we'l
 
 /** One intent's order; or two given together (a sail order and the helm order it runs alongside); or the officer's refusal. */
 function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | string | { offered: true } {
+  // Fast to an enemy she is neither steered nor sailed (boarding.ts).
+  if (heldFast(world) && !isDeckIntent(i) && i.kind !== "ask" && i.kind !== "belay") return FAST_TO_HER;
   // The pilotage trial's berth is a place in the captain's orders, named as they name it (the-coast.md, CS12).
   const berth = world.exercise?.kind === "pilotage" ? world.exercise.pilotage.berth : null;
   const named = (id: string) => world.objects.find((o) => o.id === id)?.name ?? trackedVessel(world, id)?.name ?? (berth?.id === id ? berth.name : null) ?? orderedPlace(world, id)?.name ?? null;
@@ -235,7 +239,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     // The orders on deck are carried out at once by those who answer them (src/cli/deck.ts), never compiled into the sequence.
     case "quarters": case "guns": case "load": case "fire": case "aim": case "cease-fire": case "grapple": case "cast-off": case "lash": case "cut-clear":
     case "boarders": case "hoist": case "boat": case "signal": case "make-of": case "trim-sail": case "colours": case "pumps": case "signal-vessel": case "bend": case "chasers": case "tow": case "hail-boat": case "gun": case "repair": case "wreck": case "lights": case "wet-sails": case "lead": case "show-light": case "night-signal": case "draw-off": case "turn-away": case "rock-light": case "meet-outside": case "sound-first": case "measure": case "guide": case "lighten": case "lay-off": case "waypoint":
-    case "repel-boarders": case "anchor": case "land": case "embark": case "boat-gun": case "take-off": case "storm": case "withdraw": case "departure": case "discretion": case "rally": case "disguise":
+    case "repel-boarders": case "anchor": case "land": case "embark": case "boat-gun": case "deck-fight": case "take-off": case "storm": case "withdraw": case "departure": case "discretion": case "rally": case "disguise":
     case "man-guns": case "sweeps": case "yaw": case "make-port": case "another-night": case "glass-aloft":
       return "That's an order on deck, sir: give it on its own.";
   }

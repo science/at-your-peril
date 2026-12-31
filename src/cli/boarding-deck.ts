@@ -1,0 +1,75 @@
+/** The orders of a captain with an enemy fast alongside, carried out and answered (docs/design/boarding-while-fighting.md, B1; orders/boarding.ts). */
+import type { DeckFightIntent, DeckIntent } from "../orders/directive.ts";
+import { bandState, callBand, cutClear, grapeAt, holdOn, keepFast, LEADS, lieDown, musketsAt, recallAll, sendBand, sendMarines, type Band } from "../orders/boarding.ts";
+import type { World } from "../orders/world.ts";
+import { grapeWords, howWords, sendWords } from "../present/boarding-words.ts";
+import { countWords } from "../core/words.ts";
+import { spoken, type Speaker } from "../present/speaker.ts";
+
+const say = (words: string, who: Speaker = "first-lieutenant") => [spoken(who, words)];
+
+/** What an order that has its own meaning elsewhere is, with a ship fast alongside: "fire" is the grape, "boarders away" is this. Null for those it leaves alone. */
+function meantHere(o: DeckIntent): DeckFightIntent | null {
+  switch (o.kind) {
+    case "deck-fight": return o;
+    case "boarders": return { kind: "deck-fight", what: o.what === "away" ? "away" : "stand-by" };
+    case "fire": case "aim": return { kind: "deck-fight", what: "grape" };
+    case "cease-fire": return { kind: "deck-fight", what: "cease" };
+    case "cast-off": return { kind: "deck-fight", what: "cut-clear" };
+    case "grapple": return { kind: "deck-fight", what: "keep-fast" };
+    default: return null;
+  }
+}
+
+/** Null when it is not an order of this kind, or there is no ship alongside. */
+export function deckFightAnswer(world: World, order: DeckIntent): string[] | null {
+  const b = world.handToHand;
+  if (!b) return order.kind === "deck-fight" ? say("There's no enemy fast alongside, sir.") : null;
+  if (order.kind === "load" || order.kind === "guns") return say("They're loaded with grape, sir, and they'll load with nothing else while she lies there.");
+  if (order.kind === "quarters") return say("We're at quarters, sir.");
+  if (order.kind === "repel-boarders") return say("Mr Lisle's people will be ready for them at the gangway, sir, if they come. (stand by to board)");
+  const o = meantHere(order);
+  if (!o) return null;
+  if (b.ended) return say("It's over, sir.");
+  const band: Band = o.who === "second" ? "second" : "first";
+  switch (o.what) {
+    case "stand-by": switch (callBand(world, band)) {
+      case "called": return say(band === "first" ? "Boarders! Two men from every gun, and the topmen told off for it. Mr Lisle will have them in the waist in a minute, sir." : "The boatswain is calling them down from the braces, sir. A minute.");
+      case "coming": return say(`${LEADS[band]} is getting them together now, sir.`);
+      case "ready": return say(bandState(b, band) === "over" ? "They're over there now, sir." : "They're in the waist and waiting for the word, sir.");
+      case "none": return say("There's nobody left to call, sir.");
+    }
+    // falls through never: every answer above returns
+    case "lie-down": { const n = lieDown(world, true); return say(n ? "Boarders, lie down! Get your heads down behind the hammocks!" : "They'll lie down as they come up, sir."); }
+    case "stand-up": lieDown(world, false); return say("On your feet, boarders!");
+    case "away": {
+      if (o.who === "marines") return say(sendWords(sendMarines(world, o.at), "marines"));
+      // "Take her forecastle", nobody named: those who are waiting for an order, else those who are over there and may go on.
+      const free = (x: Band) => ["ready", "back"].includes(bandState(b, x)), who: Band = o.who ?? (free("first") ? "first" : free("second") && bandState(b, "first") !== "stations" ? "second" : "first");
+      return say(sendWords(sendBand(world, who, o.at), who));
+    }
+    case "hold": return say(holdOn(world) ? "Hold what you have! They've heard that, sir." : "There's nobody over there to hold anything, sir.");
+    case "recall": {
+      const r = recallAll(world);
+      if (!r.over) return say(r.stayed ? "They'll stay where they are, sir." : "There's nobody over there to call back, sir.");
+      return say(b.fight.apart ? "They can hear us, sir, but there's no way back for them." : `Boarders, come back! Come back aboard! There's ${countWords(r.over)} of them to get over the rail, sir, and they'll have to fight their way to it.`);
+    }
+    case "grape": { const at = o.at ?? "quarterdeck"; return say(grapeWords(grapeAt(world, at), at)); }
+    case "cease": grapeAt(world, null); return say(grapeWords("aye", null));
+    case "muskets": { const at = o.at ?? "quarterdeck"; musketsAt(world, at); return say(`Marines, at her ${at}! Pick your men!${at === "quarterdeck" ? " They'll keep them off the lashing, too, sir." : ""}`); }
+    case "how": return say(howWords(world));
+    // The captain leads nobody over yet: the plan's question 1 is the user's.
+    case "lead": return say("Mr Lisle has the boarders, sir, and he'd take it hard. And somebody must be on this deck to say when they're to come back. (boarders away)");
+    case "keep-fast": switch (keepFast(world)) {
+      case "passing": return say("Mr Coombe's mates are passing another lashing, sir. It'll take them a minute or more.");
+      case "already": return say("They're passing one now, sir.");
+      case "enough": return say("She's held by all we can put on her, sir.");
+      case "apart": return say("She's out of our reach, sir.");
+    }
+    // falls through never
+    case "cut-clear": {
+      const r = cutClear(world);
+      return say(r.how === "apart" ? "She's clear of us already, sir." : r.how === "asks" ? `${r.over ? `There's ${countWords(r.over)} of our people in her, sir.` : "Our people are going over this minute, sir."} If I cut now they stay there. (recall the boarders; or cut her clear)` : `Axes there! Cut her clear!${r.over ? "" : " She'll be off us in a minute, sir."}`);
+    }
+  }
+}

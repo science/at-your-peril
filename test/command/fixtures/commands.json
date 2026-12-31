@@ -1049,8 +1049,19 @@
       "canonical": "steer 330, then make 4 knots",
       "expect": {
         "kind": "directive",
-        "intent": { "kind": "steer", "course": { "kind": "absolute", "deg": 330 } },
-        "then": { "intent": { "kind": "keep-speed", "kn": 4 } }
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 330
+          }
+        },
+        "then": {
+          "intent": {
+            "kind": "keep-speed",
+            "kn": 4
+          }
+        }
       },
       "lexicon": [
         "steer 330 at 4 knots",
@@ -1066,8 +1077,15 @@
       "canonical": "full and by, then make one knot",
       "expect": {
         "kind": "directive",
-        "intent": { "kind": "full-and-by" },
-        "then": { "intent": { "kind": "keep-speed", "kn": 1 } }
+        "intent": {
+          "kind": "full-and-by"
+        },
+        "then": {
+          "intent": {
+            "kind": "keep-speed",
+            "kn": 1
+          }
+        }
       },
       "lexicon": [
         "full and by at 1 knot",
@@ -14677,6 +14695,476 @@
       ],
       "jev": [],
       "model": []
+    },
+    {
+      "id": "fast-stand-by",
+      "section": "deck",
+      "status": "active",
+      "canonical": "stand by to board",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "stand-by"
+        }
+      },
+      "lexicon": [
+        "get the boarding party ready",
+        "Mr Lisle, stand by to board",
+        "form the boarders in the waist",
+        "ready the boarders"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-stand-by-second",
+      "section": "deck",
+      "status": "active",
+      "canonical": "call the second party",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "stand-by",
+          "who": "second"
+        }
+      },
+      "lexicon": [
+        "call the second party",
+        "get the second party ready",
+        "have the boatswain muster more men"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-lie-down",
+      "section": "deck",
+      "status": "active",
+      "canonical": "boarders, lie down",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "lie-down"
+        }
+      },
+      "lexicon": [
+        "boarders lie down",
+        "lie down",
+        "get your heads down",
+        "keep them down behind the hammocks",
+        "take cover"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-stand-up",
+      "section": "deck",
+      "status": "active",
+      "canonical": "boarders, stand up",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "stand-up"
+        }
+      },
+      "lexicon": [
+        "on your feet",
+        "stand up"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-away",
+      "section": "deck",
+      "status": "active",
+      "canonical": "boarders away",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "away",
+          "who": "first"
+        }
+      },
+      "lexicon": [
+        "send the boarders over",
+        "send Mr Lisle across"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-away-plain",
+      "section": "deck",
+      "status": "active",
+      "canonical": "board her",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "away"
+        }
+      },
+      "lexicon": [
+        "board her",
+        "away you go",
+        "over you go",
+        "Mr Lisle, over you go",
+        "board",
+        "at them",
+        "charge"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-second",
+      "section": "deck",
+      "status": "active",
+      "canonical": "second party after him",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "away",
+          "who": "second"
+        }
+      },
+      "lexicon": [
+        "second party after him",
+        "second party away",
+        "send the second party",
+        "send the boatswain over",
+        "send the rest over"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-second-head",
+      "section": "deck",
+      "status": "active",
+      "canonical": "take her forecastle with the second party",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "away",
+          "who": "second",
+          "at": "forecastle"
+        }
+      },
+      "lexicon": [
+        "take her forecastle with the second party",
+        "second party over the bows",
+        "send the second party to her forecastle"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-take-head",
+      "section": "deck",
+      "status": "active",
+      "canonical": "take her forecastle",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "away",
+          "at": "forecastle"
+        }
+      },
+      "lexicon": [
+        "take her forecastle",
+        "storm the fo'c'sle",
+        "get forward and take her head"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-marines-over",
+      "section": "deck",
+      "status": "active",
+      "canonical": "marines, board her",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "away",
+          "who": "marines"
+        }
+      },
+      "lexicon": [
+        "send the marines over",
+        "marines, board her",
+        "send the marines across"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-hold",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hold what you have",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "hold"
+        }
+      },
+      "lexicon": [
+        "hold what you have",
+        "hold there",
+        "stand fast",
+        "hold your ground",
+        "stay where you are"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-recall",
+      "section": "deck",
+      "status": "active",
+      "canonical": "recall the boarders",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "recall"
+        }
+      },
+      "lexicon": [
+        "recall the boarders",
+        "call them back",
+        "come back",
+        "fall back",
+        "bring them home",
+        "sound the recall",
+        "get them back aboard"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-grape",
+      "section": "deck",
+      "status": "active",
+      "canonical": "clear her quarterdeck with grape",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "grape",
+          "at": "quarterdeck"
+        }
+      },
+      "lexicon": [
+        "clear her quarterdeck with grape",
+        "fire at her quarterdeck",
+        "grape into her quarterdeck",
+        "sweep her quarterdeck",
+        "fire on the men aft"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-grape-waist",
+      "section": "deck",
+      "status": "active",
+      "canonical": "clear her waist with grape",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "grape",
+          "at": "waist"
+        }
+      },
+      "lexicon": [
+        "clear her waist with grape",
+        "give them grape in the waist"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-grape-plain",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "grape"
+        }
+      },
+      "lexicon": [
+        "give them grape",
+        "shoot"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-cease",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cease fire",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "cease"
+        }
+      },
+      "lexicon": [
+        "stop the guns",
+        "check the fire"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-muskets",
+      "section": "deck",
+      "status": "active",
+      "canonical": "marines, fire at her quarterdeck",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "muskets",
+          "at": "quarterdeck"
+        }
+      },
+      "lexicon": [
+        "marines, fire at her quarterdeck",
+        "marines, clear her quarterdeck",
+        "have the marines fire on her quarterdeck"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-muskets-waist",
+      "section": "deck",
+      "status": "active",
+      "canonical": "marines, fire at her waist",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "muskets",
+          "at": "waist"
+        }
+      },
+      "lexicon": [
+        "marines, fire at her waist",
+        "marines, shoot at the men in the waist"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-how",
+      "section": "deck",
+      "status": "active",
+      "canonical": "how does Mr Lisle do?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "how"
+        }
+      },
+      "lexicon": [
+        "how does Mr Lisle do?",
+        "how are they doing over there?",
+        "how goes it?",
+        "what's happening over there?",
+        "where is Mr Lisle?",
+        "how goes the fight?"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-keep",
+      "section": "deck",
+      "status": "active",
+      "canonical": "keep her fast",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "keep-fast"
+        }
+      },
+      "lexicon": [
+        "keep her fast",
+        "pass another lashing",
+        "more grapnels",
+        "lash her alongside",
+        "don't let her get away",
+        "hold her fast"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "fast-cut",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cut her clear",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "cut-clear"
+        }
+      },
+      "lexicon": [
+        "cut her clear",
+        "cut the lashings",
+        "cut us loose",
+        "get us clear of her"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
     }
   ]
 }

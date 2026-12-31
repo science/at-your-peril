@@ -48,6 +48,7 @@ function play(c: Case, seed: number) {
   const of = (id: string) => over.map((w, i) => ({ p: partyBy(f, i ? `${id}:${w.id}` : id)!, w, men: Math.max(1, Math.round(((id === "first" ? c.att.first : c.att.second?.men ?? 0) * w.perMin) / rate)) }));
   const firsts = of("first"), sendAll = (id: string) => { for (const { p, w } of of(id)) if (!p.gone) { p.at = { deck: "ours", place: w.ours }; send(p, { deck: "hers", place: w.hers }, { way: w.id, on: true }); } };
   const downAt = { ours: c.att.before, hers: c.def.before };
+  const first0 = partyBy(f, "first")!; let ledDown = false;
   let rushes = 0, went = -1, beaten = false, across1 = false, ended = 0, again = 0;
   for (let t = 0; t < 45 * 60 && !f.over; t++) {
     if (c.att.second && t === c.att.second.after) sendAll("second");
@@ -62,7 +63,7 @@ function play(c: Case, seed: number) {
       rushes++; again = t + 240; sendAll("first"); across1 = false; if (went < 0) went = t;
     }
     if (f.lashings.length < 2 && !f.apart) lash(f, "ours");
-    stepFight(f, 1, rng);
+    if (stepFight(f, 1, rng).some((e) => e.type === "leader-down" && e.party === "first")) ledDown = true;
     const on = f.parties.filter((p) => p.side === "ours").reduce((n, p) => n + across(p), 0);
     if (on > 0) across1 = true;
     // Beaten when they are home, taken or down: not when the first man over is cut down and the rest are still coming.
@@ -72,7 +73,7 @@ function play(c: Case, seed: number) {
     ended = t;
   }
   const carried = !!f.over && f.over.side === "hers";
-  return { carried, first: carried && !beaten, minutes: (ended - went) / 60, ours: f.decks.ours.down - downAt.ours, hers: f.decks.hers.down - downAt.hers };
+  return { carried, first: carried && !beaten, minutes: (ended - went) / 60, ours: f.decks.ours.down - downAt.ours, hers: f.decks.hers.down - downAt.hers, leader: !first0.leader!.up || ledDown };
 }
 
 const mid = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)]! : NaN; };
@@ -84,7 +85,7 @@ for (const c of CASES) {
   const p = (x: number) => `${Math.round((100 * x) / seeds)}`.padStart(3);
   all.push({ c, beat: 1 - r.filter((x) => x.first).length / seeds, carried: won.length / seeds });
   console.log(`${String(c.n).padStart(4)} ${c.name.padEnd(38)} first rush beaten ${p(seeds - r.filter((x) => x.first).length)} (it was ${c.first}); carried in the end ${p(won.length)} (it was ${c.end}); ${mid(won.map((x) => x.minutes)).toFixed(1)} min when carried; ` +
-    `down when beaten ${mean(lost.map((x) => x.ours)).toFixed(0)} of the boarders' ship, ${mean(lost.map((x) => x.hers)).toFixed(0)} of the other`);
+    `down when beaten ${mean(lost.map((x) => x.ours)).toFixed(0)} of the boarders' ship, ${mean(lost.map((x) => x.hers)).toFixed(0)} of the other; its leader down in ${p(r.filter((x) => x.leader).length)}`);
 }
 const f = all.filter((x) => x.c.first === "beaten"), g = all.filter((x) => x.c.first === "carried"), pc = (x: number) => Math.round(100 * x);
 console.log(`Where the first rush was beaten, the model beats it ${pc(mean(f.map((x) => x.beat)))} in 100 (${f.length} cases); where it carried her, the model carries her at the first ${pc(1 - mean(g.map((x) => x.beat)))} in 100 (${g.length}). Over all, beaten ${pc(mean(all.map((x) => x.beat)))} in 100.`);
