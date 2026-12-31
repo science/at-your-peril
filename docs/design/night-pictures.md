@@ -112,15 +112,15 @@ The full words are in `cards.json`. A mix is a proposal from Epic's faces, to be
 
 *Mix:* Dominic 0.42, Kelvin 0.30, Bruce 0.28; body Dominic, 184 cm, waist small; skin Bruce, tone about (0.34, 0.50); hair `Hair_S_BrushCut`, Melanin 0.85, Whiteness 0.35; brows `Eyebrows_M_Full`; the bridge of the nose moved 2 mm to his left. Dominic and Kelvin are in nobody yet. *Two of him:* with the beard grown for the night, and with none for the breakfast. Only the grooms differ. *Must not be:* the Chevalier, who is lean, young and dark, or Mr Ashby. *Coat:* the cut `riding`, brown, with the sash put in by the paint.
 
-**The doctor, 36.** Film face, once. *Mix:* Trey 0.40, Bo 0.22, Isaiah 0.18, Bruce 0.20; body Bo or Jorge, 180 cm; skin Victor, tone about (0.22, 0.46), freckled; hair `Hair_M_BobCurly`, Melanin 0.45, Redness 0.75; beard and moustache the longest stubble there is, in the same red. *Clothes:* the shirt is new. Cut the coat's body in linen, with the sleeves ended above the elbow, and let the paint roll them.
+**The doctor, 46** (he was to be 36, and looked thirty and well fed: he has lived in the woods with a beaten band). Film face, once. *Mix:* as built, chosen among trials (`tools/scene/unreal/people.py`); lined, weathered and thin in the cheeks, broad in the body, red hair and beard. *Clothes:* the shirt is new. Cut the coat's body in linen, with the sleeves ended above the elbow, and let the paint roll them.
 
-**The eldest sister, 61.** Film face. *Mix:* Grace 0.60, Ada 0.22, Vivian 0.18; body Grace, 155 cm; skin Grace, tone about (0.42, 0.54); no hair to be seen, the linen cap of `worn.py` (`cap`). Mademoiselle Corlay has a fifth of Grace: look at the two together. *Clothes:* the cut `gown` in grey wool; apron, kerchief and shawl by the paint.
+**The eldest sister, 61.** Film face. *Mix:* as built, chosen among trials (`tools/scene/unreal/people.py`); no hair to be seen, the linen cap of `worn.py` (`cap`). Mademoiselle Corlay has a fifth of Grace: look at the two together. *Clothes:* the cut `gown` in grey wool; apron, kerchief and shawl by the paint.
 
 **The second sister, 43.** No face. In Blender she is Mademoiselle Corlay's body in the gown and the cap, made 12 cm taller, seen from behind or in the dark.
 
 **The youngest sister, 24.** Film face, below the line. *Mix:* Celeste 0.46, Aera 0.28, Jelena 0.26; body Celeste, 158 cm; skin Celeste, tone about (0.20, 0.42); hair `Hair_S_PulledBack`, light brown, under the cap. In her one picture her eyes are shut, which is the easiest look of all.
 
-**Mr Rennie, 45.** Film face. He is the man of the painting `mem-surgeon`: put that beside every try. *Mix:* Cameron 0.38, Walter 0.34, Bruce 0.28, the cheeks drawn in (`hollow`) and the jaw made narrow; body Walter, 181 cm; skin Walter, tone about (0.26, 0.56); hair `Hair_S_SweptUp`, Melanin 0.40, Redness 0.30, Whiteness 0.50; brows `Eyebrows_M_Natural`, sandy. *Must not be:* Sir Edmund, who has more of Walter, or Captain d'Auvergne. *Coat:* the cut `civil`. The waistcoat buttoned wrong by one is for the paint, in words. *His spectacles are a question:* see the end.
+**Mr Rennie, 45.** Film face. He is the man of the painting `mem-surgeon`: put that beside every try. *Mix:* as built, chosen among trials (`tools/scene/unreal/people.py`), the cheeks drawn in and the jaw narrow; his hair of one length to the collar, for a head cropped at the sides is of our own time. *Must not be:* Sir Edmund, who has more of Walter, or Captain d'Auvergne. *Coat:* the cut `civil`. The waistcoat buttoned wrong by one is for the paint, in words. *His spectacles are a question:* see the end.
 
 **Mr Lisle, 22.** Made, built for film, his portrait painted (`face-lisle`). Nothing is wanted but poses.
 
