@@ -771,7 +771,7 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
   recall the cutter           (or call her back; or keep her alongside, and he'll not ask to send
                               her again). Hailed within a cable, else her pendant over a weft at the
                               main (by night a lantern). It undoes what she was told before. She
-                              comes to your lee side. Over three knots, the master offers to heave to
+                              comes to leeward. Over three knots, the master offers to heave to
   what's the status of the cutter?   (where is the cutter?, status) what she is about, how long
 
 Heave to first: the danger is the boat alongside with a tackle on her, lowered or hooked on.
