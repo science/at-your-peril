@@ -49,7 +49,7 @@ describe("the officers", () => {
   it("on the last choice of three promise nothing after it, and begin nothing", () => {
     for (let seed = 1; seed <= 12; seed++) {
       const w = week({ seed, day: 5, wounded: 10 }), company = companyOf(career(), w), ps = proposals(w, company); expect(ps.map((p) => p.aims.length)).toEqual(ps.map(() => 1));
-      const x = { week: w, company, chart: weekChart(w), facts: [], mine: ps, pick: (_: string, ways: readonly string[]) => ways[0], turn: (_: string, ways: readonly string[]) => ways[0]! } as unknown as Ctx;
+      const x = { week: w, company, chart: weekChart(w), facts: [], mine: ps, pick: (_: string, ways: readonly string[]) => ways[0], turn: (_: string, ways: readonly string[]) => ways[0]!, note: () => undefined } as unknown as Ctx;
       for (const p of ps) expect(planWords(x, p, planStands(w, p)).words).not.toMatch(/I'd begin with|Then (you may|by all means)/);
     }
   });
