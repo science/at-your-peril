@@ -14,15 +14,17 @@ import { captainOf } from "./captain.ts";
 import { beginOpen } from "./laying-on.ts";
 import { knownOf } from "./known.ts";
 import { pastHer, type Picket } from "./picket.ts";
+import { comingIn, minutesOff, toldOfComing, watchComing, type Coming } from "./picket-friend.ts";
 import { gapBetween } from "./solids.ts";
 import { rulingsOf } from "./rulings.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
+export { minutesOff } from "./picket-friend.ts";
 /** How it came out. `away`: she is ours, and clear of the frigate; `left`: she struck and was not taken; `retaken`; `by`: she got past us; `taken`: we are. */
 export type PicketEnd = "away" | "left" | "retaken" | "by" | "taken";
 export interface PicketWatch {
   /** What has been said, and when. */
-  told: Partial<Record<"counsel" | "signal" | "by" | "friend" | "answers" | "two" | "ours" | "back" | "leaving" | "fleet" | "line", number>>;
+  told: Partial<Record<"counsel" | "signal" | "by" | "friend" | "answers" | "ours" | "back" | "leaving" | "fleet" | "line", number>>;
   next: number;
   /** The fight, once it is settled: how, what it cost, how long it took; and whether the ships were fast, so that our people were in her. */
   fought?: { how: "carried" | "struck" | "parted" | "lost"; cost: Cost; minutes: number; fast: boolean; t: number; /** Officers of ours struck down at the head of their people in her: no prize is given to one of them. */ fell?: string[] };
@@ -35,6 +37,8 @@ export interface PicketWatch {
   officer?: string;
   /** The frigate has her, and not only her own people. */
   theirs?: boolean;
+  /** The frigate coming on, as it is judged and told (picket-friend.ts). */
+  coming?: Coming;
   /** Since when the frigate has been out of sight of us and the prize, and they of her. */
   clear?: number;
   /** Since when a struck vessel nobody has taken has had the frigate by her. */
@@ -75,13 +79,6 @@ export function prizeCourse(world: World): number {
   const points = [Math.floor(h / 11.25), Math.ceil(h / 11.25)].map((k) => norm360(k * 11.25)).filter((x) => Math.abs(norm180(x - wind)) >= close - 2);
   return points.sort((a, b) => Math.abs(norm180(a - h)) - Math.abs(norm180(b - h)))[0] ?? Math.round(h);
 }
-/** How long until the frigate is within gunshot of us, as she and we go now (min), for what is said of it; null when she gains nothing. */
-export function minutesOff(world: World, v: Vessel): number | null {
-  const me = ours(world).ship, d = rangeTo(me, v.ship), vel = (s: Vessel["ship"]) => ({ x: s.u * Maths.sin((s.heading * Math.PI) / 180), y: s.u * Maths.cos((s.heading * Math.PI) / 180) });
-  const a = vel(me), b = vel(v.ship), closing = -((v.ship.x - me.x) * (b.x - a.x) + (v.ship.y - me.y) * (b.y - a.y)) / Math.max(1, d);
-  return closing < 0.3 ? null : Math.max(0, d - 6 * CABLE) / closing / 60;
-}
-
 export function watchPicket(world: World, p: Picket): GameEvent[] {
   const w = (p.watch ??= { told: {}, next: world.t }), out: GameEvent[] = [], me = ours(world), her = shipOf(world, p.her)!, friend = shipOf(world, p.frigate);
   if (w.over) return out;
@@ -122,12 +119,17 @@ export function watchPicket(world: World, p: Picket): GameEvent[] {
     if (past && range > 8 * CABLE && p.mood === "running" && once("by")) tell("first-lieutenant", 3, { what: "past", ...at(her), fought: p.action !== undefined, stop: true });
   }
   if (friend && inSight(world, friend) && p.friend.mood !== "standing") {
-    const off = rangeTo(me.ship, friend.ship), mins = minutesOff(world, friend);
-    if (p.friend.mood === "back") { if (once("back")) tell("master", 2, { what: "friend-back", ...at(friend), stop: true }); }
-    else if (once("friend")) tell("master", 3, { what: "friend", ...at(friend), mins, hers, stop: true });
-    else if (off < 5 * NAUTICAL_MILE && once("answers")) tell("master", 3, { what: "friend-near", ...at(friend), mins, hers, stop: true });
-    else if (off < 2 * NAUTICAL_MILE && once("two")) tell("master", 3, { what: "friend-up", ...at(friend), mins, hers, stop: true });
-  }
+    const off = rangeTo(me.ship, friend.ship);
+    if (p.friend.mood === "back") { delete w.coming; if (once("back")) tell("master", 2, { what: "friend-back", ...at(friend), stop: true }); }
+    else {
+      const c = (w.coming ??= { seen: [], told: [] }), mark = watchComing(world, friend, c), mins = comingIn(world, friend);
+      const say = (what: string, more: Record<string, unknown> = {}): void => { tell("master", 3, { what, ...at(friend), mins, hers, ...more, stop: true }); toldOfComing(c, mins); };
+      if (once("friend")) say("friend");
+      else if (off < 5 * NAUTICAL_MILE && once("answers")) say("friend-near");
+      else if (mark === "level") say("friend-level");
+      else if (mark !== null) { say("friend-in", { mark }); c.told.push(mark); }
+    }
+  } else if (w.coming) w.coming.seen = []; // out of sight: judged afresh when she is seen again
   if (p.action !== undefined && p.friend.from !== undefined) {
     const since = world.t - p.action, frigate = friend && inSight(world, friend) && p.friend.mood !== "back" ? { mins: minutesOff(world, friend) } : {};
     if (since > HAILED_S && once("fleet")) tell("lookout", 3, { what: "fleet", past: "mins" in frigate, stop: true });

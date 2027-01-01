@@ -265,16 +265,38 @@ export function watchLosing(world: World): GameEvent[] {
   if (o.losing && chase && o.losing.vessel !== chase.target) delete o.losing;
   const q = chase && quarryOf(world, me, chase.target);
   if (!chase || !q || q.lost !== undefined) return [];
-  const range = rangeTo(me.ship, q), reach = reachOf(me.cls);
+  const range = rangeTo(me.ship, q), reach = reachOf(me.cls), level = noNearer(world, chase, range, reach.carronade);
+  if (level) return [level];
   if (range <= Math.max(reach.long, reach.carronade)) { delete o.losing; return []; }
   const l = (o.losing ??= { vessel: chase.target, least: range, at: world.t });
   if (l.told !== undefined) { if (range < l.told - OPENED) delete o.losing; return []; }
   if (range < l.least) { l.least = range; l.at = world.t; }
   if (!q.figured || range < l.least + OPENED || world.t - l.at < OPENING_FOR) return [];
   l.told = range;
+  delete o.noNearer; // (the half hour from now)
   const course = (Maths.atan2(q.east, q.north) * 180) / Math.PI;
   const closer = Math.abs(norm180(course - world.wind.meanDir)) <= me.crew.weatherliness.closeHauledTwa - CLOSER_BY;
   return [{ t: world.t, type: "ChaseHopeless", significance: 2, data: { vessel: chase.target, name: chase.name, ...(closer ? { closer } : {}) } }];
+}
+
+/**
+ * The master on a chase that gains nothing: half an hour after her and not a cable and a half nearer, he says so, once (level-3-the-fight.md, "Played by another": one "next" ran
+ * an hour and fifty minutes in such a chase, with a frigate five miles off, and nobody spoke). Out of our carronades' reach only.
+ * He has said that she is leaving us, and the captain holds on: half an hour later he says this of it (`still`).
+ */
+const HALF_HOUR = 1800, NEARER = 1.5 * CABLE;
+function noNearer(world: World, chase: { target: string; name: string }, range: number, reach: number): GameEvent | null {
+  const o = world.officers;
+  if (range <= reach) { delete o.noNearer; return null; }
+  if (o.noNearer?.vessel !== chase.target) o.noNearer = { vessel: chase.target, range, at: world.t };
+  const n = o.noNearer;
+  if (world.t - n.at < HALF_HOUR) return null;
+  const gained = n.range - range;
+  n.at = world.t; n.range = range;
+  if (gained >= NEARER) { delete n.told; return null; }
+  if (n.told) return null;
+  n.told = true;
+  return { t: world.t, type: "ChaseNoNearer", significance: 2, data: { vessel: chase.target, name: chase.name, range, ...(o.losing?.told !== undefined ? { still: true } : {}) } };
 }
 
 /** Each step of a chase: the leg moved to where she is, or where they will meet; told once if she is lost. */

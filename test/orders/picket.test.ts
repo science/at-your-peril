@@ -123,7 +123,7 @@ describe("the frigate", () => {
 describe("the frigate told of", () => {
   it("by the master: what is seen of her, how far off, and when she would be up; and nothing advised", () => {
     const w = level({ bearing: 15, nm: 4 }), d = { who: "master", rel: 90, nm: 9, mins: 110, hers: "fights" };
-    const said = ["friend", "friend-near", "friend-up"].map((what) => picketWords({ ...d, what }, w));
+    const said = ["friend", "friend-near", "friend-in"].map((what) => picketWords({ ...d, what }, w));
     expect(said[0]).toMatch(/topgallant sails/); for (const x of said) { expect(x).toMatch(/nine miles off/); expect(x).toMatch(/up with us in two hours/); expect(x).not.toMatch(/\(|must|should|finish|leave/i); }
   });
 });

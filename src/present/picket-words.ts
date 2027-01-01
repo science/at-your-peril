@@ -6,10 +6,11 @@
 import { compassWords, describeRelative } from "../core/angles.ts";
 import * as Maths from "../core/maths.ts";
 import { numberWords } from "../core/words.ts";
-import { rangeTo } from "../core/relative.ts";
+import { rangeTo, relativeBearing } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { boatToSend } from "../orders/boats.ts";
-import { minutesOff, OF_THE_LINE, prizeCourse } from "../orders/picket-watch.ts";
+import { comingIn, frigateUpon } from "../orders/picket-friend.ts";
+import { OF_THE_LINE, prizeCourse } from "../orders/picket-watch.ts";
 import { knownOf } from "../orders/known.ts";
 import { ours, type World } from "../orders/world.ts";
 import { guess, her as spoken, orderName } from "./sortie-words.ts";
@@ -38,6 +39,13 @@ const courseWords = (world: World): string => compassWords(prizeCourse(world));
 /** What gets the two of us away: the course, the sail, and the prize in our wake. The signal last: a course said after it is signalled to her, and not steered by us. By semicolons, which the page makes one button of (laid.ts): as one order it is too long for any. */
 const awayOrders = (world: World, her: string): string => `steer ${courseWords(world)}; make all sail; signal ${her} to follow us`;
 
+/** What her coming means, by how it stands with the corvette: the fact, and nothing advised upon it. */
+function friendMeans(d: Record<string, unknown>, world: World): string {
+  const p = world.picket!, her = orderName(world, p.her);
+  if (d.hers === "fights") return Number(d.mark) === 0 ? " That's two of them on us." : ` ${cap(her.replace(/^(?!the )/i, "the "))} isn't beaten yet, and we'd have two of them to fight.`;
+  if (d.hers === "struck") return p.watch?.possess !== undefined ? "" : ` There's nobody of ours in ${her.replace(/^(?!the )/i, "the ")} yet.`;
+  return Number(d.mark) === 0 ? " She's a heavier ship than we are." : d.hers === "ours" ? " She'd have the prize under her guns as well as ourselves." : " She's a heavier ship than we are, and we'd have her to ourselves.";
+}
 export function picketWords(d: Record<string, unknown>, world: World): string {
   const p = world.picket!, her = orderName(world, p.her), where = d.rel === undefined ? "" : describeRelative(Number(d.rel)), off = d.nm === undefined ? "" : guess(Number(d.nm));
   switch (d.what) {
@@ -46,7 +54,9 @@ export function picketWords(d: Record<string, unknown>, world: World): string {
     case "past": return `She's by us, sir, ${where}, ${off} off, and running ${compassWords(p.to)} as hard as she can. She's as fast as we are. ${d.fought ? "We may go after her, but it's towards her friends." : "We'd be all day coming up with her, and the further we go the nearer she is to whoever she was talking to."}${Number(d.nm) * NAUTICAL_MILE < 1.3 * CHASE_GUNS ? " But our long sixes may reach her yet from the bow ports, if they're laid at her rigging." : ""} (chase ${her}; or haul our wind)`;
     case "friend": return `There's a ship, sir, ${where}, ${off} off: three masts, and her topgallant sails are all that's to be seen of her from aloft. She has three flags up, the same that the other had, and she's standing for us. ${upIn(d.mins)}`;
     case "friend-near": return `That ship's a frigate, sir, ${where}, ${off} off now. ${upIn(d.mins)}`;
-    case "friend-up": return `The frigate's ${off} off, sir, ${where}. ${upIn(d.mins)}`;
+    case "friend-up": return `The frigate's ${off} off, sir, ${where}. ${upIn(d.mins)}`; // (asked, with the prize in company: prize-answer.ts)
+    case "friend-in": return `${Number(d.mark) === 0 ? `The frigate's within gunshot of us, sir, ${where}.` : `The frigate will be up with us in ${about(Number(d.mins))}, sir, as we're going now. She's ${off} off, ${where}.`}${friendMeans(d, world)}`;
+    case "friend-level": return `The frigate's no nearer than she was ten minutes ago, sir: ${off} off, ${where}. She'll not be up with us while we go on like this.`;
     case "leaving": return `${cap(her)} is ${off} off now, sir, ${where}, and there's nobody of ours in her. If we leave her they'll have their colours up again. (make for ${her}; or send the cutter to take possession of her)`;
     case "friend-back": return "The frigate has hauled her wind, sir. She's standing away from us.";
     case "fleet": return `Deck there! Another sail, to the southward${d.past ? ", a long way beyond that frigate" : ""}! There's two of 'em together! No, there's more than that!`;
@@ -74,13 +84,17 @@ export function picketAdvice(world: World): string | null {
   const p = world.picket;
   if (!p || p.watch?.over) return null;
   const me = ours(world), her = world.ships.find((v) => v.id === p.her)!, cv = world.convoy?.vessels.find((x) => x.id === p.her), friend = world.ships.find((v) => v.id === p.frigate), seen = !!friend && !!knownOf(me, friend.id) && p.friend.mood !== "standing";
-  const named = orderName(world, her.id), mins = friend && seen ? minutesOff(world, friend) : null;
+  const named = orderName(world, her.id), mins = friend && seen && p.friend.mood !== "back" ? comingIn(world, friend) : null;
+  const upon = frigateUpon(world), the = named.replace(/^(?!the )/i, "the "), theirs = friend ? orderName(world, friend.id) : "", under = upon ? `${guess(rangeTo(me.ship, upon.ship) / NAUTICAL_MILE)} off, ${describeRelative(relativeBearing(me.ship, upon.ship))}` : "";
   if (cv?.state === "struck") {
     if (p.watch?.possess !== undefined) return "Our people are going through her now, sir. Give them a few minutes, and she's ours. (wait 3)";
-    const boat = boatToSend(world, her.id);
-    return boat ? `She's struck, sir, but she's not ours till we've people in her. (${takeOrder(named, boat.name)}; or lay ${named} aboard)` : `Lay her aboard, sir, and put our people into her over the rail. (lay ${named} aboard)`;
+    // Under the frigate's guns no people are to be put into her on his advice: what there is to choose between, and the captain chooses.
+    if (upon) return `She's struck, sir, and there's nobody of ours in her. The frigate has us under her guns, ${under}. We can fight her, or get clear. (engage ${theirs}; or haul off and refit)`;
+    const boat = boatToSend(world, her.id), soon = mins === null ? "" : ` The frigate will be up with us in ${about(mins)}.`;
+    return boat ? `She's struck, sir, but she's not ours till we've people in her.${soon} (${takeOrder(named, boat.name)}; or lay ${named} aboard)` : `Lay her aboard, sir, and put our people into her over the rail.${soon} (lay ${named} aboard)`;
   }
   if (cv?.state === "taken") return `I'd be off ${courseWords(world)} with the two of us, sir${mins === null ? "" : `: the frigate will be up in ${about(mins)} if we stay as we are`}. (${awayOrders(world, named)})`;
+  if (upon) return `There are two of them on us now, sir. ${cap(the)} isn't beaten, and the frigate's ${under}. We can fight on and take the frigate's fire while we do it, or turn our guns on the frigate, or get clear of them both. (fire as they bear; or engage ${theirs}; or haul off and refit)`;
   if (p.action !== undefined || Maths.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y) < 900) return null;
   if (!knownOf(me, her.id)) return "There's nothing to be seen yet, sir. I'd lie as we are till there's light enough to see by. (next)";
   if (p.mood === "running" && rangeTo(her.ship, me.ship) < CHASE_GUNS) return `She'll not stop for us to come up with her, sir. But our two long sixes would reach her from the bow ports, and a topmast gone would bring her to us. (shift guns to the bow ports; aim at her rigging; fire as they bear)`;
@@ -119,4 +133,12 @@ export function picketReport(world: World): string[] {
     ]; }
     default: return [`The ${me} is taken. Her people are sent below in their own ship with a French sentry at each hatchway, and the soldiers are taken out of her first, and not with the others.`, `${bill} ${ahead}`];
   }
+}
+
+/** With the frigate coming, the time there is, for whatever else is advised in the fight; "" with nothing to tell. */
+export function frigateSoon(world: World): string {
+  const p = world.picket, v = p && world.ships.find((x) => x.id === p.frigate);
+  if (!p || !v || p.watch?.over || !knownOf(ours(world), v.id) || p.friend.mood === "standing" || p.friend.mood === "back") return "";
+  const mins = comingIn(world, v);
+  return mins === null || mins > 75 ? "" : ` The frigate will be up with us in ${about(mins)}.`;
 }

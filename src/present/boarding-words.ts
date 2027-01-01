@@ -20,6 +20,7 @@ import { MUSKET_REACH } from "../orders/musketry.ts";
 import { MEN_SEEN_RANGE } from "../orders/seen.ts";
 import { fitSoldiers, SOLDIERS } from "../orders/soldiers.ts";
 import { ours, type World } from "../orders/world.ts";
+import { frigateSoon } from "./picket-words.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const n = (x: number): string => numberWords(Math.round(x));
@@ -268,6 +269,9 @@ export function boardingAdvice(world: World, guns = false): string | null {
 }
 /** The same while the ships are at their guns, in an open-sea fight (laying-on.ts): what he would order now, each an order to give. */
 export function gunsAdvice(world: World): string | null {
+  return gunsFirst(world)?.replace(/ \(/, (x) => `${frigateSoon(world)}${x}`) ?? null; // (and with a frigate coming, the time there is, before the orders)
+}
+function gunsFirst(world: World): string | null {
   const b = world.handToHand;
   if (!b?.open || b.ended || b.guns === undefined) return null;
   const me = ours(world), v = world.ships.find((x) => x.id === b.enemy)!, coming = captainOf(v)?.boarding, st = me.guns, task = me.crew.task?.kind;

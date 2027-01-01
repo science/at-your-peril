@@ -201,7 +201,9 @@ she comes in sight again the watch on her begins again from nothing.
   point is left: he says "She's drawing ahead of us, sir" once, and again only when she has opened the
   range by another half mile ("She's still drawing ahead of us, sir: 2.5 miles off now"). When an enemy you are chasing or
   closing has got beyond your guns, and the range has opened two cables over a quarter of an hour or more, he says
-  "we shan't come up with her", and why if she lies closer to the wind than you can. He keeps the
+  "we shan't come up with her", and why if she lies closer to the wind than you can. When you have
+  been after her half an hour, out of your carronades' reach, and are no nearer, he says so once:
+  "We've been half an hour after the brig, sir, and we're no nearer her". He keeps the
   chase going: it is yours to change.
 - **When she is lost in fog** during either chase, the master says once that he has lost sight of
   her and stands on for where she would be by her last course and speed. Seen again, he says so

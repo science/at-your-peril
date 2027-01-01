@@ -193,3 +193,21 @@ describe("the boat he offers (T185)", () => {
     expect(offer(w)).toMatch(/ off\. The jolly boat carries only three men, sir, few enough to hold a man-of-war: shall I send her\?$/);
   });
 });
+
+describe("a chase that gains nothing (level-3-the-fight.md)", () => {
+  const noNearer = (e: GameEvent) => e.type === "ChaseNoNearer";
+  const at = (w: World, d: () => number) => { const us = ours(w), f = ship(w, "furet"), from = (w.wind.meanDir * Math.PI) / 180; return () => { const r = d(); f.ship.x = us.ship.x + r * Math.sin(from); f.ship.y = us.ship.y + r * Math.cos(from); }; };
+  it("half an hour after her and no nearer, the master says so, once, and `next` stops for it", () => {
+    const w = scene(), out = run(w, 75 * 60, undefined, at(w, () => 2 * NAUTICAL_MILE)).filter(noNearer);
+    expect(out).toHaveLength(1); expect(out[0]!.significance).toBeGreaterThanOrEqual(2);
+    expect(describeEvent(out[0]!, w)).toMatch(/^Master: We've been half an hour after the Furet, sir, and we're no nearer her: .* off still\.$/);
+  });
+  it("gaining on her, he says nothing", () => {
+    const w = scene(); let d = 3 * NAUTICAL_MILE;
+    expect(run(w, 40 * 60, undefined, at(w, () => (d -= 0.2))).filter(noNearer)).toHaveLength(0);
+  });
+  it("told that she is leaving us and held on after her, he says it half an hour later", () => {
+    const w = scene(), out = run(w, 75 * 60, undefined, leaving(w)), told = out.filter(hopeless)[0]!, again = out.filter(noNearer);
+    expect(again).toHaveLength(1); expect(again[0]!.t - told.t).toBeGreaterThanOrEqual(1800); expect(describeEvent(again[0]!, w)).toMatch(/Another half an hour after the Furet/);
+  });
+});

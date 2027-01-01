@@ -341,6 +341,8 @@ export interface Officers {
   wounded?: string;
   /** An enemy we chase beyond our guns (T185, chase.ts `watchLosing`): the least range yet (m) and when, and the range when the master said she can't be caught. */
   losing?: { vessel: string; least: number; at: number; told?: number };
+  /** The same chase judged every half hour: the range as the half hour began; `told`, that we are no nearer her (chase.ts). */
+  noNearer?: { vessel: string; range: number; at: number; told?: true };
   /** Whether she was at quarters when he last looked, and when the retreat was last beaten (T33). */
   quartered?: boolean;
   retreatAt?: number;
