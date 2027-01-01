@@ -78,7 +78,7 @@ The user towed all three boats in through the channel, which is the plan that th
 - "There's a persistent marker that doesn't make sense to me [...] Masthead: jolly-boat, 172 min ago": the boat had been hoisted in, and the ship's book still had her in sight from aloft. A boat of ours that is out of the water is out of the book, and the mark now says that the lookout sees the thing and when he first saw it (`mastheadMark`).
 - "Nice the various application and subagents": the test browsers had left the group of processes that the session is held to, and had eleven cores; `test/support/browser.ts` keeps them in it.
 
-### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *The good ones in the game; `breakfast-rennie-plain` is being touched up again.*
+### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *The good ones in the game; four that were cards still wait for the graphics card.*
 
 Good, and in the game: `wounded-back`, `kergoat-news`, `wounded-deck`, `surgeon-below`, `gorey-landing`, `breakfast-rennie-plain`. Good, and to be given a place: `doctor-sisters`, `breakfast-kergoat-plain`. Good as portraits: the doctor, the eldest sister. The user's words on the rest:
 
@@ -111,7 +111,7 @@ All four were painted again: `breakfast-rennie-plain.d`, `breakfast-rennie-grave
 
 **Judged the same evening (`judge-t298d.html`, those four).** Good, and in the game: `breakfast-rennie-grave.f`, `surgeon-below.e` and `wounded-side.j`. The last had no place, and is shown now on her deck by night, where one sentence tells how the hurt were got in (`books/hurt.ts`, `deck`). Again:
 
-- `breakfast-rennie-plain.d`: "To wrecked - try half way between this and the healthy image. I think the main thing to fix is the red, sagging bags under the eyes - just reduce them by maybe half. His mouth, cheeks, eye expression are all good."
+- `breakfast-rennie-plain.d`: "To wrecked - try half way between this and the healthy image. I think the main thing to fix is the red, sagging bags under the eyes - just reduce them by maybe half. His mouth, cheeks, eye expression are all good." Done so, and nothing else of it touched (`breakfast-rennie-plain.e`, `judge-t298e.html`): "All good - that picture works." It is in the game.
 
 **The four that were cards still** (`wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`; the user met them in play, 2026-12-31): none had been painted before. Their places, people and words are written (`tools/scene/night/lists/hurt-four.json`, `python3 tools/scene/night/night.py start <run> --list ... --money 2`), the youngest sister with them, who is a new face. They wait for the card, and then for the user's judgement.
 
