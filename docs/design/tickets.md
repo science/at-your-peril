@@ -32,6 +32,24 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - "I prefer click to advance, and autoplay could be the other option": a tick at the top right, off to begin with, and kept.
 - "At the end of the dialog with pilot and master it says "go on deck" but I go straight to the charts": before the pilot's channel the button is "Lay off your course on the chart", and the last thing told is that he sits down to it.
 
+### T311. A look at a landing tells him something (the user, playing mission 2's week, 2026-12-31) *Being built.*
+
+- "I got to brehat but I don't get any information from looking at the location from far out": he looked at the landing from well out. Mr Ashby said only that the landing places were marked on the chart, and the page went on saying "Bréhat has not been looked into yet".
+- **What a look tells:** each thing as far as it can be seen from where she lies, by whoever saw it, and kept in the place's notes (T309). From well out: the beach and the surf on it, whether the boats have a clear way in, the way up and about how long it is, and as much of the battery as shows. From close in: the battery's guns and its land side, and how many soldiers turn out. Then whether the first lieutenant likes the place still.
+- **The odds are not touched.** It says what the game already holds true of the place, and no more. What cannot be seen is said to be unseen.
+- **"Has not been looked into"** is meant of the harbour, and is to say so. A landing that has been looked at is shown as looked at, with the day and from how far.
+- The user's other point, that the page seemed to want the whole week planned at once, is answered in T309's landing: she waits for his orders after each thing done.
+
+### T312. The captain goes aloft to look for himself (the user, 2026-12-31) *On the roadmap; not started.*
+
+- "I think this set of missions creates an opportunity for our "crow's nest" idea, where the captain climbs the crow's nest to look in at Brehat (or elsewhere) for himself. Since it's non-combat, it seems reasonable to allow it."
+- **First use:** in mission 2's week, a look at a landing or into a harbour may be made by the captain himself. He goes up to the fore or the main crosstrees with a glass, and sees the shore in the deck page's view. He also tried to go on deck from the week's chart, and there is no deck to go to there: this gives him one.
+- **What is there already:** the bay's ground, from Bréhat to Saint-Cast, in `data/coast/saint-brieuc.json` (cells of 50 m; Bréhat lies just within its western edge); the land drawn from it (`tools/deck/src/land.ts`); the glass, and marks found by it (T306); rules for what is seen from the masthead (`src/orders/clarity.ts`).
+- **What is to be made:** a short level with the ship hove to off the place, at the hour of the look, with the week's weather; the view from the crosstrees, and the climb up and down; what the week needs drawn on shore (the batteries, the lookout posts, the vessels in the harbours; only Erquy's are built); what he found carried back into the week's notes.
+- **Why it was left out before:** `the-captains-view.md` leaves going aloft for later, since it would be a free advantage in a fight unless leaving the deck has a cost. There is no fight here, so that does not stand in the way.
+- **The word:** a King's ship of 1796 had crosstrees and no crow's nest (`first-person-view.md`). The officers say "the crosstrees" or "aloft"; "go to the crow's nest" is to be understood.
+- Builds on T311: what Mr Ashby tells of a look is what the captain can find for himself.
+
 ### T310. The captain's course, and the pictures of the way home (the user, playing, 2026-12-31) *Done; four pictures are owed.*
 
 - "He simply wouldn't take the course west despite repeated ordering for it": done (`questionCourse`, `headsUp` in `src/orders/officers.ts`).

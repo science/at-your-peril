@@ -297,6 +297,9 @@ requirements below it builds R3, R5, R6 and R7, and R1 as far as the deck and th
 The rest stays after milestone 6, as planned: the stations off the quarterdeck and their costs,
 the captain's eye, rapport, wrong reports, pointing, sound, and the chart.
 
+**Going aloft, brought forward for looks at the shore (the user, 2026-12-31, T312):** the captain climbs to the crosstrees with a glass to look in at Bréhat, or any other
+place of mission 2's week, for himself. There is no fight there, so the climb gives no unfair advantage, which was the reason for leaving it until later. To be built after T311.
+
 **A possible enhancement, after more play (the user, 2026-12-19, T119):** leaning out over the rail, a key
 held to put the captain's eye half a metre outboard of her side, to see along her and under the foot of the course.
 T119 builds the sails seen through with the glass, the sails fading where the eye rests, and the weather shrouds as a
