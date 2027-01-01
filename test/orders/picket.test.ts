@@ -17,6 +17,7 @@ import { picketAdvice, picketReport, picketWords } from "../../src/present/picke
 import { ordersPut } from "../../src/cli/laid.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
+import { flee } from "../../src/orders/convoy.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 
@@ -31,6 +32,15 @@ function level(at: { bearing: number; nm: number }, wind = NORTH): World {
   Object.assign(w.ships[1]!.ship, { x: me.x + at.nm * NAUTICAL_MILE * Math.sin(a), y: me.y + at.nm * NAUTICAL_MILE * Math.cos(a) });
   return w;
 }
+
+describe("the prize retaken by her friend", () => {
+  it("she runs under sail that her own rig has, and the game goes on", () => {
+    // Every vessel of a level with a stranger in it was taken for a lugger once retaken, and given "reefed lugs": the game stopped with an error.
+    const w = level({ bearing: 90, nm: 3 }, { from: 0, kn: 19 }), her = w.ships[1]!, cv = w.convoy!.vessels[0]!;
+    cv.state = "lying-to"; flee(w, cv, her, "retaken", []);
+    expect(cv.state).toBe("running"); run(w, 60); expect(her.ship.u).toBeGreaterThan(0);
+  });
+});
 
 describe("the corvette for getting back to her friends", () => {
   it("seeing us, she makes her signal, fires six guns with no ball, and stands on toward them with us in her road", () => {

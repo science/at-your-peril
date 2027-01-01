@@ -785,7 +785,9 @@ function run(w: World, v: Vessel): void {
   for (const a of tackleOf(v)) if (a.where === "down") slip(w, v, a.id);
   delete v.comingTo;
   // The anchorage's stranger runs under sail for the wind (a full lug in a gale knocks her round); the convoy's, all sail.
-  issueOrder(w, { kind: "make-sail", preset: w.convoy?.stranger ? coasterSail(beaufortForce(toKnots(w.wind.meanSpeed))) : v.cls.sailLadder[0]! }, v);
+  // A stranger that is no lugger (level 3's corvette, retaken) has no such sail, and runs as the convoy's do.
+  const lugs = coasterSail(beaufortForce(toKnots(w.wind.meanSpeed)));
+  issueOrder(w, { kind: "make-sail", preset: w.convoy?.stranger && v.cls.sailLadder.includes(lugs) ? lugs : v.cls.sailLadder[0]! }, v);
   issueOrder(w, { kind: "steer", heading: fogHeading(w, v) }, v);
 }
 
