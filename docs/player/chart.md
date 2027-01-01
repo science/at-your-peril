@@ -242,7 +242,7 @@ the cross at its head, and your orders are there again. The passages stay drawn 
 - **A leg that she cannot lie** is laid off in boards, the longer first, none over thirty miles. Hold **Shift** for the other way round. Where boards of that length would strike the land they
   are cut shorter, as far as three miles or so.
 - **A passage that crosses the land says so,** by the pointer as you lay it and in the list: "Crosses the land by Guernsey". It gives the nearest name on the sheets, or the latitude if there is none near.
-  Click a place between to take her round. It goes by the coast that the wide sheets print, and knows nothing of rocks or of sands that dry. The last mile or two into a port is not counted.
+  Click a place between to take her round. It goes by the coast that the wide sheets print, and knows nothing of rocks or of sands that dry. A port's own shore is not counted: up to three miles of land within four miles of it, for you go in round the points and not straight for the name. Come to it from the wrong side, over Jersey to St. Helier, and it says so.
 - **The hours** go by what the master knows of her: her speed on each point of sailing, under the sail she would carry, in the wind on your chart. They are not her speed this
   minute, as the other tools have it. When the wind on the chart changes, so do the hours. **Set and drift are shown and not counted, nor is the way lost in going about.**
 - **Hurt aloft,** she is slower by the canvas she has lost, and lies half a point farther from the wind. The list says that she is hurt. That is the master's judgement, and the roughest of his figures.

@@ -8,6 +8,10 @@ import { local, type En, type LatLon, type PageSheet } from "./chart.ts";
 
 /** A line from a port begins on the land as the sheet has it, and one to a port ends there: so much of it at a place he named is no crossing (miles). */
 const IN_PORT = 2.5;
+/** A port is come to round its own points and not straight for its name: so near it (miles), no more land than `OWN_MOST` under the whole line is its own shore, and is not told. More than that, and he comes to it from the wrong side. */
+const OWN_SHORE = 4, OWN_MOST = 3.2;
+/** A place he clicked is a port if it is this near one (miles). */
+const AT_PORT = 1;
 /** A name lies so near the land it is told by (miles), or the latitude is told. */
 const BY = 15;
 /** Less land than this is beneath what a sheet can show: so many times what its coast was thinned by. */
@@ -33,8 +37,11 @@ function shoreOf(w: (typeof WIDE)[number]): Shore {
 let made: readonly Shore[] | null = null;
 const shores = (): readonly Shore[] => (made ??= [...WIDE].sort((a, b) => a.thin - b.thin).map(shoreOf));
 
+/** A hair (miles), by which a line is moved off any corner of the drawn shore that it would go exactly through: met there it would be counted once, or twice, by chance. */
+const HAIR = { e: 1.7e-6, n: -2.3e-6 };
 /** How far along from `a` to `b` (0 to 1) the line meets the shore, in order. */
-function meets(s: Shore, a: En, b: En): number[] {
+function meets(s: Shore, from: En, to: En): number[] {
+  const a = { e: from.e + HAIR.e, n: from.n + HAIR.n }, b = { e: to.e + HAIR.e, n: to.n + HAIR.n };
   const de = b.e - a.e, dn = b.n - a.n, out: number[] = [];
   for (const [p, q] of s.near(a, b)) {
     const fe = q.e - p.e, fn = q.n - p.n, d = de * fn - dn * fe;
@@ -82,18 +89,40 @@ function stretches(a: LatLon, b: LatLon): { from: number; to: number; least: num
   return out.sort((x, y) => x.from - y.from).reduce<typeof out>((l, x) => { const was = l.at(-1); if (was && x.from - was.to < 1e-6) was.to = x.to; else l.push({ ...x }); return l; }, []);
 }
 
+const NAMES = [...new Map(WIDE.flatMap((w) => w.names).filter((n) => n.kind !== "water").map((n) => [n.name, n])).values()];
+const PORTS = NAMES.filter((n) => n.kind === "port");
+const apart = (p: LatLon, q: LatLon): En => ({ e: (q.lon - p.lon) * 60 * Math.cos((p.lat * Math.PI) / 180), n: (q.lat - p.lat) * 60 });
+const between = (p: LatLon, q: LatLon): number => { const d = apart(p, q); return Math.hypot(d.e, d.n); };
+
+/** A stretch of a line with what lies within a port's own shore left out of it: the pieces outside, as how far along they begin and end. */
+function outside(s: { from: number; to: number }, a: LatLon, b: LatLon, port: LatLon): [number, number][] {
+  const p = apart(port, a), q = apart(port, b), de = q.e - p.e, dn = q.n - p.n, A = de * de + dn * dn, B = p.e * de + p.n * dn, D = B * B - A * (p.e * p.e + p.n * p.n - OWN_SHORE ** 2);
+  if (D <= 0 || !A) return [[s.from, s.to]];
+  const t0 = (-B - Math.sqrt(D)) / A, t1 = (-B + Math.sqrt(D)) / A;
+  return ([[s.from, Math.min(s.to, t0)], [Math.max(s.from, t1), s.to]] as [number, number][]).filter(([x, y]) => y > x);
+}
+
+/** The ports that a straight course begins from or ends at with no more under it than their own shore. */
+export function portsClear(a: LatLon, b: LatLon, miles: number): LatLon[] {
+  const land = stretches(a, b);
+  return [a, b].flatMap((end) => PORTS.filter((p) => between(p, end) <= AT_PORT)).filter((port) => {
+    const near = land.reduce((n, s) => n + (s.to - s.from) - outside(s, a, b, port).reduce((m, [x, y]) => m + y - x, 0), 0);
+    return near * miles <= OWN_MOST;
+  });
+}
+
 /** A stretch of land under a line: its middle, and how many miles of it. */
 export interface Crossed extends LatLon { miles: number }
-/** Where the straight course from `a` to `b`, `miles` long, crosses the land. `begins` and `ends`: the line begins or ends at a place he named, which may be a port. */
-export function landOn(a: LatLon, b: LatLon, miles: number, begins: boolean, ends: boolean): Crossed[] {
+/** Where the straight course from `a` to `b`, `miles` long, crosses the land. `begins` and `ends`: the line begins or ends at a place he named. `clear`: the ports whose own shore is not told (`portsClear`, of the whole leg). */
+export function landOn(a: LatLon, b: LatLon, miles: number, begins: boolean, ends: boolean, clear: readonly LatLon[] = []): Crossed[] {
   if (!miles) return [];
   return stretches(a, b).filter((s) => {
     const long = (s.to - s.from) * miles;
     return long >= s.least && !(begins && s.from < 1e-6 && long < IN_PORT) && !(ends && s.to > 1 - 1e-6 && long < IN_PORT);
-  }).map((s) => { const t = (s.from + s.to) / 2; return { lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t, miles: (s.to - s.from) * miles }; });
+  }).flatMap((s) => clear.reduce<[number, number][]>((l, port) => l.flatMap(([from, to]) => outside({ from, to }, a, b, port)), [[s.from, s.to]]).filter(([x, y]) => (y - x) * miles >= s.least))
+    .map(([x, y]) => { const t = (x + y) / 2; return { lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t, miles: (y - x) * miles }; });
 }
 
-const NAMES = [...new Map(WIDE.flatMap((w) => w.names).filter((n) => n.kind !== "water").map((n) => [n.name, n])).values()];
 /** What the land there is told by: the nearest name on the sheets, else its latitude. */
 export function byName(p: LatLon): string {
   const far = (n: LatLon) => Math.hypot((n.lat - p.lat) * 60, (n.lon - p.lon) * 60 * Math.cos((p.lat * Math.PI) / 180)), best = [...NAMES].sort((x, y) => far(x) - far(y))[0]!;

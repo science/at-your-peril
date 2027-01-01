@@ -5,7 +5,7 @@
 import { compassName } from "../../../src/core/angles.ts";
 import type { Craft, SailingFrame } from "../../../src/present/sailing-frame.ts";
 import { advance, offset, sailing, type LatLon, type PageSheet } from "./chart.ts";
-import { byName, landOn, type Crossed } from "./shores.ts";
+import { byName, landOn, portsClear, type Crossed } from "./shores.ts";
 import { beatTo, type Tack } from "./tacks.ts";
 
 /** As he keeps it: where it goes, whose it is, and on which legs he would go about the other way round. */
@@ -46,10 +46,10 @@ function heads(c: Craft, track: number): number {
 
 /** One leg as she would sail it. */
 function legOf(c: Craft, wind: number, a: LatLon, b: LatLon, other: boolean, land: LandOn): PassageLeg {
-  const straight = sailing(GLOBE, a, b), angle = off(straight.bearing, wind);
+  const straight = sailing(GLOBE, a, b), angle = off(straight.bearing, wind), clear = portsClear(a, b, straight.miles);
   if (angle >= c.made - 1e-6) {
     const kn = speedAt(c, heads(c, angle)), hours = kn > 0 ? straight.miles / kn : Infinity;
-    return { bearing: straight.bearing, miles: straight.miles, sailed: straight.miles, hours, boards: [{ tack: null, bearing: straight.bearing, miles: straight.miles, hours, from: a, to: b, land: land(a, b, straight.miles, true, true) }] };
+    return { bearing: straight.bearing, miles: straight.miles, sailed: straight.miles, hours, boards: [{ tack: null, bearing: straight.bearing, miles: straight.miles, hours, from: a, to: b, land: land(a, b, straight.miles, true, true, clear) }] };
   }
   const o = offset(GLOBE, a, b), kn = speedAt(c, c.lies), beat = { wind, made: c.made, kn: Math.max(kn, 0.01), tack: "starboard" as const };
   const pair = (d: { e: number; n: number }) => beatTo(beat, { x: d.e * METRES, y: d.n * METRES }).ways;
@@ -60,9 +60,9 @@ function legOf(c: Craft, wind: number, a: LatLon, b: LatLon, other: boolean, lan
   const part = (from: LatLon, to: LatLon): PassageBoard[] => {
     const d = offset(GLOBE, from, to), ways = pair(d), way = ways.find((w) => w[0]!.tack === first[0]!.tack) ?? ways[0];
     // So little of it that she lies it straight, by a hair.
-    if (!way) { const s = sailing(GLOBE, from, to); return [{ tack: first[0]!.tack, bearing: s.bearing, miles: s.miles, hours: kn > 0 ? s.miles / kn : Infinity, from, to, land: land(from, to, s.miles, from === a, to === b) }]; }
+    if (!way) { const s = sailing(GLOBE, from, to); return [{ tack: first[0]!.tack, bearing: s.bearing, miles: s.miles, hours: kn > 0 ? s.miles / kn : Infinity, from, to, land: land(from, to, s.miles, from === a, to === b, clear) }]; }
     const turn = advance(GLOBE, from, { e: way[0]!.to.x / METRES, n: way[0]!.to.y / METRES });
-    const two = way.map((w, i): PassageBoard => { const p = i ? turn : from, q = i ? to : turn; return { tack: w.tack, bearing: w.bearing, miles: w.miles, hours: kn > 0 ? w.minutes / 60 : Infinity, from: p, to: q, land: land(p, q, w.miles, p === a, q === b) }; });
+    const two = way.map((w, i): PassageBoard => { const p = i ? turn : from, q = i ? to : turn; return { tack: w.tack, bearing: w.bearing, miles: w.miles, hours: kn > 0 ? w.minutes / 60 : Infinity, from: p, to: q, land: land(p, q, w.miles, p === a, q === b, clear) }; });
     if (!crossed(two) || Math.max(...way.map((w) => w.miles)) < 2 * BOARD_LEAST) return two;
     const half = advance(GLOBE, from, { e: d.e / 2, n: d.n / 2 }), four = [...part(from, half), ...part(half, to)];
     // Worth going about so much oftener only for half a mile of land at each time: where the line itself lies over the land no cutting helps.

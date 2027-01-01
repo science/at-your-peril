@@ -1,4 +1,6 @@
 /** Passages laid off on the chart (docs/design/the-chart-book.md, 4): against the hours worked out for mission 3 (docs/design/mission-3-plan.md), and their words. */
+import { WIDE } from "../../tools/deck/src/chart-book.ts";
+import { advance } from "../../tools/deck/src/chart.ts";
 import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { craftOf, type Craft } from "../../src/present/sailing-frame.ts";
@@ -98,6 +100,33 @@ describe("a passage that crosses the land", () => {
     expect(landWords(laid(south, at(49, -2.4), HELIER))).toBeNull();
     expect(landWords(laid(south, at(49.9, -4.2), PLYMOUTH))).toBeNull();
     expect(landWords(laid(south, at(50.1, -3.3), at(50.345, -3.57)))).toBeNull();
+  });
+  /** The bearings that the open sea lies on from each port, by the sheets: for twelve miles, with no other land in the way (Torbay's head from Exmouth, Rame Head from Looe, the Isle of Bas from Morlaix, the Isle of Wight from Portsmouth). */
+  const SEAWARD: Record<string, [number, number]> = {
+    "St. Malo": [290, 380], "St. Helier": [140, 250], Paimpol: [40, 100], "St. Brieuc": [0, 60], Erquy: [280, 410], Gorey: [0, 220], Binic: [10, 90], Falmouth: [90, 170], Fowey: [110, 220],
+    Plymouth: [150, 220], Dartmouth: [60, 200], Looe: [110, 230], Mevagissey: [80, 180], Brest: [230, 240], Morlaix: [320, 370], Portsmouth: [110, 160], Cherbourg: [300, 420], Exmouth: [90, 190], Poole: [100, 150], Granville: [170, 370],
+  };
+  const PORTS = [...new Map(WIDE.flatMap((w) => w.names).filter((n) => n.kind === "port").map((n) => [n.name, n])).values()], GLOBE = { south: 48, north: 51, west: -7, east: 0, mercator: true as const };
+  const off = (p: { lat: number; lon: number }, bearing: number, miles = 12) => { const r = (bearing * Math.PI) / 180; return advance(GLOBE, p, { e: miles * Math.sin(r), n: miles * Math.cos(r) }); };
+  it("no port is warned of its own shore, entered or left on any bearing from the open sea", () => {
+    expect(PORTS.map((p) => p.name).sort()).toEqual(Object.keys(SEAWARD).sort());
+    const warned: string[] = [];
+    for (const p of PORTS) for (let b = SEAWARD[p.name]![0]; b <= SEAWARD[p.name]![1]; b += 10) for (const way of [[off(p, b), p], [p, off(p, b)]] as const) {
+      // With the wind across the line, so that it is one straight leg.
+      const w = landWords(laid({ from: (b + 90) % 360 }, ...way)); if (w) warned.push(`${p.name} ${b % 360}: ${w}`);
+    }
+    expect(warned).toEqual([]);
+  });
+  it("nor are the boards of a beat into one, nor the lines to Gorey and to Plymouth from off Erquy", () => {
+    const ERQUY = at(48.7, -2.49), GOREY = PORTS.find((p) => p.name === "Gorey")!;
+    expect(landWords(laid(south, ERQUY, GOREY))).toBeNull(); expect(landWords(laid(south, ERQUY, PLYMOUTH))).toBeNull();
+    const beat = laid({ from: 30 }, ERQUY, GOREY); expect(beat.about).toBeGreaterThan(0); expect(landWords(beat)).toBeNull();
+  });
+  it("but from the wrong side of Jersey, or of the Isle of Wight, it is", () => {
+    const named = (n: string) => PORTS.find((p) => p.name === n)!, over = (n: string, b: number) => landWords(laid({ from: (b + 90) % 360 }, off(named(n), b), named(n)));
+    for (const b of [270, 300]) expect(over("Gorey", b), `Gorey from ${b}`).toMatch(/^crosses the land by (St. Helier|Gorey|Jersey)/);
+    for (const b of [340, 0, 20]) expect(over("St. Helier", b), `St. Helier from ${b}`).toMatch(/^crosses the land by (St. Helier|Gorey|Jersey)/);
+    expect(over("Portsmouth", 210)).toMatch(/Isle of Wight/);
   });
   it("each place once, in the order she comes to them; far from any name, its latitude", () => {
     expect(landWords(laid(south, at(49.3, -3), at(49.58, -2.2), at(49.3, -3)))).toBe("crosses the land by Guernsey");

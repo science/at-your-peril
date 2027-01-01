@@ -75,7 +75,7 @@ describe.skipIf(!RUN)("the book of charts on the week's page", () => {
     for (const id of ["1", "2"]) await page.click(`#chart-passages [data-passage="${id}"] input[type="checkbox"]`);
     await shot("bay-6-side-by-side");
     const words = (await page.textContent("#chart-passages"))!;
-    expect(words).toMatch(/Pelican: \d+ miles/); expect(words).toMatch(/Crosses the land by/); expect(words).toContain("The tides are not allowed for"); expect(words).toContain("By the master's table of her, wind "); expect(words).not.toMatch(/best|better|recommend|advise/i);
+    expect(words).toMatch(/Pelican: \d+ miles/); expect(words).not.toMatch(/Crosses the land/); expect(words).toContain("The tides are not allowed for"); expect(words).toContain("By the master's table of her, wind "); expect(words).not.toMatch(/best|better|recommend|advise/i);
     await page.click('#chart-book [data-turn="0"]'); await page.click('#chart-index [data-page="close"]');
     expect(await seen("#table")).toBe(true); expect(await seen("#chart-passages")).toBe(false); expect(await legs()).toBe(1);
     await page.keyboard.press("PageDown"); await page.click("#chart-passages .away"); expect(await seen("#table")).toBe(true);

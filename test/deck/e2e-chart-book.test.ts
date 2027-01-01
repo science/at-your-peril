@@ -96,9 +96,9 @@ describe.skipIf(!RUN)("the chart book on the raid's day", () => {
     expect(words).toMatch(/To Plymouth[\s\S]*To Portsmouth/);
     expect(words).toMatch(/Set, not allowed for/);
     expect(words).not.toMatch(/best|better|shorter|recommend|advise/i);
-    // From St Helier to the north-west his line lies over Jersey, and each place that says what the passage is says so.
-    const over = await page.evaluate(() => ['[data-passage="1"]', "#chart-compare section"].map((q) => document.querySelector(`#chart-passages ${q} .land`)?.textContent ?? ""));
-    for (const w of over) expect(w).toMatch(/^Crosses the land by /);
+    // From St Helier to the north his line lies over the whole of Jersey, and then over the Isle of Wight, and each place that says what the passage is says so.
+    const over = await page.evaluate(() => ['[data-passage="2"]', "#chart-compare section:nth-of-type(2)"].map((q) => document.querySelector(`#chart-passages ${q} .land`)?.textContent ?? ""));
+    for (const w of over) expect(w).toMatch(/^Crosses the land by St. Helier, by Isle of Wight$/);
     await page.click("#chart-passages .away"); await shot("book-8-orders-again");
     expect(await page.evaluate(() => [(document.querySelector("#chart-passages") as HTMLElement).hidden, getComputedStyle(document.querySelector("#chart-orders")!).display])).toEqual([true, "block"]);
     expect(errors).toEqual([]);
