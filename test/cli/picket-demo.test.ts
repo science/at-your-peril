@@ -32,5 +32,9 @@ describe("the corvette at daybreak, played", () => {
     const s = fresh(); let all = "";
     for (let i = 0; i < 40 && !s.dayEnded; i++) { const a = alertsOf(s).flatMap((x) => x.answers).find((x) => /^(no|hold)/.test(x)); all += say(s, a ?? "next"); }
     expect(s.dayEnded).toBe(true); expect(flat(all)).toMatch(/to the westward of Ushant/);
+    // What came of it, told and not scolded for; and the morning offered again.
+    expect(flat(all)).toMatch(/land M\. de Kergoat and his men at Plymouth/); expect(flat(all)).toMatch(/Bantry Bay/);
+    expect(s.readings.at(-1)!.buttons!.map((b) => b.line)).toEqual(["again", "quit"]);
+    say(s, "again"); expect(s.quit).toBe(true); expect(s.goOn).toBe("picket");
   });
 });

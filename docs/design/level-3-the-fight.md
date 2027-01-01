@@ -51,7 +51,7 @@ Twice the prize was never secured: nobody was put into her after she struck. In 
 3. **The choice to let her by costs nothing that the player can see** in the level alone. The ending can only say what he did not learn.
 4. **Nobody could say that her signal had been answered** until the frigate was seen. Ours would not hear the frigate's guns from twelve miles to leeward.
 
-None of these has been tuned away. If the user wants more press of time, the honest lever is where the frigate lies: ten miles and not thirteen and a half.
+None of these has been tuned away. The first is what the user asked for: she appears if the fight goes on too long. So she stays where she is, and the master tells what is seen of her, how far off, and when she would be up, and advises nothing. For the third, the ending says what came of it: the soldiers landed at Plymouth, and some days later what the corvette had been looking out for. Then the morning is offered again. There is no score and no scolding.
 
 **Played as a player would type it, by a captain who takes what Mr Ashby offers and no more,** two games went quite otherwise. In one she struck after five minutes, her captain shot and six of ours hurt. In the other it took ninety-nine minutes and forty-eight men, and the frigate was eight miles off when she was ours. So the coded captains above fight it better than a plain player may.
 
@@ -61,8 +61,8 @@ None of these has been tuned away. If the user wants more press of time, the hon
 - **7.27.** A sail. Mr Ashby says that she is a French brig, that she has seen us, and that she does not run. **First choice: stop her or let her by.**
 - **7.28 to 7.33.** Her flags go up and six guns are fired with no ball. Mr Ashby says it is strange, and that she may be signalling to somebody to the southward.
 - **About 8.00.** They meet, or she is past. **Second choice: lie off, or run straight in, with the soldiers or without.**
-- **7.45 to 8.30.** A sail is hailed from the masthead, flying the same flags. He says how long she will be.
-- **When the corvette gives in:** our people must be got into her, over the side if the ships are fast together, or by boat. **Third choice: how long to stay.**
+- **7.45 to 8.30.** A sail is hailed from the masthead, flying the same flags. The master says how long she will be.
+- **When the corvette gives in:** our people must be got into her, over the side if the ships are fast together, or by boat. **Third choice: how long to stay.** The master says how the frigate comes on, and nobody tells the captain what to do about it.
 - **Then** a signal to her to follow, a course away from the frigate, and the two of them run.
 
 ## How it ends
@@ -95,7 +95,7 @@ Each is test-first and landed by itself.
 
 - **Why he is there:** he carries letters to Admiral Colpoys's rendezvous, eight leagues west of Ushant, and has lain there a night and found nobody. Then Plymouth.
 - **Fifty soldiers are aboard** unless the level is started with `--soldiers 0`.
-- **The frigate** is a 32 called the *Cocarde*, thirteen and a half miles off. She gives up after three hours, because she is wanted in the chain.
+- **The frigate** is a 32 called the *Cocarde*, thirteen and a half miles off. That is out of sight from the masthead in this weather. At ten miles, by reckoning and not by measure, she would be in sight as the two ships met and up about an hour sooner with the wind north: near nine o'clock, and so upon a captain who was slow to win or slow over the prize. She gives up after three hours, because she is wanted in the chain.
 - **She hears** a single gun at ten miles and broadsides at fourteen. Tyndall's trials (1873) had an 18-pounder heard at eight and a half to ten and a half miles on fair days, and at two on a bad one. The figure for broadsides is an estimate.
 - **The prize crew** is twenty men when the ships are fast together, and five by boat.
 - **Sight** is ten miles. The wind is drawn for each game, from north-west round to east-north-east, force 4 to 5.

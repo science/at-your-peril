@@ -110,10 +110,10 @@ export function watchPicket(world: World, p: Picket): GameEvent[] {
   }
   if (friend && inSight(world, friend) && p.friend.mood !== "standing") {
     const off = rangeTo(me.ship, friend.ship), mins = minutesOff(world, friend);
-    if (p.friend.mood === "back") { if (once("back")) tell("first-lieutenant", 2, { what: "friend-back", ...at(friend), stop: true }); }
-    else if (once("friend")) tell("first-lieutenant", 3, { what: "friend", ...at(friend), mins, hers, stop: true });
-    else if (off < 5 * NAUTICAL_MILE && once("answers")) tell("first-lieutenant", 3, { what: "friend-near", ...at(friend), mins, hers, stop: true });
-    else if (off < 2 * NAUTICAL_MILE && once("two")) tell("first-lieutenant", 3, { what: "friend-up", ...at(friend), mins, hers, stop: true });
+    if (p.friend.mood === "back") { if (once("back")) tell("master", 2, { what: "friend-back", ...at(friend), stop: true }); }
+    else if (once("friend")) tell("master", 3, { what: "friend", ...at(friend), mins, hers, stop: true });
+    else if (off < 5 * NAUTICAL_MILE && once("answers")) tell("master", 3, { what: "friend-near", ...at(friend), mins, hers, stop: true });
+    else if (off < 2 * NAUTICAL_MILE && once("two")) tell("master", 3, { what: "friend-up", ...at(friend), mins, hers, stop: true });
   }
   if (cv?.state === "taken") {
     if (w.taken === undefined) { w.taken = world.t; w.men ??= prizeCrewFor(her.cls); }

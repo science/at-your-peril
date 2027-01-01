@@ -937,8 +937,9 @@ Also found by: prize-master, pendants, plymouth, sent-in, hail. The guide's page
 SIGNALLING THE PRIZES
 
 A prize taken carries a prize master with written orders. His standing orders: keep two miles
-from the enemy, bearing away from the nearest armed enemy when nearer, lying to when clear. Each
-prize has a pendant of her own; name her by her name and the signal midshipman hoists it.
+from the enemy, bearing away from the nearest armed enemy when nearer, lying to when clear. Boarded
+from our own side and cast off, she carries out what she was last signalled as soon as she is clear.
+Each prize has a pendant of her own; name her by her name and the signal midshipman hoists it.
 
   signal the Marie-Jeanne to heave to          (or lie to); her standing orders still hold
   signal the Marie-Jeanne to close             she lies within hail, near enough to tow

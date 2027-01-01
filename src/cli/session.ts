@@ -521,7 +521,7 @@ function onEvent(s: Session, e: GameEvent): void {
   }
   // The corvette that ran ahead of her fleet (picket-watch.ts): the fight is not the end of it.
   if (e.type === "Picket" && e.data?.what === "over") {
-    s.pending.push("", ...ending(s, "The day is over", picketReport(s.clock.world)), "", "(The level is over. Quit to leave it.)");
+    s.pending.push("", ...ending(s, "The day is over", picketReport(s.clock.world), [{ words: "The morning again", line: "again" }, LEAVE]), "", "(The level is over. Again begins the morning afresh; quit leaves it.)");
     s.dayEnded = true;
     pause(s.clock);
     return;
@@ -3508,6 +3508,13 @@ function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg:
   // No board: the first command's day over (T79). Reports may still be read; nothing else is done.
   if (!world.board) {
     if (AFTER_THE_LEVEL.includes(cmd) && (rest.length === 0 || cmd === "help" || cmd === "?")) return sessionCommand(s, cmd, rest, arg, false)!;
+    // The corvette's morning offered again (level-3-the-fight.md): the level begun afresh, where the program can (main.ts, `goOn`).
+    if (world.picket && /^(again|(play|try) (it|the morning|the level) again|the morning again|yes)[.!]?$/i.test(text.trim())) {
+      s.quit = true; s.goOn = "picket";
+      if (s.trace) flushTrace(s.trace);
+      if (s.record) record(s, null);
+      return ["(The morning again, from before sunrise.)"];
+    }
     // The page's way out, a button on the night's last paper, goes with that paper; it is laid before him again with this (2026-12-30: put away, only the typed word was left).
     return ending(s, "The day is done", [spoken("first-lieutenant", world.convoy?.ended === "taken" || world.nightFleet?.ended?.why === "taken" ? "The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)"
       : world.channel?.wrecked ? "The ship is lost, sir: there are no more orders to give. (quit to leave the level)"

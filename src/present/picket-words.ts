@@ -1,6 +1,6 @@
 /**
  * What is said on our quarterdeck of the corvette that ran ahead of her fleet and of the frigate that comes for her (docs/design/level-3-the-fight.md), for each
- * `Picket` event, in Mr Ashby's voice (docs/references/period-language.md), with the orders that would do what he proposes in brackets; what he advises when he
+ * `Picket` event, in Mr Ashby's voice, and the master's for how far off the frigate is and when she would be up, which is told and nothing advised upon it (docs/references/period-language.md), with the orders that would do what he proposes in brackets; what he advises when he
  * is asked; and how the day is told when it is over, by the narrator (docs/references/narrator-style-guide.md).
  */
 import { compassWords, describeRelative } from "../core/angles.ts";
@@ -38,12 +38,12 @@ export function picketWords(d: Record<string, unknown>, world: World): string {
     case "counsel": return `That sail, sir, ${where}, ${off} off. ${d.rig ? `She's a ${d.rig} of about our size, and a Frenchman very likely` : "She's no great size, and hereabouts she's very likely a Frenchman"}. She has seen us, and she doesn't run. She's standing ${compassWords(Number(d.heading))}, straight for us or near it. Now why should she do that, with Brest not twelve leagues off? If we mean to stop her we must get across her road, and be on her own course when she comes up with us, or she'll be by. If we don't, we've only to let her go. (beat to quarters; or intercept ${her}; or hold your course)`;
     case "signals": return `She has a hoist up, sir, and it's nothing I know; and there goes a gun, with no ball in it. That's strange. There's nobody here to read it but ourselves. I think she may be signalling to somebody, sir, to the southward of us. (beat to quarters; or intercept ${her})`;
     case "past": return `She's by us, sir, ${where}, ${off} off, and running ${compassWords(p.to)} as hard as she can. She's as fast as we are. ${d.fought ? "We may go after her, but it's towards her friends." : "We'd be all day coming up with her, and the further we go the nearer she is to whoever she was talking to."} (chase ${her}; or let her go: haul our wind)`;
-    case "friend": return `That's whom she was talking to, sir! A ship, ${where}, ${off} off, and she has the same flags up that the other had. It has gone past us, whatever it was. ${upIn(d.mins)} ${d.hers === "gone" ? "We've let the other go, sir, and there's nothing to keep us here." : d.hers === "fights" ? "If we're to have the other, it must be before then." : d.hers === "ours" ? `We should be gone by then, sir, and our prize with us. (signal ${her} to follow us, then steer ${courseWords(world)})` : "We should have our people in the prize, and be gone by then."}`;
-    case "friend-near": return `She's a frigate, sir, and makes no secret of it: ${off} off, ${where}. ${upIn(d.mins)} ${d.hers === "gone" ? `She's twice our force, and we've no business with her. (steer ${courseWords(world)}, then make all sail)` : d.hers === "fights" ? "She's twice our force. Finish it, sir, or leave it. (board her on the quarter; or haul off)" : d.hers === "ours" ? `(signal ${her} to follow us, then steer ${courseWords(world)})` : "(make all sail)"}`;
-    case "friend-up": return `The frigate's ${off} off, sir, ${where}. ${d.hers === "ours" ? "She'll have the prize, if she doesn't have us both. We can stand between them for a while, or save the ship." : "We can't fight the two of them."} (steer ${courseWords(world)}, then make all sail)`;
+    case "friend": return `There's a ship, sir, ${where}, ${off} off: three masts, and her topgallant sails are all that's to be seen of her from aloft. She has three flags up, the same that the other had, and she's standing for us. ${upIn(d.mins)}`;
+    case "friend-near": return `That ship's a frigate, sir, ${where}, ${off} off now. ${upIn(d.mins)}`;
+    case "friend-up": return `The frigate's ${off} off, sir, ${where}. ${upIn(d.mins)}`;
     case "leaving": return `${cap(her)} is ${off} off now, sir, ${where}, and there's nobody of ours in her. If we leave her they'll have their colours up again. (make for ${her}; or send the cutter to take possession of her)`;
-    case "friend-back": return `She's hauled her wind, sir, the frigate: she's given us up. I suppose she's wanted where she came from.`;
-    case "ours": return `She's ours, sir, and Mr Lisle has her. ${d.friend ? `But there's that frigate, ${guess(Number((d.friend as { nm: number }).nm))} off.` : "There was somebody to the southward that she was signalling to, and he'll have heard all this."} I'd have her follow us, and be away ${courseWords(world)} as fast as the slower of us can go. (signal ${her} to follow us, then steer ${courseWords(world)})`;
+    case "friend-back": return "The frigate has hauled her wind, sir. She's standing away from us.";
+    case "ours": return `She's ours, sir, and Mr Lisle has her. She'll do as she's signalled. (signal ${her} to follow us)`;
     case "over": return overWords(String(d.how), world);
     default: return "";
   }
@@ -95,7 +95,8 @@ export function picketReport(world: World): string[] {
     case "retaken": return [`${took || "She was yours"}, and for an hour or so ${her} was a King's ship. The frigate was the faster. Mr Lisle hauled down what he had hoisted when she was within pistol shot, there being nothing else that he could do, and he and his ${n(w.men ?? 0)} men are prisoners in her.`, `${bill} ${ahead}`];
     case "by": return [
       p.action !== undefined || f ? `${Her} has got clear of you, and the last that you see of her is her topsails to the southward, with the smoke of the fight still hanging about where you lie.` : `${Her} goes by, and in half an hour there is nothing of her above the water but her topgallant sails. Nobody in the ${me} can say what she was doing there, or why she was in such haste to be somewhere else.`,
-      `${bill} ${ahead} You carry M. de Kergoat and his men to Plymouth, and when it is known there, ten days after, what was at sea that morning to the westward of Ushant, there will be some who ask what the ${me} was doing.`,
+      `${bill} ${ahead} You land M. de Kergoat and his men at Plymouth on the third day, as you were ordered to.`,
+      `On the last day of the year there is a newspaper in the cabin that has it from Falmouth and from Cork. A French fleet of more than forty sail came out of Brest on the night of the 16th with sixteen thousand soldiers on board, and a part of it has been lying in Bantry Bay, in the south-west of Ireland. The brig that came down on you at daybreak on the 17th, to the westward of Ushant, had been sent ahead of it to look out.`,
     ];
     default: return [`The ${me} is taken. Her people are sent below in their own ship with a French sentry at each hatchway, and the soldiers are taken out of her first, and not with the others.`, `${bill} ${ahead}`];
   }

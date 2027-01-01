@@ -734,7 +734,7 @@ An escort that is still fighting may go for one of your prizes rather than for y
 
 A prize taken carries a prize master and his prize crew (three men in a merchant, five in a man-of-war), with written orders. His **standing orders** are
 to keep two miles from the enemy: nearer than that to an armed French vessel he bears away from her,
-and clear of her he lies to.
+and clear of her he lies to. A prize boarded from your own side does nothing while she is lashed to you; cast off, she carries out whatever she was last signalled to do as soon as she is clear, or these standing orders if nothing was.
 
 Each prize is given a pendant of her own as she is taken. You name her by her name; the signal
 midshipman hoists her pendant above the signal, or the Rendezvous flag for all the prizes at once.
