@@ -131,8 +131,9 @@ function offer(world: World, v: Vessel, orders: OrderSpec[]): { heading: number;
   const o = world.officers, down = holding(v), helm = v.crew.helm.order, kn = toKnots(world.wind.meanSpeed), close = v.crew.weatherliness.closeHauledTwa;
   if (!o.enabled || world.forecast || o.silenced.includes("turn-first") || v.turnAsked || !v.cls.sweeps || v.ship.aground || !down.length) return null;
   if (down.some((a) => a.work?.kind === "slip" || (a.work?.kind === "heave" && a.work.weigh))) return null;
-  // A boat not back to her in the channel: the pilot speaks, and would have her wait at anchor (anchor-deck.ts).
-  if (weighedEarly(world)) return null;
+  // A boat not back to her in the channel: the pilot speaks, and would have her wait at anchor (anchor-deck.ts). In the pool the master asks first, for with her head to the wind and no sweeps out she goes astern on to the sand.
+  const early = weighedEarly(world);
+  if (early && wayOut(world) === null) return null;
   // One anchor named of two: the other holds her yet.
   const first = orders[0], named = first?.kind === "anchor" ? first.deck.anchor : undefined;
   if (named && down.some((a) => a.id !== named)) return null;
@@ -148,7 +149,7 @@ function offer(world: World, v: Vessel, orders: OrderSpec[]): { heading: number;
   return {
     heading, facts: {
       heading: String(heading), ...(sweepsOut(v) ? { out: "yes" } : {}),
-      ...(pool ? { what: "sand", ...(offWind(world, v.ship.heading) >= close ? { head: String(v.ship.heading) } : {}) } : { what: near!.what, bearing: String(near!.bearing), distance: String(Math.round(near!.distance)) }),
+      ...(early ? { boat: early.boat } : {}), ...(pool ? { what: "sand", ...(offWind(world, v.ship.heading) >= close ? { head: String(v.ship.heading) } : {}) } : { what: near!.what, bearing: String(near!.bearing), distance: String(Math.round(near!.distance)) }),
     },
   };
 }

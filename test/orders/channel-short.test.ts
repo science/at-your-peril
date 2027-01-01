@@ -104,15 +104,16 @@ describe("the anchor weighed to be ready for the boat coming off", () => {
   const upTo = (s: Session, re: RegExp) => { let all = ""; for (let i = 0; i < 25 && !re.test(all); i++) all += `${say(s, "wait 1")}\n`; return all; };
 
   it("nobody asks him to heave to while she lies under bare poles, nor to cast her while the boat is coming", () => {
-    const s = away(); say(s, "weigh anchor");
+    const s = away(); say(s, "weigh anchor"); say(s, "no"); // as she lies, and not turned first by the sweeps
     let said = upTo(s, /a-weigh/);
     for (let i = 0; i < 6; i++) { ours(s.clock.world).ship.u = -0.35; said += say(s, "wait 0.5"); } // drifting astern at two thirds of a knot, as hers did
     expect(said).toMatch(/a-weigh/);
     expect(said).not.toMatch(/not hove to|no course given/);
   });
-  it("the pilot says, as it is ordered, that she'll drift on to the sand to leeward before the boat is back", () => {
+  it("the master asks to turn her first, and says that the boat is not back; weighed as she lies, the pilot says that she'll drift on to the sand to leeward before the boat is back", () => {
     const s = away();
-    expect(say(s, "weigh anchor")).toMatch(/Pilot: The cutter's not back yet, Captain, and once the anchor's up the wind will set her on to the sand to the east\. Better she waits for the boat at anchor.*belay weighing/);
+    expect(say(s, "weigh anchor")).toMatch(/The cutter's not back yet, sir.*Shall I get the sweeps out.*before I weigh\?/);
+    expect(say(s, "no")).toMatch(/Pilot: The cutter's not back yet, Captain, and once the anchor's up the wind will set her on to the sand to the east\. Better she waits for the boat at anchor.*belay weighing/);
   });
   it("and says nothing of it with every boat aboard", () => {
     const w = put(-1475, at(18, 25)), s = session(w); Object.assign(ours(w).ship, { u: 0, v: 0 }); w.channel!.shortAsked = true;
@@ -120,7 +121,7 @@ describe("the anchor weighed to be ready for the boat coming off", () => {
     expect(say(s, "weigh anchor")).not.toMatch(/not back yet/);
   });
   it("and hove to by his order, she is not asked for a course", () => {
-    const s = away(); say(s, "weigh anchor"); upTo(s, /a-weigh/);
+    const s = away(); say(s, "weigh anchor"); say(s, "no"); upTo(s, /a-weigh/);
     const said = say(s, "heave to") + say(s, "wait 1") + say(s, "wait 1");
     expect(said).not.toMatch(/no course given/);
   });

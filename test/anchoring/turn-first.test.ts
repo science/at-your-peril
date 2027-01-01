@@ -10,6 +10,9 @@ import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { aimAbout, ANCHORS } from "../../src/orders/kept.ts";
+import { weighedEarly } from "../../src/orders/channel.ts";
+import { boatVessel } from "../../src/orders/boats.ts";
+import { bothOut } from "../support/pool.ts";
 import { noRoom, turningToWeigh, turnTo } from "../../src/orders/turn-first.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { aimsInHand } from "../../src/present/aims-in-hand.ts";
@@ -229,6 +232,17 @@ describe("in the pilot's pool", () => {
     expect(said).toMatch(/heaving up the anchor now.*hold her up to (?:north-west|northwest) by north/s);
     expect(me.crew.moored ?? null).toBeNull(); expect(me.ship.aground ?? false).toBe(false); expect(most).toBeLessThan(lay + 5);
     p.say("wait 2"); expect(me.crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
+  }, 60_000);
+
+  // The pilot warned him and the master asked nothing: weighed head to wind with no sweeps out, she went astern under her topsails and took the ground (the page played by a script, 2026-12-31).
+  it("with a boat of hers away yet he asks it all the same, and says that she is; yes, and the sweeps are got out; no, and the pilot warns him as before", () => {
+    for (const answer of ["yes", "no"]) {
+      const { s, w } = bothOut(); w.officers.silenced = []; headToWind(w);
+      const jolly = boatVessel(w, "jolly-boat")!; ours(w).boatRope = null; Object.assign(jolly.officer!, { duty: "standing-by" }); Object.assign(jolly.ship, onTheLine(-500, 0));
+      expect(weighedEarly(w)).toBeTruthy();
+      const asks = execute(s, "weigh anchor").join("\n"); expect(asks).toMatch(/boat's not back yet.*Shall I get the sweeps out, and turn her head to north by west before I weigh\?/s);
+      const said = execute(s, answer).join("\n"); if (answer === "yes") { expect(said).toMatch(/Out sweeps/); expect(turningToWeigh(w)).toBeTruthy(); } else expect(said).toMatch(/Man the capstan.*Pilot: The .*'s not back yet/s);
+    }
   }, 60_000);
 
   it("told no to his offer to turn her out, he does not ask it again when she weighs", () => {

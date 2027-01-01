@@ -189,6 +189,8 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
     await page.click('#log-tabs button[data-filter="alerts"]');
     for (let i = 0; i < most; i++) {
       const o = await offered();
+      // M. de Kergoat asks his leave on a paper of his own (T307): he has it.
+      if (o.title === "M. de Kergoat") { await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>("#paper .foot button")].find((b) => /as you see fit/.test(b.textContent!))?.click()); await page.waitForTimeout(500); continue; }
       if (o.on || o.choices.length) return o;
       const q = await asked();
       if (q) {

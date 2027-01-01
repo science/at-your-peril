@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, type Session } from "../../src/cli/session.ts";
+import { sceneHandler } from "../../src/cli/scene-server.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import { byTheLine, PILOTS_ENTRY, PILOTS_LINE, PILOTS_MARKS } from "../../src/coast/pilots-bay.ts";
 import { streamAt } from "../../src/coast/streams.ts";
@@ -77,7 +78,7 @@ describe.skipIf(!RUN)("the pilot's channel, played from the page alone", () => {
 
   beforeAll(async () => {
     s = createSession(pilotsLevel(1), { scenario: "pilots-channel", seed: 1, autoPause: "normal" }); pause(s.clock);
-    server = await startVizServer(s, { port: 0, deckDir: PAGE, liveHz: 10 });
+    server = await startVizServer(s, { port: 0, deckDir: PAGE, liveHz: 10, scene: sceneHandler({ dir: join(import.meta.dirname, "../../tools/scene/dist"), at: () => null, say: async () => {} }) });
     browser = await deckBrowser();
     page = await deckPage(browser, errors);
     // Drawn without a card a picture is a second's work, and the page answers nothing meanwhile: here it draws one in a while, and all else goes on.
