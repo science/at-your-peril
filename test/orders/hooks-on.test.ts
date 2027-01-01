@@ -21,7 +21,7 @@ const kept = keptWorld(() => {
   // Sound men, all of them: it is of the hooking on, and not of the time that the hurt take to be got out of her (hurt-first.ts).
   delete soldiers(w).ferried!.unknown; delete boatOfficerOf(cutter(w))!.landing!.hurt;
   // She lies head to wind, and the master asks to turn her first, though the cutter is away: as she lies, then.
-  expect(say(s, "weigh anchor")).toMatch(/boat's not back yet.*or belay/s); say(s, "no"); until(s, () => !ours(w).crew.moored, 15);
+  expect(say(s, "weigh anchor")).toMatch(/The cutter's not back yet.*or belay/s); say(s, "no"); until(s, () => !ours(w).crew.moored, 15);
   return w;
 });
 

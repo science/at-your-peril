@@ -49,7 +49,7 @@ describe("from outside the sands", () => {
     expect(said).not.toMatch(/brought nobody/);
     expect(said).toMatch(/too little water now to bring a boat in/);
     expect(channelStep(w)!.remind ?? "").not.toMatch(/bring off the soldiers|send the/);
-  }, 120_000);
+  });
 
   it("ordered when she could not be there with the water, the first lieutenant says so", () => {
     expect(say(outside(at(19, 0)), "bring off the soldiers")).toMatch(/not be there in time.*By half past seven in the evening the water will have left that beach/);
@@ -85,7 +85,7 @@ describe("on the falling tide", () => {
     const s = outside(at(h, m)), w = s.clock.world; say(s, "wait 1"); say(s, "send both boats for the soldiers");
     let dry = false; for (let i = 0; i < 110 && aboard(w) < 22; i++) { minute(s); dry ||= w.ships.slice(1).some((v) => boatOfficerOf(v)?.landing?.dry !== undefined); }
     expect(dry).toBe(false); expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(h, m) + 100 * 60);
-  }, 120_000);
+  });
   // Both rowed across the banks: the cutter came off along the cove's own line, 200 yards wide of the channel, with sixteen men in her, over sand eight feet clear of the water (2026-12-28).
   it("both boats keep to the channel, with water under them all the way in and all the way out", () => {
     const s = outside(at(18, 20), { off: -350 }), w = s.clock.world; say(s, "wait 1"); say(s, "send both boats for the soldiers");
@@ -98,7 +98,7 @@ describe("on the falling tide", () => {
       if (j && (j.stage === "in" || j.stage === "out")) least.jolly = Math.min(least.jolly, depthAt(w, j));
     }
     expect(aboard(w)).toBe(22); expect(least.cutter).toBeGreaterThan(0.6); expect(least.jolly).toBeGreaterThan(0.45); expect(wide).toBeLessThan(60);
-  }, 120_000);
+  });
   it("she is not sent in when the water would have left the beach before she was there, and he says so", () => {
     const s = outside(at(19, 0)), w = s.clock.world; say(s, "wait 1");
     expect(say(s, "send the cutter for the soldiers")).toMatch(/water will have left/); expect(soldiersOf(w)!.ferried!.boat).toBeUndefined();
@@ -133,7 +133,7 @@ describe("how many come down", () => {
     // Nobody sends for more, and nothing more is said of it as the night goes on.
     expect(channelStep(w)!.remind).toMatch(/stand out/); expect(tripsAnswer(w)).toMatch(/^None, sir/); expect(say(s, "bring off the soldiers")).toMatch(/must be left/);
     expect(until(s, (x) => x.t > at(21, 2), 200)).not.toMatch(/soldiers|waist/);
-  }, 120_000);
+  });
   it("to a ship in the pool, all of them; and they stay down for her when she has gone out over the bar", () => {
     const s = outside(at(17, 30), { along: 0 }), w = s.clock.world; say(s, "wait 1"); expect(onBeach(w)).toBe(120);
     Object.assign(ours(w).ship, onTheLine(-2350, 0)); say(s, "wait 1"); expect(onBeach(w)).toBe(120);
@@ -172,7 +172,7 @@ describe("in the pool", () => {
     const s = outside(at(19, 45), { along: 0 }), w = s.clock.world;
     say(s, "bring off the soldiers"); until(s, (x) => x.t > at(20, 30), 60);
     expect(aboard(w)).toBe(0); expect(ferryLeft(w)).toBe(0);
-  }, 120_000);
+  });
 });
 
 /** The ship carried abreast of the bar by the tide, a mile to one side of the channel (played on the page, 2026-12-29): the jolly boat came up to her, turned back for the channel's line, and so to and fro from half past eight till eleven with six men in her. */

@@ -54,7 +54,7 @@ describe("do as the pilot says", () => {
     expect(h.kind).toBe("course");
     expect(his).toMatch(/south-?southeast|southeast by south/);
     expect(Math.abs(norm180((h as { heading: number }).heading - 157.5))).toBeLessThan(12);
-  }, 60_000);
+  });
 
   it("is steered so already, or told that the call is past, or that he has called for nothing: and no course of the master's own is put in its place", () => {
     const g = standsIn(-1700, -45, 180), order = () => JSON.stringify(ours(g.w).crew.helm.order);
@@ -68,7 +68,7 @@ describe("do as the pilot says", () => {
     const said = say(g.s, "do as the pilot says");
     expect(said).toMatch(/The last he called for was southeast by south, sir, at .*I'd not put her on it now/); expect(said).not.toMatch(/way in is by/);
     expect(order()).toBe(now);
-  }, 60_000);
+  });
 
   it("the master, asked for his advice or how the marks stand, has the pilot's course and no other", () => {
     const g = standsIn(-1700, -45, 180);
@@ -76,14 +76,14 @@ describe("do as the pilot says", () => {
     expect(say(g.s, "what do you advise?")).toContain(`(steer ${his})`);
     say(g.s, "do as the pilot says"); g.run(5);
     expect(say(g.s, "how do the marks stand?")).not.toMatch(/that's the side to be on/);
-  }, 60_000);
+  });
 
   it("put about, when that is what he says", () => {
     const g = standsIn(-1900, 190, 180);
     expect(g.run(60, /Put her about and stand out/)).toBe(true);
     expect(say(g.s, "do as the pilot says")).toMatch(/larboard tack/);
     expect(ours(g.w).crew.manoeuvre ?? ours(g.w).crew.helm.order.kind === "wind").toBeTruthy();
-  }, 60_000);
+  });
 });
 
 describe("the pilot's course, and what she will lie", () => {
@@ -97,7 +97,7 @@ describe("the pilot's course, and what she will lie", () => {
     expect(call).not.toMatch(/steer/i);
     expect(say(g.s, "do as the pilot says")).not.toMatch(/not lie/);
     expect(ours(g.w).crew.helm.order.kind).toBe("wind");
-  }, 60_000);
+  });
 
   it("the marks open to the pilot off the entry are not in one to the master", () => {
     const g = standsIn(-2500, 22, 180);
@@ -106,7 +106,7 @@ describe("the pilot's course, and what she will lie", () => {
       if (channelChecks(g.w).some((f) => f.kind === "off-the-line")) { expect(marksStand(g.w), `${off} m`).not.toMatch(/are in one/); return; }
     }
     throw new Error("he never spoke");
-  }, 60_000);
+  });
 });
 
 describe("fast on the sand near the top of the tide", () => {
@@ -125,17 +125,16 @@ describe("fast on the sand near the top of the tide", () => {
     return { pilot: said.filter((l) => /Pilot\)?: .*(?:lift|not come off|near thing|here till)/.test(l)), asked, floated: said.findIndex((l) => /She floats/.test(l)) };
   };
 
-  it("the pilot says one thing of it, and nobody says another", () => {
-    for (const [minute, side] of [[40, "east"], [55, "east"], [68, "east"], [72, "east"], [50, "west"], [70, "west"], [85, "west"]] as const) {
-      const g = left(minute, side), where = `${side}, ${minute}`;
-      expect(g.pilot.length, `${where}\n${g.pilot.join("\n")}`).toBeLessThanOrEqual(2);
-      // Told that it is a near thing, he says when it has gone by: and never that she'll lift and that she will not.
-      if (g.pilot.length === 2) { expect(g.pilot[0], where).toMatch(/near thing/); expect(g.pilot[1], where).toMatch(/She hasn't lifted, Captain, and she'll not do it now/); }
-      else expect(g.pilot.join(), where).not.toMatch(/hasn't lifted/);
-      const no = /not come off|here till the morning\. She'll take/.test(g.pilot[0]!), first = g.asked[0]!;
-      if (no) expect(first, where).not.toMatch(/should lift|may lift|we'll lay out the kedge|must lighten/); else expect(first, where).not.toMatch(/won't lift|Not on this tide|must lighten/);
-    }
-  }); // a minute and a half on a loaded machine: the suite's own five minutes, and no less
+  // A test to each: together they ran over the suite's five minutes on a loaded machine.
+  it.each([[40, "east"], [55, "east"], [68, "east"], [72, "east"], [50, "west"], [70, "west"], [85, "west"]] as const)("the pilot says one thing of it, and nobody says another: %i minutes, %s", (minute, side) => {
+    const g = left(minute, side), where = `${side}, ${minute}`;
+    expect(g.pilot.length, `${where}\n${g.pilot.join("\n")}`).toBeLessThanOrEqual(2);
+    // Told that it is a near thing, he says when it has gone by: and never that she'll lift and that she will not.
+    if (g.pilot.length === 2) { expect(g.pilot[0], where).toMatch(/near thing/); expect(g.pilot[1], where).toMatch(/She hasn't lifted, Captain, and she'll not do it now/); }
+    else expect(g.pilot.join(), where).not.toMatch(/hasn't lifted/);
+    const no = /not come off|here till the morning\. She'll take/.test(g.pilot[0]!), first = g.asked[0]!;
+    if (no) expect(first, where).not.toMatch(/should lift|may lift|we'll lay out the kedge|must lighten/); else expect(first, where).not.toMatch(/won't lift|Not on this tide|must lighten/);
+  });
 });
 
 describe("what is said is so", () => {
@@ -239,7 +238,7 @@ it("the morning's tide failing her is told, though he had said the evening befor
   run(8); w.t = at(22, 50); run(65); w.t = at(27, 40); run(150);
   const pilot = said.filter((l) => /Pilot\)?: /.test(l)).join("\n");
   expect(pilot).toMatch(/not come off this tide[^]*she'll lift at about[^]*(?:I was out in it|She hasn't lifted)/);
-}, 120_000);
+});
 
 describe("at anchor just past the pool, her stern swung on to the bank", () => {
   const swung = () => {
@@ -255,12 +254,12 @@ describe("at anchor just past the pool, her stern swung on to the bank", () => {
     const g = swung(); expect(g.me.ship.aground).toBeTruthy(); g.said.length = 0; g.run(2);
     const got = g.said.join("\n"); expect(got).toMatch(/Pilot\)?: She's swung her stern on to the bank.*\(heave in to a short stay\)/); expect(got).not.toMatch(/whatever you do|bar's shut/);
     say(g.s, "heave in to a short stay"); g.run(8); expect(g.me.ship.aground).toBeFalsy(); expect(g.said.join("\n")).not.toMatch(/bar's shut/);
-  }, 120_000);
+  });
   it("and so says the first lieutenant, asked what to do, and not that she is there till the morning (played as told from the page, 2026-12-31: she lay there all night, and was fired into)", () => {
     const g = swung(); const told = say(g.s, "what do I do now?");
     expect(told).toMatch(/\(heave in to a short stay\)/); expect(told).not.toMatch(/morning tide/);
     say(g.s, "heave in to a short stay"); expect(say(g.s, "what do I do now?")).not.toMatch(/morning tide|heave in to a short stay/); g.run(8); expect(g.me.ship.aground).toBeFalsy();
-  }, 120_000);
+  });
 });
 
 describe("shut in, with her anchor up", () => {
@@ -372,7 +371,7 @@ describe("what the pilot knows of his own channel (T284, the sixth night)", () =
     let f = pilotageChecks(w).find((x) => x.kind === "losing-water"); while (!f && w.t < at(21)) { runTo(s.clock, w.t + 120); f = pilotageChecks(w).find((x) => x.kind === "losing-water"); }
     const said = w.t + Number(f!.facts!["seconds"]); while (!ours(w).ship.aground && w.t < at(22)) runTo(s.clock, w.t + 60);
     expect(Math.abs(w.t - said)).toBeLessThan(900);
-  }, 60_000);
+  });
 });
 
 it("lifting and touching on the flood, she is not asked to weigh the anchor that is to haul her off", () => {
