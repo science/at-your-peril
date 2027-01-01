@@ -109,6 +109,15 @@ describe("the corvette struck", () => {
     w.picket!.friend.mood = "back"; run(w, 30);
     expect(w.picket!.watch!.over!.how).toBe("away"); expect(picketReport(w).join(" ")).toMatch(/signal book/);
   });
+  it("a frigate that came up and fought for her is told of as having fought, and not as never having arrived", () => {
+    const w = level({ bearing: 15, nm: 4 }), f = w.ships[2]!, me = ours(w).ship, p = w.picket!; p.friend.mood = "comes"; p.friend.from = w.t;
+    f.ship.x = me.x; f.ship.y = me.y - 2.5 * NAUTICAL_MILE; run(w, 120); expect(p.friend.mood).toBe("fights");
+    for (const mood of ["back", "fights"] as const) {
+      p.friend.mood = mood; p.watch = { ...p.watch!, over: { how: "away", t: w.t } } as typeof p.watch;
+      const said = picketReport(w).join(" ");
+      expect(said).toMatch(/fought you for her/); expect(said).not.toMatch(/three hours making for the smoke|hammock boards/);
+    }
+  });
   it("left astern with nobody in her, he is told of it once, and then she is French again with no frigate near her", () => {
     const w = struck(), v = w.ships[1]!, far = (nm: number) => Object.assign(v.ship, { x: ours(w).ship.x + nm * NAUTICAL_MILE, y: ours(w).ship.y });
     far(1.2); const es = run(w, 30); expect(of(es, "leaving")).toHaveLength(1); expect(picketWords(of(es, "leaving")[0]!.data!, w)).toMatch(/nobody of ours in her/);

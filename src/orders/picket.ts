@@ -50,7 +50,7 @@ export interface Picket {
   /** When the last of them was fired. */
   blank?: number;
   /** The frigate: standing to the northward, making for them, in action, or gone back to her place; since when; and her temper, when she fights. */
-  friend: { mood: "standing" | "comes" | "fights" | "back"; since: number; next: number; from?: number; temperament: Captain["temperament"]; course?: number; /** Her place in the chain, and whether she is on her way back to it. */ place?: Pt; back?: boolean };
+  friend: { mood: "standing" | "comes" | "fights" | "back"; since: number; next: number; from?: number; temperament: Captain["temperament"]; course?: number; /** When she came up with us and fought. */ fought?: number; /** Her place in the chain, and whether she is on her way back to it. */ place?: Pt; back?: boolean };
   /** When he was first brought to action. */
   action?: number;
   /** What our officers have said, and how it ends (picket-watch.ts). */
@@ -202,7 +202,7 @@ function friendLooks(world: World, p: Picket, me: Vessel, her: Vessel, v: Vessel
   const aim = free || rangeTo(v.ship, her.ship) < rangeTo(v.ship, me.ship) ? her : me, near = Math.min(rangeTo(v.ship, me.ship), free ? Infinity : rangeTo(v.ship, her.ship));
   if (f.mood === "comes") {
     if (world.t - f.from! >= GIVES_UP && near > ENGAGES) { f.mood = "back"; f.since = world.t; delete f.course; out.push(ev(world, "friend-back", 0)); return; }
-    if (near <= ENGAGES && sees(me)) { f.mood = "fights"; f.since = world.t; v.officer = createCaptain(me.id, { temperament: f.temperament }); out.push(ev(world, "friend-fights", 0)); return; }
+    if (near <= ENGAGES && sees(me)) { f.mood = "fights"; f.since = world.t; f.fought ??= world.t; v.officer = createCaptain(me.id, { temperament: f.temperament }); out.push(ev(world, "friend-fights", 0)); return; }
     makesFor(world, v, sees(aim) ? aim.ship : g ?? aim.ship);
   } else if (world.t - f.from! >= GIVES_UP && near > ENGAGES) { f.mood = "back"; f.since = world.t; delete f.course; v.officer = null; out.push(ev(world, "friend-back", 0)); }
 }
