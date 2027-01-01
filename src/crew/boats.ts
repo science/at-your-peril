@@ -109,7 +109,7 @@ export interface BoatsState {
    */
   landAfter?: LandAfter[];
   /** Boats just veered astern, each to let another in to the side, or the ship being under way, to be told of (boat-officer.ts, clearRope). */
-  veered?: { boat: string; room?: string }[];
+  veered?: { boat: string; room?: string; /** Her work done under way: dropped astern, or hoisted in to her davits. */ done?: "astern" | "hoisted" }[];
   /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */
   towOut?: string | null;
   /**

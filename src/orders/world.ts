@@ -97,8 +97,8 @@ import type { PilotAboard } from "./pilot-aboard.ts";
 import { headingFor, layByReckoning, watchTheSet, type SetWatch } from "./tide-set.ts";
 import { stepFerry } from "./ferry.ts";
 import { stepCalled, stepSeats } from "./seats.ts";
-import { jollyAt, launchDone, stepLater } from "./boat-errand.ts";
-import { heldAtSide, holdAtWork, homeFromWork } from "./boat-at-work.ts";
+import { stepLater, workOver } from "./boat-errand.ts";
+import { heldAtSide, holdAtWork } from "./boat-at-work.ts";
 import { watchLandings, teachNext, watchService, type Landing, type Service, type ShoreParty } from "./landing.ts";
 import { watchOverdue, wreckBoat } from "./boat-lost.ts";
 import { adviseNext, type RunOn } from "./run-on.ts";
@@ -883,8 +883,7 @@ export function stepWorld(world: World): GameEvent[] {
   if (ours(world).boats.calledBack) stepCalled(world);
   if (ours(world).boats.seats || ours(world).boats.seatAfter) hailed.push(...stepSeats(world)); // people for the shore getting down into a boat, or up out of her
   if (ours(world).boats.later) stepLater(world);
-  if (!jollyAt(world)) homeFromWork(world);
-  launchDone(world);
+  workOver(world);
   if (ours(world).boats.hoistWhenIn || ours(world).boats.towWhenIn) hailed.push(...hoistWaiting(world)); // and hoisted in, if that was ordered before she came
   hailed.push(...watchOverdue(world)); // a boat not back by the time her officer named (NB15)
   hailed.push(...teachNext(world), ...adviseNext(world));

@@ -530,7 +530,7 @@ function stepShuttle(world: World, p: ShoreParty, id: string): Said[] {
   return [told({ ...data, how: "again", ...goesWithHer(f), ...backAsWeGo(world, p, id) }), ...seen];
 }
 
-/** Up with the ship outside the bar, the launch goes on with them in her (launch-full.ts), dropping astern as she does when she is done (`launchDone`). */
+/** Up with the ship outside the bar, the launch goes on with them in her (launch-full.ts), dropping astern as she does when she is done under way (`workOver`). */
 function staysFull(world: World, p: ShoreParty, load: number): Said[] {
   const f = p.ferried!, name = boatName(ours(world).cls, LAUNCH);
   endShuttle(f, LAUNCH);

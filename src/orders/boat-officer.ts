@@ -819,7 +819,7 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
  */
 export function holdInTow(world: World): Said[] {
   const me = ours(world), said: Said[] = [], towing: string[] = [];
-  for (const v of me.boats.veered ?? []) said.push({ type: "BoatVeered", significance: 2, data: { ...named(world, v.boat), back: true, ...(v.room ? { room: named(world, v.room).name } : {}) } });
+  for (const v of me.boats.veered ?? []) said.push({ type: "BoatVeered", significance: v.done ? 1 : 2, data: { ...named(world, v.boat), back: true, ...(v.done === "hoisted" ? { hoisted: true } : {}), ...(v.room ? { room: named(world, v.room).name } : {}) } });
   delete me.boats.veered;
   for (const boat of [...world.ships]) {
     const o = boatOfficerOf(boat);

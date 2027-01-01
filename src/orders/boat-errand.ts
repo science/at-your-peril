@@ -12,8 +12,8 @@ import { numberWords } from "../core/words.ts";
 import { boatWorkInHand, dropHoistIn, dropLandAfter, dropToVeer, landAfterOf, laterOf, setHoistIn, setLater, strikeOff, toHoistIn, toVeer, turnHoistIn, waitsFor } from "../crew/boats.ts";
 import { boatOfficerOf, holdInTowOnly, officerOf } from "./boat-officer.ts";
 import { boatVessel, leftAfloat } from "./boats.ts";
-import { inPlace, makeFast, ropeOf, ropesOf } from "./berths.ts";
-import { afloatAtWork, AT_WORK, LAUNCH } from "./boat-at-work.ts";
+import { inPlace, makeFast, manyBerths, ropeOf, ropesOf } from "./berths.ts";
+import { afloatAtWork, AT_WORK, homeFromWork, LAUNCH } from "./boat-at-work.ts";
 import { byHerself, endFerry, endShuttle, ferryLeft, fourEmbark, JOLLY, sendShuttle, shuttleOf, soldiersGone, soldiersOf, wantedForAnchor } from "./ferry.ts";
 import { dropAim } from "./kept.ts";
 import { partyOf } from "./landing.ts";
@@ -156,6 +156,7 @@ export function stepLater(world: World): void {
       if (p && p.where === "ashore" && !soldiersGone(world) && ferryLeft(world)) sendShuttle(world, l.boat, !p.place);
     } else if (l.then !== "stowed") leftAfloat(world, l.boat, l.then);
     else if (l.boat === LAUNCH) hoistFromSide(world, l.boat);
+    else homeFromWork(world);
   }
 }
 /** The launch, home to be hoisted in: it is the work of the yard tackles, and she is not at her davits at once as the jolly boat is. */
@@ -164,9 +165,19 @@ function hoistFromSide(world: World, id: string): void {
   const b = ours(world).boats;
   setHoistIn(b, [...toHoistIn(b).filter((x) => x !== id), id]);
 }
-/** The launch done with the soldiers, and nothing more wanted of her: she drops astern on her painter, for nobody has ordered her in. */
-export function launchDone(world: World): void {
-  if (!workAt(world, LAUNCH) && afloatAtWork(world, LAUNCH)) leftAfloat(world, LAUNCH, "tow");
+/**
+ * The jolly boat or the launch done with her work, and nothing more wanted of her. At anchor there is a place for her at the side: she lies where she came in, manned, till the captain has an order for her (an
+ * independent player's three nights, 2027-01-01: the launch was put on a painter a moment after "I've kept her alongside", and the jolly boat hoisted in untold). Under way she cannot be kept there: the launch
+ * drops astern on her painter, and the jolly boat goes up to her davits, and the captain is told of it.
+ */
+export function workOver(world: World): void {
+  const b = ours(world).boats;
+  for (const id of AT_WORK) {
+    if (workAt(world, id) || !afloatAtWork(world, id)) continue;
+    if (manyBerths(world)) { leftAfloat(world, id, "alongside"); continue; }
+    if (id === LAUNCH) leftAfloat(world, id, "tow"); else homeFromWork(world);
+    if (id !== LAUNCH || !soldiersOf(world)?.ferried?.towed) (b.veered ??= []).push({ boat: id, done: id === LAUNCH ? "astern" : "hoisted" }); // with the soldiers in her, it is told as she takes her place (launch-full.ts)
+  }
 }
 
 /** What the jolly boat or the launch is about at her work (after "the jolly boat is"); null when she is at none. */
