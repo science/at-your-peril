@@ -2,13 +2,15 @@
  * The corvette that runs for her fleet (docs/design/level-3-the-fight.md), measured: her run past the brig by what the brig does about it, when the frigate shows
  * and comes up, the fight that follows, and the prize sailed away from the frigate afterwards. The whole world is stepped: some seconds a seed.
  *
- *   npx tsx scripts/picket.ts [--seeds 8] [--from 1] [--wind 0] [--kn 16] [--do meet|guard|wait|late|let|board|order|hunt] [--board] [--soldiers 50] [--fight] [--trace]
+ *   npx tsx scripts/picket.ts [--seeds 8] [--from 1] [--wind 0] [--kn 16] [--do meet|guard|wait|late|let|board|order|hunt] [--board] [--ready off|near] [--soldiers 50] [--fight] [--trace]
  *
  * `meet`: he steers to meet her from the first and turns onto her course beside her; `wait`, lies to under topsails where he is until she is within a mile and a half;
  * `late`, sets off to meet her after ten minutes; `let`, holds on and does nothing; `board`, meets her and lays her aboard;
  * `guard`, keeps himself between her and her friends, bearing away as she does, and closes as he can;
  * `order`, makes all plain sail and intercepts her, which is what Mr Ashby offers, and leaves it to the master; `hunt`, the same with the chase guns shifted and laid at her rigging.
  * With `--fight` these two go on, once she is within two and a half cables, to lie off with the guns, or with `--board` to run in and board her; and chase again if she gets clear.
+ * `--ready off|near` (with `--fight`): guns first, and in to board only when the first lieutenant would go (`chance`, laying-on.ts): till then he lies off by the coded captain's rules, or keeps a
+ * cable and a quarter off on her beam; with grape inside a cable and a half, the boarders told off a cable off, and the soldiers lying down.
  * `--fight`: the thing is played out, our ship fought by the coded captain's rules once she is brought to action, and the prize taken sailed for the north-east.
  */
 import * as Maths from "../src/core/maths.ts";
@@ -18,12 +20,12 @@ import { CABLE, NAUTICAL_MILE, toKnots } from "../src/core/units.ts";
 import { picketLevel, FRIENDS } from "../src/cli/picket-level.ts";
 import { pastHer } from "../src/orders/picket.ts";
 import { knownOf } from "../src/orders/known.ts";
-import { fighting, wholeCost } from "../src/orders/boarding.ts";
+import { callBand, fighting, wholeCost } from "../src/orders/boarding.ts";
 import { captainOf, createCaptain } from "../src/orders/captain.ts";
 import { shiftChasers } from "../src/orders/chasers.ts";
 import { aimAt, fireAsTheyBear } from "../src/orders/firing.ts";
-import { runOut } from "../src/orders/guns.ts";
-import { lieutenantFights } from "../src/orders/laying-on.ts";
+import { loadWith, runOut } from "../src/orders/guns.ts";
+import { chance, lieutenantFights } from "../src/orders/laying-on.ts";
 import { createSession, execute } from "../src/cli/session.ts";
 import { issueOrder } from "../src/orders/orders.ts";
 import { tableSpeed } from "../src/orders/objectives.ts";
@@ -37,7 +39,7 @@ import { Losses } from "./losses.ts";
 
 const arg = (name: string, or: string) => { const i = process.argv.indexOf(name); return i < 0 ? or : process.argv[i + 1]!; }, flag = (name: string) => process.argv.includes(name);
 const seeds = Number(arg("--seeds", "8")), first = Number(arg("--from", "1")), plan = arg("--do", "meet"), soldiers = Number(arg("--soldiers", "0")), trace = flag("--trace"), fight = flag("--fight"), holds = flag("--held");
-const hunts = plan === "order" || plan === "hunt", boards = plan === "board" || flag("--board");
+const hunts = plan === "order" || plan === "hunt", ready = arg("--ready", ""), boards = plan === "board" || flag("--board") || !!ready;
 const given = flag("--wind") || flag("--kn") ? { from: Number(arg("--wind", "0")), kn: Number(arg("--kn", "16")) } : undefined;
 
 const steer = (w: World, want: number): void => {
@@ -107,6 +109,7 @@ for (let seed = first; seed < first + seeds; seed++) {
   w.officers.enabled = false;
   beatToQuarters(w, me);
   let sighted: number | undefined, sheSees: number | undefined, least = Infinity, leastAt = 0, mast: number | undefined, deck: number | undefined, action: number | undefined, settled: number | undefined, how = "", past: number | undefined, lie = "", broke: number | undefined, side = "", fought = "", up: number | undefined, rounds = 0, handed = false, shifted = false, boarding = false, sailed = false, gap0: number | undefined, follows = false, sent = false;
+  let goes = false, went: number | undefined, loads: "grape" | "round" | undefined;
   const limit = fight ? 7 * 3600 : 2 * 3600;
   const losses = new Losses(w, v.id);
   while (w.t - t0 < limit) {
@@ -132,7 +135,12 @@ for (let seed = first; seed < first + seeds; seed++) {
       }
       else if (b && b.guns === undefined) { /* on deck */ }
       else if (fight && w.picket!.mood === "fighting" && !boards) { if (!captainOf(me)) me.officer = createCaptain(v.id); }
-      else if (boards && r < 2.5 * CABLE) {
+      else if (ready && fight && b && !boarding && !(goes ||= chance(w))) { // the guns first, till Mr Ashby would go
+        if (ready === "off") { if (!captainOf(me)) me.officer = createCaptain(v.id); }
+        else if (me.order?.spec.kind !== "keep-station" && !me.crew.manoeuvre) issueOrder(w, { kind: "keep-station", target: v.id, name: v.ship.name, mode: "station", at: { bearing: norm180(bearingTo(v.ship, me.ship) - v.ship.heading) > 0 ? 90 : -90, range: 1.25 * CABLE } });
+      }
+      else if (boards && (r < 2.5 * CABLE || goes)) {
+        if (goes && went === undefined) { went = w.t; note("minutes from brought to action to going in", action === undefined ? undefined : (w.t - action) / 60); note("range as he goes in (cables)", r / CABLE); }
         me.officer = null;
         if (me.soldiers?.at === "below" && !me.soldiers.going) placeSoldiers(w, me, "lying");
         if (!boarding) { boarding = true; issueOrder(w, { kind: "lay-aboard", target: v.id, name: v.ship.name }); }
@@ -141,6 +149,12 @@ for (let seed = first; seed < first + seeds; seed++) {
         else if (plan === "late" && t < 600) steer(w, 290);
         else if (plan === "lie") { if (!sailed) { sailed = true; issueOrder(w, { kind: "heave-to" }); } } // hove to when he sees her, and never stirs
         else { if (!sailed) { sailed = true; issueOrder(w, { kind: "make-sail", preset: toKnots(w.wind.meanSpeed) > 16 ? "plain sail" : "all plain sail" }); } if (plan === "guard") guard(w); else if (plan === "ahead") aheadOf(w); else meet(w); }
+      }
+      // As his officers would have it: grape inside a cable and a half, the boarders told off a cable off, and the soldiers lying down for it.
+      if (ready && fight && b && b.guns !== undefined && !captainOf(me)) {
+        const shot = r < 1.5 * CABLE ? "grape" as const : "round" as const; if (shot !== loads) { loads = shot; loadWith(w, shot); }
+        if (me.soldiers?.at === "below" && !me.soldiers.going && r < 2 * CABLE) placeSoldiers(w, me, "lying");
+        if (boarding && r < CABLE) callBand(w, "first");
       }
       if (b && boarding && b.guns !== undefined && r > 6 * CABLE) boarding = false;
       if (r < 7 * CABLE && !me.guns?.fire && plan !== "let" && !captainOf(me)) { runOut(w); fireAsTheyBear(w); }
