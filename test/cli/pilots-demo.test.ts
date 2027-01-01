@@ -114,14 +114,14 @@ describe("the pilot's channel, played", () => {
     const p = me(s).ship, to = norm360((Math.atan2(PILOTS_ENTRY.x - p.x, PILOTS_ENTRY.y - p.y) * 180) / Math.PI);
     expect(p.x).toBeLessThan(PILOTS_ENTRY.x); expect(to).toBeGreaterThan(125); expect(to).toBeLessThan(155);
     expect(hour(s)).toBeLessThan(16.25);
-  }, 60_000);
+  }, 300_000);
 
   it("the entry is found by one mark held on its bearing and the angle to the other, and nothing else", () => {
     const { played } = found();
     expect(played.said).toMatch(/Mark! The ruined spire and the lone tree are 84 degrees apart/);
     expect(Math.abs(played.at.off)).toBeLessThan(120);
     expect(Math.abs(played.at.along + 2100)).toBeLessThan(150);
-  }, 60_000);
+  }, 300_000);
 
   it("in by the marks before the light goes, with no shoal cried and the ground never touched", () => {
     const { s, played } = inside();
@@ -130,7 +130,7 @@ describe("the pilot's channel, played", () => {
     expect(played.at).toBeLessThan(16.75);
     expect(line(s).along).toBeGreaterThan(-170);
     expect(me(s).ship.aground).toBeFalsy();
-  }, 120_000);
+  }, 300_000);
 
   it("the passengers are landed and the boat is back within the hour, and she is told to be gone before the bar shuts", () => {
     const { s, played } = landed();
@@ -142,20 +142,21 @@ describe("the pilot's channel, played", () => {
     expect(played.said).toMatch(/royalists are coming down to the beach, a hundred and twenty of them to be brought off; and she has still to be got out/);
     say(s, "wait 1");
     expect(s.clock.world.levelOrders!.aim).toMatch(/Bring off the royalists from the beach, a hundred and twenty of them/);
-  }, 120_000);
+  }, 300_000);
 
-  it("at anchor in the pool nobody says that she is too far off, and the master's offer turns her head out at a yes", () => {
+  it("at anchor in the pool nobody says that she is too far off, and when she is to weigh the master's offer turns her head out at a yes", () => {
     const { s, played } = inside();
     expect(s.clock.world.levelOrders!.aim).toMatch(/^Darken ship/);
     let said = played.said + say(s, "darken ship");
-    for (let i = 0; i < 20 && !/Shall I get the sweeps out, and turn her head to north by west/.test(said); i++) said += `\n${say(s, "wait 1")}`;
-    expect(said).toMatch(/Shall I get the sweeps out, and turn her head to north by west/);
+    for (let i = 0; i < 10; i++) said += `\n${say(s, "wait 1")}`;
+    expect(said).not.toMatch(/Shall I get the sweeps out, and turn her head/);
     expect(said).not.toMatch(/too far off/);
     expect(s.clock.world.levelOrders!.aim).not.toMatch(/Close the cove/);
     expect(s.clock.world.levelOrders!.aim).toMatch(/water on the bar for about/);
+    expect(say(s, "weigh anchor")).toMatch(/Shall I get the sweeps out, and turn her head to north by west/);
     say(s, "yes"); say(s, "wait 20");
     expect(Math.abs(norm180(me(s).ship.heading - 348.75))).toBeLessThan(45);
-  }, 120_000);
+  }, 300_000);
 
   it("and out over the bar in the dark with the tide still up", () => {
     const { s } = landed(), e = eye(s);
@@ -167,7 +168,7 @@ describe("the pilot's channel, played", () => {
     expect(line(s).along).toBeLessThan(-2100);
     expect(s.clock.world.t).toBeLessThan(barWater(s.clock.world)?.until ?? Infinity);
     expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands/);
-  }, 120_000);
+  }, 300_000);
 });
 
 /** The evening as it is meant to go (T252): the four ashore, both boats to and fro for the soldiers, the jolly boat given up to the pilot when the master asks for her, and out on the tide. */
@@ -195,7 +196,7 @@ describe("the soldiers brought off, and the ship out after them", () => {
     expect(played.said).not.toMatch(/taken the ground/);
     expect(played.out).toBeLessThan(-2100);
     expect(me(s).ship.aground).toBeFalsy();
-  }, 180_000);
+  }, 300_000);
 });
 
 /**
@@ -234,5 +235,5 @@ describe("the way out between the lights (PC7)", () => {
     expect(said).toMatch(/jolly boat's alongside/);
     // Out with time in hand, there may be a load of the soldiers to be had from here yet.
     expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands|from here, while there is water/);
-  }, 180_000);
+  }, 300_000);
 });

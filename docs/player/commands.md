@@ -171,10 +171,10 @@ is done). A sail order and the order after it are given together: "make sail top
 She cannot sail closer than about six points (67°) to the wind. Order a course inside that and the
 master says so first: "She'll not lie N, sir: the wind's dead ahead. Full and by on the larboard
 tack, NE by E, is as near as she'll go. Shall I keep her so?" Yes, and she sails full and by; no,
-or the same course ordered again, and she loses way with her sails shaking or aback. The nearest she lies, to the point, he takes
-unasked: "Full and by, sir: N by W." With sternway (half a knot astern) the helm is put amidships
-and you are told. A course ordered while she lies in irons or has sternway hands her to the
-master to get her onto it, as "get her under way, then steer" would.
+or the same course again, and she loses way, her sails shaking or aback. The nearest she lies, to
+the point, he takes unasked: "Full and by, sir: N by W." With sternway (half a knot astern) the helm
+is put amidships and you are told. A course ordered while she lies in irons or has sternway hands
+her to the master to get her onto it, as "get her under way, then steer" would.
 
 Plain speech works too: "bring her two points to starboard", "stay on this tack for half a mile",
 "put her about". See help speech for how your words are understood.

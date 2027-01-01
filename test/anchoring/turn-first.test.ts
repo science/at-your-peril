@@ -214,8 +214,11 @@ describe("in the pilot's pool", () => {
   }, 60_000);
   it("told no to his offer to turn her out, he does not ask it again when she weighs", () => {
     const p = pool(); let said = "";
-    for (let i = 0; i < 25 && !/turn her/.test(said); i++) said += p.say("wait 1");
-    expect(said).toMatch(/turn her head to north by west/);
+    // While she lies there he leaves her head alone (the user, 2026-12-31): he asks as she is to weigh.
+    for (let i = 0; i < 25; i++) said += p.say("wait 1");
+    expect(said).not.toMatch(/Shall I get the sweeps out, and turn her head/);
+    headToWind(p.w);
+    expect(p.say("weigh anchor")).toMatch(/turn her head to north by west/);
     p.say("no"); headToWind(p.w);
     expect(p.say("weigh anchor")).toMatch(/Man the capstan/);
   }, 60_000);

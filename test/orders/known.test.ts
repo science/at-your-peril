@@ -27,7 +27,9 @@ describe("what the ship knows of each thing (the-captains-view.md, model 3)", ()
 
   it("a boat of ours hoisted in again is out of the book, and not in sight from the masthead for ever (the user, 2026-12-31: 'Masthead: jolly-boat, 172 min ago')", () => {
     const w = frigateAtSea({ preset: "bare poles", heading: 0, windKn: 8.5, speedKn: 0 });
-    hoistOut(w); sail(w, 900, (types) => types.includes("BoatInWater")); sail(w, 10);
+    hoistOut(w); sail(w, 900, (types) => types.includes("BoatHoistedOut"));
+    // Three cables off, as when she was coming back: beside the ship she is not the lookout's to report.
+    Object.assign(w.ships.find((s) => s.id === FIRST_CUTTER)!.ship, { x: ours(w).ship.x + 550, y: ours(w).ship.y }); delete ours(w).boatRope; keepKnown(w, ours(w));
     expect(knownOf(ours(w), FIRST_CUTTER)).not.toBeNull();
     bookOf(ours(w)).list[FIRST_CUTTER]!.masthead = true; removeVessel(w, FIRST_CUTTER); keepKnown(w, ours(w));
     expect(knownOf(ours(w), FIRST_CUTTER)).toBeNull(); expect(captainFrame(w).reported).toEqual([]);
