@@ -95,3 +95,8 @@ All five steps are built, test-first. What differs from the plan, and what was f
   can make for her, and hope she alters."
 - **The re-record:** Jev's verb and the model's kind for `intercept` are queued in
   `docs/review/rerecord-queue.md`; until then the lexicon reads it, and Jev and Claude do not.
+- **Meeting her on her own course** (2027-01-01, `ontoHerCourse` in `chase.ts`): a ship that runs toward us is met on her own course. Before, the master steered for the
+  meeting place to the last, crossed her on the opposite course, said that he was up with her, and in a quarter of an hour she was 27 cables off. Now he begins his turn in time to
+  finish it, goes round before the wind and never through it, edges in by fifty degrees at the most, and is not "up with her" till he is within thirty degrees of her course. Once
+  turned he keeps to it till he is well astern of her. It does nothing for a ship that he has to catch from abaft her beam, nor for one that hardly moves. No scenario of the golden check gives this order, so the check says
+  nothing of it: the tests and `./scripts/test.sh stages` do.

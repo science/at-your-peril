@@ -22,19 +22,43 @@ Taken again on 2027-01-01, with her own class (`BRIG_CORVETTE`), and with her ca
 
 `npx tsx scripts/picket.ts` plays it. Eight mornings, each with its own wind, north-west round to north-east, 14 to 19 knots. That is few. It shows the shape and not the odds.
 
-**How they find each other.** In the dark before sunrise, at 2.3 to 2.6 miles, between 7.17 and 7.20. That is what the rule of sight gives by the moon and the first of the light, in clear air. The corvette is then within eight degrees of the line from us back up her own road, so we lie between her and her friends.
+**How they find each other.** In the dark before sunrise, at 2.3 to 2.6 miles, between 7.17 and 7.20. That is what the rule of sight gives by the moon and the first of the light, in clear air. We lie between her and her friends, 22 degrees to windward of the line to them (`SEEN` in `picket-level.ts`).
 
 **Her run past us.** On sighting us she bears away some fifty degrees. It costs her nothing toward her friends: dead before the wind she makes 6 or 7 knots, and with it on her quarter 9 or 10. She means to pass six cables (1,200 yards) off.
 
-- **He does what Mr Ashby offers** (all plain sail, and intercept her): she is brought to action in three mornings of eight, between 7.41 and 8.13. In the other five she is four to seven cables off for half an hour or more, and then draws away. One of those five went the other way when it was played again with no soldiers aboard.
-- **He holds his course and does nothing:** four mornings, and she was by him each time, thirteen to twenty-two cables off.
-- **He keeps between her and her friends, bearing away as she does:** she is held off for an hour or two, and brought to action in one morning of eight. In four of them the frigate was in sight before it was settled.
+**What is counted.** Her captain gives up running and fights when we have been within three cables of her for three minutes. That is not the same as being stopped: a ship that goes by at ten knots can be as long as that about it. So a morning is counted only if she is *held*: still fighting, and within seven cables, twenty minutes later (`--held`).
+
+**What failed at first, and what was mended.** The first measure had her brought to action in three mornings of eight by Mr Ashby's offer. There were two causes.
+
+- **The place.** We lay on the line to her friends itself, jogging across it. She bore away to the other side, and we had to turn, make sail and catch a ship as fast as our own. In the five misses we were two to five cables *abaft* her beam, on nearly her own course.
+- **The order.** "Intercept" steered for the meeting place to the last. Coming from her own side of it, the master crossed her on the opposite course, or tacked in her road and lay stopped while she went by. Now he turns onto her course before they meet, going round before the wind, and edges in on her as she comes abreast (`ontoHerCourse` in `src/orders/chase.ts`). That is what Mr Ashby had been advising in words all along, so his offer is not changed.
+
+**Held, of the mornings played,** each with its own wind, with fifty soldiers aboard and her own class:
+
+- **Mr Ashby's offer, from the new place:** 20 of 24. The place and the order were chosen by looking at the first eight mornings (6 of 8), with 0, 20, 25 and 40 degrees tried for the place. The other sixteen were played once, afterwards, with nothing changed: 14 of 16. She is brought to action between 7.28 and 7.39, and once at 8.12.
+- **The same offer, from the old place:** 10 of the same 24. So the order by itself was not enough.
+- **He holds his course:** none of eight. She passes nine to twenty-six cables off.
+- **He heaves to when he sees her, and never stirs:** 3 of 8 from the new place, and in a fourth she fought for nine minutes and then got away. From the old place she was not once brought to action in eight. This is not what was wanted. She runs down within a cable and a half of him, takes his broadside, and turns to fight.
+
+**How near, and at what angle,** in the first eight mornings by the offer. The distance is the nearest they came; the angle is between their courses when she was brought to action, or at the nearest if she never was:
+
+- **1:** 0.7 cables; 11 degrees. Held.
+- **2:** 6.2 cables; 6 degrees, we abaft her beam. Not stopped.
+- **3:** 0.7 cables; 2 degrees. Held.
+- **4:** 0.8 cables; 11 degrees. Held.
+- **5:** 0.7 cables; 4 degrees. Held.
+- **6:** 0.3 cables; 6 degrees. Held.
+- **7:** 0.7 cables; on her own course. Held.
+- **8:** 3.9 cables; 2 degrees, we abaft her beam. Not stopped.
+
+In all four misses of the twenty-four we ended abaft her beam. In three of them the wind was within three degrees of right behind her on her road, where neither side of it is to windward.
+
 - **A stern chase is not won by sailing.** Running free her class is the faster by three or four parts in a hundred.
 - **The chase guns** fire and hit: in one chase 39 rounds in an hour, and 28 strikes on her. They are six-pounders, and did not bring her to.
 
 **The frigate.** With no fight she hears nothing. A chase to the southward brings her in sight between 7.50 and 8.44.
 
-**The fight,** in the three mornings when there was one, with fifty soldiers aboard. How long it took, our seamen and soldiers down, and how far off the frigate was when it was settled:
+**The fight,** in the three mornings of eight when there was one from the old place, with fifty soldiers aboard. To be taken again. How long it took, our seamen and soldiers down, and how far off the frigate was when it was settled:
 
 - **Lying off with the guns:** 23 minutes, 26 seamen, 10.0 miles. 12 minutes, 29 seamen, 9.2 miles. 25 minutes, 21 seamen, 9.2 miles. She struck each time.
 - **Running in to board:** 4 minutes, 19 soldiers, 12.4 miles. 12 minutes, 22 seamen and 2 soldiers, 11.5 miles. In the third the *Pelican* herself was taken, four minutes after the action began.
@@ -45,16 +69,12 @@ Taken again on 2027-01-01, with her own class (`BRIG_CORVETTE`), and with her ca
 
 ## What does not work as hoped
 
-1. **She can be stopped, but not most times.** A captain who does as he is advised has about three chances in eight. I found no way of sailing that did better. What was wanted was that one who sails well should stop her most times.
+1. **A captain who only lies hove to stops her in three mornings of eight.** It was wanted that he should not. Her own rule brings it about: with a brig lying in her road, every course is near enough to be cut off, so she takes the quickest, which goes close by him.
 2. **The frigate is a threat more than a danger.** She was nine miles off or more when each fight was settled.
 3. **The choice to let her by costs nothing that the player can see** in the level alone. So the ending says what came of it: the soldiers landed at Plymouth, and some days later what the corvette had been looking out for. Then the morning is offered again, with no score and no scolding.
 4. **Nobody can say that her signal has been answered** until the frigate is seen.
 
-Her captain has not been tuned to be caught. What might be changed, for the user to choose:
-
-- **Haze.** Nothing else in the rule of sight brings them nearer than two miles and a half in the dark: an overcast sky was tried and made no difference. Thick fog lay on this sea the next day. But haze that hides her at two miles hides the frigate too.
-- **The berth she wants.** Six cables is a little more than our carronades carry to any purpose, and is an estimate. A captain who cut it finer would be caught oftener.
-- **Leave it.** She gets by more often than not, and the morning is offered again.
+Her captain has not been tuned to be caught, nor her class weakened. There is no haze, and the berth that she wants is six cables as before.
 
 ## Mended on the way, for every level
 
@@ -116,6 +136,7 @@ Each is test-first and landed by itself.
 ## Chosen, open to the user
 
 - **Why he is there:** he carries letters to Admiral Colpoys's rendezvous, eight leagues west of Ushant, and has lain there a night and found nobody. Then Plymouth.
+- **The *Pelican* lies 22 degrees to windward of the corvette's road** at first sight. It is the place of an officer who waits for somebody, since he can come down to her from there. On the road itself she is held half as often, and lying hove to there never stops her.
 - **Fifty soldiers are aboard** unless the level is started with `--soldiers 0`.
 - **The frigate** is a 32 called the *Cocarde*, thirteen and a half miles off. That is out of sight from the masthead in this weather. At ten miles, by reckoning and not by measure, she would be in sight as the two ships met and up about an hour sooner with the wind north: near nine o'clock, and so upon a captain who was slow to win or slow over the prize. She gives up after three hours, because she is wanted in the chain.
 - **She hears** a single gun at ten miles and broadsides at fourteen. Tyndall's trials (1873) had an 18-pounder heard at eight and a half to ten and a half miles on fair days, and at two on a bad one. The figure for broadsides is an estimate.
