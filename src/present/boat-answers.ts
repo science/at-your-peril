@@ -8,7 +8,7 @@ import * as Maths from "../core/maths.ts";
 import { PILOTS_POOL } from "../coast/pilots-bay.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { aboutWords, countWords, numberWords } from "../core/words.ts";
-import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
+import { boatName, boatOfficerName, fourBoat, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { channelStage, marksSeen } from "../orders/channel.ts";
 import { ferryLeft, inTheWood, oneLoad, soldiersGone, soldiersOf } from "../orders/ferry.ts";
@@ -61,7 +61,7 @@ export function tripsAnswer(world: World): string {
 
 /** One boatload, and one trip. */
 function oneTrip(world: World): string {
-  const sv = world.service, cls = ours(world).cls, id = shoreBoat(world);
+  const sv = world.service, cls = ours(world).cls, id = world.service?.how === "take-off" ? shoreBoat(world) : fourBoat(world);
   const plan = world.council?.plan ?? world.raidDue?.plan ?? world.raid?.plan, royalists = world.raidGround?.royalists;
   if (royalists && !sv) return raidTrips(world, plan ?? { battery: "", leader: "first-lieutenant", men: OURS_WITH_THEM, marines: 0, royalists: royalistsToGo(world), boats: [id], place: "", work: "spike" });
   if (world.raidGround && !sv) return "One, sir: the party goes in and comes off together, and the boat lies off the beach for it.";
@@ -85,7 +85,7 @@ export function tripAnswer(world: World): string {
   const place = placeOf(world, passengers?.place ?? sv?.place ?? "");
   if (!sv || sv.ended || !passengers || !place) return ferryLeft(world) ? tripsAnswer(world) : "We've nowhere to send a boat, sir.";
   const at = knownAt(world), pull = Maths.hypot(place.x - at.x, place.y - at.y) / PULL_RECKONED, how = sv.how === "take-off" ? "take-off" : "land";
-  const due = dueBack(world, how, passengers, place, false, at)!, id = shoreBoat(world);
+  const due = dueBack(world, how, passengers, place, false, at)!, id = how === "land" ? fourBoat(world) : shoreBoat(world);
   return `It's ${long(pull)}' pull to ${place.name} from here, sir, and she has ${how === "land" ? "them to put over the bows" : "them to take in"} at the end of it. If ${boatOfficerName(me.cls, id)} went now in the ${boatName(me.cls, id)}, I'd look for him back by ${aboutTimeWords(due)}.`.replace(/(hours?|quarters?|half)' pull/, "$1's pull").replace("hours's", "hours'").replace("quarters's", "quarters'");
 }
 

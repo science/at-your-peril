@@ -10,7 +10,7 @@
 import { landAfterOf, landsAfter } from "../crew/boats.ts";
 import type { Said } from "./boat-officer.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
-import { boatInPlace, boatName, shoreBoat } from "./boats.ts";
+import { boatInPlace, boatName, fourBoat } from "./boats.ts";
 import type { DeckIntent } from "./directive.ts";
 import { shuttleOf, shuttles, soldiersOf } from "./ferry.ts";
 import { noticed } from "./findings.ts";
@@ -61,6 +61,6 @@ export function fourNextChecks(world: World): Seen[] {
   const f = soldiersOf(world)?.ferried, four = fourOf(world), me = ours(world);
   // The light seen and answered first, the captain knew as much already, and gives his own order.
   if (f?.contact === undefined || world.lanterns?.[0]?.answered !== f.contact || !world.service || world.service.ended || four?.where !== "ship" || onErrand(world, "land") || !!landsAfter(me.boats)) return [];
-  const boat = shoreBoat(world), here = !!boatInPlace(world, boat);
+  const boat = fourBoat(world), here = !!boatInPlace(world, boat);
   return [noticed("four-next", { due: world.t, matter: "the passengers", facts: { name: boatName(me.cls, boat), ...(here ? { here: "yes" } : {}) }, proposal: { kind: "four-in", boat } })];
 }

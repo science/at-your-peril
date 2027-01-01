@@ -12,7 +12,7 @@ import { channelStage, inPoolTillDark, marksSeen } from "../orders/channel.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { countWords, numberWords, theCount, upperFirst } from "../core/words.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
-import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
+import { boatName, boatOfficerName, fourBoat, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { friendsKnown } from "../orders/before-light.ts";
 import { seatedIn } from "../orders/seats.ts";
@@ -162,7 +162,7 @@ export function partyAnswer(world: World): string {
   const sits = seatedIn(world);
   if (sits?.party.id === p.id) return `They're ${!sits.going ? "in" : sits.going > 0 ? "going down into" : "coming up out of"} the ${boatName(me.cls, sits.boat)}, sir. ${seatedWords(world, sits)}`;
   const place = world.shorePlaces?.find((s) => s.id === (p.place ?? sv?.place));
-  const id = shoreBoat(world), boat = boatName(me.cls, id), officer = boatOfficerName(me.cls, id);
+  const id = how === "land" ? fourBoat(world) : shoreBoat(world), boat = boatName(me.cls, id), officer = boatOfficerName(me.cls, id);
   if (p.where === "ashore") {
     if (how === "take-off") return `They're ashore yet, sir: ${who}. ${officer} will bring them off in the ${boat} when their light's answered. (take off the passengers)`;
     const met = p.met === true ? " Their friends were on the beach to meet them." : p.met === false ? " There was no one on the beach to meet them." : "";

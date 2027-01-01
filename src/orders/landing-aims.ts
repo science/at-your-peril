@@ -11,7 +11,7 @@ import { boatOfficerOf, TOO_MUCH_WAY, whereSeen } from "./boat-officer.ts";
 import { tackleOf } from "./anchors.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
-import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
+import { boatName, boatOfficerName, boatVessel, noBoatLeft, fourBoat } from "./boats.ts";
 import { barLeft, channelStage } from "./channel.ts";
 import { shuttles, soldiersOf, tooLateForFour } from "./ferry.ts";
 import { fourRefused, seatedIn } from "./seats.ts";
@@ -169,7 +169,7 @@ export function landingStep(world: World): LevelStep | null {
   }
   const lantern = world.lanterns?.[0];
   if (lantern?.answered !== undefined) {
-    const id = shoreBoat(world), boat = boatName(me.cls, id), officer = boatOfficerName(me.cls, id);
+    const id = fourBoat(world), boat = boatName(me.cls, id), officer = boatOfficerName(me.cls, id);
     // Hoisting out by order: he does not ask for it again; and swayed out ready, she wants only the way off the ship.
     const work = me.boats.work;
     if (work?.kind === "hoist-out" && work.boat === id) return work.held

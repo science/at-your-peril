@@ -21,7 +21,7 @@ import { atWork, nextFor, seatsWords, workDoing } from "./boat-errand.ts";
 import { seatedIn } from "./seats.ts";
 import { afloatAtWork, pulledAtWork } from "./boat-at-work.ts";
 import { oarsOf, strokesOf, type Sides } from "./oars.ts";
-import { partyOf, placeOf, sendToLand } from "./landing.ts";
+import { partyFor, partyOf, placeOf, sendToLand } from "./landing.ts";
 import { keptForWater, mannedForWork, shuttleOf, soldiersOf } from "./ferry.ts";
 import { friendsKnown } from "./before-light.ts";
 import { offerSurfCounsel } from "./surf-counsel.ts";
@@ -32,7 +32,7 @@ import { numberWords } from "../core/words.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
-import { aboard, boatWorkInHand, dropLandAfter, hookOnWhen, landAfterOf, queueClearAway, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, dropHoistIn, dropToVeer, setHoistIn, setToVeer, strikeOff, toHoistIn, toVeer, waiting, waitsFor, type BoatAnswer, type BoatEvent, type BoatWorkKind, type LandAfter, type SecureAnswer } from "../crew/boats.ts";
+import { aboard, boatWorkInHand, dropLandAfter, hookOnWhen, landAfterOf, landsAfter, queueClearAway, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, dropHoistIn, dropToVeer, setHoistIn, setToVeer, strikeOff, toHoistIn, toVeer, waiting, waitsFor, type BoatAnswer, type BoatEvent, type BoatWorkKind, type LandAfter, type SecureAnswer } from "../crew/boats.ts";
 import type { Weatherliness } from "../crew/master.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
@@ -120,8 +120,27 @@ export function shoreBoat(world: World): string {
   return sound.sort((a, b) => rank(a) - rank(b))[0]?.id ?? FIRST_CUTTER;
 }
 
-/** The boat an order is for: the one he named, and no other, though she is stove; with none named, the boat for the night's work (T305; the user: officers try to carry out orders as they are given them). */
-export const boatMeant = (world: World, order: { boat: string; named?: true }): string => (order.boat === FIRST_CUTTER && !order.named ? shoreBoat(world) : order.boat);
+/** The boat that the four are in, or are to go in; with no boat settled for them, the boat for the night's work. Whatever speaks of their boat reads it here (played on the page, 2027-01-01: they sat in the jolly boat, and he was told of the cutter). */
+export function fourBoat(world: World): string {
+  const b = ours(world).boats;
+  return seatedIn(world)?.boat ?? b.seatAfter?.boat ?? landsAfter(b)?.boat ?? shoreBoat(world);
+}
+
+/** The party named in an order to land it has a boat already: it sits in her, or is to. */
+function boatOfParty(world: World, words: string): string | null {
+  const b = ours(world).boats, sits = seatedIn(world), party = partyFor(world, "land", words)?.id;
+  if (!party) return null;
+  return sits?.party.id === party ? sits.boat : b.seatAfter?.party === party ? b.seatAfter.boat : b.landAfter?.find((l) => l.how === "land" && l.party === party)?.boat ?? null;
+}
+
+/**
+ * The boat an order is for: the one he named, and no other, though she is stove (T305; the user: officers try to carry out orders as they are given them). With none named, the boat that the people he
+ * names are in or are to go in; else the boat for the night's work.
+ */
+export function boatMeant(world: World, order: { kind?: string; boat: string; named?: true; party?: string }): string {
+  if (order.boat !== FIRST_CUTTER || order.named) return order.boat;
+  return (order.kind === "land" && order.party && boatOfParty(world, order.party)) || shoreBoat(world);
+}
 
 /** A boat hoisting out, or on the boat rope, and not wanted for an anchor or to be towed; null if there is none. */
 function boatBroughtOut(world: World): string | null {
