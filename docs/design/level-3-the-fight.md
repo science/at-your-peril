@@ -79,7 +79,7 @@ Each ending is told on paper.
 
 - **Exists:** the open-sea fight with boarding (`hand-to-hand`), soldiers, the French captains' rules, prizes and prize crews, signals to a prize, the masthead's hails, the orders and endings on paper.
 - **Made for this:** the corvette's run and her blank guns, the frigate that hears and comes (`src/orders/picket.ts`); what our officers see of it, the prize taken over and the endings (`picket-watch.ts`); their words (`src/present/picket-words.ts`); the level (`src/cli/picket-level.ts`).
-- **To be made:** flags drawn on the deck page, for any ship, and the white puff of a gun with no ball. Today the player is told of the hoist and cannot see it.
+- **Made for this and for any ship:** signal flags drawn on the deck page, in both views (`tools/deck/src/hoist.ts`). They run up to the end of her main topgallant yard on the side nearer the player, fly, and come down. They are drawn once her rig is made out; before that she is a far sail, and he is told of the hoist and cannot see it. A gun with no ball makes its smoke at her lee side, forward, and is heard. Her flags come down when she is brought to action.
 
 ## Steps
 

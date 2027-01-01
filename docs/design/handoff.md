@@ -30,6 +30,8 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 
 - **The open-sea fight (`world.handToHand`) is begun when she is within a mile,** and deleted when it is settled. Begun at the start of the level it ended of itself as "parted", the two being more than four miles apart.
 - **A prize master cast off from a lashed prize did not sail her:** his signalled orders had been given while she lay fast and were never carried out. `board-prize.ts` now has him give them again.
+- **A signal flying is drawn on the deck page for any vessel, ours too** (`tools/deck/src/hoist.ts`, both views). The frame's `hoists` now carry what each flag looks like (`looks`), and `flagParts` is in `src/core/flag-parts.ts` for both pages. A gun fired with no ball goes to the page with the boats' rounds (`boatGuns`, kind `signal`).
+- **A level must not begin before the game's own beginning:** the page's clock stands at eight for any time before it. So this one counts from eight on the morning before.
 - `npx tsx scripts/picket.ts --do meet|wait|late|let|board --wind 0 --kn 14 --fight --soldiers 50 --trace` measures it. If its captain is wounded the script's order for the boat is not carried out, and the prize is not taken.
 ## The chart book (T314, 2026-12-31)
 
