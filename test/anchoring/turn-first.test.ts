@@ -214,7 +214,7 @@ describe("in the pilot's pool", () => {
   it("weighed before he has spoken of it, he asks, and names the way out", () => {
     const p = pool(); p.say("wait 1"); headToWind(p.w);
     expect(p.say("weigh anchor")).toMatch(/the sand .* Shall I get the sweeps out, and turn her head to north by west before I weigh\?/);
-  }, 60_000);
+  });
   it("the very course that he asks of, ordered over his question, is a yes to it; and nobody asks whether to weigh while he is at it (a night played on staging, 2026-12-31)", () => {
     for (const wait of ["", "wait 1"]) {
       const p = pool(); headToWind(p.w);
@@ -232,7 +232,7 @@ describe("in the pilot's pool", () => {
     expect(said).toMatch(/heaving up the anchor now.*hold her up to (?:north-west|northwest) by north/s);
     expect(me.crew.moored ?? null).toBeNull(); expect(me.ship.aground ?? false).toBe(false); expect(most).toBeLessThan(lay + 5);
     p.say("wait 2"); expect(me.crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
-  }, 60_000);
+  });
 
   // The pilot warned him and the master asked nothing: weighed head to wind with no sweeps out, she went astern under her topsails and took the ground (the page played by a script, 2026-12-31).
   it("with a boat of hers away yet he asks it all the same, and says that she is; yes, and the sweeps are got out; no, and the pilot warns him as before", () => {
@@ -243,7 +243,7 @@ describe("in the pilot's pool", () => {
       const asks = execute(s, "weigh anchor").join("\n"); expect(asks).toMatch(/boat's not back yet.*Shall I get the sweeps out, and turn her head to north by west before I weigh\?/s);
       const said = execute(s, answer).join("\n"); if (answer === "yes") { expect(said).toMatch(/Out sweeps/); expect(turningToWeigh(w)).toBeTruthy(); } else expect(said).toMatch(/Man the capstan.*Pilot: The .*'s not back yet/s);
     }
-  }, 60_000);
+  });
 
   it("told no to his offer to turn her out, he does not ask it again when she weighs", () => {
     const p = pool(); let said = "";
@@ -254,7 +254,7 @@ describe("in the pilot's pool", () => {
     expect(p.say("weigh anchor")).toMatch(/turn her head to north by west/);
     p.say("no"); headToWind(p.w);
     expect(p.say("weigh anchor")).toMatch(/Man the capstan/);
-  }, 60_000);
+  });
 });
 
 describe("the weighing as a judge of the officers' choices is told of it (T247, A7)", () => {

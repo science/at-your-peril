@@ -20,7 +20,8 @@ const kept = keptWorld(() => {
   until(s, () => (boatOfficerOf(cutter(w))?.landing?.load ?? 0) > 0, 25);
   // Sound men, all of them: it is of the hooking on, and not of the time that the hurt take to be got out of her (hurt-first.ts).
   delete soldiers(w).ferried!.unknown; delete boatOfficerOf(cutter(w))!.landing!.hurt;
-  say(s, "weigh anchor"); until(s, () => !ours(w).crew.moored, 15);
+  // She lies head to wind, and the master asks to turn her first, though the cutter is away: as she lies, then.
+  expect(say(s, "weigh anchor")).toMatch(/boat's not back yet.*or belay/s); say(s, "no"); until(s, () => !ours(w).crew.moored, 15);
   return w;
 });
 
@@ -64,7 +65,7 @@ describe("the cutter coming off full to a ship standing out", () => {
     const after = on(g, kn, () => boatOfficerOf(cutter(g.w))?.landing?.stage === "pulling", 5);
     expect(after).not.toMatch(/heave to/i);
     expect(Math.abs(toKnots(ours(g.w).ship.u))).toBeGreaterThan(kn - 0.6);
-  }, 120_000);
+  });
 
   it("at four, says once at what speed she can be taken; and slowed to it, she is", () => {
     const g = standingOut(4);
@@ -72,7 +73,7 @@ describe("the cutter coming off full to a ship standing out", () => {
     expect(heard).toMatch(/cutter's coming off, sir.*can't hook on to us with this way on\. At three knots she could, as we go.*\(make three knots\)/);
     expect(heard).not.toMatch(/[Ss]hall we heave to/);
     on(g, 2.5, () => soldiers(g.w).ferried!.aboard >= 13, 25);
-  }, 120_000);
+  });
 });
 
 describe("the bar and the tide", () => {
@@ -81,14 +82,14 @@ describe("the bar and the tide", () => {
     g.w.t = at(18, 5);
     const said = on(g, 2.5, () => men.aboard >= 13, 35);
     expect(said).not.toMatch(/bar shuts|kept her alongside/);
-  }, 120_000);
+  });
 
   it("with a speed ordered that she can be taken at, he says only that she waits for the way to come off", () => {
     const g = standingOut(3);
     const said = on(g, 4, () => boatOfficerOf(cutter(g.w))?.standingOff === true, 10);
     expect(said).toMatch(/cutter's coming off, sir, and will hook on to us as soon as we're down to three knots\./);
     expect(said).not.toMatch(/\(make/);
-  }, 120_000);
+  });
 });
 
 describe("the jolly boat coming off full after a ship standing out", () => {
@@ -106,7 +107,7 @@ describe("the jolly boat coming off full after a ship standing out", () => {
     expect(said).toMatch(/jolly boat's pulling after us.*can't come up with us at this\. At a knot and a half she could.*\(make one and a half knots\)/);
     const more = say(g.s, "wait 2");
     expect(more).not.toMatch(/can't come up with us/);
-  }, 120_000);
+  });
 
   it("at a knot and a half comes up, is emptied as they go, and goes in again from there; he says when she would be back", () => {
     const { g, f } = comingOff(1.5);
@@ -116,5 +117,5 @@ describe("the jolly boat coming off full after a ship standing out", () => {
     expect(said).not.toMatch(/can't come up with us/);
     const b = f.jolly!, me = ours(g.w).ship;
     expect(Math.hypot(b.x - me.x, b.y - me.y)).toBeLessThan(40);
-  }, 120_000);
+  });
 });
