@@ -28,6 +28,16 @@ export function hasStruck(world: World, v: Vessel): boolean {
   return state === "struck" || state === "taken";
 }
 
+/**
+ * Her part in the fight is over: she has struck or been taken, is ruled beaten, or was won on her own deck. Her guns are silent from then, whoever commands
+ * her. Her captain stands down of himself when he strikes; but he is taken from his guns when the ships are made fast (laying-on.ts), and is not
+ * given back. So the prize of level 3 went on firing into us for two hours, by his last order to her guns, with our own people aboard her (played from the page, 2027-01-01).
+ */
+export function doneFighting(world: World, v: Vessel): boolean {
+  const b = world.handToHand;
+  return hasStruck(world, v) || !!v.rulings?.beaten || (b?.enemy === v.id && (b.ended?.how === "carried" || b.ended?.how === "struck"));
+}
+
 /** His resolve by temperament: the umpires' thresholds are multiplied by it (ESTIMATES). */
 export const RESOLVE = { eager: 1.25, careful: 0.9 } as const;
 /** His consort has struck: his resolve is this much less (ESTIMATE). */

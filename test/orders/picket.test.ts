@@ -5,11 +5,16 @@ import { norm180 } from "../../src/core/angles.ts";
 import { bearingTo, rangeTo } from "../../src/core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { captainOf } from "../../src/orders/captain.ts";
+import { forceWords } from "../../src/orders/force.ts";
 import { lightNow } from "../../src/orders/clarity.ts";
 import { knownOf } from "../../src/orders/known.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { hoistsFlying, hoistsOf } from "../../src/orders/signals.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { showColours } from "../../src/orders/colours.ts";
+import { setGunTarget } from "../../src/orders/firing.ts";
+import { runOut } from "../../src/orders/guns.ts";
+import { takePrize } from "../../src/orders/prizes.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { SIGNAL } from "../../src/orders/picket.ts";
 import { prizeCourse } from "../../src/orders/picket-watch.ts";
@@ -32,6 +37,22 @@ function level(at: { bearing: number; nm: number }, wind = NORTH): World {
   Object.assign(w.ships[1]!.ship, { x: me.x + at.nm * NAUTICAL_MILE * Math.sin(a), y: me.y + at.nm * NAUTICAL_MILE * Math.cos(a) });
   return w;
 }
+
+describe("her guns, once she is ours", () => {
+  // Played from the page, 2027-01-01: carried over her rail at 8.42, she fired into the Pelican from 9.13 to 11.04 with twenty of our own people aboard her.
+  it("are silent, whoever commanded her when she struck: her people are sent from them, and nobody fires them at us again", () => {
+    const w = level({ bearing: 90, nm: 0.3 }), v = w.ships[1]!, cv = w.convoy!.vessels[0]!;
+    beatToQuarters(w, v); v.quarters!.readyAt = w.t; run(w, 2);
+    runOut(w, "starboard", v); runOut(w, "larboard", v); setGunTarget(w, ours(w).id, v);
+    // Fast to us, the fight on deck had her captain from his guns; and with her people gone the picket leaves her nobody.
+    v.officer = null; run(w, 90); v.guns!.fire = "as-they-bear"; run(w, 60);
+    expect(v.guns!.lastFired).toBeGreaterThan(w.t - 60); // she would fire, if she might
+    cv.state = "taken"; showColours(v, "british"); takePrize(w, v); run(w, 1); const t = w.t;
+    run(w, 300); expect(v.guns!.lastFired).toBeLessThan(t); expect(v.quarters).toBeNull();
+    // Nor is she spoken of by the flag that was last read over her.
+    expect(forceWords(w, ours(w), v)).toMatch(/, our colours over hers\./); expect(forceWords(w, ours(w), v)).not.toMatch(/French/);
+  });
+});
 
 describe("the prize retaken by her friend", () => {
   it("she runs under sail that her own rig has, and the game goes on", () => {

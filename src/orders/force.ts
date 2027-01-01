@@ -50,8 +50,8 @@ export function forceWords(world: World, me: Vessel, target: Vessel): string | n
   const air = seeing(world, me, "deck", vesselTarget(target)).air;
   // Within `m`, and the air as plain as it is at `m` in the usual four-mile air: less in haze, fog or the dusk.
   const within = (m: number) => range <= m && air >= airClarity(m, USUAL_VISIBILITY);
-  // Her colours as last read (T147, 12): said with what else is known of her.
-  const nation = made?.colours?.nation, shows = nation ? `, showing ${stageWords(cls, "colours", nation)}` : "";
+  // Her colours as last read (T147, 12): said with what else is known of her. A prize of ours flies ours, whatever she flew when they were read.
+  const nation = made?.colours?.nation, shows = target.prize ? ", our colours over hers" : nation ? `, showing ${stageWords(cls, "colours", nation)}` : "";
   if (!within(PORTS_WITHIN) || (made?.force === undefined && !sees("force"))) {
     // Her ports counted before, too far to count them now (T147, 12): what they made of her.
     if (made?.force !== undefined) return `${rigged}: ${stageWords(cls, "force")}, by her ports counted${shows}.`;

@@ -307,3 +307,13 @@ describe("a ship lying hove to (B7)", () => {
     expect(fighting(w)).toBe(true);
   });
 });
+
+describe("the fight on deck won", () => {
+  it("her guns are silent afterwards, though her captain was taken from them when the ships were made fast", () => {
+    for (const how of ["carried", "struck"] as const) {
+      const w = meek(), v = w.ships[1]!; run(w, 2);
+      v.officer = null; v.guns!.fire = "as-they-bear"; w.handToHand!.ended = { how, t: w.t };
+      run(w, 2); expect([v.guns!.fire, v.quarters]).toEqual([null, null]);
+    }
+  });
+});

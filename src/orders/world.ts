@@ -26,7 +26,8 @@ import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { boardingQuarry, holdPrize, stepBoardPrize, type PrizeBoarding } from "./board-prize.ts";
 import { stepRepairs, type RepairResult, type RepairWork } from "./repairs.ts";
-import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
+import { beatRetreat, engaged, stepQuarters, type Quarters } from "./quarters.ts";
+import { doneFighting } from "./strike.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
 import { ceaseFiring, gunnerySeen, stepFiring, type Shot } from "./firing.ts";
 import { stepYaw, type YawTask } from "./yaw.ts";
@@ -985,6 +986,8 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepSignalGun(world));
   if (events.some((e) => e.type === "ShotsFired" || e.type === "SignalGunFired")) world.lastGun = { t, x: me.ship.x, y: me.ship.y };
   events.push(...stepRepairs(world, me));
+  // A ship whose fight is over fires no more, whoever commands her: her people are sent from their guns.
+  for (const { v } of others) if (v.quarters && doneFighting(world, v)) { ceaseFiring(world, v); beatRetreat(world, v); }
   // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
   const aboard = new Map(others.map(({ v }) => [v.id, noGuns ? [] : [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
   if (met) for (const x of met.events) for (const id of x.to) if (id !== me.id) aboard.get(id)?.push(x.event);
