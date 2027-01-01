@@ -89,7 +89,10 @@ export interface BoatWork {
 }
 
 /** A boat waiting her turn at the tackles: to be hoisted out (and towed), or with `clear` only cleared away; `at`, when it was ordered. */
-export interface Waiting { boat: string; tow?: true; clear?: true; at?: number; /** Her turn has come and another lies on the boat rope: told, and she waits on for it. */ rope?: true }
+export interface Waiting { boat: string; tow?: true; clear?: true; at?: number; /** Her turn has come and another lies on the boat rope: told, and she waits on for it. */ rope?: true; /** For an errand of her own: one lying at the boat rope with nothing to wait there for is veered astern for her. */ room?: true }
+
+/** What a boat is to go in for when she is ready, the party and the place by their ids. `light`: not till the light on the shore has been seen, as was ordered at `at`. */
+export interface LandAfter { boat: string; how: "land" | "take-off"; party: string; place: string; light?: true; at?: number }
 
 export interface BoatsState {
   /** Every boat she carries, by its id in her class. */
@@ -102,11 +105,11 @@ export interface BoatsState {
   sendTo?: { boat: string; vessel: string; then?: string[] } | null;
   /**
    * Hoisted out to land people or take them off (night-and-boats.md, NB16; T89 item 5): when manned she is sent on the
-   * errand (orders/boats.ts). The party and the place by their ids. `light`: not till the light on the shore has been seen, as was ordered at `at`.
+   * errand (orders/boats.ts). One for each boat (2026-12-31: one was kept for them all, and the cutter's order was lost to the jolly boat's). Read by `landAfterOf`.
    */
-  landAfter?: { boat: string; how: "land" | "take-off"; party: string; place: string; light?: true; at?: number } | null;
-  /** Boats just veered astern, each to let another in to the boat rope, to be told of (boat-officer.ts, clearRope). */
-  veered?: { boat: string; room: string }[];
+  landAfter?: LandAfter[];
+  /** Boats just veered astern, each to let another in to the side, or the ship being under way, to be told of (boat-officer.ts, clearRope). */
+  veered?: { boat: string; room?: string }[];
   /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */
   towOut?: string | null;
   /**
@@ -122,6 +125,8 @@ export interface BoatsState {
   hoistAfter?: string[];
   /** The same, to be veered astern on her painter when she comes (T247). */
   towWhenIn?: string;
+  /** And those to be veered after her. */
+  towAfter?: string[];
   /**
    * People for the shore put down into a boat that lies alongside, before she is sent (orders/seats.ts): the boat and the party, the seconds of their getting in
    * that were done at `at`, and whether they are going down into her (1), coming up out of her (-1) or sit in her (0). They are the ship's till she shoves off.
@@ -133,8 +138,13 @@ export interface BoatsState {
   alone?: string;
   /** When each boat was last given an order (game time), for a belay of the last. */
   ordered?: Record<string, number>;
-  /** The first lieutenant has offered to have the passengers down into her before their light shows. */
-  seatsAsked?: true;
+  /** The four and each boat (orders/seats.ts): made ready by the captain's order (`at`), and he is to be asked whether they go down into her; or he has said no, for this trip of hers. */
+  fourAsk?: Record<string, { at: number; is: "ready" | "no" }>;
+  /** How often the captain has said no: after two he is not asked till their light shows, when it is counted anew. */
+  fourNoes?: number;
+  fourLight?: true;
+  /** Boats come free with men on the beach yet and no order (orders/boat-free.ts): the captain is to be asked of each, once. */
+  free?: string[];
   /** What the jolly boat is to do when she is home from the work she was at, or when the boat with the passengers is away (orders/boat-errand.ts). */
   later?: Later;
   /** The same of another boat at such work (T289): read both by `laterOf`. */
@@ -373,6 +383,18 @@ export function setHoistIn(boats: BoatsState, all: string[]): void {
   if (all[0]) boats.hoistWhenIn = all[0]; else delete boats.hoistWhenIn;
   if (all.length > 1) boats.hoistAfter = all.slice(1); else delete boats.hoistAfter;
 }
+/** The boats to be veered astern as soon as they lie alongside with nobody in them, in the order in which it was said. */
+export const toVeer = (boats: BoatsState): string[] => [...(boats.towWhenIn ? [boats.towWhenIn] : []), ...(boats.towAfter ?? [])];
+export function setToVeer(boats: BoatsState, all: string[]): void {
+  if (all[0]) boats.towWhenIn = all[0]; else delete boats.towWhenIn;
+  if (all.length > 1) boats.towAfter = all.slice(1); else delete boats.towAfter;
+}
+/** She is no longer to be veered astern when she comes, and the others are: whether she was. */
+export function dropToVeer(boats: BoatsState, id: string): boolean {
+  const all = toVeer(boats);
+  if (all.includes(id)) setToVeer(boats, all.filter((x) => x !== id));
+  return all.includes(id);
+}
 /** She is no longer to be hoisted in when she comes, and the others are: whether she was. */
 export function dropHoistIn(boats: BoatsState, id: string): boolean {
   const all = toHoistIn(boats);
@@ -584,4 +606,16 @@ export function belayBoatWork(boats: BoatsState): { boat: string; how: BoatBelay
   boats.work = null;
   boat.stage = "afloat";
   return { boat: w.boat, how: "in the water", ...also };
+}
+
+/** What a boat is to go in for when she is ready; and the boat that is to have the people to be landed. */
+export const landAfterOf = (b: BoatsState, id: string): LandAfter | undefined => b.landAfter?.find((l) => l.boat === id);
+export const landsAfter = (b: BoatsState): LandAfter | undefined => b.landAfter?.find((l) => l.how === "land");
+export function setLandAfter(b: BoatsState, l: LandAfter): void { b.landAfter = [...(b.landAfter ?? []).filter((x) => x.boat !== l.boat), l]; }
+/** Left: whether she had such an order. */
+export function dropLandAfter(b: BoatsState, id: string): boolean {
+  if (!landAfterOf(b, id)) return false;
+  b.landAfter = b.landAfter!.filter((l) => l.boat !== id);
+  if (!b.landAfter.length) delete b.landAfter;
+  return true;
 }

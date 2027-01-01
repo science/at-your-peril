@@ -32,7 +32,8 @@ export function inHer(world: World, v: Vessel): InHer {
   }
   const s = seatedIn(world, v.id);
   if (s) return { count: s.in, who: s.party.kind === "passengers" ? "passengers" : "soldiers", ...(s.going > 0 ? { getting: "in" as const } : s.going < 0 ? { getting: "out" as const } : {}) };
-  if (!l) return f?.emptied !== undefined && boatInPlace(world) === v.id ? soldiers(getOut(f.emptied, f.load ?? 0, f.loadHurt), "out") : { count: 0 };
+  const up = f?.sides?.[v.id];
+  if (!l) return up ? soldiers(getOut(up.until, up.load, up.hurt), "out") : { count: 0 };
   const party = partyOf(world, l.party), who = party?.kind === "passengers" ? "passengers" as const : "soldiers" as const, all = party?.count ?? 0, per = party ? PER_HEAD[party.kind] : each;
   const working = l.stage === "beached" && l.until !== undefined;
   // The four are out of her, and soldiers who waited with their friends are getting in, or are in her.

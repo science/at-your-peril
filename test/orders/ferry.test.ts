@@ -115,7 +115,8 @@ describe("a boat sent for them", () => {
     const s = inPool(), w = s.clock.world;
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ship" }); delete soldiersOf(w)!.place;
     w.lanterns![0]!.answered = w.t; // their friends known to be there: else she goes with her crew alone (before-the-light.test.ts)
-    expect(say(s, "bring off the soldiers")).toMatch(/has the four to land first, sir\. When they're out of her she'll wait on the sand/);
+    expect(say(s, "bring off the soldiers")).toMatch(/Are they to go in the cutter\?/);
+    expect(say(s, "yes")).toMatch(/Land the passengers.*When they're out of her she'll wait on the sand/s);
     expect(soldiersOf(w)!.ferried!.stays).toBe("first-cutter");
   });
 

@@ -36,7 +36,7 @@ describe("the order that he puts to the captain", () => {
 });
 
 describe("the officers at sea", () => {
-  it("a yes to the boats ready before the light names them", () => { expect(readyBoatsAnswer(inPool().w).join()).toMatch(/^Hoist out the cutter and the jolly boat, aye aye, sir\. The .* first, .*they'll both lie ready in/); });
+  it("a yes to the boats ready before the light names them", () => { expect(readyBoatsAnswer(inPool().w).join()).toMatch(/^Hoist out the cutter and the jolly boat, aye aye, sir\. The .* first, .*they'll both lie ready alongside in/); });
   it("anchored outside, he says which go for the one load", () => {
     const { w } = inPool(at(16)); Object.assign(ours(w).ship, onTheLine(-2350, 0));
     expect(lieOutsideWords(w, { how: "there" } as never, false).lieutenant ?? "").toMatch(/the four in the cutter, and the jolly boat in with her, and one load of the soldiers back in the two of them/);

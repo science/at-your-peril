@@ -3,8 +3,8 @@
  * docs/references/period-language.md, the scene by narrator-style-guide.md. Invented.
  */
 import { countWords, listWords, upperFirst } from "../core/words.ts";
-import { boatInPlace, boatName } from "../orders/boats.ts";
-import { shuttleOf, shuttles, SOLDIERS, soldiersOf } from "../orders/ferry.ts";
+import { boatName } from "../orders/boats.ts";
+import { comingUp, shuttleOf, shuttles, SOLDIERS, soldiersOf } from "../orders/ferry.ts";
 import { answerLeave, leaveWanted, mayRelent, refusedAll, takeHisMen, type LeaveAnswer } from "../orders/kergoat-leave.ts";
 import { ours, type World } from "../orders/world.ts";
 
@@ -39,7 +39,7 @@ export function answeredWords(world: World, how: LeaveAnswer | "turns"): string 
 export function leaveTold(d: Record<string, unknown>): string | null {
   const by = upperFirst(String(d.by ?? "Her officer"));
   switch (d.what) {
-    case "leave-waits": return "M. de Kergoat is waiting for your answer, sir, and his men are lying in the wet in the bottom of the boat.";
+    case "leave-waits": return `M. de Kergoat is waiting for your answer, sir, and his men are lying in the wet in the bottom of the boat${d.boats ? "s" : ""}.`;
     case "leave-given": return "M. de Kergoat is aboard, sir, and asked leave to bring his men up, the hurt first. I've given it in your name.";
     case "leave-off": {
       const names = (d.names as string[]).map((n) => `the ${n}`), one = names.length === 1;
@@ -55,8 +55,8 @@ export function leaveTold(d: Record<string, unknown>): string | null {
 
 /** So many of them sit alongside, and in which boats. */
 function alongside(world: World): string {
-  const f = soldiersOf(world)!.ferried!, cls = ours(world).cls, there = boatInPlace(world);
-  const all = [...(f.load && f.emptied !== undefined && there ? [{ id: there, n: f.load }] : []), ...shuttles(f).flatMap((id) => { const b = shuttleOf(f, id)!; return b.stage === "emptying" && b.load ? [{ id, n: b.load }] : []; })];
+  const f = soldiersOf(world)!.ferried!, cls = ours(world).cls;
+  const all = [...comingUp(f).filter(([, s]) => s.load).map(([id, s]) => ({ id, n: s.load })), ...shuttles(f).flatMap((id) => { const b = shuttleOf(f, id)!; return b.stage === "emptying" && b.load ? [{ id, n: b.load }] : []; })];
   const n = all.reduce((k, b) => k + b.n, 0);
   return n ? ` There are ${countWords(n)} of them alongside in ${listWords(all.map((b) => `the ${boatName(cls, b.id)}`))}, and none of them has come up.` : "";
 }

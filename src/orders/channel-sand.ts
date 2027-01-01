@@ -192,7 +192,7 @@ function timeToWeigh(world: World): Seen[] {
   const v = ours(world), bar = barWater(world), f = soldiersOf(world)?.ferried, meet = !!f?.outside;
   // With no boat gone down to light the bar he waits so long for one to be sent, and then asks all the same.
   if (!bar || !v.crew.moored || channelStage(world) !== "pool" || (!guideAway(world) && !meet && bar.until - world.t > GETTING_OUT - LIGHT_AWAITED) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
-  if (!meet && (atFerry(f) || f?.emptied !== undefined || onErrand(world, "take-off")) || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
+  if (!meet && (atFerry(f) || !!f?.sides || onErrand(world, "take-off")) || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
   if (tooLateToWeigh(world)) return [noticed("time-to-weigh", { grace: 0, matter: "late", facts: { until: String(Math.round(bar.until)), late: "yes" }, proposal: null })];
   if (turningToWeigh(world)) return []; // ordered already: she is weighed as soon as her head is round, and a yes weighed her there and then
   return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)), ...whyNow(world) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];

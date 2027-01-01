@@ -4,6 +4,7 @@
  */
 import { refusedAll } from "../orders/kergoat-leave.ts";
 import * as Maths from "../core/maths.ts";
+import { manyBerths } from "../orders/berths.ts";
 import { atWork } from "../orders/boat-errand.ts";
 import { waypointName } from "../orders/waypoints.ts";
 import { quarterOf, relativeBearing } from "../core/angles.ts";
@@ -23,7 +24,8 @@ import { isOurBoat } from "../orders/boats.ts";
 import { rangeWords } from "../core/distance.ts";
 import { countWords } from "../core/words.ts";
 import type { OfKind } from "./kinds.ts";
-import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
+import { ferryLeft, LAUNCH, soldiersOf, wantedForAnchor } from "../orders/ferry.ts";
+import { wouldSend } from "../orders/trips.ts";
 import { standsOffFor, standsOffSand } from "../orders/channel-way.ts";
 import { guideAway } from "../orders/channel.ts";
 import { mayLeaveRaid } from "../orders/raid-ashore.ts";
@@ -94,6 +96,10 @@ export interface ParseContext {
   ours?: { boats: string[]; prizes: string[] };
   /** The boats she carries that can be used, by their ids: "all the boats". */
   carries?: string[];
+  /** The launch is in the water or at the work, he has not said no to her, and she is not wanted for the anchor: she goes with "the boats" (trips.ts, `wouldSend`). */
+  launchReady?: true;
+  /** The ship rides to her anchor: her boats lie and load on both sides of her, two on a side (berths.ts). */
+  berths?: true;
   /** Every boat of ours in the water is at the ship, and none is away on an errand: there is nobody to be called back. */
   boatsIn?: true;
   /** The jolly boat is away for the soldiers (ferry.ts), or down the channel with her light: no vessel by herself, and not among `ours`. */
@@ -245,6 +251,8 @@ export function contextFor(world: World): ParseContext {
   if (carries.length) ctx.carries = carries;
   if (boats.length || prizes.length) ctx.ours = { boats, prizes };
   if (soldiersOf(world)?.ferried?.jolly || guideAway(world)) ctx.jollyOut = true;
+  if (soldiersOf(world) && wouldSend(world, LAUNCH) && !wantedForAnchor(world, LAUNCH)) ctx.launchReady = true;
+  if (ctx.carries?.length && manyBerths(world)) ctx.berths = true;
   if (boats.length && !ctx.jollyOut && !atWork(world).length && !errandBoat(world)) ctx.boatsIn = true;
   const struck = world.convoy?.vessels.filter((x) => x.state === "struck").map((x) => x.id) ?? [];
   if (struck.length) ctx.struck = struck;

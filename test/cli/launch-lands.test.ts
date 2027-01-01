@@ -17,7 +17,7 @@ describe("the launch, brought out for the landing", () => {
     const { w, say } = off(); say("hoist out the launch");
     expect(shoreBoat(w)).toBe("launch");
     expect(say("land the passengers at the cove")).toMatch(/aye aye, sir\. .+ will take them in as soon as she's manned/);
-    expect(ours(w).boats.landAfter?.boat).toBe("launch");
+    expect(ours(w).boats.landAfter?.[0]?.boat).toBe("launch");
   });
   it("manned alongside, the first lieutenant asks to send her, and she goes", () => {
     const { w, say } = off(); say("hoist out the launch"); for (let i = 0; i < 12 && ours(w).boatRope?.vessel !== "launch"; i++) say("wait 3"); say("wait 3");

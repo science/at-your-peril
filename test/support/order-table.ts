@@ -109,6 +109,7 @@ export const BOAT_ROWS: Row[] = [
 const still = (w: World): boolean => { const b = cutter(w); return !!b && Math.hypot(b.ship.u, b.ship.v) < 0.5 && !roped(w); };
 export const BOAT_COLUMNS: Column[] = [
   { order: "recall", say: "recall the cutter", done: roped, most: 40 },
+  { order: "bring forward", say: "bring the cutter forward", done: roped, most: 40 },
   { order: "follow us", say: "signal the cutter to follow us", done: (w) => !!cutter(w) && !roped(w) && off(w) < 3.5 * 185.2, holds: 5, most: 40 },
   { order: "heave to", say: "signal the cutter to heave to", done: still, holds: 5, most: 20 },
   { order: "steer north", say: "signal the cutter to steer north", done: (w) => { const b = cutter(w); return !!b && !roped(w) && b.ship.u > 0.5 && Math.abs(norm180(b.ship.heading)) < 25; }, holds: 2, most: 20 },

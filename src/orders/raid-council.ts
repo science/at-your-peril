@@ -11,7 +11,7 @@ import * as Maths from "../core/maths.ts";
 import { REACH } from "./battery-commander.ts";
 import { DAYLIGHT_LUX, luxAt, skyLight } from "../weather/light.ts";
 import { batteryBears, type Battery } from "./battery.ts";
-import { hoistOut } from "./boats.ts";
+import { boatAlongside, hoistOut } from "./boats.ts";
 import { carronadeIn, shipCarronade } from "./boat-guns.ts";
 import { placeFor, placeOf } from "./landing.ts";
 import { beginRaid, boatCarries, loadsOf, marchFor, RAID_BOAT, soundBoats, tripCarries } from "./raid-ashore.ts";
@@ -145,7 +145,7 @@ export function nextDay(world: World, by = Infinity): number | null {
 
 /** The boat the party goes in: the one on the boat rope, else the first cutter. */
 function raidBoat(world: World): string {
-  return ours(world).boatRope?.vessel ?? RAID_BOAT;
+  return boatAlongside(world) ?? RAID_BOAT;
 }
 
 /** The seamen offered: twenty, thirty, forty, as many as there is room for beside the marines; and all there is room for, where that is none of these. With royalists the party goes in every boat, and the marines stay in the ship if he sends seamen enough. */
@@ -259,7 +259,7 @@ export function carryOn(world: World): { ok: true; waiting?: true; /** The boat 
   if (!beginRaid(world, plan)) {
     world.raidDue = { plan, at: world.t };
     const me = ours(world), boat = plan.boats[0]!;
-    return { ok: true, waiting: true, ...(!me.boatRope && !me.boats.work && hoistOut(world, boat).ok ? { out: boat } : {}) };
+    return { ok: true, waiting: true, ...(!boatAlongside(world) && !me.boats.work && hoistOut(world, boat).ok ? { out: boat } : {}) };
   }
   return { ok: true };
 }

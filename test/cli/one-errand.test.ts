@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { submit, type Session } from "../../src/cli/session.ts";
+import { boatInPlace } from "../../src/orders/boats.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { at, bothOut, cutter, four, jolly, lightAnswered, say, soldiers, until } from "../support/pool.ts";
 
@@ -14,16 +15,18 @@ describe("the user's game: the cutter sent, and then the jolly boat", () => {
   it.each(WAYS)("brought up is hauled alongside and manned, sent ashore is for the soldiers, and she is never hoisted in (%s)", async (way) => {
     const { s, w } = bothOut(at(16, 50));
     lightAnswered(w);
-    const sent = await give(s, way, "send the cutter to shore");
+    // Nothing said of the four, he asks (four-asked.test.ts).
+    expect(await give(s, way, "send the cutter to shore")).toMatch(/Are they to go in the cutter\?/);
+    const sent = await give(s, way, "yes");
     // How long they are getting in, and when she shoves off (B 1).
     expect(sent).toMatch(/The four are going down into her with their boxes: she'll shove off at about .*back by/);
     expect(await give(s, way, "send the cutter ashore")).not.toMatch(/away already/);
     expect(await give(s, way, "what's the status of the cutter?")).toMatch(/alongside.*getting down into her.*she'll shove off in (?:eleven|twelve) minutes/);
 
     const up = await give(s, way, "bring up the jolly boat");
-    expect(up).toMatch(/haul the jolly boat up alongside and man her as soon as the cutter's away from the side/i);
+    expect(up).toMatch(/haul the jolly boat up alongside to (?:starboard|larboard), aye aye, sir, and man her/i);
     expect(up).not.toMatch(/hoist|heave to/i);
-    expect(await give(s, way, "status")).toMatch(/jolly boat.*(?:hauled up alongside|tow)/i);
+    expect(await give(s, way, "status")).toMatch(/jolly boat.*(?:hauled up alongside|hauling alongside|tow)/i);
 
     const ashore = await give(s, way, "send the jolly boat to shore");
     expect(ashore).toMatch(/for the soldiers, aye aye/); expect(ashore).not.toMatch(/nobody aboard|hoist/i);
@@ -41,7 +44,7 @@ describe("the user's game: the cutter sent, and then the jolly boat", () => {
   it.each(WAYS)("hoisted in first, and then sent ashore: put back in the water, and sent for the soldiers, in one line (%s)", async (way) => {
     const { s, w } = bothOut(at(16, 50));
     lightAnswered(w);
-    await give(s, way, "send the cutter to shore"); until(s, () => four(w).where === "boat", 15);
+    await give(s, way, "send the passengers in the cutter"); until(s, () => four(w).where === "boat", 15);
     await give(s, way, "hoist in the jolly boat");
     until(s, () => !jolly(w) && !ours(w).boats.work, 12);
     expect(await give(s, way, "where is the jolly boat")).toMatch(/aboard, sir/);
@@ -53,8 +56,8 @@ describe("the user's game: the cutter sent, and then the jolly boat", () => {
 
   it("an order in the middle of hoisting her in stops it, and he says so", () => {
     const { s, w } = bothOut(at(16, 50));
-    lightAnswered(w); say(s, "send the cutter to shore"); until(s, () => four(w).where === "boat", 15);
-    say(s, "bring up the jolly boat"); until(s, () => ours(w).boatRope?.vessel === "jolly-boat" && !ours(w).boatRope!.to, 5);
+    lightAnswered(w); say(s, "send the passengers in the cutter"); until(s, () => four(w).where === "boat", 15);
+    say(s, "bring up the jolly boat"); until(s, () => !!boatInPlace(w, "jolly-boat"), 5);
     say(s, "hoist in the jolly boat"); say(s, "wait 1");
     expect(say(s, "send the jolly boat ashore")).toMatch(/for the soldiers, aye aye.*She'll not be hoisted in/s);
     expect(ours(w).boats.work).toBeFalsy();
@@ -62,7 +65,7 @@ describe("the user's game: the cutter sent, and then the jolly boat", () => {
 
   it("belay the jolly boat stops her hoisting in, and she lies alongside, manned", () => {
     const { s, w } = bothOut();
-    say(s, "bring up the jolly boat"); until(s, () => ours(w).boatRope?.vessel === "jolly-boat" && !ours(w).boatRope!.to, 5);
+    say(s, "bring up the jolly boat"); until(s, () => !!boatInPlace(w, "jolly-boat"), 5);
     say(s, "hoist in the jolly boat");
     expect(say(s, "belay the jolly boat")).toMatch(/hoisting in the jolly boat.*alongside, manned/is);
     say(s, "wait 6");
@@ -108,7 +111,7 @@ describe("the passengers down into the cutter early (seats.ts)", () => {
     const { s, w } = bothOut(at(16, 30));
     w.officers.silenced = w.officers.silenced.filter((k) => k !== "seats-offered");
     const heard = until(s, () => w.officers.inquiry?.kind === "seats-offered", 5);
-    expect(heard).toMatch(/the four are ready to go. Shall we have them down into her now, and save the time when they show their light\?/);
+    expect(heard).toMatch(/The cutter's manned, sir. Shall the four go down into her\?/);
     expect(say(s, "yes")).toMatch(/down into the cutter, aye aye/);
     expect(ours(w).boats.seats?.going).toBe(1);
   }, 120_000);

@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { answersOfFour, fourStay } from "../orders/seats.ts";
 import { readLeave } from "../command/hurt-words.ts";
 import { answerLeave, AS_YOU_SEND, leaveWanted, SOUND_OR_NONE } from "../orders/kergoat-leave.ts";
 import { answeredWords, STILL_ASKS } from "../present/kergoat-words.ts";
@@ -1488,6 +1489,14 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
           deckSaid.push(...turned);
           continue;
         }
+        // Of the four, while he asks of them: they are to stay, or to go down into her (seats.ts).
+        const ofFour = answersOfFour(world, a);
+        if (ofFour) {
+          const told = answerOfficer(s, ofFour);
+          if (acts.length === 1 && !others) { note(s, { kind: "order" }); return told; }
+          deckSaid.push(...told);
+          continue;
+        }
         const asked = () => { const p = world.officers.inquiry?.proposal; return p?.kind === "send-early" ? p.also?.length ?? 0 : 0; };
         const open = world.officers.inquiry, had = asked(), said = carryOutDeck(world, a);
         if (open && world.officers.inquiry === open && asked() > had) deckSaid.pop(); // asked of the one boat, and now of the others too: one question (asksBeforeLight)
@@ -1905,9 +1914,13 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (specs.length === 1 && specs[0]!.kind === "guide") return drain(s, carryOutDeck(world, { kind: "guide", want: specs[0]!.want }));
   if (specs.length === 1 && specs[0]!.kind === "answer-light") return drain(s, carryOutDeck(world, { kind: "show-light", count: 1 }));
   // Yes to having the passengers down into her before the light (seats.ts).
-  if (specs.length === 1 && specs[0]!.kind === "embark") { ours(world).boats.seatsAsked = true; return drain(s, carryOutDeck(world, { kind: "embark", boat: specs[0]!.boat, party: specs[0]!.party })); }
+  if (specs.length === 1 && specs[0]!.kind === "embark") {
+    const { boat, party, then } = specs[0]!;
+    if (!then) return drain(s, carryOutDeck(world, { kind: "embark", boat, named: true, party }));
+    return drain(s, carryOutDeck(world, then.kind === "take-off" ? { ...then, four: true as const } : { kind: "land", boat, named: true, party }));
+  }
   // Yes to the four going in with the cutter, their friends being met (before-light.ts).
-  if (specs.length === 1 && specs[0]!.kind === "four-in") return drain(s, carryOutDeck(world, { kind: "land", boat: specs[0]!.boat, party: "passengers" }));
+  if (specs.length === 1 && specs[0]!.kind === "four-in") return drain(s, carryOutDeck(world, { kind: "land", boat: specs[0]!.boat, named: true, party: "passengers" }));
   // Yes to having both boats ready before the light (boats-ready.ts).
   if (specs.length === 1 && specs[0]!.kind === "boats-ready") return drain(s, readyBoatsAnswer(world).map((l) => spoken("first-lieutenant", l)));
   if (specs.length === 1 && specs[0]!.kind === "darken") return drain(s, carryOutDeck(world, { kind: "lights", on: false }));
@@ -2156,7 +2169,14 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   // A boat for the soldiers before anybody has shown (2026-12-29): yes sends her in to wait for them.
   if (asked?.kind === "early-for-men" && asked.proposal.kind === "send-early") return drain(s, answer === "yes" ? [asked.proposal.order, ...(asked.proposal.also ?? [])].flatMap((x) => carryOutDeck(world, { ...x, ...(asked.facts.four ? { without: true as const } : {}) } as typeof x))
     : [spoken("first-lieutenant", `Aye aye, sir. ${asked.facts.both ? "They'll stay as they are" : "She'll stay as she is"} till they show.`)]);
-  if (asked?.kind === "launch-offered" && answer === "yes" && asked.proposal.kind === "send-early") return drain(s, carryOutDeck(world, asked.proposal.order));
+  // The four not to go in the boat got ready, or ordered in (seats.ts): she goes without them, if she was ordered in.
+  if (asked?.kind === "seats-offered" && asked.proposal.kind === "embark" && answer === "no") {
+    fourStay(world, asked.proposal.boat);
+    const then = asked.proposal.then;
+    if (then) return drain(s, carryOutDeck(world, { kind: "take-off", boat: asked.proposal.boat, named: true, party: "soldiers", without: true }));
+  }
+  if (asked?.kind === "four-next" && asked.proposal.kind === "four-in" && answer === "no") fourStay(world, asked.proposal.boat);
+  if ((asked?.kind === "launch-offered" || asked?.kind === "boat-idle") && answer === "yes" && asked.proposal.kind === "send-early") return drain(s, carryOutDeck(world, asked.proposal.order));
   // The light not seen (T187, 2): not to wait carries out the order he gave; to wait keeps it till the light shows (T247).
   if (asked?.kind === "no-light" && asked.proposal.kind === "wait-for-light") {
     if (answer === "no" && world.service) world.service.lightAsked = true;

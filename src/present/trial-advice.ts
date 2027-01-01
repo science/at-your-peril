@@ -71,7 +71,7 @@ export function trialAdvice(world: World): string | null {
       if (ex.progress.lost || me.boats.work) return null;
       const stop = `We must have the way off her for ${name}, sir. (heave to)`;
       if (stage !== "afloat" || !boat) return p.finished || busy ? null : !hove ? stop : still && Math.abs(me.ship.u) <= STILL ? `She's lying quiet enough for ${name}, sir. (hoist out ${name})` : null;
-      if (!duty) return ex.progress.awayT === null ? `${The(name)} is manned and alongside, sir. (send ${name} away)` : boatInPlace(world) === id ? `${The(name)} is alongside, sir. (hoist in ${name})` : null;
+      if (!duty) return ex.progress.awayT === null ? `${The(name)} is manned and alongside, sir. (send ${name} away)` : boatInPlace(world, id) ? `${The(name)} is alongside, sir. (hoist in ${name})` : null;
       if (duty === "leading") return me.crew.station || me.sailOrder?.spec.kind === "keep-station" || me.order?.spec.kind === "keep-station" ? null : `${The(name)} is leading, sir, and bears ${bears(boat.ship)}. (keep station two cables astern of ${name})`;
       return duty !== "lying-to" ? null : !hove && me.order?.spec.kind !== "heave-to" ? stop : still ? `She's hove to, sir, and ${name} is waiting for us. (recall ${name})` : null;
     }

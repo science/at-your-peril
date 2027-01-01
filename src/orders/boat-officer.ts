@@ -35,7 +35,7 @@ import { bearingTo, headingToMake } from "../core/relative.ts";
 import type { Rng } from "../core/rng.ts";
 import type { Pt } from "../core/shapes.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
-import { boatWorkScale, stoveChance, toHoistIn } from "../crew/boats.ts";
+import { boatWorkScale, dropLandAfter, landAfterOf, stoveChance } from "../crew/boats.ts";
 import { makeSail } from "../crew/master.ts";
 import { followRoute, keep, navigateTo } from "../crew/pilot.ts";
 import { sailsInHandToRead } from "../crew/sail-handling.ts";
@@ -61,7 +61,8 @@ import { struckState } from "./struck-known.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
-import { AT_WORK, type AtWork, commandAtWork, heldAtSide } from "./boat-at-work.ts";
+import { type AtWork, commandAtWork } from "./boat-at-work.ts";
+import { berthFor, castOff, givesWay, hasWork, hauledFrom, inPlace, makeFast, roomFor, ropeOf, waitsAstern } from "./berths.ts";
 import { longPull, row, setOf } from "./oars.ts";
 import { breakOff, carriesNow, MUFFLED, partyOf, stepLanding, type Landing } from "./landing.ts";
 import { boatByNight, type BoatNight } from "./patrol-boat.ts";
@@ -603,8 +604,8 @@ export function awayBoat(world: World, id: string = FIRST_CUTTER, course?: Pt[])
     sendFromTow(world, boat, towing, course ? { course } : {});
     return { ok: true, fromTow: true };
   }
-  if (me.boatRope?.vessel === id && me.boatRope.to) return { ok: false, why: "hauling in" }; // she has the line, and is not yet in her place
-  if (boat.officer || me.boatRope?.vessel !== id) return { ok: false, why: "away" };
+  if (ropeOf(me, id)?.to) return { ok: false, why: "hauling in" }; // she has the line, and is not yet in her place
+  if (boat.officer || !ropeOf(me, id)) return { ok: false, why: "away" };
   const plan = planFor(windKn(world));
   boat.officer = { kind: "boat", duty: "making-sail", since: world.t, course: [], leg: 0, plan, clear: false, sheer: 0, standingOff: false, runIn: false, say: [] };
   if (course) boat.officer.given = course;
@@ -797,14 +798,14 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
   if (!boat) return { ok: false, why: "not afloat" };
   const o = boatOfficerOf(boat);
   if (o?.duty === "in-tow") return o.towedBy === me.id ? { ok: false, why: "already" } : { ok: false, why: "away" };
-  const onRope = me.boatRope?.vessel === id && !me.boatRope.to;
+  const onRope = inPlace(me, id);
   if (!onRope) {
     const a = groundVelocity(boat.ship, streamAt(world, boat.ship)), b = groundVelocity(me.ship, streamAt(world, me.ship));
     const near = Maths.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= VEER_RANGE && Maths.hypot(a.east - b.east, a.north - b.north) <= VEER_SPEED;
     if (!near || (o && o.duty !== "lying-to")) return { ok: false, why: "away" };
   }
-  if (me.boatRope?.vessel === id) me.boatRope = null; // hauled up as far as she was, too
-  if (me.boats.landAfter?.boat === id) me.boats.landAfter = null; // she was coming up to take a party in (T218)
+  castOff(me, id); // hauled up as far as she was, too
+  dropLandAfter(me.boats, id); // she was coming up to take a party in (T218)
   const officer: BoatOfficer = o ?? { kind: "boat", duty: "in-tow", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [] };
   boat.officer = officer;
   takeInTow(world, boat, officer, me);
@@ -818,7 +819,7 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
  */
 export function holdInTow(world: World): Said[] {
   const me = ours(world), said: Said[] = [], towing: string[] = [];
-  for (const v of me.boats.veered ?? []) said.push({ type: "BoatVeered", significance: 2, data: { ...named(world, v.boat), back: true, room: named(world, v.room).name } });
+  for (const v of me.boats.veered ?? []) said.push({ type: "BoatVeered", significance: 2, data: { ...named(world, v.boat), back: true, ...(v.room ? { room: named(world, v.room).name } : {}) } });
   delete me.boats.veered;
   for (const boat of [...world.ships]) {
     const o = boatOfficerOf(boat);
@@ -832,7 +833,7 @@ export function holdInTow(world: World): Said[] {
     }
     if (o?.duty !== "in-tow") continue;
     if (o.towedBy === me.id) {
-      if (o.send && !me.boatRope && !inTheWay(world, boat.id) && mayHaulUp(me)) { haulUp(world, boat, o); continue; }
+      if (o.send && mayHaulUp(me) && placeFor(world, boat.id)) { haulUp(world, boat, o); continue; }
       if (swamps(world, boat, o)) {
         me.boats.boats[boat.id]!.stage = "stove";
         removeVessel(world, boat.id);
@@ -987,7 +988,7 @@ const RUN_PLAN = "double-reefed fore lug";
  */
 function meetTheSea(world: World, boat: Vessel, o: BoatOfficer, env: Env): Said[] {
   if (o.duty === "in-tow") return []; // thrown for in holdInTow
-  if (o.duty === "making-sail" || ours(world).boatRope?.vessel === boat.id) { delete o.seaAt; return []; }
+  if (o.duty === "making-sail" || ropeOf(ours(world), boat.id)) { delete o.seaAt; return []; }
   const danger = seaRisk(windKn(world));
   if (danger && o.distress === undefined && o.bailing === undefined) chooseRoute(world, boat, o);
   if (!danger && o.distress !== undefined) {
@@ -1118,10 +1119,11 @@ export const MAN_FROM_TOW = 30;
  */
 export const mayHaulUp = (me: Vessel): boolean => ridingToAnchor(me) || !!me.ship.aground || toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY;
 
-/** Room for her at the boat rope at the captain's word: nobody there, or a boat with nothing to wait there for, who is veered astern for her (clearRope). */
+/** Room for her at the side at the captain's word: a place free, or a boat there with nothing to wait for, who is veered astern for her (clearRope). */
 export function placeFor(world: World, id: string): boolean {
-  const { boatRope, boats } = ours(world), lies = boatRope?.vessel;
-  return !lies || lies === id || (!ropeBusy(world, id) && ![boats.landAfter?.boat, boats.seatAfter?.boat, ...toHoistIn(boats), boats.towWhenIn].includes(lies));
+  if (roomFor(world, id)) return true;
+  const lies = givesWay(world, id);
+  return !!lies && !hasWork(world, lies);
 }
 
 /**
@@ -1166,9 +1168,9 @@ export function waitingToHaulUp(world: World, id: string): boolean {
 
 /** The hauling up of a boat in tow astern stopped (belayed): she lies on her painter as she did, dropped astern again if she was on her way up the side. False if she was not being hauled up. */
 export function holdInTowOnly(world: World, id: string): boolean {
-  const me = ours(world), o = officerOf(world, id), rope = me.boatRope;
+  const me = ours(world), o = officerOf(world, id), rope = ropeOf(me, id);
   if (o?.duty === "in-tow" && o.towedBy === me.id && o.send) { delete o.send; dropAim(world, id); return true; }
-  if (rope?.vessel !== id || !rope.to || (!rope.via && !o?.hauled)) return false;
+  if (!rope?.to || (!rope.via && !o?.hauled)) return false;
   boatVessel(world, id)!.officer = null;
   return veerAstern(world, id).ok;
 }
@@ -1223,7 +1225,7 @@ function recall(world: World, id: string): RecallAnswer {
   if (o.duty === "returning" && !o.signalled && !signalsTo(world, id).length) return { ok: false, why: "returning" };
   if (o.duty === "in-tow" && o.towedBy === ours(world).id) {
     // In tow astern of us (T36): hauled up alongside on her boat rope, now or when the way is off the ship.
-    const me = ours(world), lies = me.boatRope?.vessel;
+    const me = ours(world), lies = roomFor(world, id) ? null : givesWay(world, id);
     if (mayHaulUp(me) && placeFor(world, id)) { takeLine(world, boat); return { ok: true, hauled: "now", ...(lies ? { room: lies } : {}) }; }
     o.send = { stay: true };
     return { ok: true, hauled: mayHaulUp(me) ? "rope" : "way-off" };
@@ -1335,40 +1337,30 @@ function inReachOfALine(world: World, boat: Vessel): boolean {
 }
 
 /**
- * There is one place on the boat rope. A boat lying there with nothing in hand is veered astern on her painter for the one coming in, and no longer let go
+ * No place being free at the side (berths.ts: there are four at anchor, and one under way), a boat lying there with nothing in hand is veered astern on her painter for the one coming in, and no longer let go
  * (a newcomer's evening, 2026-12-27: the launch came in from laying out the kedge, and the cutter was lost). False where the boat there is busy: the other waits.
  */
 export function clearRope(world: World, comer: string): boolean {
-  const me = ours(world), lies = me.boatRope?.vessel;
-  if (!lies || lies === comer || !boatVessel(world, lies)) return true;
-  if (ropeBusy(world, comer)) return false;
-  const land = me.boats.landAfter?.boat === lies ? me.boats.landAfter : null;
+  if (roomFor(world, comer)) return true;
+  const me = ours(world), lies = givesWay(world, comer);
+  if (!lies) return false;
+  const land = landAfterOf(me.boats, lies);
   if (!veerAstern(world, lies).ok) return false;
-  // Lying there for people to go in her, she is hauled up again for them when there is room.
-  if (land) { me.boats.landAfter = land; officerOf(world, lies)!.send = { stay: true }; }
+  if (land) waitsAstern(world, lies, land);
   (me.boats.veered ??= []).push({ boat: lies, room: comer });
   return true;
 }
 
-/** The jolly boat or the launch lies under the lee, where a boat on the boat rope has her place: manned to go away, or her people coming up out of her (boat-at-work.ts). */
-const inTheWay = (world: World, comer: string): boolean => AT_WORK.some((id) => {
-  const v = id === comer ? null : boatVessel(world, id);
-  return heldAtSide(v) && Math.sign(boatOfficerOf(v)!.work!.side!.y) === lying(world).lee;
-});
-
-/** Whether the boat on the boat rope is one that cannot be moved: taking people in, or with people sitting in her, making sail to go, or still being hauled in. */
-export const ropeBusy = (world: World, comer: string): boolean => {
-  const me = ours(world), rope = me.boatRope;
-  return inTheWay(world, comer) || !!rope && rope.vessel !== comer && (!!rope.to || !!boatOfficerOf(boatVessel(world, rope.vessel)) || me.boats.work?.boat === rope.vessel || me.boats.seats?.boat === rope.vessel);
-};
+/** Whether there is no place at the side for her, and none of the boats there can be moved: taking people in, or with people in her or coming up out of her, making sail to go, or still being hauled in. */
+export const ropeBusy = (world: World, comer: string): boolean => !roomFor(world, comer) && !givesWay(world, comer);
 
 /** The line is hove and caught: she is hauled in from where she lies to her place, and her sails come down. */
 function takeLine(world: World, boat: Vessel, prefer?: WayIn): void {
   clearRope(world, boat.id);
   const me = ours(world), { b, marks, half } = besideHer(world, boat, prefer);
-  me.boatRope = { vessel: boat.id, x: b.x, y: b.y, to: marks.place, yaw: norm180(boat.ship.heading - me.ship.heading) };
-  // Astern of her (a boat in tow): hauled out to her lee quarter first, clear of the stern, then up along the side.
-  if (b.x < -half) me.boatRope.via = { x: b.x, y: marks.place.y };
+  // In under the lee, or up from astern by way of the quarter (berths.ts).
+  const place = berthFor(world, boat.id, boat.cls.hull.beam, b.x >= -half) ?? marks.place;
+  makeFast(me, { vessel: boat.id, ...hauledFrom(me, b, place), yaw: norm180(boat.ship.heading - me.ship.heading) });
   boat.officer = null;
   boat.crew.manoeuvre = null;
   boat.crew.route = null;
@@ -1411,8 +1403,8 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   }
   // Hauled up from tow (T36): along the side on the line, then her people go down into her; only then is sail made.
   if (o.hauled) {
-    const rope = me.boatRope;
-    if (rope?.vessel !== boat.id) { delete o.hauled; delete o.manned; }
+    const rope = ropeOf(me, boat.id);
+    if (!rope) { delete o.hauled; delete o.manned; }
     else if (rope.to) return said;
     else if (o.manned === undefined) { o.manned = world.t + MAN_FROM_TOW * boatWorkScale(me.ship.crew, windKn(world)); return said; }
     else if (world.t < o.manned) return said;
@@ -1426,14 +1418,14 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
     }
   }
   if (o.duty === "making-sail") {
-    const rope = me.boatRope;
+    const rope = ropeOf(me, boat.id);
     // Her prize within a pull, she shoves off at once under oars, and makes no sail (ticket T24).
     const her = o.prize ? world.ships.find((v) => v.id === o.prize) : undefined;
     const pullFor = !!her && Maths.hypot(her.ship.x - boat.ship.x, her.ship.y - boat.ship.y) <= OARS_FROM && upWind(world, boat, her.ship);
-    if (!rope || rope.vessel !== boat.id) boat.officer = null; // she is no longer on her boat rope: nothing to cast off
+    if (!rope) boat.officer = null; // she is no longer on her boat rope: nothing to cast off
     else if (pullFor || boat.cls.presets[o.plan]!.every((e) => isSet(boat.ship.sails[e.sail]!))) {
       const lee = Math.sign(rope.y) || 1; // the side of the ship she lies on; the wind is on the other
-      me.boatRope = null;
+      castOff(me, boat.id);
       o.duty = o.prize ? "possessing" : "leading";
       o.since = world.t;
       o.sheer = me.ship.heading + lee * SHEER;
@@ -1592,7 +1584,7 @@ export type BoatSignalAnswer = { ok: true; hailed: boolean } | { ok: false; why:
  */
 export function signalBoat(world: World, id: string, steps: readonly PrizeStep[]): BoatSignalAnswer {
   const boat = boatVessel(world, id), o = boatOfficerOf(boat), me = ours(world);
-  if (!boat || (!o && me.boatRope?.vessel !== id)) return { ok: false, why: "not away" };
+  if (!boat || (!o && !ropeOf(me, id))) return { ok: false, why: "not away" };
   if (!o || o.duty === "making-sail") return { ok: false, why: "on the rope" };
   if (o.duty === "in-tow") return { ok: false, why: "in tow" };
   if (!steps.length || !steps.every((x) => BOAT_STEPS.has(x.kind))) return { ok: false, why: "cannot" };

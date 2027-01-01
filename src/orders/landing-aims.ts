@@ -2,6 +2,7 @@
  * The landing's aims (tickets.md T93): what its orders ask at each moment, and the first lieutenant's reminder of
  * the next step. The user's UAT found no one said to wait for the friends' light from about eight.
  */
+import { landsAfter } from "../crew/boats.ts";
 import * as Maths from "../core/maths.ts";
 import { feelsIn, LATE } from "./feel-in.ts";
 import { errandBoat, offPlace, onErrand } from "./landing.ts";
@@ -115,12 +116,12 @@ const satBefore = (world: World): boolean => { const s = ours(world).boats.seats
 function channelStep(world: World, id: string, boat: string): LevelStep | null {
   const b = ours(world).boats, f = soldiersOf(world)?.ferried, sits = seatedIn(world), four = world.shoreParties?.find((p) => p.kind === "passengers");
   if (!world.channel || !f || !four) return null;
-  const away = f.boat === id || f.emptied !== undefined || onErrand(world, "take-off") || boatOfficerOf(boatVessel(world, id))?.duty === "returning";
+  const away = f.boat === id || !!f.sides?.[id] || onErrand(world, "take-off") || boatOfficerOf(boatVessel(world, id))?.duty === "returning";
   if (tooLateForFour(world, id, four.count, sits?.left ?? 0)) return {
     aim: "There isn't the water left on that beach to land the passengers, and there is no other night for it.",
     ...(away || shuttles(f).length || !(channelStage(world) === "offing" || barLeft(world)) ? {} : { remind: "There isn't the water left on that beach to land the passengers, sir, and there's no other night for it. Shall we stand out to sea? (stand out to sea)" }),
   };
-  if (b.landAfter?.how === "land") return { aim: `Wait for the ${boat}: the passengers go in with her as soon as she's ready.` };
+  if (landsAfter(b)) return { aim: `Wait for the ${boat}: the passengers go in with her as soon as she's ready.` };
   const aim = `Send the passengers in to the cove in the ${boat}.`, asked = world.officers.inquiry?.kind === "four-next";
   if (b.seatAfter || (sits && sits.going)) return { aim };
   if (sits) return { aim, remind: `The passengers are in the ${boat}, sir: are they to go in? (land the passengers at the cove)`, task: true, ...(satBefore(world) ? { atOnce: true as const, same: "seated" } : {}) };

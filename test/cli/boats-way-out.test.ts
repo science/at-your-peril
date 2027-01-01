@@ -111,7 +111,7 @@ it("the course ordered over the master's question of turning her first is answer
 it("the last of the men brought off in the one boat, the other comes home, and the night can be ended", () => {
   const { s, w } = from(working), f = soldiers(w).ferried!; until(s, () => f.jolly?.stage === "in" && !f.jolly.then, 30);
   // As the cutter's last load up the side leaves it, with the jolly boat on her way in for men who are gone.
-  Object.assign(soldiers(w), { where: "ship", place: undefined }); f.aboard = soldiers(w).count; delete f.boat; delete f.load; delete f.emptied;
+  Object.assign(soldiers(w), { where: "ship", place: undefined }); f.aboard = soldiers(w).count; delete f.boat; delete f.sides;
   const said = until(s, () => !f.jolly, 25);
   expect(said).toMatch(/jolly boat's back, sir, with nobody in her but her crew/); expect(f.aboard).toBe(180);
 }, 120_000);

@@ -37,8 +37,8 @@ export const minute = (s: Session): string => `${say(s, "wait 1")}${leave(s)}`;
 export const untilOr = (s: Session, done: (w: World) => boolean, minutes: number): string => { let said = ""; for (let i = 0; i < minutes && !done(s.clock.world); i++) said += `\n${minute(s)}`; return said; };
 
 /** At anchor in the pool at `t`, both boats at the davits. */
-export function inPool(t = at(16, 15)): { s: Session; w: World } {
-  const w = pilotsLevel(1), me = ours(w);
+export function inPool(t = at(16, 15), seed = 1): { s: Session; w: World } {
+  const w = pilotsLevel(seed), me = ours(w);
   Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
   for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
   me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 };

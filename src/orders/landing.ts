@@ -12,11 +12,12 @@
  * In the dark nothing of this is seen from the ship while it happens: the report comes when the boat is alongside.
  * The boat is held on the beach by the errand, not by the ship's grounding (agreed with at-your-peril-21).
  */
+import { castOff, inPlace } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
-import { secondsIn } from "./seats.ts";
+import { comesFree, secondsIn } from "./seats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { OVER_MUD, putBack, wordAtBeach } from "./kergoat-leave.ts";
-import { againForMen, ferryBack, flatServes, flatServesBack, flatServesFour, onFlat, takesIn, waitingWithFriends, type Ferried } from "./ferry.ts";
+import { againForMen, ferryBack, flatServes, flatServesBack, flatServesFour, onFlat, takesIn, toldToGo, waitingWithFriends, type Ferried } from "./ferry.ts";
 import { intoHer } from "./hurt-first.ts";
 import { patrolOf, patrolVessel } from "./patrol.ts";
 import { roundTold, type MetRound } from "./cove-rounds.ts";
@@ -293,7 +294,7 @@ export function sendToLand(world: World, how: Landing["how"], boatId: string, pa
   const me = ours(world), boat = boatVessel(world, boatId);
   if (!boat || me.boats.boats[boatId]?.stage !== "afloat") return { ok: false, why: "not afloat" };
   if (boat.officer) return { ok: false, why: "away" };
-  if (me.boatRope?.vessel !== boatId || me.boatRope.to) return { ok: false, why: "not alongside" };
+  if (!inPlace(me, boatId)) return { ok: false, why: "not alongside" };
   const place = placeOf(world, placeId);
   if (!place) return { ok: false, why: "no place" };
   const party = partyOf(world, partyId);
@@ -302,8 +303,9 @@ export function sendToLand(world: World, how: Landing["how"], boatId: string, pa
   if (how === "take-off" && party.where !== "ashore") return { ok: false, why: "party not ashore" };
   // Those who sit in her already have not to get in again (seats.ts).
   const seated = me.boats.seats?.boat === boatId && me.boats.seats.party === partyId ? secondsIn(world) : 0;
-  delete me.boats.seats;
-  delete me.boats.seatAfter;
+  // Of one boat's people and no other's: another may be taking hers in meanwhile.
+  if (me.boats.seats?.boat === boatId || me.boats.seats?.party === partyId) delete me.boats.seats;
+  if (me.boats.seatAfter?.boat === boatId || how === "land") delete me.boats.seatAfter;
   const due = dueBack(world, how, party, place, !!opts.wait, undefined, seated);
   boat.officer = {
     kind: "boat", duty: "landing", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [],
@@ -332,14 +334,14 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
         said.push({ type: "PartyAway", significance: 1, data: { name: boatName(me.cls, boat.id), count: party.count, ...(world.service.boarded ? { again: true } : {}) } });
         world.service.boarded = true;
       }
-      me.boatRope = null;
+      castOff(me, boat.id);
       o.sheer = me.ship.heading + (Math.sign(norm180(bearing(me.ship, s) - me.ship.heading)) || 1) * (180 - 35);
       l.stage = "clearing";
       delete l.until;
       break;
     }
     case "clearing": {
-      if (me.boatRope?.vessel === boat.id) me.boatRope = null;
+      castOff(me, boat.id);
       if (waterBetween(me, boat) < SIDE_CLEAR) { pullOff(world, boat, o, me); break; }
       l.stage = "pulling";
       break;
@@ -677,22 +679,25 @@ export function watchLandings(world: World): Said[] {
     const boat = boatVessel(world, due.boat);
     // Her officer reports when she is hauled up alongside, and that report is the word of her coming back (the agent's
     // UAT, 2026-12-19: "The cutter's back, sir ..." then "The cutter's alongside, sir, on her boat rope").
-    const home = (me.boatRope?.vessel === due.boat && !me.boatRope.to) || !boat;
+    const home = inPlace(me, due.boat) || !boat;
     if (!home) continue;
     world.landingsDue = world.landingsDue!.filter((d) => d !== due);
     const party = partyOf(world, due.landing.party);
     // A load of the men she goes to and fro for: counted when they are up the side (ferry.ts).
     if (party?.ferried && due.landing.recalled && !due.landing.load && !due.landing.back) continue; // called back with nobody in her
-    if (party?.ferried && !due.landing.gaveUp) { said.push(...ferryBack(world, due.landing)); continue; }
+    if (party?.ferried && !due.landing.gaveUp) { said.push(...ferryBack(world, due.boat, due.landing)); continue; }
     if (party?.where === "boat" && party.boat === due.boat) {
       party.where = "ship"; delete party.boat;
       // Called back, they sit in her till she is sent again or they are had out of her (seats.ts).
-      if (due.landing.recalled && boat && boatInPlace(world) === due.boat && !me.boats.hoistWhenIn) me.boats.seats = { boat: due.boat, party: party.id, done: party.count * PER_HEAD[party.kind], at: world.t, going: 0 };
+      if (due.landing.recalled && boat && boatInPlace(world, due.boat) && !me.boats.hoistWhenIn) me.boats.seats = { boat: due.boat, party: party.id, done: party.count * PER_HEAD[party.kind], at: world.t, going: 0 };
     }
     said.push(landingReport(world, due.boat, due.landing));
-    if (due.landing.load) said.push(...ferryBack(world, due.landing)); // soldiers with him, from the trip that landed the four
+    if (due.landing.load) said.push(...ferryBack(world, due.boat, due.landing)); // soldiers with him, from the trip that landed the four
     // Told while she was away to go for the soldiers when she was back, and none with her: she goes now (a newcomer's second night, 2026-12-30: "as soon as she's back", and she lay there).
-    else if (due.landing.how === "land" && due.landing.done) againForMen(world, due.boat, due.landing.place);
+    else if (due.landing.how === "land" && due.landing.done) {
+      againForMen(world, due.boat, due.landing.place);
+      if (!toldToGo(world, due.boat)) comesFree(world, due.boat);
+    }
   }
   return said;
 }
@@ -741,6 +746,8 @@ export interface Service {
   lightAsked?: true;
   /** He has asked whether a boat is to go in for the soldiers before anybody has shown there. */
   earlyAsked?: true;
+  /** A boat of ours was sent in ahead of their light by the plain word, at this moment: the others of the same order are not asked about (surf-counsel.ts). */
+  earlySent?: number;
   /** The four have refused to go in before their friends are known to be there (before-light.ts). */
   refused?: true;
   /** The night's chance that a broach in the surf capsizes the boat (T170: the 28th, too rough), and whether it did, the gold lost. */

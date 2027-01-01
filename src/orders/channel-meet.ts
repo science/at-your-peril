@@ -5,6 +5,7 @@
  * Told of it, the first lieutenant no longer keeps a boat alongside for the ship's tide (`heldFor`, ferry.ts), and asks to weigh in time though a boat is at the beach
  * (`timeToWeigh`, channel-sand.ts). Weighing with the boats away does as much without the order; then he says who is left first.
  */
+import { ropesOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import { onTheLine } from "../coast/pilots-bay.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -35,6 +36,6 @@ export function meetOutside(world: World): Meets {
   if (four) f.toldFour = true;
   delete f.held;
   const jolly = f.jolly && !f.jolly.then;
-  const away = boatsAway(world), near = [...(ours(world).boatRope ? [boatName(ours(world).cls, ours(world).boatRope!.vessel)] : []), ...(guideAway(world) ? [] : ["jolly boat"]), ...(f.launch ? ["launch"] : [])].filter((n, i, all) => !away.includes(n) && all.indexOf(n) === i);
+  const away = boatsAway(world), near = [...ropesOf(ours(world)).map((r) => boatName(ours(world).cls, r.vessel)), ...(guideAway(world) ? [] : ["jolly boat"]), ...(f.launch ? ["launch"] : [])].filter((n, i, all) => !away.includes(n) && all.indexOf(n) === i);
   return { ok: true, ...(four ? { four: true as const } : {}), nm: Maths.hypot(at.x - to.x, at.y - to.y) / NAUTICAL_MILE, away, near, night: lightsShow(lightNow(world)), dark: !!jolly && !guideAway(world) };
 }

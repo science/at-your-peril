@@ -6,7 +6,7 @@
  * the truth stands in `Ferried.unknown`: the boats at the beach find it, and the officers aboard reckon without it. A party with neither is all sound, as in a game kept from before.
  */
 import { boatOfficerOf } from "./boat-officer.ts";
-import { shuttleOf, shuttles, soldiersOf, type Ferried } from "./ferry.ts";
+import { comingUp, shuttleOf, shuttles, soldiersOf, type Ferried } from "./ferry.ts";
 import { PER_HEAD } from "./landing.ts";
 import { HURT, SOUND } from "./on-the-beach.ts";
 import type { World } from "./world.ts";
@@ -28,7 +28,7 @@ export function yetToGo(left: number, load: number, hurt: number, each: number, 
 
 /** Of those in our boats, or climbing the side, so many are hurt. */
 const hurtInBoats = (world: World, f: Ferried): number =>
-  world.ships.reduce((n, v) => n + (boatOfficerOf(v)?.landing?.hurt ?? 0), 0) + (world.landingsDue ?? []).reduce((n, d) => n + (d.landing.hurt ?? 0), 0) + (f.loadHurt ?? 0) + shuttles(f).reduce((n, id) => n + (shuttleOf(f, id)!.hurt ?? 0), 0);
+  world.ships.reduce((n, v) => n + (boatOfficerOf(v)?.landing?.hurt ?? 0), 0) + (world.landingsDue ?? []).reduce((n, d) => n + (d.landing.hurt ?? 0), 0) + comingUp(f).reduce((n, [, s]) => n + (s.hurt ?? 0), 0) + shuttles(f).reduce((n, id) => n + (shuttleOf(f, id)!.hurt ?? 0), 0);
 const ashore = (world: World, f: Ferried, all: number): number => Math.max(0, all - (f.hurtAboard ?? 0) - hurtInBoats(world, f));
 
 /** How many of the hurt are ashore yet, in no boat: as it is, and as the ship knows it. */

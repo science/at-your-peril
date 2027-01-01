@@ -6512,12 +6512,64 @@
       "lexicon": [
         "man the cutter with her crew only",
         "load the cutter without the passengers",
-        "keep the passengers aboard",
         "load the cutter with sailors and an officer only"
       ],
       "jev": [
         "nobody but the oarsmen is to get down into the cutter"
       ],
+      "model": [],
+      "service": "land",
+      "soldiers": true
+    },
+    {
+      "id": "four-stay-aboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "keep the passengers aboard",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "embark",
+          "boat": "first-cutter",
+          "stay": true
+        }
+      },
+      "lexicon": [
+        "keep the passengers aboard",
+        "keep the four on deck",
+        "keep the four on the ship",
+        "Do not load the four french onto the jolly boat",
+        "don't put the passengers in the boat",
+        "not the French",
+        "without them",
+        "take the four out again"
+      ],
+      "jev": [
+        "I won't have the count and his people in any boat yet"
+      ],
+      "model": [],
+      "service": "land",
+      "soldiers": true
+    },
+    {
+      "id": "load-the-four",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put the four into the jolly boat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "embark",
+          "boat": "jolly-boat",
+          "party": "passengers"
+        }
+      },
+      "lexicon": [
+        "put the four into the jolly boat",
+        "put them into the jolly boat",
+        "load the passengers in the jolly boat"
+      ],
+      "jev": [],
       "model": [],
       "service": "land",
       "soldiers": true

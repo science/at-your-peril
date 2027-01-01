@@ -31,8 +31,7 @@ function inPool(t = at(16, 0)): { s: Session; w: World } {
   return { s, w };
 }
 const asks = (w: World) => w.officers.inquiry?.kind === "boats-ready";
-const inTow = (w: World, id: string) => { const o = boatOfficerOf(boatVessel(w, id)); return o?.duty === "in-tow" && o.towedBy === ours(w).id; };
-const bothReady = (w: World) => inTow(w, "jolly-boat") && boatInPlace(w) === "first-cutter" && !ours(w).boats.work;
+const bothReady = (w: World) => !!boatInPlace(w, "jolly-boat") && !!boatInPlace(w, "first-cutter") && !ours(w).boats.work;
 
 describe("the boats got ready before the light", () => {
   it("once she is brought up in the pool, the first lieutenant offers it, and says nothing of the way out", () => {
@@ -44,11 +43,11 @@ describe("the boats got ready before the light", () => {
     expect(said.split("\n").filter((l) => /1st Lieut|First lieutenant/.test(l) && /the cutter and the jolly boat/.test(l)).join()).not.toMatch(/outside|weigh|meet|stand out|go out/i);
   }, 120_000);
 
-  it.each(["execute", "submit"])("yes: the jolly boat first, veered astern, and then the cutter alongside, and he does not ask again (%s)", async (way) => {
+  it.each(["execute", "submit"])("yes: the jolly boat first, and then the cutter, both alongside, and he does not ask again (%s)", async (way) => {
     const { s, w } = inPool();
     until(s, () => asks(w), 15);
     const said = way === "submit" ? (await submit(s, "yes")).join("\n") : say(s, "yes");
-    expect(said).toMatch(/aye aye, sir.*jolly boat.*astern.*cutter.*alongside.*ready in (?:six|seven|eight|nine) minutes/s);
+    expect(said).toMatch(/aye aye, sir.*jolly boat first.*cutter.*ready alongside in (?:six|seven|eight|nine) minutes/s);
     until(s, () => bothReady(w), 12);
     expect(bothReady(w)).toBe(true);
     expect(w.t).toBeLessThan(at(16, 30));
@@ -72,7 +71,7 @@ describe("the boats got ready before the light", () => {
     until(s, () => w.officers.inquiry?.kind === "seats-offered", 8); say(s, "no");
     const said = until(s, () => asks(w), 15);
     expect(said).toMatch(/jolly boat.*Shall I lower her now/);
-    expect(say(s, "yes")).toMatch(/jolly boat.*astern/);
+    expect(say(s, "yes")).toMatch(/jolly boat.*alongside/);
     until(s, () => bothReady(w), 8);
     expect(bothReady(w)).toBe(true);
   }, 120_000);
@@ -102,11 +101,11 @@ describe("the boats got ready before the light", () => {
 describe("the jolly boat, in the water already", () => {
   it.each([["send the jolly boat for the soldiers", (w: World) => soldiersOf(w)!.ferried!.jolly!.until!], ["send the jolly boat to the bar with a lantern", (w: World) => w.channel!.guide!.ready!]] as const)("is manned in two minutes, and not lowered over again: %s", (line, ready) => {
     const { s, w } = inPool();
-    until(s, () => asks(w), 15); say(s, "yes"); until(s, () => bothReady(w), 12);
+    until(s, () => asks(w), 15); say(s, "yes"); until(s, () => bothReady(w), 12); w.officers.inquiry = null;
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
     soldiersOf(w)!.place = "cove";
     say(s, line);
     expect(ready(w) - w.t).toBe(120);
-    expect(boatOfficerOf(boatVessel(w, "jolly-boat"))?.duty).toBe("at-work"); // off her painter, and hauled up to be manned
+    expect(boatOfficerOf(boatVessel(w, "jolly-boat"))?.duty).toBe("at-work"); // manned where she lies
   }, 120_000);
 });

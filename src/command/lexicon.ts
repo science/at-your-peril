@@ -19,7 +19,7 @@ import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 import { readDeckFight, readLayingOn } from "./boarding-orders.ts";
-import { deckLexiconWords, readDeck, readFirstQuestion, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
+import { cutterNamed, deckLexiconWords, readDeck, readFirstQuestion, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
 import { HOW_FAR, readHowFar, endsWithRun, readKeepOn } from "./keep-on-words.ts";
 import { readMoveOn, readMoveTo, readSweepsQuestion } from "./sweeps-words.ts";
 import { normalise } from "./normalise.ts";
@@ -1224,6 +1224,11 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * for something else, and after it where it cannot read them (plain-service.ts).
  */
 export function parseClause(text: string, ctx: ParseContext): ClauseParse {
+  const p = clauseRead(text, ctx);
+  return p.status === "exact" ? { ...p, intent: cutterNamed(p.intent, text) } : p; // by his own words, and not by those put for them
+}
+
+function clauseRead(text: string, ctx: ParseContext): ClauseParse {
   const fight = readDeckFight(text, ctx);
   if (fight) return { status: "exact", intent: fight };
   const laying = readLayingOn(text, ctx);

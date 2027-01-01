@@ -67,7 +67,7 @@ export function eachOneJob(world: World): GameEvent[] {
 /** Whether what has befallen the people of a boat of ours is known in the ship: she is alongside, or lost and known to be, or near and in sight. */
 function knownAboard(world: World, v: Vessel): "alongside" | "seen" | null {
   const me = ours(world);
-  if (boatInPlace(world) === v.id || heldAtSide(v)) return "alongside";
+  if (boatInPlace(world, v.id) || heldAtSide(v)) return "alongside";
   if (boatOfficerOf(v)?.wreckTold !== undefined) return "seen";
   return Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) <= MEN_SEEN_RANGE && inSight(world, v, me) ? "seen" : null;
 }

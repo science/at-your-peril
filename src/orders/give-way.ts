@@ -10,6 +10,7 @@
  * clear of the ship does (T39: she passes astern of a ship under way), so it is the ship that gives way to one that
  * cannot. The officer of the watch's cry at close quarters (world.ts) is the floor, and is as it was.
  */
+import { ropesOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import { besideHer } from "./boat-at-work.ts";
 import { norm180 } from "../core/angles.ts";
@@ -121,7 +122,7 @@ function backOnCourse(world: World, me: Vessel, order: HelmOrder | undefined): G
 export function giveWay(world: World, me: Vessel): GameEvent[] {
   const crew = me.crew, held = crew.giveWay;
   const conning = !!crew.station || !!crew.herCourse || !!crew.route || crew.helm.order.kind === "course" || crew.helm.order.kind === "wind" || !!held;
-  if (!conning || crew.manoeuvre || crew.task?.kind === "alongside" || me.boatRope) { delete crew.giveWay; return []; }
+  if (!conning || crew.manoeuvre || crew.task?.kind === "alongside" || ropesOf(me).length) { delete crew.giveWay; return []; }
   if (held) {
     const boat = world.ships.find((v) => v.id === held.vessel);
     if (!boat || !boatOfficerOf(boat) || past(world, me, boat)) { delete crew.giveWay; return backOnCourse(world, me, held.order); }

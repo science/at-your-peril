@@ -24,7 +24,7 @@ import { onlyTooFar, tideTooLate } from "./boat-tide.ts";
 import { toldTomorrow } from "./night-signal.ts";
 import { soldiersOf } from "./ferry.ts";
 import { friendsKnown, hasFour } from "./before-light.ts";
-import { shoreBoat } from "./boats.ts";
+import { boatMeant } from "./boats.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
 /** How near the beach its surf is seen by daylight, and heard in the dark (m). ESTIMATES. */
@@ -210,14 +210,14 @@ export function asksBeforeLight(world: World, order: DeckIntent): boolean {
   const sv = world.service, o = world.officers, men = soldiersOf(world);
   if (order.kind !== "take-off" || order.without || !sv || !o.enabled || !men?.ferried || men.place || partyFor(world, "take-off", order.party)?.id !== men.id) return false;
   if (!world.lanterns?.length || friendsKnown(world) || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship")) return false;
-  const boat = order.boat === "first-cutter" ? shoreBoat(world) : order.boat, four = !!world.channel && hasFour(world, boat);
+  const boat = boatMeant(world, order), four = !!world.channel && hasFour(world, boat);
   // The boats sent by one order: it is one question, and none of them goes till it is answered.
   const open = o.inquiry;
   if (open?.kind === "early-for-men" && open.at === world.t && open.proposal.kind === "send-early" && open.proposal.order.boat !== order.boat) {
     (open.proposal.also ??= []).push(order); open.facts.both = "yes";
     return true;
   }
-  if (sv.earlyAsked && !four) return false;
+  if ((sv.earlyAsked || sv.earlySent === world.t) && !four) return false; // asked already, or the cutter sent in ahead by this same order
   sv.earlyAsked = true;
   o.inquiry = { ...ofKind("early-for-men"), facts: four ? { four: "yes", name: boatName(ours(world).cls, boat) } : {}, proposal: { kind: "send-early", order }, at: world.t, matter: "the soldiers", offered: true };
   return true;

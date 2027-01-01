@@ -148,9 +148,9 @@ The user, playing mission 2: "We now have three boats but in the dialog with the
 
 Whoever speaks of two of the boats now names them, in the council, at sea, in the help and in the guide. "Both boats" is still understood, and is the cutter and the jolly boat. The master says at the council why it is twenty men from outside the sands: no more come down than those two can carry (`oneLoad`, `ferry.ts`), so the launch adds nobody there. A vessel is cut out with three boats, and the council says three.
 
-**Found, and left, for the user to decide:**
-- With the launch in the tackles or lying alongside, and the cutter at her davits, "send the cutter for the soldiers" and "send both boats for the soldiers" send the launch in the cutter's place (`shoreBoat`).
-- "Send the boats", "hoist out the boats" and "ready the boats" are the cutter and the jolly boat, though all three lie in tow; "tow the boats" is all three. "Send all the boats", with nothing after it, is not understood.
+**Second part, the same day.** An order that names a boat goes to that boat and no other: with the launch brought out, "send the cutter for the soldiers" had sent the launch. "The boats" are the cutter, the jolly boat, and the launch when she is in the water, unless the captain has said no to her or she is wanted for the anchor. "Send all the boats", bare, is for the soldiers where it can mean that.
+
+**Third part, the same day: the night with all three towed in.** The user: "Something is just generally messed up and not tested. The scenario is that I towed all 3 boats in with the ship through the channel to speed things up"; "we need to back this off entirely and not auto-load the french"; "at anchor it should be possible to pull up boats on both sides of the ship and load them". Built: four places at the side at anchor, each boat with an order of her own, a boat told to go to and fro going until she is told otherwise, an idle boat asked about once, the four in no boat but by the captain's word, and a test that plays the whole night. `berths.md`.
 
 ### T297. Men struck twice (found by the boarding work, 2026-12-31) *Built 2026-12-31.*
 

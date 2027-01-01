@@ -37,7 +37,7 @@ function reads(line: string, ctx: ParseContext): unknown {
   if (r.unresolved) return "unread";
   if (r.reply.kind !== "directive") return r.reply.kind === "clarify" ? r.reply.question : r.reply.kind;
   const all: unknown[] = [];
-  for (let d: typeof r.reply.directive | undefined = r.reply.directive; d; d = d.then) all.push(d.intent);
+  for (let d: typeof r.reply.directive | undefined = r.reply.directive; d; d = d.then) { const { named: _, ...order } = d.intent as { named?: true }; all.push(order); } // that a boat was named is no part of it: test/orders/named-boat.test.ts
   return all;
 }
 /** The moment, the line in plain words, and the line of the lexicon's own that it means; "" where it is better unread. */

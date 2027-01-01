@@ -20,10 +20,13 @@ alongside, on the boat rope, for the party to go down into her.
   handled on the beach, to the next quarter hour. The first lieutenant allows him longer for the surf before he
   misses him: half an hour or more. A boat told to wait for the party names none.
   When passengers have to get down into her he says when she will shove off, and he tells you when she is away with them.
-- `put the passengers in the cutter` (or `load the passengers`, `load the cutter`, `embark the passengers`): they go down into her now and are not sent yet. They are three minutes each getting down, and
+- `put the passengers in the cutter` (or `load the passengers`, `embark the passengers`; in the plain landing `load the cutter` too): they go down into her now and are not sent yet. They are three minutes each getting down, and
   you may do it before the light on the shore is seen: they sit in her alongside, and when their friends' light has been answered the first lieutenant asks for your word to send her. Order them landed before it shows, and she goes as soon as it does. If you send her while they are still getting in, she goes when the last is
-  down. `get the passengers out of the cutter` has them up again, and they are got out before she is hoisted in or veered astern. In the pilot's channel, with the cutter manned alongside, the first lieutenant asks once whether they are to go down into her.
-- `man the cutter with her crew only` (or `load the cutter without the passengers`, `keep the passengers aboard`), in the pilot's channel: nobody is let down into her but her own people, and any who are in her come up again.
+  down. `get the passengers out of the cutter` has them up again, and they are got out before she is hoisted in or veered astern.
+- **In the pilot's channel the four go into no boat but by your word.** `load the cutter`, `ready the launch` or `man the jolly boat` brings her alongside with her crew in her, and then the first lieutenant asks: "The cutter's manned, sir. Shall the four go down into her?" Say no, and she may be sent without
+  them; he does not ask it of her again on that trip, and after two noes he does not ask until their friends' light shows. When the light has been answered and you send a boat with nothing said of them, he asks first whether they are to go in her. Name them, and he asks nothing: `put the four into the jolly boat`, `send the passengers in the cutter`.
+- `keep the four aboard` (or `do not load the passengers`, `not the French`, `without them`, `take the four out again`): they stay, or come up again out of the boat. It moves no boat.
+- `man the cutter with her crew only` (or `load the cutter without the passengers`), in the pilot's channel: nobody is let down into her but her own people, and any who are in her come up again.
 - `take off the shore party` (or `bring off the party`, `pick up the party`): she goes in for people
   ashore, and waits on the beach until they come down to her.
 - The party and the place may be left out when there is only one of each. "The party", "the landing
@@ -601,7 +604,7 @@ The master asks, if you order sail there, whether he shall pull her up to the li
 there he steers down the channel, and sets whatever sail you have ordered meanwhile. That is his advice and no more: give the sail order again, or say `now`, and he sets it at once, wherever she lies.
 A course you order while he is at it is steered at once. If it will not bring her up to the line he sets the sail with it, and says so.
 While you wait for the friends' light the first lieutenant asks once: "We'll want the cutter and the jolly boat once their light's seen, sir, and they're at the davits yet. Shall I hoist them
-out now, and have them lie ready?" Say yes, and in seven minutes the jolly boat lies astern on her painter and the cutter alongside. The cutter can then take the
+out now, and have them lie ready?" Say yes, and in seven minutes they both lie alongside. The cutter can then take the
 passengers in as soon as the light is answered, and the jolly boat, when you send her, is away in two minutes and not four. Say no, and he does not ask again. "Hoist out both boats" is the same as the yes, whenever
 you say it.
 With the cutter in the water already, he asks only for the jolly boat.

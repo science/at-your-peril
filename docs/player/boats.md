@@ -12,8 +12,9 @@ order mean the cutter). The cutter is a 25 ft clinker-built boat with eight oars
 and a crew of ten. The jolly boat is a 16 ft boat with a coxswain and four oars: she sails as the
 cutter does, pointing as high, but slower on every point (about four fifths of the cutter's speed),
 and she can carry one prize crew of three. Name her in the order: "hoist out the jolly boat", "send
-the jolly boat to the Marie-Jeanne". Only one boat at a time lies alongside on the boat rope: hoist
-the other out once the first has gone away or come in.
+the jolly boat to the Marie-Jeanne". Under way or hove to, one boat at a time lies alongside on the
+boat rope: hoist the other out once the first has gone away or come in. At anchor there are four
+places, two on each side.
 
 The launch is the biggest boat and the heaviest: she sails and pulls as the cutter does, but slower,
 and she is kept for the heavy work of laying out the anchors ([Anchoring](anchoring.md)). She goes
@@ -149,7 +150,8 @@ going in to a beach or down to the bar. The first lieutenant says what she will 
 If she is already swinging in the tackles she is put back into the water first.
 
 - `bring up the jolly boat` (or `haul up`, `pull in`, `draw up`, `get her alongside`) hauls her up to the ship's side and mans her. It never hoists her in. At anchor it is done at once; under way the way must be off
-  the ship. There is one place at the side, so a boat lying there with nothing to do is veered astern for her, and one with people getting into her keeps it until she is away.
+  the ship. `Bring the cutter forward` is the same. At anchor boats lie on both sides of the ship, two on a side, and are manned and loaded all at once: he says on which side each is hauled up. Under way or hove to there is one place, under the lee,
+  so a boat lying there with nothing to do is veered astern for her, and one with people in her keeps it until she is away.
 - `hoist in`, `get her in`, `bring her aboard` and `secure her` take her out of the water.
 - `belay the jolly boat` stops whatever she was last ordered. She stays as she is, manned, alongside or on her painter. A boat away for the soldiers or at the bar is called back.
 - `what's the status of the cutter?`, `how is the cutter getting on?`, `where is the cutter?` or `why is the cutter still here?` asks what she is doing now: who are getting into her, how many are in her, when she
@@ -169,7 +171,7 @@ the booms were shot through. A boat in tow is ready to send in a minute or two.
   astern at once. `status` says "The cutter is in tow astern of us". `tow the cutter behind us` and
   `put the cutter in the water and tow it behind us` are the same order: our own boat can be towed
   no other way, so the first lieutenant does not ask whether you mean to take a ship in tow.
-- **Room for one alongside.** There is one place under the lee. When a second boat comes in, the one
+- **Room alongside.** At anchor there is room for two boats on each side, and nobody is veered for anybody. Under way or hove to there is one place under the lee. When a second boat comes in, the one
   lying there is veered astern to make room for her: "The cutter's veered astern, sir, to let the
   launch in alongside: she tows on her painter." `recall the cutter` has her alongside again.
 - **Two boats.** `tow the cutter and jolly boat behind us` (or `hoist out the cutter and the jolly

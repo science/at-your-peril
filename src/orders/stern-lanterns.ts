@@ -1,4 +1,5 @@
 /** The two lanterns shown over the stern to the boats that are to meet the ship outside the bar (channel-meet.ts). */
+import { ropeOf } from "./berths.ts";
 import { lightsShow } from "../weather/light.ts";
 import { boatName } from "./boats.ts";
 import { lightNow } from "./clarity.ts";
@@ -12,7 +13,7 @@ export const awayAtFerry = (f: Ferried | undefined): string[] => shuttles(f).fil
 /** The boats that are at the beach, or on their way to it or from it: by name. */
 export function boatsAway(world: World): string[] {
   const me = ours(world), f = soldiersOf(world)?.ferried, boat = errandBoat(world);
-  return [...(boat && me.boatRope?.vessel !== boat.id ? [boatName(me.cls, boat.id)] : []), ...awayAtFerry(f).map((id) => boatName(me.cls, id))];
+  return [...(boat && !ropeOf(me, boat.id) ? [boatName(me.cls, boat.id)] : []), ...awayAtFerry(f).map((id) => boatName(me.cls, id))];
 }
 
 /**

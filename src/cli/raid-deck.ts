@@ -11,7 +11,7 @@ import { royalistsAtCouncil, type RoyalistsSaid } from "../command/royalist-word
 import { normalise } from "../command/normalise.ts";
 import { countWords } from "../core/words.ts";
 import { ours, type World } from "../orders/world.ts";
-import { boatName } from "../orders/boats.ts";
+import { boatAlongside, boatName } from "../orders/boats.ts";
 import { councilAskLines, councilLines } from "../present/raid-words.ts";
 import { spoken } from "../present/speaker.ts";
 import { clockTime } from "../present/text.ts";
@@ -71,7 +71,7 @@ export function councilAnswer(world: World, text: string): string[] {
     const r = carryOn(world);
     if (r.waiting) {
       // A boat on her way into the water (hoisted out, not yet afloat), or none at all.
-      const coming = ours(world).boatRope?.vessel;
+      const coming = boatAlongside(world);
       if (r.out) return [spoken("first-lieutenant", `Aye aye, sir. I'll have the ${boatName(ours(world).cls, r.out)} out, and they'll go down into her as soon as she's alongside.`)];
       return [spoken("first-lieutenant", coming
         ? `Aye aye, sir. They'll go down into the ${boatName(ours(world).cls, coming)} as soon as she's in the water.`

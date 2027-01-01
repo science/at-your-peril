@@ -19,6 +19,7 @@ import { streamAt } from "../coast/streams.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { bodyToWorld, worldToBody } from "../ship/outline.ts";
 import { ABOUT, boatOfficerOf, HEAVE, HEAVE_SPEED, hooksOnAt, pull, pullOff, ridingToAnchor, SIDE_CLEAR, waterBetween, type BoatOfficer } from "./boat-officer.ts";
+import { castOff, firstFree, FORWARD, hauledFrom, leeOf, manyBerths, ropeOf, ropesOf } from "./berths.ts";
 import { ALONGSIDE_GAP, boatVessel, HAUL_IN, putInWater } from "./boats.ts";
 import { roundVessels } from "./clear-way.ts";
 import { row } from "./oars.ts";
@@ -27,13 +28,11 @@ import { DT, ours, removeVessel, type Vessel, type World } from "./world.ts";
 export const JOLLY = "jolly-boat", LAUNCH = "launch";
 /** The boats that go to their work from a place of their own at the side, and not from the boat rope. */
 export const AT_WORK: readonly string[] = [JOLLY, LAUNCH];
-/** The launch lies so far forward of the main mast at the side (m), clear of the jolly boat abreast of it. ESTIMATE: half the length of each, and a fathom and a half between them. */
-const FORWARD = 8.5;
 
 /** How she is at her work (`BoatOfficer.work`). */
 export interface AtWork {
   /** At the ship's side, in the ship's axes (m, x forward and y to starboard); being hauled to `to`, by way of `via` from under the stern. */
-  side?: { x: number; y: number; to?: Pt; via?: Pt };
+  side?: { x: number; y: number; to?: Pt; via?: Pt; then?: Pt[] };
   /** Held at the sand: where, and which way her head is to lie. */
   sand?: { x: number; y: number; heading: number };
   /** Pulling for this point, with so far to go (m). */
@@ -86,7 +85,7 @@ const others = (world: World, but?: string): Vessel[] => AT_WORK.flatMap((id) =>
 /** She lies held at the ship's side, manned or being emptied: no other vessel in sight, and nothing for the ship to run into. */
 export const heldAtSide = (v: Vessel | null | undefined): boolean => !!workOf(v)?.side;
 /** A boat lies at the ship's side: on the boat rope, or held there at her work. */
-export const besideHer = (ship: Vessel, v: Vessel): boolean => ship.boatRope?.vessel === v.id || heldAtSide(v);
+export const besideHer = (ship: Vessel, v: Vessel): boolean => !!ropeOf(ship, v.id) || heldAtSide(v);
 /** Whether she is pulled just now, or lies still. */
 export const pulledAtWork = (o: BoatOfficer): boolean => !!o.work && !o.work.side && !o.work.sand && !o.work.easy;
 
@@ -99,11 +98,16 @@ const newOfficer = (world: World, clear: boolean, work: AtWork, muffled: boolean
  * the weather side of one at anchor, whose lee is the cutter's.
  */
 function berthOf(world: World, boat: Vessel, chosen?: 1 | -1): Pt {
-  const me = ours(world), rope = me.boatRope && me.boatRope.vessel !== boat.id ? me.boatRope : null;
-  const lee = norm180(world.wind.meanDir - me.ship.heading) > 0 ? -1 : 1;
+  const me = ours(world), lee = leeOf(world), own = boat.id === LAUNCH ? FORWARD : 0;
+  if (manyBerths(world)) {
+    const hand = chosen ?? (-lee as 1 | -1), other = -hand as 1 | -1, next = FORWARD - own;
+    const at = firstFree(world, boat.id, boat.cls.hull.beam * (boat.drawn ?? 1), [[hand, own], [hand, next], [other, own], [other, next]]);
+    if (at) return at;
+  }
+  const rope = ropesOf(me).find((r) => r.vessel !== boat.id);
   const with_ = others(world, boat.id).map((v) => { const w = workOf(v)!; return w.side ? Math.sign(w.side.to?.y ?? w.side.y) : w.hand ?? 0; }).find((h) => h !== 0);
-  const hand = rope ? -Math.sign(rope.y) || 1 : with_ ?? chosen ?? (ridingToAnchor(me) ? -lee : lee);
-  return { x: boat.id === LAUNCH ? FORWARD : 0, y: hand * (me.cls.hull.beam / 2 + (boat.cls.hull.beam * (boat.drawn ?? 1)) / 2 + ALONGSIDE_GAP) };
+  const hand = rope ? -Math.sign(rope.y) || 1 : with_ ?? chosen ?? lee;
+  return { x: own, y: hand * (me.cls.hull.beam / 2 + (boat.cls.hull.beam * (boat.drawn ?? 1)) / 2 + ALONGSIDE_GAP) };
 }
 
 /** She is at the ship's side, wherever she lay before: hauled up from her painter, or where she lay on the boat rope, or come down from her davits; and her people are getting into her. */
@@ -116,15 +120,13 @@ export function manAtSide(world: World, muffled: boolean, id = JOLLY): Vessel {
     me.boats.boats[id]!.stage = "afloat";
   }
   if (workOf(v)?.side) return v;
-  const at = me.boatRope?.vessel === v.id ? { x: me.boatRope.x, y: me.boatRope.y } : worldToBody(me.ship, v.ship), onRope = me.boatRope?.vessel === v.id;
-  if (onRope) me.boatRope = null;
+  const rope = ropeOf(me, v.id), at = rope ? { x: rope.x, y: rope.y } : worldToBody(me.ship, v.ship), onRope = !!rope;
+  if (onRope) castOff(me, v.id);
   // On the boat rope already she is manned where she lies; the launch is hauled forward out of the cutter's place.
-  v.officer = newOfficer(world, false, { side: onRope && id !== LAUNCH ? at : hauledFrom(at, berthOf(world, v, onRope && at.y < 0 ? -1 : onRope ? 1 : undefined), half) }, muffled);
+  v.officer = newOfficer(world, false, { side: onRope && !rope!.to && (id !== LAUNCH || manyBerths(world)) ? at : hauledFrom(me, at, berthOf(world, v, onRope && at.y < 0 ? -1 : onRope ? 1 : undefined)) }, muffled);
   holdAtWork(world);
   return v;
 }
-
-const hauledFrom = (at: Pt, to: Pt, half: number): NonNullable<AtWork["side"]> => ({ x: at.x, y: at.y, to, ...(at.x < -half ? { via: { x: at.x, y: to.y } } : {}) });
 
 /** She is away from the ship on her work, wherever she lies; put there, if the level or a test has it that she is. */
 export function awayAtWork(world: World, at: Pt, muffled: boolean, id = JOLLY): Vessel {
@@ -139,7 +141,7 @@ export function awayAtWork(world: World, at: Pt, muffled: boolean, id = JOLLY): 
 }
 
 /** Shoved off from the side, or off the sand. */
-function castOff(world: World, v: Vessel, w: AtWork): void {
+function shovesOff(world: World, v: Vessel, w: AtWork): void {
   const me = ours(world).ship, o = boatOfficerOf(v)!;
   if (w.side) { o.clear = false; o.sheer = me.heading + (Math.sign(w.side.y) || 1) * (180 - 35); }
   if (w.sand) w.backs = { x: w.sand.x, y: w.sand.y };
@@ -149,7 +151,7 @@ function castOff(world: World, v: Vessel, w: AtWork): void {
 /** She is to pull for this point: how far she has to go yet (m). `how`, what she does as she comes to it. */
 export function pullFor(world: World, v: Vessel, to: Pt, how?: AtWork["how"]): number {
   const w = workOf(v)!, off = Maths.hypot(to.x - v.ship.x, to.y - v.ship.y);
-  castOff(world, v, w);
+  shovesOff(world, v, w);
   delete w.home; delete w.how; delete w.hand;
   w.aim = { x: to.x, y: to.y }; w.off = off;
   if (how) w.how = how;
@@ -160,7 +162,7 @@ export function pullFor(world: World, v: Vessel, to: Pt, how?: AtWork["how"]): n
 export function pullHome(world: World, v: Vessel): boolean {
   const w = workOf(v)!;
   if (w.side) return !w.side.to;
-  castOff(world, v, w);
+  shovesOff(world, v, w);
   delete w.aim; delete w.how;
   w.home = true;
   return false;
@@ -232,7 +234,7 @@ function comeHome(world: World, v: Vessel, o: BoatOfficer, w: AtWork): void {
   const takes = takesHerLine(world);
   if (takes && off < HEAVE && out > beam && over < HEAVE_SPEED) {
     delete w.home; delete w.hand;
-    w.side = hauledFrom(b, place, half);
+    w.side = hauledFrom(me, b, place);
     return;
   }
   const to = (x: number, y: number) => bodyToWorld(T, x, y);
@@ -266,7 +268,7 @@ function hold(world: World, v: Vessel, w: AtWork): void {
     if (goal) {
       const dx = goal.x - side.x, dy = goal.y - side.y, d = Maths.hypot(dx, dy), step = HAUL_IN * DT;
       if (d > step) { side.x += (dx / d) * step; side.y += (dy / d) * step; }
-      else { side.x = goal.x; side.y = goal.y; if (side.via) delete side.via; else delete side.to; }
+      else { side.x = goal.x; side.y = goal.y; if (side.then?.length) { side.via = side.then.shift()!; if (!side.then.length) delete side.then; } else if (side.via) delete side.via; else delete side.to; }
     }
     const at = bodyToWorld(me.ship, side.x, side.y), yaw = norm180(me.ship.heading - s.heading);
     Object.assign(s, { x: at.x, y: at.y, heading: (s.heading + Math.sign(yaw) * Math.min(Math.abs(yaw), side.to ? 8 * DT : Infinity) + 360) % 360, u: me.ship.u, v: me.ship.v, r: me.ship.r, rudder: 0, rudderCmd: 0 });

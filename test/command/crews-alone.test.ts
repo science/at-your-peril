@@ -10,7 +10,7 @@ import { bothOut, at } from "../support/pool.ts";
 const ctx = contextFor(bothOut(at(15, 45)).w);
 const read = (line: string): unknown[] => {
   const r = interpretOffline(line, ctx).reply, out: unknown[] = [];
-  if (r.kind === "directive") for (let d: typeof r.directive | undefined = r.directive; d; d = d.then) out.push(d.intent);
+  if (r.kind === "directive") for (let d: typeof r.directive | undefined = r.directive; d; d = d.then) { const { named: _, ...order } = d.intent as { named?: true }; out.push(order); } // named or not: test/orders/named-boat.test.ts
   return out;
 };
 const words = (line: string) => JSON.stringify(read(line));

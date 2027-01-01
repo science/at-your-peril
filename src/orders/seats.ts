@@ -4,17 +4,19 @@
  * (PER_HEAD), and as long to come up again; they sit in her till she is sent, and then she shoves off at once, or when the last is in. Till she shoves off they are the
  * ship's people (`where` is "ship"): they are in one boat's seats and in no other's, and are counted once.
  *
- * The first lieutenant asks it once, when the cutter lies manned with nothing to do but wait for the light, however long that is (the user, 2026-12-30).
+ * They are in no boat but by the captain's word (the user, 2026-12-31: "I think we need to back this off entirely and not auto-load the french"): he names them in his order, or says yes to the first
+ * lieutenant, who asks it of a boat ordered ready when she lies alongside and manned, and of one ordered in when they could go (docs/design/berths.md).
  */
 import type { Said } from "./boat-officer.ts";
-import { boatOfficerOf, ropeBusy } from "./boat-officer.ts";
-import { boatInPlace, boatName, boatOfficerName, boatVessel, shoreBoat } from "./boats.ts";
-import { barLeft, channelStage } from "./channel.ts";
-import { soldiersOf } from "./ferry.ts";
-import { noticed } from "./findings.ts";
+import { boatOfficerOf } from "./boat-officer.ts";
+import { landAfterOf, landsAfter } from "../crew/boats.ts";
+import { hasWork, peopleIn, ropeOf, sideOf } from "./berths.ts";
+import { boatInPlace, boatName, boatOfficerName, boatVessel, tacklesBusy } from "./boats.ts";
+import type { DeckIntent } from "./directive.ts";
+import { carriesOff, onBeach, soldiersGone, soldiersOf, tooLateFor, tooShoalFor } from "./ferry.ts";
+import { noticed, ofKind } from "./findings.ts";
 import { onErrand, partyOf, PER_HEAD, type ShoreParty } from "./landing.ts";
-import { friendsKnown } from "./before-light.ts";
-import { lastSeenLantern } from "./lanterns.ts";
+import { friendsKnown, hasFour } from "./before-light.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
 
@@ -73,31 +75,92 @@ export function holdLanding(world: World, boat: string): boolean {
 /** After each step: whoever waits for the boat goes down into her as soon as she lies in her place; and it is told when they are all in her, or all out. */
 export function stepSeats(world: World): Said[] {
   const b = ours(world).boats, after = b.seatAfter;
-  const lies = (id: string) => boatInPlace(world) === id && !boatOfficerOf(boatVessel(world, id)) && !b.work && soldiersOf(world)?.ferried?.emptied === undefined;
+  const lies = (id: string) => !!boatInPlace(world, id) && !boatOfficerOf(boatVessel(world, id)) && !tacklesBusy(world, id) && !soldiersOf(world)?.ferried?.sides?.[id];
   if (after) {
     if (partyOf(world, after.party)?.where !== "ship") delete b.seatAfter;
     else if (!b.seats && lies(after.boat)) takeSeats(world, after.boat, after.party);
   }
   const s = b.seats;
   if (!s) return [];
-  if (boatInPlace(world) !== s.boat) { delete b.seats; return []; }
+  if (!boatInPlace(world, s.boat)) { delete b.seats; return []; }
   if (!s.going) return [];
   const sec = secondsIn(world), party = partyOf(world, s.party)!;
   const data = { boat: s.boat, name: boatName(ours(world).cls, s.boat), count: party.count, passengers: party.kind === "passengers" };
-  if (s.going > 0 && sec >= whole(party)) { b.seats = { ...s, done: whole(party), at: world.t, going: 0 }; return [{ type: "BoatLoaded", significance: 2, data: { ...data, ...(b.landAfter?.boat === s.boat ? { waits: true } : {}), ...(world.channel && party.kind === "passengers" && !friendsKnown(world) ? { light: true } : {}) } }]; }
+  if (s.going > 0 && sec >= whole(party)) { b.seats = { ...s, done: whole(party), at: world.t, going: 0 }; return [{ type: "BoatLoaded", significance: 2, data: { ...data, ...(landAfterOf(b, s.boat) ? { waits: true } : {}), ...(world.channel && party.kind === "passengers" && !friendsKnown(world) ? { light: true } : {}) } }]; }
   if (s.going < 0 && sec <= 0) { delete b.seats; return [{ type: "BoatLoaded", significance: 1, data: { ...data, out: true } }]; }
   return [];
 }
 
-/** The boat alongside so long (s), he speaks of it. ESTIMATE. */
-const SEATS_QUIET = 60;
+/** The passengers are aboard, and there are soldiers ashore whom a boat could be wanted for as well: that they are to go in the boat ordered ready, or ordered in, is not to be taken for granted. */
+export function fourUnspoken(world: World): ShoreParty | null {
+  const sv = world.service, men = soldiersOf(world);
+  if (!world.channel || !sv || sv.ended || sv.how === "take-off" || !men || men.where !== "ashore") return null;
+  return world.shoreParties?.find((p) => p.kind === "passengers" && p.where === "ship" && p.id === sv.party) ?? null;
+}
 
-/** The first lieutenant's, once: the boat lies alongside manned, the passengers are aboard, and nothing is waited for but their light. */
+/** A boat got ready by the captain's order: when she lies alongside, manned, he is asked whether the four are to go down into her. */
+export function madeReady(world: World, boat: string): void {
+  if (!fourUnspoken(world) || hasFour(world, boat) || ours(world).boats.fourAsk?.[boat]?.is === "no") return;
+  (ours(world).boats.fourAsk ??= {})[boat] = { at: world.t, is: "ready" };
+}
+/** The captain will not have them in her, on this trip of hers; `quite`, nor in any boat, till he speaks of it himself or their light shows. */
+export function fourStay(world: World, boat: string | null, quite = false): void {
+  const b = ours(world).boats;
+  if (boat) (b.fourAsk ??= {})[boat] = { at: world.t, is: "no" };
+  b.fourNoes = quite ? ASKS_MOST : (b.fourNoes ?? 0) + 1;
+}
+/** So often told no, he asks no more till their light shows. */
+const ASKS_MOST = 2;
+/** Whether he may ask it of this boat: not told no of her for this trip, nor twice of any. */
+export const mayAskFour = (world: World, boat: string): boolean => { const b = ours(world).boats; return b.fourAsk?.[boat]?.is !== "no" && (b.fourNoes ?? 0) < ASKS_MOST; };
+
+/** After each step: their light having shown, he may ask again; and a boat that has gone away is asked about afresh when she is next made ready. */
+function stepAsks(world: World): void {
+  const b = ours(world).boats;
+  if (!b.fourLight && friendsKnown(world)) { b.fourLight = true; delete b.fourNoes; }
+  for (const id of Object.keys(b.fourAsk ?? {})) {
+    const o = boatOfficerOf(boatVessel(world, id));
+    if (b.fourAsk![id]!.is === "no" && o && o.duty !== "in-tow" && !ropeOf(ours(world), id) && !o.work?.side) delete b.fourAsk![id];
+  }
+}
+
+/** His question of the boat just got ready (the user, 2026-12-31: "We should get a boat ready and the first LT asks 'should we load the french comrades' or whatever once it's ready to go"). */
 export function seatsChecks(world: World): Seen[] {
-  const c = world.channel, me = ours(world), b = me.boats, light = world.lanterns?.[0], sv = world.service, boat = shoreBoat(world);
-  if (!c || !sv || sv.ended || sv.how === "take-off" || b.seatsAsked || !me.crew.moored || me.quarters || channelStage(world) !== "pool" || !barLeft(world)) return [];
-  if (!light || light.watch?.reported !== undefined || light.answered !== undefined || lastSeenLantern(world)) return [];
-  const party = world.shoreParties?.find((p) => p.kind === "passengers" && p.where === "ship");
-  if (!party || b.work || b.next || b.seats || b.seatAfter || boatInPlace(world) !== boat || boatOfficerOf(boatVessel(world, boat)) || ropeBusy(world, "") || onErrand(world, "land")) return [];
-  return [noticed("seats-offered", { grace: SEATS_QUIET, matter: "the passengers into the boat", facts: { name: boatName(me.cls, boat), officer: boatOfficerName(me.cls, boat), count: String(party.count) }, proposal: { kind: "embark", boat, party: party.id } })];
+  stepAsks(world);
+  const me = ours(world), b = me.boats, party = fourUnspoken(world);
+  if (!party || me.quarters || b.seats || b.seatAfter || landsAfter(b) || onErrand(world, "land")) return [];
+  const id = Object.keys(b.fourAsk ?? {}).find((x) => b.fourAsk![x]!.is === "ready" && mayAskFour(world, x) && !!boatInPlace(world, x) && !boatOfficerOf(boatVessel(world, x)) && b.work?.boat !== x && !soldiersOf(world)!.ferried!.sides?.[x]);
+  if (!id) return [];
+  return [noticed("seats-offered", { due: world.t, matter: `the four into the ${boatName(me.cls, id)}, ${b.fourAsk![id]!.at}`, facts: { name: boatName(me.cls, id), officer: boatOfficerName(me.cls, id), count: String(party.count), side: sideOf(world, id) }, proposal: { kind: "embark", boat: id, party: party.id } })];
+}
+/** Several boats sent in by one order: he asks it of the first of them, and the others go with their own crews. */
+export const askedOfAnother = (world: World, boat: string): boolean => { const q = world.officers.inquiry; return q?.kind === "seats-offered" && q.at === world.t && q.proposal.kind === "embark" && !!q.proposal.then && q.proposal.boat !== boat; };
+/** An order about the four, given while he asks of them: it is his answer. */
+export function answersOfFour(world: World, order: DeckIntent): "yes" | "no" | null {
+  const q = world.officers.inquiry;
+  if (order.kind !== "embark" || order.out || !q || (q.kind !== "seats-offered" && q.kind !== "four-next")) return null;
+  if (order.stay) return "no";
+  const p = q.proposal;
+  if (p.kind !== "embark" || (order.named && order.boat !== p.boat) || (order.boat !== "first-cutter" && order.boat !== p.boat)) return null;
+  return order.crew ? "no" : order.party ? "yes" : null;
+}
+/** A boat ordered in with nothing said of them, and they could go: he asks before she is sent. False if there is nothing to ask. */
+export function askBeforeSending(world: World, boat: string, order: Extract<DeckIntent, { kind: "land" | "take-off" }>): boolean {
+  const party = fourUnspoken(world), me = ours(world), b = me.boats;
+  if (!party || !world.officers.enabled || !friendsKnown(world) || seatedIn(world) || b.seatAfter || landsAfter(b) || onErrand(world, "land") || !mayAskFour(world, boat) || askedOfAnother(world, boat)) return false;
+  world.officers.inquiry = { ...ofKind("seats-offered"), facts: { name: boatName(me.cls, boat), officer: boatOfficerName(me.cls, boat), count: String(party.count), sent: "yes" }, proposal: { kind: "embark", boat, party: party.id, then: order }, at: world.t, matter: `the four into the ${boatName(me.cls, boat)}, ${world.t}`, offered: true };
+  return true;
+}
+
+/** A boat comes free with no order and men on the beach yet: he asks, once, whether she is to go for them too. */
+export function comesFree(world: World, boat: string): void {
+  const b = ours(world).boats;
+  if (!b.free?.includes(boat)) (b.free ??= []).push(boat);
+}
+export function idleChecks(world: World): Seen[] {
+  const me = ours(world), b = me.boats, p = soldiersOf(world);
+  if (!b.free?.length || !p?.place || p.where !== "ashore" || me.quarters || p.ferried!.held || p.ferried!.left || onBeach(world) <= 0 || soldiersGone(world)) return [];
+  const id = b.free.find((x) => !!boatInPlace(world, x) && !boatOfficerOf(boatVessel(world, x)) && !hasWork(world, x) && !peopleIn(world, x) && b.work?.boat !== x && !tooShoalFor(world, p, x) && !tooLateFor(world, p, x));
+  if (!id) return [];
+  return [noticed("boat-idle", { due: world.t, matter: `the ${boatName(me.cls, id)} with nothing to do`, facts: { name: boatName(me.cls, id), count: String(carriesOff(world, id)) }, proposal: { kind: "send-early", order: { kind: "take-off", boat: id, named: true, party: "soldiers" } } })];
 }

@@ -63,7 +63,7 @@ describe("the boats asked after", () => {
   }, 120_000);
 
   it("the two at the beach are each told of as she is", () => {
-    const { s } = from(met); say(s, "send the jolly boat in"); say(s, "wait 4");
+    const { s } = from(met); say(s, "send the jolly boat in for the soldiers"); say(s, "wait 4");
     const said = say(s, "where are the boats?");
     expect(said).toMatch(/cutter's/); expect(said).toMatch(/jolly boat's pulling in/);
   }, 120_000);
@@ -121,7 +121,7 @@ describe("what he asks, and the captain's own order", () => {
   it("the four sent in in the cutter are his yes, when he has asked whether they are to go", () => {
     const { s, w } = from(met); expect(w.officers.inquiry?.kind).toBe("four-next");
     expect(say(s, "send the passengers in the cutter")).toMatch(/four to go in with the cutter/);
-    expect(w.officers.inquiry).toBeNull(); expect(ours(w).boats.landAfter?.how).toBe("land");
+    expect(w.officers.inquiry).toBeNull(); expect(ours(w).boats.landAfter?.[0]?.how).toBe("land");
   }, 120_000);
 });
 
@@ -199,8 +199,8 @@ describe("before a boat is in the water", () => {
   const lowering = () => { const { s, w } = inPool(at(15, 45)); say(s, "send the cutter to look for our friends"); return { s, w }; };
   it.each(["send the jolly boat too", "send the jolly boat in as well"])("the other boat after the first: %s", (line) => {
     const { s, w } = lowering();
-    expect(say(s, line)).toMatch(/Is she to go all the same/); expect(ours(w).boats.landAfter?.boat).toBe("first-cutter");
-    expect(say(s, "yes")).toMatch(/jolly boat/); expect(ours(w).boats.landAfter?.boat).toBe("first-cutter");
+    expect(say(s, line)).toMatch(/Is she to go all the same/); expect(ours(w).boats.landAfter?.[0]?.boat).toBe("first-cutter");
+    expect(say(s, "yes")).toMatch(/jolly boat/); expect(ours(w).boats.landAfter?.[0]?.boat).toBe("first-cutter");
     say(s, "wait 14"); expect(soldiers(w).ferried?.jolly).toBeTruthy(); expect(boatVessel(w, "first-cutter")).toBeTruthy();
   }, 120_000);
   it.each(["where are the boats?", "where is the cutter?"])("being lowered, she is not said to be aboard: %s", (line) => {

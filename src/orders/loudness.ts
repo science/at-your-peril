@@ -34,7 +34,7 @@ export type QuietWhy = "ordered" | "darkened" | "landing" | "false-colours";
 /** What makes the service in hand a quiet one while nobody is known to have the alarm, or null. */
 function serviceWhy(world: World): QuietWhy | null {
   const me = ours(world);
-  if (!!me.boats.landAfter || (!!world.service && !world.service.ended) || !!world.patrol || !!world.cliff || world.ships.some((v) => boatOfficerOf(v)?.duty === "landing")) return "landing";
+  if (!!me.boats.landAfter?.length || (!!world.service && !world.service.ended) || !!world.patrol || !!world.cliff || world.ships.some((v) => boatOfficerOf(v)?.duty === "landing")) return "landing";
   if (lightsShow(lightNow(world)) && me.lights === "darkened") return "darkened";
   return !!world.convoy && falseColours(me) ? "false-colours" : null;
 }

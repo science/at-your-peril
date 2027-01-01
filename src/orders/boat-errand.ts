@@ -9,11 +9,12 @@
  */
 import { nobodyUp } from "./kergoat-leave.ts";
 import { numberWords } from "../core/words.ts";
-import { boatWorkInHand, dropHoistIn, laterOf, setHoistIn, setLater, strikeOff, toHoistIn, turnHoistIn, waitsFor } from "../crew/boats.ts";
+import { boatWorkInHand, dropHoistIn, dropLandAfter, dropToVeer, landAfterOf, laterOf, setHoistIn, setLater, strikeOff, toHoistIn, toVeer, turnHoistIn, waitsFor } from "../crew/boats.ts";
 import { boatOfficerOf, holdInTowOnly, officerOf } from "./boat-officer.ts";
 import { boatVessel, leftAfloat } from "./boats.ts";
+import { inPlace, makeFast, ropeOf, ropesOf } from "./berths.ts";
 import { afloatAtWork, AT_WORK, LAUNCH } from "./boat-at-work.ts";
-import { endFerry, endShuttle, ferryLeft, fourEmbark, JOLLY, sendShuttle, shuttleOf, soldiersGone, soldiersOf, wantedForAnchor } from "./ferry.ts";
+import { byHerself, endFerry, endShuttle, ferryLeft, fourEmbark, JOLLY, sendShuttle, shuttleOf, soldiersGone, soldiersOf, wantedForAnchor } from "./ferry.ts";
 import { dropAim } from "./kept.ts";
 import { partyOf } from "./landing.ts";
 import { lastSeenLantern } from "./lanterns.ts";
@@ -48,17 +49,17 @@ function kept(world: World, id: string) {
 
 /** Whether anything about the boat was changed by an order, to tell one carried out from one refused. */
 export function boatMark(world: World, id: string): string {
-  const v = boatVessel(world, id), o = boatOfficerOf(v), rope = ours(world).boatRope;
+  const v = boatVessel(world, id), o = boatOfficerOf(v), rope = ropeOf(ours(world), id);
   return JSON.stringify([kept(world, id), !!v, o?.duty, o?.prize, o?.landing, o?.signalled, o?.recalled, rope?.vessel, rope?.to, ours(world).hoists?.length]);
 }
 
 /** As they were before `giveUp`: the order that was to take their place could not be carried out. */
 export function restorer(world: World, id: string): () => void {
-  const was = kept(world, id), hers = boatVessel(world, id), officer = hers?.officer ?? null, rope = structuredClone(ours(world).boatRope);
+  const was = kept(world, id), hers = boatVessel(world, id), officer = hers?.officer ?? null, ropes = structuredClone(ropesOf(ours(world)));
   return () => {
     // Put in the water again for it, being on her way down to the bar or the beach: she was no vessel of the world's, and is none.
-    if (!hers && boatVessel(world, id)) { removeVessel(world, id); ours(world).boatRope = rope ?? null; }
-    else if (rope?.vessel === id) ours(world).boatRope = rope; // she lay on the boat rope, and was taken off it to be manned
+    if (!hers && boatVessel(world, id)) removeVessel(world, id);
+    for (const r of ropes) if (boatVessel(world, r.vessel)) makeFast(ours(world), r); // she lay on the boat rope, and was taken off it to be manned
     const b = ours(world).boats as unknown as Record<string, unknown>;
     for (const k of Object.keys(b)) if (!(k in was.boats)) delete b[k];
     Object.assign(b, was.boats);
@@ -86,12 +87,12 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
     if (dropHoistIn(b, id)) out.push("hoist");
   }
   if (want !== "tow") {
-    if (b.towWhenIn === id) { delete b.towWhenIn; out.push("tow"); }
+    if (dropToVeer(b, id)) out.push("tow");
     if (b.towOut === id) { b.towOut = null; out.push("tow"); }
   }
   if (want !== "away" && b.sendTo?.boat === id) { b.sendTo = null; out.push("prize"); }
   if (!goesIn) {
-    if (b.landAfter?.boat === id) { b.landAfter = null; out.push("ashore"); }
+    if (dropLandAfter(b, id)) out.push("ashore");
     if (b.seatAfter?.boat === id) { delete b.seatAfter; out.push("seats"); }
     if (holdLanding(world, id)) out.push("ashore");
     // Those in her come up again, unless she is only to lie there; and those going down into her, when that is what is belayed.
@@ -148,7 +149,7 @@ function turnsBack(world: World, id: string): boolean {
 export function stepLater(world: World): void {
   const b = ours(world).boats;
   for (const l of [b.later, b.laterToo]) {
-    if (!l || workAt(world, l.boat) || (l.then === "ashore" && wantedForAnchor(world, l.boat))) continue; // the anchor first
+    if (!l || workAt(world, l.boat) || (l.then === "ashore" && !byHerself(world, l.boat)) || (l.then === "ashore" && wantedForAnchor(world, l.boat))) continue; // the anchor first
     setLater(b, l.boat);
     if (l.then === "ashore") {
       const p = soldiersOf(world);
@@ -198,12 +199,12 @@ const minutesTo = (s?: number): string => { const n = s === undefined ? 0 : Math
 
 /** What is to be done with a boat after what she is at now, as the captain last ordered (", to be hoisted in when she's alongside"); "" for nothing. */
 export function nextFor(world: World, id: string): string {
-  const me = ours(world), b = me.boats, there = me.boatRope?.vessel === id && !me.boatRope.to, l = b.landAfter;
+  const me = ours(world), b = me.boats, there = inPlace(me, id), l = landAfterOf(b, id);
   const party = (x: string) => partyOf(world, x)?.name ?? "the party";
   const when = b.seats?.boat === id ? `when ${party(b.seats.party)} are out of her` : there ? "as soon as the hands are free" : "when she's alongside";
   if (toHoistIn(b).includes(id)) return `, to be hoisted in ${when}`;
-  if (b.towWhenIn === id) return `, to be veered astern ${when}`;
-  if (l?.boat === id) {
+  if (toVeer(b).includes(id)) return `, to be veered astern ${when}`;
+  if (l) {
     const go = l.how === "land" ? `to take ${party(l.party)} in` : `to go in for ${party(l.party)}`;
     return `, ${go} ${l.light && !lastSeenLantern(world) ? "when their light shows" : there ? "at once" : "as soon as she's alongside and manned"}`;
   }

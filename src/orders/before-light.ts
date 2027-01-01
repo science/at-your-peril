@@ -7,6 +7,7 @@
  * tells it: the captain has won the time till the light could have been seen from the ship. The four go in on the next trip. That the boats may be sent so early is the captain's to find,
  * and no officer speaks of it.
  */
+import { landAfterOf, landsAfter } from "../crew/boats.ts";
 import type { Said } from "./boat-officer.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { boatInPlace, boatName, shoreBoat } from "./boats.ts";
@@ -37,7 +38,7 @@ export function fourRefuse(world: World, order: DeckIntent): boolean {
 /** The boat has the four in her, or is to have them. */
 export const hasFour = (world: World, boat: string): boolean => {
   const b = ours(world).boats;
-  return seatedIn(world)?.boat === boat || b.seatAfter?.boat === boat || (b.landAfter?.how === "land" && b.landAfter.boat === boat);
+  return seatedIn(world)?.boat === boat || b.seatAfter?.boat === boat || landAfterOf(b, boat)?.how === "land";
 };
 
 /** After each step: a boat of ours that lies off the beach meets the friends when they have come down, and the soldiers come to her. */
@@ -59,7 +60,7 @@ export function meetFriends(world: World): Said[] {
 export function fourNextChecks(world: World): Seen[] {
   const f = soldiersOf(world)?.ferried, four = fourOf(world), me = ours(world);
   // The light seen and answered first, the captain knew as much already, and gives his own order.
-  if (f?.contact === undefined || world.lanterns?.[0]?.answered !== f.contact || !world.service || world.service.ended || four?.where !== "ship" || onErrand(world, "land") || me.boats.landAfter?.how === "land") return [];
-  const boat = shoreBoat(world), here = boatInPlace(world) === boat;
+  if (f?.contact === undefined || world.lanterns?.[0]?.answered !== f.contact || !world.service || world.service.ended || four?.where !== "ship" || onErrand(world, "land") || !!landsAfter(me.boats)) return [];
+  const boat = shoreBoat(world), here = !!boatInPlace(world, boat);
   return [noticed("four-next", { due: world.t, matter: "the passengers", facts: { name: boatName(me.cls, boat), ...(here ? { here: "yes" } : {}) }, proposal: { kind: "four-in", boat } })];
 }

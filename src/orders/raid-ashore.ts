@@ -24,8 +24,9 @@
  * The troops are alarmed by discovery, by the assault, or by the battery opening fire (the village hears its guns):
  * standing in under French colours draws its eyes without that.
  */
+import { ropeOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
-import { boatName, boatVessel } from "./boats.ts";
+import { boatAlongside, boatName, boatVessel } from "./boats.ts";
 import { KILLED_SHARE } from "./damage.ts";
 import { boatOfficerOf, obeyRecall } from "./boat-officer.ts";
 import { boatsFire, carronadeIn, gunSeats, shipCarronade, type BoatGuns } from "./boat-guns.ts";
@@ -443,7 +444,7 @@ function diceOf(world: World): Rng {
 /** Land the party: its men (and the marines) put in the boat on the boat rope for the place; null if she can't go. */
 export function beginRaid(world: World, plan: RaidPlan): Raid | null {
   // The boat on the boat rope, whichever she is (the T90 UAT: the cutter stove, the jolly boat alongside).
-  const boat = ours(world).boatRope?.vessel ?? plan.boats[0];
+  const boat = boatAlongside(world) ?? plan.boats[0];
   if (!boat || !world.raidGround?.climbS[plan.place]) return null;
   if (plan.carronade) shipCarronade(world, true);
   const royalists = Math.min(plan.royalists ?? 0, world.raidGround.royalists ?? 0, MOST_ROYALISTS), carries = royalists ? tripCarries(world) : boatCarries(world, boat);
@@ -509,9 +510,9 @@ function stepLoads(world: World, r: Raid, say: (type: string, significance: 0 | 
     }
     if (l.landed && !l.off && p.where === "boat") goesOff(r, l);
     // Called back before she was in: they come up the side again.
-    if (!l.landed && p.where === "boat" && ours(world).boatRope?.vessel === r.boat && !boatVessel(world, r.boat)?.officer) { p.where = "ship"; delete p.boat; }
+    if (!l.landed && p.where === "boat" && ropeOf(ours(world), r.boat) && !boatVessel(world, r.boat)?.officer) { p.where = "ship"; delete p.boat; }
   }
-  if (ours(world).boatRope?.vessel !== r.boat || boatVessel(world, r.boat)?.officer || world.landingsDue?.some((d) => d.boat === r.boat) || !first.landed) return;
+  if (!ropeOf(ours(world), r.boat) || boatVessel(world, r.boat)?.officer || world.landingsDue?.some((d) => d.boat === r.boat) || !first.landed) return;
   const landed = r.loads!.filter((l) => l.landed), waiting = r.loads!.filter((l) => !l.landed);
   const inward = r.stage === "boats" && !r.recalled && r.alarmAt === undefined;
   if (inward && waiting.length) {
@@ -692,7 +693,7 @@ export function stepRaid(world: World): GameEvent[] {
   if (r.loads) stepLoads(world, r, say);
   // Recalled before they landed: aboard again once the boat is back on the boat rope.
   if (r.stage === "boats" && r.recalled) {
-    if (party.where !== "ship" && ours(world).boatRope?.vessel === r.boat && !world.ships.find((v) => v.id === r.boat)?.officer) {
+    if (party.where !== "ship" && ropeOf(ours(world), r.boat) && !world.ships.find((v) => v.id === r.boat)?.officer) {
       party.where = "ship";
       delete party.boat;
     }

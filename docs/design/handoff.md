@@ -87,7 +87,7 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - **Left:** the council's own page does not show the notes while they sit. The terminal does.
 ## M. de Kergoat asks the captain's leave (T307, 2026-12-31)
 
-`the-wounded-first.md`, "The captain's leave". Tests: `test/orders/kergoat-leave.test.ts`.
+`the-wounded-first.md`, "The captain's leave". Tests: `test/orders/kergoat-leave.test.ts`, and with all three boats at the side `test/orders/leave-three-boats.test.ts`.
 - **The state:** `Ferried.leave` (`src/orders/kergoat-leave.ts`): `asks`, `again`, `refused`, `given`. Absent in a game kept from before it, in which everything goes as it did. `nobodyUp` holds the men of every boat alongside; `turnedAway` is asked by `ferryLeft`, `loadFor` and `soldiersGone`, so that whoever counts what is left to fetch finds nothing.
 - **The question** is the finding `leave-aboard`. `stepLeave` puts it again whenever no other question is open. `choiceAnswer` in `session.ts` reads the answer with `readLeave` (`src/command/hurt-words.ts`).
 - **Going back:** a boat with `back: "going"` (`Shuttle`, `Landing`) carries men in to the beach. Over a flat that is too shoal they get out at its edge (`OVER_MUD`).
@@ -141,7 +141,16 @@ The paper seen in the browser (`test/deck/e2e-kergoat.test.ts`): a button that a
 
 - **The rule for a line:** nobody says "both boats" or "the two boats"; he names them. `test/orders/three-boats-named.test.ts` reads `src/present`, `src/orders` and `src/exercise` for it. The order he puts to the captain is "send the cutter and the jolly boat for the soldiers", which reads as "send both boats for the soldiers" does.
 - **From outside the sands** a trip is twenty-two men, whichever boats go (`oneLoad`), and the master says so at the council (`books/council.ts`, `channel`).
-- **Left:** what `shoreBoat` does to an order that names the cutter while the launch is alongside: T305.
+- **An order that names a boat** is carried to `boatMeant` with `named`, and `shoreBoat` is asked only where no boat was named.
+
+## Her boats on both sides, and the four by the captain's word (T305, 2026-12-31; `berths.md`)
+
+- **`src/orders/berths.ts`** decides where every boat lies: four places at anchor, one otherwise. Never read `Vessel.boatRope` to ask whether a boat is alongside: ask `ropeOf(ship, id)`, `inPlace` or `boatInPlace(world, id)`. `boatRope` is only the boat made fast first; the others are in `Vessel.berths`.
+- **Kept for each boat, where one was kept for the ship:** `BoatsState.landAfter` (a list: `landAfterOf`, `landsAfter`, `setLandAfter`, `dropLandAfter`) and the men coming up out of her (`Ferried.sides`). `beginToComeUp` is where men begin to come up, whichever boat it is.
+- **The four:** `fourUnspoken`, `madeReady`, `fourStay`, `mayAskFour` and `askBeforeSending` in `seats.ts`. Nothing may seat them but an order marked `party: "passengers"` or a yes.
+- **`toldToGo`, `tellToGo`** (`ferry.ts`): a boat's order to go to and fro. The jolly boat's and the launch's is kept in `BoatsState.later` while they have something else to do first.
+- **Two boats of ours under oars** pass with eight metres between them (`OARS_CLEAR`, `clear-way.ts`). They had kept forty, and two put off together turned right round for one another and came back against the ship's side.
+- **The test:** `test/orders/three-in-tow.test.ts`, and `npx tsx scripts/three-in-tow.ts` for all its plans at other seeds. Run it after any change to the boats' work.
 
 ## A man does one job, and a captain knows his losses (T299 to T301, 2026-12-31)
 

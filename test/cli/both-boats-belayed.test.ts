@@ -7,7 +7,7 @@ import { at, inPool, say } from "../support/pool.ts";
 
 const start = () => inPool(at(15, 45));
 const give = async (s: Session, way: string, line: string) => (way === "submit" ? (await submit(s, line)).join("\n") : say(s, line));
-const errands = (w: ReturnType<typeof start>["w"]) => ({ cutter: ours(w).boats.landAfter?.boat, jolly: soldiersOf(w)!.ferried!.jolly?.stage });
+const errands = (w: ReturnType<typeof start>["w"]) => ({ cutter: ours(w).boats.landAfter?.[0]?.boat, jolly: soldiersOf(w)!.ferried!.jolly?.stage });
 
 describe("both boats sent for the soldiers", () => {
   it.each(["execute", "submit"])("belay that stops the two of them (%s)", async (way) => {

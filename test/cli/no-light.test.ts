@@ -50,7 +50,7 @@ describe("the passengers ordered in with no light seen (T187, 2)", () => {
     expect(sent(p.w)).toBe(false);
     p.w.lanterns![0]!.watch = { ...(p.w.lanterns![0]!.watch ?? { seen: 1 }), reported: p.w.t } as never;
     expect(p.say("wait 1")).toMatch(/Mr Lisle is (?:away|taking).*the passengers.*looks to be back by/s);
-    expect(ours(p.w).boats.landAfter).toBeNull();
+    expect(ours(p.w).boats.landAfter).toBeFalsy();
     expect(boatOfficerOf(boatVessel(p.w, "first-cutter"))?.landing?.how).toBe("land");
   });
   it("the cutter still on the booms, he has her out against it", () => {
@@ -70,7 +70,7 @@ describe("the passengers ordered in with no light seen (T187, 2)", () => {
     p.say(LAND); p.say("wait for it");
     expect(p.say("orders")).toMatch(/The cutter to land the passengers.*waits for their light/);
     expect(p.say("belay that")).toMatch(/Belay landing the passengers when their light shows, aye aye, sir/);
-    expect(ours(p.w).boats.landAfter).toBeNull();
+    expect(ours(p.w).boats.landAfter).toBeFalsy();
     p.w.lanterns![0]!.watch = { ...(p.w.lanterns![0]!.watch ?? { seen: 1 }), reported: p.w.t } as never;
     p.say("wait 1");
     expect(sent(p.w)).toBe(false);

@@ -24,6 +24,13 @@ export const PASS_CLEAR = 40, LOOK_AHEAD = 240;
 export const MAKING_WAY = 0.5, CROSS_AHEAD = CABLE;
 
 /**
+ * Two boats of ours under oars pass with a few oars' lengths between them (m), and neither bears away round the other's stern: put off together from one side of the ship, each used to turn right round to
+ * give the other forty metres, and came back against the ship's side. Keeping company, at less than so much from one to the other (m/s), they look out for nothing. ESTIMATES.
+ */
+const OARS_CLEAR = 8, IN_COMPANY = 0.4;
+const pulled = (v: Vessel): boolean => v.officer?.kind === "boat" && v.officer.oars === true;
+
+/**
  * Where the side he is passing a vessel on is kept, from one step to the next: 1 starboard of his track, -1
  * larboard; for a vessel making way, her own starboard or larboard, the side of her he passes astern by (`astern`).
  */
@@ -45,13 +52,15 @@ export function roundVessels(world: World, v: Vessel, aim: Pt, skip: (string | u
     const seen = sightOf(world, v, o);
     if (!seen || seen.lost !== undefined) continue;
     const cpa = closestApproach(me, { x: seen.x, y: seen.y, east: seen.east, north: seen.north });
-    const need = o.cls.hull.lwl / 2 + v.cls.hull.beam / 2 + PASS_CLEAR;
+    const oars = pulled(v) && pulled(o);
+    if (oars && Maths.hypot(me.east - seen.east, me.north - seen.north) < IN_COMPANY) continue;
+    const need = o.cls.hull.lwl / 2 + v.cls.hull.beam / 2 + (oars ? OARS_CLEAR : PASS_CLEAR);
     if (cpa.t <= 0 || cpa.t > LOOK_AHEAD || cpa.t * speed > far) continue;
     const at = { x: seen.x + seen.east * cpa.t, y: seen.y + seen.north * cpa.t };
     const miss = { x: me.x + me.east * cpa.t - at.x, y: me.y + me.north * cpa.t - at.y };
     // Her way, a unit vector, if she is making way: then crossing ahead of her wants a cable.
     const way = Maths.hypot(seen.east, seen.north);
-    const ahead = way > MAKING_WAY && !joining(o, v) ? { x: seen.east / way, y: seen.north / way } : null;
+    const ahead = way > MAKING_WAY && !oars && !joining(o, v) ? { x: seen.east / way, y: seen.north / way } : null;
     const clear = ahead && miss.x * ahead.x + miss.y * ahead.y > 0 ? Math.max(need, CROSS_AHEAD) : need;
     if (cpa.distance >= clear) continue;
     if (best && best.t <= cpa.t) continue;

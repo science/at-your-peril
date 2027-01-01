@@ -8,7 +8,8 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { numberWords } from "../core/words.ts";
 import { aboard, boatWorkInHand, waitsFor } from "../crew/boats.ts";
 import { nextFor, workDoing } from "../orders/boat-errand.ts";
-import { boatOfficerOf, mayHaulUp, whereSeen } from "../orders/boat-officer.ts";
+import { inHerPlace, ropeOf } from "../orders/berths.ts";
+import { boatOfficerOf, mayHaulUp, placeFor, whereSeen } from "../orders/boat-officer.ts";
 import { boatName, boatOfficerName, boatVessel, landingErrand } from "../orders/boats.ts";
 import { shuttleOf, soldiersOf } from "../orders/ferry.ts";
 import { LAUNCH } from "../orders/boat-at-work.ts";
@@ -49,20 +50,20 @@ export function boatNow(world: World, id: string): string | null {
   }
   if (aboard(st)) return `The ${name}'s aboard, sir${waitsFor(me.boats, id) ? ", and waits her turn at the tackles" : st.stage === "cleared away" ? ", cleared away and ready to hoist out" : st.stowage === "booms" ? ", on the booms" : ", at her davits"}${next}.`;
   if (!v) return null;
-  const rope = me.boatRope;
-  if (rope?.vessel === id) {
-    const side = rope.y > 0 ? "starboard" : "larboard";
-    if (rope.to) return `They're hauling the ${name} up alongside now, sir${o?.hauled ? ", to be manned and sent" : ""}${next}.`;
+  const rope = ropeOf(me, id);
+  if (rope) {
+    const side = (rope.to ?? rope).y > 0 ? "starboard" : "larboard";
+    if (rope.to) return `They're hauling the ${name} up alongside to ${side} now, sir${o?.hauled ? ", to be manned and sent" : ""}${next}.`;
     const s = seatedIn(world, id);
     if (s) return `The ${name}'s alongside to ${side}, sir${s.sent ? "" : next}. ${seatedWords(world, s)}${s.sent ? backWords(world, id) : ""}`;
     if (o?.duty === "making-sail" || o?.landing) return `The ${name}'s alongside to ${side}, sir, and going away now.`;
-    const f = world.shoreParties?.find((p) => p.ferried)?.ferried;
-    if (f?.emptied !== undefined && (f.load ?? 0) > 0) return `The ${name}'s alongside to ${side}, sir, and the soldiers in her are ${nobodyUp(f) ? "sitting where they are" : "climbing the side"}${next}.`;
+    const f = soldiersOf(world)?.ferried;
+    if (f?.sides?.[id]?.load) return `The ${name}'s alongside to ${side}, sir, and the soldiers in her are ${nobodyUp(f) ? "sitting where they are" : "climbing the side"}${next}.`;
     return `The ${name}'s alongside to ${side}, sir, and manned${next || ", with no orders"}. There's nobody in her but her crew.`;
   }
   if (o?.duty === "in-tow") {
     if (o.towedBy !== me.id) return null;
-    return `The ${name}'s in tow astern of us, sir${o.send ? `, to be hauled up alongside ${mayHaulUp(me) ? rope ? `as soon as the ${boatName(me.cls, rope.vessel)}'s away from the side` : "now" : "when the way's off the ship"}` : inLaunch(world) && id === LAUNCH ? `, with ${numberWords(inLaunch(world))} of the soldiers in her` : ""}${next}.`;
+    return `The ${name}'s in tow astern of us, sir${o.send ? `, to be hauled up alongside ${mayHaulUp(me) ? placeFor(world, id) ? "now" : `as soon as the ${boatName(me.cls, inHerPlace(world, id) ?? id)}'s away from the side` : "when the way's off the ship"}` : inLaunch(world) && id === LAUNCH ? `, with ${numberWords(inLaunch(world))} of the soldiers in her` : ""}${next}.`;
   }
   const errand = landingErrand(world, id);
   if (!errand) return null;
@@ -79,7 +80,7 @@ export function whoInHer(world: World, id: string): string | null {
   const l = boatOfficerOf(boatVessel(world, id))?.landing ?? world.landingsDue?.find((x) => x.boat === id)?.landing, b = shuttleOf(soldiersOf(world)?.ferried, id);
   if (l?.back === "going" || b?.back === "going") return "M. de Kergoat's men, sir, and her crew. She's taking them back to the beach.";
   if (!l) return b?.stage === "in" ? "Nobody but her crew, sir." : null;
-  if (ours(world).boatRope?.vessel === id) return null;
+  if (ropeOf(ours(world), id)) return null;
   const her = `${boatOfficerName(ours(world).cls, id)} and her crew`, Her = her.charAt(0).toUpperCase() + her.slice(1), out = l.stage === "clearing" || l.stage === "pulling" || l.stage === "lying-off";
   if (l.how === "take-off") {
     const men = world.shoreParties?.find((p) => p.id === l.party)?.name ?? "them";

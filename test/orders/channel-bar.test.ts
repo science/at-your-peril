@@ -8,8 +8,7 @@ import { boatsEach } from "../../src/command/plain-service.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, submit, type Session } from "../../src/cli/session.ts";
-import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
-import { boatInPlace, boatVessel } from "../../src/orders/boats.ts";
+import { ropeOf } from "../../src/orders/berths.ts";
 import { orderedPlace } from "../../src/orders/level-orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
@@ -75,19 +74,19 @@ describe("hoist out both boats", () => {
     const s = session(w); say(s, "let go the anchor"); for (let i = 0; i < 6; i++) say(s, "wait 1");
     return s;
   }
-  const inTow = (w: World) => { const o = boatOfficerOf(boatVessel(w, "jolly-boat")); return o?.duty === "in-tow" && o.towedBy === ours(w).id; };
-  it("does what a yes to his own offer does: the jolly boat astern on her painter, the cutter alongside, and he does not offer it after", async () => {
+  const bothAlongside = (w: World) => { const [a, b] = ["first-cutter", "jolly-boat"].map((id) => ropeOf(ours(w), id)); expect(a && b && Math.sign(a.y) !== Math.sign(b.y)).toBe(true); };
+  it("does what a yes to his own offer does: at anchor the two lie alongside, one on each side, and he does not offer it after", async () => {
     for (const how of [execute, submit]) {
       const s = inPool(), w = s.clock.world, said = (await how(s, "hoist out both boats")).join("\n");
-      expect(said).toMatch(/jolly boat.*cutter/s); expect(said).not.toMatch(/one place on the boat rope/);
+      expect(said).toMatch(/cutter.*jolly boat/s); expect(said).not.toMatch(/one place on the boat rope/);
       for (let i = 0; i < 12; i++) { expect(w.officers.inquiry?.kind).not.toBe("boats-ready"); say(s, "wait 1"); }
-      expect(inTow(w)).toBe(true); expect(boatInPlace(w)).toBe("first-cutter");
+      bothAlongside(w);
     }
   }, 120_000);
-  it("the cutter in the water already, the jolly boat is veered astern, and the cutter keeps her place", () => {
+  it("the cutter in the water already, the jolly boat comes to the other side, and the cutter keeps her place", () => {
     const s = inPool(), w = s.clock.world; say(s, "hoist out the cutter"); for (let i = 0; i < 6; i++) say(s, "wait 1");
     expect(say(s, "hoist out both boats")).not.toMatch(/one place on the boat rope/); for (let i = 0; i < 6; i++) say(s, "wait 1");
-    expect(inTow(w)).toBe(true); expect(boatInPlace(w)).toBe("first-cutter");
+    bothAlongside(w);
   }, 120_000);
   it("is read as the two orders", () => {
     expect(boatsEach("hoist out both boats", contextFor(start()))).toEqual(["hoist out the jolly boat and tow her astern", "hoist out the cutter"]);

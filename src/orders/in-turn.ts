@@ -14,7 +14,7 @@ import { STOPPED, sweepsState } from "./sweeps.ts";
 import { towsOf } from "./tow.ts";
 import type { GameEvent, World } from "./world.ts";
 import { ours } from "./world.ts";
-import { aboard, laterOf, toHoistIn, waiting } from "../crew/boats.ts";
+import { aboard, landAfterOf, laterOf, toHoistIn, waiting } from "../crew/boats.ts";
 
 type WaitFor = Extract<Intent, { kind: "wait-for" }>;
 
@@ -150,9 +150,9 @@ function deckStands(world: World, i: DeckIntent): Standing {
       return working(i.boat) || toHoistIn(b).includes(i.boat) ? "doing" : aboard(her) ? "done" : "not";
     }
     case "boat": case "land": case "take-off": {
-      if (i.kind === "boat" && i.what === "recall") return boatInPlace(world) === i.boat || aboard(b.boats[i.boat]) ? "done" : comingBack(world, i.boat) || aimAbout(world, i.boat) ? "doing" : "not";
-      if (working(i.boat) || b.landAfter?.boat === i.boat || b.sendTo?.boat === i.boat || laterOf(b, i.boat)) return "doing";
-      return boatInPlace(world) === i.boat || aboard(b.boats[i.boat]) ? "not" : "done";
+      if (i.kind === "boat" && i.what === "recall") return boatInPlace(world, i.boat) || aboard(b.boats[i.boat]) ? "done" : comingBack(world, i.boat) || aimAbout(world, i.boat) ? "doing" : "not";
+      if (working(i.boat) || landAfterOf(b, i.boat) || b.sendTo?.boat === i.boat || laterOf(b, i.boat)) return "doing";
+      return boatInPlace(world, i.boat) || aboard(b.boats[i.boat]) ? "not" : "done";
     }
     case "embark": {
       if (b.seatAfter?.boat === i.boat) return "doing";

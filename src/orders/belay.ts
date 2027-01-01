@@ -22,6 +22,7 @@
  * - the anchor (T245): its cable coming in at the capstan. The hands stop, and she rides to what is out; the orders that
  *   waited for it go with it. Off the bottom it is past belaying.
  */
+import { ropeOf } from "./berths.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
 import { FATHOM, anchorName } from "../ship/ground-tackle.ts";
@@ -29,7 +30,7 @@ import { stopHeaving, tackleOf } from "./anchors.ts";
 import { aimAbout, ANCHORS, dropAim } from "./kept.ts";
 import { mooring } from "./moor.ts";
 import { turningToWeigh } from "./turn-first.ts";
-import { belayBoatWork, laterOf, toHoistIn, waiting, type BoatBelayed } from "../crew/boats.ts";
+import { belayBoatWork, landAfterOf, laterOf, toHoistIn, toVeer, waiting, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { boatName, boatParty, boatVessel, forgetErrand } from "./boats.ts";
 import { giveUp, workAt } from "./boat-errand.ts";
@@ -191,10 +192,10 @@ export function boatsInHand(world: World, named?: string): BoatInHand[] {
 
 /** What is to be done with a boat, as the thing to belay; null for one with nothing to stop. The jolly boat or the launch away at her work is called off it only by her name. */
 function errandLabel(world: World, id: string, named: boolean): string | null {
-  const v = ours(world), b = v.boats, the = `the ${boatName(v.cls, id)}`, rope = v.boatRope, o = officerOf(world, id), l = b.landAfter?.boat === id ? b.landAfter : null;
+  const v = ours(world), b = v.boats, the = `the ${boatName(v.cls, id)}`, rope = ropeOf(v, id), o = officerOf(world, id), l = landAfterOf(b, id);
   const party = (x: string) => partyOf(world, x)?.name ?? "the party";
   if ((b.work?.kind === "hoist-in" && b.work.boat === id) || toHoistIn(b).includes(id)) return `hoisting in ${the}`;
-  if (b.towWhenIn === id) return `veering ${the} astern`;
+  if (toVeer(b).includes(id)) return `veering ${the} astern`;
   if (l) return `${l.how === "land" ? "landing" : "taking off"} ${party(l.party)}${l.light ? " when their light shows" : ""}`;
   const s = seatedIn(world, id);
   if (s?.sent) return `landing ${s.party.name}`;
@@ -205,7 +206,7 @@ function errandLabel(world: World, id: string, named: boolean): string | null {
   const at = workAt(world, id), j = shuttleOf(soldiersOf(world)?.ferried, id), g = world.channel?.guide;
   if (at === "soldiers" && (j!.then === "lie" || j!.then === "lead")) return `sending ${the} to the bar`;
   if (at && (at === "soldiers" ? j!.stage === "lowering" || (named && !j!.then) : g!.stage === "lowering" || (named && g!.stage !== "coming"))) return at === "soldiers" ? `sending ${the} for the soldiers` : `sending ${the} to the bar`;
-  if ((o?.duty === "in-tow" && o.towedBy === v.id && o.send) || (rope?.vessel === id && rope.to && (rope.via || o?.hauled))) return `hauling up ${the}`;
+  if ((o?.duty === "in-tow" && o.towedBy === v.id && o.send) || (rope?.to && (rope.via || o?.hauled))) return `hauling up ${the}`;
   return null;
 }
 
@@ -233,7 +234,7 @@ function errandStopped(world: World, id: string): string {
   if (laterOf(v.boats, id)) return "She'll come back alongside.";
   if (up.includes("back")) return "She's clear of the water, sir: we'll put her back into it, and she'll lie alongside, manned.";
   if (officerOf(world, id)?.duty === "in-tow") return "She'll tow astern as she is.";
-  if (boatVessel(world, id) && v.boatRope?.vessel !== id) return "She goes on with what she's at.";
+  if (boatVessel(world, id) && !ropeOf(v, id)) return "She goes on with what she's at.";
   if (v.boats.work?.boat === id && v.boats.work.kind === "hoist-out") return "She'll go on into the water, and lie alongside, manned.";
   if (!boatVessel(world, id)) return "She'll stay aboard.";
   if (sat && sits && sat.going > 0 && sits.going < 0) return "She'll lie alongside, manned, and those who are in her will come up again.";
@@ -258,7 +259,7 @@ export function belayThing(world: World, key: BelayKey, of?: string): Belayed {
       const all = boatsInHand(world, of).sort((p, q) => q.at - p.at), one = (of && all.find((x) => x.boats.includes(of))) || all[0];
       if (!one) return {};
       // The soldiers are no longer hers to fetch, unless she is away for them or has them in her.
-      const men = soldiersOf(world)?.ferried, done = () => { if (men?.boat && one.boats.includes(men.boat) && !officerOf(world, men.boat) && men.emptied === undefined) delete men.boat; };
+      const men = soldiersOf(world)?.ferried, done = () => { if (men?.boat && one.boats.includes(men.boat) && !officerOf(world, men.boat) && !men.sides?.[men.boat]) delete men.boat; };
       if (one.what === "errand") { const after = errandStopped(world, one.boats[0]!); done(); return { after }; }
       const r = belayBoatWork(v.boats);
       done();

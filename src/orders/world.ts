@@ -6,6 +6,7 @@
  * Event detectors (after each step) and order completion live here; issuing orders lives in
  * orders.ts.
  */
+import { castOff, ropesOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import type { AnchorId } from "../ship/ground-tackle.ts";
 import { advancePitch } from "../sailing/pitch.ts";
@@ -457,6 +458,8 @@ export interface Vessel {
   boats: BoatsState;
   /** A boat of hers held alongside by her boat rope (orders/boats.ts). */
   boatRope?: BoatRope | null;
+  /** Others lying at the side beside her, of a ship at anchor (orders/berths.ts). */
+  berths?: BoatRope[];
   /** Her commander, if she is not ours and anyone commands her: a boat's officer (orders/commander.ts). */
   officer?: Commander | null;
   /** The corvette of the false lights: her hunt, kept while the coded captain fights her (night-hunter.ts). */
@@ -606,8 +609,7 @@ export function meantVessels(world: World): Set<string> {
   if (station) out.add(station.vessel);
   if (world.grapple) out.add(world.grapple.target);
   if (world.boardPrize) out.add(world.boardPrize.target);
-  const rope = ours(world).boatRope;
-  if (rope) out.add(rope.vessel);
+  for (const rope of ropesOf(ours(world))) out.add(rope.vessel);
   for (const v of world.ships.slice(1)) if (meantClose(v)) out.add(v.id); // our boat shoving off, or coming back alongside
   const e = engaged(world);
   if (e) out.add(e);
@@ -764,7 +766,7 @@ export function removeVessel(world: World, id: string): void {
   delete world.contacts.touching[id];
   delete world.watch.closeQuarters[id];
   const me = ours(world);
-  if (me.boatRope?.vessel === id) me.boatRope = null;
+  castOff(me, id);
   const st = me.crew.station;
   if (st?.vessel === id) {
     const o = st.conned ? me.order : me.sailOrder;
@@ -1290,9 +1292,9 @@ function contactEvents(world: World, prev: { x: number; y: number; heading: numb
   const { ship, cls } = ours(world), t = world.t;
   const now = { x: ship.x, y: ship.y, heading: ship.heading };
   // A boat on our boat rope lies against the side by intent, and is hauled in against it: that is no collision.
-  const roped = ours(world).boatRope?.vessel;
-  if (roped) delete world.contacts.touching[roped];
-  const bodies = world.ships.length > 1 ? [...world.objects, ...world.ships.slice(1).filter((v) => v.id !== roped && !heldAtSide(v) && !fastTo(world, v.id) && !(met && solid(world, v))).map(bodyOf)] : world.objects;
+  const roped = new Set(ropesOf(ours(world)).map((r) => r.vessel));
+  for (const id of roped) delete world.contacts.touching[id];
+  const bodies = world.ships.length > 1 ? [...world.objects, ...world.ships.slice(1).filter((v) => !roped.has(v.id) && !heldAtSide(v) && !fastTo(world, v.id) && !(met && solid(world, v))).map(bodyOf)] : world.objects;
   const r = detectContacts(world.contacts, cls.hull, prev, now, DT, bodies);
   // The ships that are solid have been tried already, by their outlines: told and kept as any other touch.
   for (const x of met?.begun ?? []) if (x.a === ours(world).id) {

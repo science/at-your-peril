@@ -45,7 +45,7 @@ One rule, `boatHolds` in `src/ship/boat-holds.ts`, for the pool and for a raid.
 - Nobody is in a boat towed, and no oars are out in her. The label by her says "in tow", by day and by night, and stays when she is hidden behind the taffrail. The painters are drawn on the
   deck and in the god view.
 - What they cost under topsails in force 3: 5.21 knots with none, 5.17 with the cutter, 5.11 with all three. The drag of each boat was there already, and nothing was tuned.
-- Hauling up is still to the one place on the boat rope. A second place, on the other side, comes with the pool.
+- Hauling up is still to the one place on the boat rope. A second place, on the other side, comes with the pool. (Since 2026-12-31 she has four places at anchor, two on each side: `berths.md`.)
 
 ## 2. The pool
 

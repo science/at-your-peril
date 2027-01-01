@@ -280,8 +280,10 @@ export const FINDINGS = {
   "boats-ready": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity },
   // The cutter cast off with the four, and the launch idle (launch-offer.ts): once in the night.
   "launch-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
-  // The boat alongside, and nothing to wait for but the light (seats.ts): the passengers down into her now. Once in the night.
-  "seats-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity },
+  // A boat made ready by order, alongside and manned, or ordered in with nothing said of them (seats.ts): are the four to go in her? Once for each time she is made ready.
+  "seats-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
+  // A boat back with no orders, and men on the beach yet (seats.ts): once for each boat.
+  "boat-idle": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
   "stand-in-offered": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   // The first lieutenant's (2026-12-26; surf-counsel.ts): nine o'clock, and the friends gone home with no light from us.
   "friends-gone": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, presses: true },

@@ -32,6 +32,10 @@ His two answers while he waits are read by `readLeave` in the same file, as the 
 **A word passed (2026-12-31), read by the lexicon.** Intent `{ kind: "word"; to: "surgeon" | "her-hand" }`: the surgeon told to be ready, or the boat's officer to wait for Mademoiselle Corlay's hand. Each does it already, and nothing is changed: he is told how it stands (`src/present/word-passed-words.ts`).
 Read by `src/command/word-passed.ts` (groups `word-surgeon`, `word-her-hand`). Jev: one verb `pass_word`: "Have the surgeon told to be ready for wounded, or the boat's officer told to wait for the young woman's hand before he puts the others ashore: 'warn the surgeon', 'tell him to wait for her hand'", which of the two read from the words. To try: "let the sawbones know there'll be work for him", "nobody else is to leave the boat before she waves".
 
+**The four to stay aboard, and the boats named (2026-12-31, T305), read by the lexicon.** The intent `embark` has `stay?: true`: the four stay in the ship, or come up again, and no boat is meant ("keep the four on the ship", "do not load the four french onto the jolly boat", "not the French", "without them", "take the four out again"; group `four-stay-aboard`).
+Jev: no new verb. Add to `embark`'s words: "; or keep the passengers in the ship and out of the boats: 'keep the four aboard', 'I won't have the count and his people in any boat yet'"; which of the two is read from the words (`embarkValues`). And `embark` names who goes down into her only if the line does: "load the cutter" is her crew alone (group `load-the-four` for those that do).
+"Bring the cutter forward" is to haul her up alongside. "Send all the boats", "send all three boats": to be tried at the run.
+
 The rest are the prototypes', whose verbs wait until the user joins them to a mission.
 
 **The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.

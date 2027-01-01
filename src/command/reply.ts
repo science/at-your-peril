@@ -107,11 +107,11 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "disguise": return ["wave", "below", "hail-french", "slack", "up", "end"].includes(i.how);
     case "rally": return (i.how === "hatches" || i.how === "cheer" || i.how === "colours" || i.how === "officer") && (i.how !== "officer" || typeof i.to === "string");
     case "departure": return i.by === null || departureValid(i.by, mark);
-    case "embark": return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.out === undefined || i.out === true) && (i.crew === undefined || i.crew === true);
+    case "embark": return typeof i.boat === "string" && (i.named === undefined || i.named === true) && (i.party === undefined || typeof i.party === "string") && (i.out === undefined || i.out === true) && (i.crew === undefined || i.crew === true) && (i.stay === undefined || i.stay === true);
     case "deck-fight": return ["stand-by", "lie-down", "stand-up", "away", "hold", "recall", "grape", "cease", "muskets", "how", "keep-fast", "cut-clear", "lead", "post", "strike", "rally", "tops", "below", "work"].includes(i.what) && (i.officers === undefined || i.officers === true) && (i.down === undefined || i.down === true) && (i.who === undefined || i.who === "first" || i.who === "second" || i.who === "marines" || i.who === "soldiers") && (i.at === undefined || i.at === "forecastle" || i.at === "waist" || i.at === "quarterdeck");
     case "boat-gun": return typeof i.boat === "string" && (i.out === undefined || i.out === true);
     case "land": case "take-off":
-      return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.place === undefined || typeof i.place === "string") && (i.kind === "land" || i.without === undefined || i.without === true);
+      return typeof i.boat === "string" && (i.named === undefined || i.named === true) && (i.party === undefined || typeof i.party === "string") && (i.place === undefined || typeof i.place === "string") && (i.kind === "land" || i.without === undefined || i.without === true);
     case "gun": return i.to === "leeward" || i.to === "windward";
     case "yaw": return i.target === undefined || mark(i.target);
     case "wreck": return i.how === "save" || i.how === "cut";

@@ -217,7 +217,9 @@ describe("a newcomer's words for orders that there are", () => {
   it.each<[string, RegExp]>([
     ["what bearing is the spire?", /too dark to take a bearing/], ["give them one light in answer", /One light toward the shore/], ["how long would it take to weigh?", /^Mr Robert Ashby, first lieutenant: About six minutes, sir/],
     ["heave short on the anchor", /heaving in to a short stay/], ["turn her head to the north by west, ready to go out", /bring her head round to north by west/], ["turn her round with the sweeps till she heads south by east", /round to south by east/],
-    ["send the cutter back for as many soldiers as she'll hold", /of the soldiers/], ["slip the best bower", /Slip the cable/], ["row astern with the sweeps", /The sweeps are in/],
+    // The four are aboard yet, and the line says nothing of them: he asks (four-asked.test.ts).
+    ["send the cutter back for as many soldiers as she'll hold", /Are they to go in the cutter\?/], ["send the cutter back for as many soldiers as she'll hold, without the passengers", /for the soldiers/],
+    ["slip the best bower", /Slip the cable/], ["row astern with the sweeps", /The sweeps are in/],
   ])("in the pool, in the dark: %s", (line, is) => expect(said(pool(), line)).toMatch(is));
   it("a yes or a no with more after it is a yes or a no", () => {
     for (const [line, is] of [["yes, give him the men", "yes"], ["no, a little further yet", "no"], ["no, keep them below out of the shot", "no"]] as const) {

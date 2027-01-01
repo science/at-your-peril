@@ -38,7 +38,7 @@ const SENDS = new RegExp(`^(?:(?:we'll |and )*(?:send|sending|have|get|let|tell|
 const EACH = new RegExp(`^${LOAD}(?: (?:for|from|by))? (?:each|both|both boats|both of them|the boats|them|each boat)$`);
 const NOT_HERE = /^(?:(?:and|but|tell (?:them|both|both boats|the boats)|they're|they are) )*(?:not|don't|never)(?: to)?(?: (?:come|be|meet us|look for us))?(?: back)?(?: (?:here|in here|to the pool|in the pool))$/;
 /** Which boats, as the order for them is read: named one by one, or both. */
-const whom = (said: string): string => (/jolly.* cutter|cutter.* jolly/.test(said) ? "send both boats for soldiers" : /jolly/.test(said) ? "send the jolly boat for soldiers" : /cutter|\bboat\b|\bher\b|\bshe\b/.test(said) ? "send the cutter for soldiers" : "send both boats for soldiers");
+const whom = (said: string): string => (/jolly.* cutter|cutter.* jolly/.test(said) ? "send both boats for soldiers" : /jolly/.test(said) ? "send the jolly boat for soldiers" : /cutter/.test(said) ? "send the cutter for soldiers" : /\bboat\b|\bher\b|\bshe\b/.test(said) ? "send the boat for soldiers" : /\b(?:both|2)\b/.test(said) ? "send both boats for soldiers" : "send the boats for soldiers");
 
 /** The orders in the line, with the meeting first; null where no meeting is spoken of. */
 export function meetApart(text: string, ctx: ParseContext): string[] | null {

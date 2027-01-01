@@ -1742,10 +1742,10 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     send the cutter to land them): her officer pulls in with
                                     muffled oars by the cove's own line in from the sea, lands
                                     them, and comes back by clear water, round any shoal
-  put the passengers in the cutter  (or load the cutter) down into her early, to sit in her till she
-                                    is sent. "get the passengers out of the cutter" undoes it
-  man the cutter with her crew only (the pilot's channel; or keep the passengers aboard). "Send the
-                                    cutter in without the passengers": for the soldiers, crew alone
+  put the passengers in the cutter  down into her early, to sit in her till she is sent
+  keep the four aboard              (the pilot's channel) they stay, or come up again. There they go
+                                    into no boat but by your word: "load the cutter" has her manned
+                                    alongside, and he asks whether the four are to go in her
   take off the shore party          (or bring off the party, pick up the party): she goes in
                                     and waits on the beach until they come down to her
   bring off the soldiers            (the pilot's channel) to and fro till all are aboard, or till

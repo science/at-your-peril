@@ -14,6 +14,7 @@
  *
  * Nothing here is drawn by lot, and nothing is done in a copy of the world sailed for par, or in a forecast.
  */
+import { ropeOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { launchNow, layOut, letGoHere, tackleOf } from "./anchors.ts";
@@ -110,7 +111,7 @@ export function seeDone(world: World): GameEvent[] {
     const boat = boatVessel(world, a.about), o = boatOfficerOf(boat);
     const h = boat && unansweredTo(world, a.about);
     // Alongside, hoisted in, stove or lost; or, told to do a thing and told to leave it, or gone on some other errand.
-    const over = !boat || (!o && me.boatRope?.vessel !== a.about) || (!o && !me.boatRope?.to)
+    const over = !boat || (!o && !ropeOf(me, a.about)) || (!o && !ropeOf(me, a.about)?.to)
       || (a.want === "told" && !h && !o?.signalled) || (a.own && (o ? o.duty !== "returning" || !!o.signalled : false));
     if (over) { dropAim(world, a.about); continue; }
     if (!o) continue; // on the line, being hauled in to us

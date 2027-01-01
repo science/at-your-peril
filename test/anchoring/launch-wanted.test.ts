@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
-import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { inPlace } from "../../src/orders/berths.ts";
 import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import { aimAbout, ANCHORS } from "../../src/orders/kept.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
@@ -37,16 +37,14 @@ function launchAway() {
 }
 
 describe("the stream anchor, and the launch not free to carry it", () => {
-  it("the cutter lying on the boat rope is veered astern for her, and the anchor goes out", () => {
+  it("the cutter keeps her place, the launch is brought to the other side of the ship on the ground, and the anchor goes out", () => {
     const p = ashore("first-cutter"); p.offers();
     expect(p.offered(until(p.w, 8, () => p.w.officers.inquiry !== null))).toHaveLength(1);
     expect(p.say("yes")).toMatch(/Aye aye, sir: the launch will have the stream anchor laid out a cable's length astern in about/);
     expect(p.stream.where).toBe("laying-out");
-    // Not till the launch takes the water: veered at the order, with a party waiting to go in her she was hauled up and veered again (seed 5).
-    expect(p.v.boatRope?.vessel).toBe("first-cutter");
     const es = until(p.w, 40, () => p.stream.where === "down");
-    expect(p.offered(es)).toHaveLength(0); expect(es.filter((e) => e.type === "BoatVeered")).toHaveLength(1);
-    expect(boatOfficerOf(boatVessel(p.w, "first-cutter"))?.duty).toBe("in-tow");
+    expect(p.offered(es)).toHaveLength(0); expect(es.filter((e) => e.type === "BoatVeered")).toHaveLength(0);
+    expect(inPlace(p.v, "first-cutter")).toBe(true);
     expect(p.stream.where).toBe("down");
   });
 

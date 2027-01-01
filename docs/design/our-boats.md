@@ -35,7 +35,7 @@ taken out of the world and became a point that slid along a straight line at a f
 - She can now be struck, set down by the stream on a bank, or be too weak to pull to a ship that goes away from her. A test follows her whole trip and holds that there is
   water under her all the way.
 - An order given while she is being manned, or is half-way, has to leave her where she is and not make her vanish or leap.
-- The boat rope has one place on it. Two boats alongside must not lie in each other.
+- The boat rope has one place on it. Two boats alongside must not lie in each other. (At anchor there are four places since 2026-12-31: `berths.md`.)
 
 ## As built (2026-12-30)
 

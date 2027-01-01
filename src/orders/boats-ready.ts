@@ -3,10 +3,11 @@
  * pool, with half an hour before it was dark enough for the light to be seen, had the cutter hoisted out only when it was answered, and was never told that the jolly boat could be
  * lying in the water with her.
  *
- * The first lieutenant offers it once, when she has brought up in the pool and their light is not yet seen: the jolly boat lowered from the stern and veered astern on her
- * painter, for there is one place on the boat rope, and then the cutter hoisted out to it. A yes has it done, a no ends it, and the captain's own order for the
+ * The first lieutenant offers it once, when she has brought up in the pool and their light is not yet seen: the jolly boat lowered from the stern, and then the cutter hoisted out, each to lie
+ * alongside (at anchor there are places for them both, berths.ts; with one place, the jolly boat was veered astern). A yes has it done, a no ends it, and the captain's own order for the
  * jolly boat does either. He speaks of the boats and of nothing else: what the captain may do with the time they win him is the captain's to find.
  */
+import { manyBerths, ropeOf } from "./berths.ts";
 import { aboard } from "../crew/boats.ts";
 import { boatVessel, hoistOut, hoistOutInTurn, hoistOutNext, shoreBoat, type HoistAnswer } from "./boats.ts";
 import { jollyAt } from "./boat-errand.ts";
@@ -31,20 +32,20 @@ export function boatsReadyChecks(world: World): Seen[] {
   if (!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship") || !ferryLeft(world)) return [];
   const cutter = shoreBoat(world), out = !!boatVessel(world, cutter);
   // At work already, she is no vessel, and not at the davits (boat-errand.ts).
-  if (b.work || b.next || jollyAt(world) || !aboard(b.boats[JOLLY]) || !(aboard(b.boats[cutter]) || (out && me.boatRope?.vessel === cutter)) || onErrand(world, "land")) return [];
+  if (b.work || b.next || jollyAt(world) || !aboard(b.boats[JOLLY]) || !(aboard(b.boats[cutter]) || (out && ropeOf(me, cutter))) || onErrand(world, "land")) return [];
   // The anchor and the cable first: nobody at the capstan, and no word of her dragging.
   if (me.anchors?.some((a) => a.work || a.toldDrag)) return [];
   return [noticed("boats-ready", { grace: QUIET, matter: "the boats", facts: out ? { out: cutter === LAUNCH ? "launch" : "yes" } : {}, proposal: { kind: "boats-ready" } })];
 }
 
-/** The captain's yes: the jolly boat out and astern, and the cutter after her, unless she lies alongside already. The seconds till they are both ready, or why not. */
+/** The captain's yes: the jolly boat out, and the cutter after her, unless she lies alongside already. The seconds till they are both ready, or why not. */
 export function readyBoats(world: World): HoistAnswer & { both?: true } {
   const me = ours(world), cutter = shoreBoat(world);
   world.channel!.boatsAsked = true;
   // Asked for while the hands were clearing one of them away: each in the turn she has.
-  const now = hoistOut(world, JOLLY, true), jolly = !now.ok && now.why === "in hand" ? hoistOutNext(world, JOLLY, true, true) : now;
+  const astern = !manyBerths(world), now = hoistOut(world, JOLLY, astern), jolly = !now.ok && now.why === "in hand" ? hoistOutNext(world, JOLLY, astern, astern) : now;
   if (!jolly.ok) return jolly;
-  if (now.ok) me.boats.towOut = JOLLY;
+  if (now.ok && astern) me.boats.towOut = JOLLY;
   if (boatVessel(world, cutter)) return jolly;
   const next = hoistOutInTurn(world, cutter);
   return next.ok ? { ok: true, seconds: Math.max(next.seconds, jolly.seconds), both: true } : jolly;

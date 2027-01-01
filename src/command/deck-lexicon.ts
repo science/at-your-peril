@@ -109,7 +109,7 @@ const towSaid = (said: string) => said.replace(/ (?:behind us|astern of us|behin
 /** Grappling one of our own boats (recalling-the-boat.md, R7): understood, so that the first lieutenant can say she comes to us. */
 const GRAPPLE_FRAMES = ["grapple *", "throw grapnels into *", "heave grapnels into *"];
 /** One of our boats hauled up to the ship's side: she is to lie there, manned, and is hoisted in only when that is said (the user's play, 2026-12-29). */
-const HAUL_UP_FRAMES = [...["bring", "haul", "pull", "draw", "heave", "warp", "get"].flatMap((v) => [`${v} up *`, `${v} * up`, `${v} up * alongside`, `${v} * up alongside`, `${v} * alongside`]), "haul in *", "haul * in", "pull in *", "pull * in", "bring in *", "bring * in"];
+const HAUL_UP_FRAMES = [...["bring", "haul", "pull", "draw", "heave", "warp", "get"].flatMap((v) => [`${v} up *`, `${v} * up`, `${v} up * alongside`, `${v} * up alongside`, `${v} * alongside`, `${v} * forward`, `${v} * up forward`]), "haul in *", "haul * in", "pull in *", "pull * in", "bring in *", "bring * in"];
 /** Sending a boat away under her own officer, and calling her back. */
 const AWAY_FRAMES = ["away *", "* away", "away * lead us", "away * and lead us", "* lead us", "send * away", "send away *", "send * ahead", "send * on ahead", "cast off *", "cast * off"];
 const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back", "bring back *", "* return", "* come back", "* come alongside",
@@ -1238,20 +1238,30 @@ const theFrench = (said: string, ctx: ParseContext): string => (ctx.service ? sa
 
 /** With her crew alone, the people for the shore left in the ship (before-light.ts): what stands after the rest of the order. */
 const FOUR_SAID = "(?:(?:our )?(?:passengers|guests|visitors|gentlemen|count(?: and .+)?|4)|(?:shore |landing )?party|friends)";
-const CREW_ALONE = new RegExp(`(?:,? (?:and |but )?(?:without|leaving|leave|not|but not|not with|minus) (?:loading |taking |embarking )?${FOUR_SAID}(?: (?:aboard|behind|here|on board|in ship|in her))*|,? (?:with )?(?:only |just )?(?:her |our |own |a |crew |an |and |with |of )*(?:crew|sailors|seamen|oarsmen|rowers|hands|men)(?:(?: and| with)?(?: an?| her)? officer)?(?: (?:only|alone|and nobody else|and no one else|and no passengers))|,? with (?:only|just|nobody but|no one but) (?:her |own |our |a )*(?:crew|sailors|seamen|oarsmen|rowers|hands|men)(?: and (?:an? |her )?officer)?)$`);
-const KEEP_FOUR = new RegExp(`^(?:keep|leave|hold|have) ${FOUR_SAID} (?:stay )?(?:aboard|on board|in ship|here|on deck)(?: (?:for now|for present|yet|till later|a while))?$|^(?:(?:don't|do not) (?:load|embark|send|put)|no) ${FOUR_SAID}(?: (?:in|into|in to|down into|yet|now|in her|(?:in|into) (?:boat|cutter)))*$`);
+const THE_FOUR = `(?:${FOUR_SAID}|(?:our |all )?(?:4 )?(?:french(?:men)?|comrades|french comrades|french party)|4 (?:passengers|guests|gentlemen|people|of them))`;
+const CREW_ALONE = new RegExp(`(?:,? (?:and |but )?(?:without|leaving|leave|not|but not|not with|minus) (?:loading |taking |embarking )?(?:${THE_FOUR}|them)(?: (?:aboard|behind|here|on board|in ship|in her))*|,? (?:with )?(?:only |just )?(?:her |our |own |a |crew |an |and |with |of )*(?:crew|sailors|seamen|oarsmen|rowers|hands|men)(?:(?: and| with)?(?: an?| her)? officer)?(?: (?:only|alone|and nobody else|and no one else|and no passengers))|,? with (?:only|just|nobody but|no one but) (?:her |own |our |a )*(?:crew|sailors|seamen|oarsmen|rowers|hands|men)(?: and (?:an? |her )?officer)?)$`);
+/** The four to stay in the ship, or to come up again, and nothing said of any boat (the user, 2026-12-31: "keep the four on the ship", "Do not load the four french onto the jolly boat"). */
+const TO_BOAT = `(?: (?:in|into|in to|on|on to|onto|down|aboard|her|it|a|any|either|yet|now|tonight|till|until|i|say|so|light|shows|(?:${Object.keys(BOAT_WORDS).sort((a, b) => b.length - a.length).join("|")}|boats?)))*`;
+const ON_SHIP = "(?: (?:stay|stays|staying|remain|to stay|to remain|aboard|on board|in ship|on ship|aboard ship|here|on deck|behind|back|where they are|as they are|out of (?:[a-z]+ )?boats?|for now|for present|yet|till later|a while|with us))+";
+const KEEP_FOUR = new RegExp(`^(?:no |nay )?(?:(?:keep|leave|hold|have|let) (?:${THE_FOUR}|them)${ON_SHIP}|(?:don't|do not|never|not to) (?:load|embark|send|put|take|let|board|get|bring) ${THE_FOUR}${TO_BOAT}|(?:no|not|without|not with|but not|minus) ${THE_FOUR}${TO_BOAT}|(?:without|not) them${TO_BOAT}|${THE_FOUR} (?:are to |will |shall |must )?(?:stay|stays|remain)${ON_SHIP.replace(/\+$/, "*")}|(?:take|get|bring|have|fetch) ${THE_FOUR} (?:back )?(?:out|up|back)(?: (?:again|on deck|aboard|now))*)$`);
 const ALL_BOATS = Object.keys(BOAT_WORDS).sort((a, b) => b.length - a.length).join("|");
 const MAN_ALONE = new RegExp(`^(?:load|man|ready|prepare|fill|get ready|get|put|have|hoist out|lower|launch)(?: up)? (${ALL_BOATS}|boat)(?: (?:in|in to|into|water|ready|out|over|side|manned|loaded))*$`);
 const SEND_ALONE = new RegExp(`^(?:send|have|get|order|let|take) (?:in )?(${ALL_BOATS}|boat|her)(?: (?:in|ashore|to|go|off|away|now|ahead|early|beach|shore|cove|and|wait|for|soldiers|men|royalists|them|there))*$`);
 
 /** "Send the cutter in without the passengers", "load her with her crew only", "keep the passengers aboard". */
 function readCrewAlone(said: string): DeckIntent | null {
-  if (KEEP_FOUR.test(said)) return { kind: "embark", boat: "first-cutter", crew: true };
+  if (KEEP_FOUR.test(said)) return { kind: "embark", boat: "first-cutter", stay: true };
   const m = CREW_ALONE.exec(said);
   if (!m) return null;
   const rest = said.slice(0, m.index).trim(), man = MAN_ALONE.exec(rest), send = SEND_ALONE.exec(rest);
   if (man) return { kind: "embark", boat: BOAT_WORDS[man[1]!] ?? "first-cutter", crew: true };
   return send ? { kind: "take-off", boat: BOAT_WORDS[send[1]!] ?? "first-cutter", party: "soldiers", without: true } : null;
+}
+
+/** The four and the soldiers both to be thought of: an order that speaks of the four by any word, or of "them" that are to be put into a boat or landed out of one, is marked as theirs. One that speaks of a boat alone is not. */
+function fourMeant(read: DeckIntent, said: string, ctx: ParseContext): DeckIntent {
+  if (!ctx.soldiers || (read.kind !== "land" && read.kind !== "embark") || read.party || (read.kind === "embark" && (read.crew || read.stay))) return read;
+  return /\b(?:them|count|gentlemen|guests|everyone|people|men|4)\b/.test(said) ? { ...read, party: "passengers" } : read;
 }
 
 function readLanding(said: string, service?: "land" | "take-off"): DeckIntent | null {
@@ -2016,7 +2026,9 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   // So "send the boat", "send the passengers", with nowhere else for a boat to go.
   // "Send the passengers in the cutter" is to send them in, in her; it is "into" her that they get down.
   const downInto = ctx.service === "take-off" || (/^send .* in (?!to )/.test(said) && !/\binto\b/.test(said)) ? null : INTO_BOAT.exec(said);
-  if (downInto && (ctx.service || /passenger|guest|party|friend/.test(downInto[1]!))) return { kind: "embark", boat: BOAT_WORDS[downInto[2]!] ?? "first-cutter", ...PARTY_SAID(downInto[1]!) };
+  // "Put them into her": the boat he is asked of, or that lies there.
+  if (ctx.soldiers && ctx.service !== "take-off" && new RegExp(`^(?:put|get|have|send|load|let|take|bring) (?:${THE_FOUR}|them) (?:go |climb |get )?(?:down )?(?:in|into|in to|aboard) (?:her|it)(?: now)?$`).test(said)) return { kind: "embark", boat: "first-cutter", party: "passengers" };
+  if (downInto && (ctx.service || /passenger|guest|party|friend/.test(downInto[1]!))) return fourMeant({ kind: "embark", boat: BOAT_WORDS[downInto[2]!] ?? "first-cutter", ...PARTY_SAID(downInto[1]!) }, said, ctx);
   if (ctx.service && SERVICE_BOAT.test(said)) return { kind: ctx.service, boat: BOAT_WORDS[SERVICE_BOAT.exec(said)![1] ?? ""] ?? "first-cutter" };
   // The people ashore to be taken off (T218): "send the boat to get them", "fetch the passengers", "go and get them", "bring them aboard".
   if (ctx.service === "take-off" && FETCH_THEM.test(said)) return { kind: "take-off", boat: BOAT_WORDS[FETCH_THEM.exec(said)![1] ?? ""] ?? "first-cutter" };
@@ -2028,7 +2040,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   // "Answer" with the light in sight, and at the capstan "heave".
   if (ctx.service && /^(?:answer|reply|signal|show (?:a |one |our )?(?:single )?(?:light|lantern)|answer (?:their|them|their signal|friends))$/.test(said)) return { kind: "show-light", count: 1 };
   const landed = readLanding(said, ctx.service);
-  if (landed) return landed;
+  if (landed) return fourMeant(landed, said, ctx);
   const towed = boatIn(towSaid(said), TOW_BOAT_FRAMES);
   if (towed) return { kind: "hoist", way: "out", boat: towed, tow: true };
   const tow = readTow(said, ctx);
@@ -2791,8 +2803,16 @@ export function stormValues(clause: string, ctx: ParseContext): DeckIntent {
     ...(destroy ? { work: "destroy" as const } : {}), ...(men ? { royalists: men.of } : {}) };
 }
 
+/**
+ * The cutter said by name in an order to land, to take off or to put people into a boat: marked so, for the cutter is the boat meant when none is named too, and then another may be
+ * put in her place (T305; boats.ts, `boatMeant`).
+ */
+export const cutterNamed = <T extends { kind: string; boat?: string }>(i: T, words: string): T =>
+  (i.kind === "land" || i.kind === "take-off" || i.kind === "embark") && i.boat === "first-cutter" && /\bcutter\b/.test(words) ? { ...i, named: true } : i;
+
 /** A party landed or taken off: the lexicon's reading, else the boat named (the cutter by default). */
-export function landingValues(kind: "land" | "take-off", clause: string, ctx: ParseContext): DeckIntent {
+export const landingValues = (kind: "land" | "take-off", clause: string, ctx: ParseContext): DeckIntent => cutterNamed(landingRead(kind, clause, ctx), clause);
+function landingRead(kind: "land" | "take-off", clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs(kind, clause, ctx);
   if (lexed) return lexed;
   // The party and the cove by their words (the live run of 2026-12-19): guests or gentlemen are the passengers; the
@@ -2808,15 +2828,18 @@ export function landingValues(kind: "land" | "take-off", clause: string, ctx: Pa
 const FOUR_STAY = /\b(?:without|leaving|not) (?:the |our |any )?(?:passengers|guests|gentlemen|party)\b|\b(?:passengers|guests|gentlemen|party) (?:are to |is to |to |will |shall |must )?(?:stay|remain|wait|keep)\b/;
 
 /** People put down into a boat alongside or brought up out of her: the lexicon's reading, else the boat, who they are, and whether it is out of her. */
-export function embarkValues(clause: string, ctx: ParseContext): DeckIntent {
+export const embarkValues = (clause: string, ctx: ParseContext): DeckIntent => cutterNamed(embarkRead(clause, ctx), clause);
+function embarkRead(clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs("embark", clause, ctx);
   if (lexed) return lexed;
   const boat = findBoat(clause) ?? "first-cutter";
+  // "I won't have the count and his people in any boat yet": of the four, and a no.
+  if (ctx.soldiers && partyIn(clause).party && /\b(?:not|no|never|none|don't|won't|keep|stay|stays|remain|without)\b/.test(clause)) return { kind: "embark", boat: "first-cutter", stay: true };
   if (/\b(?:up|out|back|off|clear) (?:of|from|aboard|on board|on deck)\b|\b(?:off|remove|unload|disembark|clear)\b/.test(clause)) return { kind: "embark", boat, ...partyIn(clause), out: true };
   if (/\b(?:only|just|alone|but|besides|except)\b.*\b(?:crew|hands|oarsmen|seamen|sailors)\b|\b(?:crew|hands|oarsmen|seamen|sailors)\b.*\b(?:only|alone)\b/.test(clause)) return { kind: "embark", boat, crew: true };
   return { kind: "embark", boat, ...partyIn(clause) };
 }
-const partyIn = (clause: string): { party?: string } => (/\b(?:passengers|guests|gentlemen|lady|agents|visitors)\b/.test(clause) ? { party: "passengers" } : /\bparty\b/.test(clause) ? { party: "party" } : {});
+const partyIn = (clause: string): { party?: string } => (/\b(?:passengers|guests|gentlemen|lady|agents|visitors|count)\b/.test(clause) ? { party: "passengers" } : /\bparty\b/.test(clause) ? { party: "party" } : {});
 
 /** The carronade in a boat's bow, or out of her: null when no boat is named, for the ship's own guns are carronades. */
 export function boatGunValues(clause: string, ctx: ParseContext): DeckIntent | null {

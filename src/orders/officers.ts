@@ -14,6 +14,7 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
+import { ropesOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import { sandChecks } from "./channel-sand.ts";
 import { hisAffair, sternChecks } from "./shift-berth.ts";
@@ -99,7 +100,7 @@ import { standInChecks } from "./stand-in-offer.ts";
 import { callChecks } from "./call-offer.ts";
 import { boatsReadyChecks } from "./boats-ready.ts";
 import { launchChecks } from "./launch-offer.ts";
-import { seatsChecks } from "./seats.ts";
+import { idleChecks, seatsChecks } from "./seats.ts";
 import { fourNextChecks } from "./before-light.ts";
 import { closesAgain } from "./dodge.ts";
 import { offing, pilotageChecks, standingInUnsure } from "./pilotage.ts";
@@ -537,12 +538,12 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Nor laid aback to stop her, nor with every sail spilled by order: she is slowed on purpose.
   // Nor waiting to let go an anchor as soon as its cable is bent, or for a slipped cable's end (T247): sail made would carry her off it.
   const stopped = !!ours(world).stopping || !!aimAbout(world, ANCHORS) || tackleOf(ours(world)).some((a) => a.work?.kind === "recover") || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
-  const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning")
+  const boatsOut = !!ours(world).boats.work || ropesOf(ours(world)).length > 0 || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning")
     || !!world.kept?.some((a) => a.want === "alongside"); // recalled, and not yet answering (T247): more sail would take us from her
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast || upInTheWind(ours(world)) ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...(upInTheWind(ours(world)) ? [] : ironsChecks(world)), ...boatChecks(world), ...surfChecks(world), ...goneChecks(world), ...answerChecks(world), ...lightsChecks(world),
-    ...sternChecks(world), ...broadsideChecks(world), ...letGoChecks(world), ...sailAtAnchorChecks(world), ...paceChecks(world), ...waypointChecks(world), ...courseAgainChecks(world), ...guideChecks(world), ...boatsReadyChecks(world), ...launchChecks(world), ...seatsChecks(world), ...fourNextChecks(world), ...sandChecks(world), ...outsideChecks(world), ...setChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast || upInTheWind(ours(world)) ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...sternChecks(world), ...broadsideChecks(world), ...letGoChecks(world), ...sailAtAnchorChecks(world), ...paceChecks(world), ...waypointChecks(world), ...courseAgainChecks(world), ...guideChecks(world), ...boatsReadyChecks(world), ...launchChecks(world), ...seatsChecks(world), ...idleChecks(world), ...fourNextChecks(world), ...sandChecks(world), ...outsideChecks(world), ...setChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast || upInTheWind(ours(world)) ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !hisAffair(world, f.kind)) // her berth being shifted
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
@@ -1069,7 +1070,7 @@ export function offerQuartersToFire(world: World, then?: { how: "as-they-bear" |
 /** The ship's way no longer keeps a boat from coming alongside: she is heaving to or hove to, the way is off her, or the boat has our line. */
 function wayNoMatter(world: World): boolean {
   const me = ours(world);
-  return lyingFast(me) || me.crew.manoeuvre?.kind === "heave-to" || Math.abs(toKnots(me.ship.u)) <= hooksOnAt(world) + ABOUT || !!me.boatRope;
+  return lyingFast(me) || me.crew.manoeuvre?.kind === "heave-to" || Math.abs(toKnots(me.ship.u)) <= hooksOnAt(world) + ABOUT || ropesOf(me).length > 0;
 }
 
 /** A boat is being hoisted in and the hands have not yet hooked on. */

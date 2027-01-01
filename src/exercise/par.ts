@@ -4,6 +4,7 @@
  * plan, from the same start, in the same wind. That is the normal way of sailing it; a trial may
  * have a smart way as well, which beats it (ways.ts, docs/design/the-smart-way.md).
  */
+import { ropeOf } from "../orders/berths.ts";
 import * as Maths from "../core/maths.ts";
 import { comeTo } from "../orders/anchors.ts";
 import { boardersAway, grapple } from "../orders/grapnels.ts";
@@ -197,10 +198,10 @@ export function leadingOrders(w: World): void {
   if (stage !== "afloat" || !boat) return;
   if (!boat.officer) {
     if (p.awayT === null) awayBoat(w, id);
-    else if (boatInPlace(w) === id) hoistIn(w, id);
+    else if (boatInPlace(w, id)) hoistIn(w, id);
   } else if (duty === "leading") {
     const keeping = me.crew.station || me.order?.spec.kind === "keep-station" || me.sailOrder?.spec.kind === "keep-station";
-    if (!keeping && me.boatRope?.vessel !== id) issueOrder(w, { kind: "keep-station", target: id, name: `the ${boatName(me.cls, id)}`, mode: "station", at: { astern: LEAD_ASTERN } });
+    if (!keeping && !ropeOf(me, id)) issueOrder(w, { kind: "keep-station", target: id, name: `the ${boatName(me.cls, id)}`, mode: "station", at: { astern: LEAD_ASTERN } });
   } else if (duty === "lying-to") {
     // She lies to at the end of her course: heave to where we are, and when the ship is hove to, recall her. A boat
     // cannot come alongside a ship with way on her (recalled sooner she stands off, and has run foul of the bow

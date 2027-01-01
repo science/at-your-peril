@@ -216,7 +216,7 @@ describe("other orders that wait their turn at the tackles", () => {
       world(s).lanterns![0]!.answered = world(s).t;
       say(s, line);
       expect(say(s, "land the passengers at the cove"), line).toMatch(/I'll hoist out the cutter/);
-      expect(boats(s).landAfter, line).toMatchObject({ boat: CUTTER });
+      expect(boats(s).landAfter, line).toMatchObject([{ boat: CUTTER }]);
     }
   }, 60_000);
 

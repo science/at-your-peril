@@ -5,6 +5,7 @@
  * A1: the state of each anchor, kept on the vessel from the first time it is asked for. At sea every anchor
  * is stowed and every cable unbent (Lever: the bower cables are bent "when Land is expected to be made").
  */
+import { inPlace, ropeOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import { rocky, bottomAt, chartDangers, chartSays, chartedDepth, coastPoint, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
@@ -1510,7 +1511,7 @@ export function launchNow(world: World, v: Vessel): "free" | LaunchWhy | "too mu
   if (id === null) return null;
   if (!st || st.stage === "stove") return "no boat";
   const afloat = boatVessel(world, id), o = boatOfficerOf(afloat);
-  if (afloat) return o?.duty === "in-tow" && o.towedBy === v.id ? "boat astern" : o || v.boatRope?.vessel !== id ? "boat away" : "free";
+  if (afloat) return o?.duty === "in-tow" && o.towedBy === v.id ? "boat astern" : o || !ropeOf(v, id) ? "boat away" : "free";
   const w = v.boats.work, turn = waitsFor(v.boats, id);
   if ((w?.boat === id && w.kind === "hoist-out") || (turn && !turn.clear)) return "free";
   if (tooMuchSeaToHoist(toKnots(world.wind.meanSpeed))) return "too much sea";
@@ -1552,7 +1553,7 @@ function launchLayOut(world: World, v: Vessel, a: AnchorState, w: LayOutWork): P
     return null;
   }
   if (o) return "aboard"; // sent away on other work before she took it
-  if (v.boatRope?.vessel !== id || v.boatRope.to) return null;
+  if (!inPlace(v, id)) return null;
   startLayingOut(world, v, boat, a.id, w.to, BOWERS.includes(a.id) ? LAY_OUT.slung.pull : LAY_OUT.launch.pull);
   w.started = true;
   w.last = here;

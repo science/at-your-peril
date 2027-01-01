@@ -97,6 +97,7 @@ function sameIntent(a: Intent, b: Intent): boolean {
   const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
   for (const k of keys) {
     const u = x[k], v = y[k];
+    if (k === "named" && v === undefined) continue; // the boat was named in the line: what that changes is named-boat.test.ts's
     if (typeof u === "number" && typeof v === "number") { if (!close(u, v)) return false; continue; }
     if (u && v && typeof u === "object") { if (JSON.stringify(u, num) !== JSON.stringify(v, num)) return false; continue; }
     if (u !== v) return false;

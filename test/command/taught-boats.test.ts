@@ -19,10 +19,10 @@ const read = (line: string, verb: Verb, question = 0.01) => {
 
 describe("the verbs of the boats", () => {
   it.each<[string, Verb, unknown]>([
-    ["see our guests down over the side and settled in the cutter", "embark", { kind: "embark", boat: "first-cutter", party: "passengers" }],
-    ["see the gentlemen up out of the cutter again", "embark", { kind: "embark", boat: "first-cutter", party: "passengers", out: true }],
+    ["see our guests down over the side and settled in the cutter", "embark", { kind: "embark", boat: "first-cutter", party: "passengers", named: true }],
+    ["see the gentlemen up out of the cutter again", "embark", { kind: "embark", boat: "first-cutter", party: "passengers", out: true, named: true }],
     ["her own people are to get down into the launch, and nobody besides the crew", "embark", { kind: "embark", boat: "launch", crew: true }],
-    ["the cutter is to pull for the beach now and our passengers stay behind", "take_off_party", { kind: "take-off", boat: "first-cutter", party: "soldiers", without: true }],
+    ["the cutter is to pull for the beach now and our passengers stay behind", "take_off_party", { kind: "take-off", boat: "first-cutter", party: "soldiers", without: true, named: true }],
     ["I want that twelve-pounder in the launch before she goes", "boat_gun", { kind: "boat-gun", boat: "launch" }],
     ["get that gun out of the launch, she'll want the room", "boat_gun", { kind: "boat-gun", boat: "launch", out: true }],
     ["those who can still stand and hold a musket are to have the next boat", "sound_men_first", { kind: "sound-first" }],

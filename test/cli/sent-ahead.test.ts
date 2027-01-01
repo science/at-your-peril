@@ -60,7 +60,7 @@ describe("the jolly boat sent in ahead of the soldiers", () => {
 describe("the cutter told of the soldiers before they are down", () => {
   it("with the four in her, she waits on the sand and brings back a load of them", () => {
     const { s, w } = start();
-    say(s, "send the cutter ashore");
+    say(s, "send the passengers in the cutter");
     expect(say(s, "send both boats for the soldiers")).toMatch(/cutter has the four to land first, sir\. When they're out of her she'll wait on the sand, and take in the first thirteen.*jolly boat for the soldiers, aye aye/s);
     until(s, () => (boatOfficerOf(cutter(w))?.landing?.load ?? 0) > 0, 50);
     expect(four(w).where).toBe("ashore");
@@ -70,9 +70,9 @@ describe("the cutter told of the soldiers before they are down", () => {
   it("with the four gone in another boat, she lies off the beach for them, afloat, and runs in when they come", () => {
     const { s, w } = start();
     // They land and nobody meets them: it is twenty minutes before the men are down.
-    say(s, "send the cutter ashore"); until(s, () => four(w).where === "boat", 15);
+    say(s, "send the passengers in the cutter"); until(s, () => four(w).where === "boat", 15);
     const w2 = w; until(s, () => four(w2).where === "ashore", 40); until(s, () => cutter(w2)?.officer === null && !!cutter(w2), 25);
-    const p = soldiers(w2); delete p.place; p.ferried!.downAt = w2.t + 1500; delete p.ferried!.boat; delete p.ferried!.emptied; delete p.ferried!.load; p.ferried!.aboard = 0;
+    const p = soldiers(w2); delete p.place; p.ferried!.downAt = w2.t + 1500; delete p.ferried!.boat; delete p.ferried!.sides; p.ferried!.aboard = 0;
     expect(say(s, "send the cutter for the soldiers")).toMatch(/The four are ashore, and the men are coming down: Mr Lisle will lie off the beach, and take the first of them/);
     until(s, () => !!boatOfficerOf(cutter(w2))?.landing?.early, 15);
     expect(say(s, "where is the cutter?")).toMatch(/lying off the beach till the soldiers come down/);
@@ -84,20 +84,20 @@ describe("the cutter told of the soldiers before they are down", () => {
 describe("a boat called back with the four in her", () => {
   it("brings them back, and goes again with them at once when she is sent", () => {
     const { s, w } = start();
-    say(s, "send the cutter ashore"); until(s, () => four(w).where === "boat", 20); say(s, "wait 2");
+    say(s, "send the passengers in the cutter"); until(s, () => four(w).where === "boat", 20); say(s, "wait 2");
     say(s, "recall the cutter");
     say(s, "wait 0.5");
-    expect(say(s, "send the cutter ashore")).toMatch(/coming back to us with the passengers in her, sir, as you ordered\. She'll go in again with them as soon as she has been alongside/);
+    expect(say(s, "send the passengers in the cutter")).toMatch(/coming back to us with the passengers in her, sir, as you ordered\. She'll go in again with them as soon as she has been alongside/);
     until(s, () => four(w).where === "ashore", 40);
   }, 120_000);
 
   it("they sit in her alongside till the captain's word", () => {
     const { s, w } = start();
-    say(s, "send the cutter ashore"); until(s, () => four(w).where === "boat", 20); say(s, "wait 2");
+    say(s, "send the passengers in the cutter"); until(s, () => four(w).where === "boat", 20); say(s, "wait 2");
     say(s, "recall the cutter");
     const said = until(s, () => four(w).where === "ship", 15);
     expect(said).toMatch(/has brought the passengers back, all four, as you ordered\. They're sitting in her yet/);
-    expect(say(s, "send the cutter ashore")).toMatch(/The four are in her, and she's shoving off now/);
+    expect(say(s, "send the passengers in the cutter")).toMatch(/The four are in her, and she's shoving off now/);
     until(s, () => four(w).where === "ashore", 30);
   }, 120_000);
 });

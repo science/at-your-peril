@@ -4,6 +4,7 @@
  * pass is reckoned from that guess and from the way she is drawing. Whether she has seen us they can only judge by what
  * she does.
  */
+import { ropeOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import { bearingTo } from "../core/relative.ts";
 import { norm180, norm360 } from "../core/angles.ts";
@@ -158,7 +159,7 @@ function watchHer(world: World): GameEvent[] {
   const tell = (significance: 1 | 2 | 3, who: string, data: Record<string, unknown>) => events.push({ t, type: "NightPatrol", significance, data: { who, ...data } });
   shiftWarning(world, w, tell);
   const back = world.ships.find((b) => b.officer?.kind === "boat" && b.officer.duty === "returning"), kb = back && knownOf(me, back.id);
-  if (back && kb && (kb.deck || kb.masthead) && !w.boatSeen && me.boatRope?.vessel !== back.id) { w.boatSeen = true; tell(2, "officer-of-the-watch", { what: "boat-seen", rel: relOf(world, back.ship), name: back.ship.name }); }
+  if (back && kb && (kb.deck || kb.masthead) && !w.boatSeen && !ropeOf(me, back.id)) { w.boatSeen = true; tell(2, "officer-of-the-watch", { what: "boat-seen", rel: relOf(world, back.ship), name: back.ship.name }); }
   if (!boatOut(world)) { delete w.boatLight; delete w.lightAsked; }
   if (!v) return events;
   const target = vesselTarget(v), s = [seeing(world, me, "deck", target), seeing(world, me, "masthead", target)];
@@ -243,13 +244,13 @@ function watchHer(world: World): GameEvent[] {
 /** Our boat out on the night's errand, and not back on her rope alongside: three lights would tell her something. */
 function boatOut(world: World): boolean {
   const b = errandBoat(world);
-  return !!b && ours(world).boatRope?.vessel !== b.id;
+  return !!b && !ropeOf(ours(world), b.id);
 }
 
 /** Where the boat will look for the ship, and how it lies from her (m); the berth nearest to it, to be made for. Null with no boat away on a night errand. */
 export function boatsHome(world: World): { name: string; dx: number; dy: number; off: number; berth?: string } | null {
   const me = ours(world), b = world.ships.find((v) => v.officer?.kind === "boat" && v.officer.night), o = b?.officer;
-  if (!b || o?.kind !== "boat" || me.boatRope?.vessel === b.id || (o.wrecked !== undefined && o.wreckTold !== undefined)) return null;
+  if (!b || o?.kind !== "boat" || ropeOf(me, b.id) || (o.wrecked !== undefined && o.wreckTold !== undefined)) return null;
   const home = o.night!.home, dx = home.x - me.ship.x, dy = home.y - me.ship.y, away = (p: { x: number; y: number }) => Maths.hypot(p.x - home.x, p.y - home.y);
   const berth = [...(world.patrol?.berths ?? [])].sort((p, q) => away(p) - away(q))[0];
   return { name: b.ship.name, dx, dy, off: Maths.hypot(dx, dy), ...(berth && away(berth) < BY_BERTH ? { berth: berth.name } : {}) };

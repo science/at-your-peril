@@ -6,6 +6,7 @@
  * The frame is a contract. Viewers and recordings depend on it, not on World, so it is versioned
  * and only grows by adding fields.
  */
+import { inPlace, ropeOf } from "../orders/berths.ts";
 import * as Maths from "../core/maths.ts";
 import { partiesDoing } from "../orders/boarding.ts";
 import { hurtThere } from "../orders/hurt-first.ts";
@@ -1204,8 +1205,8 @@ function boatFrames(world: World, v: Vessel): BoatFrame[] {
     const o = boatOfficerOf(world.ships.find((x) => x.id === id)), duty = o?.duty;
     return {
       id, name: boatName(v.cls, id), stage: b.stage,
-      ...(v.boatRope?.vessel === id && !v.boatRope.to ? { alongside: true as const } : {}),
-      ...(v.boatRope?.vessel === id && v.boatRope.to ? { hauling: true as const } : {}),
+      ...(inPlace(v, id) ? { alongside: true as const } : {}),
+      ...(ropeOf(v, id)?.to ? { hauling: true as const } : {}),
       ...(o?.duty === "in-tow" && o.towedBy === v.id ? { towed: true as const } : {}),
       ...(work?.boat === id ? { work: { kind: work.kind, stage: work.stage, left: work.left } } : {}),
       ...(duty ? { duty } : {}),

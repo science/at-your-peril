@@ -28,7 +28,9 @@ const BOTH = /\bboth\b|\bboats\b|\bcutter\b.*\bjolly\b|\bjolly\b.*\bcutter\b/, N
 const EVERY = /\ball (?:of )?(?:our )?boats\b/, LAUNCHES = /(?<=\S )launch\b/;
 /** The launch first if she is in the water, for she leaves the boat rope to the cutter; or else last, for she takes longest to get out. */
 function boatsIn(said: string, ctx: ParseContext): string[] {
-  const two = BOTH.test(said) ? ["cutter", "jolly boat"] : /\bjolly\b/.test(said) ? ["jolly boat"] : ["cutter"], every = EVERY.test(said) && (ctx.carries ?? ["launch"]).includes("launch");
+  const two = BOTH.test(said) ? ["cutter", "jolly boat"] : /\bjolly\b/.test(said) ? ["jolly boat"] : [/\bcutter\b/.test(said) ? "cutter" : "boat"], every = EVERY.test(said) && (ctx.carries ?? ["launch"]).includes("launch");
+  // "The boats", with no number said: the launch with them when she lies ready for it.
+  if (!every && ctx.launchReady && /\bboats\b/.test(said) && !/\b(?:both|2)\b/.test(said)) return ["launch", ...two];
   if (!every && !LAUNCHES.test(said)) return two;
   const rest = every ? ["cutter", "jolly boat"] : [...(/\bcutter\b/.test(said) ? ["cutter"] : []), ...(/\bjolly\b/.test(said) ? ["jolly boat"] : [])];
   return ctx.ours?.boats.includes("launch") ? ["launch", ...rest] : [...rest, "launch"];

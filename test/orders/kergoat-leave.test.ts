@@ -98,7 +98,7 @@ describe("the sound men first, or none", () => {
     s.dayEnded = true; expect(channelNight(s)).toMatchObject({ brought: 0, refused: true });
   }, 240_000);
 });
-const atRest = (w: World) => w.ships.every((v) => !boatOfficerOf(v)?.landing) && !ferried(w).jolly && !ferried(w).launch && ferried(w).emptied === undefined && ours(w) !== undefined;
+const atRest = (w: World) => w.ships.every((v) => !boatOfficerOf(v)?.landing) && !ferried(w).jolly && !ferried(w).launch && !ferried(w).sides && ours(w) !== undefined;
 
 describe("the captain thinks better of it", () => {
   it("a refusal said over again is no consent", () => {

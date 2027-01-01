@@ -3,6 +3,8 @@
  * and the first lieutenant's reminder of the next step when the captain has given no order for a while
  * (level-orders.ts gives it). Pure: reads the world, changes nothing.
  */
+import { ropesOf } from "./berths.ts";
+import { boatAlongside } from "./boats.ts";
 import * as Maths from "../core/maths.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
@@ -55,10 +57,10 @@ export function raidStep(world: World): LevelStep | null {
   if (world.raidDue) {
     if (world.t < world.raidDue.at) return { aim: "The party goes in after dark." };
     const boats = ours(world).boats, aim = "The party waits for a boat alongside.";
-    return ours(world).boatRope || boats.work ? { aim } : { aim, atOnce: true, remind: "The party's ready to go, sir, and there's no boat alongside for them. (hoist out the cutter)" };
+    return ropesOf(ours(world)).length || boats.work ? { aim } : { aim, atOnce: true, remind: "The party's ready to go, sir, and there's no boat alongside for them. (hoist out the cutter)" };
   }
   if (world.council) return { aim: "Settle the plan with the first lieutenant.", remind: "The plan's before you, sir: give me a number to change it, or \"carry on\" to send them." };
-  const me = ours(world), boat = me.boatRope?.vessel;
+  const me = ours(world), boat = boatAlongside(world);
   if (boat && me.boats.boats[boat]?.stage === "afloat") {
     return { aim: "Send the party: \"land the party\".", remind: "The boat's alongside, sir, and the party's ready to go down into her. (land the party to spike the battery)" };
   }

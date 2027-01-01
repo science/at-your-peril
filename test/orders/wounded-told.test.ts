@@ -27,7 +27,7 @@ describe("M. de Kergoat", () => {
     const { s, w } = down(); w.officers.silenced.push("jolly-offered");
     say(s, "send all the boats for the soldiers");
     execute(s, "autopause normal"); let all = "", stops = 0;
-    for (let i = 0; i < 40 && ferried(w).aboard < 41; i++) { const said = say(s, "wait 2"); all += said; if (/M\. de Kergoat comes up the side/.test(said)) { stops++; expect(ferried(w).aboard).toBe(0); expect(ferried(w).load ?? ferried(w).jolly?.load ?? ferried(w).launch?.load).toBeGreaterThan(0); all += say(s, AS_YOU_SEND); } }
+    for (let i = 0; i < 40 && ferried(w).aboard < 41; i++) { const said = say(s, "wait 2"); all += said; if (/M\. de Kergoat comes up the side/.test(said)) { stops++; expect(ferried(w).aboard).toBe(0); expect(Object.values(ferried(w).sides ?? {})[0]?.load ?? ferried(w).jolly?.load ?? ferried(w).launch?.load).toBeGreaterThan(0); all += say(s, AS_YOU_SEND); } }
     expect(stops).toBe(1);
     expect(all).toMatch(/beg your pardon, Captain.*a hundred and twenty sound men.*that was true.*a column.*a hundred and eighty.*a hundred and twenty of us are hurt or sick.*sixty.*an army surgeon, and three sisters.*the hurt first.*in your next boat.*midnight/is);
     expect(all).not.toMatch(/lieutenant.*: M\. de Kergoat comes/i);

@@ -329,7 +329,7 @@ const FETCHED: readonly Row[] = [
 const SENT: readonly Row[] = [
   [new RegExp(`^(?:send|get|take|put|row|run)(?: out| off| in| away)? (?:a |our )?${BOAT}(?: (?:out|off|away|over|back|in|ashore|close|1st|first|again|on beach|on shore|to beach|to shore|to cove))+$|^send(?: out| off| in| away) (?:a |our )?${BOAT}$|^send a ${BOAT}$|^(?:beach|land) ${BOAT}$`), (all, a, b, c, d) => (/^(?:get|put|take) .*(?:out|over|back|in)$|^take\b.* (?:off|away)$/.test(all!) && !/^take .* to /.test(all!) ? null : `send the ${boatNamed(a || b || c || d!)} in`)],
   [/^send (?:it|her)(?: (?:in|out|ashore|now|off|away|back|again))*$/, "send the cutter in"],
-  [new RegExp(`^send (?:in )?${LISLE}(?: (?:in|ashore|off|away|with (?:them|passengers)|in (?:cutter|boat)))*$|^(?:let|have) (?:${LISLE}|${BOAT}) (?:to )?(?:take (?:them|passengers|cutter|boat) in|go in|go ashore)$|^(?:tell|signal|order) ${BOAT} to (?:go in|go ashore|land|land them|try again)(?: again)?$`), "send the cutter in"],
+  [new RegExp(`^send (?:in )?${LISLE}(?: (?:in|ashore|off|away|with (?:them|passengers)|in (?:cutter|boat)))*$|^(?:let|have) (?:${LISLE}|${BOAT}) (?:to )?(?:take (?:them|passengers|cutter|boat) in|go in|go ashore)$|^(?:tell|signal|order) ${BOAT} to (?:go in|go ashore|land|land them|try again)(?: again)?$`), (all) => `send the ${boatNamed(new RegExp(BOAT).exec(all!)?.[1] ?? "cutter")} in`],
   [new RegExp(`^send (?:small|little) boat(?: in| ashore)?$`), "send the jolly boat in"],
   [new RegExp(`^send (?:big|large|bigger) boat(?: in| ashore)?$`), "send the cutter in"],
 ];
@@ -497,8 +497,11 @@ const BOATS_FOR = new RegExp(`^send (?:both |all |our |in )*boats (?:(?:in|ashor
 const MEN_THERE = "(?:our )?(?:soldiers|royalists|frenchmen|men)(?: (?:off|back|aboard|on beach))*";
 const FOR_SOLDIERS = new RegExp(`^(?:(?:send|put|get|use) )?all boats (?:(?:in|ashore|back|again|out|on|go|to) )*(?:for|to (?:get|fetch|bring off|bring back|take off|collect|pick up)|after) ${MEN_THERE}$|^(?:bring off|fetch|get|take off) ${MEN_THERE} (?:with|in|using) all boats$`);
 const ONE = "(?:launch|cutter|jolly boat)", NAMED_FOR = new RegExp(`^(?:(?:send|put|get|use) )?((?:${ONE} (?:and )?)*launch(?: (?:and )?${ONE})*) (?:(?:in|ashore|back|again|out|to work) )*(?:for|to (?:get|fetch|bring off|bring back|take off|collect|pick up)) ${MEN_THERE}$`);
-/** "Send all the boats in", bare. */
-const ALL_IN = /^(?:send|have|get|order|let) all boats(?: (?:go|in|ashore|to|at|beach|cove|shore|now|again|back))+$/;
+/** "Send all the boats", bare, or "in". */
+const ALL_IN = /^(?:send (?:in )?all boats|(?:send|have|get|order|let) all boats(?: (?:go|in|ashore|to|at|beach|cove|shore|now|again|back))+)$/;
+/** "Send the boats", with no number said: bare, or in; for the soldiers; and in again, which is for more of them. */
+const THE_BOATS_IN = /^send (?:in )?(?:our )?boats(?: (?:in|ashore|in again|again|to beach|in to beach))?$/, THE_BOATS_FOR = /^send (?:in )?(?:our )?boats(?: in| ashore)? (?:for|to (?:fetch|bring off|take off)) (soldiers|royalists)$/;
+const THE_BOATS_AGAIN = /^send (?:our )?boats (?:back )?(?:in|ashore|back)(?: again| once again| 1 more time| for more| for another load)+$/;
 const PULLING = ["first-cutter", "jolly-boat"];
 /** All that she has, the launch last: she takes longest to get out. */
 const EVERY = [...PULLING, "launch"];
@@ -507,13 +510,19 @@ const EVERY = [...PULLING, "launch"];
 export function boatsEach(clause: string, ctx: ParseContext): string[] | null {
   const said = plainWords(clause).replace(EVERY_BOAT, "all boats"), all = /\ball boats\b/.test(said), has = ctx.carries ?? EVERY, hers = EVERY.some((id) => has.includes(id)) ? EVERY.filter((id) => has.includes(id)) : PULLING;
   const name = (id: string) => (id === "jolly-boat" ? "jolly boat" : id === "launch" ? "launch" : "cutter");
-  // The launch first if she is in the water: she leaves the boat rope to the cutter, if she lies there.
-  const sends = !all || !hers.includes("launch") ? PULLING : ctx.ours?.boats.includes("launch") ? ["launch", ...PULLING] : hers;
+  const sendIn = (id: string) => (id === "launch" ? "send the launch in" : `send the ${name(id)}`); // "launch" alone is a word for putting a boat in the water
+  // "The boats", with no number said: the launch with them when she lies ready for it. On the booms she is left there, and he offers her once (launch-offer.ts).
+  const some = ctx.launchReady ? (ctx.berths ? EVERY : ["launch", ...PULLING]) : PULLING, channel = ctx.marks.some((m) => m.place && m.id === "entry"), men = THE_BOATS_FOR.exec(said);
+  if (men || (ctx.service && channel && THE_BOATS_AGAIN.test(said) && !THE_BOATS_IN.test(said))) return some.map((id) => `send the ${name(id)} for the ${men?.[1] ?? "soldiers"}`);
+  if (THE_BOATS_IN.test(said) && ctx.service && !ctx.raid) return some.map(sendIn); // off a battery they carry the party: the raid's own words
+  // The launch first if she is in the water: under way she leaves the one place at the side to the cutter, if she lies there.
+  const sends = !all || !hers.includes("launch") ? PULLING : ctx.ours?.boats.includes("launch") && !ctx.berths ? ["launch", ...PULLING] : hers;
   if (all && ctx.soldiers && FOR_SOLDIERS.test(said)) return sends.map((id) => `send the ${name(id)} for the soldiers`);
   const named = ctx.soldiers ? NAMED_FOR.exec(said) : null;
-  if (named) return (ctx.ours?.boats.includes("launch") ? ["launch", ...PULLING] : EVERY).filter((id) => named[1]!.includes(name(id))).map((id) => `send the ${name(id)} for the soldiers`);
-  if (ctx.service === "take-off" && BOATS_FOR.test(said)) return sends.map((id) => `send the ${name(id)} for them`);
-  if (ctx.soldiers && ALL_IN.test(said) && ctx.marks.some((m) => m.place && m.id === "entry")) return sends.map((id) => (id === "launch" ? "send the launch in" : `send the ${name(id)}`));
+  if (named) return (ctx.ours?.boats.includes("launch") && !ctx.berths ? ["launch", ...PULLING] : EVERY).filter((id) => named[1]!.includes(name(id))).map((id) => `send the ${name(id)} for the soldiers`);
+  if (ctx.service === "take-off" && BOATS_FOR.test(said)) return (all || /\b(?:both|2)\b/.test(said) ? sends : some).map((id) => `send the ${name(id)} for them`);
+  // Bare, with the four out of the ship, it is for the soldiers; before that, or with none to fetch, it is in to the beach.
+  if (ALL_IN.test(said) && ctx.service && !ctx.raid) return sends.map(ctx.soldiers && ctx.service === "take-off" && /boats$/.test(said) ? (id) => `send the ${name(id)} for the soldiers` : sendIn);
   const verb = TOGETHER.find(([re]) => re.test(said))?.[1];
   if (!verb) return null;
   // Recalled together, the jolly boat with them: the cutter was called back alone, and the other went on for the soldiers (T284).
@@ -522,13 +531,14 @@ export function boatsEach(clause: string, ctx: ParseContext): string[] | null {
   if (verb === "clear away") return (all ? hers : PULLING).map((id) => `clear away the ${name(id)}`);
   if (!afloat.length && /^(?:stow|secure) /.test(said)) return PULLING.map((id) => `secure the ${name(id)}`);
   if (verb === "tow") return (/\bboth\b/.test(said) ? PULLING : hers).map((id) => `tow the ${name(id)}`);
-  // Every one of them out: the cutter to lie alongside, and the others astern of her on their painters, for one lies at the boat rope.
+  // Every one of them out, and she not at anchor: the cutter to lie alongside, and the others astern of her on their painters, for there is one place at the side.
+  if (verb === "hoist out" && all && hers.length > 1 && ctx.berths) return hers.map((id) => `hoist out the ${name(id)}`);
   if (verb === "hoist out" && all && hers.length > 1) return hers.map((id, i) => (i ? `hoist out the ${name(id)} and tow her astern` : `hoist out the ${name(id)}`));
   if (!ctx.service && afloat.length < 2) return null;
   // The jolly boat is wanted besides the cutter only where there is work for both (the men on the pilot's beach).
   // Or where he says both (a newcomer's play, 2026-12-28: the cutter's order was answered, and nothing said of the other).
   const which = verb === "hoist out" ? (ctx.service === "take-off" || /\bboth\b/.test(said) ? PULLING : PULLING.slice(0, 1)) : afloat.length ? afloat : PULLING.slice(0, 1);
-  // In the pilot's channel there is one place on the boat rope: what a yes to the first lieutenant's own offer does (boats-ready.ts; T280, the user, 2026-12-29).
-  if (verb === "hoist out" && which.length > 1 && ctx.marks.some((m) => m.place && m.id === "spire")) return ["hoist out the jolly boat and tow her astern", "hoist out the cutter"];
+  // In the pilot's channel under way there is one place at the side: what a yes to the first lieutenant's own offer does (boats-ready.ts; T280, the user, 2026-12-29).
+  if (verb === "hoist out" && which.length > 1 && !ctx.berths && ctx.marks.some((m) => m.place && m.id === "spire")) return ["hoist out the jolly boat and tow her astern", "hoist out the cutter"];
   return which.map((id) => `${verb} the ${name(id)}`);
 }

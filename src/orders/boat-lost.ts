@@ -6,6 +6,7 @@
  *
  * ESTIMATES: a boat striking, and her people's cries, are heard half a mile over the water.
  */
+import { ropeOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
@@ -58,7 +59,7 @@ export function watchOverdue(world: World): Said[] {
   for (const v of world.ships) {
     const o = boatOfficerOf(v);
     if (!o || o.due === undefined || o.overdueTold !== undefined || o.wreckTold !== undefined || world.t < (o.overdueAt ?? o.due)) continue;
-    if (me.boatRope?.vessel === v.id) continue;
+    if (ropeOf(me, v.id)) continue;
     if (shipSees(world, me, vesselTarget(v))) continue; // late, but there she is (T246): no news to the captain
     o.overdueTold = world.t;
     said.push({ type: "BoatOverdue", significance: 3, data: { boat: v.id, name: boatName(me.cls, v.id), officer: boatOfficerName(me.cls, v.id), due: o.due } });

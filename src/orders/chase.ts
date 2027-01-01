@@ -8,6 +8,7 @@
  * the wind's eye. Far off, intercepting, he steers for where the two would meet; the leg cannot be
  * reached there, only when he is within a cable of her.
  */
+import { ropesOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
@@ -236,7 +237,7 @@ export function followChase(world: World, v: Vessel): GameEvent[] {
   const q = quarryOf(world, v, spec.target);
   if (!q) return [];
   const leg = chaseLeg(world, v, spec, q);
-  const round = roundVessels(world, v, leg.point, [spec.target, v.boatRope?.vessel], v.order!);
+  const round = roundVessels(world, v, leg.point, [spec.target, ...ropesOf(v).map((r) => r.vessel)], v.order!);
   route.legs[0] = round ? { kind: "reach", point: round, arrival: 0 } : leg;
   const out: GameEvent[] = spec.how === "rake" ? [] : chaseWords(world, v, spec, q);
   const order = v.order!;

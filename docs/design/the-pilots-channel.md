@@ -652,7 +652,7 @@ Found in agents' plays: a captain at anchor in the pool with half an hour before
 `src/orders/boats-ready.ts`, `test/orders/boats-ready.test.ts`), four minutes after the cable is veered: "We'll want both boats once their light's seen, sir, and they're at the davits yet. Shall I hoist them out now, and have them
 lie ready?" The master's question of her head comes first.
 
-- **A yes** lowers the jolly boat and veers her astern on her painter, and then hoists out the cutter to the boat rope, which has one place: seven minutes. With the cutter lying there already he asks for the jolly boat alone, and the cutter keeps her place.
+- **A yes** lowers the jolly boat and veers her astern on her painter, and then hoists out the cutter to the boat rope, which has one place: seven minutes. With the cutter lying there already he asks for the jolly boat alone, and the cutter keeps her place. (Since 2026-12-31, at anchor, both lie alongside, one on each side: `berths.md`. Under way it is as written here.)
 - **"Hoist out both boats"** does the same as the yes (T280; the user, 2026-12-29). It used to leave the jolly boat at the davits.
 - **A no,** or the captain's own order for the jolly boat, ends it. It is not made once the light has been seen or the captain has said that he is to be called for it, nor with the passengers landed.
 - **The jolly boat in the water is away in two minutes,** to the beach or to the bar, for she has only to be hauled up and manned. Before, she was lowered over again, in four (`fromTheWater`, `ferry.ts`).

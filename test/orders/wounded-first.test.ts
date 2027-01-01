@@ -28,8 +28,8 @@ describe("who is on the beach", () => {
     const { s, w } = down(), p = soldiersOf(w)!;
     expect(p.count).toBe(120); expect(FOUND).toEqual({ count: 180, hurt: 120 }); expect(ferried(w).unknown).toEqual(FOUND); expect(hurtThere(w)).toBe(120);
     say(s, "bring off the soldiers");
-    until(s, () => ferried(w).load !== undefined, 40);
-    expect(p.count).toBe(180); expect(ferried(w)).toMatchObject({ hurt: 120, load: 13, loadHurt: 13 }); expect(ferried(w).unknown).toBeUndefined();
+    until(s, () => ferried(w).sides !== undefined, 40);
+    expect(p.count).toBe(180); expect(ferried(w)).toMatchObject({ hurt: 120, sides: { "first-cutter": { load: 13, hurt: 13 } } }); expect(ferried(w).unknown).toBeUndefined();
     until(s, () => ferried(w).aboard === 13, 20);
     expect(ferried(w).hurtAboard).toBe(13); expect(ferryLeft(w)).toBe(167);
   }, 120_000);

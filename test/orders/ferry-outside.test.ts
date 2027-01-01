@@ -108,7 +108,7 @@ describe("on the falling tide", () => {
   });
   it("under orders for the soldiers when she comes back too late for the water, the cutter is kept alongside, and he says why", () => {
     const s = outside(at(19, 27)), w = s.clock.world, f = soldiersOf(w)!.ferried!; say(s, "hoist out the cutter"); until(s, (x) => x.ships.some((v) => v.id === "first-cutter") && !ours(x).boats.work, 20);
-    f.boat = "first-cutter"; ours(w).boats.landAfter = { boat: "first-cutter", how: "take-off", party: soldiersOf(w)!.id, place: "cove" };
+    f.boat = "first-cutter"; ours(w).boats.landAfter = [{ boat: "first-cutter", how: "take-off", party: soldiersOf(w)!.id, place: "cove" }];
     const said = say(s, "wait 1"); expect(said).toMatch(/Mr Lisle can't go in for them again, sir: there's too little water.*kept the cutter alongside/); expect(f.boat).toBeUndefined();
     expect(boatOfficerOf(w.ships.find((v) => v.id === "first-cutter")!)).toBeFalsy();
   });

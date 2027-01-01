@@ -395,9 +395,12 @@ describe("the orders on deck", () => {
     expect(carryOutDeck(w, { kind: "land", boat: "first-cutter" })[0]).toMatch(/^First lieutenant: Land the passengers at the cove, aye aye/);
   });
 
-  it("says why not: the boat not in the water, nobody aboard to land, a place unknown", () => {
+  it("a boat named that is aboard yet is hoisted out for it, and is the one that goes", () => {
+    expect(carryOutDeck(offTheCove(), { kind: "land", boat: "jolly-boat", named: true })).toEqual([expect.stringMatching(/^First lieutenant: Land the passengers at the cove, aye aye, sir\. I'll hoist out the jolly boat: the master's mate will take them in/)]);
+  });
+
+  it("says why not: nobody aboard to land, a place unknown", () => {
     const w = offTheCove();
-    expect(carryOutDeck(w, { kind: "land", boat: "jolly-boat" })).toEqual(["First lieutenant: The jolly boat's on the booms, sir: she must be hoisted out first."]);
     expect(carryOutDeck(w, { kind: "land", boat: "first-cutter", place: "lighthouse" })).toEqual(["First lieutenant: I know of no landing place by that name, sir: there's the cove."]);
     passengers(w).where = "ashore";
     passengers(w).place = "cove";

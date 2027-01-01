@@ -12,9 +12,10 @@
 import * as Maths from "../core/maths.ts";
 import type { Said } from "./boat-officer.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
-import { LAUNCH } from "./boat-at-work.ts";
-import { boatInPlace, boatName, boatOfficerName, boatVessel, shoreBoat } from "./boats.ts";
-import { againForMen, JOLLY, shuttleOf, shuttles, soldiersOf, stepsUp, tooShoalFor, type Ferried } from "./ferry.ts";
+import { AT_WORK, LAUNCH } from "./boat-at-work.ts";
+import { boatName, boatOfficerName, boatVessel, shoreBoat } from "./boats.ts";
+import { dropLandAfter, laterOf, setLater } from "../crew/boats.ts";
+import { againForMen, comingUp, JOLLY, shuttleOf, shuttles, soldiersOf, stepsUp, tooShoalFor, type Ferried } from "./ferry.ts";
 import { outsideTheBar } from "./channel.ts";
 import { lightOn } from "./beach-seen.ts";
 import { ofKind } from "./findings.ts";
@@ -90,7 +91,7 @@ export function stepLeave(world: World): Said[] {
   if (!p || !f || !l || l.stage === "given" || p.where !== "ashore") return [];
   // Whoever is alongside sits in the boat: none of them has begun to climb.
   for (const id of shuttles(f)) { const b = shuttleOf(f, id)!; if (b.stage === "emptying" && b.load) b.until = world.t + stepsUp(world, b.load, b.hurt); }
-  if (f.load && f.emptied !== undefined) f.emptied = world.t + stepsUp(world, f.load, f.loadHurt);
+  for (const [, s] of comingUp(f)) if (s.load) s.until = world.t + stepsUp(world, s.load, s.hurt);
   if (l.stage === "refused" && l.ashore && !l.seen && lightOn(world) && !outsideTheBar(world)) { l.seen = true; return [story("leave-glass", 1)]; }
   if (l.stage === "refused" && l.word && l.off) return []; // a boat is going in with the captain's word, and is not to be called home
   if (l.stage === "refused") return l.off || world.t >= l.at + OARS_OUT ? takeThemBack(world, f, l) : [];
@@ -99,7 +100,7 @@ export function stepLeave(world: World): Said[] {
   if (!world.officers.inquiry) put(world, l);
   if (l.reminded || world.t < l.at + REMINDS) return [];
   l.reminded = true;
-  return [story("leave-waits", 3)];
+  return [story("leave-waits", 3, comingUp(f).length + shuttles(f).filter((id) => shuttleOf(f, id)!.stage === "emptying").length > 1 ? { boats: true } : {})];
 }
 
 function give(world: World, l: Leave): void { l.stage = "given"; l.at = world.t; delete l.word; unask(world); }
@@ -114,7 +115,9 @@ export function answerLeave(world: World, yes: boolean): LeaveAnswer {
   if (!again) { put(world, l); return "disputes"; }
   unask(world);
   const f = soldiersOf(world)!.ferried!, b = ours(world).boats;
-  if (b.landAfter?.how === "take-off") b.landAfter = null;
+  // No boat is to go for them, whichever had the order.
+  for (const land of [...(b.landAfter ?? [])]) if (land.how === "take-off") dropLandAfter(b, land.boat);
+  for (const id of AT_WORK) if (laterOf(b, id)?.then === "ashore") setLater(b, id);
   delete f.boat; delete f.stays; delete f.held; delete f.outside;
   return "ashore";
 }
@@ -122,12 +125,13 @@ export function answerLeave(world: World, yes: boolean): LeaveAnswer {
 /** Every boat with men in her goes back to the beach with them, he in the first; and those going in for more are called home. */
 function takeThemBack(world: World, f: Ferried, l: Leave): Said[] {
   const p = soldiersOf(world)!, me = ours(world), names: string[] = [];
-  const there = boatInPlace(world);
-  if (f.load && f.emptied !== undefined && there && sendToLand(world, "take-off", there, p.id, p.place!).ok) {
-    Object.assign(boatOfficerOf(boatVessel(world, there))!.landing!, { load: f.load, ...(f.loadHurt ? { hurt: f.loadHurt } : {}), back: "going" });
-    delete f.load; delete f.loadHurt; delete f.emptied; delete f.boat;
-    names.push(boatName(me.cls, there));
+  for (const [id, { load, hurt }] of comingUp(f)) {
+    if (!load || !sendToLand(world, "take-off", id, p.id, p.place!).ok) continue;
+    Object.assign(boatOfficerOf(boatVessel(world, id))!.landing!, { load, ...(hurt ? { hurt } : {}), back: "going" });
+    delete f.sides![id];
+    names.push(boatName(me.cls, id));
   }
+  if (!comingUp(f).length) delete f.sides;
   for (const id of shuttles(f)) {
     const b = shuttleOf(f, id)!;
     if (b.stage === "emptying" && b.load) { b.stage = "in"; b.back = "going"; delete b.until; delete b.flat; names.push(boatName(me.cls, id)); }

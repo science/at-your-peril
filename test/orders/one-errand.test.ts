@@ -3,6 +3,7 @@
  * (the user's play, 2026-12-29; src/orders/boat-errand.ts). With test/orders/order-table-boats.test.ts, which holds each order by itself.
  */
 import { describe, expect, it } from "vitest";
+import { landAfterOf, toHoistIn, toVeer } from "../../src/crew/boats.ts";
 import { jollyAt } from "../../src/orders/boat-errand.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { boatInPlace, boatsReport, boatVessel } from "../../src/orders/boats.ts";
@@ -20,9 +21,9 @@ type Errand = "hoist" | "tow" | "ashore" | "bar" | "out";
 function errands(w: World, id: string): Errand[] {
   const me = ours(w), b = me.boats, o = boatOfficerOf(boatVessel(w, id)), g = w.channel?.guide, j = id === "jolly-boat" ? jollyAt(w) : null, f = soldiers(w).ferried;
   const out = new Set<Errand>();
-  if ((b.work?.boat === id && b.work.kind === "hoist-in") || b.hoistWhenIn === id || (b.later?.boat === id && b.later.then === "stowed")) out.add("hoist");
-  if (b.towWhenIn === id || b.towOut === id || (b.later?.boat === id && b.later.then === "tow")) out.add("tow");
-  if (b.landAfter?.boat === id || seatedIn(w, id)?.sent || (b.later?.boat === id && b.later.then === "ashore") || (j === "soldiers" && !f!.jolly!.then) || (o?.landing && o.landing.stage !== "standing-out")) out.add("ashore");
+  if ((b.work?.boat === id && b.work.kind === "hoist-in") || toHoistIn(b).includes(id) || (b.later?.boat === id && b.later.then === "stowed")) out.add("hoist");
+  if (toVeer(b).includes(id) || b.towOut === id || (b.later?.boat === id && b.later.then === "tow")) out.add("tow");
+  if (landAfterOf(b, id) || seatedIn(w, id)?.sent || (b.later?.boat === id && b.later.then === "ashore") || (j === "soldiers" && !f!.jolly!.then) || (o?.landing && o.landing.stage !== "standing-out")) out.add("ashore");
   if ((j === "bar" && g!.stage !== "coming") || (j === "soldiers" && /lie|lead/.test(f!.jolly!.then ?? ""))) out.add("bar");
   return [...out];
 }
@@ -33,6 +34,7 @@ const ORDERS: Record<string, { say: (b: string) => string; want: Errand | null }
   "hoist in": { say: (b) => `hoist in the ${b}`, want: "hoist" },
   man: { say: (b) => `man the ${b}`, want: null },
   "send ashore": { say: (b) => `send the ${b} ashore`, want: "ashore" },
+  "send the four": { say: (b) => `send the passengers ashore in the ${b}`, want: "ashore" },
   bar: { say: () => "send the jolly boat to lie at the bar with a lantern", want: "bar" },
   belay: { say: (b) => `belay the ${b}`, want: null },
 };
@@ -40,7 +42,7 @@ const ORDERS: Record<string, { say: (b: string) => string; want: Errand | null }
 /** The jolly boat, the four gone in the cutter and the soldiers not yet down. */
 const once = (make: () => { s: Session; w: World }) => { const kept = keptWorld(() => make().w); return () => { const w = kept(); return { w, s: sessionOf(w) }; }; };
 const out = once(() => { const g = bothOut(at(16, 50)); lightAnswered(g.w); return g; });
-const gone = once(() => { const g = out(); say(g.s, "send the cutter ashore"); until(g.s, () => four(g.w).where === "boat", 15); say(g.s, "wait 1"); return g; });
+const gone = once(() => { const g = out(); say(g.s, "send the passengers in the cutter"); until(g.s, () => four(g.w).where === "boat", 15); say(g.s, "wait 1"); return g; });
 const alongside = once(() => { const g = gone(); say(g.s, "bring up the jolly boat"); until(g.s, () => boatInPlace(g.w) === "jolly-boat", 5); return g; });
 const then = (make: () => { s: Session; w: World }, line: string, wait = 0) => () => { const g = make(); say(g.s, line); if (wait) say(g.s, `wait ${wait}`); return g; };
 const aboard = once(() => { const g = alongside(); say(g.s, "hoist in the jolly boat"); until(g.s, () => !boatVessel(g.w, "jolly-boat") && !ours(g.w).boats.work, 10); return g; });
@@ -49,7 +51,7 @@ const JOLLY_STATES: Record<string, () => { s: Session; w: World }> = {
   "in tow": gone,
   alongside,
   "being hauled up": then(gone, "bring up the jolly boat"),
-  "waiting to be hauled up": () => { const g = out(); say(g.s, "send the cutter ashore"); say(g.s, "bring up the jolly boat"); return g; },
+  "waiting to be hauled up": () => { const g = out(); say(g.s, "send the passengers in the cutter"); say(g.s, "bring up the jolly boat"); return g; },
   "hooking on": then(alongside, "hoist in the jolly boat", 0.5),
   swinging: () => { const g = alongside(); say(g.s, "hoist in the jolly boat"); until(g.s, () => !boatVessel(g.w, "jolly-boat"), 6); return g; },
   "aboard at the davits": aboard,
@@ -63,7 +65,7 @@ const CUTTER_STATES: Record<string, () => { s: Session; w: World }> = {
   "being hoisted out": () => { const g = inPool(at(16, 50)); lightAnswered(g.w); say(g.s, "hoist out the cutter"); say(g.s, "wait 1"); return g; },
   alongside: out,
   "in tow": () => { const g = out(); say(g.s, "tow the cutter"); return g; },
-  "the four getting in": () => { const g = out(); say(g.s, "send the cutter ashore"); say(g.s, "wait 4"); return g; },
+  "the four getting in": () => { const g = out(); say(g.s, "send the passengers in the cutter"); say(g.s, "wait 4"); return g; },
   "the four sitting in her": () => { const g = bothOut(at(16, 40)); lightAnswered(g.w); say(g.s, "put the passengers in the cutter"); until(g.s, () => ours(g.w).boats.seats?.going === 0, 14); return g; },
   "hooking on": () => { const g = out(); say(g.s, "hoist in the cutter"); say(g.s, "wait 0.5"); return g; },
 };
@@ -99,8 +101,9 @@ function faults(id: string, name: string, state: string, make: () => { w: World 
 }
 
 describe("one errand for a boat, the last one ordered", () => {
-  it.each(Object.entries(JOLLY_STATES))("the jolly boat, the four gone in the cutter: %s", (state, make) => { expect(faults("jolly-boat", "jolly boat", state, make, Object.keys(ORDERS))).toEqual([]); }, 300_000);
-  it.each(Object.entries(CUTTER_STATES))("the cutter, before the four are gone: %s", (state, make) => { expect(faults("first-cutter", "cutter", state, make, Object.keys(ORDERS).filter((k) => k !== "bar"))).toEqual([]); }, 300_000);
+  it.each(Object.entries(JOLLY_STATES))("the jolly boat, the four gone in the cutter: %s", (state, make) => { expect(faults("jolly-boat", "jolly boat", state, make, Object.keys(ORDERS).filter((k) => k !== "send the four"))).toEqual([]); }, 300_000);
+  // Sent with the four named: with nothing said of them he asks first, and no errand is left till he is answered (four-asked.test.ts).
+  it.each(Object.entries(CUTTER_STATES))("the cutter, before the four are gone: %s", (state, make) => { expect(faults("first-cutter", "cutter", state, make, [...Object.keys(ORDERS).filter((k) => k !== "bar" && k !== "send ashore" && k !== "send the four"), "send the four"])).toEqual([]); }, 300_000);
 
   it.each(["hoist in", "tow", "bring up", "send ashore"])("left alone after it, the last order is what is done with the jolly boat: %s", (b) => {
     for (const state of ["in tow", "alongside", "hooking on", "aboard at the davits", "in for the soldiers"]) for (const a of ["hoist in", "send ashore"]) {

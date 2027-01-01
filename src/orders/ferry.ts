@@ -12,10 +12,11 @@
 import * as Maths from "../core/maths.ts";
 import { skyPlace } from "../core/sky.ts";
 import { barWater, BOAT_AHEAD, channelStage, outByLine, outsideTheBar } from "./channel.ts";
+import { waitsAstern } from "./berths.ts";
 import { gunSeats } from "./boat-guns.ts";
-import { boatInPlace, boatName, boatOfficerName, boatVessel, forgetErrand, hoistOutNext, hoistOutToTow, shoreBoat } from "./boats.ts";
+import { boatInPlace, boatName, boatOfficerName, boatVessel, forgetErrand, hoistOutNext, hoistOutToTow, shoreBoat, tacklesBusy } from "./boats.ts";
 import { tackleOf } from "./anchors.ts";
-import { boatWorkInHand, strikeOff, waitsFor } from "../crew/boats.ts";
+import { boatWorkInHand, dropLandAfter, landAfterOf, landsAfter, laterOf, setLandAfter, setLater, strikeOff, waitsFor } from "../crew/boats.ts";
 import { boatCrew, boatHolds } from "../ship/boat-holds.ts";
 import { boatOfficerOf, emptiesSlower, type Said } from "./boat-officer.ts";
 import { bearingTo } from "../core/relative.ts";
@@ -27,6 +28,7 @@ import { friendsGone } from "./lanterns.ts";
 import { onSand } from "./channel-sand.ts";
 import { LADEN, onErrand, PER_HEAD, placeOf, PULL_RECKONED, sendToLand, SHOVES_OFF, type Landing, type ShoreParty } from "./landing.ts";
 import { afloatAtWork, AT_WORK, awayAtWork, holdAtSand, JOLLY, LAUNCH, manAtSide, pullFor, pullHome, THERE } from "./boat-at-work.ts";
+import { aimAbout, ANCHORS } from "./kept.ts";
 import { ours, type World } from "./world.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import { byTheLine, onTheLine, PILOTS_FLAT } from "../coast/pilots-bay.ts";
@@ -39,6 +41,9 @@ import { inLaunch, haveThemUp, staysInHer } from "./launch-full.ts";
 import { backTold, cutterBack, howHeTookIt, nobodyUp, OVER_MUD, putBack, stepLeave, turnedAway, wordAtBeach, type Leave } from "./kergoat-leave.ts";
 import { comesOff, goesByOrder, goesWithHer, hurtData, seenFromBoat, seenInGlass, theirOfficerComes, type BeachTold } from "./beach-seen.ts";
 
+/** So many in a boat at the side, and when the last of them is up (game time). */
+export interface ComingUp { load: number; hurt?: number; until: number }
+
 /** What a party brought off by loads has besides (`ShoreParty.ferried`). */
 export interface Ferried {
   /** How many are aboard the ship, up the side and counted; and how many of those are hurt. */
@@ -50,10 +55,8 @@ export interface Ferried {
   unknown?: { count: number; hurt: number };
   /** The boat kept going to and fro for them. */
   boat?: string;
-  /** Alongside with so many in her, and when the last of them is up the side (game time). */
-  load?: number;
-  loadHurt?: number;
-  emptied?: number;
+  /** The boats alongside with men coming up out of them, by the boat: the cutter, or whichever has come back from the beach by herself (`beginToComeUp`). The jolly boat and the launch at their work keep theirs in `Shuttle`. */
+  sides?: Record<string, ComingUp>;
   /** Where their officer is, once he has been aboard (beach-seen.ts); what has been told of the beach; and the captain has been answered that the hurt go first. */
   leader?: "aboard" | "ashore";
   seenDone?: BeachTold[];
@@ -168,9 +171,12 @@ export function carriesOff(world: World, boatId: string): number {
   return b ? Math.max(1, holdsOf(cls, boatId) - gunSeats(world, b)) : 0;
 }
 
+/** The boats with men coming up out of them, but for those at their work. */
+export const comingUp = (f: Ferried | null | undefined): [string, ComingUp][] => Object.entries(f?.sides ?? {});
+
 /** Those in our boats, from the beach to the ship's side. */
 function inBoats(world: World, f: Ferried): number {
-  return world.ships.reduce((n, v) => n + (boatOfficerOf(v)?.landing?.load ?? 0), 0) + (world.landingsDue ?? []).reduce((n, d) => n + (d.landing.load ?? 0), 0) + (f.load ?? 0) + shuttles(f).reduce((n, id) => n + (shuttleOf(f, id)!.load ?? 0), 0);
+  return world.ships.reduce((n, v) => n + (boatOfficerOf(v)?.landing?.load ?? 0), 0) + (world.landingsDue ?? []).reduce((n, d) => n + (d.landing.load ?? 0), 0) + comingUp(f).reduce((n, [, s]) => n + s.load, 0) + shuttles(f).reduce((n, id) => n + (shuttleOf(f, id)!.load ?? 0), 0);
 }
 /** Nobody is on the beach yet, for those still to come are in our boats: it is said so. */
 const inTheBoats = (world: World, f: Ferried): { coming?: true } => (onBeach(world) === 0 && inBoats(world, f) > 0 ? { coming: true } : {});
@@ -248,10 +254,17 @@ const floatsIn = (world: World, boatId: string): number => (boatId === JOLLY ? F
 /** The launch wanted for an anchor: laying one out, or told to. That comes first (T289). */
 export function wantedForAnchor(world: World, id: string): boolean {
   const duty = boatOfficerOf(boatVessel(world, id))?.duty;
-  return id === LAUNCH && (tackleOf(ours(world)).some((a) => a.work?.kind === "lay-out") || duty === "laying-out" || duty === "returning");
+  return id === LAUNCH && (tackleOf(ours(world)).some((a) => a.work?.kind === "lay-out") || aimAbout(world, ANCHORS)?.want === "lay-out" || duty === "laying-out" || (duty === "returning" && !onLanding(world, id)));
 }
-/** She goes to her work from a place of her own at the side: the jolly boat, and the launch unless it is she that has the passengers. */
-export const byHerself = (world: World, id: string): boolean => id === JOLLY || (id === LAUNCH && boatOfficerOf(boatVessel(world, id))?.duty !== "landing" && !hasFour(world, id));
+/** Away to put the passengers ashore, or back from it and her officer not yet come up. */
+export const onLanding = (world: World, id: string): boolean => boatOfficerOf(boatVessel(world, id))?.duty === "landing" || !!world.landingsDue?.some((d) => d.boat === id);
+/** She goes to her work from a place of her own at the side: the jolly boat and the launch, but for one that has the passengers, or has men in her from that trip. */
+export const byHerself = (world: World, id: string): boolean => AT_WORK.includes(id) && !onLanding(world, id) && !hasFour(world, id) && !soldiersOf(world)?.ferried?.sides?.[id];
+/** She has the captain's order to go for the soldiers, and to go again: kept for the jolly boat and the launch, when they are about something else first, with what is to be done with them next. */
+export const toldToGo = (world: World, id: string): boolean => soldiersOf(world)?.ferried?.boat === id || laterOf(ours(world).boats, id)?.then === "ashore" || (!!shuttleOf(soldiersOf(world)?.ferried, id) && !shuttleOf(soldiersOf(world)?.ferried, id)!.then);
+export function tellToGo(world: World, id: string): void {
+  if (AT_WORK.includes(id)) setLater(ours(world).boats, id, "ashore", world.t); else soldiersOf(world)!.ferried!.boat = id;
+}
 /**
  * When the ebb leaves too little water on the flat before the beach to float her with men in her (game time): gone by already on a falling tide, it is long past; and there is no end to it
  * where there is no such flat, or while the flood is making. The tide's hour and her draught, and nothing else.
@@ -447,8 +460,8 @@ function beachOf(world: World, p: ShoreParty, id: string) {
 /** So far along the sand from the others (m). ESTIMATE: room for the oars of both. */
 const ABREAST = 14;
 /** The four are on their way in, or ordered in; and they are not away from the ship's side yet. */
-export const fourGoIn = (world: World): boolean => onErrand(world, "land") || ours(world).boats.landAfter?.how === "land";
-export const fourEmbark = (world: World): boolean => ours(world).boats.landAfter?.how === "land" || !!seatedIn(world) || !!ours(world).boats.seatAfter || world.ships.some((v) => { const l = boatOfficerOf(v)?.landing; return l?.how === "land" && l.stage === "embarking"; });
+export const fourGoIn = (world: World): boolean => onErrand(world, "land") || !!landsAfter(ours(world).boats);
+export const fourEmbark = (world: World): boolean => !!landsAfter(ours(world).boats) || !!seatedIn(world) || !!ours(world).boats.seatAfter || world.ships.some((v) => { const l = boatOfficerOf(v)?.landing; return l?.how === "land" && l.stage === "embarking"; });
 /** The jolly boat or the launch may go in with the cutter that has the four, or after her, and lie off the beach till the men come down to it. */
 export const goesWithFour = (world: World, party: ShoreParty): boolean => !!world.channel && !party.place && (fourGoIn(world) || fourEmbark(world) || party.ferried!.downAt !== undefined);
 
@@ -489,11 +502,11 @@ function stepShuttle(world: World, p: ShoreParty, id: string): Said[] {
     const next = aside ? (b.over ? me : onTheLine(Math.max(OVER_BAR - 1, from.along - BOAT_AHEAD))) : byChannel(world, b, me);
     if (next !== me) pullFor(world, v!, next); else if (pullHome(world, v!)) {
       if (!nobodyUp(f) && !f.unknown && staysInHer(world, p, id, b)) return staysFull(world, p, b.load!);
-      b.stage = "emptying"; b.until = world.t + upTheSide(b.load ?? 0, b.hurt) * emptiesSlower(world); delete b.over; delete b.flat; return b.load ? theyCome(world, id) : []; }
+      delete b.over; delete b.flat; return beginToComeUp(world, id, b.load ?? 0, b.hurt); }
     return cannotComeUp(world, f, id);
   }
   // Hauled up from astern with men in her, she is emptied when she lies at the side.
-  if (id === LAUNCH && f.towed && b.until === undefined) { if (pullHome(world, v!)) b.until = world.t + upTheSide(f.towed) * emptiesSlower(world); return []; }
+  if (id === LAUNCH && f.towed && b.until === undefined) { return pullHome(world, v!) ? beginToComeUp(world, id, f.towed) : []; }
   if (!due) return [];
   if (id === LAUNCH && f.towed) {
     const up = f.towed, sound = f.hurt !== undefined;
@@ -552,7 +565,7 @@ function waterGone(world: World): void {
 /** The last of the water gone from before the beach with no boat of ours there to find it: the captain is told once who is left, in passing if she is under way. */
 function ebbedAway(world: World, p: ShoreParty): Said[] {
   const f = p.ferried!, v = ours(world);
-  if (f.left || turnedAway(f) || atFerry(f) || f.emptied !== undefined || inBoats(world, f) || goingIn(world, f) || world.t < flatDries(world, JOLLY)) return [];
+  if (f.left || turnedAway(f) || atFerry(f) || comingUp(f).length || inBoats(world, f) || goingIn(world, f) || world.t < flatDries(world, JOLLY)) return [];
   if (!p.place) { if (friendsGone(world)) f.left = true; return []; } // told already, of the friends' light (surf-counsel.ts); or the four are on their way in, and he is told when they have landed
   f.left = true;
   const shore = (f.most ?? p.count) - f.aboard;
@@ -599,36 +612,47 @@ export function endFerry(world: World, boatId: string): boolean {
   if (b && !b.then) { b.then = "home"; return true; }
   if (f?.boat !== boatId) return false;
   delete f.boat;
-  if (ours(world).boats.landAfter?.boat === boatId) ours(world).boats.landAfter = null;
+  dropLandAfter(ours(world).boats, boatId);
   return true;
 }
 
 /** A boat back alongside with a load of them (landing.ts, `watchLandings`): they begin to climb the side, and the count is given when they are up. */
-export function ferryBack(world: World, l: Landing): Said[] {
-  const f = soldiersOf(world)!.ferried!, me = ours(world);
-  if (l.back === "done" || l.back === "mud") return cutterBack(world, shoreBoat(world), l);
-  if (f.boat && me.boats.landAfter?.boat === f.boat && me.boats.landAfter.how === "take-off") me.boats.landAfter = null; // ordered in again meanwhile: when these are out of her
-  f.load = l.load ?? 0;
-  if (l.hurt) f.loadHurt = l.hurt; else delete f.loadHurt;
-  f.emptied = world.t + upTheSide(f.load, l.hurt) * emptiesSlower(world);
-  return f.load ? theyCome(world, shoreBoat(world)) : [];
+export function ferryBack(world: World, id: string, l: Landing): Said[] {
+  const f = soldiersOf(world)!.ferried!, b = ours(world).boats;
+  if (l.back === "done" || l.back === "mud") return cutterBack(world, id, l);
+  if (f.boat === id && landAfterOf(b, id)?.how === "take-off") dropLandAfter(b, id); // ordered in again meanwhile: when these are out of her
+  return beginToComeUp(world, id, l.load ?? 0, l.hurt);
+}
+
+/** The one place where men begin to come up the side out of a boat, whichever she is and whatever has the ordering of her: she lies alongside, and they are counted when the last of them is up. */
+export function beginToComeUp(world: World, id: string, load: number, hurt?: number): Said[] {
+  const f = soldiersOf(world)!.ferried!, until = world.t + upTheSide(load, hurt) * emptiesSlower(world), b = shuttleOf(f, id);
+  if (b) { b.stage = "emptying"; b.until = until; } else (f.sides ??= {})[id] = { load, ...(hurt ? { hurt } : {}), until };
+  return load && !f.towed ? theyCome(world, id) : [];
 }
 
 /** The boat is back from landing the four with none of the soldiers in her, and is under orders for them: in she goes, from the ship's side (boats.ts, `landWhenAlongside`). */
 export function againForMen(world: World, boatId: string, place: string): void {
   const p = soldiersOf(world), b = ours(world).boats;
-  if (p?.where === "ashore" && p.ferried!.boat === boatId && !b.landAfter) b.landAfter = { boat: boatId, how: "take-off", party: p.id, place };
+  if (p?.where === "ashore" && p.ferried!.boat === boatId && !landAfterOf(b, boatId)) setLandAfter(b, { boat: boatId, how: "take-off", party: p.id, place });
 }
 /** The soldiers' boat lying alongside with nobody in her, none of them on the side, and nothing to send her in: she is not at it, whatever was ordered of her. */
 export function idleAlongside(world: World, boatId: string): boolean {
   const b = ours(world).boats;
-  return boatInPlace(world) === boatId && !b.work && !boatOfficerOf(boatVessel(world, boatId)) && b.landAfter?.boat !== boatId && soldiersOf(world)?.ferried?.emptied === undefined && !hasFour(world, boatId);
+  return !!boatInPlace(world, boatId) && !tacklesBusy(world, boatId) && !boatOfficerOf(boatVessel(world, boatId)) && !landAfterOf(b, boatId) && !soldiersOf(world)?.ferried?.sides?.[boatId] && !hasFour(world, boatId);
 }
 
 /** The first load of them alongside, their officer is up the side before they are (beach-seen.ts), and goes back in the next boat in, if there is water for one. */
 const theyCome = (world: World, id: string): Said[] => { const word = howHeTookIt(world, id); return word.length ? word : theirOfficerComes(world, tooShoalFor(world, soldiersOf(world)!, id)); };
 /** So long for those in a boat to be out of her and up the side (s). */
 export const stepsUp = (world: World, load: number, hurt?: number): number => upTheSide(load, hurt) * emptiesSlower(world);
+
+/** The boat under orders to go to and fro, and found in tow astern with nothing else ordered of her: another had her place, or the ship had way on. She is hauled up and goes in again when she can, and the order stands. */
+function sentAgain(world: World, p: ShoreParty): void {
+  const f = p.ferried!, o = f.boat ? boatOfficerOf(boatVessel(world, f.boat)) : null, b = ours(world).boats;
+  if (!f.boat || !p.place || o?.duty !== "in-tow" || o.towedBy !== ours(world).id || o.send || landAfterOf(b, f.boat) || onBeach(world) <= 0 || tooShoalFor(world, p, f.boat)) return;
+  waitsAstern(world, f.boat, { boat: f.boat, how: "take-off", party: p.id, place: p.place });
+}
 
 /** One step of it. */
 export function stepFerry(world: World): Said[] {
@@ -647,27 +671,30 @@ export function stepFerry(world: World): Said[] {
   const met = meetFriends(world); if (met.length) { comeDown(world, p); return met; }
   comeDown(world, p);
   const gone = ebbedAway(world, p); if (gone.length) return gone;
-  // In tow of us with nothing to send her in, she is their boat no longer: nobody waits for a load from her.
-  const tow = f.boat ? boatOfficerOf(boatVessel(world, f.boat)) : null;
-  if (tow?.duty === "in-tow" && tow.towedBy === ours(world).id && ours(world).boats.landAfter?.boat !== f.boat) delete f.boat;
+  sentAgain(world, p);
   const said: Said[] = [...goesByOrder(world, f), ...seenInGlass(world, f)];
   for (const id of shuttles(f)) said.push(...(p.where === "ashore" ? stepShuttle(world, p, id) : shuttleHome(world, p, id)));
-  if (said.length || p.where !== "ashore" || f.emptied === undefined || world.t < f.emptied) return said;
-  const load = f.load ?? 0, id = boatInPlace(world) ?? undefined;
-  const first = !f.aboard, hurt = f.loadHurt ?? 0;
+  if (said.length || p.where !== "ashore" || !comingUp(f).length) return said;
+  const up = comingUp(f).find(([, s]) => world.t >= s.until);
+  if (!up) return said;
+  const [id, { load, hurt = 0 }] = up;
+  const first = !f.aboard;
   f.aboard += load;
   if (load) f.cutterHad = true;
   if (hurt) f.hurtAboard = (f.hurtAboard ?? 0) + hurt;
-  delete f.emptied; delete f.load; delete f.loadHurt;
-  const seen = seenFromBoat(world, f, id ?? shoreBoat(world), hurt), left = ferryLeft(world), data = { load, left, ...inTheBoats(world, f), aboard: f.aboard, name: id ? boatName(ours(world).cls, id) : "", ...hurtData(world, f, hurt), ...(first && load ? { begins: true } : {}), ...(f.leader === "aboard" ? { leader: true } : {}), ...(soldiersGone(world) ? { over: true, behind: p!.count - f.aboard - inBoats(world, f), ...comesOff(world, f, load, inBoats(world, f) > 0) } : {}) };
+  delete f.sides![id];
+  if (!comingUp(f).length) delete f.sides;
+  const seen = seenFromBoat(world, f, id, hurt), left = ferryLeft(world), data = { load, left, ...inTheBoats(world, f), aboard: f.aboard, name: boatName(ours(world).cls, id), ...hurtData(world, f, hurt), ...(first && load ? { begins: true } : {}), ...(f.leader === "aboard" ? { leader: true } : {}), ...(soldiersGone(world) ? { over: true, behind: p!.count - f.aboard - inBoats(world, f), ...comesOff(world, f, load, inBoats(world, f) > 0) } : {}) };
   const wood = left ? 0 : inTheWood(world);
-  if (wood) { delete f.boat; return [told({ ...data, wood, ...ebbs(world, p, id ?? shoreBoat(world)), how: "wood" })]; }
+  if (wood) { delete f.boat; return [told({ ...data, wood, ...ebbs(world, p, id), how: "wood" })]; }
   if (left === 0 && !soldiersGone(world)) { allAboard(p); return [told({ ...data, how: "all" })]; }
-  const works = !!f.boat && !!id && f.boat === id && !boatOfficerOf(boatVessel(world, id)), late = id && (works || tooShoalFor(world, p, id)) ? heldFor(world, p, id) : null;
-  if (works && id && hasFour(world, id)) { f.stays = id; return [told({ ...data, how: "four", ...goesWithHer(f) }), ...seen]; } // the four go in with her this time (before-light.ts)
-  if (!works || !id) return [told({ ...data, ...late, how: late?.mud ? "mud" : "stopped" }), ...seen];
-  if (late || onBeach(world) === 0) { delete f.boat; return [told({ ...data, ...late, how: late?.mud ? "mud" : late?.first ? "late" : "stopped" }), ...seen]; }
-  const goes = sendToLand(world, "take-off", id, p.id, p.place!).ok;
+  const works = toldToGo(world, id) && !!boatInPlace(world, id) && !boatOfficerOf(boatVessel(world, id)), late = (works || tooShoalFor(world, p, id)) ? heldFor(world, p, id) : null;
+  if (works && hasFour(world, id)) { f.stays = id; return [told({ ...data, how: "four", ...goesWithHer(f) }), ...seen]; } // the four go in with her this time (before-light.ts)
+  if (!works) return [told({ ...data, ...late, how: late?.mud ? "mud" : "stopped" }), ...seen];
+  if (late || onBeach(world) === 0) { if (f.boat === id) delete f.boat; else setLater(ours(world).boats, id); return [told({ ...data, ...late, how: late?.mud ? "mud" : late?.first ? "late" : "stopped" }), ...seen]; }
+  const own = AT_WORK.includes(id); // the jolly boat and the launch go from now on as they do (stepShuttle)
+  if (own) setLater(ours(world).boats, id);
+  const goes = own ? sendShuttle(world, id) === "sent" : sendToLand(world, "take-off", id, p.id, p.place!).ok;
   return [told({ ...data, how: goes ? "again" : "stopped", ...(goes ? goesWithHer(f) : {}), ...backAsWeGo(world, p, id) }), ...seen];
 }
 

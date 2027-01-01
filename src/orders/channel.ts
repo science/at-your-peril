@@ -12,6 +12,7 @@
  * - `bar-water`: she stands for the bar before there is water on it, or lies off when it is time to go in, or lies inside with the water going.
  * The figures marked ESTIMATE are decided here.
  */
+import { ropesOf } from "./berths.ts";
 import * as Maths from "../core/maths.ts";
 import { angleBetween, byTheLine, onTheLine, PILOTS_ENTRY, PILOTS_POOL, type Landmark } from "../coast/pilots-bay.ts";
 import { aboutTime } from "../core/clock.ts";
@@ -628,7 +629,7 @@ export function weighedEarly(world: World): { boat: string; side: "east" | "west
   const c = world.channel, stage = channelStage(world);
   if (!c || guideAway(world) || !world.officers.enabled || (stage !== "line" && stage !== "pool") || sweepsOut(ours(world))) return null;
   const boat = world.ships.slice(1).find((v) => v.officer?.kind === "boat" && v.officer.duty !== "at-work");
-  if (!boat || ours(world).boatRope) return null;
+  if (!boat || ropesOf(ours(world)).length) return null;
   const across = Maths.sin(((world.wind.meanDir + world.wind.veer - c.line) * Math.PI) / 180) * world.wind.meanSpeed;
   return Math.abs(across) < SETS_HER ? null : { boat: boatName(ours(world).cls, boat.id), side: across > 0 ? "east" : "west" };
 }
