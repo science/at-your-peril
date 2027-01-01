@@ -45,15 +45,19 @@ describe("the 29th, the beach watched", () => {
     return { w, said };
   };
 
-  it("at some seeds the soldiers go by, at others they come down and the nephew is killed; the rest get away and the landing stands", () => {
-    const nights = [1, 2, 3, 4, 5, 6].map(land), fights = nights.filter((n) => n.w.service!.beach === "fight"), quiet = nights.filter((n) => n.w.service!.beach === "passed");
-    expect(nights.every((n) => n.w.service!.ended === "landed"), nights[0]!.said).toBe(true);
-    expect(fights.length).toBeGreaterThan(0); expect(quiet.length).toBeGreaterThan(0);
-    for (const f of fights) {
-      expect(f.said).toMatch(/Musketry on the beach, sir/); expect(f.said).toMatch(/saw him fall, sir, and he did not get up/); expect(f.said.indexOf("Musketry")).toBeLessThan(f.said.indexOf("saw him fall"));
-      expect(f.w.shoreParties![0]).toMatchObject({ count: 3 }); expect(f.w.shoreParties![0]!.names).not.toContain("his nephew");
-    }
-    for (const q of quiet) { expect(q.said).toMatch(/There were soldiers about/); expect(q.w.shoreParties![0]!.count).toBe(4); }
+  // A night to a test: the six together ran over the suite's limit on a busy machine (2026-12-31).
+  const SEEDS = [1, 2, 3, 4, 5, 6], played = new Map<number, ReturnType<typeof land>>();
+  const night = (seed: number) => { const n = played.get(seed) ?? land(seed); played.set(seed, n); return n; };
+  it.each(SEEDS)("at seed %i the soldiers go by, or they come down and the nephew is killed; the rest get away and the landing stands", (seed) => {
+    const { w, said } = night(seed), party = w.shoreParties![0]!;
+    expect(w.service!.ended, said).toBe("landed");
+    if (w.service!.beach === "fight") {
+      expect(said).toMatch(/Musketry on the beach, sir/); expect(said).toMatch(/saw him fall, sir, and he did not get up/); expect(said.indexOf("Musketry")).toBeLessThan(said.indexOf("saw him fall"));
+      expect(party).toMatchObject({ count: 3 }); expect(party.names).not.toContain("his nephew");
+    } else if (w.service!.beach === "passed") { expect(said).toMatch(/There were soldiers about/); expect(party.count).toBe(4); }
+  });
+  it("there are seeds of both", () => {
+    const beaches = SEEDS.map((n) => night(n).w.service!.beach); expect(beaches).toContain("fight"); expect(beaches).toContain("passed");
     expect(MET_UNANNOUNCED).toBeGreaterThan(0);
   });
 
