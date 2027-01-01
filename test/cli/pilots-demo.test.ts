@@ -16,6 +16,7 @@ import { norm180, norm360 } from "../../src/core/angles.ts";
 import { ours } from "../../src/orders/world.ts";
 import { keptGame } from "../support/kept.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
+import { minute } from "../support/pool.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 const me = (s: Session) => ours(s.clock.world);
@@ -98,7 +99,7 @@ const found = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-c
     // She must go to the side the bearing calls for: the spire bearing too little, she is west of the line to it, and goes east.
     const w = s.clock.world, st = streamAt(w, me(s).ship), want = 140.6 + Math.max(-30, Math.min(30, (bears - 140.6) * 6));
     const a = (want * Math.PI) / 180, across = st.east * Math.cos(a) - st.north * Math.sin(a);
-    said += `${say(s, `steer ${Math.round(norm360(want - (Math.asin(Math.max(-0.9, Math.min(0.9, across / Math.max(1, me(s).ship.u)))) * 180) / Math.PI))}`)}\n${say(s, "wait 1")}`;
+    said += `${say(s, `steer ${Math.round(norm360(want - (Math.asin(Math.max(-0.9, Math.min(0.9, across / Math.max(1, me(s).ship.u)))) * 180) / Math.PI))}`)}\n${minute(s)}`;
   }
   return { said, at: line(s) };
 });
@@ -159,8 +160,8 @@ describe("the pilot's channel, played", () => {
   it("and out over the bar in the dark with the tide still up", () => {
     const { s } = landed(), e = eye(s);
     let said = say(s, "weigh anchor");
-    for (let i = 0; i < 14 && me(s).crew.moored; i++) said += say(s, "wait 1");
-    said += say(s, "set the topsails") + say(s, "wait 1");
+    for (let i = 0; i < 14 && me(s).crew.moored; i++) said += minute(s);
+    said += say(s, "set the topsails") + minute(s);
     for (let i = 0; i < 200 && line(s).along > -2150 && !me(s).ship.aground; i++) e.make(norm360(PILOTS_LINE + 180 - Math.max(-25, Math.min(25, line(s).off * 0.4))), 0.34);
     expect(`${said}${e.said()}`).not.toMatch(/taken the ground/);
     expect(line(s).along).toBeLessThan(-2100);
@@ -175,14 +176,14 @@ describe("the soldiers brought off, and the ship out after them", () => {
     const w = s.clock.world, e = eye(s);
     let said = say(s, "bring off the soldiers") + say(s, "send the jolly boat for the soldiers"), asked = 0;
     for (let i = 0; i < 80 && ferryLeft(w) > 0 && soldiersOf(w)!.ferried!.held === undefined; i++) {
-      said += `\n${say(s, "wait 1")}`;
+      said += `\n${minute(s)}`;
       if (w.officers.inquiry?.kind === "jolly-offered") { asked = hour(s); said += `\n${say(s, "yes")}`; }
     }
-    for (let i = 0; i < 25 && soldiersOf(w)!.ferried!.boat; i++) said += `\n${say(s, "wait 1")}`;
+    for (let i = 0; i < 25 && soldiersOf(w)!.ferried!.boat; i++) said += `\n${minute(s)}`;
     const off = w.shoreParties![1]!.ferried!.aboard, from = hour(s);
     said += say(s, "hoist in the cutter") + say(s, "wait 4") + say(s, "weigh anchor");
-    for (let i = 0; i < 14 && me(s).crew.moored; i++) said += say(s, "wait 1");
-    said += say(s, "set the topsails") + say(s, "wait 1");
+    for (let i = 0; i < 14 && me(s).crew.moored; i++) said += minute(s);
+    said += say(s, "set the topsails") + minute(s);
     for (let i = 0; i < 200 && line(s).along > -2150 && !me(s).ship.aground; i++) e.make(norm360(PILOTS_LINE + 180 - Math.max(-25, Math.min(25, line(s).off * 0.4))), 0.34);
     return { said: said + e.said(), off, asked, from, at: hour(s), out: line(s).along };
   });
@@ -204,19 +205,19 @@ describe("the soldiers brought off, and the ship out after them", () => {
 describe("the way out between the lights (PC7)", () => {
   const byLights = keptGame(() => inside().s, (s) => {
     let said = say(s, "darken ship") + say(s, "hoist out the cutter") + say(s, "out sweeps") + say(s, "steer north by west");
-    for (let i = 0; i < 90 && !/A light on the shore/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    for (let i = 0; i < 90 && !/A light on the shore/.test(said); i++) said += `\n${minute(s)}`;
     said += say(s, "answer with one light") + say(s, "land the passengers at the cove") + say(s, "wait 5") + say(s, "send the jolly boat to the bar with a lantern");
-    for (let i = 0; i < 90 && !/The cutter's back/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    for (let i = 0; i < 90 && !/The cutter's back/.test(said); i++) said += `\n${minute(s)}`;
     said += say(s, "hoist in the cutter") + say(s, "wait 4");
-    for (let i = 0; i < 40 && !/jolly boat's light/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    for (let i = 0; i < 40 && !/jolly boat's light/.test(said); i++) said += `\n${minute(s)}`;
     said += say(s, "weigh anchor");
-    for (let i = 0; i < 14 && me(s).crew.moored; i++) said += say(s, "wait 1");
+    for (let i = 0; i < 14 && me(s).crew.moored; i++) said += minute(s);
     said += say(s, "set the topsails");
     let widest = 0, last = "";
     for (let i = 0; i < 120 && line(s).along > -2110 && !me(s).ship.aground; i++) {
       const lights = say(s, "how do the lights stand?"), to = /to the west/.test(lights) ? "steer NW by N" : /to the east/.test(lights) ? "steer N by E" : "steer N by W";
       if (to !== last) said += say(s, (last = to));
-      said += `\n${say(s, "wait 1")}`;
+      said += `\n${minute(s)}`;
       if (!me(s).ship.aground) widest = Math.max(widest, Math.abs(line(s).off));
     }
     return { said, widest, at: hour(s), out: line(s).along };
@@ -229,7 +230,7 @@ describe("the way out between the lights (PC7)", () => {
     expect(played.widest).toBeLessThan(60);
     expect(played.at).toBeLessThan(19.6);
     let said = played.said + say(s, "in sweeps") + say(s, "take in all sail");
-    for (let i = 0; i < 15 && !/jolly boat's alongside/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    for (let i = 0; i < 15 && !/jolly boat's alongside/.test(said); i++) said += `\n${minute(s)}`;
     expect(said).toMatch(/jolly boat's alongside/);
     // Out with time in hand, there may be a load of the soldiers to be had from here yet.
     expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands|from here, while there is water/);

@@ -877,6 +877,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "risk-boat":
     case "wait-for-light":
     case "send-early":
+    case "take-his-men":
     case "four-in":
     case "call-for-light":
     case "boats-ready":

@@ -9,6 +9,7 @@ import { boatOfficerOf, type Said } from "./boat-officer.ts";
 import { momentOf } from "./clarity.ts";
 import { outsideTheBar } from "./channel.ts";
 import { shuttleOf, shuttles, soldiersGone, soldiersOf, type Ferried } from "./ferry.ts";
+import { asksLeave, nobodyUp } from "./kergoat-leave.ts";
 import { hurtKnown, hurtLeft, toldOfThem } from "./hurt-first.ts";
 import { ours, type World } from "./world.ts";
 import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
@@ -20,19 +21,20 @@ const COAT_AT = 60;
 const ALONGSIDE = 60;
 
 const story = (what: string, significance: 1 | 3, data: Record<string, unknown> = {}): Said => ({ type: "FerryStory", significance, data: { what, ...data } });
-const light = (world: World): boolean => luxAt(world.origin, momentOf(world)) >= DAYLIGHT_LUX;
+export const lightOn = (world: World): boolean => luxAt(world.origin, momentOf(world)) >= DAYLIGHT_LUX;
 
 /** The hurt and the sound, for the count of a load (present/service-answers.ts); nothing of a party that has none. */
 export function hurtData(world: World, f: Ferried, load = 0): { hurt?: { load: number; aboard: number; left: number; shore: number } } {
   return f.hurt === undefined ? {} : { hurt: { load, aboard: f.hurtAboard ?? 0, left: hurtLeft(world), shore: hurtKnown(world) } };
 }
 
-/** The first load of them alongside: their officer is up the side before they are, and tells the captain how it is with them. The clock stops for it. `last`, there may be no other boat for him to go back in. */
+/** The first load of them alongside: their officer is up the side before they are, and tells the captain how it is with them, and asks leave to bring them aboard (kergoat-leave.ts). The clock stops for it. `last`, there may be no other boat for him to go back in. */
 export function theirOfficerComes(world: World, last: boolean): Said[] {
   if (!toldOfThem(world)) return [];
   const p = soldiersOf(world)!, f = p.ferried!;
   f.leader = "aboard";
-  return [story("kergoat", 3, { count: p.count, hurt: f.hurt, ...(last || (outsideTheBar(world) && !f.seen) ? { last: true } : {}) })];
+  asksLeave(world, f, last || (outsideTheBar(world) && !f.seen));
+  return [story("kergoat", 3, { count: p.count, hurt: f.hurt })];
 }
 
 /** He goes back to his men in the next boat in: she is going now, and it is told with the count. */
@@ -43,7 +45,7 @@ export function goesWithHer(f: Ferried): { with?: true } {
 }
 /** Or she goes at the captain's order, with no count to tell it by. */
 export function goesByOrder(world: World, f: Ferried): Said[] {
-  if (f.leader !== "aboard") return [];
+  if (f.leader !== "aboard" || nobodyUp(f)) return [];
   const me = ours(world), by = (id: string, at: { x: number; y: number }) => (Maths.hypot(at.x - me.ship.x, at.y - me.ship.y) < ALONGSIDE ? id : undefined);
   const id = shuttles(f).map((x) => { const b = shuttleOf(f, x)!; return b.stage === "in" && !b.then ? by(x, b) : undefined; }).find(Boolean)
     ?? world.ships.slice(1).map((v) => { const l = boatOfficerOf(v)?.landing; return l && !l.done && !l.load && l.stage === "pulling" ? by(v.id, v.ship) : undefined; }).find(Boolean);
@@ -63,7 +65,7 @@ export function seenInGlass(world: World, f: Ferried): Said[] {
   if (f.seenDone?.includes("glass")) return [];
   const at = shuttles(f).find((x) => { const b = shuttleOf(f, x)!; return b.stage === "loading" && b.hurt; })
     ?? world.ships.slice(1).find((v) => { const l = boatOfficerOf(v)?.landing; return l?.how === "take-off" && l.stage === "beached" && l.hurt; })?.id;
-  if (!at || outsideTheBar(world) || !light(world)) return [];
+  if (!at || outsideTheBar(world) || !lightOn(world)) return [];
   return tell(f, "glass", { name: boatName(ours(world).cls, at) });
 }
 
@@ -73,7 +75,7 @@ export function seenFromBoat(world: World, f: Ferried, id: string, hurt: number)
   if (!hurt || n <= hurt) return []; // the first load has their officer's news with it
   const by = { by: boatOfficerName(ours(world).cls, id) };
   if (!done.includes("waist")) return tell(f, "waist", by);
-  if (!done.includes("lantern") && f.leader === "ashore" && !light(world)) return tell(f, "lantern", by);
+  if (!done.includes("lantern") && f.leader === "ashore" && !lightOn(world)) return tell(f, "lantern", by);
   return !done.includes("coat") && n >= COAT_AT ? tell(f, "coat") : [];
 }
 function tell(f: Ferried, what: BeachTold, data: Record<string, unknown> = {}): Said[] {

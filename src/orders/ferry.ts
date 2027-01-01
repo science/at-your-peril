@@ -36,6 +36,7 @@ import type { ShipClass } from "../ship/types.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
 import { hurtKnown, hurtThere, intoHer, upTheSide } from "./hurt-first.ts";
 import { inLaunch, haveThemUp, staysInHer } from "./launch-full.ts";
+import { backTold, cutterBack, howHeTookIt, nobodyUp, OVER_MUD, putBack, stepLeave, turnedAway, wordAtBeach, type Leave } from "./kergoat-leave.ts";
 import { comesOff, goesByOrder, goesWithHer, hurtData, seenFromBoat, seenInGlass, theirOfficerComes, type BeachTold } from "./beach-seen.ts";
 
 /** What a party brought off by loads has besides (`ShoreParty.ferried`). */
@@ -57,6 +58,8 @@ export interface Ferried {
   leader?: "aboard" | "ashore";
   seenDone?: BeachTold[];
   refused?: true;
+  /** Their officer has asked the captain's leave to bring them aboard, and how that stands (kergoat-leave.ts). */
+  leave?: Leave;
   /** When they come down to the beach, unmet (game time). */
   downAt?: number;
   /** The boat with the four to land has the captain's order for the soldiers as well: she waits there, and takes in the first of them. */
@@ -119,6 +122,8 @@ export interface Shuttle {
   early?: true;
   /** Called off it: alongside and emptied, she is done; or she takes the pilot to the bar, to lie there or to lead. */
   then?: "home" | "lie" | "lead";
+  /** Going back to the beach with the men who are in her, the captain not having them as they came (kergoat-leave.ts); and they are out of her there, or over the mud before it. */
+  back?: "going" | "done" | "mud";
 }
 
 /** How many of them there are, as Captain d'Auvergne has it (the user, 2026-12-28; the-royalists.md): their officer tells of the others when he comes (hurt-first.ts). */
@@ -175,8 +180,8 @@ const dispersed = (world: World, f: Ferried): boolean => f.until !== undefined &
 function goingIn(world: World, f: Ferried): boolean {
   return shuttles(f).some((id) => { const j = shuttleOf(f, id)!; return !j.then && (j.stage === "lowering" || j.stage === "in" || j.stage === "loading"); }) || world.ships.some((v) => { const l = boatOfficerOf(v)?.landing; return l?.how === "take-off" && !l.done && l.flat !== "turned"; });
 }
-/** Whether no more of them can be had tonight, whoever is left: the water has gone from before the beach, and the captain knows it; or they have dispersed. */
-export const soldiersGone = (world: World): boolean => { const p = soldiersOf(world), f = p?.ferried; return p?.where === "ashore" && (dispersed(world, f!) || (!!f!.left && !goingIn(world, f!))); };
+/** Whether no more of them can be had tonight, whoever is left: their officer will not send them (kergoat-leave.ts); or the water has gone from before the beach, and the captain knows it; or they have dispersed. */
+export const soldiersGone = (world: World): boolean => { const p = soldiersOf(world), f = p?.ferried; return p?.where === "ashore" && (turnedAway(f) || dispersed(world, f!) || (!!f!.left && !goingIn(world, f!))); };
 
 /** As many as two boats hold: so many are brought down to the open sand for a ship that lies outside. */
 export const oneLoad = (world: World): number => [...new Set([shoreBoat(world), JOLLY])].reduce((n, id) => n + carriesOff(world, id), 0);
@@ -193,19 +198,21 @@ function comeDown(world: World, p: ShoreParty): void {
 /** How many are still to come aboard, those in a boat among them, and not those kept in the wood. Once the rest have gone up from the beach, those in a boat alone. */
 export function ferryLeft(world: World): number {
   const p = soldiersOf(world);
-  return !p ? 0 : soldiersGone(world) ? inBoats(world, p.ferried!) : (p.ferried!.most ?? p.count) - p.ferried!.aboard;
+  return !p || turnedAway(p.ferried) ? 0 : soldiersGone(world) ? inBoats(world, p.ferried!) : (p.ferried!.most ?? p.count) - p.ferried!.aboard;
 }
 
 /** How many are on the beach, those in the boats left out. */
 export function onBeach(world: World): number {
-  const f = soldiersOf(world)?.ferried;
+  const p = soldiersOf(world), f = p?.ferried;
+  // Not to be had, they are there yet till he has been put on shore, and takes them up into the wood again.
+  if (f && turnedAway(f)) return f.leave!.ashore || !p.place ? 0 : (f.most ?? p.count) - inBoats(world, f);
   return f ? ferryLeft(world) - inBoats(world, f) : 0;
 }
 
 /** How many a boat at the beach takes in: her fill, or what is left there. */
 export function loadFor(world: World, boatId: string): number {
   const p = soldiersOf(world), f = p?.ferried;
-  return !f || dispersed(world, f) ? 0 : Math.min(carriesOff(world, boatId), (f.most ?? f.unknown?.count ?? p.count) - f.aboard - inBoats(world, f));
+  return !f || turnedAway(f) || dispersed(world, f) ? 0 : Math.min(carriesOff(world, boatId), (f.most ?? f.unknown?.count ?? p.count) - f.aboard - inBoats(world, f));
 }
 /** The load that a boat at the beach takes in now, and how many of them are hurt: those go first. */
 export function takesIn(world: World, boatId: string): { load: number; hurt?: number } {
@@ -268,6 +275,8 @@ export function tooLateForFour(world: World, boatId: string, count: number, gett
   const party = soldiersOf(world);
   return !!world.channel && !!party && world.t + getting + inThere(world, party, ours(world).ship) + PILOTS_FLAT.wide / PULL_RECKONED + count * PER_HEAD.passengers + SHOVES_OFF > flatDries(world, boatId);
 }
+/** Whether she can be in over it, put out those whom she is taking back, and be off it again with water under her (kergoat-leave.ts). */
+export const flatServesBack = (world: World, boatId: string, load: number, hurt?: number): boolean => world.t + (2 * PILOTS_FLAT.wide) / PULL_RECKONED + intoHer(load, hurt) + SHOVES_OFF <= flatDries(world, boatId);
 /** At the edge of it: whether she can be in, take her men and be off it again with water under her. */
 export const flatServes = (world: World, party: ShoreParty, boatId: string): boolean => !dispersed(world, party.ferried!) && world.t + PILOTS_FLAT.wide / PULL_RECKONED + loads(world, boatId, hurtThere(world)) <= flatDries(world, boatId);
 /**
@@ -277,7 +286,7 @@ export const flatServes = (world: World, party: ShoreParty, boatId: string): boo
  */
 export function waitingWithFriends(world: World, boatId: string, place: string): number {
   const p = soldiersOf(world), f = p?.ferried;
-  if (!f || !world.channel || p.where !== "ashore" || dispersed(world, f) || ((f.seen || !outsideTheBar(world)) && f.stays !== boatId)) return 0;
+  if (!f || !world.channel || p.where !== "ashore" || turnedAway(f) || dispersed(world, f) || ((f.seen || !outsideTheBar(world)) && f.stays !== boatId)) return 0;
   delete f.stays;
   p.place ??= place;
   comeDown(world, p);
@@ -456,9 +465,9 @@ function stepShuttle(world: World, p: ShoreParty, id: string): Said[] {
   if (v) { b.x = v.ship.x; b.y = v.ship.y; const w = boatOfficerOf(v)?.work; if (w && b.load) w.load = b.load; else if (w) delete w.load; }
   if (b.stage === "lowering") { if (!v) { b.x = me.x; b.y = me.y; } if (v && due && (p.place || b.early || !fourEmbark(world))) { b.stage = "in"; delete b.until; } return []; }
   if (b.stage === "in") {
-    if (b.then) { b.stage = "out"; return []; } // called back before she was in
+    if (b.then && !b.back) { b.stage = "out"; return []; } // called back before she was in
     if (!p.place && !b.early && !fourGoIn(world) && f.downAt === undefined) { b.stage = "out"; return []; } // the four not to be landed after all
-    if (!b.flat && onFlat(world, b)) { if (flatServes(world, p, id)) b.flat = true; else { b.stage = "out"; return []; } } // too little water on it: she turns back
+    if (!b.flat && onFlat(world, b)) { if (b.back ? flatServesBack(world, id, b.load!, b.hurt) : flatServes(world, p, id)) b.flat = true; else if (b.back) { holdAtSand(v!, inward(b, beachOf(world, p, id)!)); b.stage = "loading"; b.until = world.t + OVER_MUD * intoHer(b.load!, b.hurt); return []; } else { b.stage = "out"; return []; } } // too little water on it: she turns back
     const beach = beachOf(world, p, id)!, edge = edgeAt(world, beach, b, floatsIn(world, id)), next = byChannel(world, b, edge), waits = !p.place;
     // Till the men are down she keeps outside the place where she would touch, and lies on her oars there.
     const off = waits && next === edge ? lyingOff(b, beach, edge) : inByTheLine(world, b, beach, edge, next), left = pullFor(world, v!, off, off === next && next === edge ? "eases" : waits && next === edge ? "keeps" : undefined);
@@ -467,10 +476,11 @@ function stepShuttle(world: World, p: ShoreParty, id: string): Said[] {
       if (!p.place) { b.waits = true; if (world.t + loads(world, id, hurtThere(world)) > flatDries(world, id)) { b.stage = "out"; delete b.waits; } return []; }
       delete b.waits;
       holdAtSand(v!, inward(b, beach));
-      b.stage = "loading"; Object.assign(b, takesIn(world, id)); b.until = world.t + intoHer(b.load!, b.hurt); }
+      if (!b.back) wordAtBeach(world);
+      b.stage = "loading"; if (!b.back) Object.assign(b, takesIn(world, id)); b.until = world.t + intoHer(b.load!, b.hurt); }
     return [];
   }
-  if (b.stage === "loading") { if (due) { b.stage = "out"; delete b.until; } return []; }
+  if (b.stage === "loading") { if (due) { if (b.back === "going") { putBack(world, b, !b.flat && !!world.channel); b.then ??= "home"; } b.stage = "out"; delete b.until; } return []; }
   if (b.stage === "out") {
     // Out by the line, and once over the bar straight to a ship outside. One that lay to, set up abreast of the bar and a mile to one side of it, was steered for by the line, left
     // for it again and steered for again, for two hours and a half (played on the page, 2026-12-29).
@@ -478,7 +488,7 @@ function stepShuttle(world: World, p: ShoreParty, id: string): Said[] {
     if (aside && (from.along <= OVER_BAR || Math.abs(from.off) > ASIDE)) b.over = true;
     const next = aside ? (b.over ? me : onTheLine(Math.max(OVER_BAR - 1, from.along - BOAT_AHEAD))) : byChannel(world, b, me);
     if (next !== me) pullFor(world, v!, next); else if (pullHome(world, v!)) {
-      if (staysInHer(world, p, id, b)) return staysFull(world, p, b.load!);
+      if (!nobodyUp(f) && !f.unknown && staysInHer(world, p, id, b)) return staysFull(world, p, b.load!);
       b.stage = "emptying"; b.until = world.t + upTheSide(b.load ?? 0, b.hurt) * emptiesSlower(world); delete b.over; delete b.flat; return b.load ? theyCome(world, id) : []; }
     return cannotComeUp(world, f, id);
   }
@@ -491,6 +501,9 @@ function stepShuttle(world: World, p: ShoreParty, id: string): Said[] {
     if (b.then) endShuttle(f, id); else b.stage = "in";
     return [told({ load: up, left: ferryLeft(world), aboard: f.aboard, name: boatName(ours(world).cls, id), how: "up", ...(sound ? { sound } : {}) })];
   }
+  // Back from putting them on shore again: her officer tells of it, and she is done, or goes in with the captain's word.
+  const back = backTold(world, id, b);
+  if (back.length || (turnedAway(f) && !b.load)) { const then = b.then; if (then || turnedAway(f)) endShuttle(f, id); else { b.stage = "in"; delete b.until; } if (then && then !== "home") toPilot(world, then); return back; }
   const load = b.load ?? 0;
   const first = !f.aboard, hurt = b.hurt ?? 0; f.aboard += load; if (hurt) f.hurtAboard = (f.hurtAboard ?? 0) + hurt; delete b.load; delete b.hurt; delete b.until;
   const seen = seenFromBoat(world, f, id, hurt), data = { load, left: ferryLeft(world), ...inTheBoats(world, f), aboard: f.aboard, name: boatName(ours(world).cls, id), ...hurtData(world, f, hurt), ...(first && load ? { begins: true } : {}), ...(f.leader === "aboard" ? { leader: true } : {}), ...(soldiersGone(world) ? { over: true, behind: p!.count - f.aboard - inBoats(world, f), ...comesOff(world, f, load, inBoats(world, f) > 0) } : {}) }, then = b.then;
@@ -539,7 +552,7 @@ function waterGone(world: World): void {
 /** The last of the water gone from before the beach with no boat of ours there to find it: the captain is told once who is left, in passing if she is under way. */
 function ebbedAway(world: World, p: ShoreParty): Said[] {
   const f = p.ferried!, v = ours(world);
-  if (f.left || atFerry(f) || f.emptied !== undefined || inBoats(world, f) || goingIn(world, f) || world.t < flatDries(world, JOLLY)) return [];
+  if (f.left || turnedAway(f) || atFerry(f) || f.emptied !== undefined || inBoats(world, f) || goingIn(world, f) || world.t < flatDries(world, JOLLY)) return [];
   if (!p.place) { if (friendsGone(world)) f.left = true; return []; } // told already, of the friends' light (surf-counsel.ts); or the four are on their way in, and he is told when they have landed
   f.left = true;
   const shore = (f.most ?? p.count) - f.aboard;
@@ -593,6 +606,7 @@ export function endFerry(world: World, boatId: string): boolean {
 /** A boat back alongside with a load of them (landing.ts, `watchLandings`): they begin to climb the side, and the count is given when they are up. */
 export function ferryBack(world: World, l: Landing): Said[] {
   const f = soldiersOf(world)!.ferried!, me = ours(world);
+  if (l.back === "done" || l.back === "mud") return cutterBack(world, shoreBoat(world), l);
   if (f.boat && me.boats.landAfter?.boat === f.boat && me.boats.landAfter.how === "take-off") me.boats.landAfter = null; // ordered in again meanwhile: when these are out of her
   f.load = l.load ?? 0;
   if (l.hurt) f.loadHurt = l.hurt; else delete f.loadHurt;
@@ -612,7 +626,9 @@ export function idleAlongside(world: World, boatId: string): boolean {
 }
 
 /** The first load of them alongside, their officer is up the side before they are (beach-seen.ts), and goes back in the next boat in, if there is water for one. */
-const theyCome = (world: World, id: string): Said[] => theirOfficerComes(world, tooShoalFor(world, soldiersOf(world)!, id));
+const theyCome = (world: World, id: string): Said[] => { const word = howHeTookIt(world, id); return word.length ? word : theirOfficerComes(world, tooShoalFor(world, soldiersOf(world)!, id)); };
+/** So long for those in a boat to be out of her and up the side (s). */
+export const stepsUp = (world: World, load: number, hurt?: number): number => upTheSide(load, hurt) * emptiesSlower(world);
 
 /** One step of it. */
 export function stepFerry(world: World): Said[] {
@@ -622,6 +638,7 @@ export function stepFerry(world: World): Said[] {
   const p = soldiersOf(world);
   if (!p || p.where !== "ashore") return [];
   watchForHer(world);
+  const leave = stepLeave(world); if (leave.length) return leave;
   const f = p.ferried!, pass = world.shoreParties!.find((x) => x.kind === "passengers");
   if (!p.place && pass?.where === "ashore" && pass.place) {
     f.downAt ??= world.t + (pass.met === false ? UNMET_LATE : 0);

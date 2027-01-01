@@ -68,7 +68,7 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
  * How the channel's night ended: the four landed, how many of the soldiers are aboard; and of a ship shut in over
  * low water, whether she was lost there, or else whether the day found her there, aground or afloat, whether she was fired into, and what that cost her people (shut-in.ts).
  */
-export interface ChannelNight { landed: boolean; brought: number; /** So many of those brought were hurt (docs/design/the-wounded-first.md). Absent on a night that did not tell them apart, from which the week begins at once, in the offing. */ hurt?: number; /** So many of those brought are in the launch, astern (orders/launch-full.ts). */ launch?: number; /** Who had the cutter at the beach. */ cutter?: string; /** Whether she brought any of them off; absent, she did. */ fetched?: boolean; /** Kept among the sands over low water: it is late on the 29th before she is at Jersey, whether or not the day found her there. */ late?: boolean; seen?: boolean; afloat?: boolean; shelled?: boolean; lost?: boolean; killed?: number; wounded?: number }
+export interface ChannelNight { landed: boolean; brought: number; /** So many of those brought were hurt (docs/design/the-wounded-first.md). Absent on a night that did not tell them apart, from which the week begins at once, in the offing. */ hurt?: number; /** The captain would not have the hurt before the sound, and M. de Kergoat took them all back (orders/kergoat-leave.ts). */ refused?: boolean; /** So many of those brought are in the launch, astern (orders/launch-full.ts). */ launch?: number; /** Who had the cutter at the beach. */ cutter?: string; /** Whether she brought any of them off; absent, she did. */ fetched?: boolean; /** Kept among the sands over low water: it is late on the 29th before she is at Jersey, whether or not the day found her there. */ late?: boolean; seen?: boolean; afloat?: boolean; shelled?: boolean; lost?: boolean; killed?: number; wounded?: number }
 
 /**
  * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the people whom the
@@ -82,7 +82,7 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
     return shipLost({ ...out, service }, "channel");
   }
   if (night.landed) {
-    const { hurt } = night, gorey = hurt !== undefined, royalists = gorey ? { ...soundOf(night.brought, hurt), ...(diedOf(hurt) ? { died: diedOf(hurt) } : {}) } : royalistsOf(night.brought);
+    const { hurt } = night, gorey = hurt !== undefined, royalists = gorey ? { ...soundOf(night.brought, hurt), ...(night.refused ? { refused: true as const } : {}), ...(diedOf(hurt) ? { died: diedOf(hurt) } : {}) } : royalistsOf(night.brought);
     out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, gorey ? AT_GOREY : date, { hours: true, royalists, ...(night.seen ? { alarmed: true } : {}), ...(gorey ? { gorey } : {}) }) };
     if (gorey) toGorey(out, night, royalists.left);
     if (night.seen && night.afloat) out.service.week!.afloat = true;
@@ -90,7 +90,7 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
     return night.shelled ? firedOn(out, night) : out;
   }
   const tried = recordAttempt({ ...out, service }, SERVICE);
-  tried.service = { ...tried.service, evening: `The night of the 28th was lost, ${!night.brought ? `and with it the ${night.hurt === undefined ? "hundred and twenty men" : "hundred and eighty men, the hurt and the sound,"} who were waiting upon that beach` : "with the four never put ashore, for all the men who were brought off that beach"}: the service has failed. (It is to be played again, from the afternoon of the 28th.)` };
+  tried.service = { ...tried.service, evening: `The night of the 28th was lost, ${night.refused ? "with the four never put ashore, and M. de Kergoat's men sent back to the beach that they came from" : !night.brought ? `and with it the ${night.hurt === undefined ? "hundred and twenty men" : "hundred and eighty men, the hurt and the sound,"} who were waiting upon that beach` : "with the four never put ashore, for all the men who were brought off that beach"}: the service has failed. (It is to be played again, from the afternoon of the 28th.)` };
   return tried;
 }
 
@@ -99,13 +99,13 @@ const AT_GOREY = 29;
 /** One of the hurt dies on the passage, whatever the captain did, and nobody is to blame for it (the user, 2026-12-30: "Yes, one, told plainly"); none, where there was only the one. */
 const diedOf = (hurt: number): number => (hurt > 1 ? 1 : 0);
 /** She has gone to Jersey with whoever was brought off, and what is to be seen there of the night is written down for the two scenes of it, which are still to be played: the passage (books/hurt.ts), and the day there (books/gorey.ts), by when there is one fewer of the hurt. */
-function toGorey(c: Career, { brought, hurt = 0, launch = 0, cutter, fetched, late, seen, shelled }: ChannelNight, left: number): void {
+function toGorey(c: Career, { brought, hurt = 0, launch = 0, cutter, fetched, late, seen, shelled, refused }: ChannelNight, left: number): void {
   const n = (x: number) => countWords(x), sound = brought - hurt, died = diedOf(hurt), yes = (x: boolean) => (x ? "yes" : "no");
   happened(c, { when: SERVICE, kind: "at-gorey", facts: {
     came: !brought ? "none" : sound <= 0 ? "hurt" : left ? "some" : "all", hour: seen || late ? "afternoon" : "morning", ...(late && !seen ? { seen: "no" } : {}), gun: shelled ? "yes" : "no", marines: marinesLeft(c) ? "lent" : "none",
     all: n(brought - died), hurt: n(hurt - died).replace(/^a /, ""), sound: n(sound), left: n(left),
     // Those in the launch change places with others only where there are others.
-    aboard: n(brought), died: yes(!!died), crowded: yes(brought >= MANY), launch: yes(launch > 0 && launch < sound), cutter: cutter ?? personIn(c, "second-lieutenant")?.short ?? "a midshipman", ...(brought && fetched === false ? { fetched: "no" } : {}),
+    aboard: n(brought), died: yes(!!died), crowded: yes(brought >= MANY), launch: yes(launch > 0 && launch < sound), cutter: cutter ?? personIn(c, "second-lieutenant")?.short ?? "a midshipman", ...(brought && fetched === false ? { fetched: "no" } : {}), ...(refused ? { refused: "yes" } : {}),
   } });
   c.service!.jersey = "passage";
 }

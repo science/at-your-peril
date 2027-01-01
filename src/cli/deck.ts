@@ -5,6 +5,8 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { refusedAll, wordNotSent } from "../orders/kergoat-leave.ts";
+import { takeHisMenWords, wontCome } from "../present/kergoat-words.ts";
 import * as Maths from "../core/maths.ts";
 import { deckFightAnswer } from "./boarding-deck.ts";
 import { boatGunAnswer } from "./boat-gun-deck.ts";
@@ -1603,6 +1605,7 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "turn-away") return [world.officers.findings.some((f) => f.kind === "rake-coming") ? "I've no turn to clear us of it, sir. Give me a course, and I'll turn her." : "There's nobody raking us just now, sir. Give me a course, and I'll turn her."]; // raked, it is the answer to his offer (session.ts)
   if (order.kind === "rock-light") return [rockWords(order.mill ? (world.channel ? "asked" : "none") : askRockLight(world), order.mill)];
   if (order.kind === "sound-first") return [soundFirst(world)];
+  if (order.kind === "take-his-men") return [takeHisMenWords(world, (boat) => sendsWord(world, boat))];
   if (order.kind === "word") return [order.to === "surgeon" ? surgeonTold(world) : herHand(world)];
   if (order.kind === "meet-outside") return [meetOutsideWords(world, meetOutside(world))];
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
@@ -2298,7 +2301,7 @@ function crewOnly(world: World, named: string): string {
 function nobodyToLand(world: World, id: string): string {
   const four = world.shoreParties?.find((p) => p.kind === "passengers"), b = errandBoat(world), name = boatName(ours(world).cls, id);
   const gone = !four ? "" : four.where === "ashore" ? ` The ${numberWords(four.count)} are ashore already.` : b ? ` The ${numberWords(four.count)} went in the ${boatName(ours(world).cls, b.id)}.` : "";
-  const men = soldiersOf(world), rest = men?.where === "ship" ? " The soldiers are all aboard." : soldiersGone(world) ? " There's no water left for a boat to come to the soldiers." : "";
+  const men = soldiersOf(world), rest = men?.where === "ship" ? " The soldiers are all aboard." : refusedAll(world) ? " M. de Kergoat won't send us his men." : soldiersGone(world) ? " There's no water left for a boat to come to the soldiers." : "";
   const could = id === JOLLY && channelStage(world) !== "offing" ? ` The ${name} could go down to the bar with the lantern. (send the jolly boat to lie at the bar)` : ` (hoist in the ${name})`;
   return `We've nobody aboard to land, sir.${gone}${rest}${could}`;
 }
@@ -2341,11 +2344,21 @@ function embarkAnswer(world: World, named: string, words?: string, out?: true): 
   return `The ${name}'s away, sir. (recall the ${name})`;
 }
 
+/** The captain's word for M. de Kergoat (kergoat-leave.ts) goes in by this boat, sent for his men as she is on any other trip: now, or as soon as she can go; null if she cannot. */
+function sendsWord(world: World, boat: string): "now" | "later" | null {
+  const p = soldiersOf(world)!, place = placeFor(world, undefined, p);
+  if (place) ferryAnswer(world, p, place, boat);
+  const f = p.ferried!, b = shuttleOf(f, boat);
+  if (f.boat !== boat && !b) { wordNotSent(world); return null; }
+  return boatOfficerOf(boatVessel(world, boat))?.landing?.how === "take-off" && ours(world).boats.landAfter?.boat !== boat ? "now" : "later";
+}
+
 /** A boat put to bringing off more men than she holds (ferry.ts): sent now, or as soon as she is alongside, and kept to it till the last of them is aboard. */
 function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId: string, without?: boolean): string {
   const me = ours(world), f = party.ferried!, name = boatName(me.cls, boatId), officer = boatOfficerName(me.cls, boatId), left = ferryLeft(world), outside = channelStage(world) === "offing";
   // From outside there is time for a load, and seldom for a second, before they go up from the beach.
   const once = outside && tripsFor(world)?.boats.find((b) => b.id === boatId)?.trips === 1;
+  if (refusedAll(world)) return wontCome(world);
   if (soldiersGone(world)) return "They must be left, sir: there's too little water for a boat to come to them, and nothing but mud where it was, to a man's waist.";
   if (inTheWood(world) && !left) return "There's nobody on the beach to fetch, sir: all who came down are aboard, and the rest won't leave the wood without a ship in the pool.";
   // From outside there is one trip, and they are down there for it: the jolly boat goes in with the cutter that has the four (T277).

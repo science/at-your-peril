@@ -31,6 +31,7 @@ export function settles(act: DeckIntent, asked: OrderSpec): boolean {
     // The boats before the light: the boat he asked of sent all the same; and the four ordered in, or to stay.
     case "send-early": return (act.kind === "take-off" || act.kind === "land") && act.boat === asked.order.boat;
     case "four-in": return act.kind === "land";
+    case "take-his-men": return act.kind === "take-his-men";
     case "morning-tide": return false;
     case "embark": return act.kind === "embark" || act.kind === "land";
     case "boats-ready": return act.kind === "hoist" && act.way === "out" && act.boat === "jolly-boat";

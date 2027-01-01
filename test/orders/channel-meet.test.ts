@@ -19,11 +19,11 @@ import type { Directive } from "../../src/orders/directive.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { inquiryWords } from "../../src/present/text.ts";
 import { keptGame, keptWorld } from "../support/kept.ts";
+import { untilOr as until } from "../support/pool.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
 const say = (s: Session, line: string) => execute(s, line).join("\n");
-const until = (s: Session, done: (w: World) => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(s.clock.world); i++) said += `\n${say(s, "wait 1")}`; return said; };
 const aboard = (w: World) => soldiersOf(w)!.ferried!.aboard;
 
 /** At anchor in the pool with her head turned out, darkened, the four ashore, and the soldiers down on the beach. */

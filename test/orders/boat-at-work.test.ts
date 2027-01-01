@@ -13,7 +13,7 @@ import type { Session } from "../../src/cli/session.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { worldToBody } from "../../src/ship/outline.ts";
-import { at, bothOut, four, inPool, jolly, say } from "../support/pool.ts";
+import { at, bothOut, four, inPool, jolly, say, leave } from "../support/pool.ts";
 
 const HALF_BEAM = ALBATROSS.hull.beam / 2;
 const shuttle = (w: World) => soldiersOf(w)!.ferried?.jolly;
@@ -26,7 +26,7 @@ function menDown(w: World): void {
 
 /** Runs on in steps of a few seconds until `done`, looking at every one. */
 function watch(s: Session, w: World, minutes: number, done: () => boolean, look: (v: Vessel | null) => void): void {
-  for (let i = 0; i < minutes * 12 && !done(); i++) { say(s, "wait 0.0834"); look(jolly(w)); }
+  for (let i = 0; i < minutes * 12 && !done(); i++) { say(s, "wait 0.0834"); leave(s); look(jolly(w)); }
   if (!done()) throw new Error(`not reached in ${minutes} minutes: ${JSON.stringify(shuttle(w))}`);
 }
 

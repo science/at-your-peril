@@ -3,6 +3,7 @@
  * cutter was away, and then that she was not in sight, of a boat lying at the ship's side with people getting down into her). One answer for every state she can be in, and what is
  * to be done with her next; the status reads the same facts (`boatsReport`, `nextFor`). By docs/references/period-language.md.
  */
+import { nobodyUp } from "../orders/kergoat-leave.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { numberWords } from "../core/words.ts";
 import { aboard, boatWorkInHand, waitsFor } from "../crew/boats.ts";
@@ -56,7 +57,7 @@ export function boatNow(world: World, id: string): string | null {
     if (s) return `The ${name}'s alongside to ${side}, sir${s.sent ? "" : next}. ${seatedWords(world, s)}${s.sent ? backWords(world, id) : ""}`;
     if (o?.duty === "making-sail" || o?.landing) return `The ${name}'s alongside to ${side}, sir, and going away now.`;
     const f = world.shoreParties?.find((p) => p.ferried)?.ferried;
-    if (f?.emptied !== undefined && (f.load ?? 0) > 0) return `The ${name}'s alongside to ${side}, sir, and the soldiers in her are climbing the side${next}.`;
+    if (f?.emptied !== undefined && (f.load ?? 0) > 0) return `The ${name}'s alongside to ${side}, sir, and the soldiers in her are ${nobodyUp(f) ? "sitting where they are" : "climbing the side"}${next}.`;
     return `The ${name}'s alongside to ${side}, sir, and manned${next || ", with no orders"}. There's nobody in her but her crew.`;
   }
   if (o?.duty === "in-tow") {
@@ -76,6 +77,7 @@ export function boatNow(world: World, id: string): string | null {
  */
 export function whoInHer(world: World, id: string): string | null {
   const l = boatOfficerOf(boatVessel(world, id))?.landing ?? world.landingsDue?.find((x) => x.boat === id)?.landing, b = shuttleOf(soldiersOf(world)?.ferried, id);
+  if (l?.back === "going" || b?.back === "going") return "M. de Kergoat's men, sir, and her crew. She's taking them back to the beach.";
   if (!l) return b?.stage === "in" ? "Nobody but her crew, sir." : null;
   if (ours(world).boatRope?.vessel === id) return null;
   const her = `${boatOfficerName(ours(world).cls, id)} and her crew`, Her = her.charAt(0).toUpperCase() + her.slice(1), out = l.stage === "clearing" || l.stage === "pulling" || l.stage === "lying-off";

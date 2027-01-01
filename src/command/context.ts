@@ -2,6 +2,7 @@
  * What the parser may refer to: the sail plans the ship's class has, and the marks the captain
  * can see. Built from the captain's perceived situation, never from the truth.
  */
+import { refusedAll } from "../orders/kergoat-leave.ts";
 import * as Maths from "../core/maths.ts";
 import { atWork } from "../orders/boat-errand.ts";
 import { waypointName } from "../orders/waypoints.ts";
@@ -199,7 +200,7 @@ export function contextFor(world: World): ParseContext {
   if (world.handToHand?.open && !world.handToHand.ended && !ctx.fast && !fighting(world) && marks.some((m) => m.id === world.handToHand!.enemy)) ctx.foe = ctx.quarry = world.handToHand.enemy;
   if (fighting(world)) { ctx.fast = true; if (world.handToHand!.repels || ourDeckIsTheirs(world)) ctx.repels = true; }
   if (ours(world).soldiers && world.handToHand && !world.handToHand.ended) ctx.troops = true;
-  if (soldiersOf(world) && ferryLeft(world) > 0) ctx.soldiers = true;
+  if (soldiersOf(world) && (ferryLeft(world) > 0 || refusedAll(world))) ctx.soldiers = true;
   const guide = world.channel?.guide;
   if (world.channel && (!guide || guide.stage === "alongside") && Object.values(world.officers.memory).some((r) => r.kind === "jolly-offered")) ctx.guideRefused = true;
   if (world.service?.water) ctx.boatChannel = true;

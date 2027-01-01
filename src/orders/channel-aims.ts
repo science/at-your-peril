@@ -25,6 +25,7 @@ import { setTowards } from "./tide-set.ts";
 import { onErrand } from "./landing.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { counselUnanswered } from "./surf-counsel.ts";
+import { leaveWanted } from "./kergoat-leave.ts";
 import { ours, type World } from "./world.ts";
 
 /** What a trip takes the first of the boats, to five minutes: a load of the hurt is slower in and out of her (hurt-first.ts). */
@@ -179,6 +180,8 @@ export function channelStep(world: World): LevelStep | null {
   if (!c) return null;
   // The aim was still to pick up the jolly boat (the whole mission played, 2026-12-28).
   if (c.over) return { aim: "The night is over." };
+  // M. de Kergoat at the gangway: nothing that is to be done for his men can be done before he has his answer (kergoat-leave.ts).
+  if (leaveWanted(world)) return { aim: "M. de Kergoat waits at the gangway for your leave to bring his men aboard. Answer him." };
   const me = ours(world), stage = channelStage(world), sweeps = sweepsServe(world), bar = barWater(world), out = compassWords(c.line + 180), shuts = bar ? tillWords(bar.until) : "", sand = onSand(world), shut = shutIn(world);
   // Ordered to the way out already, and the sweeps at it: he is not told to have it done, though the cable holds it short (moor.ts).
   const turning = !!me.crew.moored && headOrderedOut(world);

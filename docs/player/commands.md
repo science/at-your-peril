@@ -1685,6 +1685,12 @@ week begins at eight on the 30th, under way to the south of Jersey.
   picket is on the strand, and the soldiers lie under arms: the first lieutenant says so. Seen on
   the climb, with too many waiting for them, your people turn back.
 
+In the pilot's channel M. de Kergoat comes aboard with the first load, and asks your leave to bring
+his men up. None of them leaves the boats till you have answered. Either of these, in any words:
+  I'll take your men as you see fit to send them
+  I'll take your sound men first, or no men at all
+If he goes, and you think better of it:  tell M. de Kergoat I'll take them as he pleases
+
 npm start raid -- --royalists 60                  Erquy's raid, played (or raid-night), 0 to 120
 
   Forty-seven go at the most, with ten of ours: they fill all three boats. With them the

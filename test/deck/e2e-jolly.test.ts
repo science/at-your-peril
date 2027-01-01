@@ -13,6 +13,7 @@ import { boatInPlace, FIRST_CUTTER } from "../../src/orders/boats.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { bodyToWorld, worldToBody } from "../../src/ship/outline.ts";
+import { AS_YOU_SEND, leaveWanted } from "../../src/orders/kergoat-leave.ts";
 import { at, four, inPool, jolly, say } from "../support/pool.ts";
 import { deckBrowser, deckPage, PAGE, RUN, SHOTS, VIEW, type Browser, type DeckHandle, type Page } from "./e2e-support.ts";
 
@@ -23,7 +24,7 @@ describe.skipIf(!RUN)("the jolly boat seen from the deck", () => {
   let browser: Browser, page: Page, server: VizServer, s: Session, w: World;
   const errors: string[] = [], hour = Number(process.env.JOLLY_HOUR ?? 16.5);
   const stage = () => soldiersOf(w)!.ferried?.jolly?.stage;
-  const runTo = (done: () => boolean) => { for (let i = 0; i < 3000 && !done(); i++) say(s, "wait 0.05"); expect(done()).toBe(true); };
+  const runTo = (done: () => boolean) => { for (let i = 0; i < 3000 && !done(); i++) { say(s, "wait 0.05"); if (leaveWanted(w)) say(s, AS_YOU_SEND); } expect(done()).toBe(true); };
   /** Looks at a boat, through the glass if she is far off, and counts the oars drawn. `near`: from sixty metres off, as nobody aboard could, to see how she lies. */
   const seen = async (name: string, id = "jolly-boat", near = false): Promise<number> => {
     const me = ours(w).ship, v = w.ships.find((x) => x.id === id)!.ship, was = { x: me.x, y: me.y };

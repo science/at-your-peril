@@ -2,6 +2,9 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { readLeave } from "../command/hurt-words.ts";
+import { answerLeave, AS_YOU_SEND, leaveWanted, SOUND_OR_NONE } from "../orders/kergoat-leave.ts";
+import { answeredWords, STILL_ASKS } from "../present/kergoat-words.ts";
 import { fromLatLon, type LatLon } from "../core/geo.ts";
 import * as Maths from "../core/maths.ts";
 import { aimsInHand } from "../present/aims-in-hand.ts";
@@ -505,7 +508,7 @@ function onEvent(s: Session, e: GameEvent): void {
   if (text) {
     const line = `[${shipsTime(e.t).slice(0, 5)}] ${text}`;
     // What M. de Kergoat has to tell is laid before him, with the picture of him at the head of it (docs/design/night-pictures.md).
-    s.pending.push(...(e.type === "FerryStory" && e.data?.what === "kergoat" ? reading(s, { title: "M. de Kergoat", lines: [line], shows: "kergoat-news", unasked: true }) : [line]));
+    s.pending.push(...(e.type === "FerryStory" && e.data?.what === "kergoat" ? kergoatPaper(s, line) : [line]));
   }
   // A ship boarded, however it came out (boarding.ts).
   if (e.type === "DeckFight" && e.data?.what === "ended") {
@@ -767,7 +770,7 @@ export function alertsOf(s: Session): Alert[] {
     // The first lieutenant's proposal has the plain yes: under this question they name whose they are (2026-12-30: the master's "yes" hove up the anchor).
     const whose = stepHasTheYes(s) && q.role !== "first-lieutenant" ? askerOf(world, q) : undefined;
     question.push({
-      kind: "question", t: q.at, who: ROLE_NAMES[q.role], text: inquiryWords(q, world),
+      kind: "question", t: q.at, who: q.kind === "leave-aboard" ? "M. de Kergoat" : ROLE_NAMES[q.role], text: inquiryWords(q, world),
       answers: (choiceWords(q) ?? (whose ? `yes, ${whose}; no, ${whose}` : "yes; no")).split("; "), urgent: q.nature === "danger" || q.nature === "strain" || stopped,
     });
     // A thing of routine stands after every danger, and not before (lessons-stranger.md).
@@ -821,6 +824,7 @@ export const interruptPrompt = (s: Session, printed: readonly string[] = s.pendi
   const q = s.clock.world.officers.inquiry;
   // A question offering two courses names them as the answers (T147, 4): "heave to; wait".
   const answers = q ? choiceWords(q) ?? "yes; no" : "";
+  if (q?.kind === "leave-aboard" && printed.some((l) => l.includes("M. de Kergoat"))) return `⚑ Answer M. de Kergoat: ${answers}; or a new order`;
   if (q && inquiryKey(q) !== before && printed.some((l) => !l.startsWith("⚑") && speakerOf(l) === q.role)) {
     return `⚑ ${answerTo(q.role)}: ${answers}; or a new order`;
   }
@@ -1506,6 +1510,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
         // The surf (T178 part 2): the clock waits for his answer, as when the question is put unordered.
         else if (world.officers.inquiry.at === world.t && questionCannotWait(world.officers.inquiry.kind)) pause(s.clock);
         // "Come back tomorrow" on a night too rough for the boat: the night is over.
+        // With M. de Kergoat on deck and his men alongside, the night is not ended over his head (kergoat-leave.ts).
+        if (acts.some((a) => a.kind === "another-night") && leaveWanted(world)) return answerHimFirst(s, deckSaid);
         if (acts.some((a) => a.kind === "another-night") && nightAground(world)) return nightOver(s);
         if (acts.some((a) => a.kind === "another-night") && !["leave-the-night", "friends-gone"].includes(String(world.officers.inquiry?.kind)) && world.officers.inquiry?.kind !== "no-word-ashore") endTheDayNow(s, leaveForTonight(world));
         return [...deckSaid, ...drain(s)];
@@ -1623,6 +1629,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     s.beforeLastOrder = belayMarks(world);
     // A course that rounds to the nearest she will lie is taken as full and by, without asking (T91).
     let specs = takeNearest(world, compiled.specs);
+    // M. de Kergoat waiting for his leave: an order that would end the night waits on his answer (kergoat-leave.ts).
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && leaveWanted(world) && (world.service?.ended || friendsGone(world)) && !standOutAnswer(world)) return answerHimFirst(s, deckSaid);
     // Off to sea with the night's work over (T187, 3): the night ends, as when it is left for tomorrow.
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightAground(world) && world.service!.how === "take-off") {
       // Those who were fetched are aboard, or it is day: "come back tomorrow" is no name for leaving her to the officers.
@@ -2065,8 +2073,13 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
 const LOWER_NOW = /^(?:lower (?:her|it|the (?:boat|cutter|launch|jolly boat|pinnace|gig|yawl))(?: away)?(?: now)?|lower away|lower now|lower her anyway|chance it)$/;
 const lowerNowAsked = (q: { kind: string; facts: Record<string, string | undefined> }) => q.kind === "way-on-for-boat" && q.facts.now === "yes";
 
+/** What the captain may say to M. de Kergoat (kergoat-leave.ts); and the paper on which what he says is laid, with the picture of him and a button for each. */
+const HIS_ANSWERS = [AS_YOU_SEND, SOUND_OR_NONE];
+const kergoatPaper = (s: Session, line: string): string[] => reading(s, { title: "M. de Kergoat", lines: [line], shows: "kergoat-news", unasked: true, ...(leaveWanted(s.clock.world) ? { buttons: HIS_ANSWERS.map((x) => ({ words: `"${x}."`, line: x })) } : {}) });
+
 /** The two answers a question offering two courses takes, for the prompt (T147, 4), or null for a yes-or-no question. */
 function choiceWords(q: { kind: string; facts: Record<string, string | undefined> }): string | null {
+  if (q.kind === "leave-aboard") return HIS_ANSWERS.join("; ");
   const c = CHOICES[q.kind];
   if (!c || !c.when(q.facts)) return null;
   // The last night they wait: there is no tomorrow to come back on.
@@ -2104,6 +2117,13 @@ function lowerNow(s: Session, text: string): string[] | null {
  */
 function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): string[] | null {
   const world = s.clock.world;
+  // M. de Kergoat has his answer (kergoat-leave.ts): he thanks the captain; or disputes it, and asks again, the clock standing; or will be put on shore.
+  if (asked?.kind === "leave-aboard") {
+    if (answer !== "yes" && answer !== "no") { pause(s.clock); return drain(s, [STILL_ASKS]); }
+    const how = answerLeave(world, answer === "yes"), said = answeredWords(world, how);
+    if (how === "disputes") pause(s.clock);
+    return drain(s, how === "disputes" ? kergoatPaper(s, said) : [said]);
+  }
   if (asked?.kind === "surf-counsel" && answer === "yes") {
     riskTheBoat(world);
     const order = asked.proposal.kind === "risk-boat" ? asked.proposal.order : undefined;
@@ -2120,6 +2140,7 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
     if (answer === "no" && world.service) world.service.lightAsked = true;
     return drain(s, answer === "no" ? carryOutDeck(world, asked.proposal.order) : [spoken("first-lieutenant", waitForLight(world, asked.proposal.order))]);
   }
+  if (leaveWanted(world) && answer && (asked?.kind === "no-word-ashore" || (answer === "yes" && (asked?.kind === "leave-the-night" || asked?.kind === "friends-gone")))) return answerHimFirst(s);
   // Before the night is left, two lights to the friends ashore (T225): no leaves them with no word, and it is kept that he was told.
   if (asked?.kind === "no-word-ashore") {
     if (answer !== "yes" && answer !== "no") return null;
@@ -2140,6 +2161,13 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   return drain(s);
 }
 
+/** What would end the night is put by until M. de Kergoat has his answer: his question again, and the clock waits. */
+function answerHimFirst(s: Session, said: string[] = []): string[] {
+  closeInquiry(s.clock.world);
+  pause(s.clock);
+  return [...said, ...drain(s, [STILL_ASKS])];
+}
+
 /** Two lights to those ashore, and the night left when they have been seen: now, or when their own light shows, or shows again. */
 function twoLightsFirst(s: Session): string[] {
   const world = s.clock.world, told = tellTomorrow(world);
@@ -2151,6 +2179,7 @@ function twoLightsFirst(s: Session): string[] {
 }
 
 function choiceAnswer(q: { kind: string; facts: Record<string, string | undefined> }, text: string): "yes" | "no" | null {
+  if (q.kind === "leave-aboard") return readLeave(text);
   const c = CHOICES[q.kind];
   if (!c || !c.when(q.facts)) return null;
   const said = text.toLowerCase().replace(/’/g, "'").replace(/[.,!?;:]+/g, " ").replace(/\bsir\b/g, "").replace(/\s+/g, " ").trim();
@@ -2271,6 +2300,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // At the moment that an officer has asked in the pilot's channel, his question is put once more before the night goes on without it: the tide waits for neither, and
     // "next" ran by the pilot's "Shall we stand in for the entry?" and the master's of the light at the bar (a newcomer's play, 2026-12-30). The second runs on.
     const put = world.officers.inquiry;
+    // He is not left standing at the gangway for a word (kergoat-leave.ts): "next" never runs past him.
+    if (rest[0] === undefined && put?.kind === "leave-aboard") return [STILL_ASKS];
     if (rest[0] === undefined && world.channel && put?.at === world.t && s.nextPut !== inquiryKey(put)) { s.nextPut = inquiryKey(put); return [spoken(put.role, inquiryWords(put, world))]; }
     const step = rest[0] === undefined ? stepForNext(world) : null;
     if (step) return [spoken("first-lieutenant", step)];
@@ -3235,7 +3266,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": case "sound-in": case "darken": case "answer-light": case "guide": case "morning-tide": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
-    case "make-for-port": case "risk-boat": case "wait-for-light": case "send-early": case "four-in": case "call-for-light": case "boats-ready": case "embark": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
+    case "make-for-port": case "risk-boat": case "wait-for-light": case "take-his-men": case "send-early": case "four-in": case "call-for-light": case "boats-ready": case "embark": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
@@ -3335,6 +3366,8 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
  */
 function hisAdvice(s: Session): string | null {
   const world = s.clock.world;
+  // M. de Kergoat's question is the captain's, and no officer advises him of it (kergoat-leave.ts).
+  if (leaveWanted(world)) return "It's for you to say who comes aboard her, sir. He's waiting to be told.";
   // In a lesson he says what the book says, in his own words (learning-the-ropes.md); with a question of his own open, that comes first.
   const taught = s.learn?.lesson && !world.officers.inquiry ? pageOf(s.learn, s.clock).officer : undefined;
   if (taught) return taught.words;

@@ -12,6 +12,7 @@ import { boatsReadyChecks } from "../../src/orders/boats-ready.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
+import { untilOr as until } from "../support/pool.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
@@ -30,7 +31,6 @@ function inPool(t = at(16, 0)): { s: Session; w: World } {
   return { s, w };
 }
 const asks = (w: World) => w.officers.inquiry?.kind === "boats-ready";
-const until = (s: Session, done: () => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(); i++) said += `\n${say(s, "wait 1")}`; return said; };
 const inTow = (w: World, id: string) => { const o = boatOfficerOf(boatVessel(w, id)); return o?.duty === "in-tow" && o.towedBy === ours(w).id; };
 const bothReady = (w: World) => inTow(w, "jolly-boat") && boatInPlace(w) === "first-cutter" && !ours(w).boats.work;
 

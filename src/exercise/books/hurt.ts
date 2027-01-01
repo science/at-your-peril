@@ -24,14 +24,14 @@ export const hurt: Book = {
   opens: "wounded-boat", with: "second-lieutenant", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby", cutter: "Mr Lisle", aboard: "a hundred and forty-three" },
   called: { ashby: { post: "first-lieutenant" }, cutter: { event: "at-gorey", fact: "cutter" }, aboard: { event: "at-gorey", fact: "aboard" } },
   gallery: {},
-  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], crowded: ["yes", "no"], launch: ["no", "yes"], died: ["yes", "no"], fetched: ["yes", "no"] },
+  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], crowded: ["yes", "no"], launch: ["no", "yes"], died: ["yes", "no"], fetched: ["yes", "no"], refused: ["no", "yes"] },
   known: {
     came: (["all", "hurt", "none"] as const).map((is) => ({ is, when: at({ came: is }) })), hour: [{ is: "afternoon", when: at({ hour: "afternoon" }) }],
-    crowded: [{ is: "no", when: at({ crowded: "no" }) }], launch: [{ is: "yes", when: at({ launch: "yes" }) }], died: [{ is: "no", when: at({ died: "no" }) }], fetched: [{ is: "no", when: at({ fetched: "no" }) }],
+    crowded: [{ is: "no", when: at({ crowded: "no" }) }], launch: [{ is: "yes", when: at({ launch: "yes" }) }], died: [{ is: "no", when: at({ died: "no" }) }], fetched: [{ is: "no", when: at({ fetched: "no" }) }], refused: [{ is: "yes", when: at({ refused: "yes" }) }],
   },
   trials: [
     { words: "With all the hurt and some sound men", facts: { came: "some" } }, { words: "With every one of them, and the launch full astern", facts: { came: "all", launch: "yes" } }, { words: "With the hurt alone, and few of them", facts: { came: "hurt", crowded: "no" } },
-    { words: "With nobody", facts: { came: "none", crowded: "no", died: "no" } }, { words: "By day, after a night among the sands", facts: { came: "some", hour: "afternoon" } }, { words: "With the hurt, and the cutter never sent for them", facts: { came: "hurt", fetched: "no" } },
+    { words: "With nobody", facts: { came: "none", crowded: "no", died: "no" } }, { words: "With nobody, the captain having refused the hurt", facts: { came: "none", crowded: "no", died: "no", refused: "yes" } }, { words: "By day, after a night among the sands", facts: { came: "some", hour: "afternoon" } }, { words: "With the hurt, and the cutter never sent for them", facts: { came: "hurt", fetched: "no" } },
   ],
   counts: {}, first: "deck",
   moments: {
@@ -73,7 +73,8 @@ export const hurt: Book = {
     },
     trees: {
       shows: "wounded-wood",
-      lines: TREES,
+      // Refused, they were taken back (orders/kergoat-leave.ts): by which boats he does not say.
+      lines: [...TREES, { words: `"And when we took them back to it, sir, the sound men came down again for the hurt and carried them up, and not a word was said to any of us," he says. "M. de Kergoat was the last of them, and he took off his hat to the boat."`, when: yes("refused") }],
       says: [{ act: "down", words: "(Send him below, and go down yourself.)", told: "You tell him to go and lie down, and when you have seen him go you follow him below." }],
       next: [{ to: "straw" }],
     },

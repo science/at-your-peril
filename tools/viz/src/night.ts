@@ -31,12 +31,14 @@ const STAGE_WORDS: Record<string, string> = {
 
 const JOLLY_WORDS: Record<string, string> = { lowering: "being lowered", in: "pulling in", loading: "loading at the beach", out: "coming off", emptying: "alongside" };
 
+const LEAVE_WORDS: Record<string, string> = { asks: "their officer waits for the captain's leave", again: "their officer waits for the captain's leave, refused once", refused: "refused, and their officer takes them back", given: "the captain's leave given" };
+
 /** A boat's errand in words: "landing the passengers at the cove: pulling". */
 export function errandText(e: NonNullable<ShipFrame["errand"]>): string {
   const what = e.how === "land" ? `landing ${e.party} at ${e.place}` : `taking off ${e.party} from ${e.place}`;
   const f = e.ferry, too = f ? ([["jolly boat", f.jolly], ["launch", f.launch]] as const).map(([n, b]) => (b ? `; the ${n} ${JOLLY_WORDS[b.stage] ?? b.stage}, ${b.load} in her` : "")).join("") : "";
   const sick = (k: "inBoat" | "aboard" | "beach") => (f?.hurt ? ` (${f.hurt[k]} hurt)` : "");
-  return `${what}: ${STAGE_WORDS[e.stage] ?? e.stage}${f ? `; ${f.inBoat} in her${sick("inBoat")}, ${f.aboard} aboard us${sick("aboard")}, ${f.beach} on the beach${sick("beach")}${too}` : ""}`;
+  return `${what}: ${STAGE_WORDS[e.stage] ?? e.stage}${f ? `; ${f.inBoat} in her${sick("inBoat")}, ${f.aboard} aboard us${sick("aboard")}, ${f.beach} on the beach${sick("beach")}${too}${f.leave ? `; ${LEAVE_WORDS[f.leave] ?? f.leave}` : ""}` : ""}`;
 }
 
 /** How a lantern is drawn: filled while it shows, a ring between flashes; green once answered. */

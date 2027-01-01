@@ -7,6 +7,7 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { boatInPlace, boatVessel } from "../../src/orders/boats.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
+import { AS_YOU_SEND, leaveWanted } from "../../src/orders/kergoat-leave.ts";
 import { cloneWorld, ours, type World } from "../../src/orders/world.ts";
 
 /** The channel's clock runs from eight in the morning. */
@@ -17,12 +18,23 @@ export const four = (w: World) => w.shoreParties!.find((p) => p.kind === "passen
 export const cutter = (w: World) => boatVessel(w, "first-cutter");
 export const jolly = (w: World) => boatVessel(w, "jolly-boat");
 
-export function until(s: Session, done: () => boolean, minutes: number): string {
+/** On till it is so. M. de Kergoat, asking the captain's leave on the way (kergoat-leave.ts), has `answer`; null, he is left to wait. */
+export function until(s: Session, done: () => boolean, minutes: number, answer: string | null = AS_YOU_SEND): string {
   let said = "";
-  for (let i = 0; i < minutes * 2 && !done(); i++) said += `\n${say(s, "wait 0.5")}`;
+  for (let i = 0; i < minutes * 2 && !done(); i++) {
+    said += `\n${say(s, "wait 0.5")}`;
+    if (answer !== null && leaveWanted(s.clock.world)) said += `\n${say(s, answer)}`;
+  }
   if (!done()) throw new Error(`not reached in ${minutes} minutes:${said}`);
   return said;
 }
+
+/** M. de Kergoat has his leave, if he waits for it: for a test that is about the boats and not about him. */
+export const leave = (s: Session): string => (leaveWanted(s.clock.world) ? `\n${say(s, AS_YOU_SEND)}` : "");
+/** A minute more, M. de Kergoat being answered if he asks. */
+export const minute = (s: Session): string => `${say(s, "wait 1")}${leave(s)}`;
+/** So many minutes, or till it is so; he is answered on the way. That it came to be so is for the test to look at. */
+export const untilOr = (s: Session, done: (w: World) => boolean, minutes: number): string => { let said = ""; for (let i = 0; i < minutes && !done(s.clock.world); i++) said += `\n${minute(s)}`; return said; };
 
 /** At anchor in the pool at `t`, both boats at the davits. */
 export function inPool(t = at(16, 15)): { s: Session; w: World } {

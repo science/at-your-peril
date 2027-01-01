@@ -8197,6 +8197,32 @@
       "model": []
     },
     {
+      "id": "take-his-men",
+      "section": "deck",
+      "status": "active",
+      "canonical": "tell M. de Kergoat I'll take them as he pleases",
+      "service": "take-off",
+      "soldiers": true,
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "take-his-men"
+        }
+      },
+      "lexicon": [
+        "tell M. de Kergoat I'll take them as he pleases",
+        "I'll take your men as you see fit to send them",
+        "take his men as he sends them",
+        "tell him that he has my leave",
+        "send word to M. de Kergoat that I'll take all his men",
+        "tell M. de Kergoat I'll take the wounded",
+        "let the hurt come first",
+        "bring them aboard as he sees fit"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "rock-light",
       "section": "deck",
       "status": "active",

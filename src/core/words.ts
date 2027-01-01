@@ -57,3 +57,6 @@ export function withinWords(m: number): string {
   if (h === 1.5) return "a mile and a half";
   return h > whole ? `${numberWords(whole)} and a half miles` : `${numberWords(whole)} miles`;
 }
+
+/** "the cutter", "the cutter and the launch", "the cutter, the jolly boat and the launch". */
+export const listWords = (names: readonly string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "");

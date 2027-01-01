@@ -539,6 +539,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "guide": return spec.want === "lie" ? "send the jolly boat to lie at the bar with a light" : "have the jolly boat lead us out";
     case "tell-tomorrow": return "show them two lights, for tomorrow night";
     case "four-in": return "send the four in with the cutter";
+    case "take-his-men": return "take M. de Kergoat's men as he sends them";
     case "send-early": return "send her in to wait for the soldiers";
     case "wait-for-light": return "wait for their light";
     case "embark": return "get the passengers down into the boat";

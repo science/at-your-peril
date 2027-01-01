@@ -13,6 +13,7 @@ import { captainFrame } from "../../src/present/captain-frame.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
+import { untilOr as until } from "../support/pool.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
@@ -29,7 +30,6 @@ function outward(along: number, off = 0, u = 1): World {
 }
 const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
 const guide = (s: Session) => s.clock.world.channel!.guide!;
-const until = (s: Session, done: () => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(); i++) said += `\n${say(s, "wait 1")}`; return said; };
 
 describe("the jolly boat sent to lie at the bar", () => {
   it("goes with one of the master's mates in her, down the line, and shows her light when she is there", () => {

@@ -2,6 +2,8 @@
  * "How many trips can we make?", "how long will the boats take?", "how many can the boats carry?" (docs/review/pilots-channel-newcomer.md): the first
  * lieutenant's answers, by the figures the boats go by (orders/trips.ts). By docs/references/period-language.md. Invented.
  */
+import { refusedAll } from "../orders/kergoat-leave.ts";
+import { leaveStands } from "./kergoat-words.ts";
 import * as Maths from "../core/maths.ts";
 import { PILOTS_POOL } from "../coast/pilots-bay.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
@@ -34,6 +36,7 @@ const fromThePool = (world: World): BoatTrips[] | null => (channelStage(world) =
 /** "How many trips can we make?" */
 export function tripsAnswer(world: World): string {
   const t = tripsFor(world), men = soldiersOf(world);
+  if (refusedAll(world)) return leaveStands(world)!;
   if (men && !t && soldiersGone(world)) return "None, sir: there's too little water left for a boat to come to them.";
   if (men && !t && inTheWood(world)) return "No more tonight, sir, from out here: all who came down to the beach are aboard, and the rest are in the wood. They won't come down without a ship in the pool.";
   if (men && !t) return `There are no more to fetch, sir: we have all ${countWords(men.count)} of them aboard.`;

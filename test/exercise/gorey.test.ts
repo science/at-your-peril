@@ -56,6 +56,16 @@ describe("the night over, with the hurt told apart", () => {
 });
 
 describe("the scene at Gorey", () => {
+  // The captain would not have the hurt before the sound (orders/kergoat-leave.ts; the user, 2026-12-31).
+  it("where he refused them, it is the refusal that is spoken of: by the officer of the cutter, at the castle and on the stair", () => {
+    const c = over(0, 0, { refused: true }), told = scene(c).told, none = scene(over(0, 0)).told;
+    expect(weekOf(c).royalists).toMatchObject({ came: 0, hurt: 0, refused: true });
+    expect(told).toMatch(/what you said to him, and what he answered/); expect(told).toMatch(/Kergoat could have given you no other answer/); expect(told).not.toMatch(/You'll have had your reasons/);
+    expect(none).toMatch(/You'll have had your reasons/); expect(none).not.toMatch(/no other answer/);
+    expect(regard(c)).toBe(regard(over(0, 0)));
+    const aboard = (x: Career) => { let p = beginIn(BOOKS.hurt!, x), out = ""; for (let i = 0; i < 20 && !p.end; i++) { out += frameOf(p).lines.map((l) => l.words).join(" "); p = say(p, 1); } return out; };
+    expect(aboard(c)).toMatch(/when we took them back to it, sir/); expect(aboard(over(0, 0))).not.toMatch(/took them back/);
+  });
   it("is told by whom he brought: nobody, the hurt alone, some sound men, or all of them", () => {
     const none = scene(over(0, 0)).told, hurt = scene(over(22, 22)).told, some = scene(over(143, 120)).told, all = scene(over(180, 120)).told;
     expect(none).toMatch(/[Nn]obody/); expect(none).not.toMatch(/stretcher|Kergoat's people|at your disposal/);

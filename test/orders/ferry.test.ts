@@ -19,12 +19,12 @@ import { partyFor } from "../../src/orders/landing.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { keptWorld } from "../support/kept.ts";
+import { untilOr as until } from "../support/pool.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
 const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
 const say = (s: Session, line: string) => execute(s, line).join("\n");
-const until = (s: Session, done: () => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(); i++) said += `\n${say(s, "wait 1")}`; return said; };
 
 /** At anchor in the pool at six, darkened, the four ashore and met, and the soldiers down on the beach. */
 function inPool(t = at(17, 25)): Session {

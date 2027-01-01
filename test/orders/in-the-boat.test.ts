@@ -7,10 +7,10 @@ import { FIRST_CUTTER } from "../../src/orders/boats.ts";
 import type { World } from "../../src/orders/world.ts";
 import type { Session } from "../../src/cli/session.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
-import { at, bothOut, four, inPool, jolly, say } from "../support/pool.ts";
+import { at, bothOut, four, inPool, jolly, say, leave } from "../support/pool.ts";
 
 const boatSeen = (w: World, id: string) => captainFrame(w).things.find((t) => t.id === id);
-const steps = (s: Session, minutes: number, done: () => boolean, look: () => void) => { for (let i = 0; i < minutes * 12 && !done(); i++) { say(s, "wait 0.0834"); look(); } expect(done()).toBe(true); };
+const steps = (s: Session, minutes: number, done: () => boolean, look: () => void) => { for (let i = 0; i < minutes * 12 && !done(); i++) { say(s, "wait 0.0834"); leave(s); look(); } expect(done()).toBe(true); };
 
 describe("who is in a boat beside her crew", () => {
   it("the soldiers get into the jolly boat one after another, are nine on the way off, and go up the side one after another", () => {

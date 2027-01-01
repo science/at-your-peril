@@ -262,6 +262,8 @@ export type DeckIntent =
   | { kind: "sound-first" }
   /** A word passed to one who does it already: the surgeon to be ready, or the boat's officer to wait for Mademoiselle Corlay's hand (present/word-passed-words.ts). Nothing is changed by it. */
   | { kind: "word"; to: "surgeon" | "her-hand" }
+  /** M. de Kergoat's men taken as he sees fit to send them (kergoat-leave.ts): his leave, or word sent him that he has it after all. */
+  | { kind: "take-his-men" }
   | { kind: "rock-light"; mill?: true }
   /**
    * The French fleet's night signals counterfeited (the-false-lights.md; the prototype level alone): a call and so many guns, or the signal
@@ -361,7 +363,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, embark: true, "boat-gun": true, "deck-fight": true, "night-signal": true, "draw-off": true, "turn-away": true, "sound-first": true, word: true, "meet-outside": true, "rock-light": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, embark: true, "boat-gun": true, "deck-fight": true, "night-signal": true, "draw-off": true, "turn-away": true, "sound-first": true, "take-his-men": true, word: true, "meet-outside": true, "rock-light": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

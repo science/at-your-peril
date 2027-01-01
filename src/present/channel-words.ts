@@ -1,7 +1,9 @@
 /** What is said of the jolly boat in the pilot's channel, and of the two lights (channel-lead.ts; the-pilots-channel.md, PC7). By docs/references/period-language.md. Invented. */
+import { nobodyUp } from "../orders/kergoat-leave.ts";
+import { leaveStands } from "./kergoat-words.ts";
 import * as Maths from "../core/maths.ts";
 import { tripsFor } from "../orders/trips.ts";
-import { countWords, numberWords } from "../core/words.ts";
+import { countWords, numberWords, listWords } from "../core/words.ts";
 import { compassWords, norm360, POINT } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
@@ -136,13 +138,14 @@ export function jollyOut(world: World): string | null {
 /** Where she is on her trips for the soldiers (ferry.ts); null when she is not on them. */
 function jollyFetching(world: World): string | null {
   const b = soldiersOf(world)?.ferried?.jolly;
+  if (b?.back === "going") return `The jolly boat's ${b.stage === "loading" ? "at the beach, sir, putting M. de Kergoat's men ashore" : "pulling in to the beach, sir, to put M. de Kergoat's men ashore"}.`;
   switch (b?.stage) {
     case undefined: return null;
     case "lowering": return "They're lowering the jolly boat now, sir, to go in for the soldiers.";
     case "in": return soldiersOf(world)!.place ? "The jolly boat's pulling in to the beach for the soldiers, sir." : "The jolly boat's gone in with the cutter, sir, to bring back what she holds of the soldiers.";
     case "loading": return "The jolly boat's at the beach, sir, taking the soldiers in.";
     case "out": return `The jolly boat's coming off to us, sir${b!.load ? `, with ${numberWords(b!.load)} of them` : ""}.`;
-    case "emptying": return "The jolly boat's alongside, sir, and her people coming up the side.";
+    case "emptying": return nobodyUp(soldiersOf(world)!.ferried!) ? `The jolly boat's alongside, sir, with ${numberWords(b!.load ?? 0)} of them sitting in her.` : "The jolly boat's alongside, sir, and her people coming up the side.";
   }
 }
 
@@ -163,7 +166,6 @@ export function meetOutQuestion(world: World): string {
 }
 
 /** "The cutter, the jolly boat and the launch". */
-const listWords = (names: readonly string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "");
 
 /** How the boats are told of it: those alongside by word of mouth, those away by two lanterns, which they find her by after (the user, 2026-12-29). */
 function toldOf(r: Meets & { ok: true }): string {
@@ -181,7 +183,7 @@ export function meetOutsideWords(world: World, r: Meets): string {
     case "no bar": return "There's no bar here to meet them outside of, sir.";
     case "nobody": return "There's nobody on the beach for the boats to fetch, sir.";
     case "in the wood": return "The soldiers aren't down on the beach yet, sir: till they are, there's nobody for the boats to bring out to us.";
-    case "gone": return "There's no water left for a boat to come to them, sir: they must be left.";
+    case "gone": return leaveStands(world) ?? "There's no water left for a boat to come to them, sir: they must be left.";
     case "outside": return "We're outside the bar now, sir, and they'll come to us here.";
     case "shut": return `The bar's shut on her till ${aboutTimeWords(r.opens)}, sir: the boats could get out over it, and we can't.`;
   }

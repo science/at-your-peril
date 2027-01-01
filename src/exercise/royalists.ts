@@ -10,7 +10,7 @@ import { HURT, SOUND } from "../orders/on-the-beach.ts";
 import { marinesAmong, MOST_ROYALISTS, OURS_WITH_THEM } from "../orders/raid.ts";
 
 /** How many came aboard, how they stand now, and how many were left on the beach: `came` is the sum of the four after it. `hurt`: so many besides, who were hurt when they were brought off, and were landed at Jersey on the 29th (docs/design/the-wounded-first.md); absent in a week from before there were any, in which `came` is everybody. `died`: so many of the hurt died on the passage there (books/hurt.ts), and were not landed alive. */
-export interface Royalists { came: number; fit: number; wounded: number; dead: number; missing: number; left: number; hurt?: number; died?: number }
+export interface Royalists { came: number; fit: number; wounded: number; dead: number; missing: number; left: number; hurt?: number; died?: number; /** None of them came, for the captain would not have the hurt before the sound (orders/kergoat-leave.ts). */ refused?: true }
 export const THEIR_OFFICER = "M. de Kergoat";
 /** So many wait on the beach (the-royalists.md, "Settled from that"; ESTIMATE). */
 export const ON_THE_BEACH = 120;

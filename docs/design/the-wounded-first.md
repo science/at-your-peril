@@ -72,7 +72,7 @@ From the beach to the ship. The code is told in `handoff.md`, "The wounded first
 - From the offing, as he proposes: 82, 114 and 114, all hurt.
 - From outside the sands: 22, all hurt.
 
-**What is told.** M. de Kergoat's own account stops the clock, once. The rest is told in passing, each thing once in the night: the officer of the watch with the glass while it is light, the boats' officers, and one of the sick men. The first lieutenant says once that it is slow work, and his counts have the hurt and the sound apart. "Send the sound men first" is answered, and changes nothing.
+**What is told.** M. de Kergoat's own account stops the clock, once. The rest is told in passing, each thing once in the night: the officer of the watch with the glass while it is light, the boats' officers, and one of the sick men. The first lieutenant says once that it is slow work, and his counts have the hurt and the sound apart. "Send the sound men first" is answered, and changes nothing once he has his leave (the next section has what it does before that).
 
 **The last load in the launch.** She comes up with the ship outside the bar with sound men in her, and there is nobody more that she could fetch. The first lieutenant then drops her astern with them in her, and they are counted as brought off. With any of the hurt in her she is emptied. Any other order for her has them up the side first. Nobody speaks of it beforehand.
 
@@ -82,6 +82,29 @@ From the beach to the ship. The code is told in `handoff.md`, "The wounded first
 - The hurt are never left in the launch. A night in an open boat would be hard on them.
 - With men in her the launch is not at risk of being swamped in tow (ESTIMATE: they bail her). The night's wind is force 3.
 - The men brought off are drawn on the deck as they were, as armed countrymen. No picture of the hurt was made.
+
+## The captain's leave (T307, 2026-12-31)
+
+The user, playing it: "He must (and would know) that he asks permission to send any men onto a Royal Navy vessel ... the captain needs a decision moment here because no one steps onto a Navy ship without the captain's order."
+
+**What happens.** The first load is alongside. M. de Kergoat comes up alone, says how it is with his men, and asks the captain's leave to bring them aboard, the hurt first. The clock stops. Until he has it nobody climbs out of any boat, the doctor and the sisters included, and that goes for every boat that comes alongside meanwhile.
+
+- **The captain takes them as they are sent.** It goes on as it did before.
+- **The captain will have the sound men first, or none.** He disputes it, gives his reason, and asks again. Told it a second time, he asks to be put on shore, and nobody leaves with the ship. Every man who is alongside goes back to the beach. No boat fetches any more.
+- **The captain says neither.** They wait, and every other order is obeyed. The first lieutenant speaks of it once, after three minutes. "Next" puts the question again and does not run on. An order that would end the night puts it again too.
+
+**The way back.** The captain may change his mind: "tell M. de Kergoat I'll take them as he pleases".
+
+- While he is at the side yet (two minutes, till the oars are out) he turns round and his men come up.
+- While every boat with his men in her is within two hundred metres, they are hailed and turn back.
+- After that the word goes in by a boat. The first of the cutter, the jolly boat and the launch that can float there takes it, and any boat that goes in brings men off again.
+- It is too late when no boat could come to the beach, or after midnight.
+
+He comes coolly. He never speaks of it, and nobody else does.
+
+**What it does to the night and to the career.** It is a night on which no soldier was brought off, and is reckoned as one. `ChannelNight.refused` says why, and so Captain d'Auvergne is told what was said, and answers that M. de Kergoat could have given no other answer. The officer of the cutter tells of taking them back. No score is changed by it. The landing of the four stands by itself.
+
+**Where it lives.** `src/orders/kergoat-leave.ts` (`Ferried.leave`) and its words in `src/present/kergoat-words.ts`. The question is an officer's finding, `leave-aboard`, so the page has its two buttons and the saves and the replay keep it. The captain struck down, the first lieutenant gives leave for him.
 
 ## As built: Jersey and the week (2026-12-30)
 

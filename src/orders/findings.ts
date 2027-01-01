@@ -265,6 +265,8 @@ export const FINDINGS = {
   "surf-counsel": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, presses: true },
   // The first lieutenant's (T225; night-signal.ts): the night to be left, and the friends on the beach with no word of it.
   "no-word-ashore": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", stops: true, presses: true },
+  // M. de Kergoat's, put to the captain by himself (the user, 2026-12-31; kergoat-leave.ts): may he bring his men aboard, the hurt first?
+  "leave-aboard": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, waits: "harm" },
   "early-for-men": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   "four-next": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
   "no-light": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },

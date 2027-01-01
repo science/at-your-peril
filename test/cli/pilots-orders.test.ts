@@ -1,7 +1,7 @@
 /** D'Auvergne's written order for the pilot's channel (the user, 2026-12-29): the facts, as a real order of the time has them, and the task left to the captain. The why of it comes from his officers, the pilot and M. de Kergoat. */
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
-import { beachTold } from "../../src/present/wounded-words.ts";
+import { goesBack } from "../../src/present/kergoat-words.ts";
 
 const lo = pilotsLevel(1).levelOrders!, order = lo.lines.join(" "), notes = lo.notes!.map((n) => n.text).join(" ");
 
@@ -16,6 +16,6 @@ describe("the order for the pilot's channel", () => {
   it("explains nothing that somebody will tell him", () => { expect(order).not.toMatch(/patrol|disperse|battalion|shot|driven|water for one trip|two hours|so that/i); });
   it("the hour that the water leaves the beach is the master's to give", () => { expect(notes).toMatch(/half past seven.*too little water for a boat to come to (?:the|that) beach/s); });
   it("M. de Kergoat says what becomes of those who are left", () => {
-    expect(beachTold({ what: "kergoat", count: 180, hurt: 120 })).toMatch(/Kergoat.*scatter and hide.*walk the sands at low water\."$/s);
+    expect(goesBack(false)).toMatch(/scatter and hide.*walk the sands at low water\."$/s);
   });
 });

@@ -25,6 +25,7 @@ export function inHer(world: World, v: Vessel): InHer {
   if (f?.towed && v.id === LAUNCH) { const b = shuttleOf(f, LAUNCH); return b?.until !== undefined ? soldiers(getOut(b.until, f.towed), "out") : soldiers(f.towed); }
   if (o?.duty === "at-work") {
     const b = shuttleOf(f, v.id), load = (b ? b.load : o.work?.load) ?? 0;
+    if (b?.stage === "loading" && b.back) return soldiers(getIn(b.until ?? world.t, load, b.hurt), "out"); // back upon the beach (kergoat-leave.ts)
     if (b?.stage === "loading") return soldiers(load - getIn(b.until ?? world.t, load, b.hurt), "in");
     if (b?.stage === "emptying") return soldiers(getOut(b.until ?? world.t, load, b.hurt), "out");
     return soldiers(load);
@@ -35,6 +36,7 @@ export function inHer(world: World, v: Vessel): InHer {
   const party = partyOf(world, l.party), who = party?.kind === "passengers" ? "passengers" as const : "soldiers" as const, all = party?.count ?? 0, per = party ? PER_HEAD[party.kind] : each;
   const working = l.stage === "beached" && l.until !== undefined;
   // The four are out of her, and soldiers who waited with their friends are getting in, or are in her.
+  if (l.back) return working ? soldiers(getIn(l.until!, l.load ?? 0, l.hurt), "out") : soldiers(l.load ?? 0);
   if (l.how === "land" && l.load) return working ? soldiers(l.load - getIn(l.until!, l.load, l.hurt), "in") : soldiers(l.load);
   if (l.how === "land" && !l.done) return working ? { count: togo(world, l.until!, per, all), who, getting: "out" } : { count: all, who };
   if (l.how === "land" && !l.broughtOff) return { count: 0 };

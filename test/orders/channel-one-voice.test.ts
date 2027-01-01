@@ -119,7 +119,7 @@ describe("fast on the sand near the top of the tide", () => {
     const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), said: string[] = [], asked: string[] = [];
     for (let k = 0; k < 75; k++) {
       runTo(s.clock, w.t + 60); said.push(...tick(s, 0));
-      if (w.officers.inquiry) execute(s, "no");
+      if (w.officers.inquiry) execute(s, w.officers.inquiry.kind === "leave-aboard" ? "yes" : "no");
       if (k % 12 === 5 && me.ship.aground) asked.push(`${say(s, "what do I do now?")} ${say(s, "when will she float?")} ${say(s, "what do you advise?")}`);
     }
     return { pilot: said.filter((l) => /Pilot\)?: .*(?:lift|not come off|near thing|here till)/.test(l)), asked, floated: said.findIndex((l) => /She floats/.test(l)) };
@@ -156,14 +156,14 @@ describe("what is said is so", () => {
     const w = laid(), me = ours(w);
     Object.assign(me.ship, onTheLine(-700, 55), { heading: PILOTS_LINE - 15, u: 1, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: 140 }; me.lights = "darkened"; w.t = at(17, 12); furled(w); w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore";
     const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); let asked = 0;
-    for (let k = 0; k < 40; k++) { runTo(s.clock, w.t + 60); tick(s, 0); const q = w.officers.inquiry?.kind; if (q === "tide-lost") asked++; if (q) execute(s, q === "tide-lost" ? "yes" : "no"); }
+    for (let k = 0; k < 40; k++) { runTo(s.clock, w.t + 60); tick(s, 0); const q = w.officers.inquiry?.kind; if (q === "tide-lost") asked++; if (q) execute(s, q === "tide-lost" || q === "leave-aboard" ? "yes" : "no"); }
     expect(asked).toBe(1); expect(w.channel!.night?.readied).toBeTruthy();
     expect(say(s, "what do you advise?")).toMatch(/has it in hand/);
   });
 
   it("aground she has no point of sailing, and the leadsman says once that there is no water", () => {
     const g = dry(at(22)), said: string[] = []; say(g.s, "keep the lead going");
-    for (let k = 0; k < 90; k++) { runTo(g.s.clock, g.w.t + 60); said.push(...tick(g.s, 0)); if (g.w.officers.inquiry) execute(g.s, "no"); }
+    for (let k = 0; k < 90; k++) { runTo(g.s.clock, g.w.t + 60); said.push(...tick(g.s, 0)); if (g.w.officers.inquiry) execute(g.s, g.w.officers.inquiry.kind === "leave-aboard" ? "yes" : "no"); }
     expect(said.filter((l) => /No water/.test(l)).length).toBeLessThanOrEqual(1); expect(said.join("\n")).not.toMatch(/to spare under the keel/);
     expect(said.join("\n") + say(g.s, "status")).not.toMatch(/close-hauled|tack\b|sailing large|before the wind/); expect(say(g.s, "status")).toMatch(/\| aground \|/);
   });
@@ -233,7 +233,7 @@ it("the morning's tide failing her is told, though he had said the evening befor
   Object.assign(me.ship, onTheLine(-700, 55), { heading: 140, u: 0, v: 0, r: 0 }); me.lights = "darkened"; for (const x of Object.values(me.ship.sails)) x.stage = "furled";
   w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; w.t = at(17, 32);
   const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), said: string[] = [];
-  const run = (minutes: number) => { for (let k = 0; k < minutes && !s.dayEnded; k++) { runTo(s.clock, w.t + 60); said.push(...tick(s, 0)); if (w.officers.inquiry) execute(s, "no"); } };
+  const run = (minutes: number) => { for (let k = 0; k < minutes && !s.dayEnded; k++) { runTo(s.clock, w.t + 60); said.push(...tick(s, 0)); if (w.officers.inquiry) execute(s, w.officers.inquiry.kind === "leave-aboard" ? "yes" : "no"); } };
   run(8); w.t = at(22, 50); run(65); w.t = at(27, 40); run(150);
   const pilot = said.filter((l) => /Pilot\)?: /.test(l)).join("\n");
   expect(pilot).toMatch(/not come off this tide[^]*she'll lift at about[^]*(?:I was out in it|She hasn't lifted)/);
@@ -245,7 +245,7 @@ describe("at anchor just past the pool, her stern swung on to the bank", () => {
     w.t = at(16, 39); Object.assign(me.ship, onTheLine(100, 40), { heading: 170, u: 0.5, v: 0, r: 0 });
     for (const x of Object.values(me.ship.sails)) x.stage = "furled";
     w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore";
-    const run = (minutes: number, until?: () => boolean) => { for (let k = 0; k < minutes && !until?.(); k++) { runTo(s.clock, w.t + 60); said.push(...tick(s, 0)); if (w.officers.inquiry) say(s, "no"); } };
+    const run = (minutes: number, until?: () => boolean) => { for (let k = 0; k < minutes && !until?.(); k++) { runTo(s.clock, w.t + 60); said.push(...tick(s, 0)); if (w.officers.inquiry) say(s, w.officers.inquiry.kind === "leave-aboard" ? "yes" : "no"); } };
     say(s, "let go the anchor"); run(4); say(s, "darken ship"); say(s, "turn her head to north by west"); run(100, () => w.t > at(17, 27) && !!me.ship.aground);
     return { w, me, s, said, run };
   };
@@ -299,7 +299,7 @@ it("the boats recalled are both recalled", () => {
 it("a boat sent in as the anchor comes up is sent for one load, and is to follow", () => {
   const w = laid(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
   w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; w.t = at(17, 50); Object.assign(ours(w).ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
-  execute(s, "let go the anchor"); runTo(s.clock, w.t + 900); if (w.officers.inquiry) execute(s, "no"); w.shoreParties!.find((p) => p.ferried)!.place = w.shorePlaces![0]!.id; execute(s, "weigh anchor"); if (w.officers.inquiry) execute(s, "no");
+  execute(s, "let go the anchor"); runTo(s.clock, w.t + 900); if (w.officers.inquiry) execute(s, w.officers.inquiry.kind === "leave-aboard" ? "yes" : "no"); w.shoreParties!.find((p) => p.ferried)!.place = w.shorePlaces![0]!.id; execute(s, "weigh anchor"); if (w.officers.inquiry) execute(s, w.officers.inquiry.kind === "leave-aboard" ? "yes" : "no");
   const got = say(s, "send the cutter for the soldiers"); expect(got).toMatch(/one load, and she must follow us/); expect(got).not.toMatch(/to and fro/);
   expect(say(s, "send the cutter back in for one more load, and she's to meet us outside")).toMatch(/come out to us over the bar/);
 });

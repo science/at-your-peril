@@ -169,6 +169,8 @@ export type OrderSpec =
   | { kind: "risk-boat"; order?: Extract<DeckIntent, { kind: "land" | "take-off" }> }
   /** The passengers ordered in with no light seen (T187, 2): the order waiting on whether to wait for it. */
   | { kind: "send-early"; order: Extract<DeckIntent, { kind: "land" | "take-off" }>; /** The other boats, sent by the same order. */ also?: Extract<DeckIntent, { kind: "take-off" }>[] }
+  /** M. de Kergoat's men taken as he sends them, the hurt first (kergoat-leave.ts): it is he who asks. */
+  | { kind: "take-his-men" }
   | { kind: "wait-for-light"; order: Extract<DeckIntent, { kind: "land" | "take-off" }> }
   /** Both boats in the water before the light (boats-ready.ts): the first lieutenant's offer. */
   | { kind: "boats-ready" }

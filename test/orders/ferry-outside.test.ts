@@ -18,6 +18,7 @@ import { tripsFor } from "../../src/orders/trips.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { tripsAnswer } from "../../src/present/boat-answers.ts";
 import { keptWorld } from "../support/kept.ts";
+import { untilOr as until, leave, minute } from "../support/pool.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
@@ -35,7 +36,6 @@ function outside(t: number, { landed = true, along = -2350, off = 0 } = {}): Ses
   say(s, "let go the anchor");
   return s;
 }
-const until = (s: Session, done: (w: World) => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(s.clock.world); i++) said += `\n${say(s, "wait 1")}`; return said; };
 const aboard = (w: World) => soldiersOf(w)!.ferried!.aboard;
 
 describe("from outside the sands", () => {
@@ -83,7 +83,7 @@ describe("on the falling tide", () => {
   // and the ship waiting for her (played by a captain who does as he is told, 2026-12-28).
   it.each([[18, 0], [18, 20], [18, 35]])("sent at %i.%i, she is kept afloat as she loads, and is back within the time he gave for it", (h, m) => {
     const s = outside(at(h, m)), w = s.clock.world; say(s, "wait 1"); say(s, "send both boats for the soldiers");
-    let dry = false; for (let i = 0; i < 110 && aboard(w) < 22; i++) { say(s, "wait 1"); dry ||= w.ships.slice(1).some((v) => boatOfficerOf(v)?.landing?.dry !== undefined); }
+    let dry = false; for (let i = 0; i < 110 && aboard(w) < 22; i++) { minute(s); dry ||= w.ships.slice(1).some((v) => boatOfficerOf(v)?.landing?.dry !== undefined); }
     expect(dry).toBe(false); expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(h, m) + 100 * 60);
   }, 120_000);
   // Both rowed across the banks: the cutter came off along the cove's own line, 200 yards wide of the channel, with sixteen men in her, over sand eight feet clear of the water (2026-12-28).
@@ -91,7 +91,7 @@ describe("on the falling tide", () => {
     const s = outside(at(18, 20), { off: -350 }), w = s.clock.world; say(s, "wait 1"); say(s, "send both boats for the soldiers");
     const least = { cutter: 9, jolly: 9 }; let wide = 0;
     for (let i = 0; i < 220 && aboard(w) < 22; i++) {
-      say(s, "wait 0.5");
+      say(s, "wait 0.5"); leave(s);
       const c = w.ships.find((v) => v.id === "first-cutter"), l = c && boatOfficerOf(c)?.landing, j = soldiersOf(w)!.ferried!.jolly;
       for (const p of [l?.stage === "standing-out" ? c!.ship : null, j && (j.stage === "in" || j.stage === "out") ? j : null]) { const b = p && byTheLine(p); if (b && b.along > -1700 && b.along < -600) wide = Math.max(wide, Math.abs(b.off)); }
       if (c && l?.stage === "standing-out") least.cutter = Math.min(least.cutter, depthAt(w, c.ship));
@@ -179,7 +179,7 @@ describe("in the pool", () => {
 it.each([[-1700, -1500], [-1300, 1600], [-1850, 1400]])("the jolly boat comes to a ship set up abreast of the bar (%i m along, %i off the line)", (along, off) => {
   const s = outside(at(19, 20)), w = s.clock.world, f = soldiersOf(w)!.ferried!, me = ours(w).ship;
   f.jolly = { stage: "out", ...onTheLine(-1900, off / 2), load: 6, then: "home" };
-  const run = (n: number) => { for (let i = 0; i < n && f.jolly; i++) { Object.assign(me, onTheLine(along, off), { u: 0, v: 0 }); say(s, "wait 1"); } };
+  const run = (n: number) => { for (let i = 0; i < n && f.jolly; i++) { Object.assign(me, onTheLine(along, off), { u: 0, v: 0 }); minute(s); } };
   run(35);
   expect(f.jolly).toBeUndefined(); expect(f.aboard).toBe(6);
 });

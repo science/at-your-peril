@@ -2,6 +2,8 @@
  * The pilot's channel as a second newcomer played it (docs/review/pilots-channel-newcomer.md, "The second newcomer", 2026-12-28): what was told him that was
  * not so, asked of him twice, or came to nothing. Each test is one of them.
  */
+import { untilOr } from "../support/pool.ts";
+import { AS_YOU_SEND, leaveWanted } from "../../src/orders/kergoat-leave.ts";
 import { describe, expect, it } from "vitest";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
@@ -54,7 +56,7 @@ describe("a boat coming back to the ship fast on the sand", () => {
     const boat = () => boatOfficerOf(s.clock.world.ships[1] ?? null);
     let said = "", pulled = false;
     for (let i = 0; i < 60 && !/hurt up the side/.test(said); i++) {
-      said += say(s, "wait 0.5");
+      said += say(s, "wait 0.5"); if (leaveWanted(s.clock.world)) said += say(s, AS_YOU_SEND);
       if (boat()?.duty === "returning" && boat()!.oars) pulled = true;
     }
     expect(said).toMatch(/Thirteen of the hurt up the side/);
@@ -68,7 +70,7 @@ describe("the jolly boat sent for, with soldiers in her", () => {
     say(s, "send both boats for the soldiers");
     expect(say(s, "wait 16")).toMatch(/lie at the bar.*Shall I send her\?/s);
     expect(say(s, "yes")).toMatch(/as soon as she has put her soldiers aboard/);
-    const said = say(s, "wait 14");
+    const said = untilOr(s, () => false, 14);
     expect(said).toMatch(/Nine of the hurt up the side/);
     expect(said).not.toMatch(/Shall I send her\?/);
   }, 60_000);

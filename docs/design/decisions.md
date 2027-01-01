@@ -23,6 +23,26 @@ settled questions.
 - **The user took it that the whole week had to be planned at once,** and thought that a mistake in the design. The rules never asked it: she stops when anything has been done at a place. The page did not say so. Now the master says it over an empty plan, the button says how far she goes before she waits for his orders, and a line under the officers' plans says that the rest of any may be altered. No rule is changed.
 - **A look at a landing tells what could be seen, and what could not** (T311; the user, who looked at Bréhat and learnt nothing). It says only what the rules hold, and alters none of them. From well out neither the guns nor the soldiers are counted.
 - **The way home no longer reads as the end of the matter.** With half a day or more over, and the plan not going home itself, the master says that the time is in hand and need not be settled now.
+## 2026-12-31: the captain's course is steered (the user, playing mission 2)
+
+The user, going in to the pool: "I called for bare poles and then course west, and he simply wouldn't take the course west despite repeated ordering for it ... he should have done it when I asked the second time at worst." And coming out: "he won't set a course NBE until 'she's up to the line' whatever that means ... why is he fighting me and is my seamanship faulty here?" It was not.
+
+- **A course inside the wind, ordered again, is steered.** He says once that she will not lie it. The same course within five minutes is the captain's answer. `World.officers.notLain` holds what he last questioned.
+- **With the sail off her, or coming off, and way on her, it is steered the first time.** The captain is not sailing by it: he is using her way to put her head there.
+- **The master asks to pull her up to the line only when she lies more than ten metres to leeward of it.** He asked from twenty metres to windward, and for a knot of way. From rest, over eight winds, she goes out clear from fifteen to windward, from the line and from ten to leeward, and slides at most fifteen metres under all plain sail and twenty-eight under the topsails.
+- **He says how far off she lies and what the line is,** and holds her no longer than till she is on it.
+- **A course ordered while he pulls her is steered at once,** and the sail that waited is set with it if that course would not bring her to the line.
+- **A picture with words on it is never shown to the player.** It stands for one not painted yet; what was up stays up. `?cards` on the page shows them.
+- **A scene opens on the picture its first words are told over.** It opened on the book's own, and that was gone as soon as he went in.
+## 2026-12-31: M. de Kergoat asks the captain's leave (T307; the user's, and the worker's choices, open to the user)
+
+- **Nobody comes aboard without the captain's order** (the user: "no one steps onto a Navy ship without the captain's order"). M. de Kergoat comes up alone and asks, and the captain has two answers.
+- **Refused twice, he takes all of them back,** and the night is one on which no soldier was brought off. The user's words for it are near enough what he says.
+- **The captain may think better of it** while a boat can still come to the beach. A word spoken in anger should not be past mending for an hour and a half. He loses the time, and M. de Kergoat is cool.
+- **It is an officer's question, put again after every other order.** The captain can sail, anchor and send boats with it open, and can't run the clock on by "next" or end the night over it.
+- **No officer advises him.** Asked, the master says that it is for the captain to say who comes aboard her.
+- **The refusal costs what bringing nobody costs,** and nothing besides. Captain d'Auvergne is told what was said, because there can be no letter about it.
+- **With the captain struck down the first lieutenant gives leave.** Nobody else would leave hurt men lying in a boat.
 
 ## 2026-12-31: soldiers aboard in a fight (B8; the worker's choices, open to the user)
 
@@ -162,8 +182,8 @@ The user's rules are in `the-wounded-first.md`: a hundred and eighty men, a hund
 
 - **The ship does not know it till the first load is alongside.** Until then every officer reckons with the hundred and twenty sound men of whom Captain d'Auvergne spoke, and the counts say so. The boats at the beach find it as it is.
 - **The doctor and the three sisters take up no seat and no time,** and are in no count. They come off with M. de Kergoat in the first boat that brings anybody.
-- **M. de Kergoat goes back in the next boat in,** and is told of as aboard again when the last load is up. From outside the sands there may be no other boat, and he says that he will go if there is.
-- **The captain cannot persuade him.** The sound men ordered first is answered by whoever is there: M. de Kergoat himself, or the first lieutenant when he is ashore.
+- (Since T307, 2026-12-31, none of this happens before the captain has given him leave.) **M. de Kergoat goes back in the next boat in,** and is told of as aboard again when the last load is up. From outside the sands there may be no other boat, and he says that he will go if there is.
+- **The captain cannot persuade him.** (Ordered while he asks for leave, it may now cost all of them: T307, 2026-12-31.) The sound men ordered first is answered by whoever is there: M. de Kergoat himself, or the first lieutenant when he is ashore.
 - **The last load may stay in the launch** (`src/orders/launch-full.ts`): when she comes up with the ship outside the bar, with sound men in her, and there is nobody more that she could fetch. The first lieutenant drops her astern with them in her and says so then, and not before. They are counted as brought off.
   With any of the hurt in her she is emptied, for they are not to lie a night in an open boat. Any other order for her has them up the side first.
 

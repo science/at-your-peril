@@ -232,7 +232,7 @@ export interface RaidFrame {
 }
 
 /** Men brought off by loads (ferry.ts, T252): those in this boat, aboard us, still on the beach, and what the jolly boat is about. */
-export interface FerryFrame { inBoat: number; aboard: number; beach: number; /** How many of each are hurt, as it is, whether or not the captain has been told. */ hurt?: { inBoat: number; aboard: number; beach: number }; jolly?: { stage: string; load: number }; launch?: { stage: string; load: number } }
+export interface FerryFrame { inBoat: number; aboard: number; beach: number; /** How many of each are hurt, as it is, whether or not the captain has been told. */ hurt?: { inBoat: number; aboard: number; beach: number }; jolly?: { stage: string; load: number }; launch?: { stage: string; load: number }; /** How it stands between their officer and the captain (orders/kergoat-leave.ts). */ leave?: string }
 
 export interface SkyFrame {
   lux: number;
@@ -1111,7 +1111,7 @@ function ferryFrame(world: World, l: { party: string; load?: number; hurt?: numb
   // The god view has the beach as it is: more of them than the ship was told of, till their officer has been aboard (hurt-first.ts).
   const more = f.unknown && f.most === undefined ? f.unknown.count - p.count : 0, beach = onBeach(world) + more;
   const hurt = f.unknown || f.hurt ? { hurt: { inBoat: l.hurt ?? 0, aboard: f.hurtAboard ?? 0, beach: Math.min(beach, hurtThere(world)) } } : {};
-  return { ferry: { inBoat: l.load ?? 0, aboard: f.aboard, beach, ...hurt, ...(f.jolly ? { jolly: { stage: f.jolly.stage, load: f.jolly.load ?? 0 } } : {}), ...(f.launch ? { launch: { stage: f.launch.stage, load: f.launch.load ?? 0 } } : {}) } };
+  return { ferry: { inBoat: l.load ?? 0, aboard: f.aboard, beach, ...hurt, ...(f.jolly ? { jolly: { stage: f.jolly.stage, load: f.jolly.load ?? 0 } } : {}), ...(f.launch ? { launch: { stage: f.launch.stage, load: f.launch.load ?? 0 } } : {}), ...(f.leave ? { leave: f.leave.stage } : {}) } };
 }
 
 function errandFrame(world: World, v: Vessel): { errand?: NonNullable<ShipFrame["errand"]> } {

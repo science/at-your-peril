@@ -7,6 +7,7 @@
  * the bar. `giveUp` is the one place that knows them all. Every order about a boat goes through it first (src/cli/deck.ts, `oneErrand`), so that what was to be done with
  * her before is left, and he can say so.
  */
+import { nobodyUp } from "./kergoat-leave.ts";
 import { numberWords } from "../core/words.ts";
 import { boatWorkInHand, dropHoistIn, laterOf, setHoistIn, setLater, strikeOff, toHoistIn, turnHoistIn, waitsFor } from "../crew/boats.ts";
 import { boatOfficerOf, holdInTowOnly, officerOf } from "./boat-officer.ts";
@@ -180,13 +181,14 @@ export function workDoing(world: World, id: string): string | null {
   }
   const p = soldiersOf(world), b = shuttleOf(p?.ferried, id);
   if (b?.tackles) return `${waitsFor(ours(world).boats, id) ? "waiting her turn at the tackles" : `being hoisted out${minutesTo(boatWorkInHand(ours(world).boats)?.left)}`}, to go in for the soldiers`;
+  if (b?.back === "going") return b.stage === "loading" ? "at the beach, putting M. de Kergoat's men ashore" : "pulling in to the beach, to put M. de Kergoat's men ashore";
   switch (b?.stage) {
     case undefined: return null;
     case "lowering": return world.t >= b!.until! && !b!.early && fourEmbark(world) ? "alongside and manned, to go in for the soldiers when the cutter's away" : `being ${afloatAtWork(world, id) ? "manned" : "lowered and manned"}, to go in for the soldiers`;
     case "in": return p!.place ? "pulling in to the beach for the soldiers" : b!.waits ? "lying off the beach till the soldiers come down to it" : "pulling in, to lie off the beach till the soldiers come down to it";
     case "loading": return "at the beach, taking the soldiers in";
     case "out": return `coming off to us${b!.load ? `, with ${numberWords(b!.load)} of them in her` : ""}`;
-    case "emptying": return "alongside, and her people coming up the side";
+    case "emptying": return nobodyUp(p!.ferried!) ? `alongside, with ${numberWords(b!.load ?? 0)} of them sitting in her` : "alongside, and her people coming up the side";
   }
 }
 

@@ -9,7 +9,7 @@ import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts
 import { KNOT, toKnots } from "../../src/core/units.ts";
 import type { Session } from "../../src/cli/session.ts";
 import { keptWorld } from "../support/kept.ts";
-import { at, bothOut, cutter, four, lightAnswered, say, sessionOf, soldiers, until } from "../support/pool.ts";
+import { at, bothOut, cutter, four, lightAnswered, say, sessionOf, soldiers, until, leave } from "../support/pool.ts";
 
 /** The cutter at the beach with thirteen of the soldiers in her, and the ship weighed. */
 const kept = keptWorld(() => {
@@ -37,7 +37,7 @@ function on(g: { s: Session; w: World }, kn: number, done: () => boolean, minute
   const me = ours(g.w).ship; let said = "";
   for (let i = 0; i < minutes * 6 && !done(); i++) {
     Object.assign(me, onTheLine(byTheLine(me).along), { heading: PILOTS_LINE + 180, u: kn * KNOT, v: 0, r: 0 });
-    said += `\n${say(g.s, "wait 0.1667")}`;
+    said += `\n${say(g.s, "wait 0.1667")}${leave(g.s)}`;
     expect(g.w.contacts?.touching ?? {}).toEqual({});
   }
   if (!done()) throw new Error(`not reached in ${minutes} minutes:${said.split("\n").filter((l) => /^\[/.test(l)).join("\n")}`);

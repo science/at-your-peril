@@ -13,7 +13,7 @@ import { inHer } from "../../src/orders/in-the-boat.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { worldToBody } from "../../src/ship/outline.ts";
-import { at, four, inPool, say } from "../support/pool.ts";
+import { at, four, inPool, say, leave } from "../support/pool.ts";
 
 const LAUNCH = "launch", CUTTER = "first-cutter", JOLLY = "jolly-boat";
 const ferried = (w: World) => soldiersOf(w)!.ferried!;
@@ -23,7 +23,7 @@ const menDown = (w: World): void => { Object.assign(four(w), { where: "ashore", 
 /** Runs on, looking every few seconds, until `done`; the minutes it took. */
 function watch(s: Session, w: World, minutes: number, done: () => boolean, look: () => void = () => undefined): number {
   const t = w.t;
-  for (let i = 0; i < minutes * 12 && !done(); i++) { say(s, "wait 0.0834"); look(); }
+  for (let i = 0; i < minutes * 12 && !done(); i++) { say(s, "wait 0.0834"); leave(s); look(); }
   if (!done()) throw new Error(`not reached in ${minutes} minutes: ${JSON.stringify(ferried(w))}`);
   return (w.t - t) / 60;
 }

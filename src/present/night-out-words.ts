@@ -2,6 +2,7 @@
  * The night over, and the ship out of the pilot's channel with her work done or part of it (docs/design/the-pilots-channel.md): what is told before the
  * level closes. By docs/references/narrator-style-guide.md. Invented.
  */
+import { refusedAll } from "../orders/kergoat-leave.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { countWords, theCount } from "../core/words.ts";
 import { guideAway } from "../orders/channel.ts";
@@ -60,6 +61,7 @@ export function nightOutWords(world: World): string[] {
   const soldiers = sick && n ? hurtBelow(men) : !left
     ? `${below(towed ? `${capital(countWords(n - towed))} of ${all}` : capital(all))}${launchAstern(towed)} The arms that Captain d'Auvergne has found for them are in the hold under their feet, and when M. de Kergoat hears of it he takes a lantern and goes down to look at the cases before he will eat.`
     : n ? `${below(`${capital(countWords(n - towed))} of ${all}`)}${launchAstern(towed)} M. de Kergoat has been round them with a lantern and a list, and has given you the ${left === 1 ? "name of the one who is" : `names of ${theCount(left)} who are`} still ashore. He does not ask you what can be done for them, for the Republicans are hunting that shore, and he knows how far it is from that wood to the next one.`
+    : refusedAll(world) ? `M. de Kergoat and his men, the hurt and the sound together, are back in the wood that they came out of, and ${day ? "had only what was left of the night" : "they have only until daybreak"} to find some other place to hide in. Captain d'Auvergne has arms in your hold for a company of men that he has not got, and as there is to be no letter about it you will have to tell him to his face what you said to them, and what was answered.`
     : `${some ? `${capital(countWords(some))} of ${all} came down to the beach, and` : capital(all)} waited${some ? "" : " on the beach"} for your boats until ${soldiersGone(world) ? "the tide had left the beach" : "you were gone"}${some ? ". The rest had not left the wood" : ""}, and ${day ? "had only what was left of the night" : "they have only until daybreak"} to find some other place to hide in. Captain d'Auvergne has arms in your hold for a company of men that he has not got, and as there is to be no letter about it you will have to tell him so to his face.`;
   const ashore = `The four ${four.met === false ? "are ashore" : "were met upon the beach"}, and ${world.t >= DAYBREAK ? "by now they should be" : "by the time that it is light they should be"} ten miles inland, where you can be of no more use to them until the night on which they are to be fetched.`;
   const boat = guideAway(world) ? [`The jolly boat was still pulling after you when you made sail, with one of the master's mates and four hands in her. It is twelve leagues to Jersey in an open boat, and she comes into Gorey the next afternoon with every man at his oar. The mate reports her to ${firstLieutenantOf(world)}, and does not look at you.`] : [];

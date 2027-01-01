@@ -1,4 +1,5 @@
 /** What the captain is told of the hurt, and by whom (docs/design/the-wounded-first.md; the user, 2026-12-30): M. de Kergoat with the first load, the first lieutenant's counts, and what the boats' people saw upon the beach. */
+import { AS_YOU_SEND, leaveWanted } from "../../src/orders/kergoat-leave.ts";
 import { describe, expect, it } from "vitest";
 import { execute } from "../../src/cli/session.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
@@ -26,14 +27,14 @@ describe("M. de Kergoat", () => {
     const { s, w } = down(); w.officers.silenced.push("jolly-offered");
     say(s, "send all the boats for the soldiers");
     execute(s, "autopause normal"); let all = "", stops = 0;
-    for (let i = 0; i < 40 && ferried(w).aboard < 41; i++) { const said = say(s, "wait 2"); all += said; if (/M\. de Kergoat comes up the side/.test(said)) { stops++; expect(ferried(w).aboard).toBe(0); expect(ferried(w).load ?? ferried(w).jolly?.load ?? ferried(w).launch?.load).toBeGreaterThan(0); } }
+    for (let i = 0; i < 40 && ferried(w).aboard < 41; i++) { const said = say(s, "wait 2"); all += said; if (/M\. de Kergoat comes up the side/.test(said)) { stops++; expect(ferried(w).aboard).toBe(0); expect(ferried(w).load ?? ferried(w).jolly?.load ?? ferried(w).launch?.load).toBeGreaterThan(0); all += say(s, AS_YOU_SEND); } }
     expect(stops).toBe(1);
-    expect(all).toMatch(/beg your pardon, Captain.*a hundred and twenty sound men.*that was true.*a column.*a hundred and eighty.*a hundred and twenty of us are hurt or sick.*sixty.*the hurt.*first.*I will not order it otherwise.*an army surgeon and three sisters.*in your next boat.*midnight/is);
+    expect(all).toMatch(/beg your pardon, Captain.*a hundred and twenty sound men.*that was true.*a column.*a hundred and eighty.*a hundred and twenty of us are hurt or sick.*sixty.*an army surgeon, and three sisters.*the hurt first.*in your next boat.*midnight/is);
     expect(all).not.toMatch(/lieutenant.*: M\. de Kergoat comes/i);
   }, 120_000);
   it("is laid before the captain on a paper with the picture of him at its head, once (docs/design/night-pictures.md)", () => {
     const { s, w } = down(); say(s, "bring off the soldiers"); const papers: { title: string; shows?: string; unasked?: true; lines: string[] }[] = [];
-    for (let i = 0; i < 40 && ferried(w).aboard < 26; i++) { say(s, "wait 2"); papers.push(...s.readings); }
+    for (let i = 0; i < 40 && ferried(w).aboard < 26; i++) { say(s, "wait 2"); papers.push(...s.readings); if (leaveWanted(w)) say(s, AS_YOU_SEND); }
     expect(papers.map((p) => [p.title, p.shows, p.unasked])).toEqual([["M. de Kergoat", "kergoat-news", true]]); expect(papers[0]!.lines.join(" ")).toMatch(/beg your pardon, Captain/);
   }, 120_000);
   it("goes back in the next boat that goes in, and it is said with the count; the doctor and the sisters are with our surgeon", () => {

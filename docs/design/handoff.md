@@ -37,6 +37,14 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The chart says that one thing at a time is enough** (`untilWords` and the rest: `the-weeks-plan-as-built.md`).
 - **What a look at a landing finds** (T311) is in the same notes, before what was said: `week-look.ts` (tests: `week-look-found.test.ts`), and `the-weeks-plan-as-built.md`, "What a look finds". `go on deck`, typed at the chart, says why not (`onDeck`, `plan-flow.ts`).
 - **Left:** the council's own page does not show the notes while they sit. The terminal does.
+## M. de Kergoat asks the captain's leave (T307, 2026-12-31)
+
+`the-wounded-first.md`, "The captain's leave". Tests: `test/orders/kergoat-leave.test.ts`.
+- **The state:** `Ferried.leave` (`src/orders/kergoat-leave.ts`): `asks`, `again`, `refused`, `given`. Absent in a game kept from before it, in which everything goes as it did. `nobodyUp` holds the men of every boat alongside; `turnedAway` is asked by `ferryLeft`, `loadFor` and `soldiersGone`, so that whoever counts what is left to fetch finds nothing.
+- **The question** is the finding `leave-aboard`. `stepLeave` puts it again whenever no other question is open. `choiceAnswer` in `session.ts` reads the answer with `readLeave` (`src/command/hurt-words.ts`).
+- **Going back:** a boat with `back: "going"` (`Shuttle`, `Landing`) carries men in to the beach. Over a flat that is too shoal they get out at its edge (`OVER_MUD`).
+- **Tests that fetch the soldiers** answer him by `until` in `test/support/pool.ts`. Pass `null` as its last argument to have him left unanswered.
+- **With officers off** (par, `world.officers.enabled`) leave is given at once.
 
 ## Jev's re-record before mission 2's playtest (2026-12-31)
 

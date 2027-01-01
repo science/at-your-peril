@@ -17,6 +17,7 @@ import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { friendsKnown } from "../orders/before-light.ts";
 import { seatedIn } from "../orders/seats.ts";
 import { seatedWords } from "./boat-now.ts";
+import { leaveStands } from "./kergoat-words.ts";
 import { momentOf } from "../orders/clarity.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { mayComeAgain, oneNight } from "../orders/surf-counsel.ts";
@@ -131,6 +132,8 @@ export function soldiersAnswer(world: World): string {
   const men = soldiersOf(world), f = men?.ferried;
   if (!men || !f) return partyAnswer(world);
   if (men.where === "ship") return allOff(world, men);
+  const leave = leaveStands(world);
+  if (leave) return leave;
   const all = `all ${countWords(men.count).replace(/^an? /, "")} of them`, have = f.aboard ? `${countWords(f.aboard)} aboard${hurtAboard(world)}` : "none aboard", left = ferryLeft(world);
   if (!men.place) return f.downAt !== undefined ? `They're on their way down to the beach, sir, ${all}.` : `They're in the wood yet, sir, ${all}. They come down to the beach when the passengers have been put ashore.`;
   if (inTheWood(world) && !left) return `Of ${men.name} we have ${have}, sir, and the rest are in the wood: they won't come down without a ship in the pool.`;

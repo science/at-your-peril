@@ -70,6 +70,12 @@ Both were painted again (`wounded-side.e`, `wounded-sand.f`). The rule that came
 
 **The four that were cards still** (`wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`; the user met them in play, 2026-12-31): none had been painted before. Their places, people and words are written (`tools/scene/night/lists/hurt-four.json`, `python3 tools/scene/night/night.py start <run> --list ... --money 2`), the youngest sister with them, who is a new face. They wait for the card, and then for the user's judgement.
 
+### T307. M. de Kergoat asks the captain's leave (the user, playing, 2026-12-31) *Built 2026-12-31.*
+
+The user: "the conversation with de Kergoat is flawed when he first comes on board. He must (and would know) that he asks permission to send any men onto a Royal Navy vessel. So there should be a conversation tree moment: 'Tell him that we will take healthy men first or no men' which disputes and if enforced a second time says 'then take me to shore and none of us shall leave with you' -- other option 'I'll take your men as you see fit to send them' -- but the captain needs a decision moment here because no one steps onto a Navy ship without the captain's order."
+
+How it goes, and the way back: `the-wounded-first.md`, "The captain's leave". Left: the Jev verb `take_his_men`, in `rerecord-queue.md`.
+
 ### T305. Three boats, where two were counted (the user, 2026-12-31) *Built 2026-12-31.*
 
 The user, playing mission 2: "We now have three boats but in the dialog with the pilot and master I get this 'You have settled that both boats are to be in the water before the friends show their light' which is wrong".

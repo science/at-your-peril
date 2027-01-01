@@ -10,11 +10,11 @@ import { channelLights } from "../../src/orders/channel-lead.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptGame, keptWorld } from "../support/kept.ts";
+import { untilOr as until } from "../support/pool.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
 const say = (s: Session, line: string) => execute(s, line).join("\n");
-const until = (s: Session, done: (w: World) => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(s.clock.world); i++) said += `\n${say(s, "wait 1")}`; return said; };
 const inPool = (t: number): Session => {
   const w = start(), me = ours(w), out = PILOTS_LINE + 180;
   Object.assign(me.ship, onTheLine(0, 0), { heading: out, u: 0, v: 0, r: 0 });

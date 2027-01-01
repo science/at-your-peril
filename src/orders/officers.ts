@@ -65,6 +65,7 @@ import { designWindKn, judgeSail, presetWithin, recommendSail, withinStress, sai
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
 import { forgetHisOrders, givesWay, lapse, PRIORITY, putAgain, saidOver, setAside, type Aside } from "./heard.ts";
+import { leaveWanted } from "./kergoat-leave.ts";
 import { answerChecks, goneChecks, lightsChecks, surfChecks, watchSurf } from "./surf-counsel.ts";
 import { tellPlan, watchTomorrow } from "./night-signal.ts";
 import { idleGunsChecks, wrongShipChecks } from "./wrong-ship.ts";
@@ -452,6 +453,7 @@ export function stands(world: World, q: Inquiry): boolean {
   if (q.offered && q.kind === "to-quarters" && me.quarters) return false; // the drum has beaten
   if (q.offered && q.kind === "false-colours" && (q.facts.struck || q.facts.alarm) && colours(me) === nationOf(me)) return false; // ours hoisted by order
   if (q.offered && q.kind === "run-out" && q.proposal.kind === "guns" && wantedOut(me, q.proposal.side)) return false; // run out by order
+  if (q.kind === "leave-aboard" && !leaveWanted(world)) return false; // answered (kergoat-leave.ts)
   if (q.kind === "way-on-for-boat" && wayNoMatter(world)) return false; // heaving to, the way off her, or the boat on her rope
   if (q.kind === "hook-on-with-way" && !waitingToHookOn(world)) return false; // hooked on, or the hoisting given up
   if (q.kind === "aback-strain" && !me.backing) return false; // the yards backed, or the order given up

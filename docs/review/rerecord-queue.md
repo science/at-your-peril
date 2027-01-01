@@ -25,6 +25,10 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 **One plain line (2026-12-31).** "get more sail on her" (`sail`, more) is not read offline. To try on Jev at the next run, and a row for the lexicon.
 
+**M. de Kergoat given his leave (T307, 2026-12-31), read by the lexicon.** Intent `{ kind: "take-his-men" }`: his men taken as he sends them, said to him when he asks, or sent in to him by a boat when the captain has refused him and thinks better of it. Only in the pilot's channel, while there are soldiers to be had.
+Read by `readTakeHisMen` in `src/command/hurt-words.ts` (group `take-his-men`). Jev: one verb `take_his_men`: "Agree to take the royalist officer's men aboard in whatever order he sends them, the wounded first: 'tell him I'll take them as he pleases', 'he has my leave'". To try: "send and say I was wrong about the wounded", "let Kergoat have it his own way".
+His two answers while he waits are read by `readLeave` in the same file, as the answer to a question, and need no verb.
+
 **A word passed (2026-12-31), read by the lexicon.** Intent `{ kind: "word"; to: "surgeon" | "her-hand" }`: the surgeon told to be ready, or the boat's officer to wait for Mademoiselle Corlay's hand. Each does it already, and nothing is changed: he is told how it stands (`src/present/word-passed-words.ts`).
 Read by `src/command/word-passed.ts` (groups `word-surgeon`, `word-her-hand`). Jev: one verb `pass_word`: "Have the surgeon told to be ready for wounded, or the boat's officer told to wait for the young woman's hand before he puts the others ashore: 'warn the surgeon', 'tell him to wait for her hand'", which of the two read from the words. To try: "let the sawbones know there'll be work for him", "nobody else is to leave the boat before she waves".
 

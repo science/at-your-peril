@@ -3,7 +3,7 @@
  * on it to float a boat there is mud to a man's waist. The boat's officer reports it, once. Whoever is not fetched by midnight has orders to disperse and hide. From outside the
  * sands there is water for one trip: the four go in, and a load of the soldiers, who waited with their friends, comes back in the same boats.
  */
-import { beachTold } from "../../src/present/wounded-words.ts";
+import { goesBack } from "../../src/present/kergoat-words.ts";
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
@@ -16,11 +16,11 @@ import { lastSeenLantern } from "../../src/orders/lanterns.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { ferryWords } from "../../src/present/service-answers.ts";
 import { keptWorld } from "../support/kept.ts";
+import { untilOr as until, leave, minute } from "../support/pool.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
 const say = (s: Session, line: string) => execute(s, line).join("\n");
-const until = (s: Session, done: (w: World) => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(s.clock.world); i++) said += `\n${say(s, "wait 1")}`; return said; };
 const aboard = (w: World) => soldiersOf(w)!.ferried!.aboard;
 const count = (said: string, what: RegExp) => (said.match(new RegExp(what, "g")) ?? []).length;
 
@@ -54,7 +54,7 @@ describe("shut in with the boats at it", () => {
   it("they go to and fro till the water fails, and the officer who finds it says so once; no boat is left dry", () => {
     const s = lying(at(18, 50)), w = s.clock.world; soldiersOf(w)!.ferried!.outside = true; // by his order, no boat is kept for the ship's tide
     let said = say(s, "send both boats for the soldiers"), dry = false;
-    for (let i = 0; i < 80; i++) { said += `\n${say(s, "wait 1")}`; dry ||= w.ships.slice(1).some((v) => boatOfficerOf(v)?.landing?.dry !== undefined); }
+    for (let i = 0; i < 80; i++) { said += `\n${minute(s)}`; dry ||= w.ships.slice(1).some((v) => boatOfficerOf(v)?.landing?.dry !== undefined); }
     expect(aboard(w)).toBeGreaterThanOrEqual(13); expect(dry).toBe(false);
     expect(count(said, /to(?: a man's| the) waist/)).toBe(1); expect(said).toMatch(/too little water now to bring a boat in.*drowned/); expect(said).toMatch(/leave them|be left/);
     expect(said).not.toMatch(/\bnine o'clock|by nine/);
@@ -71,7 +71,7 @@ describe("shut in with the boats at it", () => {
   }, 120_000);
   it("the clock stops for the report", () => {
     const s = lying(at(18, 55), { autoPause: "normal" }), w = s.clock.world; soldiersOf(w)!.ferried!.outside = true;
-    say(s, "bring off the soldiers"); let said = ""; for (let i = 0; i < 60 && !/waist/.test(said); i++) said = say(s, "next 10");
+    say(s, "bring off the soldiers"); let said = ""; for (let i = 0; i < 60 && !/waist/.test(said); i++) { said = say(s, "next 10"); leave(s); }
     const told = /\[(\d\d):(\d\d)\][^\n]*waist/.exec(said)!; expect(Math.floor(w.t / 60)).toBe(at(Number(told[1]), Number(told[2])) / 60);
     expect(soldiersGone(w)).toBe(true);
   }, 120_000);
@@ -90,7 +90,7 @@ describe("with no boat at it", () => {
 
 describe("the commander, as he comes aboard", () => {
   it("says that whoever is not fetched by midnight is to disperse and hide, for the French walk the sands", () => {
-    for (const last of [true, false]) expect(beachTold({ what: "kergoat", count: 180, hurt: 120, last })).toMatch(/Kergoat.*midnight.*scatter and hide.*French walk the sands at low water/s);
+    for (const last of [true, false]) expect(goesBack(last)).toMatch(/midnight.*scatter and hide.*French walk the sands at low water/s);
     expect(ferryWords({ load: 16, left: 88, aboard: 32, name: "cutter", how: "again" })).not.toMatch(/midnight/);
   });
   it("the master has the hour that the water leaves the beach, on the page he begins at, and nobody says nine o'clock", () => {

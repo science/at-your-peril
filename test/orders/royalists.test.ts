@@ -2,6 +2,7 @@
  * The landing night by what it is worth (docs/design/the-royalists.md, R1; the user, 2026-12-28): the friends come down as she anchors in the pool, more men
  * wait on the beach than the tide allows, and the way out is told by courses.
  */
+import { minute } from "../support/pool.ts";
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
@@ -57,10 +58,10 @@ describe("the men on the beach", () => {
     const w = lying(at(16, 50), 0), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.place = "cove";
     say(s, "bring off the soldiers");
-    let said = ""; for (let i = 0; i < 40 && soldiersOf(w)!.ferried!.aboard === 0; i++) said += say(s, "wait 1");
+    let said = ""; for (let i = 0; i < 40 && soldiersOf(w)!.ferried!.aboard === 0; i++) said += minute(s);
     expect(said).toMatch(/M\. de Kergoat comes up the side.*Thirteen of the hurt up the side, sir, and a hundred and seven more to come before the sound men/s);
     w.t = barWater(w)!.until - GETTING_OUT - 1700; said = "";
-    for (let i = 0; i < 40 && !soldiersOf(w)!.ferried!.held; i++) said += say(s, "wait 1");
+    for (let i = 0; i < 40 && !soldiersOf(w)!.ferried!.held; i++) said += minute(s);
     expect(said).toMatch(/we might not get the ship out.*M\. de Kergoat/s);
   }, 120_000);
 });

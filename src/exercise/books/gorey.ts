@@ -7,20 +7,20 @@ import type { Book, Known, When } from "../lightbox.ts";
 
 const came = (...is: string[]): When => ({ fact: "came", is }), both = (...all: When[]): When => ({ all }), at = (has: Record<string, string>): Known => ({ event: "at-gorey", has });
 const LATE: When = { fact: "hour", is: "afternoon" }, EARLY: When = { fact: "hour", is: "morning" }, SEEN = both(LATE, { fact: "seen", is: "yes" }), SHELLED: When = { fact: "gun", is: "yes" }, MARINES: When = { fact: "marines", is: "lent" };
-const SOMEBODY = came("hurt", "some", "all"), SOUND = came("some", "all"), NOBODY = came("none"), OURS = came("none", "hurt");
+const SOMEBODY = came("hurt", "some", "all"), SOUND = came("some", "all"), NOBODY = came("none"), REFUSED: When = { fact: "refused", is: "yes" }, OURS = came("none", "hurt");
 
 export const gorey: Book = {
   id: "gorey", title: "The twenty-ninth of November", place: "Gorey, Jersey, the 29th of November 1796", enter: "Go on deck", leave: "Go on",
   opens: "council-sails", with: "dauvergne", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby", all: "a hundred and forty-two", hurt: "hundred and nineteen", sound: "twenty-three", left: "thirty-seven" },
   called: { ashby: { post: "first-lieutenant" }, all: { event: "at-gorey", fact: "all" }, hurt: { event: "at-gorey", fact: "hurt" }, sound: { event: "at-gorey", fact: "sound" }, left: { event: "at-gorey", fact: "left" } },
   gallery: { plain: ["dauvergne-plain", "castle-room"], chart: ["dauvergne-chart", "dauvergne-plain"], weighing: ["dauvergne-weighing", "dauvergne-plain"], pleased: ["dauvergne-pleased", "dauvergne-plain"], cool: ["dauvergne-cool", "dauvergne-weighing"] },
-  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], seen: ["yes", "no"], gun: ["no", "yes"], marines: ["none", "lent"] },
+  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], seen: ["yes", "no"], gun: ["no", "yes"], marines: ["none", "lent"], refused: ["no", "yes"] },
   known: {
     came: (["all", "hurt", "none"] as const).map((is) => ({ is, when: at({ came: is }) })), hour: [{ is: "afternoon", when: at({ hour: "afternoon" }) }], seen: [{ is: "no", when: at({ seen: "no" }) }],
-    gun: [{ is: "yes", when: at({ gun: "yes" }) }], marines: [{ is: "lent", when: at({ marines: "lent" }) }],
+    gun: [{ is: "yes", when: at({ gun: "yes" }) }], marines: [{ is: "lent", when: at({ marines: "lent" }) }], refused: [{ is: "yes", when: at({ refused: "yes" }) }],
   },
   trials: [
-    { words: "With all the hurt and some sound men", facts: { came: "some", marines: "lent" } }, { words: "With every one of them", facts: { came: "all", marines: "lent" } }, { words: "With the hurt alone", facts: { came: "hurt" } }, { words: "With nobody", facts: { came: "none", marines: "lent" } },
+    { words: "With all the hurt and some sound men", facts: { came: "some", marines: "lent" } }, { words: "With every one of them", facts: { came: "all", marines: "lent" } }, { words: "With the hurt alone", facts: { came: "hurt" } }, { words: "With nobody", facts: { came: "none", marines: "lent" } }, { words: "With nobody, the captain having refused the hurt", facts: { came: "none", refused: "yes" } },
     { words: "In the afternoon, and fired into", facts: { came: "some", hour: "afternoon", gun: "yes" } },
   ],
   counts: { lay: { from: 0, most: 1 }, asked: { from: 0, most: 1 } },
@@ -53,7 +53,9 @@ export const gorey: Book = {
         { words: `"You have brought me {all}. Kergoat says that there is nobody left upon that beach, and that he walked along it by himself before he got into the last boat, and called. I did not think that it could be done in one tide. There are people in this island tonight who will be told that they have a son in the hospital, and it is you whom they have to thank."`, when: came("all"), shows: "pleased" },
         { words: `"You have brought me {all}, and there was not one of the hurt left behind. There are {left} in that wood yet, who stood back for the others. I know what that tide is, and I don't reproach you with one of them. Kergoat does not either, and he knows their names."`, when: came("some"), shows: "pleased" },
         { words: `"You have brought me {all}, and there is not one of them who could have walked to the boat. They tell me that the sound men would not get in while there was a hurt man left upon the sand, and that you might have ordered it until daylight. There are {left} in that wood yet. I am more obliged to you for these than I can well say, and I shall not ask you about the others."`, when: came("hurt"), shows: "plain" },
-        { words: `"There were men upon that beach," he says, "and I had hoped to give them their breakfast. You'll have had your reasons, and I shall not ask you for them tonight. They are to be written down for nobody."`, when: NOBODY, shows: "cool" },
+        { words: `"There were men upon that beach," he says, "and I had hoped to give them their breakfast. You'll have had your reasons, and I shall not ask you for them tonight. They are to be written down for nobody."`, when: both(NOBODY, { not: REFUSED }), shows: "cool" },
+        { words: `"There were men upon that beach," he says, "and I had hoped to give them their breakfast." You tell him how M. de Kergoat came aboard with the first of them, and what you said to him, and what he answered; and he hears you to the end with his eyes upon the fire.`, when: both(NOBODY, REFUSED), shows: "cool" },
+        { words: `"I had promised you sound men, and it was not your doing that they were hurt," he says. "But Kergoat could have given you no other answer. He has known most of them since they were boys. None of this is to be written down for anybody, and I shall not speak of it to you again."`, when: both(NOBODY, REFUSED), shows: "cool" },
         { words: `He looks out of the window at the {ship}. "They brought a gun down to you, I hear, and you were there yet for it to be fired at," he says. "I am sorry for your people; and I am sorry that the French will have it to tell, for they will tell it very well."`, when: SHELLED, shows: "cool" },
       ],
       says: [{ act: "week", words: "And the week, sir?" }],

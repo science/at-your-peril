@@ -37,6 +37,11 @@ it("the hurt are told of on the last page: those between decks, and those who ar
   expect(at(123)).toMatch(/hundred and twenty who are hurt or sick.*the three sound men/); expect(at(123)).toMatch(/names of the fifty-seven who are still ashore, all of them sound/);
   expect(at(180)).toMatch(/the sixty sound men.*M\. de Kergoat.*takes a lantern/); expect(at(180)).not.toMatch(/still ashore/);
 });
+it("where the captain refused them, that is why there is nobody, and not the tide (orders/kergoat-leave.ts)", () => {
+  const w = pilotsLevel(1), p = soldiersOf(w)!, f = p.ferried!; w.shoreParties!.find((x) => x.kind === "passengers")!.where = "ashore";
+  p.count = 180; f.hurt = 120; delete f.unknown; f.leave = { stage: "refused", at: w.t, off: true, ashore: true };
+  const said = nightOutWords(w).join(" "); expect(said).toMatch(/M\. de Kergoat and his men, the hurt and the sound together, are back in the wood/); expect(said).not.toMatch(/until the tide left/);
+});
 it("a night lost before any of them could tell it: it is heard afterwards how many they were", () => {
   const w = pilotsLevel(1); w.service!.ended = "refused";
   expect(nightLostWords(w).join(" ")).toMatch(/a hundred and eighty of them.*hurt/);

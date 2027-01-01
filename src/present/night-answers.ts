@@ -5,6 +5,7 @@
  * What the captain may think of for himself is his to think of (the user, 2026-12-29). The first lieutenant never says that there is nothing to be done where the boats might
  * yet meet the ship outside (channel-meet.ts), and he does not speak of that either: he says what his own way costs. The pilot gives his marks, and marks no chart.
  */
+import { leaveStands } from "./kergoat-words.ts";
 import { hurtAboard, hurtAshore } from "./wounded-words.ts";
 import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
@@ -85,6 +86,8 @@ export function wayOffAnswer(world: World): string {
   if (!p || !f) return partyAnswer(world);
   const have = f.aboard ? ` We have ${countWords(f.aboard)} aboard${hurtAboard(world)}.` : "", there = (n: number) => thereAre(n, hurtAshore(world, n));
   if (p.where !== "ashore") return `They're off, sir: all ${countWords(p.count)} of them are aboard, and there's nobody left on the beach.`;
+  const leave = leaveStands(world);
+  if (leave) return leave;
   if (soldiersGone(world) || (!p.place && !onErrand(world, "land") && flatDries(world) < world.t)) {
     const boats = ferryLeft(world);
     return `Not now, sir. There's too little water for a boat to come to them, and nothing but mud where it was, to a man's waist.${boats ? ` The last ${numberWords(boats)} that we could get are in our boats.` : ""}${have} The rest must shift for themselves, and I hope they may be let alone.`;

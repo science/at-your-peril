@@ -609,7 +609,7 @@ const waitsForLight = (world: World): boolean => { const l = ours(world).boats.l
 export function landWhenAlongside(world: World): GameEvent[] {
   const me = ours(world), land = me.boats.landAfter;
   if (!land || waitsForLight(world) || me.boats.work || boatInPlace(world) !== land.boat || boatOfficerOf(boatVessel(world, land.boat))) return [];
-  if (world.landingsDue?.some((d) => d.boat === land.boat && d.landing.recalled)) return []; // called back, her officer reports first
+  if (world.landingsDue?.some((d) => d.boat === land.boat && (d.landing.recalled || d.landing.back))) return []; // called back, or back from putting men ashore (kergoat-leave.ts), her officer reports first
   if (me.boats.seats?.boat === land.boat && !me.boats.seats.going && me.boats.seats.at === world.t) return []; // he is reporting now
   // The men who came off in her are getting out of her, or the four are: she goes when they are.
   if (soldiersOf(world)?.ferried?.emptied !== undefined || (land.how === "take-off" && me.boats.seats?.boat === land.boat)) return [];

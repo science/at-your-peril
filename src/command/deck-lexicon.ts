@@ -25,7 +25,7 @@ import { findOffPlace, findStationDistance, parseMark } from "./slots.ts";
 import { normalise } from "./normalise.ts";
 import { MEET_OUTSIDE } from "./meet-outside.ts";
 import { readRockLight } from "./rock-words.ts";
-import { readSoundFirst } from "./hurt-words.ts";
+import { readSoundFirst, readTakeHisMen } from "./hurt-words.ts";
 import { readWordPassed } from "./word-passed.ts";
 import { readGuideWords } from "./guide-words.ts";
 import { moorFound, readMoor } from "./coming-to-words.ts";
@@ -1992,7 +1992,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const laid = readLayOff(said, ctx);
   if (laid) return laid;
   if (TURN_AWAY.test(said)) return { kind: "turn-away" };
-  const first = readSoundFirst(said, ctx);
+  const first = readTakeHisMen(said, ctx) ?? readSoundFirst(said, ctx);
   if (first) return first;
   const word = readWordPassed(said, ctx);
   if (word) return word;
