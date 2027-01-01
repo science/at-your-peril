@@ -166,6 +166,14 @@ function offTheWind(world: World, from: number, to: number): number {
 /** Turning further than this (deg), he steers for a course so far round at a time, so that he goes round by the side he means to. */
 const LEADS = 120;
 
+/** To go about and gather way again takes so long (s). She nearer than that in time, he does not begin it: it would lay him stopped as she went by. ESTIMATE. */
+const ABOUT = 240;
+/** Steering for that place from the course she makes now, she must go about. */
+function goesAbout(world: World, v: Vessel, to: Pt): boolean {
+  const wind = world.wind.meanDir + world.wind.veer, now = norm180(v.ship.heading - wind), then = norm180(bearingTo(v.ship, to) - wind);
+  return Math.sign(now) !== Math.sign(then) && Math.abs(now) + Math.abs(then) < 180;
+}
+
 /**
  * The course by which he meets her on her own (docs/design/level-3-the-fight.md): she coming up from astern of where he will be, he turns onto her course before they meet, edging in
  * as she comes abreast. Steering for the meeting place to the last, he met a ship running at him on the opposite course: one broadside, and she was by, with as good a ship as his.
@@ -178,7 +186,7 @@ function ontoHerCourse(world: World, v: Vessel, q: Quarry, at: Pt): number | nul
   if (Math.abs(from) >= (v.order?.onto ? LET_GO : 90)) { if (v.order) delete v.order.onto; return null; }
   const h = (me.heading * Math.PI) / 180, b = (bearingTo(me, at) * Math.PI) / 180, turn = Math.abs(offTheWind(world, me.heading, hers));
   const closing = (me.u * Maths.sin(h) - q.east) * Maths.sin(b) + (me.u * Maths.cos(h) - q.north) * Maths.cos(b);
-  if (!v.order?.onto && range > Math.max(CLOSE_IN, (closing * turn) / TURNS + UP_WITH)) return null;
+  if (!v.order?.onto && range > Math.max(CLOSE_IN, (closing * turn) / TURNS + UP_WITH) && !(closing * ABOUT > range && goesAbout(world, v, nearestTo(world, q).at))) return null;
   if (v.order) v.order.onto = true;
   const wide = range * Math.abs(Maths.sin((from * Math.PI) / 180)), edge = EDGE * Math.max(0, Math.min(1, (wide - EDGE_TO) / (EDGE_FROM - EDGE_TO)));
   const course = hers - Math.sign(from) * edge, round = offTheWind(world, me.heading, course);

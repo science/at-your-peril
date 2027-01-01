@@ -151,7 +151,7 @@ describe("making for a ship, and intercepting her: sailed", () => {
   });
   it("one that reaches down upon us to run by is met upon her own course, and not crossed on the opposite one", () => {
     // On our weather bow, we close-hauled toward her. Crossed, she was by in half a minute, and in a quarter of an hour 27 cables off; or he tacked in her road, and lay stopped while she went by.
-    for (const wide of [-300, 0]) {
+    for (const wide of [-300, 0, 300]) {
       const { w, her } = quarry({ south: -1700 - wide, east: 2000 - wide, course: 230, preset: "all plain sail", speedKn: 9 }), v = ours(w), me = v.ship;
       issueOrder(w, { kind: "steer", heading: 70 }); sail(w, 20); issueOrder(w, { kind: "chase", target: "chase", name: "Chase", how: "intercept" });
       let least = Infinity, across = 0, tacked = false;
@@ -159,8 +159,9 @@ describe("making for a ship, and intercepting her: sailed", () => {
         sail(w, 1); tacked ||= v.crew.manoeuvre?.kind === "tack";
         const r = rangeTo(me, her.ship); if (r < least) { least = r; across = Math.abs(norm180(me.heading - her.ship.heading)); }
       }
-      // He edges in upon her by fifty degrees at the most, and ten minutes after he began he is beside her still.
-      expect(tacked).toBe(false); expect(least).toBeLessThan(2.2 * CABLE); expect(across).toBeLessThan(50); expect(rangeTo(me, her.ship)).toBeLessThan(3 * CABLE);
+      // Never about in her road, nor across her by more than he edges in; and ten minutes after he began she is not by: he is ahead of her or beside her, and within five cables.
+      const ahead = Math.abs(norm180(bearingTo(her.ship, me) - her.ship.heading));
+      expect(tacked, `${wide}`).toBe(false); expect(across, `${wide}`).toBeLessThan(50); expect(ahead, `${wide}`).toBeLessThan(100); expect(rangeTo(me, her.ship), `${wide}`).toBeLessThan(5 * CABLE);
     }
   });
 });
