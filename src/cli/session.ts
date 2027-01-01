@@ -836,7 +836,7 @@ export function alertsOf(s: Session): Alert[] {
   }
   // What the first lieutenant asks with its order beside it may be told no, and is not put again: with the one button, there was no way to refuse it but to leave it there (a night's play, 2027-01-01).
   const asked = s.dayEnded || !stepHasTheNo(s) ? null : ordersPut(world.levelOrders!.proposed!.words, (order) => placed(s, order)).answers.join();
-  const refusable = (a: Alert) => a.kind === "choice" && asked !== null && a.who === ROLE_NAMES["first-lieutenant"] && a.text.endsWith("?") && a.answers.join() === asked && !a.answers.includes("no");
+  const refusable = (a: Alert) => a.kind === "choice" && asked !== null && a.who === ROLE_NAMES["first-lieutenant"] && a.text.endsWith("?") && a.answers.length === 1 && a.answers[0] === asked; // two orders to choose between are an answer each
   return [...out, ...question].map((a) => ({ ...a, text: launchIs(a.text), ...(refusable(a) ? { answers: [...a.answers, "no"] } : {}), who: standInAlert(world, a.who) }));
 }
 
