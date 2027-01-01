@@ -165,7 +165,9 @@ describe("the corvette struck", () => {
       run(w, 2400, () => { if (at === undefined && knownOf(ours(w), v.id)) at = rangeTo(ours(w).ship, v.ship) / NAUTICAL_MILE; return at !== undefined; });
       expect(at, `seed ${seed}`).toBeGreaterThan(1.5); expect(at, `seed ${seed}`).toBeLessThan(2.8);
       // And we are between her and her friends: she bears from us as they do from her, or near it.
-      expect(Math.abs(norm180(bearingTo(ours(w).ship, v.ship) - (FRIENDS - 180))), `seed ${seed}`).toBeLessThan(15);
+      // Between her and her friends, and to windward of the line to them, from where he can come down to her.
+      const road = FRIENDS + 180, aside = norm180(bearingTo(v.ship, ours(w).ship) - FRIENDS) * (norm180(w.wind.meanDir - road) < 0 ? 1 : -1);
+      expect(aside, `seed ${seed}`).toBeGreaterThan(14); expect(aside, `seed ${seed}`).toBeLessThan(30);
       expect(lightNow(w)).toBeLessThan(1); expect(w.picket!.signal).toBeUndefined(); // no flags can be read yet
       run(w, 120); expect(knownOf(v, ours(w).id)).toBeTruthy(); expect(captainOf(v)!.nextLook).toBeGreaterThan(w.t - 20);
       expect(Number.isFinite(was)).toBe(true);

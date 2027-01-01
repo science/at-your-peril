@@ -36,10 +36,15 @@ export const CLEAR = 10 * NAUTICAL_MILE;
 /** Her friends are to the south-south-west of her, where the fleet should be at daybreak (deg true). */
 export const FRIENDS = 205;
 /**
- * Where the corvette is from us, and the frigate (deg true, nautical miles). The placing is ours: two ships that carry no lights, with the one between the
- * other and her friends, come into sight of each other at two miles and a half, which is what the last of the night lets them see (`clarity`).
+ * How we lie from the corvette when she is first seen, about eighteen minutes past seven. The placing is ours. Two ships that carry no lights come into sight of each other at two
+ * miles and a half, which is what the last of the night lets them see (`clarity`). We are between her and her friends, and somewhat to windward of the line to them (deg): where an
+ * officer keeps who waits for somebody on a road, since from there he can come down to her, and need not beat up to her.
  */
-export const HERS = { bearing: 11, nm: 3.8 }, FRIGATE = { bearing: 212, nm: 13.5 };
+export const SEEN = { nm: 2.45, windward: 22 };
+/** What each makes from the first minute to then (nautical miles). Measured. */
+const MAKES = { ours: 1.06, hers: 1.43 };
+/** Where the frigate is from us as the morning begins (deg true, nautical miles). */
+export const FRIGATE = { bearing: 212, nm: 13.5 };
 
 /** M. de Kergoat's men aboard, unless it is asked otherwise (--soldiers; the plan for mission 3). */
 const SOLDIERS = 50;
@@ -65,7 +70,9 @@ export function picketLevel(seed = 1, o: PicketOptions = {}): World {
   });
   world.visibility = { clear: CLEAR };
   const me = ours(world), course = sails(FRIENDS, close);
-  const v = addVessel(world, { id: "hermine", cls: ALBATROSS, name: "Hermine", preset: "topsails", heading: course, speedKn: 4, ...from(HERS.bearing, HERS.nm), weatherliness: lie(ALBATROSS) });
+  const windward = norm180(wind.from - (FRIENDS + 180)) < 0 ? 1 : -1, [lies, ran, came] = [from(FRIENDS + windward * SEEN.windward, SEEN.nm), from(mine, MAKES.ours), from(course, MAKES.hers)];
+  const hers = { x: ran.x - lies.x - came.x, y: ran.y - lies.y - came.y };
+  const v = addVessel(world, { id: "hermine", cls: ALBATROSS, name: "Hermine", preset: "topsails", heading: course, speedKn: 4, ...hers, weatherliness: lie(ALBATROSS) });
   const north = sails(FRIENDS + 180, lie(THAMES).closeHauledTwa + 4);
   const f = addVessel(world, { id: "frigate", cls: THAMES, name: "Cocarde", preset: "reefed topsails", heading: north, speedKn: 3, ...from(FRIGATE.bearing, FRIGATE.nm), weatherliness: lie(THAMES) });
   for (const [s, h] of [[me, mine], [v, course], [f, north]] as const) issueOrder(world, { kind: "steer", heading: h }, s);

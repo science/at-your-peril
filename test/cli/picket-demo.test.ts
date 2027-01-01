@@ -27,7 +27,7 @@ describe("the corvette at daybreak, played", () => {
     for (const o of orders) { const t = fresh(); for (let i = 0; i < 12 && !t.clock.world.picket!.watch?.told.signal; i++) say(t, "next"); const r = flat(say(t, o)); expect(NOT_READ.test(r) ? `${o}: ${r}` : "").toBe(""); }
   });
   it("jogging under short sail for daylight, the master does not ask to make sail before anybody is seen", () => {
-    for (const seed of [2, 4]) {
+    for (const seed of [3, 4]) {
       const s = createSession(picketLevel(seed), { scenario: "picket", seed, autoPause: "normal" }); let all = "";
       for (let i = 0; i < 12 && !/A sail, sir|Sail ho/.test(all); i++) all += flat(say(s, "next"));
       expect(all).toMatch(/A sail, sir|Sail ho/); expect(all).not.toMatch(/Shall I make sail/);
