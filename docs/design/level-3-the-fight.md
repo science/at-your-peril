@@ -77,6 +77,21 @@ Morning by morning, running in was the quicker in 11 of 20, which is no better t
 
 This goes against what was measured in `boarding-while-fighting.md`, that running straight in is quicker and costs fewer men.
 
+**Guns first, and then in to board** (2027-01-01, the same twenty mornings; `scripts/picket.ts --do order --fight --ready near`, and `--ready off`). This is a captain who does what Mr Ashby and the history tell him. He fires until Mr Ashby calls her ready: a quarter of her people down by his eye, or a mast gone, and ours fit enough to go. Only then does he lay her aboard. He loads grape inside a cable and a half, has the soldiers lie down, and orders "stand by to board" a cable off. It was fought in two ways, by where he waits:
+
+- **Close, a cable and a quarter off on her beam:** won 20 of 20. 35 minutes (14 to 84). Our killed and wounded 24 (5 to 88). The frigate 7.3 miles off. He went in to board in 16 of the 20, after 22 minutes, and she was carried over the rail in 5.
+- **Farther off, by the coded captain's rules, as in lying off:** won 20 of 20. 38 minutes (21 to 155). Our killed and wounded 43 (8 to 84). The frigate 3.6 miles off. He went in in 14, and she was carried in one.
+
+Taken morning by morning against the other two plans, by the average:
+
+- **Against running straight in, waiting close saves 24 men of 56,** and was the cheaper in 15 mornings of 20. That is well beyond chance. It was the quicker in 8 of 20.
+- **Against lying off with the guns, waiting close gains nothing that can be seen:** 2 men more, give or take 6, and the quicker in 8 of 20.
+- **Waiting farther off is worse than lying off:** 13 men more, give or take 6.
+
+So the user's plan for the clever way, to come close to boarding as quickly as possible with few losses, **holds for the losses and not for the time.** Done well it is as good as the guns alone, and no better. Most of these fights are decided by the guns before anybody is on her deck. In sixteen mornings he went in, and in eleven of those she struck first. What it does offer is the other kind of victory, over the rail, at no more cost than the safe way.
+
+After the fight it was the worse for getting clear. Waiting close, the script's captain got away with the prize in 7 mornings, against 13 lying off. In 5 he left her, and in 6 the *Pelican* was taken by the frigate.
+
 **Why running in costs more here** (2027-01-01). The same twenty were fought again with each loss set down where it fell (`scripts/losses.ts`), and so were twenty of the earlier level, `hand-to-hand`, with fifty soldiers, run in at once by the same rules (`scripts/hand-to-hand.ts --only once --soldiers 50 --losses`). Averages, seamen and soldiers killed and wounded, here and then there:
 
 - **On the way in, more than a cable off:** 7.3 and 0.3 here; 3.1 and 0.1 there.
@@ -96,11 +111,11 @@ Her captain was made by the same rule in both, and our fifty soldiers were place
 
 **What is done against the advice, or against the history.** Nothing here was mended.
 
-- **She is boarded whole.** Mr Ashby said, in all sixteen fights read for it, that it was too soon, that she had hardly been hurt, and that he would give her some broadsides first and grape at the last. The script's captain runs in all the same, for that is the plan measured. `docs/references/boarding-cases.md` is on Mr Ashby's side: of 27 first rushes that succeeded, about 17 were on a crew already broken, and what wins is what is done to her deck before the rush. Guns first and then across was not measured.
-- **No grape.** Our guns fired round shot alone in both levels, because the script never orders grape. She fires it at us.
+- **She is boarded whole.** Mr Ashby said, in all sixteen fights read for it, that it was too soon, that she had hardly been hurt, and that he would give her some broadsides first and grape at the last. The script's captain runs in all the same, for that is the plan measured. `docs/references/boarding-cases.md` is on Mr Ashby's side: of 27 first rushes that succeeded, about 17 were on a crew already broken, and what wins is what is done to her deck before the rush. Guns first and then across is measured above: it saves 24 men of the 56.
+- **No grape.** Our guns fired round shot alone in both levels, because the script does not order grape in those two plans. She fires it at us.
 - **Nobody is told off to board till the ships touch.** The script does not give "stand by to board", which the game has. In the fights read, the first party was formed about a minute after touching, when the ships were already coming apart. Both levels are alike in this, and it matters more here.
 
-**A doubt under all of it.** That most 32-pound carronade balls fired within a cable stick in our side, where most 8-pound balls go through, rests on two of the game's estimates in `src/orders/rulings.ts`. Our side is taken as 13 inches of oak, a frigate's made less by her breadth, and the same at the gun deck of a flush-decked brig, where it is her bulwark; a frigate's own bulwark is under 5. And a ball that goes through strikes as many men whatever its weight. The code marks both as estimates, and says that Steel's tables of timbers, which would settle the first, have not been read. If they are wrong, both measures are, and the cheaper way may turn over again. That wants looking into before the user decides by these figures.
+**A doubt under all of it,** looked into the same day: `docs/review/shot-through-the-side.md`. Most 32-pound carronade balls fired within a cable stick in our side in the game, where most 8-pound balls go through. That was put down here to the thickness of our side. It is mostly something else: three in four of those that stuck had skipped off the water first, and the game takes four tenths of a ball's speed at each skip. Of the balls that came straight, four in five went through. The side is too thick as well, and a ball strikes as many men whatever its weight, for which there is no source. The review has what the record gives. Both plans were fought again there with all three changed: running in cost 42 men and lying off 24, so the order stands.
 
 **Sailing off with her.** After the twenty fights lying off, the script's captain got clear with the prize in 13; after the twenty running in, in 9. The *Pelican* was herself taken in 3 and in 8, every time with the frigate come up by then. Once the frigate took the prize back. What a player would do may be better or worse.
 
