@@ -33,6 +33,7 @@ One cause stood behind most of it. There was one place at the ship's side, the b
 - They go down into a boat when the order names them ("put the four into the jolly boat", "send the passengers in the cutter"), or when the captain says yes to the first lieutenant. "Load the cutter", "ready her", "man her" and "send her ashore" do not name them.
 - **He asks of a boat made ready by order,** when she lies alongside and manned: "The cutter's manned, sir. Shall the four go down into her?" **And of one ordered in** when their light has been answered: "The four are aboard yet, sir, and could go now. Are they to go in the cutter?" Several boats sent at a word are one question, for the first of them, and the others go.
 - **No** frees that boat for this trip. After two noes, or after "keep the four aboard", he does not ask until their light shows.
+- A no given since their light was answered ends the level's own reminder too (`fourRefused`, read by `landing-aims.ts`): "next" does not put the same thing again in other words. A no from before it does not, and he is asked when they can go.
 - Before the light is answered, a boat sent in with nothing said of them goes with her crew alone.
 - "Keep the four aboard", "not the French", "without them", "take the four out again": they stay, or come up again. No boat is moved by it.
 - Where there are no soldiers to fetch (the landing by itself) "send the cutter ashore" lands the passengers, as it did: there is nothing else that it could mean.

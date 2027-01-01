@@ -59,10 +59,34 @@ describe("next, with the night's one task before him", () => {
     for (let i = 0; i < 6; i++) expect(reminded(u, REMIND_AFTER)).toBe(0);
   });
 
-  it("and is put again when the thing itself is another: the cutter in the water, by whoever's order", () => {
+  /** Refused the hoisting out, and then the cutter hoisted out by his own order: she lies alongside, manned. */
+  const cutterOut = () => {
     const s = inPool(); say(s, "next"); say(s, "no");
     say(s, "hoist out the cutter"); for (let i = 0; i < 20 && ours(s.clock.world).boats.work; i++) say(s, "wait 1");
-    expect(say(s, "next")).toMatch(/cutter's in the water, sir: shall Mr/);
+    return s;
+  };
+  const OF_THE_FOUR = /shall the four go down into her|take the passengers in\?|passengers are aboard yet|hoist out the cutter/i;
+  it("and is put again when the thing itself is another: the cutter in the water and manned, by whoever's order", () => {
+    const s = cutterOut(), t = s.clock.world.t;
+    expect(say(s, "next")).toMatch(/The cutter's manned, sir\. Shall the four go down into her\?/); expect(s.clock.world.t).toBe(t);
+  });
+  it("once only: no to that, and neither next nor the time going by brings it up again in other words", () => {
+    const s = cutterOut(); say(s, "next");
+    expect(say(s, "no")).toMatch(/They'll stay aboard till you send them/);
+    for (let i = 0; i < 3; i++) expect(say(s, "next")).not.toMatch(OF_THE_FOUR);
+    const u = cutterOut(); say(u, "next"); say(u, "no");
+    for (let i = 0; i < 2; i++) { u.clock.world.t += REMIND_AFTER; expect(JSON.stringify(stepLevelOrders(u.clock.world))).not.toMatch(OF_THE_FOUR); }
+  });
+  it("kept aboard by his own word, the same", () => {
+    const s = cutterOut(); say(s, "keep the four aboard");
+    for (let i = 0; i < 3; i++) expect(say(s, "next")).not.toMatch(OF_THE_FOUR);
+  });
+  it("but a no from before their light was answered is not an answer to it: then he is asked", () => {
+    const s = inPool(), w = s.clock.world, l = w.lanterns![0]!; delete l.answered; delete l.watch;
+    say(s, "hoist out the cutter"); for (let i = 0; i < 20 && ours(w).boats.work; i++) say(s, "wait 1");
+    say(s, "keep the four aboard"); say(s, "wait 1");
+    l.watch = { reported: w.t, at: w.t } as never; l.answered = w.t + 1; say(s, "wait 1");
+    expect(say(s, "next")).toMatch(/The cutter's in the water, sir: shall Mr Lisle take the passengers in\?/);
   });
 
   it("the soldiers refused, he asks once more when there is time for one trip and no other", () => {

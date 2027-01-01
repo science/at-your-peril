@@ -142,6 +142,8 @@ export interface BoatsState {
   fourAsk?: Record<string, { at: number; is: "ready" | "no" }>;
   /** How often the captain has said no: after two he is not asked till their light shows, when it is counted anew. */
   fourNoes?: number;
+  /** When he last said it (game time). */
+  fourNoAt?: number;
   fourLight?: true;
   /** Boats come free with men on the beach yet and no order (orders/boat-free.ts): the captain is to be asked of each, once. */
   free?: string[];

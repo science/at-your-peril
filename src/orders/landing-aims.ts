@@ -14,7 +14,7 @@ import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
 import { barLeft, channelStage } from "./channel.ts";
 import { shuttles, soldiersOf, tooLateForFour } from "./ferry.ts";
-import { seatedIn } from "./seats.ts";
+import { fourRefused, seatedIn } from "./seats.ts";
 import { counselUnanswered, mayComeAgain, oneNight } from "./surf-counsel.ts";
 import { answerReminder, friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -125,8 +125,9 @@ function channelStep(world: World, id: string, boat: string): LevelStep | null {
   const aim = `Send the passengers in to the cove in the ${boat}.`, asked = world.officers.inquiry?.kind === "four-next";
   if (b.seatAfter || (sits && sits.going)) return { aim };
   if (sits) return { aim, remind: `The passengers are in the ${boat}, sir: are they to go in? (land the passengers at the cove)`, task: true, ...(satBefore(world) ? { atOnce: true as const, same: "seated" } : {}) };
-  if (away) return { aim: `Send the passengers in to the cove with the ${boat}'s next trip.`, ...(asked ? {} : { remind: `The passengers are aboard yet, sir: are they to go in with the ${boat} on her next trip? (land the passengers at the cove)` }) };
-  return asked ? { aim } : null;
+  const no = fourRefused(world, id);
+  if (away) return { aim: `Send the passengers in to the cove with the ${boat}'s next trip.`, ...(asked || no === "any" ? {} : { remind: `The passengers are aboard yet, sir: are they to go in with the ${boat} on her next trip? (land the passengers at the cove)` }) };
+  return asked || no ? { aim } : null;
 }
 
 export function landingStep(world: World): LevelStep | null {

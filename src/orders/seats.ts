@@ -108,11 +108,19 @@ export function fourStay(world: World, boat: string | null, quite = false): void
   const b = ours(world).boats;
   if (boat) (b.fourAsk ??= {})[boat] = { at: world.t, is: "no" };
   b.fourNoes = quite ? ASKS_MOST : (b.fourNoes ?? 0) + 1;
+  b.fourNoAt = world.t;
 }
 /** So often told no, he asks no more till their light shows. */
 const ASKS_MOST = 2;
 /** Whether he may ask it of this boat: not told no of her for this trip, nor twice of any. */
 export const mayAskFour = (world: World, boat: string): boolean => { const b = ours(world).boats; return b.fourAsk?.[boat]?.is !== "no" && (b.fourNoes ?? 0) < ASKS_MOST; };
+
+/** He has said no of them since their light was answered: of this boat and this trip of hers, or of any. The level's own reminder (landing-aims.ts) does not ask it again in other words. */
+export function fourRefused(world: World, boat: string): "boat" | "any" | null {
+  const b = ours(world).boats, answered = world.lanterns?.[0]?.answered;
+  if (answered === undefined || b.fourNoAt === undefined || b.fourNoAt < answered) return null;
+  return (b.fourNoes ?? 0) >= ASKS_MOST ? "any" : b.fourAsk?.[boat]?.is === "no" ? "boat" : null;
+}
 
 /** After each step: their light having shown, he may ask again; and a boat that has gone away is asked about afresh when she is next made ready. */
 function stepAsks(world: World): void {
