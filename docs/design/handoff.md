@@ -46,6 +46,8 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Tests that fetch the soldiers** answer him by `until` in `test/support/pool.ts`. Pass `null` as its last argument to have him left unanswered.
 - **With officers off** (par, `world.officers.enabled`) leave is given at once.
 
+The paper seen in the browser (`test/deck/e2e-kergoat.test.ts`): a button that answers him `shuts` the paper; on a paper with buttons the picture gives way to the words till all of them are seen (`fit`, `pictureRoom` in `tools/deck/src/paper.ts`); one person's words stand there without the log's hour.
+
 ## Jev's re-record before mission 2's playtest (2026-12-31)
 
 `docs/review/rerecord-queue.md`, "The run of 2026-12-31": what was taught, the scorecard and the cost. Tests: `test/command/taught-plain.test.ts`.
