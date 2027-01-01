@@ -44,7 +44,7 @@ export const WIDE_SHEETS: readonly WideSheet[] = [
   {
     id: "lizard", name: "The Lizard to the Start", covers: "Falmouth, Plymouth Sound and the coast between",
     sheet: { south: 49.6, north: 50.5, west: -5.45, east: -3.45, mercator: true }, thin: 0.12, every: 4,
-    title: { lat: 49.76, lon: -3.85, lines: ["THE SOUTH COAST OF CORNWALL", "AND DEVON", "Soundings in fathoms at low water"] },
+    title: { lat: 49.76, lon: -4.05, lines: ["THE SOUTH COAST OF CORNWALL", "AND DEVON", "Soundings in fathoms at low water"] },
     names: [LIZARD, FALMOUTH, DEADMAN, FOWEY, PLYMOUTH, START, DARTMOUTH, land("Rame Head", 50.314, -4.22), land("Bolt Head", 50.212, -3.79), port("Looe", 50.353, -4.45), port("Mevagissey", 50.27, -4.787), water("Plymouth Sound", 50.29, -4.13)],
   },
   {
