@@ -2075,7 +2075,7 @@ const lowerNowAsked = (q: { kind: string; facts: Record<string, string | undefin
 
 /** What the captain may say to M. de Kergoat (kergoat-leave.ts); and the paper on which what he says is laid, with the picture of him and a button for each. */
 const HIS_ANSWERS = [AS_YOU_SEND, SOUND_OR_NONE];
-const kergoatPaper = (s: Session, line: string): string[] => reading(s, { title: "M. de Kergoat", lines: [line], shows: "kergoat-news", unasked: true, ...(leaveWanted(s.clock.world) ? { buttons: HIS_ANSWERS.map((x) => ({ words: `"${x}."`, line: x })) } : {}) });
+const kergoatPaper = (s: Session, line: string): string[] => reading(s, { title: "M. de Kergoat", lines: [line], shows: "kergoat-news", unasked: true, ...(leaveWanted(s.clock.world) ? { buttons: HIS_ANSWERS.map((x) => ({ words: `"${x}."`, line: x, shuts: true as const })) } : {}) });
 
 /** The two answers a question offering two courses takes, for the prompt (T147, 4), or null for a yes-or-no question. */
 function choiceWords(q: { kind: string; facts: Record<string, string | undefined> }): string | null {

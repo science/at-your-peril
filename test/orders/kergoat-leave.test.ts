@@ -47,7 +47,7 @@ describe("M. de Kergoat asks leave", () => {
     expect(q.who).toBe("M. de Kergoat"); expect(q.answers).toEqual([AS_YOU_SEND, SOUND_OR_NONE]); expect(q.urgent).toBe(true);
     expect(interruptPrompt(s, [], null)).toContain(AS_YOU_SEND); expect(interruptPrompt(s, [], null)).not.toMatch(/Ashby/);
     const paper = s.readings.find((r) => r.title === "M. de Kergoat")!;
-    expect(paper.shows).toBe("kergoat-news"); expect(paper.buttons!.map((b) => b.line)).toEqual([AS_YOU_SEND, SOUND_OR_NONE]);
+    expect(paper.shows).toBe("kergoat-news"); expect(paper.buttons!.map((b) => b.line)).toEqual([AS_YOU_SEND, SOUND_OR_NONE]); expect(paper.buttons!.every((b) => b.shuts)).toBe(true);
   }, 120_000);
   it("nobody of any boat comes up while he waits, however long; he is spoken of once more, and next does not run past it", () => {
     const { s, w } = asked("send all the boats for the soldiers"); let all = "";

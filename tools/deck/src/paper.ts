@@ -89,7 +89,9 @@ export function asRead(p: Paper): Paper { const { choose: _c, buttons: _b, field
 
 /** A paper as it is laid: its heading, what is under it, and, between levels, what came of his last choice, which is told before the next heading and stands above it. */
 export function laidOut(p: Paper): { before: Block[]; head: string; blocks: Block[] } {
-  const said = p.made ? [] : blocksOf((p.menu ? p.lines.slice(0, p.menuAt) : p.lines).map((l) => withoutTyped(l, p)), p.topics);
+  // What one person says stands here without the hour that the log has before it.
+  const lines = p.lines.filter((l) => l.trim()).length === 1 ? p.lines.map((l) => l.replace(/^\[\d\d:\d\d\] /, "")) : p.lines;
+  const said = p.made ? [] : blocksOf((p.menu ? lines.slice(0, p.menuAt) : lines).map((l) => withoutTyped(l, p)), p.topics);
   const all = said.filter((b) => !(b.kind === "para" && /^More: docs\/player\//.test(b.text))); // the guide's page is a file, and not to be opened from here
   const blocks = waits(p) ? all.map((b) => (b.kind === "para" ? { ...b, text: withoutPrompt(b.text) } : b)).filter((b) => b.text) : all;
   if (p.menu) return { before: [], head: p.title, blocks };
@@ -103,13 +105,18 @@ export function laidOut(p: Paper): { before: Block[]; head: string; blocks: Bloc
 /** Where its painting is, if it has one: the scenes' own, which the same server hands out. */
 export const pictureOf = (p: Pick<Paper, "shows">): string | null => (p.shows && /^[\w-]+$/.test(p.shows) ? `/scene/stills/${p.shows}.webp` : null);
 
+/** Lower than this a picture shows nothing (px). */
+const LEAST_PICTURE = 120;
+/** How high a picture may stand where the words under it want an answer: so much less that the whole of them is seen; 0, there is no room for it. `over`: how much of what is on the sheet is out of sight. */
+export const pictureRoom = (high: number, over: number): number => (over <= 0 ? high : high - over >= LEAST_PICTURE ? high - over : 0);
+
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 
 export class Sheet {
   private now: Paper | null = null;
   private under: Paper[] = [];
   private paused = true;
-  constructor(private readonly box: HTMLElement, private readonly o: { send: (line: string) => void; closed: () => void }) {}
+  constructor(private readonly box: HTMLElement, private readonly o: { send: (line: string) => void; closed: () => void }) { window.addEventListener("resize", () => this.fit()); }
 
   get shown(): Paper | null { return this.now; }
   /** Enter, with nothing typed, where he is to go on from it: true if that was what it waited for. */
@@ -194,10 +201,19 @@ export class Sheet {
     const still = pictureOf(p), at = still && onSite(still, location.pathname); if (!at) return [];
     const img = el("img", undefined, "picture");
     img.alt = ""; img.hidden = true;
-    img.addEventListener("load", () => { img.hidden = false; });
+    img.addEventListener("load", () => { img.hidden = false; this.fit(); });
     img.addEventListener("error", () => img.remove());
     img.src = at;
     return [img];
+  }
+
+  /** On a sheet that waits for an answer the picture gives way to the words, for the question is at the end of them. */
+  private fit(): void {
+    const img = this.box.querySelector<HTMLImageElement>(".picture"), text = this.box.querySelector<HTMLElement>(".text");
+    if (!img?.complete || !text || !this.now?.buttons?.length) return;
+    img.style.maxHeight = ""; img.hidden = false;
+    const high = img.offsetHeight, room = pictureRoom(high, text.scrollHeight - text.clientHeight);
+    if (!room) img.hidden = true; else if (room < high) img.style.maxHeight = `${room}px`;
   }
 
   private tellClock(): void {

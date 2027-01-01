@@ -1,7 +1,7 @@
 /** The long readings taken out of the officers' words, each with a line in its place (docs/design/all-on-the-page.md, P2). */
 import { describe, expect, it } from "vitest";
 import { helpFor } from "../../src/cli/help.ts";
-import { asks, asRead, between, laidOut, pictureOf, waits, withoutPapers, withoutPrompt, withoutTyped } from "../../tools/deck/src/paper.ts";
+import { asks, asRead, between, laidOut, pictureOf, pictureRoom, waits, withoutPapers, withoutPrompt, withoutTyped } from "../../tools/deck/src/paper.ts";
 
 describe("words that a button on the paper says already", () => {
   const leave = { buttons: [{ words: "Leave the level", line: "quit" }] };
@@ -108,4 +108,14 @@ describe("a picture at the head of a paper (docs/design/night-pictures.md, \"Whe
     expect(paper.shows).toBe("kergoat-news"); expect(asRead(paper).shows).toBe("kergoat-news"); expect(pictureOf(paper)).toBe("/scene/stills/kergoat-news.webp");
   });
   it("is nothing where none is named, or what is named is no picture's name", () => { expect(pictureOf({})).toBeNull(); expect(pictureOf({ shows: "../../saves/hale" })).toBeNull(); });
+});
+
+describe("somebody speaks to him on it, and waits for his answer (M. de Kergoat; docs/design/the-wounded-first.md)", () => {
+  it("the picture gives way to the words till all of them are seen, and is left out where there is too little room for one", () => {
+    expect(pictureRoom(270, 0)).toBe(270); expect(pictureRoom(270, -5)).toBe(270); expect(pictureRoom(270, 90)).toBe(180); expect(pictureRoom(270, 200)).toBe(0);
+  });
+  it("what one person says has not the hour before it, which the log has; a list of things told keeps theirs", () => {
+    expect(laidOut({ title: "M. de Kergoat", lines: ["[16:50] He comes up the side alone."] }).blocks).toMatchObject([{ text: "He comes up the side alone." }]);
+    expect(laidOut({ title: "Reports", lines: ["[16:50] The light's going, sir.", "[16:52] Brought up, sir."] }).blocks.map((b) => b.text).join(" ")).toMatch(/16:50/);
+  });
 });
