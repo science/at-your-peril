@@ -4,6 +4,7 @@
  * `judged`, which write in the week given them. The words are council-words.ts.
  */
 import { councilFacts, type Company, type CouncilFact, type Seat, type Sitter } from "./council-facts.ts";
+import type { CouncilNote } from "./council-notes.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { DISTRICTS, passageHours, reachable, type DistrictId } from "./week-bay.ts";
 import { fitted, whole } from "./council-legs.ts";
@@ -23,8 +24,8 @@ export interface Plan { by: Seat | "captain"; name: string; role?: Sitter["role"
 export interface Counsel { plan: Plan; against: Sitter[]; came?: "right" | "wrong"; on?: number; told?: true }
 /** What the week keeps of its councils: how many, the day of the last, and how often each thing has been said (council-words.ts), so that nobody says it twice. */
 /** `dead`: her people killed or taken by the last one, so that those lost since are spoken of at the next. */
-/** `at`: in a week by hours, the hour of the last. */
-export interface CouncilsHeld { held: number; day?: number; at?: number; dead?: number; said: Record<string, number> }
+/** `at`: in a week by hours, the hour of the last. `notes`: what was told at all of them, for the chart (council-notes.ts; T309); none in a week whose councils were held before there were any. */
+export interface CouncilsHeld { held: number; day?: number; at?: number; dead?: number; said: Record<string, number>; notes?: CouncilNote[] }
 
 /** The plans that they put at the last council of a week by hours, and who was heard against each, to be looked at on the chart until she is under way again; and which of them is laid off there now. `own`: what he had laid off before it. */
 export interface Put { at: number; plans: { plan: Plan; against?: Sitter }[]; on?: number; own?: Leg[] }

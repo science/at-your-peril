@@ -33,6 +33,8 @@ import { weekOver } from "../exercise/week-three.ts";
 import { countWords } from "../core/words.ts";
 import { allBrought } from "../exercise/royalists.ts";
 import { councilAt, councilHeard, UNREAD } from "./council-flow.ts";
+import { companyOf } from "../exercise/council-facts.ts";
+import { recoverNotes } from "../exercise/council-recover.ts";
 import { weekLine, weekLines, weekOpen, type WeekAt, type WeekFlow } from "./week-flow.ts";
 
 /** What the flow hands back: lines to print, and whether a level now begins or the menu comes back. */
@@ -237,6 +239,7 @@ function service(f: CareerFlow): FlowResult {
   }
   if (servicePart(c) === "week" && c.service?.week) {
     const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand, firstLieutenant: personIn(c, "first-lieutenant")?.short, career: c, ...(f.own ? { own: true as const } : {}) };
+    recoverNotes(flow.week, (w) => companyOf(c, w));
     f.stage = { kind: "week", flow };
     // The evening's report of a day played as a level, shown once.
     const evening = c.service.evening ? ["", "THE EVENING", "", ...wrap(c.service.evening)] : [];

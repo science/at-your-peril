@@ -10,6 +10,7 @@ import { deck as deckAt, goOn } from "../../../deck/src/follow.ts";
 import { keepInTab, keptInTab } from "../../../deck/src/kept.ts";
 import { wordsFor } from "../../../deck/src/site.ts";
 import { keyed, legList, lettered, offer, orderLine, placeWords as planPlace, theirPlans } from "./plan.ts";
+import { notesAsked, notesOfPlace, notesOfWeek } from "./notes.ts";
 import { Sheet } from "./sheet.ts";
 import { HourStrip } from "./strip.ts";
 import { choiceWords, openedAt, stampOf, thingsBeside } from "./words.ts";
@@ -24,7 +25,10 @@ const sheet = new Sheet($("sheet") as HTMLCanvasElement, (id) => choose(id));
 let leg: number | null = null;
 const strip = new HourStrip($("strip") as HTMLCanvasElement, (n) => { leg = leg === n ? null : n; draw(); $(`leg-${n}`).scrollIntoView({ block: "nearest" }); }), own = orderLine((line) => typed(line));
 /** A line of his own. The name or the number of a place alone opens it here, as it would at the terminal. */
-function typed(line: string): void { const p = at?.chart.places.find((x) => line === String(x.n) || line.toLowerCase() === x.name.toLowerCase()); if (p) { if (p.id !== chosen) choose(p.id); } else void send(line); }
+function typed(line: string): void { const p = at?.chart.places.find((x) => line === String(x.n) || line.toLowerCase() === x.name.toLowerCase()); if (p) { if (p.id !== chosen) choose(p.id); return; }
+  const of = at && notesAsked(at, line); if (typeof of !== "string") { void send(line); return; }
+  if (of && of !== chosen) choose(of); (of ? document.querySelector("#here .notes") ?? $("here") : $("notes")).scrollIntoView({ block: "nearest" });
+}
 
 /** The place that lies open, kept for the browser's tab, the day and what is settled, so that the page loaded afresh comes back to it. */
 function keep(): void { if (at) keepInTab("place", JSON.stringify({ stamp: stampOf(at), id: chosen ?? "" })); }
@@ -77,12 +81,12 @@ function placeWords(p: ChartPlace): HTMLElement[] {
   const facts = el("ul");
   for (const f of p.known) { const li = el("li"); li.append(el("span", f.date ? `${f.date}. ` : "By the chart. ", "from"), f.words); facts.append(li); }
   if (p.unseen) facts.append(el("li", p.unseen));
-  return [el("h2", p.name), el("p", `${p.fromCove.words}: ${p.howFar}`, "lies"), facts, ...(p.why ? [el("p", p.why, "why")] : []), ...thingsBeside(at!, p).map((t) => thing(t.label, t.label, t.note))];
+  return [el("h2", p.name), el("p", `${p.fromCove.words}: ${p.howFar}`, "lies"), facts, ...notesOfPlace(at!, p.id), ...(p.why ? [el("p", p.why, "why")] : []), ...thingsBeside(at!, p).map((t) => thing(t.label, t.label, t.note))];
 }
 
 function draw(): void {
   if (!at) {
-    for (const id of ["told", "plan", "places", "here", "apart", "own"]) $(id).replaceChildren(); $("strip").classList.add("away");
+    for (const id of ["told", "plan", "places", "here", "apart", "own", "notes"]) $(id).replaceChildren(); $("strip").classList.add("away");
     const deck = el("a", "Go on deck.") as HTMLAnchorElement; deck.href = deckAt();
     $("notice").replaceChildren(`${AWAY} `, deck); $("sheet").classList.add("away"); return; // the last sheet stays on the table, faint
   }
@@ -99,14 +103,17 @@ function draw(): void {
   if (first) { const d = el("details"); d.append(el("summary", "What each kind of work is for"), el("p", first)); said.push(d); }
   $("told").replaceChildren(...said);
   $("places").replaceChildren(...chart.places.map((p) => {
-    const b = el("button", `${p.n}. ${p.name}`, p.reach || p.things.some((t) => t.note) ? "" : "far"); b.setAttribute("aria-pressed", String(p.id === chosen)); b.addEventListener("click", () => choose(p.id)); return b;
+    const b = el("button", `${p.n}. ${p.name}`, p.reach || p.things.some((t) => t.note) ? "" : "far"); marked(b, p.id); b.setAttribute("aria-pressed", String(p.id === chosen)); b.addEventListener("click", () => choose(p.id)); return b;
   }));
   const p = chart.places.find((x) => x.id === chosen);
   $("here").replaceChildren(...(question ? [el("h2", question.of), ...question.words.map((w) => el("p", w)), ...question.answers.map((a, i) => thing(a, String(i + 1)))]
     : [...(at.settled ? [el("h2", "Settled with your officers"), thing(at.settled, at.settled), el("p", "Or choose any other thing on the chart.", "or")] : []), ...(p ? placeWords(p) : at.settled ? [] : [el("p", "What are your orders, sir? Press a place, on the chart or here, to see what is known of it and what may be done there.")])]));
   $("apart").replaceChildren(...(question ? [] : [...(at.council ? [at.council] : []), ...chart.apart.map((t) => t.label)].map((l) => thing(l, l))));
-  sheet.show(chart, chosen);
+  $("notes").replaceChildren(...(question ? [] : notesOfWeek(at)));
+  sheet.show(chart, chosen, undefined, at.notes);
 }
+/** A place that he has notes of is marked in the list, as it is on the sheet. */
+function marked(b: HTMLElement, id: string): void { if (!at?.notes.places[id as keyof WeekAt["notes"]["places"]]) return; b.classList.add("noted"); b.title = "You have notes of what your officers said of it."; }
 
 /** The chart and the plan in a week by hours. */
 function drawHours(now: WeekAt): void {
@@ -116,11 +123,12 @@ function drawHours(now: WeekAt): void {
   if ($("here").nextElementSibling !== $("apart")) $("here").after($("apart"));
   $("told").replaceChildren(...h.told.map((w) => el("p", w, h.told === chart.report ? "" : "evening")));
   $("plan").replaceChildren(...(question ? [el("h2", question.of), ...question.words.map((w) => el("p", w)), ...question.answers.map((a, i) => offer({ key: String(i + 1), line: a }, () => go(String(i + 1)), sending))] : [...theirPlans(h, go, sending), el("h2", h.legs.length ? "The plan" : ""), ...legList(h, leg, go, sending)]));
-  $("places").replaceChildren(...(question ? [] : chart.places.map((x) => { const b = el("button", `${x.n}. ${x.name}`); b.setAttribute("aria-pressed", String(x.id === chosen)); b.addEventListener("click", () => choose(x.id)); return b; })));
-  $("here").replaceChildren(...(p ? planPlace(h, p, go, sending) : []));
+  $("places").replaceChildren(...(question ? [] : chart.places.map((x) => { const b = el("button", `${x.n}. ${x.name}`); marked(b, x.id); b.setAttribute("aria-pressed", String(x.id === chosen)); b.addEventListener("click", () => choose(x.id)); return b; })));
+  $("here").replaceChildren(...(p ? planPlace(h, p, go, sending, notesOfPlace(now, p.id)) : []));
   $("apart").replaceChildren(...(question ? [] : [...lettered(h, p ? chosen : null).filter((o) => !o.at).map((o) => offer(o, go, sending)), ...(now.council ? [thing(now.council, now.council)] : [])]));
   const typing = document.activeElement === own.firstElementChild; $("own").replaceChildren(...(question ? [] : [own, ...(h.reply ? [el("p", h.reply, "reply")] : [])])); if (typing) (own.firstElementChild as HTMLElement).focus();
-  sheet.show(chart, chosen, h); strip.show(h.strip, leg);
+  $("notes").replaceChildren(...(question ? [] : notesOfWeek(now)));
+  sheet.show(chart, chosen, h, now.notes); strip.show(h.strip, leg);
 }
 addEventListener("keydown", (e) => {
   if (!at?.hours || sending || (e.target as HTMLElement).tagName === "INPUT") { if (e.key === "Escape") (e.target as HTMLElement).blur(); return; }

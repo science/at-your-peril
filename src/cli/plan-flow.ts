@@ -26,6 +26,7 @@ import { callCouncil, CALL, canCall, councilLine } from "./council-flow.ts";
 import { boatsLine, canSettle, openBoats } from "./night-flow.ts";
 import { readPlan } from "./plan-said.ts";
 import type { FlowResult } from "./career-flow.ts";
+import { hasNotes, notedMark, notesLines, placeNotes, weekNotes } from "./week-notes.ts";
 import { beenThere, chanceNote, does, forewarned, HIS_GROUND, hisName, leads, type WeekAt, type WeekFlow } from "./week-flow.ts";
 
 const MENU: FlowResult["then"] = { menu: true };
@@ -46,15 +47,15 @@ function planLines(week: Week, plan: Plan = reckon(week)): string[] {
   if (!plan.legs.length) return [...T, "", ...wrap(hintWords(week))];
   return [...T, "", "THE PLAN", "", ...plan.legs.flatMap((r, i) => [...wrap(`${i + 1}. ${legWords(week, r.leg)}. ${legHours(week, r, r.passage ? lightAt(week, r.to) : undefined)}`, "     ", "  "), ...whyWords(week, r).flatMap((w) => wrap(w.words, "       ", "     "))]), "", ...wrap(homeWords(week, plan.home))];
 }
-const footer = (week: Week): string[] => wrap(`(A place, by its number or its name; or a leg in your own words: sail to brehat, look at the landing, wait till dark, land for 3 hours. rub out takes off the last${week.hours!.legs.length ? "; go carries it out" : ""}${callable(week) ? "; council calls the officers" : ""}; chart shows the bay; quit leaves the week.)`);
+const footer = (week: Week): string[] => wrap(`(A place, by its number or its name; or a leg in your own words: sail to brehat, look at the landing, wait till dark, land for 3 hours. rub out takes off the last${week.hours!.legs.length ? "; go carries it out" : ""}${callable(week) ? "; council calls the officers" : ""}${hasNotes(week) ? "; notes reads what the officers said" : ""}; chart shows the bay; quit leaves the week.)`);
 /** Whether the officers can be called: not with a day gone since she was wanted elsewhere, nor when nothing more could be done. */
 const callable = (week: Week): boolean => canCall(week) && endOf(week) - week.hours!.at > 12;
 
 function chartLines(flow: WeekFlow): string[] {
-  const { week } = flow, c = weekChart(week), plan = reckon(week);
+  const { week } = flow, c = weekChart(week), plan = reckon(week), notes = weekNotes(week);
   return [
     ...paras([`The chart of the bay is on the table. It is ${nowWords(week)}, and she is ${shipWords(week)}. ${leftWords(week)} From west to east, with the master's hours from ${plan.legs.length ? "where the plan ends" : "where she is"}:`]), "",
-    ...c.places.flatMap((p) => { const last = p.known.at(-1)!; return [...wrap(`${p.n}. ${p.name}, ${p.fromCove.words}: ${away(week, p.id, plan)}`, "     ", "  "), ...[p.known[0]!.words, ...(last.date ? [`${last.date}: ${last.words}`] : [])].flatMap((w) => wrap(w, "       ", "     "))]; }),
+    ...c.places.flatMap((p) => { const last = p.known.at(-1)!; return [...wrap(`${p.n}. ${p.name}, ${p.fromCove.words}: ${away(week, p.id, plan)}${notedMark(notes, p.id)}`, "     ", "  "), ...[p.known[0]!.words, ...(last.date ? [`${last.date}: ${last.words}`] : [])].flatMap((w) => wrap(w, "       ", "     "))]; }),
     "", ...offersAnywhere(week, plan).flatMap((o, i) => wrap(`${c.places.length + i + 1}. ${o.label}`, "     ", "  ")),
   ];
 }
@@ -65,7 +66,7 @@ function away(week: Week, d: DistrictId, plan: Plan): string {
 }
 function thereLines(flow: WeekFlow, d: DistrictId): string[] {
   const { week } = flow, p = weekChart(week).places.find((x) => x.id === d)!, plan = reckon(week);
-  return ["", ...wrap(`${p.name.toUpperCase()}, ${p.fromCove.words}: ${away(week, d, plan)}`), "", ...p.known.flatMap((f) => wrap(`- ${f.from === "chart" ? "By the chart" : f.date!}: ${f.words}`, "    ", "  ")), ...(p.unseen ? wrap(`- ${p.unseen}`, "    ", "  ") : []), "",
+  return ["", ...wrap(`${p.name.toUpperCase()}, ${p.fromCove.words}: ${away(week, d, plan)}`), "", ...p.known.flatMap((f) => wrap(`- ${f.from === "chart" ? "By the chart" : f.date!}: ${f.words}`, "    ", "  ")), ...(p.unseen ? wrap(`- ${p.unseen}`, "    ", "  ") : []), "", ...placeNotes(week, d),
     "What is to be laid off there, sir?", ...[...offersAt(week, d, plan).map((o) => o.label), "Back to the plan."].flatMap((l, i) => wrap(`${i + 1}. ${l}`, "     ", "  ")), ""];
 }
 
@@ -198,6 +199,7 @@ export function planLine(flow: WeekFlow, said: string): FlowResult {
     if (way === "play") { delete flow.asking; flow.play = { choice: c as NonNullable<WeekFlow["play"]>["choice"], night: daylight(week, h.at) < 0.5 }; return { lines: [], then: { level: flow.play.night ? "raid-night" : "raid", service: true } }; }
     return sent(flow, c);
   }
+  const notes = notesLines(flow, said); if (notes) return { lines: [...notes, ...footer(week)] };
   const chart = weekChart(week), plan = reckon(week), n = chart.places.length;
   if (flow.at) { const o = offersAt(week, flow.at, plan); if (k && k <= o.length) return layOff(flow, [o[k - 1]!.leg]); if (k === o.length + 1) { delete flow.at; return altered(flow); } if (k) return { lines: [`(Choose 1 to ${o.length + 1}.)`] }; }
   if (line === "back" || line === "chart") { delete flow.at; return { lines: ["", ...chartLines(flow), ...planLines(week), "", ...footer(week)] }; }
@@ -272,7 +274,7 @@ export function planOpen(flow: WeekFlow): WeekAt | null {
     anywhere: offersAnywhere(week, plan).map((o) => o.label),
   };
   return {
-    key: `${h.at} ${flow.asking ? "asking" : flow.boats ? "boats" : flow.sitting ? "council" : ""} ${JSON.stringify(h.legs)}`, chart, hours, ...(sitting ? { sitting: true as const } : {}), ...(question ? { question } : sitting ? {} : { typed: true as const }), ...(callable(week) && !sitting && !question ? { council: CALL } : {}),
+    key: `${h.at} ${flow.asking ? "asking" : flow.boats ? "boats" : flow.sitting ? "council" : ""} ${JSON.stringify(h.legs)}`, chart, notes: weekNotes(week), hours, ...(sitting ? { sitting: true as const } : {}), ...(question ? { question } : sitting ? {} : { typed: true as const }), ...(callable(week) && !sitting && !question ? { council: CALL } : {}),
     says: sitting ? [] : question ? question.answers.map((_, i) => String(i + 1)) : [CALL, "go", ...(hours.theirs ?? []).map((t) => t.line), ...hours.anywhere, ...Object.values(hours.places).flatMap((p) => p.offers)],
   };
 }

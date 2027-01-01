@@ -1,8 +1,9 @@
 /** The words written on the sheet of the whole bay (tools/scene/src/week/words.ts; docs/design/the-council.md, C1). */
 import { describe, expect, it } from "vitest";
+import { notesAsked } from "../../tools/scene/src/week/notes.ts";
 import { captionOf, dayShort, hoursShort, openedAt, reachShort, soundingsApart, stampOf, thingsBeside, trackNotes } from "../../tools/scene/src/week/words.ts";
 import { weekChart } from "../../src/exercise/week-chart.ts";
-import { openWeek, weekLine, weekOpen, type WeekFlow } from "../../src/cli/week-flow.ts";
+import { openWeek, weekLine, weekOpen, type WeekAt, type WeekFlow } from "../../src/cli/week-flow.ts";
 import { createWeek } from "../../src/exercise/week.ts";
 import { reportDay } from "../../src/exercise/week-day.ts";
 
@@ -68,5 +69,13 @@ describe("what the council settled, carried to the chart as chosen", () => {
     expect(openedAt(now, null, null, { stamp: stampOf(before), id: "binic" })).toBe(now.plan!.at);
     expect(before.plan).toBeUndefined();
     expect(openedAt(before, null, null, null)).toBeNull();
+  });
+});
+
+describe("notes asked for in the line he types (T309)", () => {
+  const now = { chart: { places: [{ id: "brehat", n: 1, name: "Bréhat" }, { id: "saint-quay", n: 2, name: "Saint-Quay" }] } } as unknown as WeekAt;
+  it("are those of a place by its name or its number, or those of the week", () => {
+    for (const l of ["notes brehat", "Notes on Bréhat.", "my notes of 1"]) expect(notesAsked(now, l), l).toBe("brehat"); expect(notesAsked(now, "notes saint quay")).toBe("saint-quay"); expect(notesAsked(now, "notes")).toBe("");
+    for (const l of ["sail to brehat", "brehat", "note", "go"]) expect(notesAsked(now, l), l).toBeUndefined();
   });
 });

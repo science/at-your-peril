@@ -25,6 +25,15 @@ it once after the rebase, because where both sides changed the same lines both v
 - **A mark on the shore** is found by two seconds of the glass (`MarkInGlass`; the page says `study <id> found`; `Sights.found`) and only then named, and measured by Alt+B. The same key is the book's in a lesson.
 - **Boats on the booms** are drawn apart from the ship and only while aboard (`OwnShip.boatsOut`, `showStowed`). Those at the davits are not drawn at all.
 - **The tests' Chromium** asked the desktop for a group of processes of its own, and so left whatever share of the machine the tests were held to; without the session's bus it stays (`HELD`, `test/support/browser.ts`). The tools' own browsers (`tools/**/shoot*.ts`) still do it.
+## The notes of the council (T309, 2026-12-31)
+
+`the-council.md`, "The notes". Tests: `test/exercise/council-notes.test.ts`, `test/cli/week-notes.test.ts`, `test/deck/e2e-week-notes.test.ts`.
+- **Where they are made:** `council-notes.ts` has the notes of everything that is always the same (each man on each place, by the name and number of the thing said: `OF_PLACES`), and `council-words.ts` calls `x.note(...)` where what is said depends on the morning. `Council.notes` keeps them by where they are heard, as `Council.uses` does, and `councilClosed` puts what was heard in `week.council.notes`.
+- **A new thing for an officer to say must be noted, or named as not worth it** (`COLOUR`, or `ON_THE_CHART`, in `council-notes.ts`). A test plays councils of 24 seeds and fails on one that is neither.
+- **`notesOf(week)`** is what stands now. A later word of the same matter (`id`) has taken the place of the earlier; what holds for an hour or a day only (`only`) is not shown after it.
+- **Old saves:** `council-recover.ts`, called as the career opens its week. It makes the first council again from the seed and accepts a passage only if everything in it is in the count of what was said. Of a second or later council only what is always the same is recovered.
+- **On the page:** `tools/scene/src/week/notes.ts`; `WeekAt.notes` is worked out in `src/cli/week-notes.ts`.
+- **Left:** the council's own page does not show the notes while they sit. The terminal does.
 
 ## Jev's re-record before mission 2's playtest (2026-12-31)
 

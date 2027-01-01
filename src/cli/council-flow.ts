@@ -18,6 +18,7 @@ import { lightAt } from "../exercise/week-hours.ts";
 import type { Week } from "../exercise/week.ts";
 import type { SceneAt } from "./scene-server.ts";
 import type { WeekFlow } from "./week-flow.ts";
+import { notesLines } from "./week-notes.ts";
 
 /** The council as it is being held: the scene made for this morning, where it stands, and the numbers of what has been said. */
 export interface Sitting { council: Council; play: Play; said: Said[] }
@@ -82,6 +83,7 @@ function plainly(flow: WeekFlow, said: string): { say: Said[] } | { told: string
 export function councilLine(flow: WeekFlow, said: string): { lines: string[]; over?: true; kept?: true } {
   const st = flow.sitting!, heard = heardIn(said.trim()), line = said.trim().toLowerCase(), n = frameOf(st.play).says.length;
   if (/^(leave|back|chart|skip|break( it)? off)$/.test(line)) { delete flow.sitting; return { lines: ["", "(You break it off, and nothing is settled.)"], over: true }; }
+  const notes = notesLines(flow, said); if (notes) return { lines: [...notes, `(Choose 1 to ${n}; leave to break it off.)`] };
   const it = heard ? { say: [heard] } : /^\d+$/.test(line) ? { say: [Number(line)] } : plainly(flow, said), choose = `(Choose 1 to ${n}; leave to break it off.)`;
   if (it && "told" in it) return { lines: ["", ...wrap(it.told), "", choose] };
   if (!it || (typeof it.say[0] === "number" && (it.say[0] < 1 || it.say[0] > n))) return { lines: [choose] };
@@ -99,7 +101,7 @@ export function councilLine(flow: WeekFlow, said: string): { lines: string[]; ov
  * and undefined for any other line, or where he is not heard. Opened with a quotation mark it is speech, whatever it is.
  */
 export async function councilHeard(flow: WeekFlow, line: string, ask: Ask): Promise<string | null | undefined> {
-  const st = flow.sitting, it = line.trim(); if (!st || !flow.own || !frameOf(st.play).own || !it || heardIn(it) || /^(\d+|quit|leave|back|chart|skip|break( it)? off)$/i.test(it) || typedSaying(st.play, it)) return undefined;
+  const st = flow.sitting, it = line.trim(); if (!st || !flow.own || !frameOf(st.play).own || !it || heardIn(it) || notesLines(flow, it) || /^(\d+|quit|leave|back|chart|skip|break( it)? off)$/i.test(it) || typedSaying(st.play, it)) return undefined;
   const words = it.replace(/^"([\s\S]*?)"?$/, "$1"), self = plainly(flow, words), aside = self && "say" in self && self.say.find((s) => typeof s !== "number" && s.act === "home"); if (aside) return keptLine(aside as Heard);
   // Whoever is asked is asked first; if nobody answers, what is plain enough is taken as it stands.
   const heard = await readIn(st.play, words, ask, flow.career?.seed ?? flow.week.seed); return heard ? keptLine(heard) : self ? undefined : null;

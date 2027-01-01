@@ -24,6 +24,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #here .from { font-style: italic; color: #d3a869; }
 #here .lies { font-style: italic; color: #cdbb98; }
 #here .why { color: #f3e6ca; }
+#here .notes { margin: 0 0 .7rem; padding: .35rem .7rem .1rem; background: rgba(233, 220, 194, .07); }
+#here .notes .head { margin: 0; font-style: italic; color: #d3a869; }
+h3 { margin: .25rem 0 .1rem; font-weight: normal; font-size: 1em; font-variant: small-caps; letter-spacing: .02em; color: #b7a37f; }
+#here .notes li, #notes li { margin: 0 0 .25rem; padding: 0 0 0 .9rem; text-indent: -.9rem; border: 0; line-height: 1.28; }
+#here .notes b, #notes b { font-weight: normal; font-style: italic; color: #e6bf85; }
+#notes { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid rgba(233, 220, 194, .16); }
+#notes:empty { display: none; }
+#notes ul { margin: 0; padding: 0; list-style: none; }
+#places button.noted::after { content: ""; display: inline-block; width: .5em; height: .62em; margin-left: .4em; border: 1px solid #d3a869; background: linear-gradient(#d3a869 1px, transparent 1px) 0 .17em / 100% .17em; }
 #here .or { font-style: italic; color: #b7a37f; }
 .do { display: block; width: 100%; text-align: left; padding: .3rem .8rem; border-left: 2px solid rgba(233, 220, 194, .2); line-height: 1.3; }
 .do:hover, .do:focus-visible, #places button:hover, #places button:focus-visible { color: #fff6e0; border-color: #c9843a; background: linear-gradient(90deg, rgba(201, 132, 58, .22), transparent); outline: none; }

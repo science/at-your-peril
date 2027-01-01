@@ -11,6 +11,7 @@ import type { Company, CouncilFact, Seat, Sitter } from "./council-facts.ts";
 import { aimsLaid, reckoned, whole } from "./council-legs.ts";
 import { isFar, lookDraws, objections, type Objection, type Plan, type Stands } from "./council-plans.ts";
 import type { Line, Own } from "./lightbox.ts";
+import type { Noting } from "./council-notes.ts";
 import { coveOf, districtOf, passage, type DistrictId } from "./week-bay.ts";
 import { hoursWords, type ChartPlace, type WeekChart } from "./week-chart.ts";
 import { agoWords, BATTERY_NAMES, DUSK, EARLIEST, homeward, LATEST, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
@@ -39,6 +40,8 @@ export interface Ctx {
   pick(key: string, ways: readonly string[]): string | undefined;
   /** The same, beginning again when they are used up. */
   turn(key: string, ways: readonly string[]): string;
+  /** What is worth his remembering of what is being written, in few words, for his notes (council-notes.ts; T309). */
+  note(n: Noting): void;
 }
 
 const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`, short = (date: string) => date.split(" ")[0]!;
@@ -52,6 +55,8 @@ const line = (words: string | undefined, name?: string, mood = "plain"): Line[] 
 /** Several things, one of which may have a comma of its own. */
 const apart = (xs: readonly string[]) => (xs.some((s) => s.includes(",")) && xs.length > 1 ? `${xs.slice(0, -1).join("; ")}; and ${xs.at(-1)}` : list(xs));
 const list = (xs: readonly string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+/** The place that a thing is to be done at, for a note of it. */
+const placeOf = (c: Choice | undefined): DistrictId | undefined => (c && "district" in c ? c.district : undefined);
 const battery = (id: string) => BATTERY_NAMES[id] ?? id;
 const vesselOf = (kind: CouncilFact["kind"]) => ({ privateer: "privateer lugger", "gun-boat": "gun-boat", convoy: "convoy" })[kind ?? "privateer"];
 
@@ -112,23 +117,24 @@ export function opening(x: Ctx): Line[] {
 function weather(x: Ctx): Line[] {
   const { week, chart } = x, m = nameOf(x, "master"), w = week.weather[week.day - 1]!, at = compassWords(w.from), blows = `a ${beaufortName(w.force)}`, reach = chart.places.filter((p) => p.reach);
   if (!m) return line(`The wind is ${chart.wind.words}.`);
-  const lines: Line[] = [];
-  if (isLeeShore(w.from)) lines.push(...line(x.turn("lee", [
+  const lines: Line[] = [], jot = (from: string, words: string, only: "hour" | "day" = "day"): void => x.note({ id: from === "sea" || from === "overnight" ? from : "weather", of: "landing", by: m, words, only, from });
+  if (isLeeShore(w.from)) { jot("lee", `The wind is at ${at}, ${blows}, and blows onto the land. She should keep the sea until it goes round.`); lines.push(...line(x.turn("lee", [
     `"${cap(at)}, sir, ${blows}, and blowing straight onto the land," says ${m}. "I'd keep the sea until it goes round."`,
     `"It's blowing into the bay, sir, at ${at}," says ${m}, "and a ship that runs in before it has all the work of coming out again. I'd have nothing to do with the land today."`,
     `"It's at ${at}, sir, and dead onto the shore," says ${m}. "We should stay in the offing today, and well out in it."`,
-  ]), m, "doubtful"));
-  else if (week.hours) lines.push(...line(shelters(w) ? x.turn("blow-hours", [
+  ]), m, "doubtful")); }
+  else if (week.hours) { if (shelters(w)) jot("blow-hours", `The wind is at ${at}, ${blows}, and there is more to come before the afternoon is out.`); lines.push(...line(shelters(w) ? x.turn("blow-hours", [
     `"There's more wind to come, sir," says ${m}, who has been on deck since four and has brought some of the weather in with him. "It's ${blows} at ${at}, and that's only the beginning of it."`,
     `"It's ${at} now, sir, ${blows}, and it will blow harder before the afternoon's out," says ${m}. "The glass has been going down since midnight."`,
-  ]) : hoursToAll(x, m), m, shelters(w) ? "weather" : "dividers"));
-  else if (shelters(w)) lines.push(...line(x.turn("blow", [
+  ]) : hoursToAll(x, m), m, shelters(w) ? "weather" : "dividers")); }
+  else if (shelters(w)) { jot("blow", `The wind is at ${at}, ${blows}, and will blow harder before the afternoon is out. She would find shelter ${coveOf(week).ridesLong}.`); lines.push(...line(x.turn("blow", [
     `"It's ${at} now, sir, ${blows}, and it will blow harder before the afternoon's out," says ${m}. "The glass has been going down since midnight. She'd find shelter ${coveOf(week).ridesLong}, and there are not many places on this chart that I'd say it of."`,
     `"There's more wind to come, sir," says ${m}, who has been on deck since four and has brought some of the weather in with him. "It's ${blows} at ${at}, and that's only the beginning of it. She could lie ${coveOf(week).pilots ? "close in" : "in the cove"} with the land over her until it has done."`,
-  ]), m, "weather"));
+  ]), m, "weather")); }
   else if (!reach.length) lines.push(...nowhere(x, m));
   else {
     const all = reach.length === chart.places.length, far = list(chart.places.filter((p) => !p.reach).map((p) => p.name)), where = all ? "all" : reach.length <= 2 ? "few" : "some", near = list(reach.map((p) => p.name));
+    jot("fair-", `The wind is at ${at}, ${blows}. ${all ? "She can be off any place in the bay before dark" : where === "few" ? `She can be off ${near} before dark, and off nothing else` : `She can be off any place before dark but ${far}`}.`);
     lines.push(...line(x.turn(`fair-${where}`, all ? [
       `"Wind's ${at}, sir, ${blows}," says ${m}. "I can have you off any place on that chart before dark."`,
       `${m} has written it on the slate: ${at}, ${blows}. "She'll go where you please today, sir," he says.`,
@@ -150,6 +156,8 @@ function weather(x: Ctx): Line[] {
   }
   // The second day of the choice (T260): what the night will do for them, and what nobody can answer for.
   const tomorrow = byThree(week) && twoDays(week), to = tomorrow && reach.length ? overnight(x) : undefined;
+  if (tomorrow && isLeeShore(w.from)) x.note({ id: "lee-tomorrow", of: "landing", by: m, words: "It may have gone round by tomorrow, and she could be off any place at daylight to see.", only: "day", from: "lee-tomorrow" });
+  if (w.force >= NO_LANDING_FORCE && !isLeeShore(w.from)) jot("sea", `No boat can land on that shore today.`);
   if (tomorrow && isLeeShore(w.from)) lines.push(...line(x.pick("lee-tomorrow", [`"If it goes round in the night we could go in at daylight," he says, "but I can't tell you that it will."`, `"It may have gone round by tomorrow," he says. "I can have her off any place you like at daylight, to see."`]), m, "weather"));
   else if (to && !to.reach) lines.push(...overnightWords(x, m, to));
   if (w.force >= NO_LANDING_FORCE && !isLeeShore(w.from)) lines.push(...line(x.pick("sea-on-the-shore", [`"And no boat will land on that shore today," he says. "There's too much sea on it."`, `"I'd not send a boat in to that shore today, sir," he says. "She'd be swamped in the surf."`]), m, "doubtful"), ...(tomorrow ? line(x.pick("sea-tomorrow", [`"It takes a day to go down after the wind has dropped," he says. "It might be fit for a boat by tomorrow night."`]), m, "weather") : []));
@@ -161,11 +169,13 @@ const sailing = (week: Week, d: DistrictId) => { const r = reckon(week, [{ kind:
 /** By hours: the nearest place and the farthest, as the wind is. */
 function hoursToAll(x: Ctx, m: string): string {
   const { week } = x, w = week.weather[week.day - 1]!, at = compassWords(w.from), blows = `a ${beaufortName(w.force)}`, all = x.chart.places.map((p) => ({ name: p.name, ...sailing(week, p.id) })).filter((p) => p.long).sort((a, b) => a.long - b.long), near = all[0]!, far = all.at(-1)!;
-  return x.turn("fair-hours", [
+  const said = x.turn("fair-hours", [
     `"It's ${at}, sir, ${blows}," says ${m}. "If we made sail now I'd be off ${near.name} at ${near.at}, and off ${far.name}, which is the longest of them, at ${far.at}."`,
     `"Wind's ${at}, sir, ${blows}," says ${m}. "${near.name} is ${hoursWords(near.long)} with that, and ${far.name} is ${hoursWords(far.long)}. The others come between."`,
     `${m} has written all the hours on the slate, from ${near.name}, ${hoursWords(near.long)}, to ${far.name}, ${hoursWords(far.long)}. "That's with ${blows} at ${at}, sir," he says. "If it shifts I must do them again."`,
-  ]);
+  ]), by = said.includes(near.at);
+  x.note({ id: "weather", of: "landing", by: m, words: `The wind is at ${at}, ${blows}. With that ${near.name} is the soonest reached, ${by ? `at ${near.at}` : `in ${hoursWords(near.long)}`}, and ${far.name} the last, ${by ? `at ${far.at}` : `in ${hoursWords(far.long)}`}.`, only: "hour", from: "fair-hours" });
+  return said;
 }
 
 /** Whether she could be off it at daylight tomorrow, and not before: to be stood for, in an older week, and in one of three choices ordered now. */
@@ -176,6 +186,7 @@ const overnight = (x: Ctx): ChartPlace | undefined => { const can = x.chart.plac
 function nowhere(x: Ctx, m: string): Line[] {
   const { week } = x, w = week.weather[week.day - 1]!, at = compassWords(w.from), blows = `a ${beaufortName(w.force)}`, to = overnight(x), wants = x.facts.find((f) => f.id === "wants" && f.about === (to?.id ?? "brehat"))?.what, name = to?.name ?? "Bréhat";
   const serve = wants === "more wind" ? `Give me more wind, from anywhere you like, and I'd have you off ${name} by the evening.` : `Give me the wind at ${wants ?? "west"} and I'd have you off ${name} before dark.`;
+  x.note({ id: "weather", of: "landing", by: m, words: `The wind is at ${at}, ${blows}, and no place can be reached by the evening. ${wants === "more wind" ? "More wind, from anywhere," : `The wind at ${wants ?? "west"}`} would take her to ${name}.`, only: "day", from: "nowhere" });
   return [
     ...line(x.turn("nowhere", [
       `"There's no place on that chart I can have you off by the evening, sir," says ${m}. "It's ${blows} at ${at}. ${serve}"`,
@@ -185,14 +196,16 @@ function nowhere(x: Ctx, m: string): Line[] {
     ...(to ? overnightWords(x, m, to) : []),
   ];
 }
-const overnightWords = (x: Ctx, m: string, to: ChartPlace): Line[] => line(x.turn("overnight", [
+const overnightWords = (x: Ctx, m: string, to: ChartPlace): Line[] => { x.note({ id: "overnight", at: to.id, of: "landing", by: m, words: "Stood for all day and all night, she could be off it at daylight tomorrow.", only: "day", from: "overnight" }); return line(x.turn("overnight", [
   `"But we've the night as well as the day," he says. "If I begin now, and keep her out of sight of the land, I can be off ${to.name} at daylight tomorrow, and I don't think that they'd see us from the shore."`,
   `"We could stand for ${to.name} all day and all night, sir," he says, "and be off it tomorrow at daylight."`,
-]), m, "dividers");
+]), m, "dividers"); };
 
 /** On the first morning: what the week is for, and how the bay lies to it. */
 function firstMatter(x: Ctx): Line[] {
   const { week } = x, o = nameOf(x, "order"), m = nameOf(x, "master"), left = weekDays(week) - week.day + 1, out: Line[] = [], b = x.chart.places.find((p) => p.id === "brehat")!;
+  if (o) x.note({ id: "orders", of: "there", by: o, words: left > 1 ? "The orders are to spend the week making a noise, as far from the cove as we can." : "Whatever is waked today will still be awake when the boats go in tomorrow.", from: "first" });
+  if (m && left > 1) { x.note({ id: "farthest-brehat", at: "brehat", of: "there", by: m, words: `As far from the cove as we can go: ${numberWords(Math.round(b.fromCove.miles))} miles.`, from: "first" }); x.note({ id: "farthest-saint-cast", at: "saint-cast", of: "there", by: m, words: "The farthest from the cove on the other side.", from: "first" }); }
   if (o) out.push(...line(left > 1 ? `${o} has brought his own stool. "We've ${plural(left, "day")}, sir," he says, "and the orders are to spend them making a noise, as far from the cove as we can."` : `${o} has brought his own stool. "We've today, sir, and that's all," he says. "Whatever we wake now will still be awake when the boats go in tomorrow."`, o, "counting"));
   if (m && left > 1) out.push(...line(`"Bréhat is as far from it as we can go," says ${m}, and lays the dividers on the chart. "${cap(numberWords(Math.round(b.fromCove.miles)))} miles, and Saint-Cast the farthest the other way."`, m, "dividers"));
   return out;
@@ -270,6 +283,7 @@ function judgedMatter(x: Ctx): Line[] {
 function frenchMatter(x: Ctx, idle: boolean): Line[] {
   const { week } = x, l = nameOf(x, "french"); if (!l) return [];
   const ship = x.facts.find((f) => f.id === "lies" && f.kind !== "convoy"), said = x.facts.filter((f) => f.from === "fisherman" && f.day! >= newsFrom(week)).at(-1), out: Line[] = [];
+  if (said && !said.about) x.note({ id: "no-soldiers", of: "there", by: l, words: `No soldiers seen this week, by the fisherman of ${short(said.date!)}.`, from: "fisherman-quiet" });
   if (said) out.push(...line(said.about ? x.pick("fisherman", [
     `"I had a word with that fisherman ${ago(week, said.day!)}, sir," says ${l}. "He says that soldiers have marched for ${districtOf(said.about).name}. He told me before I had asked him, and I don't know what that is worth."`,
     `"There was another fisherman ${ago(week, said.day!)}, sir," says ${l}. "He puts soldiers at ${districtOf(said.about).name}. He'd not seen them himself; his wife's brother had."`,
@@ -288,21 +302,27 @@ function frenchMatter(x: Ctx, idle: boolean): Line[] {
   ]), l, "eager");
 }
 
+/** What the pilot had heard in Gorey. */
+const heardOf = (x: Ctx, f: CouncilFact, by: string, from: string): void => x.note({ id: `told-${f.harbour!}`, at: f.about, of: "there", by, words: `A ${vesselOf(f.kind)} was in ${place(f.harbour!).name} three weeks ago, by what he heard in Gorey from a man who sells potatoes.`, from });
 function pilotMatter(x: Ctx, idle: boolean): Line[] {
   const r = nameOf(x, "pilot"), told = x.facts.find((f) => f.id === "told"); if (!r) return [];
   const jetty = !nameOf(x, "royalist") && worthTelling(x.week) ? line(x.pick("jetty", [`"There is a jetty of stone at Le Portrieux, Captain, ten minutes by the road from the battery of Saint-Quay," says ${r}. "It has water for three hours on each side of the tide, and a fisherman to keep it. I have paid him for eight years to be deaf when I come in, and I suppose that he could be paid to be deafer."`]), r, "remembering") : [];
   if (jetty.length) idle = false;
+  if (told) heardOf(x, told, r, "pilot-told");
   if (told) return [...jetty, ...line(x.pick("pilot-told", [`${r} has been reading the coast upside down from his side of the table. "Three weeks ago there was a ${told.kind === "gun-boat" ? "gun-boat" : "privateer lugger"} in ${place(told.harbour!).name}, Captain," he says. "I had it in Gorey, from the man who sold them their potatoes."`, `"You have not been to look for that ${told.kind === "gun-boat" ? "gun-boat" : "privateer"} in ${place(told.harbour!).name}, Captain," says ${r}.`]), r, "remembering")];
   return !idle ? jetty : line(x.pick("pilot-idle", [`${r} has nothing to tell you this morning, and says so. If you want to know of any place on that shore, he says, you have only to ask him.`, `${r} has nothing to add to what he has told you, and eats his breakfast.`]), r, "plain");
 }
 
 function surgeonMatter(x: Ctx): Line[] {
   const s = nameOf(x, "surgeon"), wounded = onList(x.week), theirs = x.week.royalists?.wounded ?? 0; if (!s) return [];
-  return [...line(x.pick("wounded", [
+  const many = `${cap(numberWords(wounded))} on the surgeon's list`;
+  const ways = [
     wounded === 1 ? `"One on my list, sir," says ${s}. "He is mending, but I would not have him on deck yet."` : `"${cap(numberWords(wounded))} on my list, sir," says ${s}. "If they were let alone ${byThree(x.week) ? "at sea for two days I could give you most of them" : "for a day at sea I could give you half of them"} back."`,
     `"${cap(numberWords(wounded))} this morning, sir," says ${s}. "I should be glad if they might lie quiet, wherever we go."`,
     `${s} has come in late, with his sleeves turned down in a hurry. "${cap(plural(wounded, "man", "men"))}, sir," he says, "and I would be obliged to you for not sending me any more before noon."`,
-  ]), s, "grave"), ...(theirs ? line(x.pick("wounded-theirs", [`"${wounded === theirs ? (theirs === 1 ? "He is" : "They are all") : `${cap(numberWords(theirs))} of them ${theirs === 1 ? "is" : "are"}`} ${THEIR_OFFICER}'s," he says, "and ${theirs === 1 ? "has" : "they have"} to show me by signs where it hurts."`]), s, "plain") : [])];
+  ], said = x.pick("wounded", ways);
+  if (said) x.note({ id: "wounded", of: "there", by: s, words: said !== ways[0] ? `${many}${said === ways[1] ? ", who should lie quiet wherever we go" : ""}.` : wounded === 1 ? `${many}. He is mending, and is not fit for the deck yet.` : `${many}. ${byThree(x.week) ? "Two days at sea would give most of them back" : "A day at sea would give half of them back"}.`, from: "wounded#" });
+  return [...line(said, s, "grave"), ...(theirs ? line(x.pick("wounded-theirs", [`"${wounded === theirs ? (theirs === 1 ? "He is" : "They are all") : `${cap(numberWords(theirs))} of them ${theirs === 1 ? "is" : "are"}`} ${THEIR_OFFICER}'s," he says, "and ${theirs === 1 ? "has" : "they have"} to show me by signs where it hurts."`]), s, "plain") : [])];
 }
 
 /** A party has been landed this week, at one district or at any. */
@@ -313,6 +333,12 @@ function royalistMatter(x: Ctx): Line[] {
   const { week } = x, r = week.royalists, k = nameOf(x, "royalist"), o = oneOf(x, "order", "french", "master").name, l = newsDeed(week); if (!r || !k) return [];
   const n = r.fit, dead = l?.lost?.royalists?.killed ?? 0, out: Line[] = [];
   if (dead) out.push(...line(x.pick("theirs-dead", [`"I have written to the ${dead === 1 ? "mother of one of them" : `mothers of ${countWords(dead)} of them`} this morning, Captain," says ${k}. "I do not know yet how the ${dead === 1 ? "letter is" : "letters are"} to go."`, `${k} has a paper before him with the names of his people upon it, and has drawn a line through ${dead === 1 ? "another" : `${countWords(dead)} more`}.`]), k));
+  const jot = (from: string, words: string): void => x.note({ id: "party", of: "there", by: o, words, from });
+  if (week.alarmed) jot("warned", "There is a double guard at every battery since the horseman. A party is likelier to be thrown off than not, with twice as many hurt either way.");
+  else if (!n) jot("theirs-none", `${k} has nobody left who can land. It must be fifty of our own again.`);
+  else if (n >= FULL) jot("theirs-many", `${cap(countWords(n))} of their soldiers to land, ${n > FULL ? "forty-seven at a time, " : ""}with ten of ours: that fills the launch, the cutter and the jolly boat.`);
+  else if (n >= FEW) jot("theirs-some", `With ${countWords(n)} of ${k}'s people to go on shore, only ${countWords(partyOf(n).ours)} of ours need land.`);
+  else jot("theirs-few", `${cap(countWords(n))} of their soldiers to land in the place of as many of ours, and no more to be made of them than that.`);
   if (week.alarmed) out.push(...line(x.pick("warned", [`"There'll be a double guard at every battery since that horseman, sir," says ${o}. "We may take one yet, but we're likelier to be thrown off, and there will be twice as many for the surgeon whichever way it goes."`]), o, "troubled"));
   else if (!n) out.push(...line(x.pick("theirs-none", [`"${k} has nobody left whom he can land, sir," says ${o}. "It must be fifty of our own again."`]), o, "troubled"));
   else if (n >= FULL) out.push(...line(x.pick("theirs-many", [`"We've ${countWords(n)} soldiers to land with our own people, sir," says ${o}. "${n > FULL ? "I'd take forty-seven of them with ten of ours, anywhere on this chart: that fills the launch, the cutter and the jolly boat. I shan't go back for the rest, for the first of us would be an hour under a cliff, waiting for them. They may have the next one" : "With ten of ours that fills the launch, the cutter and the jolly boat, and I'd take that party anywhere on this chart"}."`]), o, "counting"));
@@ -330,10 +356,15 @@ function royalistMatter(x: Ctx): Line[] {
 export function standing(x: Ctx, s: Stands): { words: string; by: string; mood: string } {
   const next = s.next ?? s.today, to = doing(x.week, next), name = placeName(next), o = oneOf(x, "order", "french", "master").name, m = oneOf(x, "master", "order").name, l = oneOf(x, "french", "order", "master").name;
   const by = (who: string, mood: string, key: string, ...ways: string[]) => ({ by: who, mood, words: x.turn(`stands-${key}`, ways) });
+  const jot = (who: string, of: Noting["of"], words: string): void => x.note({ id: "stands", at: placeOf(next), of, by: who, words, only: "day", from: "stands-" });
   if (s.after) {
     const { plan } = s, he = plan.by === "captain" ? undefined : plan.name === o ? "I" : plan.name, can = afterWhen(s);
+    jot(o, "for", `What was settled is done. ${he ? `${plan.name} would ${to} next${can}` : `The next thing is to ${to}${can}`}, but that was only spoken of.`);
     return by(o, "counting", "after", ...(he ? [`"What we settled is done, sir," says ${o}. "${he}${he === "I" ? "'d" : " would"} ${to} next${can}; but that was only spoken of, and it's for you to say."`, `"You've had what you settled, sir," says ${o}. "${he} said that we might ${to} after it${can}, and you've not told us whether we are to."`] : [`"What you settled is done, sir," says ${o}, "and I suppose that the next thing is to ${to}${can}. You've not said so."`]));
   }
+  if (s.state === "stands" && next.kind !== "offing") jot(o, "for", `What was settled still stands: to ${to}.`);
+  if (s.state === "wait") jot(m, "landing", `What was settled must wait: ${s.why === "lee-shore" ? "she cannot go in there with this wind" : s.why === "no-landing" ? "there is too much sea there for a boat" : s.why === "far" ? "she cannot be off it by dark, though she could by the morning if she stood for it all night" : "it is out of reach with this wind"}.`);
+  if (s.state === "broken") jot(s.why === "corvette" ? l : o, "against", s.why === "corvette" ? "The corvette had it to herself when we looked last." : s.why === "no-hands" ? "We have not the hands left to land a party and bring her off." : s.why === "late" ? "It is too late for it. Whatever is waked today will be awake tomorrow night." : "They will be looking out for us there. We must think of something else.");
   switch (s.state) {
     case "stands": return next.kind === "offing" ? by(o, "plain", "quiet", `"We settled to lie quiet today, sir, and I know of no reason against it," says ${o}.`, `"We were to keep out of sight, sir," says ${o}, "and we are out of it."`)
       : by(o, "counting", "yes", `"What we settled still stands, sir," says ${o}: "to ${to}. The wind will do for it today."`, `"I've heard nothing against what we settled, sir," says ${o}. "We were to ${to}, and we can."`, `"There's still ${name}, sir, as we settled it," says ${o}, "and today will serve for it."`);
@@ -407,7 +438,7 @@ function learned(x: Ctx, p: ChartPlace, self: boolean): string[] {
   if (quiet.length) out.push(`We looked into ${list(days.map((d) => `${list(quiet.filter((q) => sourced(x, q) === d).map(harbour))} ${d}`))}, and there was nothing armed ${quiet.length > 1 ? "in any of them" : "in it"}.`);
   const s = at.filter((y) => y.id === "soldiers").at(-1); if (s) out.push(x.turn("soldiers", [`A fisherman told ${self ? "me" : "us"} ${sourced(x, s)} that there were soldiers marched for it.`, `There are soldiers there, by what the fisherman said ${sourced(x, s)}. He had not counted them.`]));
   const g = at.find((y) => y.id === "guard"); if (g?.n) out.push(`They turned out ${g.what} to look at us ${sourced(x, g)}.`); else if (g && s && g.day! >= s.day!) out.push(`But no soldiers turned out for us when we looked in ${sourced(x, g)}.`);
-  const c = at.filter((y) => y.id === "corvette").at(-1); if (c) out.push(`The corvette was off it ${sourced(x, c)}.`);
+  const c = at.filter((y) => y.id === "corvette").at(-1); if (c) x.note({ id: `corvette-${p.id}`, at: p.id, of: "there", by: nameOf(x, self ? "french" : "order")!, words: `The corvette was off it ${sourced(x, c)}.`, from: "corvette" }); if (c) out.push(`The corvette was off it ${sourced(x, c)}.`);
   const b = at.filter((y) => y.id === "craft").at(-1); if (b) out.push(quiet.some((q) => q.day === b.day) ? `But there ${/ and /.test(b.what!) ? "were" : "was"} ${b.what} lying outside, who came to look at us.` : `We found ${b.what} off it ${sourced(x, b)}.`);
   return out;
 }
@@ -465,12 +496,14 @@ export function onPlace(x: Ctx, seat: Seat, p: ChartPlace): Line[] {
     speak(x.pick(`lieutenant-${been ? "been-" : ""}${p.id}`, been ? BEEN_TO_ERQUY.lieutenant : coveOf(x.week).pilots && p.id === "erquy" ? BY_THE_BAY.lieutenant : LIEUTENANT[p.id]), "eager", [`says ${name}`, `${name} says`]);
   } else if (seat === "order") {
     const broken = about("broken"), beaten = about("beaten");
+    if (beaten && !broken) x.note({ id: `beaten-${p.id}`, at: p.id, of: "against", by: name, words: "They beat us off, and he expects that they have doubled the guard since.", from: "beaten-" });
     if (!nameOf(x, "french")) { const known = learned(x, p, false); if (known.length) speak(known.join(" "), "plain"); }
     if (broken) speak(x.pick(`broken-${p.id}`, [`We broke ${broken.what} ${sourced(x, broken)}, sir. I don't think that they'll have a gun mounted there again this winter.`, `There's nothing left for us to do at ${p.name}, sir.`]), "amused");
     else if (beaten) speak(x.pick(`beaten-${p.id}`, [`They beat us off there ${sourced(x, beaten)}, sir. I expect that they've doubled the guard since.`]), "troubled");
     else speak(x.pick(`orders-${p.id === "erquy" && landed(x.week, "erquy") ? "been-" : ""}${p.id}`, p.id === "erquy" && landed(x.week, "erquy") ? BEEN_TO_ERQUY.orders : coveOf(x.week).pilots && p.id === "erquy" ? BY_THE_BAY.orders : ORDERS[p.id](miles)), "counting");
   } else if (seat === "pilot") {
     const told = about("told");
+    if (told) heardOf(x, told, name, "pilot-said");
     if (told) speak(x.pick(`pilot-said-${p.id}`, [`It was in ${place(told.harbour!).name} that I heard of the ${vesselOf(told.kind)}, Captain. That is three weeks old, and I had it from a man who sells potatoes; he had been paid, so he had no reason to lie.`, `I know no more of ${place(told.harbour!).name} than I told you, Captain.`]), "remembering");
     speak(x.pick(`pilot-${p.id}`, PILOT[p.id].map((w) => (w === BINIC && x.facts.some((f) => f.id === "quiet" && f.harbour === "binic") ? BINIC_SEEN : w))), "remembering", [`says ${name}`, `says ${name}, after some time`, `says ${name}`, `says ${name}, when he has thought`, `says ${name}, who has shut his eyes to see it`]);
   }
@@ -511,21 +544,43 @@ export const veryGood = (x: Ctx): Line => { const n = oneOf(x, "order", "french"
 // The plans, and what is said against them.
 
 /** When it would be done, by the master's hours: when she would be off the place, and when the boats would go in (T290). */
-function whenDone(x: Ctx, plan: Plan): string | undefined {
+function whenDone(x: Ctx, plan: Plan): { words: string; note: string } | undefined {
   const { week } = x; if (!week.hours) return undefined;
   const { legs } = reckoned(week, plan), i = legs.findIndex((r) => { const c = deedOf(r.leg); return c && c.kind !== "beach"; }), r = legs[i]; if (!r) return undefined;
   const before = legs.slice(0, i), sail = before.filter((y) => y.leg.kind === "sail" && y.station === r.station).at(-1), there = hourWords(week, sail?.to ?? week.hours.at), at = placeName(deedOf(r.leg)!), t = hourWords(week, r.from), looks = before.some((y) => y.leg.kind === "look" && y.station === r.station);
   // Where they would land over the dry sand, and the boats come in after the tide, he says that too.
   const sand = r.why.includes("sand") ? " It's dry there at that hour, but the tide would bring the boats in for us before we were back." : "";
   const by = plan.by === "master" ? "" : x.mine[0] === plan ? "By the master's hours " : "", we = by ? "we'd" : "We'd";
-  if (r.leg.kind !== "land" && r.leg.kind !== "boats") return !sail ? undefined : r.from - sail.to > 1 ? `${by}${we} be off ${at} at ${there}, and wait for the light, at ${t}.` : `${by}${we} be off ${at} at ${there}.`;
-  if (sail && r.from - sail.to > 1) return `${by}${we} be off ${at} at ${there}${looks ? ", with light enough to look at the landing" : ""}, and the boats would go in at ${t}.${sand}`;
-  return looks ? `${by}${we} look at the landing while there's light, and the boats would go in at ${t}.${sand}` : `${by}${by ? "the" : "The"} boats would go in at ${t}.${sand}`;
+  const going = r.leg.kind === "land" || r.leg.kind === "boats", waits = !!sail && r.from - sail.to > 1, dry = sand ? " It is dry there at that hour, but the tide would bring the boats in before they were back." : "", of = (words: string, note: string) => ({ words, note: note.replace(/( on \w+day)(?=.*\1)/, "") });
+  if (!going) return !sail ? undefined : waits ? of(`${by}${we} be off ${at} at ${there}, and wait for the light, at ${t}.`, `Off it at ${there}, to wait for the light, at ${t}.`) : of(`${by}${we} be off ${at} at ${there}.`, `Off it at ${there}.`);
+  if (waits) return of(`${by}${we} be off ${at} at ${there}${looks ? ", with light enough to look at the landing" : ""}, and the boats would go in at ${t}.${sand}`, `Off it at ${there}${looks ? ", with light enough to look at the landing" : ""}, and the boats in at ${t}.${dry}`);
+  return looks ? of(`${by}${we} look at the landing while there's light, and the boats would go in at ${t}.${sand}`, `A look at the landing while there is light, and the boats in at ${t}.${dry}`) : of(`${by}${by ? "the" : "The"} boats would go in at ${t}.${sand}`, `The boats in at ${t}.${dry}`);
 }
 /** A plan as its own man puts it forward; and by hours, with the hours of it. */
 export function planWords(x: Ctx, plan: Plan, stands: Stands): Line {
-  const l = planPut(x, plan, stands), when = whenDone(x, plan); if (!when) return l;
-  return { ...l, words: l.words.endsWith("\"") ? `${l.words.slice(0, -1)} ${when}"` : `${l.words} "${when}"` };
+  const l = planPut(x, plan, stands), when = whenDone(x, plan); planNoted(x, plan, l.words); if (!when) return l;
+  const a = plan.aims[0]!, at = placeOf(a); x.note({ id: `hours-of-${plan.by}-${at ?? a.kind}`, at, of: "landing", by: plan.name, words: `By his plan: ${when.note.replace(/^./, (c) => c.toLowerCase())}`, only: "hour", from: "plan-" });
+  return { ...l, words: l.words.endsWith("\"") ? `${l.words.slice(0, -1)} ${when.words}"` : `${l.words} "${when.words}"` };
+}
+/** What may be given for a plan, by the words in which it was put: only what he gave for it is noted. */
+const REASONS: readonly [RegExp, string][] = [
+  [/away from our beach/, "it would draw their soldiers away from our beach"], [/must be early, and far off/, "a noise must be early, and far off"], [/out again by breakfast/, "in the dark, and out again by breakfast"], [/near the cove/, "though he does not like it so near the cove"],
+  [/needn't cost us a man/, "it rouses the coast, and need not cost us a man"], [/nobody hurt/, "with nobody hurt"], [/land nobody/, "landing nobody"], [/out of reach of their guns/, "out of reach of their guns"], [/as good a noise with topsails/, "it makes as good a noise as powder"], [/as much good as a broadside/, "a rider sent about us does the passengers as much good as a broadside"], [/at three miles/, "at three miles, and slowly"],
+  [/three weeks old/, "what he heard is old, but a man stays in a good berth"], [/can't cut out what/, "we cannot cut out what we have not seen"], [/the inside of it|none of us looked/, "none of us has seen the inside of it"], [/soldiers will march|march their soldiers|draw them off|have a walk/, "the soldiers would march to where we were seen"], [/nobody expecting us/, "nobody would be expecting us"],
+  [/oars muffled/, "two boats, with the oars muffled, when the watch on deck is asleep"], [/nothing but the two boats/, "with two boats"], [/only the one cable/, "she has only the one cable"], [/sixty men in it/, "there are sixty men in it, and he knows where the stairs are"], [/of it in Paris/, "they would hear of it in Paris"], [/never expect it/, "they would not expect it"], [/thirty men and a dark night/, "with thirty men and a dark night"], [/send something out to us/, "they might send out something that we could fight"],
+  [/have a rest/, "to rest the people"], [/night in their hammocks|whole crew awake/, "with the people rested"], [/not to be seen|see nothing of us/, "the best now is not to be seen"], [/go home to bed|have left off/, "the coast would have time to go to sleep again"], [/less I want to hear of us/, "the less heard of us now the better"], [/four people who will pay/, "if we are seen now it is the passengers who pay for it"],
+  [/the most part of them back/, "it would give him back most of his wounded"], [/about half of them back/, "it would give him back about half of his wounded"], [/Let them lie still/, "his wounded want to lie still"], [/She'll lie quiet/, "she would lie quiet, and nobody would come out to look for us"], [/off it at daylight|by daylight tomorrow|By daylight you/, "stood for tonight, and off it at daylight"],
+];
+/** A plan noted at the place that it is for; one that is for several places at each of them. */
+function planNoted(x: Ctx, plan: Plan, said: string): void {
+  const { week } = x, [a, b, c] = plan.aims as [Choice, Choice?, Choice?], jot = (id: string, words: string, ...at: (DistrictId | undefined)[]): void => { for (const d of new Set(at)) x.note({ id: `plan-${plan.by}-${id}`, at: d, of: "for", by: plan.name, words, from: `plan-${plan.by}` }); },
+    each = (words: string, ...aims: Choice[]): void => { for (const c of aims) jot(`feint-${c.kind === "raid" ? `raid-${c.battery}` : placeOf(c)!}`, words, placeOf(c)); };
+  if (plan.by === "order" && a.kind === "raid" && b?.kind === "show") return each(`Would ${doing(week, a)} by night, then show her off ${placeName(b)} by day and land nobody, so that their soldiers march there, and then go in at ${placeName(c!)}.`, a, b, c!);
+  if ((plan.by === "order" || plan.by === "master") && a.kind === "show" && b?.kind === "raid" && sitUpFor(week, b.district)) return each(`Would show her off ${placeName(a)} and land nobody, so that their soldiers march there, and then go in at ${placeName(b)}.`, a, b);
+  if (plan.by === "order" && a.kind === "raid" && drawnTo(week, a.district)) return jot(`raid-${a.battery}`, `Would ${doing(week, a)} at once, while their soldiers are gone to look for us at ${placeName({ kind: "show", district: drawnTo(week, a.district)! })}.`, a.district);
+  const why = REASONS.filter(([re]) => re.test(said)).map(([, w]) => w), at = placeOf(a), miles = at && /miles from the cove/.test(said) ? [`it is ${numberWords(Math.round(x.chart.places.find((p) => p.id === at)!.fromCove.miles))} miles from the cove`] : [], then = b && b.kind !== "offing" && said.includes(doing(week, b)) ? ` And after that, ${doing(week, b)}.` : "", reasons = [...miles, ...why];
+  // A plan to wait, and then to do something, is noted where the thing would be done.
+  jot(`${a.kind}${a.kind === "raid" ? `-${a.battery}` : at ? `-${at}` : ""}`, `Would ${doing(week, a)}${reasons.length ? `: ${reasons.join("; ")}` : ""}.${then}`, at ?? (then ? placeOf(b) : undefined));
 }
 /**
  * What is said against that which he has laid off himself (T290, WP5): first what does not fit in it, by whoever says so on the chart; and then what there is against each thing in it. No more than three of them speak, and none twice.
@@ -592,10 +647,40 @@ function planPut(x: Ctx, plan: Plan, stands: Stands): Line {
 
 /** Who has words of his own for each objection; the rest say it as anybody would, and not twice between them. */
 const OWN_WORDS: Partial<Record<Objection["why"], readonly Seat[]>> = { "near-the-cove": ["pilot"], hurt: ["surgeon"], "wakes-them": ["pilot"], "nobody-looked": ["pilot"], "only-paint": ["french"], "a-day-lost": ["french", "pilot"], "men-on-a-beach": ["master"] };
+/** The same in few words, for the captain's notes: the sense that all the ways of saying it have. */
+function objected(x: Ctx, o: Objection, c: Choice, at: string, d?: ChartPlace): { words: string; only?: "hour" | "day" } {
+  const { week } = x, looks = c.kind === "look";
+  switch (o.why) {
+    case "lee-shore": return { words: twoDays(week) ? "It all hangs on the wind, which is on the land." : "The wind is on the land, and he cannot promise to get her out again.", only: "day" };
+    case "no-landing": return { words: c.kind === "take" ? "Too much sea for the boats to reach her." : "Too much sea for a boat to land.", only: "day" };
+    case "forbidden": return { words: "There is a corvette over them, and by the orders she is to be let alone." };
+    case "sitting-up": { const P = placeName(sitUpFor(week, (c as { district: DistrictId }).district)!.choice); return { words: `Every battery has been sitting up for us since ${P === at ? "we were there last" : `we were at ${P}`}. She should be seen off some other place first.` }; }
+    case "near-the-cove": return { words: "It is too near the cove, and whatever is waked there is waked for the passengers too." };
+    case "awake": { if (week.alarmed && c.kind === "raid") return { words: "They have been warned by the horseman, and will be standing to their guns." };
+      const f = (["beaten", "corvette", "craft", "guard", "soldiers"] as const).map((id) => x.facts.find((y) => y.id === id && (id !== "guard" || !!y.n) && y.about === placeOf(c))).find((y) => !!y)!, when = f.date ? ` on ${short(f.date)}` : "";
+      return { words: f.id === "beaten" ? "They have seen us off from there once already." : f.id === "soldiers" ? `There are soldiers there, if the fisherman is to be believed${when}.` : f.id === "guard" ? `They turned out ${f.what} for us${when}, and will be awake.` : `They had ${f.id === "corvette" ? "the corvette" : f.what} off it${when}, and may have again.` }; }
+    case "late": return { words: "It is too late in the week. The coast would not be asleep again when the boats go in." };
+    case "hurt": return { words: `We have ${plural(onList(week), "man", "men")} hurt already.` };
+    case "all-night": return { words: "It is a day and a night in getting there, and may be for nothing if the wind changes.", only: "day" };
+    case "long-way": { const s = week.hours && sailing(week, (c as { district: DistrictId }).district); return s && s.long ? { words: `It is ${hoursWords(s.long)} off, and not to be seen before ${s.at}, if the wind holds.`, only: "hour" } : { words: week.hours ? "It is a long way, and the wind may shift." : `It is ${d ? hoursWords(d.hours) : "a day"} off, and the day would be gone in getting there.`, only: "day" }; }
+    case "prize-crew": return { words: "A prize would take hands out of the ship to carry her to Jersey." };
+    case "wakes-them": return { words: "We cannot look in without being looked at." };
+    case "back-in-time": if (week.hours) { const { home } = whole(week, { aims: [c], by: "captain" }); return { words: home.spare < 0 ? "We should not be back at the cove in time." : `It leaves ${lengthWords(home.spare)} over at the end, and no more.`, only: "hour" }; } return { words: `It is ${hoursWords(homeward(week, d!.id, LATEST).hours)} back to the cove, as the wind is, and he will not promise to be there in time.`, only: "day" };
+    case "seen-already": return { words: `We have looked into ${at} once already, and know what was there.` };
+    case "shoal-water": return { words: looks ? "It is shoal water, and wants care, and the lead going." : "It is bad water to bring the ship near in the dark." };
+    case "nobody-looked": return { words: "We have not looked in there first." };
+    case "only-paint": return { words: "Only to be seen there breaks nothing." };
+    case "cable": return { words: "It is too near the cove to be seen, or to leave an anchor behind." };
+    case "a-day-lost": return { words: `To lie quiet is ${byThree(week) ? "two days" : "a day"} gone with nothing done.` };
+    case "for-nothing": return { words: "To lie quiet is to finish the week on nothing." };
+    case "men-on-a-beach": return { words: o.sitter.seat === "master" ? "It is a long pull in the dark, and he can take off only those who come back to the beach." : "It would cost us some men." };
+  }
+}
 /** What is said against a thing by him whose matter it is. */
 export function against(x: Ctx, o: Objection, c: Choice): Line {
   const { week } = x, n = o.sitter.name, { seat } = o.sitter, sir = seat === "pilot" || seat === "royalist" ? "Captain" : "sir", at = c.kind === "look" ? place(c.harbour).name : placeName(c), left = weekDays(week) - week.day + 1, d = "district" in c ? x.chart.places.find((p) => p.id === c.district) : undefined;
   const s = (mood: string, ...ways: string[]): Line => ({ words: x.turn(`against-${o.why}${OWN_WORDS[o.why]?.includes(seat) ? `-${seat}` : ""}`, ways), shows: face(n, mood) });
+  const noted = objected(x, o, c, at, d); x.note({ id: `against-${o.why}-${c.kind === "raid" ? `raid-${c.battery}` : `${c.kind}-${placeOf(c) ?? "sea"}`}`, at: placeOf(c), of: "against", by: n, from: `against-${o.why}`, ...noted });
   const s2 = (...ways: string[]): Line => ({ words: x.turn(`against-${o.why}-hours`, ways), shows: face(n, "dividers") });
   switch (o.why) {
     case "lee-shore": if (twoDays(week)) return s("doubtful", `"Not today, ${sir}, with the wind on the land," says ${n}, "and I can't tell you what it'll do by tomorrow. If it stays where it is, that's two days gone, and we'll have been no nearer to ${at} than this."`, `"We should be waiting upon the wind for ${at}, ${sir}," says ${n}. "We might wait for the whole two days."`, `"It all hangs on the wind, ${sir}," says ${n}, "and I'd not count upon it."`);
@@ -694,10 +779,12 @@ export function backInTime(x: Ctx): { first: Line; again: Line } {
   const { week } = x, m = oneOf(x, "master", "order", "french").name, last = week.day === weekDays(week), left = weekDays(week) - week.day, says = (words: string, mood: string): Line => ({ words, shows: face(m, mood) });
   const from = x.chart.places.filter((p) => p.reach).map((p) => ({ name: p.name, ...homeward(week, p.id, DUSK), night: homeward(week, p.id, LATEST).late })).sort((a, b) => b.hours - a.hours), late = from.filter((p) => p.late), night = from.filter((p) => p.night).map((p) => p.name), far = from[0], here = homeward(week, week.station, DUSK), again = (fact: string) => says(`"As I said, sir," says ${m}. "${fact}"`, "plain"), names = (xs: readonly string[]) => list(xs).replace(/ and ([^,]*)$/, " or $1");
   if (week.hours) {
-    const { home } = reckon(week, []), days = lengthWords(home.spare), here = home.hours ? `${hoursWords(home.hours)} back to the cove` : "no distance to the cove", not = x.chart.places.filter((p) => reckon(week, [{ kind: "sail", to: p.id }]).home.spare < 0).map((p) => p.name);
+    const jot = (words: string): void => x.note({ id: "home", of: "landing", by: m, words, only: "hour", from: "home" }), { home } = reckon(week, []), days = lengthWords(home.spare), here = home.hours ? `${hoursWords(home.hours)} back to the cove` : "no distance to the cove", not = x.chart.places.filter((p) => reckon(week, [{ kind: "sail", to: p.id }]).home.spare < 0).map((p) => p.name);
+    jot(`${cap(here)} from where she is, as the wind is, ${home.spare < 0 ? "and the time left is not enough for it" : `which leaves ${days} over${not.length ? `; but not from ${names(not)}` : ""}`}.`);
     return { again: says(`"As I said, sir," says ${m}. "${cap(here)}, and ${home.spare < 0 ? "we're late already" : `${days} over`}."`, "plain"), first: home.spare < 0 ? says(`"No, sir," says ${m}. "It's ${here}, as the wind is, and we've not the time left for it."`, "doubtful")
       : says(`"It's ${here} from where we are, sir, as the wind is, and that leaves ${days} over," says ${m}. "${not.length ? `But if we went to ${names(not)} first I couldn't have her back in time.` : "I'll speak, if it comes to be a near thing."}"`, "dividers") };
   }
+  x.note({ id: "home", of: "landing", by: m, words: late.length ? `She would not be back at the cove in time from ${names(late.map((p) => p.name))}.` : `${cap(here.hours ? `${hoursWords(here.hours)} back to the cove` : "no distance to the cove")} from where she lies, as the wind is.`, only: "day", from: "home" });
   const back = (h: number) => (h ? `${hoursWords(h)} back to the cove` : "no distance at all");
   if (!last) return { again: again(`${cap(hoursWords(here.hours))} from where we lie, and I'll speak in time.`), first: says(`"We've ${left === 1 ? "tomorrow" : `${numberWords(left)} days more`} before I need swear to that, sir," says ${m}. "As the wind is, it's ${back(here.hours)} from where we lie${far && far.hours > here.hours ? `, and ${hoursWords(far.hours)} from ${far.name}` : ""}. I'll speak in time, if it comes to be a near thing."`, "dividers") };
   if (late.length) return { again: again(`Not from ${names(late.map((p) => p.name))}.`), first: says(`"Not from ${names(late.map((p) => p.name))}, sir, with this wind: it's ${hoursWords(late[0]!.hours)} back, and we're wanted there by dusk tomorrow," says ${m}. "${late.length < from.length ? "From any other place that I can have you off today, I'll answer for it." : "From out here I'll answer for it, if we don't go in."}"`, "doubtful") };

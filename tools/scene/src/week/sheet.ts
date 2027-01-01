@@ -5,6 +5,7 @@
  * The places that can be chosen are named first, close to their numbers. The names of the shore have what room is left; one that has none is written when the pointer is on its mark.
  */
 import type { ChartPlace, WeekChart } from "../../../../src/exercise/week-chart.ts";
+import type { Notes } from "../../../../src/exercise/council-notes.ts";
 import type { PlanAt } from "../../../../src/cli/plan-flow.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import type { ChartSheet } from "../../../../src/present/chart-frame.ts";
@@ -25,6 +26,8 @@ const NEAR = 1;
 const FAR = "#9b907a", CHOSEN = "#b5651d";
 /** The number's circle, and how near a press must be to a place's number or one of its marks (px). */
 const CIRCLE = 13, PRESS = 26;
+/** A slip of paper with two lines of writing on it. */
+function slip(g: CanvasRenderingContext2D, x: number, y: number): void { g.fillStyle = PAPER; g.strokeStyle = PENCIL; g.lineWidth = 1.2; g.beginPath(); g.rect(x, y, 10, 12); g.fill(); g.stroke(); g.beginPath(); for (const d of [4, 7.5]) { g.moveTo(x + 2, y + d); g.lineTo(x + 8, y + d); } g.stroke(); }
 
 type Px = { px: number; py: number };
 
@@ -51,6 +54,8 @@ export class Sheet {
   private chosen: string | null = null;
   /** In a week by hours, the plan: its line is pencilled on the chart, and the hours at each place are from the end of it. */
   private plan: PlanAt | null = null;
+  /** What the officers said of each place: one that they spoke of has a slip of paper pinned to it (T309). */
+  private notes: Notes | null = null;
   /** The sheet's own edges, which nothing written runs over. */
   private within: LabelBox = { x0: 0, y0: 0, x1: 0, y1: 0 };
   /** What is drawn over the coast, in its order, once everything has its place. */
@@ -80,10 +85,10 @@ export class Sheet {
   /** Where a place's number is drawn (the page's own test). */
   numberAt(id: string): Px | undefined { return this.hot.find((h) => h.id === id)?.at; }
 
-  show(chart: WeekChart | null, chosen: string | null, plan: PlanAt | null = null): void {
+  show(chart: WeekChart | null, chosen: string | null, plan: PlanAt | null = null, notes: Notes | null = null): void {
     // She may be between one place and the next, and is drawn where she is.
     const moved = !!plan && !!chart && (plan.line.ship.lat !== chart.ship.at.lat || plan.line.ship.lon !== chart.ship.at.lon);
-    this.chart = chart && plan ? { ...chart, ship: { at: plan.line.ship, station: moved ? "offing" : chart.ship.station, words: moved ? "here" : chart.ship.words } } : chart; this.plan = plan; this.chosen = chosen; this.draw();
+    this.chart = chart && plan ? { ...chart, ship: { at: plan.line.ship, station: moved ? "offing" : chart.ship.station, words: moved ? "here" : chart.ship.words } } : chart; this.plan = plan; this.chosen = chosen; this.notes = notes; this.draw();
   }
 
   draw(): void {
@@ -161,6 +166,7 @@ export class Sheet {
       g.save();
       g.beginPath(); g.arc(at.px, at.py, CIRCLE, 0, 2 * Math.PI); g.fillStyle = chosen ? CHOSEN : PAPER; g.fill(); g.strokeStyle = chosen ? CHOSEN : colour; g.lineWidth = 1.6; g.stroke();
       g.fillStyle = chosen ? PAPER : colour; g.font = `bold 15px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(p.n), at.px, at.py + 1);
+      if (this.notes?.places[p.id]) slip(g, at.px + CIRCLE - 5, at.py - CIRCLE - 6);
       g.restore();
     });
     const news = p.known.filter((f) => f.from !== "chart" && f.from !== "seen").at(-1);

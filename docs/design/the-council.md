@@ -122,6 +122,16 @@ may be put forward. The likely next uses are the morning before the convoy fight
 - **Other choices for a morning with nothing in reach,** thought of and left as questions: a day given to exercising the guns (what would it do in this week?); a boat along the shore at dusk to look into a harbour that she cannot come up to; a coaster chased
   in the offing. The boat at dusk is the one worth building: it would learn something without rousing the coast, at the risk of her crew.
 
+## The notes (T309, 2026-12-31)
+
+The user, 2026-12-31: "all the info collected from the war council should be available as info for each possible destination."
+
+Everything of use that is said to the captain is kept as a short note, under the man who said it. On the chart, a place that is opened shows its notes in four groups: what is there, the landing and the hours, what was said for it, and what was said against it. A place that has notes is marked with a slip of paper, in the list and on the sheet. What belongs to no one place (the orders, the soldiers that can be landed, the surgeon's list, the weather, a plan to lie quiet) is under "Notes of the week", with the night that she is wanted at the cove. A note from an earlier morning has its day beside the name.
+
+- **Only what was heard.** A man who was not asked has no note, and a place that nobody spoke of has none.
+- **In the terminal,** `notes` reads all of them and `notes brehat` one place's; they are also read with a place when it is looked at. `notes` may be typed while the officers sit.
+- **Not noted:** small talk, and what stands on the chart already (`decisions.md`, the same day).
+
 ## The cutting-out (T227, 2026-12-26)
 
 A player who knew nothing of the code cut out a privateer in this week and was told of it in one sentence, with no question asked. The user has said of raids: "I think we can engage in metagaming here: we can identify that you can

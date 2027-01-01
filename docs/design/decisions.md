@@ -3,6 +3,21 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-31: the captain's notes of his council (T309; the worker's choices, open to the user)
+
+- **A note says what was said, and by whom.** It gives no advice of its own, and no order of merit.
+- **What the chart already tells is not written twice:** what the ship saw, the fisherman's word, a harbour nobody has looked into, the jetty, and the master's hours to each place, which the chart reckons afresh.
+- **A passing thing goes when it has passed.** The hours of a plan stand until she moves, and the day's weather until the next day. So does a plan against a battery that has since been destroyed.
+- **Two different remarks of one man on one place are both kept.** Only a later word on the same matter takes the place of an earlier one.
+- **What he has heard is kept when he breaks a council off,** as far as it had gone (the coordinator, from the user's "all the info collected from the war council should be available"). The council does not count as held, and nothing is settled.
+## 2026-12-31: the four go into a boat by the captain's word, and boats lie on both sides at anchor (the user)
+
+- **The user:** "I think we need to back this off entirely and not auto-load the french. We should get a boat ready and the first LT asks 'should we load the french comrades' or whatever once it's ready to go. Answer 'no' and then that boat can be sent off without them." So no order puts the four into a boat but one that names them, or a yes to his question. It goes back on part of T287, by which "load the cutter" put them into her.
+- **The user:** "at anchor it should be possible to pull up boats on both sides of the ship and load them, and likely load two boats on each side at a time without much difficulty." Four places at anchor; under way or hove to, one, as before.
+- **A boat's order stands until it is done, or shut off, or taken back.** She is never veered astern with it, or with people in her.
+- **The worker's choices, open to the user:** he asks again when their light shows, though he had two noes before it; a boat sent in before the light with nothing said of the four goes without them; in the plain landing, with no soldiers to fetch, "send the cutter ashore" lands the passengers as it did. `berths.md`.
+- **Nothing is kept of a council that is broken off,** as before: it does not count as held.
+
 ## 2026-12-31: soldiers aboard in a fight (B8; the worker's choices, open to the user)
 
 - **They are no part of the ship's company.** They have their own count, their own losses told in a sentence of their own, and no work at a gun or a rope.

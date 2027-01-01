@@ -75,6 +75,10 @@ Whoever speaks of two of the boats now names them, in the council, at sea, in th
 
 With gun crews made up from other hands, those hands could be struck where they stood and again where they came from, and the killed and wounded could pass the ship's whole company. It was in every level with real damage, the first command among them. Mended at its root: a man is in one place. The rule, what it moved and what is left: `real-damage.md`, "A man is in one place".
 
+### T309. What the council told him, kept beside each place on the chart (the user, 2026-12-31) *Built 2026-12-31.*
+
+The user, playing mission 2: "it's hard take in all the information from the war council, and it's never presented back or summarized on the chart/planning sheet to make use of it later. That seems wrong - all the info collected from the war council should be available as info for each possible destination." Now each place has notes of what was said of it, in few words, with the man's name; what belongs to no one place has a list of its own; and they last the week, in the save. In the terminal, `notes`. How it is made, and what is left out: `the-council.md`, "The notes".
+
 ### T301. A captain knows his own losses (the coordinator, 2026-12-31) *Built 2026-12-31.*
 
 A French captain was told only of three or more men down at one moment, so one worn down by ones and twos fought on with nobody left. Now every man down on his own deck is known to him within two minutes. No threshold of his nerve was changed. **It moves the first command by more than chance:** a little easier by the demo's orders (won 53 and now 55 of 60, the brig striking 3 minutes sooner, 2.5 fewer of ours down), and more so by the coded captain (lost 4 and now none of 40). Figures, and the shares French ships struck at: `real-damage.md`, "A man does one job". **Open, for the user:** they still strike later than the record's middle.

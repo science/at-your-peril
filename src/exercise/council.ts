@@ -12,7 +12,10 @@ import { aimsLaid } from "./council-legs.ts";
 import { heardOn } from "./week-feint.ts";
 import { weekChart } from "./week-chart.ts";
 import { morningChoices, type Choice } from "./week-day.ts";
-import { lastDeed } from "./week-three.ts";
+import { lastDeed, newsDeed } from "./week-three.ts";
+import type { DistrictId } from "./week-bay.ts";
+import { keepNotes, memoOf, type Noting } from "./council-notes.ts";
+import { numberWords } from "../core/words.ts";
 import type { Jetty } from "./week-jetty.ts";
 import type { Week } from "./week.ts";
 
@@ -22,6 +25,8 @@ export interface Council {
   plans: Record<string, { plan: Plan; against?: Sitter; heard?: string }>;
   /** For each moment and each thing said, which ways of saying things are used up by it. */
   uses: Record<string, string[]>;
+  /** For each of the same, what is worth noting of it (council-notes.ts; T309). */
+  notes: Record<string, Noting[]>;
   /** Where the first lieutenant says of a raid at Erquy that it is too near the cove: heard here, he does not say it again at the chart (`Week.coveTold`). */
   cove: string[];
   /** The same of where he hears that the coast is sitting up for her since the last raid (`Week.sittingTold`). */
@@ -41,18 +46,22 @@ function others(week: Week, plans: readonly Plan[]): Choice[] {
 }
 
 export function councilOf(week: Week, company: Company): Council {
-  const chart = weekChart(week), facts = councilFacts(week, company, chart), said = week.council?.said ?? {}, built: Record<string, number> = {}, uses: Council["uses"] = {}, cove: string[] = [], sitting: string[] = [];
+  const chart = weekChart(week), facts = councilFacts(week, company, chart), said = week.council?.said ?? {}, built: Record<string, number> = {}, uses: Council["uses"] = {}, notes: Council["notes"] = {}, cove: string[] = [], sitting: string[] = [];
   const ofCove = (o: Objection | undefined, c: Choice, where: string): void => { if (o?.why === "sitting-up") sitting.push(where); if (o?.why === "near-the-cove" && o.sitter.role === "first-lieutenant" && c.kind === "raid" && c.battery === "erquy") cove.push(where); };
-  let noted: string[] = [], shared = 1;
-  const use = (id: string): void => { built[id] = (built[id] ?? 0) + shared; noted.push(id); }, tired = (id: string) => (said[id] ?? 0) * 10 + (built[id] ?? 0) * 15;
+  let noted: string[] = [], jotted: Noting[] = [], shared = 1;
+  const miles = (d: DistrictId) => numberWords(Math.round(chart.places.find((p) => p.id === d)!.fromCove.miles)), deed = newsDeed(week), done = deed && "district" in deed.choice ? deed.choice.district : undefined;
+  const use = (id: string): void => { built[id] = (built[id] ?? 0) + shared; noted.push(id); const m = memoOf(week, id, miles, done), by = m && company.sitters.find((s) => s.seat === m.seat)?.name; if (m && by) { const { seat: _, ...n } = m; jotted.push({ ...n, by, from: id }); } }, tired = (id: string) => (said[id] ?? 0) * 10 + (built[id] ?? 0) * 15;
   const stands = planStands(week), mine = proposals(week, company, facts);
   const x: W.Ctx = {
     week, company, chart, facts, mine,
     pick: (key, ways) => { const i = ways.findIndex((_, k) => !tired(`${key}#${k}`)); if (i < 0) return undefined; use(`${key}#${i}`); return ways[i]; },
     turn: (key, ways) => { const i = ways.map((_, k) => k).sort((a, b) => tired(`${key}#${a}`) - tired(`${key}#${b}`) || a - b)[0]!; use(`${key}#${i}`); return ways[i]!; },
+    note: (n) => void jotted.push(n),
   };
+  /** What is worth his remembering of it, kept under where it will be heard. */
+  const noting = <T>(where: string, f: () => T): T => { jotted = []; const out = f(); if (jotted.length) notes[where] = [...(notes[where] ?? []), ...jotted]; return out; };
   /** What is written, noted under where it will be heard. */
-  const at = <T>(where: string, f: () => T): T => { noted = []; const out = f(); if (noted.length) uses[where] = [...(uses[where] ?? []), ...noted]; return out; };
+  const at = <T>(where: string, f: () => T): T => { noted = []; const out = noting(where, f); if (noted.length) uses[where] = [...(uses[where] ?? []), ...noted]; return out; };
 
   // Every thing said has a number, which is what `to` counts while it is answered, so that each moment knows where to go on to; and it is nothing again on coming anywhere.
   type Say = Saying & { to: string };
@@ -148,7 +157,7 @@ export function councilOf(week: Week, company: Company): Council {
   shared = 1;
   if (week.hours) { act("chart", at("said chart", () => [W.pencilled(x)]), { count: "end", by: 1 }); moments.chart = { shows: "breakfast-after", lines: at("chart", () => [W.leftLine(x, true)]) }; }
   if (his.length) {
-    const { lines, against } = W.againstHis(x, his), plan: Plan = { by: "captain", name: captain, aims: his, day: week.day }; plans.mine = { plan, ...(against ? { against, heard: "said mine" } : {}) };
+    const { lines, against } = noting("said mine", () => W.againstHis(x, his)), plan: Plan = { by: "captain", name: captain, aims: his, day: week.day }; plans.mine = { plan, ...(against ? { against, heard: "said mine" } : {}) };
     act("mine", at("said mine", () => [lines[0] ?? W.beat(x)]), { count: "shown", by: 1 });
     moment("mine", "breakfast-chart", [...lines.slice(1), ...at("mine", () => [W.yours(x)])], [{ act: "stands", words: "I have heard you, and it stands as I have it.", to: "settled" }, { ...advise, words: "What would you have me do instead?" }, { ...more, words: "Let me hear more of the bay first." }, leave], null);
     act("stands", at("said stands", () => [W.taken(x, plan)]), end("mine"));
@@ -157,7 +166,7 @@ export function councilOf(week: Week, company: Company): Council {
   moments.settled = { shows: "breakfast-after", lines: at("settled", () => [W.settledLine(x)]) }; moments.left = { shows: "breakfast-after", lines: at("left", () => [W.leftLine(x)]) };
 
   // Asked at any time, and answered by the master's reckoning: whether she will be back at the cove when she is wanted.
-  const home = W.backInTime(x); acts.home = { answers: [home.first], stays: true, again: home.again };
+  const home = noting("said home", () => W.backInTime(x)); acts.home = { answers: [home.first], stays: true, again: home.again };
   for (const m of Object.values(moments)) if (m.says) m.asides = ["home"];
   const book: Book = {
     id: "breakfast", title: "The officers at breakfast", place: `The ${company.ship}'s cabin, ${chart.date}`, enter: "Sit down with them", leave: "Go on deck",
@@ -166,15 +175,24 @@ export function councilOf(week: Week, company: Company): Council {
     first: "table", moments, acts, goals: [{ id: "plan", words: "A plan for the week.", when: { count: "end", least: 1 } }],
     ends: ends.map((id, i) => ({ id, when: { count: "end", least: i, most: i }, lines: [] })), after: [],
   };
-  return { book, plans, uses, cove, sitting, ...(uses.table?.includes("jetty#0") ? { jetty: company.sitters.some((s) => s.seat === "royalist") ? "royalist" as const : "pilot" as const } : {}) };
+  return { book, plans, uses, notes, cove, sitting, ...(uses.table?.includes("jetty#0") ? { jetty: company.sitters.some((s) => s.seat === "royalist") ? "royalist" as const : "pilot" as const } : {}) };
 }
+
+const beenTo = (p: Play): string[] => [...p.passed, ...p.said.map((s) => `said ${s.act}`)];
+/** What has been heard, put with the notes of the councils before it. */
+function takeNotes(week: Week, council: Council, been: readonly string[]): void {
+  keepNotes((week.council ??= { held: 0, said: {} }), Object.keys(council.notes).filter((where) => been.includes(where)).flatMap((where) => council.notes[where]!), week.day, week.hours?.at);
+}
+/** The week as it would be read for its notes while they are still sitting: a copy, with what has been said so far in it. */
+export function soFar(week: Week, council: Council, p: Play): Week { const w = structuredClone(week); takeNotes(w, council, beenTo(p)); return w; }
 
 /** The council over: what was settled written in the week, with whoever the captain heard against it; and what was said, so that it is not said again. Nothing, if it was broken off. */
 export function councilClosed(week: Week, council: Council, p: Play): void {
   if (!p.end) return;
-  const been = [...p.passed, ...p.said.map((s) => `said ${s.act}`)], held = (week.council ??= { held: 0, said: {} });
+  const been = beenTo(p), held = (week.council ??= { held: 0, said: {} });
   held.held++; held.day = week.day; if (week.hours) held.at = week.hours.at; held.dead = week.killed;
   for (const where of new Set(been)) for (const id of council.uses[where] ?? []) held.said[id] = (held.said[id] ?? 0) + 1;
+  takeNotes(week, council, been);
   if (council.cove.some((where) => been.includes(where))) week.coveTold = true;
   if (council.sitting.some((where) => been.includes(where))) week.sittingTold = heardOn(week)!;
   if (council.jetty && been.includes("table")) week.jetty ??= { by: council.jetty, day: week.day };

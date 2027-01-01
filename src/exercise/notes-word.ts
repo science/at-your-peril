@@ -1,0 +1,2 @@
+/** The line by which the captain asks for his notes of the council, in the terminal and on the chart's page (week-notes.ts; T309): what he asks for them of, as he has it; "" for all of them; undefined, if it is another line. */
+export const notesOfWhat = (line: string): string | undefined => /^(?:read |show )?(?:my |the )?notes\b(?: (?:of|on|for|at|about))?\s*(.*?)[.!]?$/i.exec(line.trim())?.[1];

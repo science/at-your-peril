@@ -85,6 +85,7 @@ Everything can be typed, in the terminal or in the line on the page:
 - `home`
 - `wait till dark before 3` puts it before the third leg. `2 till 9 pm` puts the end of the second to another hour. `allow 3 hours for 4` alters what you allow for the fourth.
 - `rub out`, `rub out 3`, `rub out all`; `plan` reads it over; `chart` shows the whole bay; `4` or `erquy` shows what is known of a place
+- `notes` reads what your officers told you in council; `notes brehat`, what they said of one place
 - `go` carries it out
 
 You may also call the officers to council (`council`, or press it on the page), and have their plans laid off for you to look at: see below.
@@ -129,6 +130,11 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
 - **Or give the order in the chart's words,** at any time while they sit: "look into Binic", "we'll go in tonight and raid the battery at Saint-Brieuc". This needs no key either.
 - **Ask whether you will be back in time:** "shall we be back at the cove by tomorrow night?" The master answers from the wind he has.
 - **What you order of yourself is what is done,** though they are against it. If she has looked into that harbour already, you are told what was there before you settle it.
+
+**What they told you is kept.** Open a place on the chart, and under what the chart prints you have your own notes of what was said of it: what is there, the landing and the hours, what was said for going, and what was said
+against it, each with the name of the man who said it. A place that you have notes of is marked with a slip of paper. What belongs to no one place is at the foot of the page, under "Notes of the week", with the night that she is wanted
+at the cove. In the terminal type `notes`, or `notes brehat`; you may do it while they are still sitting. You have notes only of what you asked and were told. They last all the week, and one from an earlier morning says which. The hours that a man
+gave for his plan are struck out when she has moved.
 
 What you settle is laid off on the chart in legs, in the place of what was there, each thing at an hour that the officers would choose. If it is your own plan that you let stand, it is left as you have it. You may alter it as you may any plan, and `go` carries it out.
 

@@ -37,9 +37,9 @@ export function legList(h: PlanAt, chosen: number | null, send: Send, sending: b
   return [list, el("p", h.home.words, h.home.late ? "homeward late" : "homeward"), button("Carry it out.", "do go", () => send("go"), sending)];
 }
 /** What may be laid off at the place that is open, under what is known of it. */
-export function placeWords(h: PlanAt, p: ChartPlace, send: Send, sending: boolean): HTMLElement[] {
+export function placeWords(h: PlanAt, p: ChartPlace, send: Send, sending: boolean, notes: HTMLElement[] = []): HTMLElement[] {
   const facts = el("ul"); for (const f of p.known) { const li = el("li"); li.append(el("span", f.date ? `${f.date}. ` : "By the chart. ", "from"), f.words); facts.append(li); } if (p.unseen) facts.append(el("li", p.unseen));
-  return [el("h2", p.name), el("p", `${p.fromCove.words}. From ${h.legs.length ? "the end of the plan" : "here"}: ${h.places[p.id]!.away}`, "lies"), facts, ...lettered(h, p.id).filter((o) => o.at).map((o) => offer(o, send, sending))];
+  return [el("h2", p.name), el("p", `${p.fromCove.words}. From ${h.legs.length ? "the end of the plan" : "here"}: ${h.places[p.id]!.away}`, "lies"), facts, ...notes, ...lettered(h, p.id).filter((o) => o.at).map((o) => offer(o, send, sending))];
 }
 export const offer = (o: { key: string; line: string }, send: Send, sending: boolean): HTMLElement => { const b = button("", "do", () => send(o.line), sending); b.append(el("kbd", o.key), o.line); return b; };
 
