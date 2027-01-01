@@ -12,7 +12,7 @@ import { BATTERY_NAMES, dayName, morningReport, reporter, weekReport, type Choic
 import { carryOn, sendIn, settleUp, type Stopped } from "../exercise/week-carry.ts";
 import { daylight, endOf, lightAt, timeWords, type Leg } from "../exercise/week-hours.ts";
 import { advised, deedOf, lay, reckon, rub, whereNow, type Plan, type Reckoned } from "../exercise/week-legs.ts";
-import { beforeTheyGo, RECKLESS, hintWords, homeWords, legHours, legWords, lengthWords, offersAnywhere, offersAt, shipWords, weekday, whyWords } from "../exercise/week-plan-words.ts";
+import { beforeTheyGo, FIRST_PART, RECKLESS, hintWords, homeWords, legHours, legWords, lengthWords, offersAnywhere, offersAt, shipWords, untilWords, weekday, whyWords } from "../exercise/week-plan-words.ts";
 import { stripOf, type Strip } from "../exercise/week-strip.ts";
 import { isStormed } from "../exercise/storming.ts";
 import { weekOver } from "../exercise/week-three.ts";
@@ -39,13 +39,13 @@ export const nowWords = (week: Week): string => { const t = Math.round(week.hour
 const leftWords = (week: Week): string => { const h = endOf(week) - week.hours!.at, d = Math.floor(h / 24), r = Math.round(h - 24 * d); return h <= 0 ? "She is wanted at the cove now." : `${[...(d ? [`${numberWords(d)} day${d === 1 ? "" : "s"}`] : []), ...(r ? [`${numberWords(r)} hour${r === 1 ? "" : "s"}`] : [])].join(" and ").replace(/^./, (c) => c.toUpperCase())} before she must be off the cove, at six in the evening of ${dayName(weekDays(week) + 1, false, week.first)}.`; };
 
 /** Said on the first morning of all. */
-const firstMorning = (week: Week): string => `${reporter(week)}: We're not wanted at the cove until the evening of ${dayName(weekDays(week) + 1, false, week.first)}, sir, and the time between is yours. Will you lay it off on the chart? The master will give you the hours from one place to the next, and I'll tell you what I'd want for the work on shore. If we're off a place too soon, we can keep out of sight until it's dark.`;
+const firstMorning = (week: Week): string => `${reporter(week)}: We're not wanted at the cove until the evening of ${dayName(weekDays(week) + 1, false, week.first)}, sir, and the time between is yours. Will you lay off on the chart what we're to do first? The master will give you the hours from one place to the next, and I'll tell you what I'd want for the work on shore. If we're off a place too soon, we can keep out of sight until it's dark.`;
 
 /** The list of the legs, with their hours, and what is said of them. */
 function planLines(week: Week, plan: Plan = reckon(week)): string[] {
-  const put = theirs(week), T = put.length ? ["", ...put.flatMap((t) => wrap(`${t.on ? "* " : "- "}${t.words}`, "    ", "  ")), ...wrap(`(Type ${put[0]!.line.toLowerCase()}, to see it laid off; the one with a star is on the chart.)`, "  ", "  ")] : [];
+  const put = theirs(week), T = put.length ? ["", ...put.flatMap((t) => wrap(`${t.on ? "* " : "- "}${t.words}`, "    ", "  ")), ...wrap(`(Type ${put[0]!.line.toLowerCase()}, to see it laid off; the one with a star is on the chart. ${FIRST_PART})`, "  ", "  ")] : [];
   if (!plan.legs.length) return [...T, "", ...wrap(hintWords(week))];
-  return [...T, "", "THE PLAN", "", ...plan.legs.flatMap((r, i) => [...wrap(`${i + 1}. ${legWords(week, r.leg)}. ${legHours(week, r, r.passage ? lightAt(week, r.to) : undefined)}`, "     ", "  "), ...whyWords(week, r).flatMap((w) => wrap(w.words, "       ", "     "))]), "", ...wrap(homeWords(week, plan.home))];
+  return [...T, "", "THE PLAN", "", ...plan.legs.flatMap((r, i) => [...wrap(`${i + 1}. ${legWords(week, r.leg)}. ${legHours(week, r, r.passage ? lightAt(week, r.to) : undefined)}`, "     ", "  "), ...whyWords(week, r).flatMap((w) => wrap(w.words, "       ", "     "))]), "", ...wrap(homeWords(week, plan)), ...((u) => (u ? wrap(`(${u})`) : []))(untilWords(week, plan))];
 }
 const footer = (week: Week): string[] => wrap(`(A place, by its number or its name; or a leg in your own words: sail to brehat, look at the landing, wait till dark, land for 3 hours. rub out takes off the last${week.hours!.legs.length ? "; go carries it out" : ""}${callable(week) ? "; council calls the officers" : ""}${hasNotes(week) ? "; notes reads what the officers said" : ""}; chart shows the bay; quit leaves the week.)`);
 /** Whether the officers can be called: not with a day gone since she was wanted elsewhere, nor when nothing more could be done. */
@@ -244,6 +244,10 @@ export interface PlanAt {
   reply?: string;
   /** What the officers put to him this morning, each to be laid off by its line; and his own. */
   theirs?: { line: string; words: string; on?: true }[];
+  /** Beside those: that he is not bound to the whole of any. */
+  first?: string;
+  /** How far she goes at his word, before she wants his orders again. */
+  until?: string;
   home: { words: string; late?: true };
   hint?: string;
   strip: Strip;
@@ -267,8 +271,8 @@ export function planOpen(flow: WeekFlow): WeekAt | null {
   const spots: Record<string, LatLon> = Object.fromEntries(chart.places.map((p) => [p.id, p.off])), to = plan.legs.flatMap((r, i) => (r.passage ? [{ n: i + 1, at: r.station === "offing" ? chart.offing : spots[r.station]!, ...(r.guessed ? { guessed: true as const } : {}) }] : []));
   const hours: PlanAt = {
     now: nowWords(week), left: leftWords(week), where: shipWords(week), told: h.told ?? (h.at === 8 && !week.log.length ? [...chart.report, firstMorning(week)] : []), strip: stripOf(week, plan),
-    legs: plan.legs.map((r, i) => ({ n: i + 1, words: `${legWords(week, r.leg)}.`, hours: legHours(week, r, r.passage ? lightAt(week, r.to) : undefined), why: whyWords(week, r), ...altering(week, r, i + 1) })), ...(flow.reply ? { reply: flow.reply } : {}), ...(putNow(week) ? { theirs: theirs(week) } : {}),
-    home: { words: homeWords(week, plan.home), ...(plan.home.spare < 0 ? { late: true as const } : {}) }, ...(plan.legs.length ? {} : { hint: hintWords(week) }),
+    legs: plan.legs.map((r, i) => ({ n: i + 1, words: `${legWords(week, r.leg)}.`, hours: legHours(week, r, r.passage ? lightAt(week, r.to) : undefined), why: whyWords(week, r), ...altering(week, r, i + 1) })), ...(flow.reply ? { reply: flow.reply } : {}), ...(putNow(week) ? { theirs: theirs(week), first: FIRST_PART } : {}), ...((until) => (until ? { until } : {}))(untilWords(week, plan)),
+    home: { words: homeWords(week, plan), ...(plan.home.spare < 0 ? { late: true as const } : {}) }, ...(plan.legs.length ? {} : { hint: hintWords(week) }),
     line: { ship: whereNow(week), to, ...(last || !plan.home.hours ? {} : { home: spots.erquy! }) },
     places: Object.fromEntries(chart.places.map((p) => { const r = reckon(week, [...h.legs.filter((l) => l.kind !== "home"), { kind: "sail", to: p.id }]).legs.at(-1)!; return [p.id, { away: away(week, p.id, plan), hours: r.passage!.hours, offers: offersAt(week, p.id, plan).map((o) => o.label) }]; })),
     anywhere: offersAnywhere(week, plan).map((o) => o.label),

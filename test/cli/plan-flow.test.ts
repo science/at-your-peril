@@ -50,7 +50,7 @@ describe("what is typed at the plan", () => {
 
 describe("the week by hours, played", () => {
   it("goes upwind, stands off till the dark, looks at the landing by daylight, waits, lands, and goes home", () => {
-    const { flow, lines } = open(); expect(text(lines)).toContain("Will you lay it off on the chart?"); expect(text(lines)).not.toMatch(/three things|three choices/);
+    const { flow, lines } = open(); expect(text(lines)).toContain("Will you lay off on the chart what we're to do first?"); expect(text(lines)).not.toMatch(/three things|three choices/);
     expect(say(flow, "sail to saint-quay")).toMatch(/1\. Sail to Saint-Quay\. About [\w -]+ hours, beating to windward\. There at .* in the (dark|half light)/);
     say(flow, "wait till daylight"); say(flow, "look at the landing"); say(flow, "wait till dark"); expect(say(flow, "land for 4 hours")).toMatch(/5\. Land the party against the battery at Saint-Quay\..*Four hours for it/);
     expect(kinds(flow)).toEqual(["sail", "wait", "look", "wait", "land"]);
@@ -115,6 +115,12 @@ describe("the plan for the chart's page", () => {
     weekLine(flow, "rub out all"); weekLine(flow, "sail to erquy"); weekLine(flow, "land"); const mend = weekOpen(flow)!.hours!.legs[1]!.mend!; expect(mend.label).toBe("Wait for the dark first"); weekLine(flow, mend.line); expect(kinds(flow)).toEqual(["sail", "wait", "land"]); expect(weekOpen(flow)!.hours!.legs[2]!.mend?.label).not.toBe(mend.label);
     weekLine(flow, "what now, then"); expect(weekOpen(flow)!.hours!.reply).toContain("not understood"); weekLine(flow, "rub out"); expect(weekOpen(flow)!.hours!.reply).toBeUndefined();
     for (const b of at.hours!.strip.blocks) expect(b.to).toBeGreaterThanOrEqual(b.from);
+  });
+  it("says at the word to carry it out how far she goes, and beside the officers' plans that the first part may be done and the rest altered; and both in the terminal", () => {
+    const { flow } = open(); say(flow, "sail to brehat"); say(flow, "wait till daylight"); const laid = say(flow, "look at the landing"), until = "She goes as far as the look at the landing at Bréhat, and then waits for your orders.";
+    expect(weekOpen(flow)!.hours!.until).toBe(until); expect(laid).toContain(until); say(flow, "home"); expect(weekOpen(flow)!.hours!.until).toContain("alter the rest"); say(flow, "rub out all"); expect(weekOpen(flow)!.hours!.until).toBeUndefined();
+    expect(weekOpen(flow)!.hours!.first).toBeUndefined(); say(flow, "council"); say(flow, "What would you have me do?"); say(flow, "Pencil them on the chart for me, and I'll look at them there.");
+    const first = "You may carry out the first part of any of them, and alter the rest when you see what comes of it."; expect(weekOpen(flow)!.hours!.first).toBe(first); expect(say(flow, "plan")).toContain(first);
   });
   it("changes its key with the plan, and tells of nothing that he cannot know", () => {
     const { flow } = open(), key = weekOpen(flow)!.key; weekLine(flow, "sail to saint-quay"); expect(weekOpen(flow)!.key).not.toBe(key); expect(JSON.stringify(weekOpen(flow)!.hours)).not.toMatch(/attention|corvette/);

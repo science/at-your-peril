@@ -79,6 +79,8 @@ a { color: #f3e6ca; }
 .step:hover, .step:focus-visible, .mend:hover, .mend:focus-visible, .leg .out:hover, .leg .out:focus-visible { color: #fff6e0; border-color: #c9843a; outline: none; }
 .homeward { color: #cdbb98; }
 .homeward.late { color: #f0a58f; }
+.do.go .until { display: block; margin-top: .15rem; font-size: .82em; line-height: 1.3; color: #cdbb98; }
+.theirs .first { margin: .35rem 0 0; font-style: italic; color: #cdbb98; }
 .do.go { border-left-color: #c9843a; font-size: 1.1em; margin-bottom: .4rem; }
 .hours .do:has(kbd) { padding-left: 2.3rem; text-indent: -1.5rem; }
 kbd { display: inline-block; width: 1.5rem; text-indent: 0; font: inherit; font-style: italic; color: #d3a869; }

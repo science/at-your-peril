@@ -18,6 +18,11 @@ settled questions.
 - **The worker's choices, open to the user:** he asks again when their light shows, though he had two noes before it; a boat sent in before the light with nothing said of the four goes without them; in the plain landing, with no soldiers to fetch, "send the cutter ashore" lands the passengers as it did. `berths.md`.
 - **Nothing is kept of a council that is broken off,** as before: it does not count as held.
 
+## 2026-12-31: the chart says that one thing at a time is enough (the user, playing)
+
+- **The user took it that the whole week had to be planned at once,** and thought that a mistake in the design. The rules never asked it: she stops when anything has been done at a place. The page did not say so. Now the master says it over an empty plan, the button says how far she goes before she waits for his orders, and a line under the officers' plans says that the rest of any may be altered. No rule is changed.
+- **The way home no longer reads as the end of the matter.** With half a day or more over, and the plan not going home itself, the master says that the time is in hand and need not be settled now.
+
 ## 2026-12-31: soldiers aboard in a fight (B8; the worker's choices, open to the user)
 
 - **They are no part of the ship's company.** They have their own count, their own losses told in a sentence of their own, and no work at a gun or a rope.

@@ -1,4 +1,6 @@
 /** What the officers told him in council, kept as notes beside each place on the chart (docs/design/the-council.md, "The notes"; T309). */
+import { readFileSync } from "node:fs";
+import { REASONS } from "../../src/exercise/council-words.ts";
 import { describe, expect, it } from "vitest";
 import { companyOf } from "../../src/exercise/council-facts.ts";
 import { isColour, notesOf, type Notes } from "../../src/exercise/council-notes.ts";
@@ -75,6 +77,13 @@ describe("everything of use that is said is noted, and nothing else", () => {
     const { w, told } = held(week(3), "leave"); expect(told.join(" ")).toContain("Le Portrieux"); expect(words(notesOf(w))).not.toContain("Le Portrieux");
     expect(weekChart(w).places.find((p) => p.id === "saint-quay")!.known.map((f) => f.words).join(" ")).toContain("Le Portrieux");
   });
+});
+
+it("the reasons given for a plan are looked for in words that are still said", () => {
+  const said = readFileSync("src/exercise/council-words.ts", "utf8").split("\n").filter((l) => !/^ {2}\[\/.*\/, "/.test(l)).join("\n");
+  // Two are of one line that is put together as it is said.
+  const joined = ["the most part", "about half"].map((w) => `${w} of them back`).join("\n"); expect(said).toContain('"the most part" : "about half"} of them back');
+  expect(REASONS.filter(([re]) => !re.test(said) && !re.test(joined)).map(([re]) => String(re))).toEqual([]);
 });
 
 describe("over the mornings of the week", () => {

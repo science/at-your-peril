@@ -29,6 +29,8 @@ A week by hours has `three: {}` as well. That is the mark by which the newer rul
 
 A leg that is done at a place has that place in it. If the plan does not end there, the passage is laid off before it. If a passage is rubbed out, what was to be done at the end of it is rubbed out too.
 
+He need lay off no more than the next thing, and the page says so (the user, 2026-12-31): `hintWords` over an empty plan, `untilWords` on the button and under the plan in the terminal (how far `carryOn` goes before it stops), `homeWords`, and `FIRST_PART` under the officers' plans. If what stops `carryOn` is altered, alter `untilWords` with it.
+
 The way home is always reckoned, from wherever the plan ends, whether or not it is laid off. So the strip always shows what is left.
 
 ## What is worked out, and from what

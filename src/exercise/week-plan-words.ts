@@ -8,7 +8,7 @@ import { place } from "../coast/places.ts";
 import { districtOf, type DistrictId, type Station } from "./week-bay.ts";
 import { BATTERY_NAMES, reporter, WEEKDAYS } from "./week-day.ts";
 import { dayOf, moonAt, sunAt, timeWords, type Leg, type Until } from "./week-hours.ts";
-import { advised, batteryAt, floatsAt, isWrong, PULL, pullIn, reckon, tideGoes, landingTakes, type Home, type Plan, type Reckoned, type Why } from "./week-legs.ts";
+import { advised, batteryAt, floatsAt, isWrong, PULL, pullIn, reckon, tideGoes, landingTakes, type Plan, type Reckoned, type Why } from "./week-legs.ts";
 import { hoursWords } from "./week-chart.ts";
 import { THEIR_OFFICER } from "./royalists.ts";
 import { SITES } from "./storming.ts";
@@ -100,16 +100,31 @@ export const beforeTheyGo = (week: Week, leg: Leg, why: readonly Why[]): string[
 const byDay = (week: Week, leg: Leg): string => (leg.kind === "boats" ? `${reporter(week)}: It's as light as noon, sir, and there's nobody ashore who can't see us. Are we to go?`
   : speaker(week) === THEIR_OFFICER ? `${THEIR_OFFICER}: It is day, Captain, and they are awake. We shall be cut to pieces if we land now. I will go if you order it.` : `${reporter(week)}: They can see us as plainly as we see them, sir. We'll likely be cut to pieces if we land now.`);
 
-/** The way home from the end of the plan, and what is left. */
-export function homeWords(week: Week, h: Home): string {
+/**
+ * How far the plan is carried out at his word before he is asked again (week-carry.ts, `carryOn`): she stops when anything has been done at a place, before a party or the boats go in, and where the plan ends. Undefined, when nothing stops
+ * her before the cove, or nothing is laid off. The user took it that he must plan the whole week at once (2026-12-31).
+ */
+export function untilWords(week: Week, { legs }: Plan): string | undefined {
+  const i = legs.findIndex(({ leg }) => !["sail", "wait", "home"].includes(leg.kind)), leg = legs[i]?.leg, rest = i >= 0 && i < legs.length - 1 ? " You may alter the rest then, or let it stand." : "";
+  if (!leg) return !legs.length || legs.at(-1)!.leg.kind === "home" ? undefined : "She goes as far as this, and then waits for your orders.";
+  if (leg.kind === "land" || leg.kind === "boats") return `She goes as far as ${leg.kind === "land" ? "the landing at " : ""}${stationName(leg.district)}, and you are asked again before the boats go in.${rest}`;
+  const far = leg.kind === "look" ? `as far as the look at the landing at ${stationName(leg.district)}` : leg.kind === "harbour" ? `as far as the look into ${place(leg.harbour).name}` : leg.kind === "show" ? `on until she has shown herself off ${stationName(leg.district)}` : "on until the man is back from Le Portrieux";
+  return `She goes ${far}, and then waits for your orders.${rest}`;
+}
+/** Said beside the officers' plans, which are for the whole week. */
+export const FIRST_PART = "You may carry out the first part of any of them, and alter the rest when you see what comes of it.";
+
+/** The way home from the end of the plan, and what is left: which is still his to lay off, unless the plan goes home itself. */
+export function homeWords(week: Week, { home: h, legs }: Plan): string {
   const way = h.hours ? `It's ${hoursWords(h.hours)}${h.beating ? ", beating," : ""} back to the cove from there` : "She'd be off the cove already";
+  if (h.spare >= 12 && legs.at(-1)?.leg.kind !== "home") return `Master: ${way}, sir. You'd have ${lengthWords(h.spare)} in hand still, and no need to settle them now.`;
   return h.spare < -0.02 ? `Master: ${way}, sir. That's ${lengthWords(-h.spare)} too late.` : `Master: ${way}, sir${h.spare < 0.5 ? ", and not an hour to spare" : `, and that leaves ${lengthWords(h.spare)} over`}.`;
 }
 
-/** An empty plan: the first step, or the next, from the man who has the dividers in his hand. */
+/** An empty plan: the first step, or the next, from the man who has the dividers in his hand; and that one step is enough. */
 export function hintWords(week: Week): string {
   const w = week.weather[week.day - 1]!, free = (["brehat", "saint-quay", "erquy", "frehel"] as const).find((d) => (d !== week.station || !!week.hours!.here) && !reckon(week, [{ kind: "sail", to: d }]).legs[0]!.passage!.beating);
-  const ask = week.log.some((l) => !l.between) ? "Where next, sir?" : "Where are we to go first, sir? Put your finger on any place, and I'll prick off the hours to it.";
+  const ask = week.hours!.at > 8 || week.log.some((l) => !l.between) ? "Where next, sir? One thing at a time will do." : "Where are we to go first, sir? Put your finger on any place, and I'll prick off the hours to it. You need lay off no more than the first thing, for we'll want your orders again when it's done.";
   return `Master: ${ask} With the wind ${compassWords(w.from)} ${free ? `we've a fair passage to ${stationName(free)}` : "it's all to windward"}.`;
 }
 

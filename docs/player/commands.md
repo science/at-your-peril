@@ -1586,8 +1586,8 @@ THE WEEK BEFORE THE PICKUP
 npm start the-week   the days between, by hours (soldiers: help royalists; and help jetty).
 
 You lay off on the chart of the bay what she is to do, leg after leg, and it is carried out as far
-as the next thing that wants you. The hours are reckoned in the wind that blows now. The page has
-the chart, the list of legs, and a strip of all the hours that are left. Or type it:
+as the next thing that wants you: you need lay off no more than that. The hours are reckoned in the
+wind that blows now. The page has the chart, the legs, and a strip of the hours left. Or type it:
   sail to saint-quay        or sail to saint-quay by 3 pm
   look at the landing       from well out, or: from close in. It wants daylight
   wait till dark            the light goes, daylight, the moon is down, the tide serves, 9 pm

@@ -18,8 +18,11 @@ export function theirPlans(h: PlanAt, send: Send, sending: boolean): HTMLElement
   if (!h.theirs?.length) return [];
   const list = el("div", "", "theirs"); list.append(el("h2", "What they would do"));
   for (const t of h.theirs) { const b = button("", `do${t.on ? " on" : ""}`, () => send(t.line), sending); b.setAttribute("aria-pressed", String(!!t.on)); b.append(el("b", t.line), t.words.slice(t.line.length)); list.append(b); }
+  if (h.first) list.append(el("p", h.first, "first"));
   return [list];
 }
+/** The word to carry it out, and under it on the same button how far she goes before she wants his orders again. */
+function carryOut(h: PlanAt, send: Send, sending: boolean): HTMLElement { const b = button("Carry it out.", "do go", () => send("go"), sending); if (h.until) b.append(el("span", h.until, "until")); return b; }
 /** The list of the legs, the way home, and the button that carries it out. */
 export function legList(h: PlanAt, chosen: number | null, send: Send, sending: boolean): HTMLElement[] {
   if (!h.legs.length) return [el("p", h.hint, "hint")];
@@ -34,7 +37,7 @@ export function legList(h: PlanAt, chosen: number | null, send: Send, sending: b
     if (l.mend) li.append(button(l.mend.label, "mend", () => send(l.mend!.line), sending));
     list.append(li);
   }
-  return [list, el("p", h.home.words, h.home.late ? "homeward late" : "homeward"), button("Carry it out.", "do go", () => send("go"), sending)];
+  return [list, el("p", h.home.words, h.home.late ? "homeward late" : "homeward"), carryOut(h, send, sending)];
 }
 /** What may be laid off at the place that is open, under what is known of it. */
 export function placeWords(h: PlanAt, p: ChartPlace, send: Send, sending: boolean, notes: HTMLElement[] = []): HTMLElement[] {

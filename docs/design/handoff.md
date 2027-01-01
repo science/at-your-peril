@@ -33,6 +33,8 @@ it once after the rebase, because where both sides changed the same lines both v
 - **`notesOf(week)`** is what stands now. A later word of the same matter (`id`) has taken the place of the earlier; what holds for an hour or a day only (`only`) is not shown after it.
 - **Old saves:** `council-recover.ts`, called as the career opens its week. It makes the first council again from the seed and accepts a passage only if everything in it is in the count of what was said. Of a second or later council only what is always the same is recovered.
 - **On the page:** `tools/scene/src/week/notes.ts`; `WeekAt.notes` is worked out in `src/cli/week-notes.ts`.
+- **A plan's reasons are noted by the words in which they are said** (`REASONS`, `council-words.ts`). A test fails if the words are altered and the table is not.
+- **The chart says that one thing at a time is enough** (`untilWords` and the rest: `the-weeks-plan-as-built.md`).
 - **Left:** the council's own page does not show the notes while they sit. The terminal does.
 
 ## Jev's re-record before mission 2's playtest (2026-12-31)

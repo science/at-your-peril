@@ -43,6 +43,8 @@ A raid is two fifths less likely to succeed, and has twice the killed and wounde
 
 The week goes by hours. It begins at eight o'clock on the first morning, and ends at six in the evening of the day on which she is wanted off the cove. What you do with the hours between is laid off on the chart of the bay, one leg after another.
 
+**You need not plan the whole week at once.** Lay off the next thing and carry it out. She stops when it is done, you are told what came of it, and she waits for your orders. So you may sail to Bréhat, wait for daylight, look at the landing from well out, and settle what to do there when you have seen it. The hours that are left are yours to lay off when you please: only be back at the cove in time. Under `go`, and on the button, you are told how far she goes before she asks you again.
+
 The chart has six places on it, numbered from west to east: Bréhat, Saint-Quay, Saint-Brieuc, Erquy, Fréhel and Saint-Cast. The hours to each are the master's, in the wind that blows now, from where the plan ends.
 
 **A leg is one of these:**
@@ -120,7 +122,7 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
   and the master wants his ship back.
 - **Each gives his hours:** when she would be off the place, and when the boats would go in. They propose nothing that cannot be done before she is wanted at the cove.
 - **Have their plans pencilled on the chart,** and look at them there before you decide. The council ends, and nothing is settled. Beside the chart is a list of what each of them would do. Press one (or type `mr ashby's plan`) and it is
-  laid off on the chart and the strip, in the place of what was there; press another and it takes that one's place. If you had laid something off yourself it is in the list too, as `my own plan`. `go` settles the one that is on the chart. The list is there until she is under way.
+  laid off on the chart and the strip, in the place of what was there; press another and it takes that one's place. If you had laid something off yourself it is in the list too, as `my own plan`. `go` settles the one that is on the chart, and you may carry out its first part and alter the rest. The list is there until she is under way.
 - **Ask what they say to a plan of your own,** if you have laid one off before they come. They speak of what does not fit in it, and then of what they have against it. You may let it stand.
 - **Settle one,** or say that you have something else in mind, or thank them and settle nothing.
 - **Or say it in your own words,** once the plans have been put: "we'll do as the master says", "look into Dahouët", "how many men

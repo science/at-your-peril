@@ -32,6 +32,7 @@ describe.skipIf(!RUN)("the notes of the council on the chart's page", () => {
   it("has the night that she is wanted before anybody has spoken, and no place marked", async () => {
     await page.goto(/http:\/\/localhost:\d+\/scene\/week\.html/.exec(printed)![0], LONG); await page.waitForSelector("#plan .hint", LONG);
     expect(await text("#notes")).toMatch(/Notes of the week.*wanted at the cove on the night of/); expect(await count("#places .noted")).toBe(0);
+    expect(await text("#plan .hint")).toContain("You need lay off no more than the first thing"); await shot("0-empty");
   }, 120_000);
 
   it("and after a council what was said of each place beside it, with the man's name, and nothing beside one that nobody spoke of", async () => {
@@ -43,6 +44,10 @@ describe.skipIf(!RUN)("the notes of the council on the chart's page", () => {
     const said = await text("#here .notes"); expect(said).toMatch(/What your officers said of it/); expect(said).toMatch(/The landing and the hours.*Mr Penhallow\. .*Rocks for a league round it/); await shot("2-brehat");
     expect(await text("#notes")).toMatch(/Mr Ashby\. .*making a noise/); await page.evaluate(() => document.querySelector("#notes")!.scrollIntoView()); await shot("3-of-the-week");
     await page.click("#places button:has-text('Erquy')", LONG); await page.waitForFunction(() => /Erquy/.test(document.querySelector("#here h2")?.textContent ?? ""), undefined, LONG); expect(await count("#here .notes")).toBe(0);
-    await page.fill("#order input", "notes brehat"); await page.press("#order input", "Enter"); await page.waitForSelector("#here .notes", LONG); expect(errors).toEqual([]);
+    await page.fill("#order input", "notes brehat"); await page.press("#order input", "Enter"); await page.waitForSelector("#here .notes", LONG);
+    // One thing at a time: the button says how far she goes, and the officers' plans that the rest of any may be altered.
+    for (const [n, leg] of ["sail to brehat", "wait till daylight", "look at the landing", "sail to saint-quay"].entries()) { await page.fill("#order input", leg); await page.press("#order input", "Enter"); await page.waitForFunction((k) => document.querySelectorAll("#plan .legs li").length === k, n + 1, LONG); }
+    expect(await text("#plan .do.go")).toMatch(/^Carry it out\.She goes as far as the look at the landing at Bréhat, and then waits for your orders\. You may alter the rest then/); expect(await text("#plan .homeward")).toContain("no need to settle them now"); await page.evaluate(() => document.querySelector("#plan .do.go")!.scrollIntoView({ block: "center" })); await shot("4-one-thing");
+    expect(errors).toEqual([]);
   }, 240_000);
 });

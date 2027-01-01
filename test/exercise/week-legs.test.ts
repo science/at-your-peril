@@ -5,7 +5,7 @@ import { carryOn, sendIn } from "../../src/exercise/week-carry.ts";
 import { reportDay } from "../../src/exercise/week-day.ts";
 import { clockOf, daylight, eightOn, endOf, highOn, nightOn, timeWords, type Leg } from "../../src/exercise/week-hours.ts";
 import { faults, landingTakes, lay, layAims, reckon, rub } from "../../src/exercise/week-legs.ts";
-import { hintWords, whyWords } from "../../src/exercise/week-plan-words.ts";
+import { hintWords, homeWords, untilWords, whyWords } from "../../src/exercise/week-plan-words.ts";
 import { royalistsOf } from "../../src/exercise/royalists.ts";
 import { createWeek, type DayWeather, type Week } from "../../src/exercise/week.ts";
 
@@ -109,6 +109,27 @@ describe("the plan carried out", () => {
     const w = week([], { station: "saint-quay" }); expect(hintWords(w)).toMatch(/Where are we to go first/);
     w.hours!.at = 25; w.log.push({ day: 1, at: 18, until: 25, choice: { kind: "raid", district: "saint-quay", battery: "saint-quay" }, how: "reported", outcome: "destroyed", words: "" });
     expect(hintWords(w)).toMatch(/^Master: Where next, sir\?/); expect(hintWords(w)).not.toMatch(/Saint-Quay/);
+  });
+  it("the hint to an empty plan says that one thing is enough, and that his orders are wanted again when it is done; and shorter at a later stop", () => {
+    const w = week(), first = hintWords(w); expect(first).toContain("You need lay off no more than the first thing, for we'll want your orders again when it's done.");
+    // Off a place with nothing yet done there, it is a later stop already.
+    w.hours!.at = 20; const later = hintWords(w); expect(later).toMatch(/^Master: Where next, sir\? One thing at a time will do\. With the wind /); expect(later.length).toBeLessThan(first.length);
+  });
+  const laid = (legs: Leg[]): Week => { const w = week(); w.hours!.legs = legs; return w; };
+  it("says how far she goes before she wants his orders, as she does go", () => {
+    const LOOK: Leg = { kind: "look", district: "brehat", from: "far" }, there: Leg[] = [{ kind: "sail", to: "brehat" }, { kind: "wait", until: "light" }], said = (...legs: Leg[]) => { const w = laid(legs); return untilWords(w, reckon(w)); };
+    expect(said(...there, LOOK)).toBe("She goes as far as the look at the landing at Bréhat, and then waits for your orders.");
+    expect(said(...there, LOOK, { kind: "sail", to: "erquy" })).toBe("She goes as far as the look at the landing at Bréhat, and then waits for your orders. You may alter the rest then, or let it stand.");
+    expect(said(...there)).toBe("She goes as far as this, and then waits for your orders."); expect(said({ kind: "home" })).toBeUndefined(); expect(said()).toBeUndefined();
+    expect(said({ kind: "sail", to: "saint-quay" }, { kind: "harbour", district: "saint-quay", harbour: "binic" })).toMatch(/^She goes as far as the look into Binic, and then/); expect(said({ kind: "show", district: "frehel" })).toMatch(/^She goes on until she has shown herself off Fréhel, and then/);
+    expect(said(...there, { kind: "land", district: "brehat", battery: "brehat" }, { kind: "home" })).toBe("She goes as far as the landing at Bréhat, and you are asked again before the boats go in. You may alter the rest then, or let it stand.");
+    // And so it is: carried out, it stops at the look, with the rest still laid off.
+    const w = laid([...there, LOOK, { kind: "sail", to: "erquy" }]); expect(carryOn(w, does(w)).why).toBe("told"); expect(w.log.at(-1)!.choice.kind).toBe("beach"); expect(w.hours!.legs).toEqual([{ kind: "sail", to: "erquy" }]);
+  });
+  it("the way home, from a plan that does not go there, leaves the rest of the week open", () => {
+    const said = (...legs: Leg[]) => { const w = laid(legs); return homeWords(w, reckon(w)); };
+    expect(said({ kind: "sail", to: "brehat" })).toMatch(/^Master: It's .* back to the cove from there, sir\. You'd have about \w+ days?.* in hand still, and no need to settle them now\.$/);
+    expect(said({ kind: "sail", to: "brehat" }, { kind: "home" })).toMatch(/and that leaves .* over\.$/);
   });
   it("throws other dice for the second thing done in a day", () => {
     const w = week([EAST], { station: "saint-quay" }); w.hours!.at = clockOf(18.5); lay(w, QUAY); carryOn(w, does(w)); sendIn(w, () => reportDay(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" }));
