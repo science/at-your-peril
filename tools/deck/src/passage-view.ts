@@ -7,7 +7,7 @@ import type { ChartSet } from "../../../src/present/beat-frame.ts";
 import type { Craft, SailingFrame } from "../../../src/present/sailing-frame.ts";
 import { PAPER, SERIF } from "./chart-paper.ts";
 import { dotBox, labelRoom, placeLabel, setWords, type LabelBox, type LatLon } from "./chart.ts";
-import { byWords, hoursWords, layOff, legWords, linesFor, milesWords, nameFor, type Laid, type Passage, type PassageLine } from "./passage.ts";
+import { byWords, hoursWords, landWords, layOff, legWords, linesFor, milesWords, nameFor, type Laid, type Passage, type PassageLine } from "./passage.ts";
 
 /** So many at most stand side by side. */
 const SIDE_BY_SIDE = 3;
@@ -54,7 +54,13 @@ export class PassageDesk {
 
   private craftFor(id: string): Craft | null { return this.sailing?.craft.find((c) => c.id === id) ?? null; }
   private craft(): Craft | null { return this.craftFor(this.chosen) ?? this.sailing?.craft[0] ?? null; }
-  laid(p: Passage): Laid | null { const c = this.craftFor(p.craft); return c && this.sailing ? layOff(p, c, this.sailing.wind) : null; }
+  /** A passage as its vessel would sail it now: worked out again only when it, or she, or the wind has changed, since the sheet is drawn at every move of the pointer. */
+  laid(p: Passage): Laid | null {
+    const c = this.craftFor(p.craft); if (!c || !this.sailing) return null;
+    const by = JSON.stringify([c, this.sailing.wind]), was = this.worked.get(p); if (was?.by === by) return was.laid;
+    const laid = layOff(p, c, this.sailing.wind); this.worked.set(p, { by, laid }); return laid;
+  }
+  private readonly worked = new WeakMap<Passage, { by: string; laid: Laid }>();
 
   /** A click: the next point; on the last point again, the end of it. `name`: what stands there, if the chart names it. */
   click(at: LatLon, other: boolean, again: boolean, name: string | null): void {
@@ -98,7 +104,7 @@ export class PassageDesk {
     if (!to) return "";
     const all = layOff({ points: [...h.points, to], other: [...h.other, other] }, c, s.wind), last = this.last!, leg = all.legs.at(-1);
     if (!leg || (to.lat === last.lat && to.lon === last.lon)) return leg ? `Click again to end it here\n${milesWords(all.sailed)}, ${hoursWords(all.hours)}` : "Click the next place it goes by";
-    return [...legWords(leg), ...(all.legs.length > 1 ? [`In all ${milesWords(all.sailed)}, ${hoursWords(all.hours)}`] : []), setWords(this.drift)].join("\n");
+    return [...legWords(leg), ...(all.legs.length > 1 ? [`In all ${milesWords(all.sailed)}, ${hoursWords(all.hours)}`] : []), ...overLand(all), setWords(this.drift)].join("\n");
   }
 
   /** Every passage on the sheet, each in a line of its own with its name once, by its end; and the one in hand as far as the pointer. `placed`: the words there already; `within`: the sheet, as much as he sees of it. */
@@ -145,7 +151,7 @@ export class PassageDesk {
     document.body.classList.toggle("at-passages", shown);
     const away = button("✕", "Put the passages away, and have your orders here again", () => { this.ticked = []; this.laidDown(); this.show(); });
     away.className = "away";
-    this.listed.replaceChildren(away, el("h4", "Passages"), ...(this.open ? this.tool() : []), ...this.list.map((p) => this.row(p)), ...(this.list.length ? [el("p", "Set and drift are not counted, nor the way lost in going about. Tick two or three to set them side by side.", "note")] : []));
+    this.listed.replaceChildren(away, el("h4", "Passages"), ...(this.open ? this.tool() : []), ...this.list.map((p) => this.row(p)), ...(this.list.length && !comparing ? [el("p", "Set and drift are not counted, nor the way lost in going about. Tick two or three to set them side by side.", "note")] : []));
     this.compare(comparing ? two : []);
   }
 
@@ -171,7 +177,7 @@ export class PassageDesk {
     name.className = "name"; name.value = p.name; name.maxLength = 40; name.title = "Its name: write another over it";
     name.addEventListener("change", () => { const n = name.value.trim(); if (n) { this.list = this.list.map((x) => (x.id === p.id ? { ...x, name: n } : x)); this.changed(this.list); } });
     head.append(tick, swatch(linesFor(this.list).get(p.id)!), name, button("✕", "Rub it out (Ctrl+Z to have it again)", () => this.rubOut(p.id)));
-    box.append(head, el("div", `${p.of}${this.craftFor(p.craft)?.hurt ? ", hurt" : ""}: ${l ? totals(l) : "nothing is known of her sailing now"}`));
+    box.append(head, el("div", `${p.of}${this.craftFor(p.craft)?.hurt ? ", hurt" : ""}: ${l ? totals(l) : "nothing is known of her sailing now"}`), ...(l ? overLand(l).map((w) => el("div", w, "land")) : []));
     return box;
   }
 
@@ -179,22 +185,24 @@ export class PassageDesk {
     const s = this.sailing, lines = linesFor(this.list);
     this.beside.hidden = two.length < 2 || !s;
     if (this.beside.hidden || !s) { this.beside.replaceChildren(); return; }
-    const columns = el("div", undefined, "columns");
+    const columns = el("div", undefined, "columns"), her = new Set(two.map((p) => p.craft)).size === 1 ? this.craftFor(two[0]!.craft) : null;
     for (const p of two) {
       const col = el("section"), c = this.craftFor(p.craft), l = this.laid(p);
       col.append(swatch(lines.get(p.id)!), el("h4", p.name), el("div", cap(p.of)));
       if (c && l) {
-        col.append(el("b", hoursWords(l.hours)), el("div", `${milesWords(l.sailed)} sailed${l.about ? `, ${milesWords(l.miles)} on the chart` : ""}`), el("div", l.about ? `goes about ${l.about === 1 ? "once" : l.about === 2 ? "twice" : `${l.about} times`}` : "no need to tack"));
+        col.append(el("b", hoursWords(l.hours)), el("div", `${milesWords(l.sailed)} sailed${l.about ? `, ${milesWords(l.miles)} on the chart` : ""}`), el("div", l.about ? `goes about ${l.about === 1 ? "once" : l.about === 2 ? "twice" : `${l.about} times`}` : "no need to tack"), ...overLand(l).map((w) => el("div", w, "land")));
         const legs = el("ol");
         for (const leg of l.legs) { const li = el("li"), [first, ...rest] = legWords(leg); li.append(first!); for (const w of rest) li.append(el("div", w, "board")); legs.append(li); }
-        col.append(legs, el("p", byWords(c, s), "note"));
+        col.append(legs, ...(her ? [] : [el("p", byWords(c, s), "note")]));
       } else col.append(el("p", "Nothing is known of her sailing now.", "note"));
       columns.append(col);
     }
-    this.beside.replaceChildren(columns, el("p", `${setWords(this.drift)}. Nor is the way lost in going about. The wind is taken to hold at ${compassName(s.wind.from)}.`, "note"));
+    this.beside.replaceChildren(columns, el("p", `${her ? `${byWords(her, s)}. ` : ""}${setWords(this.drift)}. Nor is the way lost in going about. The wind is taken to hold at ${compassName(s.wind.from)}.`, "note"));
   }
 }
 
+/** That it crosses the land, if it does: a line by itself. */
+const overLand = (l: Laid): string[] => { const w = landWords(l); return w ? [cap(w)] : []; };
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 /** A passage in a line: "104 miles, 1 day 9 hours, one tack". */
 function totals(l: Laid): string { return `${milesWords(l.sailed)}, ${hoursWords(l.hours)}${l.about ? `, ${l.about} tack${l.about > 1 ? "s" : ""}` : ""}`; }

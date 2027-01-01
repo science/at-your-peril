@@ -113,7 +113,7 @@ it with the rest: one small bar more on the page, and the page opens on the same
    more it stays, and you decide.
 2. **All five sheets are in the book in every level that has one,** as in a real one.
 3. **The passage's hours are by the master's knowledge of her,** and not by her speed this minute. The older tools keep to your ruling.
-4. **No board is longer than thirty miles,** some five or six hours. Laid in two boards alone, a long beat from Jersey to Plymouth ran ashore in Devon. Since the way lost in going about isn't counted, more boards take no longer.
+4. **No board is longer than thirty miles,** some five or six hours. Laid in two boards alone, a long beat from Jersey to Plymouth ran ashore in Devon. Near the land they are shorter still (see "As built"). Since the way lost in going about isn't counted, more boards take no longer.
 5. **Another vessel's figures may be wrong** when the officers have misjudged her.
 
 ## As built (2026-12-31)
@@ -126,6 +126,7 @@ B1 to B7 are built. How it differs from the plan:
 - **No level yet tells him of a vessel that he has not seen.** The place for it is made (`World.toldOf`), and tested. Level 3 is to fill it.
 - **A kind the game has no class for** goes by the nearest it has: a ship-sloop by our brig-sloop, a merchant brig by the gun-brig. A corvette goes by the French brig-corvette. For a two-decker the officers give no figures, and she is not in the box.
 - **The hurt ship's figures** go by the canvas lost: her speed by the square root of what is left. It is an estimate, and no ship has been sailed to check it.
-- **A passage takes no account of the land,** and neither do its boards. He sees where they go.
+- **A passage that crosses the land says so** (2027-01-01), in the list, in the comparison and by the pointer: "Crosses the land by Guernsey". It is a fact about the line he ruled, and no advice. It goes by the land as the wide sheets have it, the closest sheet that holds each stretch of the line. Rocks and drying sands are not counted, nor the last two and a half miles into a port, which stands on the land's edge. Land too small for a sheet to show truly is let go.
+- **Boards are cut shorter by themselves where a longer one would strike the land.** Two boards become four over the same stretch, and so on, until they clear it or the longer is down to about three miles. Where there is room they stay long. Where the straight line itself lies over the land, no cutting clears it, and the passage says so.
 - **Each passage has a line of its own** (2027-01-01): dashed, dotted or both by turns, in a grey pencil or a brown one, with its name once by its end. Six can be told apart; past that the lines are used again.
 - **She is called by her own name.** That is the *Pelican* in the first command, the career and the week. The raid and the pilotage trial played by name are the *Albatross*'s, as their opening words say, and so is the box there.

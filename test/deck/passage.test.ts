@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { craftOf, type Craft } from "../../src/present/sailing-frame.ts";
-import { hoursWords, layOff, legWords, speedAt, linesFor, nameFor, type Passage } from "../../tools/deck/src/passage.ts";
+import { hoursWords, layOff, legWords, speedAt, landWords, linesFor, nameFor, type Passage } from "../../tools/deck/src/passage.ts";
 
 const FIGHT = { lat: 48.45, lon: -6 }, PLYMOUTH = { lat: 50.33, lon: -4.15 }, FALMOUTH = { lat: 50.12, lon: -5.03 }, HELIER = { lat: 49.16, lon: -2.14 }, PORTSMOUTH = { lat: 50.68, lon: -1.1 };
 const world = createFirstCommand(1), pelican = craftOf(world, { kn: 16 })[0]!;
@@ -39,7 +39,7 @@ describe("a leg she cannot lie", () => {
     expect(l.about).toBe(1);
   });
   it("a long one is beaten up in many boards, none over thirty miles, so that she keeps by the line; the hours are the same", () => {
-    const far = layOff({ points: [a, { lat: 50.5, lon: -4 }], other: [] }, c, { from: 0 }).legs[0]!;
+    const far = layOff({ points: [a, { lat: 50.5, lon: -4 }], other: [] }, c, { from: 0 }, () => []).legs[0]!;
     expect(far.boards.length).toBe(10);
     for (const x of far.boards) expect(x.miles).toBeLessThan(30);
     far.boards.slice(1).forEach((x, i) => { expect(x.from).toEqual(far.boards[i]!.to); expect(x.tack).not.toBe(far.boards[i]!.tack); });
@@ -84,5 +84,41 @@ describe("each passage has a line of its own, on the sheet and in the list", () 
     expect(lines(["2", "3"])).toEqual([two, three]);
     const [first, seventh] = lines(["1", "7"]);
     expect(first).toEqual(one); expect(seventh).not.toEqual(one);
+  });
+});
+
+describe("a passage that crosses the land", () => {
+  const south = { from: 180 }, c: Craft = { id: "ship", name: "Pelican", lies: 65, made: 70, speeds: [[65, 6], [90, 8], [180, 7]] }, at = (lat: number, lon: number) => ({ lat, lon }), HELIER = at(49.18, -2.115), PLYMOUTH = at(50.365, -4.14);
+  const laid = (wind: { from: number }, ...points: { lat: number; lon: number }[]) => layOff({ points, other: [] }, c, wind);
+  it("a straight leg over an island says so, by the nearest name; one that goes by it does not", () => {
+    expect(landWords(laid(south, at(49.3, -3), at(49.58, -2.2)))).toBe("crosses the land by Guernsey");
+    expect(landWords(laid(south, at(49.6, -3), at(49.8, -2.3)))).toBeNull();
+  });
+  it("to a port and from it is no crossing, though the port is on the land", () => {
+    expect(landWords(laid(south, at(49, -2.4), HELIER))).toBeNull();
+    expect(landWords(laid(south, at(49.9, -4.2), PLYMOUTH))).toBeNull();
+    expect(landWords(laid(south, at(50.1, -3.3), at(50.345, -3.57)))).toBeNull();
+  });
+  it("each place once, in the order she comes to them; far from any name, its latitude", () => {
+    expect(landWords(laid(south, at(49.3, -3), at(49.58, -2.2), at(49.3, -3)))).toBe("crosses the land by Guernsey");
+    expect(landWords(laid(south, at(48.4, -5.6), at(48.5, -2.4)))).toMatch(/^crosses the land (by|in) /);
+    expect(landWords(laid(south, at(50.9, -5.2), at(50.9, -3.8)))).toMatch(/50° 54' N/);
+  });
+  it("where a full board would strike the land, the boards are cut shorter there, and none of them strikes it", () => {
+    const wind = { from: 292.5 }, from = at(49.45, -2.95), SOUND = at(50.27, -4.16), whole = layOff({ points: [from, SOUND], other: [] }, c, wind, () => []), cut = laid(wind, from, SOUND);
+    expect(whole.about).toBeGreaterThan(0);
+    expect(cut.about).toBeGreaterThan(whole.about);
+    expect(landWords(cut)).toBeNull();
+    expect(cut.hours).toBeCloseTo(whole.hours, 1); expect(cut.sailed).toBeCloseTo(whole.sailed, 0);
+    expect(cut.legs[0]!.boards.at(-1)!.to).toEqual(SOUND);
+    cut.legs[0]!.boards.slice(1).forEach((b, i) => expect(b.from).toEqual(cut.legs[0]!.boards[i]!.to));
+    // Where there is room they are as long as before.
+    expect(Math.max(...cut.legs[0]!.boards.map((b) => b.miles))).toBeGreaterThan(10);
+  });
+  it("straight for Plymouth itself the line goes over the land beside the Sound, and no more of it than that is left", () => {
+    expect(landWords(laid({ from: 292.5 }, at(49.45, -2.95), PLYMOUTH))).toBe("crosses the land by Plymouth");
+  });
+  it("where the line itself lies over the land no cutting clears it, and it says so", () => {
+    expect(landWords(laid({ from: 90 }, at(49.4, -2), at(49.45, -1)))).toMatch(/^crosses the land /);
   });
 });

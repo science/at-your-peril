@@ -1861,10 +1861,11 @@ Your lines, your waypoints and the pencil are on every sheet, and every tool wor
 
 Passage, among the tools, lays off a way from place to place. Click where it begins, then each place
 it goes by; Enter ends it. Backspace takes back the last place, and Esc lets it go. A leg that she
-cannot lie is laid in boards, over land or sea; Shift lays them the other way round. It goes into a
-list with its miles and its hours, which lies where your orders were till you take another tool or
-press its cross. Each is drawn in a line of its own. Tick two or three to see them side by side.
-Nobody says which to take.
+cannot lie is laid in boards, cut short where longer ones would strike the land; Shift lays them the
+other way round. A passage that crosses the land says so, and where: click a place between to clear
+it. It goes into a list with its miles and its hours, which lies where your orders were till you
+take another tool or press its cross. Each is drawn in a line of its own. Tick two or three to see
+them side by side. Nobody says which to take.
 
 The hours go by the master's table of her, in the wind on your chart, and not by her speed this
 minute. Set and drift are shown and not counted. Hurt aloft, she is reckoned slower. A passage can

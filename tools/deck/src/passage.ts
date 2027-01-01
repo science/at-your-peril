@@ -5,11 +5,12 @@
 import { compassName } from "../../../src/core/angles.ts";
 import type { Craft, SailingFrame } from "../../../src/present/sailing-frame.ts";
 import { advance, offset, sailing, type LatLon, type PageSheet } from "./chart.ts";
+import { byName, landOn, type Crossed } from "./shores.ts";
 import { beatTo, type Tack } from "./tacks.ts";
 
 /** As he keeps it: where it goes, whose it is, and on which legs he would go about the other way round. */
 export interface Passage { id: string; name: string; craft: string; /** Her name, for when she is no longer among those he can ask for. */ of: string; points: LatLon[]; other: boolean[] }
-export interface PassageBoard { tack: Tack | null; bearing: number; miles: number; hours: number; from: LatLon; to: LatLon }
+export interface PassageBoard { tack: Tack | null; bearing: number; miles: number; hours: number; from: LatLon; to: LatLon; /** Where it lies over the land (shores.ts). */ land: Crossed[] }
 export interface PassageLeg { bearing: number; miles: number; /** Sailed, with the boards. */ sailed: number; hours: number; boards: PassageBoard[] }
 export interface Laid { legs: PassageLeg[]; miles: number; sailed: number; hours: number; /** How many times she goes about. */ about: number }
 
@@ -18,6 +19,10 @@ const GLOBE: PageSheet = { south: 48, north: 51, west: -7, east: 0, mercator: tr
 const METRES = 1852;
 /** No board is longer than this (miles): some five or six hours of it, by which she keeps within reach of the line. Shorter ones would take as long, since the way lost in stays is not counted. */
 const BOARD_MOST = 30;
+/** Nor is the longer of two boards cut shorter than this to keep them off the land (miles). */
+const BOARD_LEAST = 3;
+/** Where a straight course crosses the land. */
+export type LandOn = typeof landOn;
 const off = (a: number, b: number) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
 
 /** Her speed at an angle from the wind (kn), between the figures on either side. */
@@ -40,29 +45,47 @@ function heads(c: Craft, track: number): number {
 }
 
 /** One leg as she would sail it. */
-function legOf(c: Craft, wind: number, a: LatLon, b: LatLon, other: boolean): PassageLeg {
+function legOf(c: Craft, wind: number, a: LatLon, b: LatLon, other: boolean, land: LandOn): PassageLeg {
   const straight = sailing(GLOBE, a, b), angle = off(straight.bearing, wind);
   if (angle >= c.made - 1e-6) {
     const kn = speedAt(c, heads(c, angle)), hours = kn > 0 ? straight.miles / kn : Infinity;
-    return { bearing: straight.bearing, miles: straight.miles, sailed: straight.miles, hours, boards: [{ tack: null, bearing: straight.bearing, miles: straight.miles, hours, from: a, to: b }] };
+    return { bearing: straight.bearing, miles: straight.miles, sailed: straight.miles, hours, boards: [{ tack: null, bearing: straight.bearing, miles: straight.miles, hours, from: a, to: b, land: land(a, b, straight.miles, true, true) }] };
   }
-  const o = offset(GLOBE, a, b), kn = speedAt(c, c.lies), beat = { wind, made: c.made, kn: Math.max(kn, 0.01), tack: "starboard" as const }, whole = beatTo(beat, { x: o.e * METRES, y: o.n * METRES }).ways[0]!;
-  const times = Math.ceil(Math.max(...whole.map((w) => w.miles)) / BOARD_MOST), ways = beatTo(beat, { x: (o.e * METRES) / times, y: (o.n * METRES) / times }).ways;
+  const o = offset(GLOBE, a, b), kn = speedAt(c, c.lies), beat = { wind, made: c.made, kn: Math.max(kn, 0.01), tack: "starboard" as const };
+  const pair = (d: { e: number; n: number }) => beatTo(beat, { x: d.e * METRES, y: d.n * METRES }).ways;
   // The longer board first, unless he would have it the other way.
-  const way = [...ways].sort((x, y) => y[0]!.miles - x[0]!.miles)[other ? 1 : 0]!;
+  const first = [...pair(o)].sort((x, y) => y[0]!.miles - x[0]!.miles)[other ? 1 : 0]!, times = Math.ceil(Math.max(...first.map((w) => w.miles)) / BOARD_MOST);
+  const crossed = (l: readonly PassageBoard[]) => l.reduce((n, x) => n + x.land.reduce((m, y) => m + y.miles, 0), 0);
+  /** So much of the way in two boards; in four and more, each shorter, where a longer one would strike the land. */
+  const part = (from: LatLon, to: LatLon): PassageBoard[] => {
+    const d = offset(GLOBE, from, to), ways = pair(d), way = ways.find((w) => w[0]!.tack === first[0]!.tack) ?? ways[0];
+    // So little of it that she lies it straight, by a hair.
+    if (!way) { const s = sailing(GLOBE, from, to); return [{ tack: first[0]!.tack, bearing: s.bearing, miles: s.miles, hours: kn > 0 ? s.miles / kn : Infinity, from, to, land: land(from, to, s.miles, from === a, to === b) }]; }
+    const turn = advance(GLOBE, from, { e: way[0]!.to.x / METRES, n: way[0]!.to.y / METRES });
+    const two = way.map((w, i): PassageBoard => { const p = i ? turn : from, q = i ? to : turn; return { tack: w.tack, bearing: w.bearing, miles: w.miles, hours: kn > 0 ? w.minutes / 60 : Infinity, from: p, to: q, land: land(p, q, w.miles, p === a, q === b) }; });
+    if (!crossed(two) || Math.max(...way.map((w) => w.miles)) < 2 * BOARD_LEAST) return two;
+    const half = advance(GLOBE, from, { e: d.e / 2, n: d.n / 2 }), four = [...part(from, half), ...part(half, to)];
+    // Worth going about so much oftener only for half a mile of land at each time: where the line itself lies over the land no cutting helps.
+    return crossed(two) - crossed(four) >= (four.length - two.length) / 2 || !crossed(four) ? four : two;
+  };
   const boards: PassageBoard[] = [];
   for (let k = 0, from = a; k < times; k++) {
-    const turn = advance(GLOBE, from, { e: way[0]!.to.x / METRES, n: way[0]!.to.y / METRES }), end = k === times - 1 ? b : advance(GLOBE, a, { e: (o.e * (k + 1)) / times, n: (o.n * (k + 1)) / times });
-    way.forEach((w, i) => boards.push({ tack: w.tack, bearing: w.bearing, miles: w.miles, hours: kn > 0 ? w.minutes / 60 : Infinity, from: i ? turn : from, to: i ? end : turn }));
-    from = end;
+    const to = k === times - 1 ? b : advance(GLOBE, a, { e: (o.e * (k + 1)) / times, n: (o.n * (k + 1)) / times });
+    boards.push(...part(from, to)); from = to;
   }
   return { bearing: straight.bearing, miles: straight.miles, sailed: boards.reduce((n, x) => n + x.miles, 0), hours: boards.reduce((n, x) => n + x.hours, 0), boards };
 }
 
-export function layOff(p: Pick<Passage, "points" | "other">, c: Craft, wind: { from: number }): Laid {
-  const legs = p.points.slice(1).flatMap((b, i) => { const a = p.points[i]!; return sailing(GLOBE, a, b).miles < 0.02 ? [] : [legOf(c, wind.from, a, b, !!p.other[i])]; });
+export function layOff(p: Pick<Passage, "points" | "other">, c: Craft, wind: { from: number }, land: LandOn = landOn): Laid {
+  const legs = p.points.slice(1).flatMap((b, i) => { const a = p.points[i]!; return sailing(GLOBE, a, b).miles < 0.02 ? [] : [legOf(c, wind.from, a, b, !!p.other[i], land)]; });
   const sum = (f: (l: PassageLeg) => number) => legs.reduce((n, l) => n + f(l), 0);
   return { legs, miles: sum((l) => l.miles), sailed: sum((l) => l.sailed), hours: sum((l) => l.hours), about: sum((l) => Math.max(0, l.boards.length - 1)) };
+}
+
+/** That it crosses the land, and where, each place once; null when it is all by water. A fact about the line as he laid it. */
+export function landWords(l: Laid): string | null {
+  const by = [...new Set(l.legs.flatMap((leg) => leg.boards.flatMap((b) => b.land.map(byName))))];
+  return by.length ? `crosses the land ${by.slice(0, 3).join(", ")}${by.length > 3 ? " and farther on" : ""}` : null;
 }
 
 /** A new passage's name, numbered where there is one of that name already. */
@@ -104,8 +127,8 @@ export const milesWords = (m: number): string => `${m < 10 ? Math.round(m * 10) 
 /** A leg in words: "ENE, 104 miles, 16 hours", or its boards, those on each tack together. */
 export function legWords(l: PassageLeg): string[] {
   if (l.boards.length === 1) return [`${compassName(l.bearing)}, ${milesWords(l.miles)}, ${hoursWords(l.hours)}`];
-  const n = l.boards.length, [one, two] = [l.boards[0]!, l.boards[1]!];
-  return [`${compassName(l.bearing)}, ${milesWords(l.miles)}, which she cannot lie${n > 2 ? `, in ${n} boards` : ""}:`, ...[one, two].map((b) => `${b.tack} tack, ${compassName(b.bearing)}, ${milesWords((b.miles * n) / 2)}, ${hoursWords((b.hours * n) / 2)}`)];
+  const n = l.boards.length, both = [l.boards[0]!, ...l.boards.filter((b) => b.tack !== l.boards[0]!.tack).slice(0, 1)].map((b) => { const on = l.boards.filter((x) => x.tack === b.tack), sum = (f: (x: PassageBoard) => number) => on.reduce((t, x) => t + f(x), 0); return { ...b, miles: sum((x) => x.miles), hours: sum((x) => x.hours) }; });
+  return [`${compassName(l.bearing)}, ${milesWords(l.miles)}, which she cannot lie${n > 2 ? `, in ${n} boards` : ""}:`, ...both.map((b) => `${b.tack} tack, ${compassName(b.bearing)}, ${milesWords(b.miles)}, ${hoursWords(b.hours)}`)];
 }
 
 /** What its hours go by, to stand under it. */

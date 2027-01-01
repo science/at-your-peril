@@ -117,6 +117,7 @@ body:not(.at-chart) #chart-book, body:not(.at-chart) #chart-index { display: non
 #chart-passages button.away { float: right; margin: 0; }
 #chart-passages select { max-width: 260px; }
 #chart-passages .passage { margin: 0 0 6px; padding: 4px 0 0; border-top: 1px solid #b9a77a; }
+#chart-passages .land { font-style: italic; }
 #chart-passages .head { display: flex; align-items: center; gap: 4px; }
 #chart-passages .line { flex: none; display: block; }
 #chart-passages .name { flex: 1; min-width: 0; padding: 1px 4px; font: bold 13px Georgia, serif; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 3px; }
