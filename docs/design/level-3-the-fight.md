@@ -68,19 +68,21 @@ That is what Mr Ashby had been advising in words all along, so his offer is not 
 
 **The frigate.** With no fight she hears nothing. A chase to the southward brings her in sight between 7.50 and 8.44.
 
-**The fight,** in the three mornings of eight when there was one from the old place, with fifty soldiers aboard. To be taken again. How long it took, our seamen and soldiers down, and how far off the frigate was when it was settled:
+**The two ways to fight her** (2027-01-01, her own class, fifty soldiers aboard). Twenty mornings, each fought both ways from the place where she was brought to action (`scripts/picket.ts --do order --fight`, and with `--board`). They were chosen before any fight was seen: of the first twenty-four, the twenty in which the script's captain had held her. Both ships are fought by the coded captains. Nothing was tuned. The middle figure of twenty is given, and then the least and the most.
 
-- **Lying off with the guns:** 23 minutes, 26 seamen, 10.0 miles. 12 minutes, 29 seamen, 9.2 miles. 25 minutes, 21 seamen, 9.2 miles. She struck each time.
-- **Running in to board:** 4 minutes, 19 soldiers, 12.4 miles. 12 minutes, 22 seamen and 2 soldiers, 11.5 miles. In the third the *Pelican* herself was taken, four minutes after the action began.
+- **Lying off with the guns:** won 20 of 20. 35 minutes (18 to 58). Our killed and wounded 24 (3 to 81). The frigate 6.9 miles off when it was settled (0.3 to 11.9).
+- **Running in to board:** won 19 of 20, and in the other the *Pelican* was taken. 27 minutes (11 to 173). Our killed and wounded 56 (13 to 100). The frigate 6.0 miles off (0 to 11.7).
 
-**Lying off or running in.** The earlier measure of forty fights (`boarding-while-fighting.md`) had the guns alone taking about an hour. That does not hold for this meeting: they took 12 to 25 minutes. Running in was the quicker here too, and it is the one way in which the ship was lost. Three fights each way cannot say more.
+Morning by morning, running in was the quicker in 11 of 20, which is no better than chance. It was the cheaper in men in 4 of 20. So here **running in is not the quicker to be relied on, and it costs about twice the men.** Five of those fights went beyond an hour, and none of the others did. She was carried over the rail in only two of the nineteen: in the other seventeen she struck. The same forty had been fought once before the last mend to "intercept", and said the same: 31 minutes and 16 men lying off, 24 minutes and 47 men running in.
 
-**Sailing off with her.** In four of the five fights that we won, the prize was got away, in two of them before the frigate was ever seen. In the fifth the script's captain had not got clear by two in the afternoon, when it stops.
+This goes against what was measured in `boarding-while-fighting.md` and is said in `mission-3-plan.md`, that running straight in is quicker and costs fewer men. Those fights were begun in another level (`hand-to-hand`), and not from a chase. What makes the difference has not been looked for.
+
+**Sailing off with her.** After the twenty fights lying off, the script's captain got clear with the prize in 13; after the twenty running in, in 9. The *Pelican* was herself taken in 3 and in 8, every time with the frigate come up by then. Once the frigate took the prize back. What a player would do may be better or worse.
 
 ## What does not work as hoped
 
 1. **A captain who only lies hove to stops her in three mornings of eight.** It was wanted that he should not. Her own rule brings it about: with a brig lying in her road, every course is near enough to be cut off, so she takes the quickest, which goes close by him.
-2. **The frigate is a threat more than a danger.** She was nine miles off or more when each fight was settled.
+2. **The frigate is a danger to the slow.** She is six or seven miles off when most fights are settled, and up with them in a few.
 3. **The choice to let her by costs nothing that the player can see** in the level alone. So the ending says what came of it: the soldiers landed at Plymouth, and some days later what the corvette had been looking out for. Then the morning is offered again, with no score and no scolding.
 4. **Nobody can say that her signal has been answered** until the frigate is seen.
 
@@ -93,7 +95,7 @@ Her captain has not been tuned to be caught, nor her class weakened. There is no
 
 ## Played from the page
 
-Three mornings were played from the deck page alone, each to its ending on paper (`test/deck/e2e-picket.test.ts`, 2027-01-01), against the stand-in for her class. **The two with a fight were picked:** they are mornings on which she can be stopped, and on most she cannot. They show that the level can be played through, and not how often she is taken.
+Three mornings were played from the deck page alone, each to its ending on paper (`test/deck/e2e-picket.test.ts`, 2027-01-01), first against the stand-in for her class, and again with her own. **The two with a fight were picked:** they are mornings on which she can be stopped. They show that the level can be played through, and not how often she is taken.
 
 - **Straight in to board:** up with her at 7.38, and she struck after forty-eight minutes. Ours at 8.35, with the frigate ten miles off, and away with her. Three killed and twelve wounded.
 - **Lying off with the guns:** she struck after seventy minutes. Ours at 9.01, and the frigate gave up at 10.38. Four killed and sixteen wounded.
