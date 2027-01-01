@@ -96,6 +96,10 @@ export interface StationTarget { id: string; x: number; y: number; heading: numb
 export interface StationTask extends StationOrder {
   /** She is coming up from astern of us, and he lets her come (her-up.ts). */
   herUp?: HerUp;
+  /** And has said so, of this order. */
+  herUpTold?: true;
+  /** And it is over, for this order: she has been up with us. */
+  herUpOver?: true;
   /** Lost to sight (in fog), and said so: he keeps station on where she would be by her last course and speed. */
   lostTold?: boolean;
   target: StationTarget;

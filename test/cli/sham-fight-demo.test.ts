@@ -1,7 +1,7 @@
 /**
  * The sham fight, played through the REPL as a player would type it (docs/design/gunnery.md, demo
  * script; D11): the Port Admiral's orders and the second lieutenant's rumour; beat to quarters; cross
- * the start, and the Circe fills and comes on; keep station on her beam; run out; "Starboard guns bear,
+ * the start, and the Circe fills and comes on; keep station on her beam, and the master lets her come up astern of us; run out; "Starboard guns bear,
  * sir", and fire as they bear; the umpires' reports both ways; the master's word when she would rake us, answered
  * yes the once that he asks, and after that "turn away from the fire" when he says she rakes us; she is ruled beaten and strikes; the master's remark against
  * par; beat the retreat and every ruling is lifted.
@@ -31,7 +31,9 @@ describe("the sham fight, played through the REPL", () => {
     // seeds of the twelve, against seven just before.
     // Seed 8 since the master asks of her rake once (T261, 2026-12-28): of seeds 1 to 9 this script wins six inside the hour, against seven
     // when he asked each time. Seed 1 took 55 minutes and takes 64; seed 8 takes 43 either way, and has both the question and the order.
-    const s = createSession(SCENARIOS["sham-fight"]!.create(8));
+    // Seed 11 since the master lets her come up astern (let-her-up.ts, 2027-01-01): at seed 8 she then lay across our stern or bow the once that he asks of it, and never again. Here she
+    // comes up astern, and there are both the question and the order, in 49 minutes. Of seeds 1 to 24 this script wins every one, against twenty-two without it.
+    const s = createSession(SCENARIOS["sham-fight"]!.create(11));
     const w = s.clock.world, ex = w.exercise!, circe = w.ships[1]!;
     if (ex.kind !== "engage") throw new Error("a sham fight");
     const log: string[] = [];
@@ -66,6 +68,7 @@ describe("the sham fight, played through the REPL", () => {
       if (said.some((l) => /rak(e|ing) us.*(?:Shall we alter course|just say so)/.test(l))) say(s, "yes", log);
       else if (said.some((l) => /Master: The Circe .*rak(e|ing) us/.test(l))) say(s, "turn away from the fire", log);
     }
+    expect(log.filter((l) => /Master: She's coming up astern of us, sir\./.test(l))).toHaveLength(1);
     expect(has(log, /^> yes$/)).toBe(true); // she tried to rake us (captain-by-the-labels.md)
     expect(has(log, /^> turn away from the fire$/)).toBe(true); // and again, when he only says it
     expect(has(log, /Umpire: I make it \w+ shot through the Circe's side/)).toBe(true);

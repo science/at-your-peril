@@ -36,6 +36,10 @@ export interface AlongsideTask {
   kind: "alongside";
   /** She is coming up from astern of us, and he lets her come (her-up.ts). */
   herUp?: HerUp;
+  /** And has said so, of this order. */
+  herUpTold?: true;
+  /** And it is over, for this order: she has been up with us. */
+  herUpOver?: true;
   /** The vessel's id: the world refreshes her place each step. */
   vessel: string;
   /** The vessel as she is now: position, heading, speed through the water (m/s), half her beam (m). */

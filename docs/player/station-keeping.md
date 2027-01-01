@@ -359,8 +359,10 @@ go on as before.
 holds when you order her closed, kept on our beam, or laid aboard. If she will be up with us within
 twenty minutes, he takes her course, eases sail to go a little slower than she does, and keeps to
 the side of her track we are on: "She's coming up astern of us, sir. I'll take her course, at six
-knots, and let her come up on our larboard side." When she is nearly abreast, or turns off, he goes
-on with what you ordered. He does not turn back to meet her, which would show her our bows and send
+knots, and let her come up on our larboard side." He says it once for an
+order. When she is nearly abreast, or puts her helm over to cross our stern, he goes on with what
+you ordered, and within reach of her guns he does not begin it again. A ship ahead of us, or
+crossing us on our beam, is not coming up astern, and he works to her as he always did. He does not turn back to meet her, which would show her our bows and send
 the two ships past each other at the speed of both.
 
 ## Working against a ship
