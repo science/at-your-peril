@@ -52,7 +52,9 @@ describe.skipIf(!RUN)("the week by hours on the chart's page", () => {
     // A page of the scene is turned until what he would say is there to be pressed, and then until he is back at the chart.
     const turned = (w: string | null) => page.evaluate((w) => {
       const seen = (e: HTMLElement | null) => !!e && !(e as HTMLButtonElement).disabled && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }), all = [...document.querySelectorAll<HTMLElement>("#choices button")].filter(seen), it = w ? all.find((b) => b.textContent!.includes(w)) : undefined;
-      if (it) { it.click(); return true; } const on = ["#begin", "#on"].map((q) => document.querySelector<HTMLElement>(q)).find(seen); on?.click(); return false;
+      if (it) { it.click(); return true; } const on = ["#begin", "#on"].map((q) => document.querySelector<HTMLElement>(q)).find(seen);
+      // What is told goes on by a click on the picture, and not by itself (the user, 2026-12-31).
+      (on ?? document.querySelector<HTMLElement>("#room"))?.click(); return false;
     }, w).catch(() => false);
     const until = async (done: () => Promise<boolean>, what: string) => { for (const by = Date.now() + 90_000; !(await done()); await page.waitForTimeout(150)) if (Date.now() > by) throw new Error(`never came: ${what}`); };
     for (const words of ["What would you have me do?", "on the chart for me"]) { await until(() => turned(words), words); await shot(`4-${words.slice(0, 7).trim().replace(" ", "-")}`); }
