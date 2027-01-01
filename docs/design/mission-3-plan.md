@@ -478,3 +478,5 @@ Sixteen, none made yet. The older storyboard's pictures of the masthead, the adm
 **Invented:** the errand, the *Hermine* and her captain, her orders, the place where the seven ships were at daybreak, and the two days of north wind.
 
 **Estimates of mine:** what a hurt ship can do; how many of the hurt soldiers mend; how long boarding takes; the hours ashore at Jersey; and when the frigate comes up. That last is by a simple reckoning of speeds and courses, not by the game's ships sailing.
+
+The opening and the fight, measured and built as a level by itself: `level-3-the-fight.md`.
