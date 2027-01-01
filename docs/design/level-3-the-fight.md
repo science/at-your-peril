@@ -41,7 +41,7 @@ Taken again on 2027-01-01, with her own class (`BRIG_CORVETTE`), and with her ca
 
 **Lying off or running in.** The earlier measure of forty fights (`boarding-while-fighting.md`) had the guns alone taking about an hour. That does not hold for this meeting: they took 12 to 25 minutes. Running in was the quicker here too, and it is the one way in which the ship was lost. Three fights each way cannot say more.
 
-**Sailing off with her.** In four of the five fights that we won, the prize was got away, in one of them before the frigate was ever seen. In the fifth the script's captain had not got clear by two in the afternoon, when it stops.
+**Sailing off with her.** In four of the five fights that we won, the prize was got away, in two of them before the frigate was ever seen. In the fifth the script's captain had not got clear by two in the afternoon, when it stops.
 
 ## What does not work as hoped
 
@@ -58,7 +58,7 @@ Her captain has not been tuned to be caught. What might be changed, for the user
 
 ## Mended on the way, for every level
 
-- **Intercepting a ship** (`src/orders/chase.ts`). The master reckoned where they would meet by the speed he could make toward where she *was*. With her to windward and coming down, he said that she was drawing ahead or could not be met. He now reckons by the speed he can make to the meeting place. Before the watch has her course, he holds his tack and does not go about for where she lies. And when she is a little too fast to be met, he steers for where he would come nearest to her. In the same eight mornings he came as near as before or nearer in all of them: 5 to 10 cables became 0.2 to 7.
+- **Intercepting a ship** (`src/orders/chase.ts`). The master reckoned where they would meet by the speed he could make toward where she *was*. With her to windward and coming down, he said that she was drawing ahead or could not be met. He now reckons by the speed he can make to the meeting place. Before the watch has her course, he holds his tack and does not go about for where she lies. And when she is a little too fast to be met, he steers for where he would come nearest to her. The last of the three was measured by itself over the same eight mornings: he came nearer in seven and as near in the eighth, by one to four and a half cables.
 - **"The Hermine as she looks, sir"** was said of a ship whose name nobody had read. She is now called what our people know her as.
 
 ## The morning, minute by minute

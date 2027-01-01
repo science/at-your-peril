@@ -46,6 +46,10 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - **The passages' panel** (`passage-view.ts`) lies over the aims and orders, by the class `at-passages` on the page's body: nothing of it may lie over a sheet. `linesFor` (`passage.ts`) gives each passage its own stroke and pencil.
 - **Kept** with the day, as his ruled lines are (`passages` in `viz-server.ts` and `kept-day.ts`).
 - **Browser test:** `./scripts/test.sh deck e2e-chart-book`.
+- **The opening, 2027-01-01:** they find each other in the dark at five past seven and after, two miles and a half apart, by the light alone (`HERS`, `START` in `picket-level.ts`). Her flags go up when it is light enough to read them (`READS_LUX`). The frigate stands off and on at her place while she waits; before, she sailed off it at five miles an hour. The master does not ask to make sail till somebody is seen (`officers.ts`, `stopped`).
+- **Intercepting, mended for every level** (`src/orders/chase.ts`, `nearestTo`, `chaseLeg`): the meeting is reckoned by the speed he can make to the meeting place; his tack is held till the watch has her course; too fast to be met, she is steered for where he comes nearest to her. `./scripts/test.sh golden check` showed no other scenario changed.
+- **A clock that starts at nought:** `createCaptain`'s `nextLook`, and those of convoys, coasters and the patrol, are 0. A level that began before zero had captains asleep till eight o'clock, and its first measures were false. When several games agree too well, look for a clock.
+- `npx tsx scripts/picket.ts --do order|hunt|guard|meet|let --fight [--board] --soldiers 50 --trace` measures it, and says in its head what each captain does. If its captain is wounded the script's order for the boat is not carried out, and the prize is not taken.
 
 ## The captain's course, and the sail set in the pool (T310, 2026-12-31)
 

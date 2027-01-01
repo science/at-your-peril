@@ -1,5 +1,7 @@
 # "Make for" a ship, and "intercept" (ticket T3)
 
+**Changed 2027-01-01** (`level-3-the-fight.md`, "Mended on the way"): the meeting place is reckoned by the speed our ship can make toward that place, and no longer by `interceptTime` at the speed she makes toward where the quarry is now (model 7 below). Until the watch has a course for a ship to windward, the master holds his tack. With no meeting place, he steers for where he would come nearest to her.
+
 **Status:** built 2026-12-11 (see "As built" at the end). The user's go-ahead in the evening run of 2026-12-10 ("this is a very useful command
 that is needed both for the ship and to signal to other ships"). Ticket T3 in `roadmap.md` is the
 brief. Questions for the user: `docs/review/evening-questions.md`, "Make for and intercept".

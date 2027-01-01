@@ -535,7 +535,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const inAction = atQuarters(world);
   // Nor laid aback to stop her, nor with every sail spilled by order: she is slowed on purpose.
   // Nor waiting to let go an anchor as soon as its cable is bent, or for a slipped cable's end (T247): sail made would carry her off it.
-  const stopped = !!ours(world).stopping || !!aimAbout(world, ANCHORS) || tackleOf(ours(world)).some((a) => a.work?.kind === "recover") || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
+  // Nor jogging under short sail till it is light, with nobody seen yet (picket.ts).
+  const stopped = (!!world.picket && !knownOf(ours(world), world.picket.her)) || !!ours(world).stopping || !!aimAbout(world, ANCHORS) || tackleOf(ours(world)).some((a) => a.work?.kind === "recover") || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning")
     || !!world.kept?.some((a) => a.want === "alongside"); // recalled, and not yet answering (T247): more sail would take us from her
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).

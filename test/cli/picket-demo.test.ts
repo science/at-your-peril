@@ -26,6 +26,13 @@ describe("the corvette at daybreak, played", () => {
     expect(orders.length).toBeGreaterThanOrEqual(3);
     for (const o of orders) { const t = fresh(); for (let i = 0; i < 12 && !t.clock.world.picket!.watch?.told.signal; i++) say(t, "next"); const r = flat(say(t, o)); expect(NOT_READ.test(r) ? `${o}: ${r}` : "").toBe(""); }
   });
+  it("jogging under short sail for daylight, the master does not ask to make sail before anybody is seen", () => {
+    for (const seed of [2, 4]) {
+      const s = createSession(picketLevel(seed), { scenario: "picket", seed, autoPause: "normal" }); let all = "";
+      for (let i = 0; i < 12 && !/A sail, sir|Sail ho/.test(all); i++) all += flat(say(s, "next"));
+      expect(all).toMatch(/A sail, sir|Sail ho/); expect(all).not.toMatch(/Shall I make sail/);
+    }
+  });
   it("she running by within long gunshot, he advises the chase guns at her rigging, in orders that are read", () => {
     const s = fresh(), w = s.clock.world; for (let i = 0; i < 12 && !w.picket!.watch?.told.signal; i++) say(s, "next");
     const me = w.ships[0]!.ship, her = w.ships[1]!.ship, a = ((me.heading - 10) * Math.PI) / 180;
