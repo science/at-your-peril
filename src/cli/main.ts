@@ -165,13 +165,14 @@ async function main(argv: string[]): Promise<void> {
   /** The scene in paintings that the career has open, for its page, served with the game's own. */
   const scene = sceneHandler({ dir: SCENE_DIR, at: () => sceneNow(), ended: () => (week ? week.sat ?? null : flow ? bookEnded(flow) : null), say: (what) => fromPage(String(what), "from the scene's page", "scene"),
     rooms: { at: () => roomNow(), ended: () => (flow ? roomEnded(flow) : null), say: (line) => fromPage(line, roomNow()?.room === "inn" ? "from the inn's page" : "from the letter's page", "scene") },
-    week: { at: () => chartNow(), say: (line) => fromPage(line, "from the chart"), coast: () => chartCoastOf(loadCoast()) }, where: () => (toRead ? DECK : placeNow()) });
+    week: { at: () => chartNow(), say: (line) => fromPage(line, "from the chart"), coast: () => chartCoastOf(loadCoast()), passages: { at: () => weekNow()?.passages ?? [], keep: (list) => { const w = weekNow(); if (w) w.passages = list; } } }, where: () => (toRead ? DECK : placeNow()) });
   /** The scene that is open: the career's; or the officers' council, in the career's week or the week played by itself (T227). */
   const sceneNow = () => (week ? councilAt(week) : flow ? bookOpen(flow) : null);
   /** The letter after the first command, or the talk at the inn (P5). */
   const roomNow = () => (!week && flow ? roomOpen(flow) : null);
   /** The chart of the bay, when a morning of the week is open: the career's week, or the week played by itself. */
   const chartNow = () => (week ? weekOpen(week) : flow ? chartOpen(flow) : null);
+  const weekNow = () => (week ?? (flow?.stage.kind === "week" ? flow.stage.flow : null))?.week ?? null;
   /** The page that he should be at (all-on-the-page.md, P4); the deck's too for a scene whose page is not built. */
   const placeNow = (): string => (level || !existsSync(join(SCENE_DIR, "scene.html")) ? DECK : sceneNow() ? SCENE : chartNow() ? CHART : roomNow() ? (roomNow()!.room === "inn" ? INN : LETTER) : DECK);
   /** Whether what was told last is still to be read before he goes on: the deck lays it before him. */

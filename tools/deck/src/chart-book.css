@@ -1,0 +1,43 @@
+/* The chart book and what is laid off in it (docs/design/the-chart-book.md), for the deck page and for the chart of the bay (tools/scene/week.html). Each gives --ink, --paper and --brass. */
+/* The chart book (the-chart-book.md): the bar that turns it, under the tools, and its index. */
+#chart-book { position: absolute; z-index: 1; top: 46px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; align-items: center; padding: 2px 4px; background: var(--paper); color: var(--ink); border: 1px solid var(--brass); border-radius: 4px; font: italic 13px Georgia, serif; white-space: nowrap; }
+#chart-book[hidden], #chart-index[hidden] { display: none; }
+body:not(.at-chart) #chart-book, body:not(.at-chart) #chart-index { display: none; }
+#chart-book button { margin: 0; padding: 1px 9px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
+#chart-book button.on { background: var(--ink); color: var(--paper); }
+#chart-book button:disabled { opacity: 0.4; cursor: default; }
+#chart-book span { padding: 0 6px; }
+#chart-index { position: absolute; inset: 0; box-sizing: border-box; padding: 86px 24px 80px 374px; overflow-y: auto; background: #efe4c4; color: var(--ink); font: 14px/1.35 Georgia, serif; }
+#chart-index .cards { display: flex; flex-wrap: wrap; gap: 18px; }
+#chart-index .card { width: 250px; margin: 0; padding: 8px; text-align: left; font: inherit; color: inherit; background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
+#chart-index .card:hover { border-color: var(--ink); }
+#chart-index .card canvas { display: block; width: 234px; height: 170px; margin: 0 0 6px; }
+#chart-index .card b { display: block; }
+#chart-index .card i { color: #8a2b1a; }
+/* His passages, in the place of his aims and orders while he has them in hand, so that no sheet lies under them: the list, and under it two or three side by side. */
+#chart-passages { position: absolute; left: 10px; top: 44px; width: 340px; max-height: calc(100vh - 140px); overflow-y: auto; padding: 8px 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--brass); border-radius: 4px; font: 13px/1.35 Georgia, serif; }
+#chart-passages[hidden], #chart-compare[hidden], body:not(.at-chart) #chart-passages, body.at-passages #chart-orders { display: none; }
+#chart-passages h4 { margin: 2px 0 4px; font-size: 14px; }
+#chart-passages .note { margin: 4px 0; font-size: 12px; font-style: italic; color: #5a544a; }
+#chart-passages select, #chart-passages button { margin: 0 4px 4px 0; padding: 1px 7px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
+#chart-passages button.away { float: right; margin: 0; }
+#chart-passages select { max-width: 260px; }
+#chart-passages .passage { margin: 0 0 6px; padding: 4px 0 0; border-top: 1px solid #b9a77a; }
+#chart-passages .land { font-style: italic; }
+#chart-passages .head { display: flex; align-items: center; gap: 4px; }
+#chart-passages .line { flex: none; display: block; }
+#chart-passages .name { flex: 1; min-width: 0; padding: 1px 4px; font: bold 13px Georgia, serif; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 3px; }
+#chart-passages .name:hover, #chart-passages .name:focus { background: #f6efd9; border-color: #b9a77a; }
+#chart-compare { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--brass); font-size: 12.5px; }
+#chart-compare .columns { display: flex; gap: 8px; }
+#chart-compare section { flex: 1; min-width: 0; }
+#chart-compare section + section { padding-left: 8px; border-left: 1px solid #b9a77a; }
+#chart-compare b { display: block; margin: 2px 0; font-size: 16px; }
+#chart-compare ol { margin: 4px 0; padding-left: 1.3em; }
+#chart-compare .board { font-size: 12px; }
+#chart-readout { white-space: pre; position: absolute; padding: 2px 7px; background: var(--paper); color: var(--ink); border: 1px solid var(--brass); border-radius: 3px; font: italic 13px Georgia, serif; pointer-events: none; }
+#chart-readout[hidden] { display: none; }
+#chart-name { position: absolute; display: flex; gap: 6px; align-items: center; padding: 4px 7px; background: var(--paper); color: var(--ink); border: 1px solid var(--brass); border-radius: 3px; font: 13px Georgia, serif; }
+#chart-name[hidden], #chart-name button[hidden] { display: none; }
+#chart-name input { width: 130px; padding: 2px 5px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; }
+#chart-name button { padding: 2px 8px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }

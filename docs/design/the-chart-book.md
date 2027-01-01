@@ -116,13 +116,17 @@ it with the rest: one small bar more on the page, and the page opens on the same
 4. **No board is longer than thirty miles,** some five or six hours. Laid in two boards alone, a long beat from Jersey to Plymouth ran ashore in Devon. Near the land they are shorter still (see "As built"). Since the way lost in going about isn't counted, more boards take no longer.
 5. **Another vessel's figures may be wrong** when the officers have misjudged her.
 
+6. **The passages laid off at the chart of the bay stay there,** and those of a day at sea stay with the day. I would leave it so until you miss one.
+7. **A passage's hours and the plan's are not quite the same** at the chart of the bay. The plan keeps the master's round figures, by which the week is run and its difficulty was set. To make them one would alter the week.
+
 ## As built (2026-12-31)
 
 B1 to B7 are built. How it differs from the plan:
 
 - **Level 1 is moved** to 48° 57' N 4° 6' W. Two fights were played at both places, one with real damage: every word said and every figure of the game was the same, but for the latitude and the longitude. One thing to know: a day of level 1 left half-way before this, in which he had marked a waypoint by its latitude and longitude, has that mark in the wrong place when it is taken up again.
 - **Level 1's close chart is still open sea.** The coast is on the sheets behind it.
-- **The levels with a book** are those laid at a place of their own: the first command, mission 2's levels on the deck page, and the prototypes on the French coast. The chart of the bay on the week's mornings (`/scene/week.html`) is a page of its own, and has no book. The trials, the lessons and the levels put nowhere in particular have none.
+- **The levels with a book** are those laid at a place of their own: the first command, mission 2's levels on the deck page, and the prototypes on the French coast. The trials, the lessons and the levels put nowhere in particular have none.
+- **The chart of the bay on the week's mornings has the book too** (2027-01-01). It is the same index and the same sheets, drawn by the cabin's own chart page. The chart of the bay, with the plan by hours, is the book's first page and is drawn as it was: another page lies over it, and the plan is not touched. The tools there are Move, Passage and Fit. The passages go by the day's wind and the master's table of her, and only for our own ship. They are kept with the week, in the career's save when that is next written. They are not carried to the cabin's chart on a day that is played, nor back.
 - **No level yet tells him of a vessel that he has not seen.** The place for it is made (`World.toldOf`), and tested. Level 3 is to fill it.
 - **A kind the game has no class for** goes by the nearest it has: a ship-sloop by our brig-sloop, a merchant brig by the gun-brig. A corvette goes by the French brig-corvette. For a two-decker the officers give no figures, and she is not in the box.
 - **The hurt ship's figures** go by the canvas lost: her speed by the square root of what is left. It is an estimate, and no ship has been sailed to check it.

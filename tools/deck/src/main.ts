@@ -1958,13 +1958,7 @@ function wireInput(): void {
       return;
     }
     // At the chart, Page Up and Page Down turn the chart book and Alt+I opens its index (the-chart-book.md).
-    if (chartPage.bound && document.body.classList.contains("at-chart")) {
-      // A passage in hand, while the order line is empty: ended, its last place taken back, or let go.
-      const hand = chartPage.passages.laying && !typing && { Enter: () => chartPage.passages.done(), Backspace: () => chartPage.passages.takeBack(), Escape: () => chartPage.passages.letGo() }[e.key];
-      if (hand) { e.preventDefault(); hand(); return; }
-      if (e.key === "PageUp" || e.key === "PageDown") { e.preventDefault(); chartPage.turn(e.key === "PageDown" ? 1 : -1); return; }
-      if (e.altKey && e.code === "KeyI") { e.preventDefault(); chartPage.open(chartPage.page === "index" ? "close" : "index"); return; }
-    }
+    if (document.body.classList.contains("at-chart") && chartPage.key(e, typing)) return;
     // Crossing the deck: Alt with W, A, S, D; the number pad's 8, 4, 5, 6 with the order line empty;
     // Page Up and Page Down in turn (stations.ts). Not while he is below.
     const to = e.key === "PageUp" || e.key === "PageDown"

@@ -21,7 +21,7 @@ describe("the chart's page, served by the game", () => {
   const serve = async (flow: () => WeekFlow | null) => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-week-")); writeFileSync(join(dir, "scene.html"), "<p>scene</p>"); writeFileSync(join(dir, "week.html"), "<p>week</p>");
     const at = () => { const f = flow(); return f && weekOpen(f); };
-    const handle = sceneHandler({ dir, at: () => null, say: async () => {}, week: { at, say: async (line) => { weekLine(flow()!, line); }, coast: () => COAST } });
+    const handle = sceneHandler({ dir, at: () => null, say: async () => {}, week: { at, say: async (line) => { weekLine(flow()!, line); }, coast: () => COAST, passages: { at: () => flow()!.week.passages ?? [], keep: (list) => { flow()!.week.passages = list; } } } });
     http = createServer((req, res) => { if (!handle(req, res)) res.writeHead(404).end("elsewhere"); });
     await new Promise<void>((ok) => http!.listen(0, "127.0.0.1", ok));
     return `http://127.0.0.1:${(http.address() as AddressInfo).port}/scene`;
@@ -34,6 +34,24 @@ describe("the chart's page, served by the game", () => {
     expect(await (await fetch(`${url}/`)).text()).toBe("<p>week</p>");
     expect(await (await fetch(`${url}/week/coast`)).json()).toEqual(COAST);
     expect(await (await fetch(`${url}/week/at`)).json()).toMatchObject({ key: "1", chart: { day: 1 } });
+  });
+
+  it("says where she is and how she sails in the day's wind, for the passages laid off in the book behind it", async () => {
+    const flow = week(), { sea, chart } = weekOpen(flow)!;
+    expect(sea.here).toEqual(chart.ship.at);
+    expect(sea.sailing).toMatchObject({ wind: { from: 270, kn: 14, when: null }, craft: [{ id: "ship", name: "Pelican", lies: 67.5 }] });
+    expect(sea.sailing.craft[0]!.speeds.at(-1)![0]).toBe(180);
+  });
+
+  it("keeps his passages with the week, and touches nothing of the chart as it stands", async () => {
+    const flow = week(), url = await serve(() => flow), passage = { id: "1", name: "To Gorey", craft: "ship", of: "Pelican", points: [{ lat: 48.8, lon: -2.6 }, { lat: 49.2, lon: -2.02 }], other: [false] };
+    const before = await (await fetch(`${url}/week/at`)).text(), put = (passages: unknown) => fetch(`${url}/week/passages`, { method: "POST", body: JSON.stringify({ passages }) });
+    expect((await put([passage])).status).toBe(200);
+    expect(await (await fetch(`${url}/week/passages`)).json()).toEqual([passage]);
+    expect(JSON.parse(JSON.stringify(flow.week)).passages).toEqual([passage]);
+    expect(await (await fetch(`${url}/week/at`)).text()).toBe(before);
+    for (const bad of ["x", [{ ...passage, points: [] }], null]) expect((await put(bad)).status).toBe(400);
+    expect(flow.week.passages).toEqual([passage]);
   });
 
   it("takes a thing pressed as if it were typed, and hands back the next morning", async () => {

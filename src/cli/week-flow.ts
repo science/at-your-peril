@@ -13,7 +13,11 @@
 import { beatenAt } from "../exercise/week-reckless.ts";
 import { replyOffline } from "../command/replies.ts";
 import { numberWords } from "../core/words.ts";
-import { beaufortName } from "../weather/beaufort.ts";
+import type { LatLon } from "../core/geo.ts";
+import { whereNow } from "../exercise/week-legs.ts";
+import { sailingOf, type SailingFrame } from "../present/sailing-frame.ts";
+import { SHIP_CLASSES } from "../ship/classes/index.ts";
+import { beaufortName, forceToKnots } from "../weather/beaufort.ts";
 import { wrap } from "../exercise/intro.ts";
 import { place } from "../coast/places.ts";
 import { coveOf, districtOf, type DistrictId } from "../exercise/week-bay.ts";
@@ -274,15 +278,27 @@ export interface WeekAt {
   /** What was settled, on the chart: the place it is done at, if at one, and the thing as it is offered there. */
   plan?: { at?: DistrictId; as: string };
   says: string[];
+  /** For the book of wider charts behind this one (the-chart-book.md): where she is, and what a passage laid off in it goes by. */
+  sea: { here: LatLon; sailing: SailingFrame };
   /** In a week that goes by hours (T290): the plan, its strip of hours and its line on the chart. */
   hours?: PlanAt;
   /** And he may send a line of his own, which is on no list. */
   typed?: true;
 }
 
-/** The chart as it lies open; null when the week is over. */
+/** The chart as it lies open, and what the book of charts behind it goes by; null when the week is over. */
 export function weekOpen(flow: WeekFlow): WeekAt | null {
-  const { week } = flow; if (week.hours) return planOpen(flow);
+  const at = flow.week.hours ? planOpen(flow) : morningOpen(flow);
+  return at && { ...at, sea: seaOf(flow, at.chart) };
+}
+/** Where she is, and how she sails in the wind of the day (the-chart-book.md). */
+function seaOf(flow: WeekFlow, chart: WeekChart): WeekAt["sea"] {
+  const ship = flow.career?.ship, cls = SHIP_CLASSES.find((c) => c.id === (ship?.cls ?? "albatross"))!;
+  return { here: flow.week.hours ? whereNow(flow.week) : chart.ship.at, sailing: sailingOf(cls, ship?.name ?? "Pelican", { from: chart.wind.from, kn: forceToKnots(chart.wind.force) }) };
+}
+/** One of a week that goes by days. */
+function morningOpen(flow: WeekFlow): Omit<WeekAt, "sea"> | null {
+  const { week } = flow;
   if (week.day > weekDays(week) || flow.play) return null;
   const chart = weekChart(week), question = questionOf(flow), now = settledToday(week), more = councilThings(week).map((t) => t.label), sitting = !!flow.sitting || !!flow.boats, news = week.log.filter((l) => l.day >= newsFrom(week));
   return {

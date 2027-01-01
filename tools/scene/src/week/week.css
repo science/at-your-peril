@@ -1,7 +1,8 @@
 /* The chart of the whole bay (docs/design/the-council.md, C1): the sheet on the table, and beside it what is said of it. */
+@import "../../../deck/src/chart-book.css";
 @font-face { font-family: Fell; src: url("/fonts/IMFeENrm28P.ttf"); }
 @font-face { font-family: Fell; font-style: italic; src: url("/fonts/IMFeENit28P.ttf"); }
-:root { --beside: clamp(340px, 31vw, 520px); }
+:root { --beside: clamp(340px, 31vw, 520px); --ink: #1c1610; --paper: #ece2c8; --brass: #d8b45a; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1c130c; color: #e9dcc2; font: clamp(16px, 9px + .55vw, 24px)/1.38 Fell, Georgia, serif; }
 #sheet { position: fixed; left: 14px; top: 14px; width: calc(100vw - var(--beside) - 28px); height: calc(100vh - 28px); box-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
@@ -87,3 +88,16 @@ kbd { display: inline-block; width: 1.5rem; text-indent: 0; font: inherit; font-
 #order input { width: 100%; padding: .3rem .5rem; font: inherit; color: #f3e6ca; background: rgba(0, 0, 0, .25); border: 1px solid rgba(233, 220, 194, .28); }
 #order input:focus-visible { outline: 1px solid #c9843a; }
 .reply { margin-top: .3rem; font-style: italic; }
+
+/* The book of charts behind this one (the-chart-book.md): its bar stands in the margin over the sheet's head, a page of it lies over the sheet and the strip, and his passages over the plan while he has them in hand. */
+#chart-book { position: fixed; z-index: 2; top: 3px; left: calc((100vw - var(--beside)) / 2); }
+#wide { display: none; position: fixed; z-index: 1; left: 14px; top: 14px; width: calc(100vw - var(--beside) - 28px); height: calc(100vh - 28px); background: #efe4c4; box-shadow: 0 2px 18px rgba(0, 0, 0, .6); overflow: hidden; }
+.at-book #wide { display: block; }
+#chart { display: block; width: 100%; height: 100%; }
+#chart-tools { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; }
+#chart-tools button { padding: 2px 9px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; }
+#chart-tools button.on { background: var(--ink); color: var(--paper); }
+#chart-index { padding: 62px 24px 24px; }
+#chart-passages { position: fixed; z-index: 1; left: auto; right: 0; top: 0; width: calc(var(--beside) - 8px); max-height: 100vh; }
+body:not(.at-book) #chart-passages { display: none; }
+.at-book.at-passages #table { visibility: hidden; }

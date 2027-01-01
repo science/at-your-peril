@@ -10,7 +10,7 @@ import { landingEnded } from "../../src/exercise/service.ts";
 import { estimateWeatherliness } from "../../src/orders/orders.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
-import { craftOf, LIES, SAILS_AS } from "../../src/present/sailing-frame.ts";
+import { craftOf, LIES, SAILS_AS, sailingOf } from "../../src/present/sailing-frame.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
 import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
@@ -29,6 +29,14 @@ describe("our own ship, by her table", () => {
     expect(c.speeds[0]![0]).toBe(c.lies);
     expect(c.speeds.at(-1)![0]).toBe(180);
     expect(speed(c, 112.5)).toBeGreaterThan(speed(c, c.lies));
+  });
+
+  it("is the same at the chart of the bay, where there is no world to ask of her", () => {
+    const w = raidLevel(1), me = ours(w);
+    const there = sailingOf(me.cls, me.ship.name, WIND), c = craftOf(w, WIND)[0]!;
+    expect(there).toEqual({ wind: { ...WIND, when: null }, craft: [{ ...c, made: expect.any(Number) as number }] });
+    // What she makes good is measured in each level's own wind, and here by her table.
+    expect(Math.abs(there.craft[0]!.made - c.made)).toBeLessThan(1.5);
   });
 
   it("hurt aloft she is slower on every point and lies half a point farther off, and the list may say so", () => {

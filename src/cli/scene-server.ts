@@ -10,6 +10,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import type { Book, Said } from "../exercise/lightbox.ts";
 import { LONGEST } from "../exercise/own-words.ts";
+import { passagesIn, type KeptPassage } from "../exercise/kept-passages.ts";
 import type { ChartCoast } from "../present/chart-coast.ts";
 import { CHART, SCENE, WHERE } from "../present/place.ts";
 import { roomLine, type RoomAt } from "./rooms.ts";
@@ -67,13 +68,17 @@ export interface WeekOptions {
   say: (line: string) => Promise<void>;
   /** What the captain's chart prints of the bay: asked for once by a page, and worked out once. */
   coast: () => ChartCoast;
+  /** The passages he has laid off in the book behind it (the-chart-book.md), and to keep them as a page has them now. */
+  passages?: { at: () => readonly KeptPassage[]; keep: (list: KeptPassage[]) => void };
 }
 
 /** What a page has sent, whatever it is. */
-interface Sent { n?: unknown; after?: unknown; line?: unknown; words?: unknown; book?: unknown }
+interface Sent { passages?: unknown; n?: unknown; after?: unknown; line?: unknown; words?: unknown; book?: unknown }
 function read(body: string): Sent { try { return (JSON.parse(body) as Sent | null) ?? {}; } catch { return {}; } }
 /** The longest thing a page has to send: what the captain says, in any letters, and a little about it. */
 const MOST = 6 * LONGEST + 200;
+/** And for his passages, every one of them each time. */
+const MOST_LAID = 200_000;
 
 /** Answers what is asked for under /scene/; false for anything else, which is somebody else's to answer. */
 export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: ServerResponse) => boolean {
@@ -116,9 +121,9 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
     const then = o.rooms!.at();
     json(res, 200, then?.room === now.room ? then : o.rooms!.ended());
   };
-  const posted = (req: IncomingMessage, res: ServerResponse, taken: (body: string, res: ServerResponse) => Promise<void>): void => {
+  const posted = (req: IncomingMessage, res: ServerResponse, taken: (body: string, res: ServerResponse) => Promise<void>, most = MOST): void => {
     let body = "";
-    req.setEncoding("utf8"); req.on("data", (d: string) => { if (body.length <= MOST) body += d; });
+    req.setEncoding("utf8"); req.on("data", (d: string) => { if (body.length <= most) body += d; });
     req.on("end", () => { last = last.then(() => taken(body, res)).catch(() => { if (!res.headersSent) json(res, 500, { error: "that could not be taken" }); }); });
   };
   let coast: ChartCoast | null = null;
@@ -137,6 +142,13 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
       if (path === "/scene/week") { res.writeHead(301, { location: "/scene/week.html" }).end(); return true; }
       if (path === "/scene/week/at") { json(res, 200, o.week.at()); return true; }
       if (path === "/scene/week/coast") { json(res, 200, (coast ??= o.week.coast())); return true; }
+      // They are no part of the week, and the chart as it stands is not asked after: nothing laid off on it is touched.
+      const laid = o.week.passages;
+      if (laid && path === "/scene/week/passages") {
+        if (req.method !== "POST") { json(res, 200, laid.at()); return true; }
+        posted(req, res, async (body, r) => { const list = passagesIn(read(body).passages); if (!list) return json(r, 400, { error: "not passages" }); laid.keep(list); json(r, 200, {}); }, MOST_LAID);
+        return true;
+      }
       if (path === "/scene/week/say" && req.method === "POST") { posted(req, res, takeWeek); return true; }
     }
     if (!existsSync(join(o.dir, "scene.html"))) { res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("The page is not built: run npm run scene:build, then load this page again."); return true; }

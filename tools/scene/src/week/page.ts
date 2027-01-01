@@ -11,6 +11,7 @@ import { keepInTab, keptInTab } from "../../../deck/src/kept.ts";
 import { wordsFor } from "../../../deck/src/site.ts";
 import { keyed, legList, lettered, offer, orderLine, placeWords as planPlace, theirPlans } from "./plan.ts";
 import { notesAsked, notesOfPlace, notesOfWeek } from "./notes.ts";
+import { WeekBook } from "./book.ts";
 import { Sheet } from "./sheet.ts";
 import { HourStrip } from "./strip.ts";
 import { choiceWords, openedAt, stampOf, thingsBeside } from "./words.ts";
@@ -20,6 +21,9 @@ function el(tag: string, words = "", cls = ""): HTMLElement { const e = document
 const AWAY = `The chart is put away. ${wordsFor("The game goes on from the deck", "Load this page again, and the game will go on")}.`;
 
 let at: WeekAt | null = null, shown = "", chosen: string | null = null, sending = false;
+/** The wider charts behind this one (the-chart-book.md); and whether he was last at the words beside the chart. */
+const book = new WeekBook(() => { sheet.draw(); strip.draw(); }); let reading = false;
+addEventListener("pointerdown", (e) => { reading = $("table").contains(e.target as Node); });
 const sheet = new Sheet($("sheet") as HTMLCanvasElement, (id) => choose(id));
 /** In a week by hours (T290): the leg that is pointed at, on the strip or in the list, and the line that he types in, which is kept while everything about it is drawn again. */
 let leg: number | null = null;
@@ -85,6 +89,7 @@ function placeWords(p: ChartPlace): HTMLElement[] {
 }
 
 function draw(): void {
+  book.show(at);
   if (!at) {
     for (const id of ["told", "plan", "places", "here", "apart", "own", "notes"]) $(id).replaceChildren(); $("strip").classList.add("away");
     const deck = el("a", "Go on deck.") as HTMLAnchorElement; deck.href = deckAt();
@@ -131,6 +136,7 @@ function drawHours(now: WeekAt): void {
   sheet.show(chart, chosen, h, now.notes); strip.show(h.strip, leg);
 }
 addEventListener("keydown", (e) => {
+  if (at && book.key(e, reading)) return;
   if (!at?.hours || sending || (e.target as HTMLElement).tagName === "INPUT") { if (e.key === "Escape") (e.target as HTMLElement).blur(); return; }
   const k = keyed(at, chosen, e); if (!k) return; e.preventDefault();
   if ("line" in k) void send(k.line); else if ("place" in k) choose(k.place); else if ("type" in k) (own.firstElementChild as HTMLElement).focus(); else if (chosen) choose(chosen);
@@ -138,11 +144,12 @@ addEventListener("keydown", (e) => {
 
 async function open(): Promise<void> {
   ($("in-words") as HTMLAnchorElement).href = deckAt(true);
-  const coast = await fetch("week/coast"); if (coast.ok) sheet.coast = (await coast.json()) as ChartCoast;
+  const coast = await fetch("week/coast"); if (coast.ok) { sheet.coast = (await coast.json()) as ChartCoast; book.coast = sheet.coast; }
+  await book.load();
   await document.fonts.ready;
   told((await asked()) ?? null); if (!at) draw();
   setInterval(() => void (async () => { if (sending) return; const now = await asked(); if (!sending && now !== undefined) told(now); })(), 1500);
 }
 addEventListener("resize", () => { sheet.draw(); strip.draw(); });
 open().catch((e: unknown) => { $("notice").textContent = `It will not open: ${String(e)}`; console.error(e); });
-Object.assign(window, { week: { sheet, strip, get at() { return at; } } });
+Object.assign(window, { week: { sheet, strip, book, get at() { return at; } } });

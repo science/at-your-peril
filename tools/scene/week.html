@@ -6,9 +6,23 @@
 <title>At Your Peril: the chart of the bay</title>
 <link rel="stylesheet" href="./src/week/week.css">
 </head>
-<body>
+<body class="at-chart">
 <canvas id="sheet" aria-label="The chart of the bay of Saint-Brieuc"></canvas>
 <canvas id="strip" aria-label="The hours that are left, with the plan upon them"></canvas>
+<div id="chart-book" hidden><button type="button" data-turn="-1" title="The page before (Page Up)">‹</button><button type="button" data-turn="0" title="The book's index (Alt+I)">Index</button><button type="button" data-turn="1" title="The next page (Page Down)">›</button><span></span></div>
+<div id="wide">
+  <canvas id="chart" aria-label="A sheet of the book of charts"></canvas>
+  <div id="chart-orders" hidden></div>
+  <div id="chart-tools">
+    <button data-tool="move" class="on" title="Drag to move the sheet, and turn the wheel to bring it nearer">Move</button>
+    <button data-tool="passage" title="A passage from place to place, on any sheet, with its miles and its hours in today's wind: click where it begins and each place it goes by; Enter ends it. Shift: the boards the other way round">Passage</button>
+    <button data-action="fit" title="The whole sheet in view">Fit</button>
+  </div>
+  <div id="chart-index" hidden></div>
+  <div id="chart-readout" hidden></div>
+  <form id="chart-name" hidden><input aria-hidden="true"><span></span></form>
+</div>
+<div id="chart-passages" hidden><div class="list"></div><div id="chart-compare" hidden></div></div>
 <main id="table">
   <nav id="tools"><a id="in-words" title="The same, in words on the deck's page">In words</a></nav>
   <header><h1 id="date"></h1><p id="day"></p></header>

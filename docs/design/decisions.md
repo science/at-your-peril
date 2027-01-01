@@ -36,6 +36,8 @@ Level 3 (`mission-3-plan.md`, "What the user answered"):
 Charts (T314):
 
 - **A chart book.** The user: "we need longer range maps in the chart room and a way to switch between them (index page, page forward/backward, like a chartbook?)"; "a map big enough to do analyses of each trip and tools to make the comparison." In levels 1, 2 and 3: "In level 1, there was an open sea tactical chart, but there could be several bigger area maps showing the location of the fight in a regional view(s)." The captain compares passages with his own tools, and nobody tells him which to take.
+- **A passage that crosses the land says so, and boards are cut shorter near it** (2027-01-01, the coordinator's direction). It is a fact about the line, and no advice.
+- **The chart of the bay has the same book behind it** (2027-01-01, the same). The plan by hours stays on its own sheet and keeps its own hours.
 
 ## 2026-12-31: the captain's notes of his council (T309; the worker's choices, open to the user)
 

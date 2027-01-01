@@ -45,7 +45,11 @@ const SHEET_PAD = 68;
 const REGION_AFTER = 120;
 
 /** What the page needs from the deck page: to send a command, and to put a line in the order line. */
-export interface ChartHooks { send(line: string): void; /** The name is written, or left as it was: the keyboard is the order line's again. */ named(): void; fill(line: string): void; /** His own lines have changed: for the game to keep (viz-server.ts). */ ruled(legs: readonly RuledLeg[]): void; /** And his passages. */ passages(list: readonly Passage[]): void; /** A button of the list of what he is to work out before she sails. */ plan(what: "read" | "help" | "sail"): void }
+export interface ChartHooks { send(line: string): void; /** The name is written, or left as it was: the keyboard is the order line's again. */ named(): void; fill(line: string): void; /** His own lines have changed: for the game to keep (viz-server.ts). */ ruled(legs: readonly RuledLeg[]): void; /** And his passages. */ passages(list: readonly Passage[]): void; /** A button of the list of what he is to work out before she sails. */ plan(what: "read" | "help" | "sail"): void;
+  /** On a page whose first sheet is drawn by somebody else (the chart of the bay, tools/scene/src/week/book.ts): what the index says of it, and to be told of each page that he turns to. Nothing is pencilled there but passages. */
+  home?: { name: string; covers: string; opened(page: PageId): void };
+  /** What the sheet is kept clear of at the left (px); if it is not said, his aims and orders. */
+  left?: number }
 
 /** A box on the canvas (px): the words written beside a mark. */
 interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -93,6 +97,7 @@ export class ChartPage {
   page: PageId = "close";
   private views = new Map<PageId, ChartView>();
   private get wide() { return wideOf(this.page); }
+  private get left(): number { return this.hooks.left ?? ORDERS_WIDTH; }
   /** The sheet of the page that lies open; none at the index, or while the close chart is blank. */
   private get sheet(): PageSheet | null { return this.page === "index" ? null : this.wide?.sheet ?? this.chart?.sheet ?? null; }
   /** The level has a book: it is laid somewhere on the earth, and not on a trial's open water. */
@@ -121,17 +126,30 @@ export class ChartPage {
   /** A page on, or back. */
   turn(by: number): void { this.open(turned(this.page, by, this.herPlace())); }
 
+  /** The book's own keys: Page Up and Page Down, Alt+I; and for a passage in hand, unless he is writing, Enter, Backspace and Escape. Whether it was one of them. */
+  key(e: KeyboardEvent, writing: boolean): boolean {
+    if (!this.bound) return false;
+    const hand = this.passages.laying && !writing && { Enter: () => this.passages.done(), Backspace: () => this.passages.takeBack(), Escape: () => this.passages.letGo() }[e.key];
+    if (hand) hand();
+    else if (e.key === "PageUp" || e.key === "PageDown") this.turn(e.key === "PageDown" ? 1 : -1);
+    else if (e.altKey && e.code === "KeyI") this.open(this.page === "index" ? "close" : "index");
+    else return false;
+    e.preventDefault();
+    return true;
+  }
+
   /** The bar under the tools, and the index when it lies open. */
   private showBook(): void {
     this.bar.hidden = !this.bound;
     this.tools.querySelector<HTMLElement>('[data-tool="passage"]')!.hidden = !this.bound;
     if (!this.bound && this.tool === "passage") this.setTool("move");
     const pages = pagesFor(this.herPlace()), k = pages.indexOf(this.page);
-    this.bar.querySelector("span")!.textContent = this.page === "index" ? "The index" : this.wide?.name ?? "The close chart";
+    this.bar.querySelector("span")!.textContent = this.page === "index" ? "The index" : this.wide?.name ?? this.hooks.home?.name ?? "The close chart";
     for (const b of this.bar.querySelectorAll("button")) { const by = Number(b.dataset.turn); b.disabled = !!by && (k + by < 0 || k + by >= pages.length); b.classList.toggle("on", !by && this.page === "index"); }
     this.index.hidden = this.page !== "index";
     this.canvas.style.visibility = this.page === "index" ? "hidden" : "";
     this.dirty = true;
+    this.hooks.home?.opened(this.page);
   }
 
   /** Fit the whole sheet in view again (the Fit button). */
@@ -197,7 +215,7 @@ export class ChartPage {
     const pan = (e: PointerEvent, rubs: string | null) => ({ x: e.clientX, y: e.clientY, fromX: e.clientX, fromY: e.clientY, strayed: 0, rubs });
     const point = (e: PointerEvent) => { this.pointer = local(e); this.light(); };
     canvas.addEventListener("pointerdown", (e) => {
-      const p = local(e), act = pressAction(e.button, this.tool, e.shiftKey);
+      const p = local(e), act = pressAction(e.button, this.tool, e.shiftKey && !this.hooks.home);
       if (act === "none") return;
       point(e);
       if (act === "erase") { this.eraseLit(p); return; }
@@ -481,7 +499,7 @@ export class ChartPage {
     const p = this.tool === "passage" ? this.pointer : null, to = p && !this.busy ? this.placeAt(p) : null;
     const sheet = this.sheet!, sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
     g.save(); g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip(); // a passage may run off the sheet
-    const inside = { x0: Math.max(sw.px, ORDERS_WIDTH) + 2, y0: Math.max(ne.py, 0) + 2, x1: Math.min(ne.px, this.canvas.clientWidth) - 2, y1: Math.min(sw.py, this.canvas.clientHeight) - 2 };
+    const inside = { x0: Math.max(sw.px, this.left) + 2, y0: Math.max(ne.py, 0) + 2, x1: Math.min(ne.px, this.canvas.clientWidth) - 2, y1: Math.min(sw.py, this.canvas.clientHeight) - 2 };
     this.passages.draw(g, at, to, this.otherWay, this.written, inside);
     g.restore();
     if (this.tool !== "passage") return;
@@ -703,7 +721,7 @@ export class ChartPage {
     if (fresh) { this.marking = null; this.askName(fresh); }
     if (this.naming && !chart.waypoints?.some((w) => w.id === this.naming!.id)) this.closeNaming();
     this.showPanel();
-    this.passages.set(chart.sailing, chart.set);
+    this.passages.set(chart.sailing, chart.set, !!this.hooks.home);
     this.dirty = true;
   }
 
@@ -748,7 +766,7 @@ export class ChartPage {
   /** The sheet moved, if need be, till her latest pencilled place is clear of the tools, the panel and the page's edges. */
   private showHer(w: number, h: number): void {
     const sheet = this.sheet, own = this.herPlace();
-    if (sheet && own && this.view) this.view = withPlace(this.view, w, h, local(sheet, own), { left: ORDERS_WIDTH + 40, top: 110, right: 40, bottom: 90 });
+    if (sheet && own && this.view) this.view = withPlace(this.view, w, h, local(sheet, own), { left: this.left + 40, top: 110, right: 40, bottom: 90 });
   }
 
   /** Her place by account as she runs on from the last one pencilled (by-account.ts), or none. */
@@ -801,7 +819,7 @@ export class ChartPage {
       g.fillText("The chart is blank.", w / 2, h / 2);
       return;
     }
-    const v = (this.view ??= fit(sheet, w, h, SHEET_PAD, ORDERS_WIDTH, wide ? ROSE_WIDTH : 0));
+    const v = (this.view ??= fit(sheet, w, h, SHEET_PAD, this.left, wide ? ROSE_WIDTH : 0));
     const at = (p: LatLon) => toScreen(v, w, h, local(sheet, p));
     drawGrid(g, sheet, wide ? { ...v, pxPerMile: v.pxPerMile * 0.66 } : v, h, at, this.coast?.graticule ?? { dLat: 0, dLon: 0 });
     // On a wide sheet the places of the level would lie in a heap: they are on it once it is brought near.
@@ -851,7 +869,7 @@ export class ChartPage {
     drawRose(g, w - 80, 150, 48);
     drawRoseWind(g, w - 80, 150, 48, chart.wind ?? null);
     drawRoseHead(g, w - 80, 150, 48, chart.heading);
-    drawRosePanel(g, rosePanel(chart), w - 12, 150 + 48 + 18);
+    if (!this.hooks.home) drawRosePanel(g, rosePanel(chart), w - 12, 150 + 48 + 18);
     drawScale(g, v.pxPerMile, 20, h - 74);
     if (chart.night && !wide) drawNightWords(g, chart, chart.night, sheet, h);
     // Where things were drawn, for the pointer.
@@ -876,7 +894,7 @@ export class ChartPage {
   /** The index: a small picture of each page, its name, what it covers, and whether she is on it. Made again when it says something else. */
   private layIndex(): void {
     const here = this.herPlace(), sheet = this.chart?.sheet ?? null;
-    const cards: IndexCard[] = pagesFor(here).filter((p) => p !== "index").map((id) => { const w = wideOf(id); return w ? { id, name: w.name, covers: w.covers, sheet: w.sheet, coast: w.coast } : { id, name: "The close chart", covers: "The water about her, with all that is pencilled", sheet, coast: this.coast }; });
+    const cards: IndexCard[] = pagesFor(here).filter((p) => p !== "index").map((id) => { const w = wideOf(id); return w ? { id, name: w.name, covers: w.covers, sheet: w.sheet, coast: w.coast } : { id, name: this.hooks.home?.name ?? "The close chart", covers: this.hooks.home?.covers ?? "The water about her, with all that is pencilled", sheet, coast: this.coast }; });
     const key = JSON.stringify([cards.map((c) => c.id), sheet, here && [here.lat.toFixed(2), here.lon.toFixed(2)], !!this.coast]);
     if (key === this.indexKey) return;
     this.indexKey = key;

@@ -47,8 +47,11 @@ export class PassageDesk {
     panel.addEventListener("focusout", () => setTimeout(() => this.show(), 0));
   }
 
-  /** What is known of each vessel's sailing, as the chart was last sent; and whether the tool is taken up. */
-  set(sailing: SailingFrame | undefined, drift: ChartSet | undefined): void { this.sailing = sailing; this.drift = drift; this.show(); }
+  /** What is known of each vessel's sailing, as the chart was last sent, and of the set, or that there are `tides` and none of them is told; and whether the tool is taken up. */
+  set(sailing: SailingFrame | undefined, drift: ChartSet | undefined, tides = false): void { this.sailing = sailing; this.drift = drift; this.tides = tides; this.show(); }
+  /** At the chart of the bay no set is given, for there is no one hour that it would be of. */
+  private tides = false;
+  private setWords(): string { return this.tides ? "The tides are not allowed for" : setWords(this.drift); }
   use(open: boolean): void { this.open = open; if (!open) this.inHand = null; this.show(); }
   get laying(): boolean { return !!this.inHand; }
 
@@ -104,7 +107,7 @@ export class PassageDesk {
     if (!to) return "";
     const all = layOff({ points: [...h.points, to], other: [...h.other, other] }, c, s.wind), last = this.last!, leg = all.legs.at(-1);
     if (!leg || (to.lat === last.lat && to.lon === last.lon)) return leg ? `Click again to end it here\n${milesWords(all.sailed)}, ${hoursWords(all.hours)}` : "Click the next place it goes by";
-    return [...legWords(leg), ...(all.legs.length > 1 ? [`In all ${milesWords(all.sailed)}, ${hoursWords(all.hours)}`] : []), ...overLand(all), setWords(this.drift)].join("\n");
+    return [...legWords(leg), ...(all.legs.length > 1 ? [`In all ${milesWords(all.sailed)}, ${hoursWords(all.hours)}`] : []), ...overLand(all), this.setWords()].join("\n");
   }
 
   /** Every passage on the sheet, each in a line of its own with its name once, by its end; and the one in hand as far as the pointer. `placed`: the words there already; `within`: the sheet, as much as he sees of it. */
@@ -197,7 +200,7 @@ export class PassageDesk {
       } else col.append(el("p", "Nothing is known of her sailing now.", "note"));
       columns.append(col);
     }
-    this.beside.replaceChildren(columns, el("p", `${her ? `${byWords(her, s)}. ` : ""}${setWords(this.drift)}. Nor is the way lost in going about. The wind is taken to hold at ${compassName(s.wind.from)}.`, "note"));
+    this.beside.replaceChildren(columns, el("p", `${her ? `${byWords(her, s)}. ` : ""}${this.setWords()}. Nor is the way lost in going about. The wind is taken to hold at ${compassName(s.wind.from)}.`, "note"));
   }
 }
 

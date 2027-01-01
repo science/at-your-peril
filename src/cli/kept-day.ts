@@ -10,7 +10,8 @@ import { runTo } from "../time/controller.ts";
 import { giveAgain, type CommandEntry } from "./record.ts";
 import { SAVES_DIR } from "./saves.ts";
 import { execute, tick, type Session } from "./session.ts";
-import type { KeptPassage, RuledLeg } from "./viz-server.ts";
+import type { KeptPassage } from "../exercise/kept-passages.ts";
+import type { RuledLeg } from "./viz-server.ts";
 import { writeWhole } from "./write-whole.ts";
 
 /** How the level was begun: what `begin` in main.ts was asked for, and the seed it drew. */

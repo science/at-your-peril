@@ -43,6 +43,8 @@ A raid is two fifths less likely to succeed, and has twice the killed and wounde
 
 The week goes by hours. It begins at eight o'clock on the first morning, and ends at six in the evening of the day on which she is wanted off the cove. What you do with the hours between is laid off on the chart of the bay, one leg after another.
 
+Wider charts lie behind this one, from Bréhat to Jersey and out to the whole Channel, with a tool to lay off a passage and compare it with another: see [the chart book](chart.md#at-the-chart-of-the-bay). Press **Alt+I** for the index.
+
 **You need not plan the whole week at once.** Lay off the next thing and carry it out. She stops when it is done, you are told what came of it, and she waits for your orders. So you may sail to Bréhat, wait for daylight, look at the landing from well out, and settle what to do there when you have seen it. The hours that are left are yours to lay off when you please: only be back at the cove in time. Under `go`, and on the button, you are told how far she goes before she asks you again.
 
 The chart has six places on it, numbered from west to east: Bréhat, Saint-Quay, Saint-Brieuc, Erquy, Fréhel and Saint-Cast. The hours to each are the master's, in the wind that blows now, from where the plan ends.

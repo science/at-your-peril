@@ -107,6 +107,12 @@ export function craftOf(world: World, wind: { kn: number }): Craft[] {
   return [own, ...others, ...told];
 }
 
+/** Our own ship alone, and whole, where there is no world to ask of her: at the chart of the bay, in the wind of the day (src/cli/week-flow.ts). */
+export function sailingOf(cls: ShipClass, name: string, wind: { from: number; kn: number }): SailingFrame {
+  const [lies, made] = LIES[cls.id]!;
+  return { wind: { ...wind, when: null }, craft: [{ id: "ship", name, lies, made: Math.round(made * 10) / 10, speeds: speedsOf(cls, wind.kn, lies, (kn) => Math.round(kn * 10) / 10) }] };
+}
+
 /** The same with the wind as the captain has it: on deck what he feels, below as he last had it. Null where there is no book, or while the wind is not known. */
 export function sailingFrame(world: World): SailingFrame | null {
   const st = stationOf(world), below = st.at === "below", had = below ? st.wind : { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed), t: null };

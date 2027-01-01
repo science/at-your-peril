@@ -52,6 +52,8 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - **A clock that starts at nought:** `createCaptain`'s `nextLook`, and those of convoys, coasters and the patrol, are 0. A level that began before zero had captains asleep till eight o'clock, and its first measures were false. When several games agree too well, look for a clock.
 - **Played from the page:** `./scripts/test.sh deck test/deck/e2e-picket.test.ts` (about ten minutes). What an officer offers makes a button only if each order has twelve words or fewer and no colon; steps are parted by semicolons (`src/cli/laid.ts`). A course said after "signal her to ..." is signalled to her, and not steered by us.
 - `npx tsx scripts/picket.ts --do order|hunt|guard|meet|let --fight [--board] --soldiers 50 --trace` measures it, and says in its head what each captain does. If its captain is wounded the script's order for the boat is not carried out, and the prize is not taken.
+- **At the chart of the bay** (`tools/scene/src/week/book.ts`, 2027-01-01): the same `ChartPage`, given a small chart frame made from `WeekAt.sea` (where she is, and `sailingOf` in the day's wind). `ChartHooks.home` says that its first page is somebody else's sheet, and is told of every page turned to. `sheet.ts` and `strip.ts` know nothing of it. Passages go by `/scene/week/passages` into `Week.passages` (`src/exercise/kept-passages.ts`, which the day at sea uses too). The sheets' style is in `tools/deck/src/chart-book.css`, for both pages.
+- **Browser tests:** `./scripts/test.sh deck e2e-chart-book`, and `deck e2e-week-book` for the chart of the bay.
 
 ## The captain's course, and the sail set in the pool (T310, 2026-12-31)
 

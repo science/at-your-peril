@@ -272,7 +272,7 @@ function altering(week: Week, r: Reckoned, n: number): Pick<PlanAt["legs"][numbe
   return m;
 }
 /** The chart as it lies open in a week by hours; null when it is put away. */
-export function planOpen(flow: WeekFlow): WeekAt | null {
+export function planOpen(flow: WeekFlow): Omit<WeekAt, "sea"> | null {
   const { week } = flow, h = week.hours!; if (weekOver(week) || flow.play) return null;
   const chart = weekChart(week), plan = reckon(week), sitting = !!flow.sitting || !!flow.boats, question = questionOf(flow), last = plan.legs.at(-1)?.leg.kind === "home";
   const spots: Record<string, LatLon> = Object.fromEntries(chart.places.map((p) => [p.id, p.off])), to = plan.legs.flatMap((r, i) => (r.passage ? [{ n: i + 1, at: r.station === "offing" ? chart.offing : spots[r.station]!, ...(r.guessed ? { guessed: true as const } : {}) }] : []));

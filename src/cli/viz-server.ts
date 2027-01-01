@@ -52,6 +52,7 @@ import { pageBuilt } from "./page-age.ts";
 import { predict } from "../inspect/predict.ts";
 import { CROSSES } from "../orders/marks.ts";
 import { bookOf } from "./learning.ts";
+import { passagesIn, type KeptPassage } from "../exercise/kept-passages.ts";
 import { alertsOf, ruledLines, studyFromPage, submit, type Session } from "./session.ts";
 
 /** What a deck page may send as a study: "study <vessel> [harm] [steady]". */
@@ -69,17 +70,6 @@ import { SHIP_CLASSES } from "../ship/classes/index.ts";
 /** A line he has ruled at the chart: its number, and its ends. At most so many are kept. */
 export interface RuledLeg { id: string; a: LatLon; b: LatLon }
 const LEGS_MOST = 400;
-/** A passage he has laid off (the-chart-book.md, 4): its name, whose it is, where it goes, and on which legs the other way round. The page reckons its hours. */
-export interface KeptPassage { id: string; name: string; craft: string; of: string; points: LatLon[]; other: boolean[] }
-const PASSAGES_MOST = 40;
-const isPlace = (p: unknown): p is LatLon => !!p && Number.isFinite((p as LatLon).lat) && Number.isFinite((p as LatLon).lon);
-/** What a page has sent as his passages, or null when it is no such thing. */
-function passagesIn(x: unknown): KeptPassage[] | null {
-  const words = (w: unknown, most: number): w is string => typeof w === "string" && w.length > 0 && w.length <= most;
-  const one = (p: Partial<KeptPassage> | null): p is KeptPassage => !!p && words(p.id, 8) && /^\d+$/.test(p.id) && words(p.name, 60) && words(p.craft, 80) && words(p.of, 80)
-    && Array.isArray(p.points) && p.points.length > 1 && p.points.length <= 60 && p.points.every(isPlace) && Array.isArray(p.other) && p.other.length < 60 && p.other.every((o) => typeof o === "boolean");
-  return Array.isArray(x) && x.length <= PASSAGES_MOST && x.every(one) ? x.map((p) => ({ id: p.id, name: p.name, craft: p.craft, of: p.of, points: p.points.map(({ lat, lon }) => ({ lat, lon })), other: [...p.other] })) : null;
-}
 /** What a page has sent as his lines, or null when it is no such thing. */
 function legsIn(x: unknown): RuledLeg[] | null {
   const at = (p: unknown): p is LatLon => !!p && Number.isFinite((p as LatLon).lat) && Number.isFinite((p as LatLon).lon);

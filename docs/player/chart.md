@@ -221,6 +221,16 @@ place.
 - **Every tool works on every sheet.** The bearings and the miles are right on the wide ones, though a mile is a little longer at the head of the sheet than at its foot. The scale
   in the corner is for the middle. An order given from a wide sheet is a course and a distance: nobody aboard has orders for Plymouth.
 
+### At the chart of the bay
+
+In [the week before the pickup](the-week.md) the chart of the bay has the same book behind it, with the same sheets. Its bar stands over the head of the chart, and **Alt+I** opens its index.
+
+- **The plan by hours stays on the chart of the bay,** which is the book's first page. You may turn the pages with a plan half laid, and it is as you left it when you come back. While another page lies open the plan's keys do nothing.
+- **Page Up and Page Down** turn the pages here too. If you last clicked among the words beside the chart, they go up and down those words: click the chart first, or use the arrows.
+- **Move, Passage and Fit** are the tools there. The list of your passages lies over the plan while you have it in hand, and its cross puts it away.
+- **The hours of a passage and the hours of the plan differ a little.** The plan goes by the master's round figures for her, which allow for beating to windward in a rough way. A passage goes by his table. The plan's are the ones she is held to.
+- **Your passages are kept with the week,** from one morning to the next. They are not carried to the chart in the cabin on a day that you play.
+
 ### Passages
 
 A passage is a way from one place to another, with its miles and its hours. Take up **Passage**. The list of your passages then lies at the left, where your aims and orders were, so that it covers no part of the chart. Take up another tool, or press

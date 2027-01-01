@@ -4,6 +4,7 @@
  * week's weather, drawn at its start by its own seed, where she lies, the hidden attention, the batteries' states,
  * her hurt and the log of the days (WK5); the alarm, the patrols and the temptations follow (WK6 to WK8).
  */
+import type { KeptPassage } from "./kept-passages.ts";
 import { Rng } from "../core/rng.ts";
 import { DISTRICTS, outOfGorey, type DistrictId, type Station } from "./week-bay.ts";
 import { restingAttention, WARNED_ATTENTION, type Attention } from "./week-attention.ts";
@@ -178,6 +179,8 @@ export interface Week {
   alarmed?: true;
   /** So warned, she was afloat inside the bar, and not on the sand. */
   afloat?: true;
+  /** The passages he has laid off in the book of charts behind the chart of the bay (the-chart-book.md). Nothing in the week reads them. */
+  passages?: KeptPassage[];
   /** It is begun under way from Gorey, on the morning after the day at Jersey (docs/design/the-wounded-first.md). Absent in a week that is begun in the offing, as every older one is. */
   gorey?: true;
   /** He lay at Gorey till the last day, and there was no week off the coast at all. */
