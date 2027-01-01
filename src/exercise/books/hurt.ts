@@ -76,8 +76,9 @@ export const hurt: Book = {
       shows: "wounded-wood",
       // Refused, they were taken back (orders/kergoat-leave.ts): by which boats he does not say.
       lines: [...TREES, { words: `"And when we took them back to it, sir, the sound men came down again for the hurt and carried them up, and not a word was said to any of us," he says. "M. de Kergoat was the last of them, and he took off his hat to the boat."`, when: yes("refused") }],
-      says: [{ act: "down", words: "(Send him below, and go down yourself.)", told: "You tell him to go and lie down, and when you have seen him go you follow him below." }],
-      next: [{ to: "straw" }],
+      // He does not go below himself: there is nobody there (the user, 2026-12-31, T313: "Cut that moment").
+      says: [{ act: "stays", words: "(Send him below.)", told: "You tell him to go and lie down, and he goes; and you stay on deck." }],
+      next: [{ to: "light" }],
     },
     // The launch and the jolly boat had them all, and the cutter nobody but the four: he saw them as he landed those.
     saw: {
@@ -96,12 +97,6 @@ export const hurt: Book = {
       says: [{ act: "up", words: "(Go on deck again.)", told: "You go on deck again, and stay there." }],
       next: [{ to: "died", when: yes("died") }, { to: "morning" }],
     },
-    straw: {
-      shows: "wounded-wood",
-      lines: [{ words: "The mess tables have been taken down, and there is straw along both sides of the lower deck with blankets folded upon it. Mr Rennie is putting his instruments back into their case. The cook has forty gallons of soup in his coppers, and has sent to ask what he is to do with it, and {ashby} has told him that the people will have it for their breakfast." }],
-      says: [{ act: "returns", words: "(Go on deck again.)", told: "You go on deck again, and stay there." }],
-      next: [{ to: "light" }],
-    },
     died: {
       shows: "sister-asleep",
       lines: [
@@ -116,16 +111,15 @@ export const hurt: Book = {
     morning: { shows: "sister-asleep", lines: MORNING },
     light: {
       shows: "council-sails",
-      lines: [...MORNING.slice(0, 2), { words: "{ashby} has had the straw brought up from below and thrown over the side, and it goes away astern of her in a long yellow line. When that is done he has the decks washed." }],
+      lines: [...MORNING.slice(0, 2), { words: "{ashby} has had the straw brought up that was laid along the lower deck for the soldiers, and thrown over the side, and it goes away astern of her in a long yellow line. When that is done he has the decks washed." }],
     },
   },
   acts: {
     asks: { answers: [{ words: "He looks round to see who else can hear him." }] },
     sends: { answers: [{ words: `"Aye aye, sir," he says, and does not go.` }] },
     below: { answers: [{ words: "The ladder is full of men sitting one above another, and they draw in their knees for you to go by.", when: yes("crowded") }, { words: "You can hear Mr Rennie before you are at the foot of the ladder, asking for more light." }] },
-    down: { answers: [{ words: "The lanterns are still burning that were hung along the lower deck for the soldiers to find their places by." }] },
     up: { answers: [{ words: "{ashby} has kept a space for you beside the wheel, four paces long, and you walk in it until Jersey is in sight.", when: yes("crowded") }, { words: "You walk the quarterdeck until Jersey is in sight." }] },
-    returns: { answers: [{ words: "You walk the quarterdeck until Jersey is in sight." }] },
+    stays: { answers: [{ words: "You walk the quarterdeck until Jersey is in sight." }] },
     name: { with: "surgeon", answers: [{ words: `"Le Goff, sir, by M. de Kergoat's list," he says. "He was a weaver, from Plouha."` }] },
     kergoat: { with: "surgeon", answers: [{ words: `"He was with him, sir," he says. "He has written the hour against his name."` }] },
   },

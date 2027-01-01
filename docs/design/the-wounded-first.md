@@ -102,7 +102,9 @@ The user, playing it: "He must (and would know) that he asks permission to send 
 
 He comes coolly. He never speaks of it, and nobody else does.
 
-**What it does to the night and to the career.** It is a night on which no soldier was brought off, and is reckoned as one. `ChannelNight.refused` says why, and so Captain d'Auvergne is told what was said, and answers that M. de Kergoat could have given no other answer. The officer of the cutter tells of taking them back. No score is changed by it. The landing of the four stands by itself.
+**What it does to the night and to the career.** It is a night on which no soldier was brought off, and is reckoned as one. `ChannelNight.refused` says why, and so Captain d'Auvergne is told what was said, and answers that M. de Kergoat could have given no other answer. The officer of the cutter tells of taking them back. The landing of the four stands by itself.
+
+**It is worse than failing** (T313; the user, 2026-12-31). He chose to leave them. So Captain d'Auvergne's regard falls two steps further than for a night that brought none off (`REFUSED` in `src/exercise/service.ts`, an ESTIMATE, as much as for the gold lost in the surf). He says why at the castle: neither the sea nor the French kept those men from him. He is cold for the rest of that day, and doesn't take the captain's hand there or on the stair at the end. Nobody else's opinion moves. Sir Edmund hears that none came, as he does of any such night, and his letter is as it was.
 
 **Where it lives.** `src/orders/kergoat-leave.ts` (`Ferried.leave`) and its words in `src/present/kergoat-words.ts`. The question is an officer's finding, `leave-aboard`, so the page has its two buttons and the saves and the replay keep it. The captain struck down, the first lieutenant gives leave for him.
 
@@ -114,7 +116,7 @@ The beach and the pool are another worker's, and are told in a section of their 
 
 **The passage there** (`src/exercise/books/hurt.ts`, "From the beach to Jersey"; T293), which is played before it (`service.jersey` is `passage`, then `due`). The nights are told apart by facts of the event `at-gorey`: who was brought, by night or by day, crowded or not, whether men sat in the launch, whether anybody died.
 
-- The officer who had the cutter tells of one man, who was told to get into the boat, and fetched another instead. If all were brought off he is asleep on deck. If some were left he is not in the ship. If only the hurt came he was still in the water. If nobody came, the officer tells of the men who stood back under the trees for the four.
+- The officer who had the cutter tells of one man, who was told to get into the boat, and fetched another instead. If all were brought off he is asleep on deck. If some were left he is not in the ship. If only the hurt came he was still in the water. If nobody came, the officer tells of the men who stood back under the trees for the four. The captain then stays on deck until the morning. He went down to an empty lower deck at first, and the user had that cut (2026-12-31, T313).
 - Below there are Mr Rennie and the doctor, the eldest sister, and the captain's cabin with the hurt in it.
 - In the morning Mr Rennie says that one of the hurt has died (the user: "Yes, one, told plainly"). It happens on every night on which two or more of the hurt came aboard. So one fewer is landed at Gorey, and Captain d'Auvergne counts one fewer there and on the stair (`landedAtGorey` in `royalists.ts`). What anybody thinks of the captain still goes by all whom he brought off.
 - No answer changes anything. There is no choice about the cabin, for the sisters have settled it before he comes down.

@@ -62,9 +62,23 @@ describe("the scene at Gorey", () => {
     expect(weekOf(c).royalists).toMatchObject({ came: 0, hurt: 0, refused: true });
     expect(told).toMatch(/what you said to him, and what he answered/); expect(told).toMatch(/Kergoat could have given you no other answer/); expect(told).not.toMatch(/You'll have had your reasons/);
     expect(none).toMatch(/You'll have had your reasons/); expect(none).not.toMatch(/no other answer/);
-    expect(regard(c)).toBe(regard(over(0, 0)));
     const aboard = (x: Career) => { let p = beginIn(BOOKS.hurt!, x), out = ""; for (let i = 0; i < 20 && !p.end; i++) { out += frameOf(p).lines.map((l) => l.words).join(" "); p = say(p, 1); } return out; };
     expect(aboard(c)).toMatch(/when we took them back to it, sir/); expect(aboard(over(0, 0))).not.toMatch(/took them back/);
+  });
+  // The user, 2026-12-31 (T313): it is worse than failing, for he chose to leave them.
+  it("Captain d'Auvergne thinks worse of it than of a night that brought none off, and so he does to the end; Sir Edmund, the service and her own people do not", () => {
+    const c = over(0, 0, { refused: true }), none = over(0, 0); expect(regard(c)).toBe(regard(none) - 2);
+    expect(regard(c, "carrow")).toBe(regard(none, "carrow")); expect(c.standing).toEqual(none.standing); expect(c.people.map((x) => x.regard)).toEqual(none.people.map((x) => x.regard)); expect(spiritsOf(c)).toBe(spiritsOf(none));
+    const end = (x: Career) => pickupEnded({ ...x, service: { ...x.service, jersey: "sailed", part: "pickup" } }, "taken-off"); expect(regard(end(c))).toBe(regard(end(none)) - 2); expect(regard(end(c), "carrow")).toBe(regard(end(none), "carrow"));
+  });
+  it("the four not landed, it is the attempt that is lost, and the refusal is counted no more than the rest", () => { const lost = (o: Partial<ChannelNight>) => channelNightEnded(atNight(), { landed: false, brought: 0, hurt: 0, ...o }, 7); expect(regard(lost({ refused: true }))).toBe(regard(lost({}))); });
+  it("and he says why, to his face: neither the sea nor the French kept them from him; and he is cold with him until he goes", () => {
+    const { told } = scene(over(0, 0, { refused: true })), none = scene(over(0, 0)).told;
+    expect(told).toMatch(/Neither the sea nor the French kept them from me/); expect(told).toMatch(/I think worse of you for that than if you had never got in to them at all/); expect(told).toMatch(/rings for the corporal/); expect(told).not.toMatch(/gives you his hand|so that you need not leave it|score|regard/);
+    expect(none).toMatch(/gives you his hand/); expect(none).not.toMatch(/worse of you/);
+    // On the stair at the end he keeps his word, and says no more of it; but he does not take the captain's hand upon it.
+    const stair = (x: Career) => { const b = SCENES["service-close"](pickupEnded({ ...x, service: { ...x.service, jersey: "sailed", part: "pickup" } }, "taken-off")).beats.at(-1)!; return [...b.lines, ...b.choices!.flatMap((a) => a.reply)].join(" "); };
+    expect(stair(over(0, 0, { refused: true }))).toMatch(/I should not speak of it again, and I won't/); expect(stair(over(0, 0, { refused: true }))).not.toMatch(/gives you his hand/); expect(stair(over(0, 0))).toMatch(/gives you his hand/);
   });
   it("is told by whom he brought: nobody, the hurt alone, some sound men, or all of them", () => {
     const none = scene(over(0, 0)).told, hurt = scene(over(22, 22)).told, some = scene(over(143, 120)).told, all = scene(over(180, 120)).told;

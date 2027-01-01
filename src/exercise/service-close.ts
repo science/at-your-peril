@@ -246,7 +246,7 @@ function inPrivate(c: Career): Beat | null {
       `"There will be nothing of ${allBrought(r) ? "them" : "that"} in my letter to Sir Edmund," he says, "any more than there is in your log."`),
     question: "What do you say to him?",
     choices: [
-      { label: "Tell him that you saw nobody.", reply: paragraphs(`"Then neither of us has seen anybody," he says, and gives you his hand.`), effects: [] },
+      { label: "Tell him that you saw nobody.", reply: paragraphs(`"Then neither of us has seen anybody," he says, and ${r.refused ? "goes up again to his room" : "gives you his hand"}.`), effects: [] },
       n || !r.left ? { label: "Ask him what will become of them now.", reply: paragraphs(`"They'll be fed, and given shoes, and they will drill on the sands here till they are sick of it," he says. "And in the spring, I suppose, somebody will ask me for a hundred men, and I shall have to choose them."`), effects: [] }
         // Told in the week that they were taken, he does not ask to have them fetched. Émigrés in arms were shot by the law, and no cartel took them.
         : heardOfLeft(c.service!.week!) ? { label: "Ask him whether anything can be done for those who were taken.", reply: paragraphs(`"If they were seamen I could write to Saint-Malo, and have them exchanged by the spring," he says. "The Republic does not exchange these. There is a woman at Saint-Brieuc who can sometimes get bread in to them, and I have sent her some money for it." He looks at the rope under his hand a moment longer, and then wishes you a good passage.`), effects: [] }

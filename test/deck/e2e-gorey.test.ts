@@ -24,3 +24,16 @@ describe.skipIf(!RUN)("the day at Jersey, on the pages alone", () => {
     expect(g.errors).toEqual([]);
   }, 600_000);
 });
+
+describe.skipIf(!RUN)("the same, the captain having refused the hurt (T313)", () => {
+  let g: PageGame;
+  beforeAll(async () => { g = await onThePageAlone(channelNightEnded(careerAt(careerAtService("James Darrow", { channel: true }), "a-particular-service"), { landed: true, brought: 0, hurt: 0, refused: true }, 3), { shots: "gorey-refused" }); }, 300_000);
+  afterAll(async () => { await g?.end(); });
+
+  it("the passage goes from the deck to the morning with nothing of the empty lower deck, and Captain d'Auvergne says what he thinks of it, and the week is come to", async () => {
+    let words = "";
+    const o = await g.pressOn((x) => { words += ` ${x.words} ${x.choices.join(" ")}`; return x.path === "/scene/week.html"; });
+    expect(o.path).toBe("/scene/week.html"); expect(words).toMatch(/when we took them back to it, sir/); expect(words).not.toMatch(/mess tables|follow him below|Go on deck again/); expect(words.indexOf("until Jersey is in sight")).toBeLessThan(words.indexOf("straw brought up"));
+    expect(words).toMatch(/Neither the sea nor the French kept them from me/); expect(words).toMatch(/rings for the corporal/); expect(words).not.toMatch(/gives you his hand/); expect(g.errors).toEqual([]);
+  }, 600_000);
+});

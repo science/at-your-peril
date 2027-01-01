@@ -42,7 +42,7 @@ The user, going in to the pool: "I called for bare poles and then course west, a
 - **The captain may think better of it** while a boat can still come to the beach. A word spoken in anger should not be past mending for an hour and a half. He loses the time, and M. de Kergoat is cool.
 - **It is an officer's question, put again after every other order.** The captain can sail, anchor and send boats with it open, and can't run the clock on by "next" or end the night over it.
 - **No officer advises him.** Asked, the master says that it is for the captain to say who comes aboard her.
-- **The refusal costs what bringing nobody costs,** and nothing besides. Captain d'Auvergne is told what was said, because there can be no letter about it.
+- **The refusal costs more with Captain d'Auvergne than bringing nobody does** (T313; the user, the same day: worse than failing, because he chose to leave them). Two steps more, an ESTIMATE, and he says why to the captain's face. Nobody else's opinion moves by it.
 - **With the captain struck down the first lieutenant gives leave.** Nobody else would leave hurt men lying in a boat.
 
 ## 2026-12-31: soldiers aboard in a fight (B8; the worker's choices, open to the user)

@@ -54,6 +54,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Going back:** a boat with `back: "going"` (`Shuttle`, `Landing`) carries men in to the beach. Over a flat that is too shoal they get out at its edge (`OVER_MUD`).
 - **Tests that fetch the soldiers** answer him by `until` in `test/support/pool.ts`. Pass `null` as its last argument to have him left unanswered.
 - **With officers off** (par, `world.officers.enabled`) leave is given at once.
+- **What it costs him afterwards** (T313): `refusedThem` in `service.ts`, the event `hurt-refused`, two steps of d'Auvergne's regard and nobody else's. His words are in `books/gorey.ts` under `REFUSED`; the last of them is on the stair (`inPrivate`, `service-close.ts`). With nobody brought off, `books/hurt.ts` goes from `trees` to `light` and never below.
 
 The paper seen in the browser (`test/deck/e2e-kergoat.test.ts`): a button that answers him `shuts` the paper; on a paper with buttons the picture gives way to the words till all of them are seen (`fit`, `pictureRoom` in `tools/deck/src/paper.ts`); one person's words stand there without the log's hour.
 

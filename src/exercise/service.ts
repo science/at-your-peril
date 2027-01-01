@@ -87,6 +87,7 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
     if (gorey) toGorey(out, night, royalists.left);
     if (night.seen && night.afloat) out.service.week!.afloat = true;
     out.service.week!.killed += night.killed ?? 0; out.service.week!.wounded += night.wounded ?? 0;
+    if (night.refused) refusedThem(out);
     return night.shelled ? firedOn(out, night) : out;
   }
   const tried = recordAttempt({ ...out, service }, SERVICE);
@@ -109,6 +110,13 @@ function toGorey(c: Career, { brought, hurt = 0, launch = 0, cutter, fetched, la
   } });
   c.service!.jersey = "passage";
 }
+
+/**
+ * What it costs him with Captain d'Auvergne to have had M. de Kergoat's people taken back to the beach sooner than have the hurt before the sound, beyond what a night costs that brought none of them off (esteem.ts), because he chose it (the user, 2026-12-31, T313: "worse
+ * than failing"). As much as the gold lost in the surf: an ESTIMATE. It moves nobody else: the men are in no letter, and Sir Edmund hears only that none came.
+ */
+const REFUSED = -2;
+const refusedThem = (c: Career): void => moveRegard(c, "dauvergne", REFUSED, happened(c, { when: SERVICE, kind: "hurt-refused", facts: {} }), "heard");
 
 /** What it costs him to have lain at Gorey while the week went by ("playing it safe", the user, 2026-12-30): with d'Auvergne, with the Admiralty, and with his own officers and people. The user the same evening: "Between utter disgrace and a little with everyone. The crew and officers lose a lot b/c there's no chance of prizes and maybe this captain is shy ... Less so but still significant with Jersey captain, and Sir Edmund: I thought he had more steel to him than that". ESTIMATES. */
 const LAY = { dauvergne: -2, carrow: -2, seamanship: -2, officers: -3, people: -3 };

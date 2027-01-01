@@ -27,6 +27,13 @@ describe("the passage from the beach to Jersey", () => {
     expect(t("all")).toMatch(/under the fore shrouds, asleep/); expect(t("some")).toMatch(/He isn't here/); for (const k of ["few", "hurt"] as const) { expect(t(k)).toMatch(/in the water yet when we shoved off/); expect(t(k)).not.toMatch(/sound men/); }
     expect(t("none")).toMatch(/men under the trees/); expect(t("none")).not.toMatch(/upon his back|sister|doctor|Kergoat|died/);
   });
+  // The user, 2026-12-31 (T313), of the empty lower deck: "Cut that moment".
+  it("with nobody brought off he does not go below: he walks the deck until the morning, and the straw that had been laid for them goes over the side", () => {
+    for (const o of [{}, { refused: true }, { seen: true }] as Partial<ChannelNight>[]) {
+      const { told } = scene(over(0, 0, o)); expect(told).not.toMatch(/go down yourself|follow him below|Go on deck again|mess tables|soup|lanterns/);
+      expect(told).toMatch(/You walk the quarterdeck until Jersey is in sight\. .*straw brought up that was laid along the lower deck for the soldiers/); expect(told.match(/until Jersey is in sight/g)).toHaveLength(1);
+    }
+  });
   it("she is crowded or not by how many there are", () => { expect(scene(over(143, 120)).told).toMatch(/a hundred and forty-three men in her/); expect(scene(over(22, 22)).told).toMatch(/twenty-two in all, are below/); expect(scene(over(0, 0)).told).toMatch(/nobody in her but her own people/); });
   it("one of the hurt dies, whatever he did, and is told of once and plainly; none, if there were none, or only the one", () => {
     for (const k of ["few", "hurt", "some", "all"] as const) for (const o of [{}, { seen: true, shelled: true }] as Partial<ChannelNight>[]) { const { told } = scene(over(...NIGHTS[k], o)); expect(told.match(/has died/g)).toHaveLength(1); expect(told).not.toMatch(/fault|blame|if we had|sooner/); }
