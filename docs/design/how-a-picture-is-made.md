@@ -79,7 +79,7 @@ Then, from a worktree that will stay until morning (the runner reads its `shots.
 - **Charts.** The paint makes up figures. Lay the game's own back with `chart-back.py`, which wants the painting to lie exactly over the photograph; `chart-fit.py` and `chart-lay.py` if it does not.
 - **The comic look.** Dark outlines, hatching, everything equally sharp. Never ask for edges "as sharp" as the photograph's.
 
-**One thing wrong in a good painting** is painted alone and laid back by `part.py` (5 to 8 cents), so that everybody else stays the same. The mask must cover all of what was there: a chin was left behind once. Another man in the same picture is best put in so.
+**One thing wrong in a good painting** is painted alone and laid back by `part.py` (5 to 8 cents), so that everybody else stays the same. The mask must cover all of what was there: a chin was left behind once. Another man in the same picture is best put in so. Cut the part at its own size where you can (1536x1024 of a picture 3840 wide): one that is enlarged to be painted comes back with finer brushwork than what is round it (the user, of a face: "clear while the rest of the image is oil-paint dappled"). `even.py` brings its colours back to the picture's before it is laid.
 
 **What the first night taught (n1, 2026-12-30: 24 pictures, 37 paintings, $4.22, from 20:21 to 00:01):**
 

@@ -237,9 +237,9 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 **`wounded-side`.** *Story:* it is slow, and why it is slow.
 - *Camera:* the one of `cutting-back`, nearer: from (-0.9, 2.2, 2.7) to (-0.2, 4.9, 1.6), 38 degrees.
 - *Light:* the lantern on the planks. Wet wood shines.
-- *Hands and eyes:* he holds the rope hard with one hand; the seamen look at the leg and at the edge of the deck.
+- *Hands and eyes:* he holds the rope hard with one hand. One seaman has his knees bent and both hands under the seat, and lifts; one can do nothing, and holds out an open hand; the third has his foot (T298).
 - *Right for 1796:* a plain wooden chair in rope slings on a tackle; a leg bound to a stick of the hedge.
-- *Made:* the deck, the opening in her side, the ropes, heads below. *New:* the chair, the man in it, two seamen bent. *Hard?* Middling.
+- *Made:* the deck, the opening in her side, the ropes. *New:* the chair, the man in it, two seamen bent. *Hard?* Middling.
 
 **`kergoat-down`.** *Story:* he goes back in the empty boat, and need not have said so.
 - *Camera:* over the rail, looking down, from about (-1.6, 3.9, 3.4) to (-0.3, 5.9, 0.2), 40 degrees.

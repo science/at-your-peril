@@ -68,6 +68,8 @@ Both were painted again (`wounded-side.e`, `wounded-sand.f`). The rule that came
 - `surgeon-below`: "Rennie's face is clear while the rest of the image is oil-paint dappled. Otherwise fine"
 - `wounded-side`: "The chair has three legs and the sailor on the left is pushing not lifting."
 
+All four are painted again and wait on `.claude/day-2026-12-30/pictures/judge-t298d.html`, not in the game: `breakfast-rennie-plain.d`, `breakfast-rennie-grave.f` and `surgeon-below.e` by painting his head alone, and `wounded-side.j` from a new arrangement (`_wounded_side` in `tools/scene/blender/shots/hurt.py`), photographed small on the processor.
+
 **The four that were cards still** (`wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`; the user met them in play, 2026-12-31): none had been painted before. Their places, people and words are written (`tools/scene/night/lists/hurt-four.json`, `python3 tools/scene/night/night.py start <run> --list ... --money 2`), the youngest sister with them, who is a new face. They wait for the card, and then for the user's judgement.
 
 ### T307. M. de Kergoat asks the captain's leave (the user, playing, 2026-12-31) *Built 2026-12-31.*

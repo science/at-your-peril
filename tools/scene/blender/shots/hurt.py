@@ -278,16 +278,20 @@ def _wounded_gunwale():
 # ---------------------------------------------------------------- her side and her deck
 
 def _wounded_side():
-    """One comes up her side in a chair on a tackle; two seamen bend to it and a third is on his knees."""
-    week.ship(True); gun.rearm(); week.night(); starlit(); week.sea(0.12, 0.05); week.wet(); light((GANG - 0.66, 3.42, DECK), 3.2); week.low_coast(900, 22); x, y, z = GANG + 0.05, 4.62, DECK + 0.62
+    """One comes up her side in a chair on a tackle, clear of the deck. The man at the left takes the weight of it, his knees bent and both hands under the seat; the one at the right can do nothing for him, and holds out a hand; the third is on his knee and has his ankle. Composed anew (T298): the chair had three legs, and he at the left pushed."""
+    week.ship(True); gun.rearm(); week.night(); starlit(); week.sea(0.12, 0.05); week.wet(); light((GANG - 0.66, 3.42, DECK), 3.2); week.low_coast(900, 22); x, y, z, t = GANG + 0.05, 4.62, DECK + 0.80, 0.08; c, s = math.cos(t), math.sin(t)
     wood_, hemp = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6), cloth((0.24, 0.18, 0.10), 260.0, 0.95, 0.25, 0.5); g = [box("seat", (0.44, 0.42, 0.030), (0, 0, 0), mat=wood_, bev=0.006)]
     g += [box("leg", (0.038, 0.038, 0.46), (sx * 0.19, -0.18, -0.23), mat=wood_, bev=0.004) for sx in (-1, 1)] + [box("post", (0.038, 0.038, 0.98), (sx * 0.19, 0.19, 0.04), mat=wood_, bev=0.004) for sx in (-1, 1)] + [box("rail", (0.36, 0.022, 0.075), (0, 0.19, h), mat=wood_, bev=0.004) for h in (0.26, 0.46)]
     top = (0.0, 0.02, 1.62); g += [curve("sling", [(sx * 0.225, sy * 0.21, -0.03), (sx * 0.21, sy * 0.17, 0.45), top], 0.013, hemp, res=4) for sx in (-1, 1) for sy in (-1, 1)] + [lathe("block", [(0, -0.10), (0.05, -0.07), (0.062, 0), (0.05, 0.07), (0, 0.10)], at=(0, 0.02, 1.76), mat=wood_, seg=24)] + [curve("fall", [(dx, 0.02, 1.84), (dx * 2.2, 0.02, 7.5)], 0.013, hemp, res=3) for dx in (-0.025, 0.0, 0.025)]
-    group(g, (x, y, z), (0.05, 0, 0.12), "chair")
-    e, _ = person("Lisle", {**folk.POSES["slung"], "arm_l": ((0.30, 0.55, -0.35), (-0.35, 0.10, 0.92)), "arm_r": ((0.16, 0.25, -0.95), (-0.20, 0.80, -0.20)), "bend": 4, "nod": 16}, (x, y + 0.02), 0.12, z + 0.10, wear=("jacket", "breeches", "barefoot", "bound:leg_l:0.55", "bound:leg_l:0.82", "beard"), tone={"coat": BROWNS[0]}, seed=1, ground=False)
-    stick = curve("stick", [(x + 0.24, y - 0.10, z + 0.05), (x + 0.30, y - 1.05, z - 0.06)], 0.014, timber((0.05, 0.035, 0.02), (0.2, 0.14, 0.09), "Y", 60.0, 0.8), res=4); link_ = None
-    seaman(0, {**folk.POSES["stoops"], "nod": 24}, (x + 0.88, y - 0.42), face(-1, 0.10), DECK, "hat:cap"); seaman(1, {**folk.POSES["stoops"], "bend": 46}, (x - 0.86, y - 0.30), face(1, 0.12), DECK, "hat:round"); seaman(3, "kneels", (x + 0.62, y - 1.55), face(-0.35, 1), DECK, "hat:cap")
-    week.boat((GANG + 0.6, 6.5), 0.04, 7.2, 8, False, up=0.42, seed=9); point("below", (GANG - 0.6, 5.7, 1.35), 2.0, 0.06, "lantern")
+    group(g, (x, y, z), (0.05, 0, t), "chair")      # turned so that each of its four legs is seen by itself, and none behind his
+    def at(a, b, h=0.0): return (x + a * c - b * s, y + a * s + b * c, z + h)
+    e, _ = person("Lisle", {**folk.POSES["slung"], "arm_l": ((0.30, 0.55, -0.35), (-0.35, 0.10, 0.92)), "arm_r": ((0.16, 0.25, -0.95), (-0.20, 0.80, -0.20)), "bend": 4, "nod": 16}, (x, y + 0.02), t, z + 0.10, wear=("jacket", "breeches", "barefoot", "bound:leg_l:0.55", "bound:leg_l:0.82", "beard"), tone={"coat": BROWNS[0]}, seed=1, ground=False)
+    lath = box("lath", (0.038, 0.50, 0.008), at(0.045, -0.53, 0.025), mat=timber((0.05, 0.035, 0.02), (0.2, 0.14, 0.09), "Y", 60.0, 0.8), bev=0.002); lath.rotation_euler = (0.17, 0.0, t)      # along the inner side of his leg, and no longer than to above the ankle
+    low = {"leg_l": ((0.34, 0.80, -0.50), (0.02, -0.30, -0.95)), "leg_r": ((0.42, 0.52, -0.74), (0.06, -0.66, -0.75))}      # he sinks between his knees to get under it
+    seaman(1, {**low, "arm_l": ((0.10, 0.66, -0.74), (-0.08, 0.95, -0.02)), "arm_r": ((0.14, 0.58, -0.80), (-0.06, 0.97, 0.10)), "bend": 40, "nod": -24, "grip": 50}, (x - 0.77, y - 0.50), face(1, 0.58), DECK, "hat:round")
+    seaman(0, {"arm_l": ((0.16, 0.40, -0.88), (-0.05, 0.96, 0.10)), "arm_r": ((0.10, -0.05, -1.0), (0.05, 0.20, -0.97)), "leg_l": ((0.04, 0.10, -1.0), (0.02, -0.10, -1.0)), "nod": -10, "turn": 8, "bend": 4, "grip": 5}, (x + 0.80, y - 0.48), face(-1, 0.30), DECK, "hat:cap")
+    seaman(3, {**folk.POSES["kneels"], "arm_l": ((0.12, 0.72, -0.60), (-0.20, 0.95, 0.02)), "arm_r": ((0.06, 0.74, -0.66), (-0.60, 0.80, -0.06)), "bend": 18, "nod": 14}, (x + 0.64, y - 1.26), face(-0.85, 1), DECK, "hat:cap")
+    week.boat((GANG + 0.6, 6.5), 0.04, 7.2, 0, False, up=0.42, seed=9); point("below", (GANG - 0.6, 5.7, 1.35), 2.0, 0.06, "lantern")
 
 
 def _kergoat_down():
