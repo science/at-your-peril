@@ -20,9 +20,9 @@ It is played from the deck page alone, from the chart to the last letter.
 
 No officer, paper or button names Jersey, Portsmouth or a faster vessel as a thing to be done. These lie about, and are told as facts:
 
-- **The master's log:** on the 15th the Weymouth packet went out past the ship, and lay a point and a half nearer the wind than she could.
+- **The master's log:** on the 14th the Weymouth packet went out past the ship, and lay a point and a half nearer the wind than she could.
 - **The newspaper,** ten days old: Lord Bridport's fleet lies at Spithead, and there is a new telegraph on the hill at Portsmouth.
-- **Captain d'Auvergne's note** of the 15th: how soon he had an answer from Plymouth, and by what.
+- **Captain d'Auvergne's note** of the 14th: how soon he had an answer from Plymouth, and by what.
 - **The corvette, if she was taken:** how she lies to the wind, as the master has seen it.
 - **The chart book** has the whole of the Channel on one sheet.
 
