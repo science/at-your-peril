@@ -41,12 +41,14 @@ import { runForBarWords } from "./sand-words.ts";
 import { shifting } from "../orders/shift-berth.ts";
 import { groundAdvice } from "./advice.ts";
 import { floatsAt } from "../orders/master-asks.ts";
+import { prizeAnswer } from "./prize-answer.ts";
 import { plainStep } from "./plain-step.ts";
 import { andHurt, hurtAboard, hurtCount, hurtOf, inTheLaunch } from "./wounded-words.ts";
 import { hurtLeft } from "../orders/hurt-first.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** An aim or a duty in the middle of what an officer says: no capital, and "we" for the captain's "you". */
+const low = (s: string) => asOurs(s.charAt(0).toLowerCase() + s.slice(1));
 const about = (s: number) => timeWords(Math.max(300, Math.round(s / 300) * 300)).replace(/\d+/g, (n) => numberWords(Number(n)));
 
 /** "What are my orders?", "what now?": the aim of the moment and the order that serves it. Null in a level with none written. `told`: he has had the whole of them lately, and wants the step. */
@@ -54,6 +56,8 @@ export function taskAnswer(world: World, told = false): string | null {
   // The first command and thick weather: a plain step, and that the orders may be read (T262).
   // An open-sea fight, boarding and all: what he would order now, for the aim is before the captain on his orders (laying-on.ts).
   if (world.handToHand?.open && !world.handToHand.ended) return boardingAdvice(world, true);
+  const prize = prizeAnswer(world);
+  if (prize) return prize;
   const plain = plainStep(world);
   if (plain) return plain;
   // In the channel, the pilot's course before anything: it will not wait (a captain on the page, 2026-12-28).
@@ -82,6 +86,9 @@ export function taskAnswer(world: World, told = false): string | null {
   return whole ? `${whole} ${trialAdvice(world) ?? "(orders: the whole of them)"}` : null;
 }
 
+/** An aim is written to the captain, and said by one of his officers: "take what you can master" is "what we can master", and "your people" are "our people". His leave and his word are his own. */
+export const asOurs = (s: string): string => s.replace(/\byour(?! (?:leave|word|orders?|eye)\b)/g, "our").replace(/\byourself\b/g, "ourselves")
+  .replace(/\b(shows?|gives?|tells?|sees?|lets?|board|follow|after|to|for|with|of|on|at|from|by|behind|before) you\b(?! (?:are|have|can|will|were|had|may|must|know)\b)/g, "$1 us").replace(/\byou\b/g, "we");
 /** The status line's aim, said: "Lie off the cove, darkened, ..." as "We're to lie off the cove, darkened, ..., sir." */
 function asDuty(told: string): string {
   // Said by himself, he is not "the first lieutenant" (T284).

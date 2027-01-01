@@ -5614,7 +5614,8 @@
         "send a boarding party in the cutter to take possession of the hoy",
         "send a boarding party in the cutter to take possession of hoy",
         "send a party in the cutter to take the hoy",
-        "send a prize crew in a boat to the hoy"
+        "send a prize crew in a boat to the hoy",
+        "put our people into the hoy"
       ],
       "jev": [
         "go and board the hoy with a prize crew in the cutter",
@@ -7250,7 +7251,9 @@
         "let the rest go",
         "make sail for the rendezvous",
         "call it a day",
-        "rejoin the admiral"
+        "rejoin the admiral",
+        "take us to plymouth",
+        "let's go home"
       ],
       "jev": [
         "we've done enough, take us back to the admiral"

@@ -120,6 +120,7 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { harmWords, bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, describeEvent, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spoken, spokenAll, type Speaker } from "../present/speaker.ts";
+import { homeAnswer } from "../present/prize-answer.ts";
 import { agoWords, minutesWords, perceive, sailsSet, secondsWords } from "../present/view.ts";
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
@@ -816,6 +817,9 @@ const listWords = (names: readonly string[], join: "and" | "or") => names.length
 /** The struck vessels not yet taken: prizes for the boat. */
 const struckPrizes = (world: World) => (world.convoy?.vessels ?? []).filter((x) => x.state === "struck").map((x) => world.ships.find((v) => v.id === x.id)!).filter(Boolean);
 
+/** "The Marie-Jeanne"; and "the strange sail" as she is. */
+const withThe = (name: string) => (/^(?:the|a) /i.test(name) ? name : `the ${name}`);
+
 /**
  * "Send the cutter to take possession of the Marie-Jeanne" (the-convoy-and-the-summons.md, 5). The first
  * lieutenant sends the cutter as she lies: hoisted out first if she is on the booms, away from her boat
@@ -825,7 +829,7 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
   const me = ours(world), name = boatName(me.cls, id), Name = capital(name);
   const struck = struckPrizes(world);
   // The struck vessels by name, as he would say them (T60): "the Marie-Jeanne or the Deux Frères".
-  const theStruck = struck.map((v) => `the ${spokenName(world, v.id) ?? v.ship.name}`);
+  const theStruck = struck.map((v) => withThe(spokenName(world, v.id) ?? v.ship.name));
   // A name mistyped in a word too short for the slips of the pen ("the duex freres", T39's line) is still hers.
   if (named) { const meant = vesselMistyped(world, named); if (meant) { vessel = meant; named = undefined; } }
   if (named) {
@@ -835,8 +839,10 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
   const her = vessel ? world.ships.find((v) => v.id === vessel) : struck.length === 1 ? struck[0] : undefined;
   if (!her) return [struck.length ? `Which of them, sir: ${listWords(theStruck, "or")}?` : "There's no vessel struck to us, sir."];
   const cv = world.convoy?.vessels.find((x) => x.id === her.id), hers = spokenName(world, her.id) ?? her.ship.name;
-  if (cv?.state === "taken") return [`${capital(hers)} is ours already, sir.`];
+  if (cv?.state === "taken") return [`${capital(withThe(hers))} is ours already, sir.`];
   if (!cv || cv.state !== "struck") return [`${capital(hers)} has not struck, sir. A boat cannot catch a vessel under sail.`];
+  // Our people are in her by the rail, and have only to go through her (picket-watch.ts): no boat is wanted.
+  if (world.picket?.her === her.id && world.picket.watch?.possess !== undefined) return [`Our people are in ${withThe(hers)} already, sir, and going through her. She'll be ours in ${minutesWords(Math.max(60, world.picket.watch.possess - world.t))}, and no boat is wanted.`];
   // Our colours first: she struck to a King's ship, and is taken under the King's colours.
   if (colours(me) !== nationOf(me) && offerColoursToTakeHer(world, hers, { how: "possess", target: her.id, boat: id })) return [inquiryWords(world.officers.inquiry!, world)];
   const b = me.boats.boats[id];
@@ -1315,6 +1321,7 @@ function fireOnceHoisted(world: World): string[] {
  */
 function makePortAnswer(world: World): string {
   const c = world.convoy;
+  if (world.picket && !world.picket.watch?.over) return homeAnswer(world);
   if (!c || c.stranger) return "We've no convoy here to leave, sir.";
   if (c.ended) return "The day is done, sir.";
   if (mayMakeForPort(world)) return "Aye aye, sir: we'll make for the rendezvous, and let the rest go.";

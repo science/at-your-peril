@@ -43,6 +43,8 @@ function readTroops(s: string): DeckFightIntent | null {
 
 /** Null unless it is one of them. */
 export function readDeckFight(text: string, ctx: ParseContext): DeckFightIntent | null {
+  // With nobody to fight the soldiers aboard are asked after, and not ordered.
+  if (ctx.troopsAboard && /^(?:how|where|what|report)\b/.test(text) && readTroops(text)) return { kind: "deck-fight", what: "how", who: "soldiers" };
   if (!ctx.fast) return null;
   const s = text.replace(/^(?:mr (?:ashby|lisle|coombe|tilley|penhallow) )?(?:please |now |then |and |right |very well |quick(?:ly)? )*/, (m) => (/lisle|coombe/.test(m) ? m : "")).trim();
   const at = placeOf(s), who = SECOND.test(s) ? "second" as const : MARINES.test(s) ? "marines" as const : FIRST.test(s) ? "first" as const : undefined;

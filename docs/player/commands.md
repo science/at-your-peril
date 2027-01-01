@@ -1478,6 +1478,9 @@ When she strikes she is not yours till you have people in her. If the ships are 
 go over the side; if not:
   send the cutter to take possession of her
   signal her to follow us   and then steer away from whoever is coming, no faster than she can go
+The aim at the top of the page says what comes next, and "what now?" has Mr Ashby say it with the
+orders that do it. "Make for Plymouth" is for afterwards, at the chart: he says how far it is, and
+what course is nearest to it that she can lie now.
 Ask "what would you advise?" at any time.
 More: docs/player/boarders.md
 ```

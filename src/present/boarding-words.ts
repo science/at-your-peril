@@ -286,9 +286,9 @@ export function gunsAdvice(world: World): string | null {
 }
 /** What the first lieutenant says of the soldiers when he is asked (soldiers.ts). */
 export function soldiersWords(world: World): string {
-  const b = world.handToHand!, me = ours(world), s = me.soldiers;
+  const b = world.handToHand, me = ours(world), s = me.soldiers;
   if (!s) return "We've no soldiers aboard, sir.";
-  const fit = fitSoldiers(me), down = s.killed + s.wounded, p = b.guns === undefined ? partyBy(b.fight, SOLDIERS) : undefined;
+  const fit = fitSoldiers(me), down = s.killed + s.wounded, p = b && b.guns === undefined ? partyBy(b.fight, SOLDIERS) : undefined;
   if (fit < 1) return "There's none of them left on his feet, sir.";
   const over = p ? across(p) : 0, lost = down ? ` ${down > 2 ? cap(n(down)) : "One or two"} of them down.` : "";
   const where = p?.gone ? "are done, sir" : p?.crossing || over ? `are ${over ? `on her ${PLACE[p!.at.deck === "hers" ? p!.at.place : p!.crossing!.to.place]}` : "going over"}, sir, ${over ? n(over) : "none"} of them over there` : p ? `are ${p.at.place === "waist" ? "in our waist" : `on our ${PLACE[p.at.place]}`}, sir, ${n(p.men)} of them${p.lying ? ", lying down" : ", and firing"}`

@@ -150,6 +150,18 @@ What the page showed, and what was mended:
 
 Left as it is, for every level: an order for sail puts an end to "board her" or "keep station on her". The master says so, and the order must be given again.
 
+## After she strikes: one thing after another (2027-01-01)
+
+An independent player had sixty men in the prize, and was told to put his people into her. What is to be done now goes by stages (`prizeStage`, `src/orders/picket-aims.ts`), and the aim on the page and Mr Ashby's answer (`prizeAnswer`, `src/present/prize-answer.ts`) are both taken from the same stage:
+
+1. Nobody is in her: a boat, or lay her aboard.
+2. A boat is on its way, or our people are going through her: stay by her.
+3. She is ours and has no orders: signal her to follow, and stand away. The course is the one the master would give.
+4. She follows, and we have no way on: make sail.
+5. Both are going: hold on until the frigate is out of sight, or until he is sure that nobody is after him. What the frigate does is told, and nothing is advised upon it.
+
+Each order that he offers is one the parser reads, and a test gives them. Nobody cries out that she is close while our people go through her, while a rope holds the two ships, or for ten minutes after she is ours (`meantVessels`; the ten minutes are an estimate). "Make for Plymouth" is answered by `homeAnswer`. An aim is written to the captain, and is turned into an officer's words by `asOurs`, in every level.
+
 ## The morning, minute by minute
 
 - **7.05.** The written orders are laid on paper. It is dark.

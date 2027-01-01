@@ -20,7 +20,7 @@ import { stepRemedies, type Remedies } from "./remedies.ts";
 import { stepMusketry, type Musketry } from "./musketry.ts";
 import type { Soldiers } from "./soldiers.ts";
 import { solid, stepSolids, type Met, type Solids } from "./solids.ts";
-import { stepCatches, stepHolds, type Holds } from "./holds.ts";
+import { madeFast, stepCatches, stepHolds, type Holds } from "./holds.ts";
 import { stepDisguise, type Disguise } from "./disguise.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
@@ -602,6 +602,9 @@ export function ours(world: World): Vessel {
   return world.ships[0]!;
 }
 
+/** Two ships that were fast together have this long (s) to be got clear of one another before anyone cries out that they are close. An estimate. */
+const SHOVED_CLEAR = 600;
+
 /**
  * The vessels meant to be close, which no officer warns of for being close: the one the master is
  * laying her aboard, the one grappled (taken or not, until she is cast off), and at quarters the
@@ -616,6 +619,10 @@ export function meantVessels(world: World): Set<string> {
   if (world.grapple) out.add(world.grapple.target);
   if (world.boardPrize) out.add(world.boardPrize.target);
   for (const rope of ropesOf(ours(world))) out.add(rope.vessel);
+  // Whatever lies lashed or grappled to us, and the corvette while our people go through her and as the two are got clear of one another (an independent play, 2027-01-01: he cried out upon her every second or two).
+  for (const h of world.holds?.list ?? []) for (const [one, other] of [[h.a, h.b], [h.b, h.a]] as const) if (one === ours(world).id && madeFast(world, one, other)) out.add(other);
+  const prize = world.picket?.watch;
+  if (prize?.possess !== undefined || (prize && world.t - (prize.taken ?? world.t) < SHOVED_CLEAR && world.convoy?.vessels.some((x) => x.id === world.picket!.her && x.state === "taken"))) out.add(world.picket!.her);
   for (const v of world.ships.slice(1)) if (meantClose(v)) out.add(v.id); // our boat shoving off, or coming back alongside
   const e = engaged(world);
   if (e) out.add(e);

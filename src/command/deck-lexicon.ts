@@ -1153,7 +1153,9 @@ const afterKind = (name: string) => KIND_BEFORE.exec(name)?.[1] ?? name;
 /** The boat named in a possession order: her name, or "a boat", "the boat", "her" for the cutter. */
 const POSSESS_BOATS: Record<string, string> = { ...BOAT_WORDS, boat: "first-cutter", "a boat": "first-cutter", "your boat": "first-cutter", her: "first-cutter" };
 const POSSESS_BOAT = Object.keys(POSSESS_BOATS).sort((a, b) => b.length - a.length).join("|");
-const TAKE_HER = "(?:take possession of|go and take possession of|take|board|put (?:a )?prize crew (?:aboard|into|in|on board))";
+/** "Put a prize crew aboard her", "put our people into the Hermine". */
+const PUT_IN = "put (?:(?:a |our |my |your |some )?(?:prize crew|crew|people|men|hands)) (?:aboard|into|in|on board)";
+const TAKE_HER = `(?:take possession of|go and take possession of|take|board|${PUT_IN})`;
 
 /**
  * Taking possession by boat (the-convoy-and-the-summons.md, 5): "send the cutter to take possession of
@@ -1164,8 +1166,8 @@ function readPossess(said: string, ctx: ParseContext): DeckIntent | null {
   // "Send a boarding party in the cutter to ...", "send a prize crew in a boat to ..." (T60): the boat sent to her.
   said = said.replace(new RegExp(`^send (?:a |the |some )?(?:boarding party|boarding crew|party|prize crew|crew|hands|men) in (${POSSESS_BOAT}) (?:away )?to `), "send $1 to ");
   let boat = "first-cutter", rest: string | null = null, plain = false, m: RegExpExecArray | null;
-  if ((m = new RegExp(`^(?:send|away|signal|order|tell) (${POSSESS_BOAT})(?: away)? to (${TAKE_HER})(?: (.+))?$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[3] ?? ""; plain = /possession|prize crew/.test(m[2]!); }
-  else if ((m = /^(?:take possession|go and take possession|put (?:a )?prize crew (?:aboard|into|in|on board))(?: of)?(?: (.+))?$/.exec(said))) { rest = m[1] ?? ""; plain = true; }
+  if ((m = new RegExp(`^(?:send|away|signal|order|tell) (${POSSESS_BOAT})(?: away)? to (${TAKE_HER})(?: (.+))?$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[3] ?? ""; plain = /possession|^put/.test(m[2]!); }
+  else if ((m = new RegExp(`^(?:take possession|go and take possession|${PUT_IN})(?: of)?(?: (.+))?$`).exec(said))) { rest = m[1] ?? ""; plain = true; }
   else if ((m = /^send (?:a )?prize crew (?:to|aboard|into|across to|over to) (.+)$/.exec(said))) { rest = m[1]!; plain = true; }
   // "Away the cutter to the Marie-Jeanne", "send the cutter to the Marie-Jeanne" (playtest 2026-12-11).
   else if ((m = new RegExp(`^(?:send|away) (${POSSESS_BOAT})(?: away)? (?:to|across to|over to|for) (.+)$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[2]!; }
@@ -1388,6 +1390,8 @@ const MAKE_PORT = [
   /^that (?:will|ll|ill) do (?:for (?:today|day|now)|today)$/,
   /^(?:call it a day|we(?: re| are)? done (?:for (?:today|day)|here)|that s enough for (?:today|one day)|end (?:day|day s work)|enough for (?:today|one day))$/,
   new RegExp(`^(?:rejoin|go back to|return to|back to) ${HOME}$`),
+  // "Port" is a side too, so only home and its names here: "take us to Plymouth", "let's go home".
+  /^(?:(?:let ?'?s|we ?'?ll|we will|we shall) )?(?:(?:take|bring|carry|get) (?:us|her|ship)|go|sail|run|return|put back)(?: back)?(?: (?:in|to|into|for))*(?: (?:home|plymouth|england))$/,
 ];
 
 /**

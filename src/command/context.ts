@@ -52,6 +52,8 @@ export interface ParseContext {
   foe?: string;
   /** Soldiers of ours are aboard and no part of her company (orders/soldiers.ts): "the soldiers" are they, and not the marines. */
   troops?: true;
+  /** Soldiers of ours are aboard, and there is no fight: they may be asked after. */
+  troopsAboard?: true;
   /** And it is she who boards us: "to the quarterdeck" is ours. */
   repels?: true;
   /** A party to be landed or taken off by the orders in hand, done or not (T218): "take them in" is the boat's, "home" is out to sea. */
@@ -206,6 +208,7 @@ export function contextFor(world: World): ParseContext {
   if (world.handToHand?.open && !world.handToHand.ended && !ctx.fast && !fighting(world) && marks.some((m) => m.id === world.handToHand!.enemy)) ctx.foe = ctx.quarry = world.handToHand.enemy;
   if (fighting(world)) { ctx.fast = true; if (world.handToHand!.repels || ourDeckIsTheirs(world)) ctx.repels = true; }
   if (ours(world).soldiers && world.handToHand && !world.handToHand.ended) ctx.troops = true;
+  else if (ours(world).soldiers && !soldiersOf(world)) ctx.troopsAboard = true;
   if (soldiersOf(world) && (ferryLeft(world) > 0 || refusedAll(world))) ctx.soldiers = true;
   const guide = world.channel?.guide;
   if (world.channel && (!guide || guide.stage === "alongside") && Object.values(world.officers.memory).some((r) => r.kind === "jolly-offered")) ctx.guideRefused = true;

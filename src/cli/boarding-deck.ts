@@ -84,6 +84,7 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
   if (b && !b.ended && order.kind === "deck-fight" && order.who === "soldiers" && ours(world).soldiers) { const x = soldiersTold(world, order); if (x.length) return x; }
   if (b?.open && b.guns !== undefined && !b.ended) { const x = beforeSheIsFast(world, order); if (x) return x; }
   if (b?.guns !== undefined && !b.ended) return order.kind === "deck-fight" ? say("She's clear of us, sir. It's the guns now.") : null;
+  if (!b && order.kind === "deck-fight" && order.who === "soldiers" && order.what === "how") return say(soldiersWords(world));
   if (!b) return order.kind === "deck-fight" ? say("There's no enemy fast alongside, sir.") : null;
   if (order.kind === "repel-boarders") order = { kind: "deck-fight", what: "post" };
   if (order.kind === "load" || order.kind === "guns") return say("They're loaded with grape, sir, and they'll load with nothing else while she lies there.");
