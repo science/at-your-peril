@@ -42,7 +42,7 @@ The samples are small: one game for each wind and plan, and ten different fights
 - **Running straight in, fifty soldiers:** 28 minutes, 13 men, 7.8 miles. 18 minutes, 26 men, 5.9 miles. 16 minutes, 24 men and 7 soldiers, 9.9 miles, carried by boarding.
 
 **Sailing off with her.** With twenty men put into her and the two brigs steering east or so, close to the wind, they made seven to eight knots. The frigate stayed nine to ten miles astern and gained nothing. She gives up three hours after she turned, and then the day is won.
-Twice the prize was lost or never secured. In one game the two brigs parted after she struck and nobody was in her. In both, the coded captain had been wounded and his order for the boat was not carried out, which is a fault of the script and not of the game.
+Twice the prize was never secured: nobody was put into her after she struck. In both, the coded captain had been wounded and his order for the boat was not carried out, which is a fault of the script and not of the game.
 
 ## What does not work as hoped
 
@@ -52,6 +52,8 @@ Twice the prize was lost or never secured. In one game the two brigs parted afte
 4. **Nobody could say that her signal had been answered** until the frigate was seen. Ours would not hear the frigate's guns from twelve miles to leeward.
 
 None of these has been tuned away. If the user wants more press of time, the honest lever is where the frigate lies: ten miles and not thirteen and a half.
+
+**Played as a player would type it, by a captain who takes what Mr Ashby offers and no more,** two games went quite otherwise. In one she struck after five minutes, her captain shot and six of ours hurt. In the other it took ninety-nine minutes and forty-eight men, and the frigate was eight miles off when she was ours. So the coded captains above fight it better than a plain player may.
 
 ## The morning, minute by minute
 

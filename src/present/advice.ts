@@ -17,6 +17,7 @@ import { errandBoat } from "../orders/landing.ts";
 import { answerReminder, lastSeenLantern } from "../orders/lanterns.ts";
 import { boardingAdvice, gunsAdvice } from "./boarding-words.ts";
 import { sortieAdvice } from "./sortie-words.ts";
+import { picketAdvice } from "./picket-words.ts";
 import { counselUnanswered, surfNow } from "../orders/surf-counsel.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
 import { numberWords, withinWords } from "../core/words.ts";
@@ -127,6 +128,7 @@ function aimAdvice(world: World): string | null {
   // Vessels come out to look at us: what might be done with them now.
   if (world.sortie) return sortieAdvice(world);
   if (fighting(world)) return boardingAdvice(world);
+  if (world.picket) { const at = picketAdvice(world); if (at) return at; }
   if (world.handToHand?.open) { const at = gunsAdvice(world); if (at) return at; }
   // The boat in, on a night with people on the cliff: whether to leave her or call her off, by what the deck can see.
   if (world.cliff && !world.service?.ended && errandBoat(world)) return boatInAdvice(world);

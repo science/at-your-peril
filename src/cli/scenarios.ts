@@ -7,6 +7,7 @@ import { pickupWatchedLevel } from "./pickup-watched-level.ts";
 import { falseLightsLevel } from "./false-lights-level.ts";
 import { boardersLevel } from "./boarders-level.ts";
 import { handToHandLevel } from "./hand-to-hand-level.ts";
+import { picketLevel } from "./picket-level.ts";
 import { calledOnDeckLevel } from "./called-on-deck-level.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { BECALMED } from "../weather/beaufort.ts";
@@ -241,6 +242,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, the 3rd of October 1796, half past nine in the forenoon, twelve miles north of the Isle of Batz. The French brig Hermine is half a mile to leeward under her topsails, with her ports open. "
       + "She has not made sail and she has not hauled her wind. Mr Ashby has looked at her twice through the glass, and says that she seems to be waiting for you to begin.",
     create: (seed?: number, o?: ScenarioOptions) => handToHandLevel(seed ?? 1, soldiersIn(o)),
+  },
+  // The corvette that ran ahead of her fleet (level-3-the-fight.md): level 3's fight by itself, a prototype, started by name, in no menu and no career.
+  picket: {
+    title: "The picket: a French corvette at daybreak, west of Ushant (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "The picket: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, twelve leagues west of Ushant, the 17th of December 1796, twenty past seven in the morning and the sun not up. You have been a night at the rendezvous with letters for an admiral who "
+      + "is not there, and have M. de Kergoat and his soldiers aboard, who are to go to Plymouth. Mr Ashby has sent a man to the masthead to look round as soon as there is anything to be seen.",
+    create: (seed?: number, o?: ScenarioOptions) => picketLevel(seed ?? 1, { ...(o?.soldiers !== undefined ? { soldiers: o.soldiers } : {}), ...(o?.herSoldiers ? { herSoldiers: o.herSoldiers } : {}) }),
   },
   // A meeting at sea in the middle of mission 2's week (called-on-deck.md): a prototype, started by name, in no menu and no career.
   "called-on-deck": {

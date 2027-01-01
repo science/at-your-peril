@@ -112,3 +112,13 @@ In the first level it can happen to you too. If your own rush is beaten, a bold 
 ## The end of it
 
 It ends when one side has the other's deck, when one of you strikes, or, after you have parted, when she has got a mile and a half away or an hour has gone. Then you are told what it cost.
+
+## The corvette at daybreak
+
+`npm start picket` is a fight with something behind it. It is twenty past seven in the morning, before sunrise, thirty-five miles west of Ushant. You have fifty royalist soldiers aboard for Plymouth; `-- --soldiers 0` leaves them out.
+
+- **A French brig of your own size comes straight for you.** She wants to get past. You may stop her or let her by, and either is a whole morning.
+- **To stop her,** `intercept the strange sail` (or `the brig`, once she is made out to be one). She is as fast as you are, so be across her road and turning onto her own course as she comes up with you. If you lie still and wait, she goes round you.
+- **She makes a signal and fires guns with no ball.** You can't stop that. Somebody may come of it, and you will be told from the masthead when there is a sail.
+- **When she strikes she is not yours yet.** If the ships are fast together, your people go through her in about five minutes. If they are not, `send the cutter to take possession of her`, and stay by her while it is done.
+- **Then be gone.** `Signal her to follow us`, and steer away from whoever is coming. If you run off and leave her she will be taken back, and your people with her.

@@ -24,6 +24,7 @@
  * signalling vessel's dice, not the world's: a boat sent away must leave the ship's own chance
  * and the weather's exactly as they would have been (test/orders/boat-officer.test.ts).
  */
+import { knownOf } from "./known.ts";
 import * as Maths from "../core/maths.ts";
 import { boatOfficerOf, seesLantern } from "./boat-officer.ts";
 import { gunOfHimself, gunServes, UNREAD } from "./seeing-done.ts";
@@ -102,6 +103,8 @@ export function stepMidshipman(world: World): GameEvent[] {
       let s = sightingOf(m, h);
       if (!s) {
         if (!flying || !inSight(world, v, me, GLASS)) continue;
+        // A stranger's hoist (picket.ts) is not seen before she is.
+        if (h.kind === "signal" && h.number === undefined && !knownOf(me, v.id)) continue;
         s = { vessel: v.id, serial: h.serial, noticeAt: t + Math.round(rngOf(world, v).range(NOTICE_TIME[0], NOTICE_TIME[1])) };
         m.sightings.push(s);
       }
@@ -113,6 +116,8 @@ export function stepMidshipman(world: World): GameEvent[] {
         s.lookAt = t + Math.round(rngOf(world, v).range(READ_TIME[0], READ_TIME[1]));
         speak("SignalSeen", 1, { role: "lookout", vessel: v.id, name: nameOf(world, v.id) });
       }
+      // A foreign hoist, not made to us and with no number in our book (picket.ts): seen, and never read or answered.
+      if (h.kind === "signal" && h.number === undefined) continue;
       if (s.readAt === undefined && t >= s.lookAt!) {
         const l = legible(world, v, me, GLASS);
         if (l.ok) {

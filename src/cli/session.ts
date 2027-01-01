@@ -152,6 +152,7 @@ import { blownOverWords, strangerEndWords } from "./anchorage-level.ts";
 import { fighting } from "../orders/boarding.ts";
 import { boardingReport } from "../present/boarding-words.ts";
 import { meetingReport } from "../present/sortie-words.ts";
+import { picketReport } from "../present/picket-words.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -512,13 +513,20 @@ function onEvent(s: Session, e: GameEvent): void {
     s.pending.push(...(e.type === "FerryStory" && e.data?.what === "kergoat" ? kergoatPaper(s, line) : [line]));
   }
   // A ship boarded, however it came out (boarding.ts).
-  if (e.type === "DeckFight" && e.data?.what === "ended") {
+  if (e.type === "DeckFight" && e.data?.what === "ended" && !s.clock.world.picket) {
     s.pending.push("", ...ending(s, "It is over", boardingReport(s.clock.world)), "", "(The level is over. Quit to leave it.)");
     s.dayEnded = true;
     pause(s.clock);
     return;
   }
-  if (e.type === "ConvoyEnded") {
+  // The corvette that ran ahead of her fleet (picket-watch.ts): the fight is not the end of it.
+  if (e.type === "Picket" && e.data?.what === "over") {
+    s.pending.push("", ...ending(s, "The day is over", picketReport(s.clock.world)), "", "(The level is over. Quit to leave it.)");
+    s.dayEnded = true;
+    pause(s.clock);
+    return;
+  }
+  if (e.type === "ConvoyEnded" && !s.clock.world.picket) {
     // The day over, however it ended, nothing more happens (T79, the agent's UAT: her people went on bending a new
     // main course with the sloop taken; T83: the escorts went on firing into her an hour after the fog).
     const w = s.clock.world;
@@ -2320,7 +2328,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     const step = rest[0] === undefined ? stepForNext(world) : null;
     if (step) return [spoken("first-lieutenant", step)];
     // Among the French fleet by night he waits for what is seen, not for a course to be steadied on or a sail set (the-false-lights.md).
-    if (rest[0] === undefined && ((world.nightFleet && !world.nightFleet.ended) || (world.sortie && !world.sortie.watch.over) || (world.handToHand && !world.handToHand.ended))) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
+    if (rest[0] === undefined && ((world.nightFleet && !world.nightFleet.ended) || (world.sortie && !world.sortie.watch.over) || (world.handToHand && !world.handToHand.ended) || (world.picket && !world.picket.watch?.over))) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
     if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || shuttles(soldiersOf(world)?.ferried).length || anchorInHand(world) || (world.service && !world.service.ended)) return rest[0] !== undefined ? compress(s, Number(rest[0]) * 60, true) : runOn(s);
     s.askedNext = true;

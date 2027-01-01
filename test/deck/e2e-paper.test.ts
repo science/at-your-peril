@@ -77,7 +77,7 @@ describe.skipIf(!RUN)("his written orders laid before him as a level begins", ()
     }
   });
 
-  it.each(["first-command", "landing", "pickup", "anchorage", "raid", "raid-night", "landing-patrol", "cliff-path", "pickup-watched", "false-lights", "called-on-deck"])("%s: read from the first sentence to the last, the clock standing, and the aim in the tab and on the slate", async (level) => {
+  it.each(["first-command", "landing", "pickup", "anchorage", "raid", "raid-night", "landing-patrol", "cliff-path", "pickup-watched", "false-lights", "called-on-deck", "picket"])("%s: read from the first sentence to the last, the clock standing, and the aim in the tab and on the slate", async (level) => {
     const s = start(level), t0 = s.clock.world.t, w = chartFrame(s.clock.world).written!;
     server.use(s);
     await d.page.waitForFunction((l) => (document.querySelector("#paper .text")?.textContent ?? "").replace(/\s+/g, " ").includes(l), flat(w.parts[0]!.text).slice(0, 60), { timeout: 30_000 });

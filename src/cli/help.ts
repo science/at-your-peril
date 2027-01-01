@@ -1387,6 +1387,28 @@ ${more("boarders.md")}`,
     examples: { orders: [], replies: [], commands: [] },
   },
   {
+    id: "picket", title: "The corvette at daybreak", aliases: ["the picket", "the corvette", "stop the corvette", "the frigate comes"],
+    summary: "a prototype: a French corvette to stop, or to let by, and a frigate that comes for her",
+    guide: "boarders.md",
+    body: `THE CORVETTE AT DAYBREAK
+npm start picket                     west of Ushant at twenty past seven, before sunrise
+npm start picket -- --soldiers 0     the same with no soldiers aboard (fifty, unless you say)
+A French brig of your own size comes straight for you, and wants to get past. Stop her, or don't.
+  intercept the strange sail
+                            the master steers to meet her. To hold her you must be on her own
+                            course as she comes up with you
+  hold your course          and she goes by
+  board her on the quarter  or beat her with the guns: help hand-to-hand
+She is making signals, and the longer you are about it the likelier that somebody comes.
+When she strikes she is not yours till you have people in her. If the ships are fast together they
+go over the side; if not:
+  send the cutter to take possession of her
+  signal her to follow us   and then steer away from whoever is coming, no faster than she can go
+Ask "what would you advise?" at any time.
+${more("boarders.md")}`,
+    examples: { orders: [], replies: [], commands: [] },
+  },
+  {
     id: "soldiers-aboard", title: "Soldiers aboard in a fight", aliases: ["soldiers in a fight", "troops aboard", "soldiers over"],
     summary: "a prototype: soldiers carried in your ship, or in hers, and what they are good for",
     guide: "boarders.md",

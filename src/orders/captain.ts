@@ -46,6 +46,7 @@ import { GATHER_ON } from "./convoy.ts";
 import { CLOSE, factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
 import { answersHer, type BoardMind } from "./boarding-mind.ts";
 import { openEnemy } from "./laying-on.ts";
+import { runsPast } from "./picket.ts";
 import { DT, rngOf, seedFor, type Vessel, type World } from "./world.ts";
 import { captainSweeps, inSweeps, sweepsOut } from "./sweeps.ts";
 
@@ -581,6 +582,8 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   if (!l) return [];
   c.nextLook = world.t + LOOK_EVERY - DT / 2;
   c.home ??= { x: v.ship.x, y: v.ship.y };
+  // For getting back to her friends past us, and not for fighting us (picket.ts).
+  if (world.picket?.her === v.id && runsPast(l)) return [];
   // Running to windward (T171), she stands on when the sloop is lost to sight: she looks for nobody.
   if (l.her.lost !== undefined) { if (c.windward?.how === "run") ceaseFiring(world, v); else searchFor(l); return []; }
   if (c.search) {

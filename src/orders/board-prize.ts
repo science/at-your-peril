@@ -160,8 +160,8 @@ export function stepBoardPrize(world: World): GameEvent[] {
   if (cv.state !== "taken") return [];
   Object.assign(b, { phase: "clear", next: t + CLEAR_FOR, lashed: null });
   issueOrder(world, { kind: "make-sail", preset: "bare poles" }, v);
-  // Her prize master looks about him afresh: what he ordered while she lay lashed was never sailed (prizes.ts).
-  if (v.prize?.duty.kind === "standing") { v.prize.doing = undefined; v.prize.next = world.t; }
+  // Her prize master looks about him afresh, and gives again what he was signalled to do: what he ordered while she lay lashed was never sailed (prizes.ts).
+  if (v.prize) { v.prize.doing = undefined; v.prize.next = world.t; }
   return [ev(world, "PrizeCastOff", 1, { vessel: v.id, name: v.ship.name })];
 }
 

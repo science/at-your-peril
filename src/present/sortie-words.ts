@@ -32,12 +32,12 @@ function inMinutes(n: number): string {
   return n < 80 ? "in an hour" : "in something over an hour";
 }
 /** A vessel as our people have her now: "the gun-brig", "the Sentinelle". */
-function her(world: World, id: string): string {
+export function her(world: World, id: string): string {
   const name = spokenName(world, id) ?? "the strange sail";
   return /^(the|a) /i.test(name) ? name : `the ${name}`;
 }
 /** The bare name an order takes. */
-const orderName = (world: World, id: string) => her(world, id).replace(/ (on|to|fine|broad|right|abeam|astern).*$/, "");
+export const orderName = (world: World, id: string) => her(world, id).replace(/ (on|to|fine|broad|right|abeam|astern).*$/, "");
 
 /** Out of the reach of their guns: off on the course that takes her furthest from any battery, with all she will carry. */
 const getClear = (world: World): string => `steer ${compassWords(counselFacts(world).draw.heading)}, then make all sail`;

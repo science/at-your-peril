@@ -1,0 +1,107 @@
+/** The corvette that ran ahead of her fleet: her run past us, her signal, the frigate that has it, and how the day ends (src/orders/picket.ts, picket-watch.ts; docs/design/level-3-the-fight.md). */
+import { describe, expect, it } from "vitest";
+import { FRIENDS, picketLevel } from "../../src/cli/picket-level.ts";
+import { norm180 } from "../../src/core/angles.ts";
+import { rangeTo } from "../../src/core/relative.ts";
+import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
+import { captainOf } from "../../src/orders/captain.ts";
+import { hoistsOf } from "../../src/orders/signals.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
+import { SIGNAL } from "../../src/orders/picket.ts";
+import { prizeCourse } from "../../src/orders/picket-watch.ts";
+import { picketReport, picketWords } from "../../src/present/picket-words.ts";
+import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+
+const NORTH = { from: 0, kn: 14 };
+const run = (w: World, secs: number, until?: () => boolean): GameEvent[] => { const out: GameEvent[] = [], end = w.t + secs; while (w.t < end && !until?.()) out.push(...stepWorld(w)); return out; };
+const of = (es: GameEvent[], what: string) => es.filter((e) => e.type === "Picket" && e.data!.what === what);
+/** The corvette so many miles from us on a bearing, and the frigate far off. */
+function level(at: { bearing: number; nm: number }, wind = NORTH): World {
+  const w = picketLevel(1, { wind, soldiers: 0 }), a = (at.bearing * Math.PI) / 180, me = ours(w).ship;
+  w.officers.enabled = false;
+  w.t = 1800; w.picket!.next = w.picket!.friend.next = 0; // an hour after sunrise
+  Object.assign(w.ships[1]!.ship, { x: me.x + at.nm * NAUTICAL_MILE * Math.sin(a), y: me.y + at.nm * NAUTICAL_MILE * Math.cos(a) });
+  return w;
+}
+
+describe("the corvette for getting back to her friends", () => {
+  it("seeing us, she makes her signal, fires six guns with no ball, and stands on toward them with us in her road", () => {
+    const w = level({ bearing: 15, nm: 3 }), v = w.ships[1]!, es = run(w, 500);
+    expect(hoistsOf(v)[0]!.flags).toEqual(SIGNAL);
+    expect(of(es, "gun")).toHaveLength(6);
+    expect(Math.abs(norm180(v.ship.heading - FRIENDS))).toBeLessThan(60);
+    expect(w.picket!.mood).toBe("running");
+  });
+  it("with water enough on one side she gives us a wide berth, and does not give up half her way for it", () => {
+    // The wind square across her road, so that either side of it is the same to her: with us to the westward of it she keeps to the eastward, and the other way about.
+    for (const [bearing, side] of [[50, -1], [0, 1]] as const) {
+      const w = level({ bearing, nm: 2 }, { from: FRIENDS + 90, kn: 14 }), v = w.ships[1]!; run(w, 180);
+      const off = norm180(v.ship.heading - FRIENDS); expect(Math.sign(off)).toBe(side); expect(Math.abs(off)).toBeLessThan(65);
+    }
+  });
+  it("with us close to her for three minutes she turns and fights; clear of us and past us, she runs again", () => {
+    const w = level({ bearing: 90, nm: 0.2 }), v = w.ships[1]!;
+    for (let i = 0; i < 30; i++) { run(w, 10); Object.assign(v.ship, { x: ours(w).ship.x + 300, y: ours(w).ship.y }); }
+    expect(w.picket!.mood).toBe("fighting"); expect(w.picket!.action).toBeDefined();
+    Object.assign(v.ship, { x: ours(w).ship.x - 600, y: ours(w).ship.y - 1600 }); run(w, 15);
+    expect(w.picket!.mood).toBe("running");
+  });
+  it("let by, she is gone, and the day is over", () => {
+    const w = level({ bearing: FRIENDS, nm: 2.4 }), es = run(w, 2400, () => !!w.picket!.watch?.over);
+    expect(of(es, "past")).toHaveLength(1); expect(w.picket!.watch!.over!.how).toBe("by");
+    expect(picketReport(w).join(" ")).toMatch(/to the westward of Ushant/);
+  });
+});
+
+describe("the frigate", () => {
+  it("does nothing while she hears and sees nothing; at our broadsides within fourteen miles she makes for them and repeats the signal", () => {
+    const w = level({ bearing: 15, nm: 4 }), f = w.ships[2]!; w.picket!.signal = w.t; w.picket!.guns.left = 0;
+    const me = ours(w).ship, away = (nm: number) => Object.assign(f.ship, { x: me.x, y: me.y - nm * NAUTICAL_MILE });
+    away(18); run(w, 30); w.lastGun = { t: w.t, x: me.x, y: me.y }; run(w, 30);
+    expect(w.picket!.friend.mood).toBe("standing");
+    away(13); w.lastGun = { t: w.t, x: me.x, y: me.y }; run(w, 30);
+    expect(w.picket!.friend.mood).toBe("comes"); expect(hoistsOf(f)[0]!.flags).toEqual(SIGNAL);
+    const before = rangeTo(f.ship, me); run(w, 900);
+    expect(rangeTo(f.ship, ours(w).ship)).toBeLessThan(before);
+  });
+  it("near enough to fight she is a captain like another; and after three hours she gives us up", () => {
+    const w = level({ bearing: 15, nm: 4 }), f = w.ships[2]!, me = ours(w).ship;
+    Object.assign(w.picket!.friend, { mood: "comes", from: w.t }); Object.assign(f.ship, { x: me.x, y: me.y - 2.5 * NAUTICAL_MILE }); run(w, 120);
+    expect(w.picket!.friend.mood).toBe("fights"); expect(captainOf(f)!.enemy).toBe(ours(w).id);
+    w.picket!.friend.from = w.t - 3 * 3600; Object.assign(f.ship, { x: me.x, y: me.y - 5 * NAUTICAL_MILE }); run(w, 30);
+    expect(w.picket!.friend.mood).toBe("back"); expect(f.officer ?? null).toBeNull();
+  });
+});
+
+describe("the corvette struck", () => {
+  const struck = () => { const w = level({ bearing: 90, nm: 0.3 }); run(w, 20); rulingsOf(w.ships[1]!).beaten = { t: w.t, why: "men" }; run(w, 20); return w; };
+  it("at the guns she is not ours till there are people in her; and the day is not over with the fight", () => {
+    const w = struck();
+    expect(w.picket!.watch!.fought!.how).toBe("struck"); expect(w.handToHand).toBeUndefined(); expect(w.picket!.watch!.over).toBeUndefined();
+    expect(w.convoy!.vessels[0]!.state).toBe("struck"); run(w, 400); expect(w.convoy!.vessels[0]!.state).toBe("struck");
+  });
+  it("struck with our people in her, she is ours in five minutes; and when the frigate has gone back, we are away with her", () => {
+    const w = struck(); w.picket!.watch!.possess = w.t + 30;
+    const es = run(w, 120);
+    expect(w.convoy!.vessels[0]!.state).toBe("taken"); expect(w.ships[1]!.prize).toBeDefined();
+    expect(picketWords(of(es, "ours")[0]!.data!, w)).toMatch(/signal the .* to follow us/);
+    w.picket!.friend.mood = "back"; run(w, 30);
+    expect(w.picket!.watch!.over!.how).toBe("away"); expect(picketReport(w).join(" ")).toMatch(/signal book/);
+  });
+  it("left astern with nobody in her, he is told of it once, and then she is French again with no frigate near her", () => {
+    const w = struck(), v = w.ships[1]!, far = (nm: number) => Object.assign(v.ship, { x: ours(w).ship.x + nm * NAUTICAL_MILE, y: ours(w).ship.y });
+    far(1.2); const es = run(w, 30); expect(of(es, "leaving")).toHaveLength(1); expect(picketWords(of(es, "leaving")[0]!.data!, w)).toMatch(/nobody of ours in her/);
+    far(4); run(w, 30); expect(w.picket!.watch!.over!.how).toBe("left"); expect(picketReport(w).join(" ")).not.toMatch(/frigate has come up/);
+  });
+  it("left with nobody in her and the frigate beside her, she is French again", () => {
+    const w = struck(), v = w.ships[1]!;
+    for (let i = 0; i < 20; i++) { Object.assign(v.ship, { x: ours(w).ship.x + 6 * CABLE, y: ours(w).ship.y }); Object.assign(w.ships[2]!.ship, { x: v.ship.x + 250, y: v.ship.y }); run(w, 10); }
+    expect(w.picket!.watch!.over!.how).toBe("left");
+  });
+  it("the course to be off by is one that two brigs can lie, away from the frigate and toward home", () => {
+    for (const from of [0, 45, 315, 68]) {
+      const w = level({ bearing: 90, nm: 1 }, { from, kn: 14 }), h = prizeCourse(w);
+      expect(Math.abs(norm180(h - w.wind.meanDir))).toBeGreaterThan(60); expect(Math.abs(norm180(h - 33))).toBeLessThan(100);
+    }
+  });
+});

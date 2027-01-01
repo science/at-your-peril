@@ -16,6 +16,7 @@ import { yardsSaid, jollyWords, lightsOn, setWords } from "./channel-words.ts";
 import { patrolWords } from "./patrol-words.ts";
 import { boardingWords } from "./boarding-words.ts";
 import { sortieWords } from "./sortie-words.ts";
+import { picketWords } from "./picket-words.ts";
 import { besides } from "./lying-to.ts";
 import { cliffEndWords, cliffReport, cliffWords } from "./cliff-words.ts";
 import { fleetNightWords } from "./fleet-night-words.ts";
@@ -988,7 +989,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${cap(String(d.officer))} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "NightPatrol": return patrolWords(d);
     case "SeaMeeting": return sortieWords(d, world);
-    case "DeckFight": return boardingWords(d, world);
+    case "Picket": return d.who ? picketWords(d, world) : null;
+    // The corvette past us, or clear of us, is told of by what he makes of it (picket-watch.ts), and not as a fight that is over.
+    case "DeckFight": return world.picket && d.what === "ended" && d.how === "parted" ? null : boardingWords(d, world);
     case "CliffNight": return cliffWords(d);
     case "FleetNight": return fleetNightWords(d);
     case "ServiceEnded": return d.cliff ? cliffEndWords(d) : d.how === "landed" && d.roused

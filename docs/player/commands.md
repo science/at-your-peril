@@ -50,6 +50,7 @@ Type help <topic> for any of these:
   lead       the leadsman in the chains, his calls, and what water she is in
   boarders   a prototype: a French brig fast alongside, and when to send your people over
   hand-to-hand a prototype: a brig of your own size, to beat with the guns or lay aboard
+  picket     a prototype: a French corvette to stop, or to let by, and a frigate that comes for her
   soldiers-aboard a prototype: soldiers carried in your ship, or in hers, and what they are good for
   cliff      a prototype: lanterns come along the cliff while your boat is on the sand
   pickup-watched a prototype: fetching your people off a beach that the week has roused
@@ -1451,6 +1452,29 @@ means to, and when her boarders leave her guns for it. Or she may not have you: 
 come, and cuts the ropes if you get hold of her. Hurt her masts first (aim at her rigging).
 Clear of each other again you are back at the guns, and may board her a second time.
 Once she is fast alongside, the orders are those of "help boarders".
+More: docs/player/boarders.md
+```
+
+## help picket: The corvette at daybreak
+
+Also found by: the picket, the corvette, stop the corvette, the frigate comes. The guide's page: [The corvette at daybreak](boarders.md).
+
+```text
+THE CORVETTE AT DAYBREAK
+npm start picket                     west of Ushant at twenty past seven, before sunrise
+npm start picket -- --soldiers 0     the same with no soldiers aboard (fifty, unless you say)
+A French brig of your own size comes straight for you, and wants to get past. Stop her, or don't.
+  intercept the strange sail
+                            the master steers to meet her. To hold her you must be on her own
+                            course as she comes up with you
+  hold your course          and she goes by
+  board her on the quarter  or beat her with the guns: help hand-to-hand
+She is making signals, and the longer you are about it the likelier that somebody comes.
+When she strikes she is not yours till you have people in her. If the ships are fast together they
+go over the side; if not:
+  send the cutter to take possession of her
+  signal her to follow us   and then steer away from whoever is coming, no faster than she can go
+Ask "what would you advise?" at any time.
 More: docs/player/boarders.md
 ```
 

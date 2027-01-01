@@ -16,6 +16,22 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## The French brig-corvette (level 3, 2026-12-31)
+
+`BRIG_CORVETTE`, id `brig-corvette` (`src/ship/classes/brig-corvette.ts`): the *Hermine* of level 3, Forfait's Belliqueuse class of 1793. The sources, why she has two masts
+and how she looks: `docs/references/french-brig-corvettes.md`.
+- **How she sails** was not fitted against a trial of her own, for there is none: her hull's figures are the Albatross's by her dimensions, with the Albatross's canvas. She is her
+  equal in 5 and 14 knots of wind, and about half a knot faster in 19. Her targets (`BRIG_CORVETTE_TARGETS`) are the Albatross's by her length. At first she heeled 17 degrees and made too much leeway: she drew too little and carried too much.
+- **How she is drawn:** a class may have a look of its own (`HullShape.look`, the table `LOOKS` in `src/ship/shape.ts`): sheer, tumblehome, and sides yellow from the rail to the wale. A class without one is drawn as before. `sheerAt` takes the hull now.
+- **A new class is named in all these places,** and each has a test that says so but the last two: `classes/index.ts`, `stages.ts` (`KINDS`), `force.ts`, `character.ts`, `contact/shrouds.ts`, `heights.ts`, `trials/targets.ts`, `calibrate.ts`, and the sail tables. They take about half an hour on one worker.
+## Level 3's fight, as a level by itself (2026-12-31)
+
+`npm start picket` (`level-3-the-fight.md`), by name only. **Where it lives:** `World.picket`; `src/orders/picket.ts` (the corvette's run past us, asked by `commandShip` before a French captain's own rules; her hoist and blank guns; the frigate that hears, comes, fights and gives up); `picket-watch.ts` (what our officers see, the fight put by once it is settled, the prize taken over, the five endings); `picket-aims.ts`; words in `src/present/picket-words.ts`; the level in `src/cli/picket-level.ts`. Every hook does nothing without `world.picket`.
+
+- **The open-sea fight (`world.handToHand`) is begun when she is within a mile,** and deleted when it is settled. Begun at the start of the level it ended of itself as "parted", the two being more than four miles apart.
+- **A prize master cast off from a lashed prize did not sail her:** his signalled orders had been given while she lay fast and were never carried out. `board-prize.ts` now has him give them again.
+- `npx tsx scripts/picket.ts --do meet|wait|late|let|board --wind 0 --kn 14 --fight --soldiers 50 --trace` measures it. If its captain is wounded the script's order for the boat is not carried out, and the prize is not taken.
+
 ## The captain's course, and the sail set in the pool (T310, 2026-12-31)
 
 - **A course inside the wind** is questioned once, and steered when it is ordered again within five minutes (`orderedAgain`, `Officers.notLain`), or at once with the sail off her and way on (`headsUp`, `insideTheWind`; all in `src/orders/officers.ts`). "Bring her head to west" with way on her is a course, and not a turn by the sweeps (`session.ts`).

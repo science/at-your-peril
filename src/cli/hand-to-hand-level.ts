@@ -57,10 +57,10 @@ export function handToHandLevel(seed = 1, o: SoldiersAboard = {}): World {
 }
 
 /** What the paper says of soldiers aboard (B8); nothing, where there are none. */
-export function soldiersNote(soldiers = 0): { head: string; text: string }[] {
+export function soldiersNote(soldiers = 0, to = "Jersey"): { head: string; text: string }[] {
   if (!soldiers) return [];
   const many = numberWords(soldiers);
-  return [{ head: "The soldiers", text: `You have ${many} soldiers aboard besides your own people: French royalists, on passage to Jersey, with an officer of their own. They were beaten ashore a month ago, and they know what is done with such men if they are taken. They are no seamen, and will not serve a gun or haul on a brace to any purpose; on deck they are in the way of those who do. They are below at present, where she cannot count them. (Soldiers on deck. Soldiers lie down. Soldiers to the rail. Soldiers, fire at her waist. Soldiers over. Soldiers to the quarterdeck. Soldiers below. How are the soldiers?)` }];
+  return [{ head: "The soldiers", text: `You have ${many} soldiers aboard besides your own people: French royalists, on passage to ${to}, with an officer of their own. They were beaten ashore a month ago, and they know what is done with such men if they are taken. They are no seamen, and will not serve a gun or haul on a brace to any purpose; on deck they are in the way of those who do. They are below at present, where she cannot count them. (Soldiers on deck. Soldiers lie down. Soldiers to the rail. Soldiers, fire at her waist. Soldiers over. Soldiers to the quarterdeck. Soldiers below. How are the soldiers?)` }];
 }
 
 function orders(): LevelOrders {

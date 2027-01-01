@@ -26,7 +26,7 @@ export function decidesNow(e: GameEvent): boolean {
   if (DECIDE_NOW.has(e.type)) return true;
   const d = e.data ?? {};
   // The patrol lugger (patrol-watch.ts): what of her he must decide on now.
-  if (e.type === "NightPatrol" || e.type === "FleetNight" || e.type === "SeaMeeting" || e.type === "CliffNight" || e.type === "DeckFight") return d.stop === true;
+  if (e.type === "NightPatrol" || e.type === "FleetNight" || e.type === "SeaMeeting" || e.type === "CliffNight" || e.type === "DeckFight" || e.type === "Picket") return d.stop === true;
   // A night shut in among the sands (shut-in.ts): the horseman, the gun coming, and her end.
   if (e.type === "ShutIn") return e.significance >= 2;
   // An order with an aim reached (a mark, a distance, a ship made for): what next is his to say. A settled order's

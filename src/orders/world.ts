@@ -82,6 +82,7 @@ import { arrivedEarly } from "./channel-way.ts";
 import { staysOut } from "./channel-lie-outside.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
 import type { Sortie } from "./sortie.ts";
+import { stepPicket, type Picket } from "./picket.ts";
 import { fastTo, gunsWait, stepBoarding, type HandToHand } from "./boarding.ts";
 import { toldByTheFight } from "./boarding-ropes.ts";
 import { stepSortie } from "./sortie-watch.ts";
@@ -323,6 +324,8 @@ export interface World {
   nightFleet?: NightFleet;
   /** Vessels come out from under a battery by day to look at us (sortie.ts): what they are about, and what our officers have said of it. Its level alone. */
   sortie?: Sortie;
+  /** A corvette gone ahead of her fleet, and the frigate that passes her signals on (picket.ts). Its level alone. */
+  picket?: Picket;
   /** A ship fast alongside, and the fight on her deck and ours (boarding.ts). Its level alone. */
   handToHand?: HandToHand;
   /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
@@ -927,6 +930,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast && world.nightFleet) events.push(...stepNightFleet(world));
   // Vessels come out from under a battery to look at us (called-on-deck.md).
   if (!world.forecast && world.sortie) events.push(...stepSortie(world));
+  // The corvette gone ahead of her fleet: her signal, and the frigate that has it (picket.ts).
+  if (!world.forecast && world.picket) events.push(...stepPicket(world));
   // Fast to an enemy, and the people going across (boarding-while-fighting.md, B1).
   if (!world.forecast && world.handToHand) events.push(...stepBoarding(world, DT));
   // The land made out, and made out again after it was lost to sight (night-and-boats.md, NB12).
