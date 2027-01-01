@@ -11,8 +11,13 @@ import { createSession, execute } from "../../src/cli/session.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { aimAbout, ANCHORS } from "../../src/orders/kept.ts";
 import { weighedEarly } from "../../src/orders/channel.ts";
-import { boatVessel } from "../../src/orders/boats.ts";
-import { bothOut } from "../support/pool.ts";
+import { boatInPlace, boatVessel } from "../../src/orders/boats.ts";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { castOff, makeFast } from "../../src/orders/berths.ts";
+import { tackleOf } from "../../src/orders/anchors.ts";
+import { bothOut, sessionOf } from "../support/pool.ts";
+import { keptWorld } from "../support/kept.ts";
+import { CUTTER, JOLLY, LAUNCH, threeInTow } from "../support/three-in-tow.ts";
 import { noRoom, turningToWeigh, turnTo } from "../../src/orders/turn-first.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { aimsInHand } from "../../src/present/aims-in-hand.ts";
@@ -30,6 +35,8 @@ function banked(shoal: (east: number, north: number) => boolean): Coast {
   }
   return { ...c, depth };
 }
+const started = keptWorld(() => threeInTow());
+const holdingNow = (w: World) => tackleOf(ours(w)).filter((a) => a.where === "down" && !a.lead);
 const TO_LEEWARD = (east: number) => east >= 150;
 
 /** The sloop riding to her best bower, head to a west wind. */
@@ -240,8 +247,34 @@ describe("in the pilot's pool", () => {
       const { s, w } = bothOut(); w.officers.silenced = []; headToWind(w);
       const jolly = boatVessel(w, "jolly-boat")!; ours(w).boatRope = null; Object.assign(jolly.officer!, { duty: "standing-by" }); Object.assign(jolly.ship, onTheLine(-500, 0));
       expect(weighedEarly(w)).toBeTruthy();
-      const asks = execute(s, "weigh anchor").join("\n"); expect(asks).toMatch(/boat's not back yet.*Shall I get the sweeps out, and turn her head to north by west before I weigh\?/s);
-      const said = execute(s, answer).join("\n"); if (answer === "yes") { expect(said).toMatch(/Out sweeps/); expect(turningToWeigh(w)).toBeTruthy(); } else expect(said).toMatch(/Man the capstan.*Pilot: The .*'s not back yet/s);
+      const asks = execute(s, "weigh anchor").join("\n"); expect(asks).toMatch(/not back yet.*Shall I get the sweeps out, and turn her head to north by west before I weigh\?/s);
+      const said = execute(s, answer).join("\n"); if (answer === "yes") { expect(said).toMatch(/Out sweeps/); expect(turningToWeigh(w)).toBeTruthy(); } else expect(said).toMatch(/Man the capstan.*Pilot: The .* not back yet/s);
+    }
+  });
+
+  // Three boats, and two of them away; the third made fast alongside, or on the tackles to be hoisted in.
+  const twoAway = (hoisting: boolean) => {
+    const w = started(), s = sessionOf(w), say = (l: string) => execute(s, l).join("\n"); w.officers.silenced = []; headToWind(w);
+    boatVessel(w, JOLLY)!.officer = null; makeFast(ours(w), { vessel: JOLLY, x: 0, y: -5 });
+    for (const id of [CUTTER, LAUNCH]) { const v = boatVessel(w, id)!; castOff(ours(w), id); Object.assign(v.officer!, { duty: "standing-by" }); delete boatOfficerOf(v)!.towedBy; Object.assign(v.ship, onTheLine(-500, 0)); }
+    if (hoisting) say("hoist in the jolly boat");
+    return { w, say };
+  };
+  it("with two boats away he names them both, and she would wait for the boats", () => {
+    const { say } = twoAway(false), asks = say("weigh anchor");
+    expect(asks).toMatch(/The cutter and the launch are not back yet, sir, and /); expect(asks).toMatch(/\(yes; or no, and I'll weigh her as she lies; or belay, and she waits for the boats\)/);
+  });
+  it("the no and the belay do as they say with two boats away and the third at the side", () => {
+    for (const hoisting of [false, true]) for (const answer of ["no", "belay", "belay weighing"]) {
+      const { w, say } = twoAway(hoisting), me = ours(w), at = `${answer}${hoisting ? ", one on the tackles" : ""}`; say("weigh anchor");
+      const said = say(answer), weighs = () => holdingNow(w).some((a) => a.work?.kind === "heave" && a.work.weigh);
+      expect(w.officers.inquiry, `${at}: ${said}`).toBeNull(); expect(weighs(), `${at}: ${said}`).toBe(answer === "no"); expect(turningToWeigh(w), at).toBeUndefined();
+      if (hoisting) expect(me.boats.work, `${at}: ${said}`).toMatchObject({ boat: JOLLY, kind: "hoist-in" }); else expect(boatInPlace(w, JOLLY), at).toBe(JOLLY);
+      if (answer === "no") { expect(said).toMatch(/Pilot: The cutter and the launch are not back yet/); continue; }
+      expect(said, at).toMatch(/Aye aye, sir: we'll lie at anchor, and wait for the boats\./);
+      const after = Array.from({ length: 10 }, () => say("wait 1")).join("\n");
+      expect(me.crew.moored, after).toBeTruthy(); expect(weighs(), after).toBe(false); expect(after).not.toMatch(/before I weigh\?/);
+      if (!hoisting) expect(say("weigh anchor"), at).toMatch(/before I weigh\?/); // told to weigh again, he asks again
     }
   });
 

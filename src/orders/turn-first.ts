@@ -149,7 +149,7 @@ function offer(world: World, v: Vessel, orders: OrderSpec[]): { heading: number;
   return {
     heading, facts: {
       heading: String(heading), ...(sweepsOut(v) ? { out: "yes" } : {}),
-      ...(early ? { boat: early.boat } : {}), ...(pool ? { what: "sand", ...(offWind(world, v.ship.heading) >= close ? { head: String(v.ship.heading) } : {}) } : { what: near!.what, bearing: String(near!.bearing), distance: String(Math.round(near!.distance)) }),
+      ...(early ? { away: early.boats.join("|") } : {}), ...(pool ? { what: "sand", ...(offWind(world, v.ship.heading) >= close ? { head: String(v.ship.heading) } : {}) } : { what: near!.what, bearing: String(near!.bearing), distance: String(Math.round(near!.distance)) }),
     },
   };
 }

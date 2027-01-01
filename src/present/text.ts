@@ -12,7 +12,7 @@ import { mayMeanUp } from "../orders/round-up.ts";
 import { sternBankWords, tideLostWords, timeToWeighWords } from "./sand-words.ts";
 import { gunOpensWords, shutInWords } from "./shut-in-words.ts";
 import { channelStage, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
-import { yardsSaid, jollyWords, lightsOn, setWords } from "./channel-words.ts";
+import { yardsSaid, jollyWords, lightsOn, setWords, theyAre } from "./channel-words.ts";
 import { patrolWords } from "./patrol-words.ts";
 import { boardingWords } from "./boarding-words.ts";
 import { sortieWords } from "./sortie-words.ts";
@@ -1788,7 +1788,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       const it = f.what === "rocks" ? "there are rocks" : f.what === "drying" ? "there's ground that dries" : "there's shoal water";
       const what = f.what === "sand" ? "the sand is close on either hand" : `${it} ${rangeWords(Number(f.distance) / NAUTICAL_MILE)} to the ${compassWords(Number(f.bearing))} of her`;
       const head = compassWords(Number(f.heading)), ask = f.out ? `Shall I turn her head to ${head} with the sweeps before I weigh?` : `Shall I get the sweeps out, and turn her head to ${head} before I weigh?`;
-      if (f.what === "sand" && f.boat) return `The ${f.boat}'s not back yet, sir, and ${f.head ? `her head's to the ${compassWords(Number(f.head))}, the wrong way for going out,` : "she lies head to wind,"} and ${what}: weighed now, she'd drive on to it before she had way enough to steer. ${ask} (yes; or no, and I'll weigh her as she lies; or belay, and she waits for the boat)`;
+      const away = f.away?.split("|") ?? [];
+      if (f.what === "sand" && away.length) return `The ${theyAre(away)} not back yet, sir, and ${f.head ? `her head's to the ${compassWords(Number(f.head))}, the wrong way for going out,` : "she lies head to wind,"} and ${what}: weighed now, she'd drive on to it before she had way enough to steer. ${ask} (yes; or no, and I'll weigh her as she lies; or belay, and she waits for the ${away.length > 1 ? "boats" : "boat"})`;
       if (f.what === "sand") return `${f.head ? `She lies with her head to the ${compassWords(Number(f.head))}, sir, the wrong way for going out,` : "She lies head to wind, sir,"} and ${what}: she'd drive on to it before she had way enough to steer. ${ask} (yes; or no, and I'll weigh her as she lies)`;
       return `She lies head to wind, sir, and ${what}: she'd drive on to ${f.what === "rocks" ? "them" : "it"} before she had way enough to steer. ${ask} (yes; or no, and I'll weigh her as she lies)`;
     }

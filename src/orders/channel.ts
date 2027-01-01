@@ -622,6 +622,8 @@ export function asksShortOfPool(world: World, order: Extract<DeckIntent, { kind:
   return true;
 }
 
+/** The order that her boats are named in, as the captain speaks of them: the launch last. */
+const NAMED_IN = ["first-cutter", "jolly-boat", "launch"];
 /**
  * The anchor ordered up in the channel with a boat of ours still away (the user's game, 2026-12-27: weighed to be ready for the cutter, she drifted a cable toward the
  * east bank before the boat was up with her, and nobody had said so): every boat of ours that is away, and the side the wind will set her to; null when there is nothing to say. One
@@ -634,7 +636,7 @@ export function weighedEarly(world: World): { boats: string[]; boat: string; sid
   const me = ours(world), away = Object.keys(me.boats.boats).filter((id) => {
     const v = boatVessel(world, id), o = boatOfficerOf(v);
     return !!v && !besideHer(me, v) && !(o?.duty === "in-tow" && o.towedBy === me.id);
-  });
+  }).sort((a, b) => NAMED_IN.indexOf(a) - NAMED_IN.indexOf(b));
   if (!away.length) return null;
   const boats = away.map((id) => boatName(me.cls, id)), boat = listWords(boats.map((n, i) => (i ? `the ${n}` : n)));
   const across = Maths.sin(((world.wind.meanDir + world.wind.veer - c.line) * Math.PI) / 180) * world.wind.meanSpeed;

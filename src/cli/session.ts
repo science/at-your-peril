@@ -1998,11 +1998,23 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
  * "Belay": stop what it names. With several things in hand and none named, the game pauses and the
  * officer asks which; the next line answers him. Belaying anything answers a question he had open.
  */
+/** She is not to be weighed after all: she lies as she did, and he may ask the same when he is next told to weigh. */
+function notWeighed(s: Session, asked: Inquiry): string[] {
+  const world = s.clock.world, n = asked.facts.away?.split("|").length ?? 0;
+  delete ours(world).turnAsked;
+  closeInquiry(world);
+  resume(s.clock);
+  return drain(s, [spoken("master", `Aye aye, sir: we'll lie at anchor${n ? `, and wait for the ${n > 1 ? "boats" : "boat"}` : ""}.`)]);
+}
 function belayLine(s: Session, ask: BelayAsk): string[] {
   const world = s.clock.world, was = conOf(world);
   // The last order is waiting in his question of it, "Is she to go all the same?": to belay it is a no.
   if ((ask.what === "last" || ask.what === "any") && world.officers.inquiry?.kind === "early-for-men") return answerOfficer(s, "no");
+  // So is the weighing in the master's, whether to turn her head first: "or belay, and she waits for the boat". What else is in hand, a boat on the tackles, is let alone.
+  const weighing = world.officers.inquiry?.kind === "turn-first" ? world.officers.inquiry : null;
+  if (weighing && (ask.what === "last" || ask.what === "any" || ask.what === "anchor")) return notWeighed(s, weighing);
   const r = carryOutBelay(world, ask, s.beforeLastOrder);
+  if (weighing && "refused" in r) return notWeighed(s, weighing);
   // What is in hand after a belay was not put there by an order: "belay that" again asks, or stops the one thing left.
   if (!("asked" in r)) s.beforeLastOrder = belayMarks(world);
   // The guns, the grapnels and the boats are the first lieutenant's; the course and the sail the master's.
