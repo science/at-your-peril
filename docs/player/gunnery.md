@@ -725,7 +725,8 @@ Cleared for action against a ship, the officers tell you what they see without b
 - The first lieutenant, by dead reckoning of both ships as they go: "The Circe will bear on our
   starboard side in two minutes, sir." He says it once for each time she comes, again only if the
   time changes in his words ("in a minute"), and not while we are turning, when a reckoning on our
-  present head would be wrong.
+  present head would be wrong. With the two ships circling he does not say it again of the same side
+  until she has borne on the other, or a quarter of an hour has gone by.
 - The lieutenant of the deck, when the heel keeps his guns from being laid on her: "We're firing
   over her, sir: with this heel the larboard guns won't depress enough to bear on her hull" (the
   weather side, close aboard), or "Our starboard guns are falling short, sir" (the lee side, far

@@ -192,6 +192,17 @@ describe("the first lieutenant: she will bear", () => {
     expect(of(wait(w, 80), "WillBear")).toEqual([]);
   });
 
+  // Level 3 played from the page (2027-01-01): twenty-five times in one fight, the two ships circling and each turn a new coming.
+  it("not again for the same side, each time the two ships turn, till she has borne on the other side since", () => {
+    const w = engaged({ east: 1200, south: 655 }), her = target(w).ship, me = ours(w).ship;
+    coming(w);
+    const r = ours(w).guns!.reports!, again = () => { delete r.forecast; her.x = me.x + 460; her.y = me.y - 655; her.heading = 270; her.u = 3; return of(wait(w, 2), "WillBear").length; };
+    expect(again()).toBe(0);
+    // She bears to larboard, and her next coming to starboard is another.
+    her.x = me.x; her.y = me.y + 500; wait(w, 5); her.x = me.x + 9000; wait(w, REBEAR + 5);
+    expect(again()).toBe(1);
+  });
+
   it("says nothing of it while we are turning: the reckoning holds our head where it is", () => {
     const w = engaged({ east: 460, south: 655 });
     const her = target(w).ship;
