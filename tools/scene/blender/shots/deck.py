@@ -230,6 +230,17 @@ def lantern(at, turn=0.5):
     P.flame_light((*at, DECK + low + fl), 1.0, "lantern")
 
 
+def slate(x, y, z, turn, lean):
+    """A school slate in a deal frame, seven strokes on it in a row and smaller ones about them, some of them rubbed out and put in again, an arrow under it all; the twine it hangs by goes up from its two corners. `x`, `y`, `z`: its middle, above the planks."""
+    w, h = 0.23, 0.17; n = N("slate"); u, v, _ = n.sep(n.coords("UV")); rub = n.noise(n.coords("UV"), 3.2, 5, 0.6); col = n.mix(n.rng(rub, 0.48, 0.66), (0.030, 0.033, 0.038), (0.085, 0.088, 0.092)); deal = timber((0.16, 0.105, 0.055), (0.40, 0.28, 0.16), "X", 60.0, 0.7, wear=0.8, dirt=0.7); chalk = plain((0.62, 0.62, 0.58), 0.95)
+    g = [box("slate", (w, h, 0.005), (0, 0, 0), mat=n.done(n.bsdf(col, 0.75)), bev=0)]
+    g += [box("frame", (w + 0.04, 0.022, 0.012), (0, s * (h / 2 + 0.006), 0.001), mat=deal, bev=0.003) for s in (-1, 1)] + [box("frame", (0.022, h + 0.03, 0.0118), (s * (w / 2 + 0.006), 0, 0.001), mat=deal, bev=0.003) for s in (-1, 1)]
+    g += [box("stroke", (0.0032, 0.040 + jit(0.005), 0.0006), (-0.078 + 0.024 * k, 0.030 + jit(0.003), 0.0030), rot=(0, 0, jit(0.10)), mat=chalk, bev=0) for k in range(7)]
+    g += [box("small", (0.0026, 0.016, 0.0006), (a, b, 0.0030), rot=(0, 0, jit(0.3)), mat=chalk, bev=0) for a, b in ((-0.092, -0.012), (-0.055, 0.066), (-0.01, -0.016), (0.035, 0.064), (0.060, -0.010), (0.098, 0.030), (0.088, 0.055))]
+    g += [box("arrow", (0.110, 0.0032, 0.0006), (0.0, -0.048, 0.0030), mat=chalk, bev=0)] + [box("head", (0.022, 0.003, 0.0006), (-0.048, -0.048 + s * 0.006, 0.0030), rot=(0, 0, -s * 0.6), mat=chalk, bev=0) for s in (-1, 1)]
+    o = group(g, (x, y, DECK + z), (lean, 0, turn), "slate"); return o
+
+
 def casks(at):
     """Water casks new come aboard, on their bilges."""
     oak, hoop = timber((0.060, 0.040, 0.022), (0.22, 0.155, 0.090), "X", 40.0, 0.7, wear=0.6, dirt=0.8), iron(0.5)
@@ -271,6 +282,9 @@ def build(state, view):
     if "asleep" in s:
         import gun, hurt
         gun.rearm((2, 3, 4)); hurt.morning_watch()
+    if "slate" in s: import hurt; hurt.after_the_fight()
+    for q in (x.split(":") for x in state if x.startswith("slate:")): slate(*map(float, q[1:6]))
+    for q in (x.split(":") for x in state if x.startswith("trumpet:")): group([lathe("trumpet", [(0.016, 0.16), (0.021, 0.155), (0.014, 0.13), (0.016, 0.0), (0.022, -0.12), (0.040, -0.24), (0.075, -0.33), (0.088, -0.35), (0.084, -0.348), (0.036, -0.235), (0.018, -0.12), (0.012, 0.0), (0.011, 0.15)], mat=oldbrass(0.75), seg=72), curve("grip", [(0.018, 0, 0.05), (0.048, 0, 0.035), (0.048, 0, -0.05), (0.020, 0, -0.065)], 0.005, oldbrass(0.7))], (float(q[1]), float(q[2]), DECK + float(q[3])), (0.22, 0.10, 0.5), "trumpet")
     if "casks" in s: casks((2.2, -2.9))
     if "binnacle" in s: point("binnacle", (-8.45, 0.0, 1.78), 4.0, 0.03, "lantern")
     if s & {"morning"}:

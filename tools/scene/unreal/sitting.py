@@ -43,6 +43,8 @@ ROOMS["supper"] = dict(probe=("candle", "lamp"), fov=30, wide=16 / 9)
 ROOMS["surgeon"] = dict(probe=("lantern", "candle"), fov=30, wide=16 / 9)
 ROOMS["council"] = dict(probe=("sky",), fov=30, wide=16 / 9)
 ROOMS["castle"] = dict(probe=("sky", "sun", "fire"), beam=(-20, 17), opening=((-1.62, 5.05, .84), (-.62, 5.05, 2.20)), fov=30, wide=16 / 9)
+ROOMS["castlenight"] = dict(probe=("candle", "fire"), fov=30, wide=16 / 9)
+ROOMS["study"] = dict(probe=("candle", "fire", "sky"), fov=30, wide=16 / 9)
 room = ROOMS[os.environ.get("ROOM", "flagship")]
 PROBED = "probe" in room
 if PROBED: room = {"eye": (0, 0, 120), "him": (0, 0), "at": (0, 0, 100), "drop": 0, **room}
@@ -127,7 +129,7 @@ def probed(s):
     cubes, lights, walls = {k: cube_of(f"{probe_name(s)}.{k}") for k in LIGHTS}, {k: [] for k in LIGHTS}, []
     soft = next((float(q[5:]) for q in s.get("state", "").split(",") if q.startswith("soft:")), .0075)
     for k, *at in (q.split(":") for q in s.get("state", "").split(",") if q.split(":")[0] in FLAMES):
-        x, y = (100 * float(c) for c in at[:2]); f = FLAMES[k]; z = 100 * f["up"]
+        x, y = (100 * float(c) for c in at[:2]); f = FLAMES[k]; z = 100 * (float(at[3]) if len(at) > 3 else f["up"])      # a fourth number: how high the flame is, when it is held up
         lights[k].append(lamp("point", (x, y, z), None, 100 * soft, 0, (float(at[2]) if len(at) > 2 else 1) / (4 * math.pi)))          # one watt in the room, or as many as the state says; its strength is still.py's to say
         if "roof" in f:
             p = actors.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Cylinder"), here((x, y, z + 100 * f["roof"][1])), unreal.Rotator(0, 0, 0))

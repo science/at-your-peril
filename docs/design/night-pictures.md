@@ -363,6 +363,16 @@ Fifty-six names are still drawn as cards in the game. Fifty of them have a paint
 - **Flags and coats:** the union flag of before 1801; no tricolour; no crowned button; no crown or anchor on an epaulette.
 - **Each new person beside all who are made,** on one sheet, before any is built for film.
 
+## Level 3's road home
+
+Five more, asked for on 1 January 2027, for the scenes of `level-3-the-news.md`, which are all words. They are under `planned` with the others, and none is in the game until the user has judged it. Mr Hext and Lord Spencer are new faces; Sir Edmund Carrow's is the one already approved.
+
+1. `m3-hext-slate`. The midshipman comes down from the masthead with the count of the French fleet on his slate, and Mr Ashby reads it.
+2. `m3-gorey`. Captain d'Auvergne, fetched from his bed, reads the figures standing up. It is for a ship that comes in by night; by day he is dressed, and the scene has other words.
+3. `m3-dock`. Sir Edmund, at Plymouth Dock, rings for his secretary and goes on reading.
+4. `m3-cutter-away`. The Weymouth packet goes out past the castle with Mr Lisle, who looks back once.
+5. `m3-spencer`. Lord Spencer writes his letter at the Admiralty. He lived: he is made by his age and his dress alone, and is a copy of no portrait.
+
 ## Questions for the user
 
 1. **Mr Rennie's spectacles** (answered by what the user called good, 2026-12-31: he has none). What was asked: his card has steel ones pushed up on his forehead. Since then they were made Renouf's own mark, and taken from the abbé for that reason. Mr Rennie sits at the same table.

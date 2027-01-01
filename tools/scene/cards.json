@@ -17,9 +17,16 @@
   "sister-second": "The second sister, about 43, tall, and stooping from low doors and low beds. She is seen only from behind or in the dark: a linen cap, a rusty black gown let down at the hem, a white kerchief, long arms, a lantern or a bucket always in her hand. No face is made for her.",
   "sister-young": "The youngest sister, 24, who was a novice when the house was closed and had taken no vows. Slight and pale; a heart-shaped face, a short nose, a high round forehead, fair brows, chapped lips; light brown hair coming out from under her cap at one side. A brown stuff gown too large for her, with the sleeves turned back twice, a coarse apron, a man's wool stockings and wooden shoes. She looks younger than she is until she has something to do.",
   "royalists": "The men from the wood, a hundred and eighty of them, Bretons of the country, of every age from sixteen to sixty. Broad black hats or knitted wool caps, long hair, unshaven; short jackets of brown or grey wool, some lined with sheepskin, short wide linen breeches, leather gaiters, wooden shoes with straw in them. A few have an old white soldier's coat, gone grey. A white cockade on a hat here and there, a rosary at a button, a small red cloth heart sewn on a jacket; no two are alike, and no red coats. The hurt have strips of torn shirt about a head, an arm in a neckcloth, a leg tied to a stick of the hedge, a blanket about the shoulders. No blood that must be looked at, and nobody looks at us.",
-  "sayle": "Mr William Sayle, 30, first or second lieutenant when Mr Ashby has gone (docs/design/mission-3-sketch.md; not to be made yet). Tall and stooping in low decks, a smooth careful oval face, fair, already a little stout from five years in a guardship; the best linen aboard. Civil to everybody, and slow to laugh."
+  "sayle": "Mr William Sayle, 30, first or second lieutenant when Mr Ashby has gone (docs/design/mission-3-sketch.md; not to be made yet). Tall and stooping in low decks, a smooth careful oval face, fair, already a little stout from five years in a guardship; the best linen aboard. Civil to everybody, and slow to laugh.",
+  "hext": "Mr Thomas Hext, midshipman, 15, who counts. Small for his years, with a round forehead, a short nose, big ears that stand out, freckles, brown hair tied behind that comes loose; his voice has only just settled. A midshipman's plain blue coat that was bought for him to grow into, with a white patch on each side of its collar.",
+  "carrow": "Vice-Admiral Sir Edmund Carrow, 60, of Plymouth Dock: the admiral of the flagship's cabin, already approved (the stills carrow-*). A lean lined face, white hair tied behind, a vice-admiral's undress coat with gold epaulettes.",
+  "spencer": "Lord Spencer, First Lord of the Admiralty, 38. A tall spare man with a long face and a high forehead, his own hair lightly powdered and tied; a plum-brown coat with a velvet collar, a pale waistcoat, a white neckcloth, no star and no ribbon. He was a living man: this one is made by his age and his dress alone, and is a copy of no portrait."
  },
  "places": {
+  "gatehouse": "The room over the gate at Mont Orgueil before daylight, the castle's room (castle) by one candle: whitewashed rubble walls, the deep window black, the fire burnt low at the right.",
+  "dock": "Sir Edmund Carrow's working room at Plymouth Dock, on a first floor over the harbour: old ochre plaster, drab boards to the sill, a broad sash window, a mahogany desk, a tall press of books. It is dark outside but for a thin line of orange, an hour after sunset.",
+  "admiralty": "Lord Spencer's room at the Admiralty in London, by night: high old painted panelling, a dark sea piece in a worn gilt frame, a press of books, a mahogany desk heaped with papers, two candles.",
+  "roads": "Gorey road from a boat, just after a December sunrise: the castle of Mont Orgueil on its rock at the left, short steep winter seas, the sun low at the right.",
   "deck": "The quarterdeck of the brig-sloop Pelican at anchor in Gorey roads. Bulwarks inside dull red, pale planking, short black 32-pounder carronades on their slides, hammocks stowed in the nettings along the rail. Photograph the game's own model of her (moments.ts) for her shape. By night: the one light is a horn lantern standing on the deck, so that everything is lit from below, warm, and falls off to black by the height of a man's hat; a few lights of the town far off; no moon.",
   "cabin": "The captain's cabin of the Pelican, the room of the letter (the painting cabin-whole-none-lit). By night the deadlights are up over the stern windows, two candles and a hanging lamp; for the council, pale warm daylight from the stern windows.",
   "castle": "A room high in Mont Orgueil castle, Jersey: whitewashed rubble walls five feet thick, a deep window embrasure looking down on Gorey roads and the open sea to the east, a big stone hearth with a driftwood fire, a long oak table with a chart pinned flat on it, a camp desk with letters, a cot behind a screen. Late November, noon, thin white sunlight from the window at the left and the fire at the right.",
@@ -756,6 +763,50 @@
   }
  },
  "planned": {
+  "m3-hext-slate": {
+   "title": "The count of the fleet",
+   "place": "deck",
+   "who": [
+    "hext",
+    "ashby"
+   ],
+   "seen": "On the quarterdeck in the forenoon, by a low warm winter sun, a few minutes after Mr Hext has come down from the masthead. He is at the left: a small midshipman of fifteen without a hat, his brown hair half out of its ribbon, still out of breath with his mouth a little open. A school slate in a wooden frame hangs round his neck on a piece of tarred twine; he holds it up before him by its lower corner in his left hand, tilted to the lieutenant, with the forefinger of his right hand on one of the strokes, and looks up at him to see whether he is believed. Mr Ashby, a head taller, stands close at his side and bends over the slate. He has taken hold of its upper edge with one hand to keep it still, and in the other a brass speaking trumpet hangs forgotten at his thigh. He counts the strokes and says nothing. On the slate are seven white strokes in a row and some smaller ones about them. Behind them at the right, not sharp, one seaman in a short blue jacket and a round hat is on his knees by a gun that has just been fired, with his back to us, and coils its rope down. A little smoke still hangs over the rail. Beyond the hammocks is only the sea and a pale sky.",
+   "size": "2048x1152"
+  },
+  "m3-gorey": {
+   "title": "Captain d'Auvergne reads the figures",
+   "place": "gatehouse",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "Close, at five on a December morning, in the room over the castle gate. Captain d'Auvergne has been fetched from his bed: his blue captain's coat is pulled on over a long white linen nightshirt that is open at the neck, with no waistcoat and no neckcloth, and his own hair, which has no powder in it at this hour, is loose on his collar. He stands by the corner of the long table and reads. In his right hand he holds a sheet of paper at the height of his breast, folded once, which the light comes through; in his left a brass chamber candlestick held up close beside it. He has forgotten to sit down, and his lips are just parted. Behind him is the deep window with black night in its panes, and at the right, in the dark, the end of the table and the red of a low fire on the wall.",
+   "size": "2048x1152"
+  },
+  "m3-dock": {
+   "title": "Sir Edmund rings for his secretary",
+   "place": "dock",
+   "who": [
+    "carrow"
+   ],
+   "seen": "At half past five on a December evening, in Sir Edmund Carrow's working room at Plymouth Dock. The admiral is on his feet behind his desk, his chair pushed back from it. He holds the account of the fleet in his right hand, tilted to the two candles on the desk, and goes on reading it while with his left he rings a small brass hand bell for his secretary. His eyes do not leave the paper. Behind him is a broad sash window, nearly dark: a thin dull orange line is all that is left of the day, low over the hills across the water, with the masts of a hulk or two against it, and the roofs of the Dock with a light in one of them. At the right, in the dark, stands a tall press of old books. On the desk are papers, an inkstand with its pen, and two books.",
+   "size": "2048x1152"
+  },
+  "m3-cutter-away": {
+   "title": "The packet goes out with the news",
+   "place": "roads",
+   "who": [],
+   "seen": "From a boat in Gorey road, just after a December sunrise. The Weymouth packet, a black cutter with one tall mast, goes out past us close to the wind: we see her from behind and from her lee side, leaning to the right, with her deck tilted toward us. She has a great gaff mainsail on a very long boom that swings out over her lee quarter, a foresail, and a jib on a long bowsprit, all three drawn hard and full, and the low sun from the right lies gold on them. She puts her bow into a short steep sea, and the spray comes back white over her deck. Right aft by her rail stands a young officer in a borrowed yellow-brown oilskin coat, one hand on the rail and the other at his hat, who has turned and looks back at us. Beside him a seaman leans on the tiller and looks up at the sail. Another lies back on the mainsheet, one is on his knees amidships, one hauls with both arms above his head at the mast, and one stoops forward over a coil of rope. Her red ensign blows out from the end of the gaff, above the peak of the sail. At the left, across the water, the old castle stands gold on its rock with the sea breaking at its foot. Everything at the right is open water and a pale gold sky.",
+   "size": "2048x1152"
+  },
+  "m3-spencer": {
+   "title": "Lord Spencer writes to you",
+   "place": "admiralty",
+   "who": [
+    "spencer"
+   ],
+   "seen": "Late at night in a high panelled room at the Admiralty, by two candles. Lord Spencer sits at a big mahogany desk and is writing a letter. He has stopped in the middle of a line: the pen in his right hand stays over the paper, and he reads again in the captain's own letter, a sheet that has been folded small and has been wet, which lies beside it and which he keeps flat with his left hand. Round him are heaps of papers, tied and untied, a packet with its seal broken, a pewter inkstand. Behind him is old green-grey panelling with a dark sea piece in a worn gilt frame, and at the right a tall press of books that goes up into the dark.",
+   "size": "2048x1152"
+  },
   "gorey-captain": {
    "title": "Captain d'Auvergne among them",
    "place": "gorey",

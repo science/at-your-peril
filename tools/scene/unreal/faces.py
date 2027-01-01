@@ -125,6 +125,13 @@ LOOKS = {
     # She watches the cup and not the man, and her own lips part a little, as they do on anybody who feeds another (`sister-cup`). And asleep where she sat down (`sister-asleep`): everything in her face has let go, and she is not pretty in it.
     "gives": dict(head=(4, 15, 4), eyes=(3, 15), look=0, face=dict(browRaiseIn=.14, browLateral=.10, eyeSquintInner=.16, jawOpen=.05, mouthLowerLipDepress=.05)),
     "asleep": dict(head=(13, 17, 10), eyes=(0, 6), look=0, face=dict(eyeBlink=1.0, browRaiseIn=.04, jawOpen=.10, mouthCornerDepress=.10, mouthLowerLipDepress=.06)),
+    # The road home with the news (docs/design/level-3-the-news.md). The boy with the slate looks up at the lieutenant to see whether he is believed; who counts the strokes. Captain d'Auvergne finds that he had not believed it; the admiral
+    # reads on while he rings; and Lord Spencer goes back to a line of your letter.
+    "believed": dict(head=(22, -8, -5), eyes=(24, -11), look=0, face=dict(browRaiseIn=.36, browRaiseOuter=.30, eyeWiden=.10, eyeCheekRaise=.12, jawOpen=.11, mouthUpperLipRaise=.07, mouthCornerPull=.08, noseNostrilDilate=.35)),
+    "counts": dict(head=(-15, 27, -3), eyes=(-7, 20), look=0, face=dict(browRaiseIn=.10, browRaiseOuterR=.16, browLateral=.20, eyeSquintInner=.24, mouthPressU=.10, mouthPressD=.10, jawOpen=.02)),
+    "struck": dict(head=(-3, 21, 4), eyes=(-1, 19), look=0, face=dict(browRaiseIn=.38, browLateral=.18, eyeSquintInner=.10, jawOpen=.09, mouthLowerLipDepress=.08, mouthCornerDepress=.10)),
+    "rings": dict(head=(-6, 20, 1), eyes=(-3, 17), look=0, face=dict(browDown=.38, browLateral=.26, eyeSquintInner=.30, mouthLipsTightenU=.24, mouthPressU=.24, mouthPressD=.24, jawClench=.3)),
+    "rereads": dict(head=(15, 22, -4), eyes=(9, 18), look=0, face=dict(browRaiseIn=.22, browRaiseOuterL=.14, browLateral=.16, eyeSquintInner=.18, eyeBlink=.06, mouthPressU=.14, mouthPressD=.14)),
     "aims": dict(head=(0, -34, 2), eyes=(0, -10), look=0, face=dict(browDown=.24, browLateral=.10, eyeSquintInner=.30, eyeCheekRaise=.10, mouthPressU=.16, mouthPressD=.16, jawClench=.25)),
     # And at breakfast, where nothing is wrong at all: he looks right at us.
     "guileless": dict(head=(2, -2, -3), eyes=(0, 0), look=6, face=dict(browRaiseIn=.34, browRaiseOuter=.42, eyeWiden=.12, eyeCheekRaise=.40, eyeSquintInner=.04, mouthCornerPull=.74, mouthDimple=.34, jawOpen=.09, mouthUpperLipRaise=.16, noseNasolabialDeepen=.30)),

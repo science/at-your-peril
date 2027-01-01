@@ -152,6 +152,16 @@ POSES = {
     # On one knee by a man who lies there, as at the carronade but with no sword: two fingers on his wrist, the other hand beside him.
     "standing-tends": {"r": dict(upper=(0.20, 0.60, -0.77), fore=(-0.24, 0.72, -0.65), lie=20, curl=(24, 30, 18), first=(6, 14, 8), thumb=(6, 14), room=True, free=True),
                        "l": dict(upper=(0.20, 0.52, -0.83), fore=(-0.16, 0.66, -0.73), lie=30, curl=(20, 26, 15), first=(12, 18, 10), thumb=(4, 12), room=True, free=True)},
+    # Level 3's road home. A letter in his right hand and a candlestick held up beside it in his left (`m3-gorey`); the account in his right and a hand bell rung in his left (`m3-dock`); a boy with a slate held before him, a finger on
+    # one of its strokes; and the lieutenant who takes hold of it by the edge, his speaking trumpet hanging in the other hand (`m3-hext-slate`).
+    "standing-reads": {"r": dict(upper=(0.20, 0.30, -0.93), fore=(-0.34, 0.82, 0.42), lie=40, curl=(30, 36, 20), first=(20, 28, 14), thumb=(8, 18), free=True),
+                       "l": dict(upper=(0.34, 0.26, -0.90), fore=(0.02, 0.90, 0.34), lie=84, curl=(44, 52, 28), first=(36, 44, 20), thumb=(12, 24), free=True)},
+    "standing-rings": {"r": dict(upper=(0.24, 0.26, -0.93), fore=(-0.24, 0.86, 0.40), lie=44, curl=(30, 36, 20), first=(20, 28, 14), thumb=(8, 18), free=True),
+                       "l": dict(upper=(0.34, 0.38, -0.86), fore=(0.10, 0.93, -0.24), lie=74, curl=(44, 52, 28), first=(36, 44, 20), thumb=(12, 24), free=True)},
+    "standing-shows": {"l": dict(upper=(0.24, 0.22, -0.94), fore=(-0.22, 0.88, 0.36), lie=50, curl=(36, 42, 24), first=(28, 36, 18), thumb=(8, 20), free=True),
+                       "r": dict(upper=(0.26, 0.34, -0.90), fore=(-0.46, 0.76, 0.44), lie=30, curl=(52, 60, 30), first=(4, 10, 6), thumb=(16, 28), free=True)},
+    "standing-takes": {"r": dict(upper=(0.24, 0.46, -0.85), fore=(-0.06, 0.97, 0.10), lie=50, curl=(34, 40, 22), first=(26, 34, 16), thumb=(8, 20), free=True),
+                       "l": dict(upper=(0.24, 0.0, -0.97), fore=(0.06, 0.36, -0.93), lie=84, curl=(46, 54, 28), first=(38, 46, 20), thumb=(10, 20), free=True)},
     # Both hands about a tin cup before him, for the warmth. And bent over a man on the table (`bend` 30, as `stooping`), both hands at one arm of his.
     "cup": {"r": dict(upper=(0.26, 0.46, -0.85), fore=(-0.50, 0.86, 0.0), lie=66, curl=(34, 40, 22), first=(26, 34, 16), thumb=(10, 20)),
             "l": dict(upper=(0.26, 0.46, -0.85), fore=(-0.50, 0.86, 0.0), lie=66, curl=(36, 42, 23), first=(28, 36, 17), thumb=(10, 20))},
@@ -302,10 +312,12 @@ for v in vs:
 fv, ff = read("Face")
 # The body ends in a ragged edge on the breast, where the head's own model takes over: the two are sewn, cut off under the jaw, and stopped.
 body = mesh("body", (hangs if BEFORE else low) + [Vector(v) for v in fv], fs + [[i + len(low) for i in f] for f in ff])
-b = bmesh.new(); b.from_mesh(body.data)
-bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z > 163], context="VERTS")
-bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.12)
-bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
+for cut_ in (163, 162, 161, 160, 159, 158):                         # a long jaw may come under the cut, and then the neck is no one ring and is not stopped: cut lower, till it is
+    b = bmesh.new(); b.from_mesh(body.data)
+    bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z > cut_], context="VERTS")
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.12)
+    bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
+    if sum(e.is_boundary for e in b.edges) < 20: break
 b.to_mesh(body.data); print("AYP dummy", len(b.verts), "points,", sum(e.is_boundary for e in b.edges), "open edges"); b.free()
 face = mesh("face", fv, ff, cloth("skin", (0.5, 0.3, 0.22), 0.5))
 skin = BVHTree.FromPolygons([Vector(v) for v in fv] + low, ff + [[i + len(fv) for i in f] for f in fs])
@@ -489,7 +501,8 @@ for s in () if CUT.get("shut") else (1, -1):
             x = opening(z) - 0.5 + wide * u
             lift = 0.66 + 0.55 * math.sin(math.pi * u) * (0.6 + 0.4 * math.sin(z * 0.33 + s)) + 0.9 * (1 - u) ** 6      # rolled where it is turned back
             p = front(coat_all, s * x, z + 1.6 * u * ease(146, 154, z), lift)
-            row.append(p if p is not None else row[-1].copy())
+            if p is None and not row: p = rows[-1][0] if rows else next((q_ for d_ in range(1, 24) for q_ in [front(coat_all, s * x, z - 0.5 * d_, lift)] if q_), None); print("AYP no cloth under the lapel at", round(s * x, 1), round(z, 1), p and [round(c_, 1) for c_ in p])      # an arm is held right before it
+            row.append((p if p is not None else row[-1]).copy())
         rows.append(row)
     rows = soft(rows)
     for r in rows:                                                  # evened, it may have sunk into a fold of the coat that it lies on; but a sleeve before him is no fold

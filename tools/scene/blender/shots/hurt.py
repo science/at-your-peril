@@ -349,6 +349,12 @@ def _wounded_boat():
         if o.parent is None: o.parent = boat
 
 
+def after_the_fight():
+    """Behind the boy with the slate (`m3-hext-slate`, a film picture in deck.py): one man on his knees by a larboard gun that has just been fired, who coils its tackle down."""
+    seaman(4, {**folk.POSES["kneels"], "turn": -30, "nod": 20}, (-1.30, 3.05), face(0.9, 0.5), DECK, hat="hat:round"); hemp = plain((0.24, 0.175, 0.10), 0.9)
+    for k in range(4): curve("coil", [(-0.86 + (0.20 - 0.01 * k) * math.cos(t / 30 * 6.283), 3.28 + (0.17 - 0.01 * k) * math.sin(t / 30 * 6.283), DECK + 0.014 + 0.024 * k) for t in range(30)], 0.012, hemp, cyclic=True)
+
+
 def morning_watch():
     """What is about the youngest sister as she sleeps against the slide of a gun (`sister-asleep`, a film picture in deck.py; she is photographed sitting, and is let down till she sits on the planks): her skirt over her knees with her wooden shoes at the end of it, the roll of bandage in her lap, and beyond her, between the guns, those who sleep under a sail."""
     x, y, t = -2.34, 2.96, -1.32; f, left = Vector((math.sin(t), -math.cos(t), 0)), Vector((math.cos(t), math.sin(t), 0)); at = Vector((x, y, DECK)); nu, nv, v = 60, 70, []

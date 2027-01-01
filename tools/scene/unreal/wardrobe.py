@@ -30,7 +30,9 @@ OWN = {"Count": dict(blue=(0.030, 0.0165, 0.0085), white=(0.33, 0.27, 0.18)),   
        "Rennie": dict(blue=(0.0070, 0.0115, 0.0240), white=(0.31, 0.28, 0.21)),                             # plain blue, no uniform: surgeons had none before 1805
        "Kergoat": dict(blue=(0.0420, 0.0240, 0.0125), white=(0.34, 0.32, 0.27), breeches=(0.13, 0.105, 0.070)),                              # a farmer's brown coat over the old white waistcoat of the King's regiment
        "SisterElder": dict(blue=(0.0300, 0.0310, 0.0340), white=(0.36, 0.34, 0.30)),                       # grey wool
-       "SisterYoung": dict(blue=(0.0420, 0.0275, 0.0180), white=(0.0420, 0.0275, 0.0180))}                         # brown stuff, and under it nothing of another colour
+       "SisterYoung": dict(blue=(0.0420, 0.0275, 0.0180), white=(0.0420, 0.0275, 0.0180)),
+       "Hext": dict(white=(0.46, 0.42, 0.33)),
+       "Spencer": dict(blue=(0.0230, 0.0120, 0.0105), white=(0.40, 0.35, 0.25), breeches=(0.020, 0.018, 0.016))}                         # brown stuff, and under it nothing of another colour
 OWN["KergoatShaved"] = OWN["Kergoat"]
 for n in ("Two", "Three", "Four"): OWN["Rennie" + n] = OWN["Rennie"]
 for new, old in {"AbbeOne": "Abbe", "AbbeTwo": "Abbe"}.items(): OWN[new] = OWN[old]          # the faces made on 2026-12-29 wear what the man they are to be wore
