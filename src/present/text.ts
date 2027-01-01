@@ -2215,8 +2215,9 @@ export function damageStatus(world: World): string | null {
 /** In the fight, every ten minutes, how she looks from our deck (T81, 11 a; orders/seen.ts, howSheLooks). */
 function looksWords(d: Record<string, unknown>): string {
   const parts = lookParts(d);
-  if (d.far) return `The ${String(d.name)}'s too far off now, sir, for me to see what harm she has.`;
-  return parts.length ? `The ${String(d.name)} as she looks, sir: ${parts.join("; ")}.` : `The ${String(d.name)} shows no harm that I can see, sir.`;
+  const her = cap(theOf(d.name));
+  if (d.far) return `${her}'s too far off now, sir, for me to see what harm she has.`;
+  return parts.length ? `${her} as she looks, sir: ${parts.join("; ")}.` : `${her} shows no harm that I can see, sir.`;
 }
 
 /** The parts of how she looks: her sails shot away and split, masts gone, her fire, low in the water, men falling. */

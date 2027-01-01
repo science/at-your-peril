@@ -2,11 +2,13 @@
  * The corvette that runs for her fleet (docs/design/level-3-the-fight.md), measured: her run past the brig by what the brig does about it, when the frigate shows
  * and comes up, the fight that follows, and the prize sailed away from the frigate afterwards. The whole world is stepped: some seconds a seed.
  *
- *   npx tsx scripts/picket.ts [--seeds 8] [--from 1] [--wind 0] [--kn 16] [--do meet|wait|late|let|board|order [--sail]] [--soldiers 50] [--fight] [--trace]
+ *   npx tsx scripts/picket.ts [--seeds 8] [--from 1] [--wind 0] [--kn 16] [--do meet|guard|wait|late|let|board|order|hunt] [--board] [--soldiers 50] [--fight] [--trace]
  *
  * `meet`: he steers to meet her from the first and turns onto her course beside her; `wait`, lies to under topsails where he is until she is within a mile and a half;
  * `late`, sets off to meet her after ten minutes; `let`, holds on and does nothing; `board`, meets her and lays her aboard;
- * `order`, gives the player's own order, "intercept the strange sail", as she is sighted (with `--sail`, all plain sail first), and leaves it to the master. Without `--wind`, each seed's own.
+ * `guard`, keeps himself between her and her friends, bearing away as she does, and closes as he can;
+ * `order`, makes all plain sail and intercepts her, which is what Mr Ashby offers, and leaves it to the master; `hunt`, the same with the chase guns shifted and laid at her rigging.
+ * With `--fight` these two go on, once she is within two and a half cables, to lie off with the guns, or with `--board` to run in and board her; and chase again if she gets clear.
  * `--fight`: the thing is played out, our ship fought by the coded captain's rules once she is brought to action, and the prize taken sailed for the north-east.
  */
 import * as Maths from "../src/core/maths.ts";
@@ -18,11 +20,13 @@ import { pastHer } from "../src/orders/picket.ts";
 import { knownOf } from "../src/orders/known.ts";
 import { fighting, wholeCost } from "../src/orders/boarding.ts";
 import { captainOf, createCaptain } from "../src/orders/captain.ts";
-import { fireAsTheyBear } from "../src/orders/firing.ts";
+import { shiftChasers } from "../src/orders/chasers.ts";
+import { aimAt, fireAsTheyBear } from "../src/orders/firing.ts";
 import { runOut } from "../src/orders/guns.ts";
 import { lieutenantFights } from "../src/orders/laying-on.ts";
 import { createSession, execute } from "../src/cli/session.ts";
 import { issueOrder } from "../src/orders/orders.ts";
+import { tableSpeed } from "../src/orders/objectives.ts";
 import { prizeCourse } from "../src/orders/picket-watch.ts";
 import { setPrizeDuty } from "../src/orders/prizes.ts";
 import { beatToQuarters } from "../src/orders/quarters.ts";
@@ -31,6 +35,7 @@ import { ours, stepWorld, type World } from "../src/orders/world.ts";
 
 const arg = (name: string, or: string) => { const i = process.argv.indexOf(name); return i < 0 ? or : process.argv[i + 1]!; }, flag = (name: string) => process.argv.includes(name);
 const seeds = Number(arg("--seeds", "8")), first = Number(arg("--from", "1")), plan = arg("--do", "meet"), soldiers = Number(arg("--soldiers", "0")), trace = flag("--trace"), fight = flag("--fight");
+const hunts = plan === "order" || plan === "hunt", boards = plan === "board" || flag("--board");
 const given = flag("--wind") || flag("--kn") ? { from: Number(arg("--wind", "0")), kn: Number(arg("--kn", "16")) } : undefined;
 
 const steer = (w: World, want: number): void => {
@@ -46,6 +51,24 @@ function meet(w: World): void {
   const t = interceptTime({ x: v.x - me.x, y: v.y - me.y }, { east: vx, north: vy }, Math.max(3, Maths.hypot(me.u, me.v)));
   steer(w, t === null || t > 7200 ? bearingTo(me, v) : bearingTo(me, { x: v.x + vx * t, y: v.y + vy * t }));
 }
+/**
+ * He keeps himself between her and her friends: the heading whose way across her road is what hers is, and a little more or less to bring him back into it, and that
+ * closes her most; by what his ship makes on each point of sailing (her sail table). Within half a mile, as `meet`.
+ */
+function guard(w: World): void {
+  const v0 = ours(w), me = v0.ship, v = w.ships[1]!.ship;
+  if (rangeTo(me, v) < 4 * CABLE) return meet(w);
+  const across = norm360(FRIENDS + 90), a = (across * Math.PI) / 180, h = (v.heading * Math.PI) / 180;
+  const hers = v.u * (Maths.sin(h) * Maths.sin(a) + Maths.cos(h) * Maths.cos(a)), out = (v.x - me.x) * Maths.sin(a) + (v.y - me.y) * Maths.cos(a), want = hers + out / 240;
+  let best = -Infinity, to = me.heading;
+  for (let c = 0; c < 360; c += 4) {
+    const off = Math.abs(norm180(c - w.wind.meanDir)); if (off < v0.crew.weatherliness.closeHauledTwa + 2) continue;
+    const kn = tableSpeed(v0.cls, v0.cls.sailLadder[0]!, toKnots(w.wind.meanSpeed), off); if (kn === null) continue;
+    const u = kn * 0.5144, side = u * Maths.cos(((c - across) * Math.PI) / 180), toward = u * Maths.cos(((c - bearingTo(me, v)) * Math.PI) / 180);
+    const worth = toward - 4 * Math.abs(side - want); if (worth > best) { best = worth; to = c; }
+  }
+  steer(w, to);
+}
 const hhmm = (t: number): string => { const m = (Math.round(t / 60) + 480) % 1440; return `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`; };
 
 const sums: Record<string, number[]> = {}, note = (k: string, x: number | undefined): void => { if (x !== undefined) (sums[k] ??= []).push(x); }, ends: Record<string, number> = {};
@@ -54,32 +77,39 @@ for (let seed = first; seed < first + seeds; seed++) {
   const sees = (post: "deck" | "masthead", id: string): boolean => !!me.known && !!knownOf(me, id)?.[post];
   w.officers.enabled = false;
   beatToQuarters(w, me);
-  let sighted: number | undefined, sheSees: number | undefined, least = Infinity, leastAt = 0, mast: number | undefined, deck: number | undefined, action: number | undefined, settled: number | undefined, how = "", past: number | undefined, side = "", fought = "", up: number | undefined, rounds = 0, boarding = false, sailed = false, gap0: number | undefined, follows = false, sent = false;
+  let sighted: number | undefined, sheSees: number | undefined, least = Infinity, leastAt = 0, mast: number | undefined, deck: number | undefined, action: number | undefined, settled: number | undefined, how = "", past: number | undefined, side = "", fought = "", up: number | undefined, rounds = 0, handed = false, shifted = false, boarding = false, sailed = false, gap0: number | undefined, follows = false, sent = false;
   const limit = fight ? 7 * 3600 : 2 * 3600;
   while (w.t - t0 < limit) {
     const t = w.t - t0, r = rangeTo(me.ship, v.ship), b = w.handToHand, watch = w.picket!.watch, taken = watch?.taken !== undefined;
     if ((settled === undefined || fight) && Math.abs(t % 10) < 0.01) {
       if (plan === "let") steer(w, 290);
-      else if (plan === "order" && !fight) { // what Mr Ashby offers, and no more: the master's own rule (chase.ts)
-        if (sighted !== undefined && !sailed) { sailed = true; if (flag("--sail")) issueOrder(w, { kind: "make-sail", preset: "all plain sail" }); issueOrder(w, { kind: "chase", target: v.id, name: v.ship.name, how: "intercept" }); }
+      else if (hunts && !taken && !watch?.fought && !fighting(w) && sighted !== undefined && !(fight && handed && r < 8 * CABLE)) { // what Mr Ashby offers: the master's own rule (chase.ts)
+        if (handed) { handed = false; me.officer = null; boarding = false; }
+        if (!sailed) { sailed = true; issueOrder(w, { kind: "make-sail", preset: "all plain sail" }); }
+        if (me.order?.spec.kind !== "chase") issueOrder(w, { kind: "chase", target: v.id, name: v.ship.name, how: "intercept" });
+        if (plan === "hunt" && !shifted && r < 9 * CABLE) { shifted = true; shiftChasers(w, "bow"); aimAt(w, "rigging"); }
+        if (fight && r < 2.5 * CABLE) { handed = true; if (shifted) aimAt(w, "hull"); }
       }
       else if (taken || (fight && watch?.fought)) { // the prize to follow, or herself to be boarded first, and away
         if (captainOf(me)) me.officer = null;
+        // Lying dead in the water in the wind's eye after it: the master gets her under way, which he would offer.
+        if (me.ship.u < 0.3 && !me.crew.manoeuvre && !boarding && t % 120 < 0.01 && Math.abs(norm180(me.ship.heading - w.wind.meanDir)) < 50) issueOrder(w, { kind: "under-way" });
         if (taken && !follows) { follows = true; setPrizeDuty(w, v, [{ kind: "follow" }]); issueOrder(w, { kind: "make-sail", preset: toKnots(w.wind.meanSpeed) > 16 ? "plain sail" : "all plain sail" }); note("the frigate off when she is ours (nm)", rangeTo(f.ship, me.ship) / NAUTICAL_MILE); }
-        if (taken) steer(w, prizeCourse(w));
+        if (me.order?.spec.kind === "under-way" && me.order.status === "active") { /* he has the ship */ }
+        else if (taken) steer(w, prizeCourse(w));
         else if (!sent && watch?.possess === undefined) { sent = true; const said = execute(createSession(w), "send the cutter to take possession of her").join(" "); if (trace) console.log(hhmm(w.t), said.slice(0, 300)); }
         else if (sent && !taken && me.crew.task?.kind !== "alongside") steer(w, norm360(w.wind.meanDir + 70)); // standing by her, under easy sail
       }
       else if (b && b.guns === undefined) { /* on deck */ }
-      else if (fight && w.picket!.mood === "fighting" && plan !== "board") { if (!captainOf(me)) me.officer = createCaptain(v.id); }
-      else if (plan === "board" && r < 2.5 * CABLE) {
+      else if (fight && w.picket!.mood === "fighting" && !boards) { if (!captainOf(me)) me.officer = createCaptain(v.id); }
+      else if (boards && r < 2.5 * CABLE) {
         me.officer = null;
         if (me.soldiers?.at === "below" && !me.soldiers.going) placeSoldiers(w, me, "lying");
         if (!boarding) { boarding = true; issueOrder(w, { kind: "lay-aboard", target: v.id, name: v.ship.name }); }
-      } else if (!captainOf(me) && !boarding) {
+      } else if (!captainOf(me) && !boarding && sighted !== undefined) { // nobody steers for a ship that he has not seen
         if (plan === "wait" && t < 5400 && r > 1.5 * NAUTICAL_MILE && !past) { if (t < 1) issueOrder(w, { kind: "heave-to" }); }
         else if (plan === "late" && t < 600) steer(w, 290);
-        else { if (!sailed) { sailed = true; issueOrder(w, { kind: "make-sail", preset: toKnots(w.wind.meanSpeed) > 16 ? "plain sail" : "all plain sail" }); } meet(w); }
+        else { if (!sailed) { sailed = true; issueOrder(w, { kind: "make-sail", preset: toKnots(w.wind.meanSpeed) > 16 ? "plain sail" : "all plain sail" }); } if (plan === "guard") guard(w); else meet(w); }
       }
       if (b && boarding && b.guns !== undefined && r > 6 * CABLE) boarding = false;
       if (r < 7 * CABLE && !me.guns?.fire && plan !== "let" && !captainOf(me)) { runOut(w); fireAsTheyBear(w); }
@@ -93,13 +123,13 @@ for (let seed = first; seed < first + seeds; seed++) {
     if (deck === undefined && sees("deck", f.id)) deck = w.t;
     if (past === undefined && r < least) { least = r; leastAt = w.t; side = norm180(bearingTo(v.ship, me.ship) - FRIENDS) > 0 ? "he to the west of her" : "he to the east of her"; }
     if (action === undefined && w.picket!.mood === "fighting") { action = w.t; if (!fight) { how = "brought to action"; break; } }
-    if (past === undefined && pastHer(v.ship, me.ship, FRIENDS) > 0 && r > 8 * CABLE) { past = w.t; if (!fight) { how = "past him"; break; } }
+    if (past === undefined && pastHer(v.ship, me.ship, FRIENDS) > 0 && r > 8 * CABLE) past = w.t; // and the chase goes on, till the level itself has done with her
     if (up === undefined && rangeTo(f.ship, me.ship) < 6 * CABLE) { up = w.t; if (settled === undefined) gap0 = 0; }
     if (trace && Math.abs(t % 300) < 0.01) console.log(hhmm(w.t), `he ${Math.round(me.ship.x)},${Math.round(me.ship.y)} h${Math.round(me.ship.heading)} ${toKnots(me.ship.u).toFixed(1)}kn; she ${Math.round(v.ship.x)},${Math.round(v.ship.y)} h${Math.round(v.ship.heading)} ${toKnots(v.ship.u).toFixed(1)}kn ${w.picket!.mood}; apart ${(r / CABLE).toFixed(1)} cables; frigate ${w.picket!.friend.mood} ${(rangeTo(f.ship, me.ship) / NAUTICAL_MILE).toFixed(1)} nm h${Math.round(f.ship.heading)} ${toKnots(f.ship.u).toFixed(1)}kn`);
     if (fight && watch?.fought && settled === undefined) { settled = w.t; const c = watch.fought.cost; fought = `${watch.fought.how} after ${watch.fought.minutes} min, ours down ${c.killed + c.wounded}${soldiers ? ` and ${me.soldiers!.killed + me.soldiers!.wounded} soldiers` : ""}, hers ${c.hersDown}, the frigate ${(rangeTo(f.ship, me.ship) / NAUTICAL_MILE).toFixed(1)} nm off`; note("minutes of it", watch.fought.minutes); note("ours down", c.killed + c.wounded); note("the frigate off when it is settled (nm)", rangeTo(f.ship, me.ship) / NAUTICAL_MILE); }
     if (watch?.over) { how = watch.over.how; break; }
   }
-  if (!how) how = action ? "still at it" : "never met";
+  if (!how) how = action ? "still at it" : past ? "still chasing" : "never met";
   ends[how] = (ends[how] ?? 0) + 1;
   const at = (x: number | undefined) => (x === undefined ? "never" : hhmm(x));
   console.log(`seed ${seed}, wind ${Math.round(w.wind.meanDir)} ${Math.round(toKnots(w.wind.meanSpeed))} kn: he sees her ${at(sighted)}, she him ${at(sheSees)}; nearest ${(least / CABLE).toFixed(1)} cables at ${at(leastAt)}, ${side}; in action ${at(action)}; past ${at(past)}; frigate from aloft ${at(mast)}, deck ${at(deck)}, within six cables ${at(up)}, ${w.picket!.friend.mood}; ${fought ? `${fought}; ` : ""}${how} at ${hhmm(w.t)}`);

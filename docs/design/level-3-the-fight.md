@@ -18,51 +18,55 @@ It begins at daybreak and ends on paper. It is to be played from the deck page a
 
 ## What was measured
 
-**Withdrawn, 2027-01-01: every figure in this section, and item 2 of the next, is to be taken again.** The level then began at a time before the game's own zero, which is eight o'clock, and a French captain takes his first look at zero. So until eight her captain gave no order, and she came straight down on the *Pelican*. That is why she was brought to action just after eight in every wind. The level now counts from the morning before, and her captain is awake from the first. In the first games so, one in each of four winds, she bore away about fifty degrees on sighting the *Pelican*, lost nothing toward her friends by it, and passed 8 to 14 cables off a captain who steered to meet her. She was never brought to action. The fights below all began from the false meeting.
+Taken again on 2027-01-01, with her own class (`BRIG_CORVETTE`), and with her captain awake. The first figures in this plan were withdrawn. The level then began before the game's own zero, which is eight o'clock, and a French captain takes his first look at zero; so until eight she came straight down on us with nobody in command.
 
-`npx tsx scripts/picket.ts` plays it with coded captains. The corvette here is a stand-in: the *Pelican*'s own hull with a French crew and the *Pelican*'s guns. Her own class is being made, and these figures are to be taken again with it.
-The samples are small: one game for each wind and plan, and ten different fights with three different French crews. They show the shape and not the odds.
+`npx tsx scripts/picket.ts` plays it. Eight mornings, each with its own wind, north-west round to north-east, 14 to 19 knots. That is few. It shows the shape and not the odds.
 
-**Her run past him.** She is first seen at about 7.28, three or four miles off, and she sees him in the same minute.
+**How they find each other.** In the dark before sunrise, at 2.3 to 2.6 miles, between 7.17 and 7.20. That is what the rule of sight gives by the moon and the first of the light, in clear air. The corvette is then within eight degrees of the line from us back up her own road, so we lie between her and her friends.
 
-- **He goes to meet her:** they are within three cables (600 yards) of each other at about 8.00, and she is brought to action between 8.03 and 8.09. This was so with the wind north-west, north, north-east and east-north-east, at 16 knots.
-- **He holds his old course for ten minutes first:** he still meets her, in the same four winds.
-- **He lies to and waits:** she passes two and a half to three miles off and is gone between 8.01 and 8.41. He never gets a shot.
-- **In a strong wind it is less sure.** With 19 knots from the north-west she once passed him at three and a half cables and was not stopped. In another game on the same wind, after a change to the level, she was.
-- **How she passes:** she steers straight for her friends and gives way only when he is close. With equal speed, no course that still takes her home keeps her out of his reach.
+**Her run past us.** On sighting us she bears away some fifty degrees. It costs her nothing toward her friends: dead before the wind she makes 6 or 7 knots, and with it on her quarter 9 or 10. She means to pass six cables (1,200 yards) off.
 
-**The frigate.** She starts thirteen and a half miles to the south-south-west, and turns toward the sound of guns.
+- **He does what Mr Ashby offers** (all plain sail, and intercept her): she is brought to action in three mornings of eight, between 7.41 and 8.13. In the other five she is four to seven cables off for half an hour or more, and then draws away. One of those five went the other way when it was played again with no soldiers aboard.
+- **He holds his course and does nothing:** four mornings, and she was by him each time, thirteen to twenty-two cables off.
+- **He keeps between her and her friends, bearing away as she does:** she is held off for an hour or two, and brought to action in one morning of eight. In four of them the frigate was in sight before it was settled.
+- **A stern chase is not won by sailing.** Running free her class is the faster by three or four parts in a hundred.
+- **The chase guns** fire and hit: in one chase 39 rounds in an hour, and 28 strikes on her. They are six-pounders, and did not bring her to.
 
-- **Seen from the masthead** at 7.45 with the wind north-west, 8.13 to 8.15 with it north, and 8.23 to 8.28 with it north-east. So she is hailed in the first twenty minutes of the fight, or, with the wind north-west, about a quarter of an hour before it.
-- **Her speed to the smoke:** with the wind north she makes good about three and a half miles an hour, because she must beat. Left alone with the prize, she was within gunshot of her at 9.48, an hour and fifty-five minutes after she first turned.
-- **The quickest way to meet her** is to chase the corvette south in a strong north-west wind. That fight ran down on the frigate, and she was within gunshot forty minutes after she was first seen. (She then began a mile and a half nearer than she does now.)
+**The frigate.** With no fight she hears nothing. A chase to the southward brings her in sight between 7.50 and 8.44.
 
-**The fight.** The wind was 14 knots. Each line is how long it took, the *Pelican*'s seamen killed and wounded, and how far off the frigate was when the corvette gave in.
+**The fight,** in the three mornings when there was one, with fifty soldiers aboard. How long it took, our seamen and soldiers down, and how far off the frigate was when it was settled:
 
-- **Lying off with the guns:** 10 minutes, 3 men, 9.5 miles. 11 minutes, 11 men, 9.3 miles. 19 minutes, 3 men, 7.1 miles. 22 minutes, 8 men, 9.6 miles.
-- **Running straight in, no soldiers:** 16 minutes, 21 men, 8.8 miles. 25 minutes, 7 men, 5.9 miles. 16 minutes, 13 men, 9.8 miles, and this one was carried by boarding.
-- **Running straight in, fifty soldiers:** 28 minutes, 13 men, 7.8 miles. 18 minutes, 26 men, 5.9 miles. 16 minutes, 24 men and 7 soldiers, 9.9 miles, carried by boarding.
+- **Lying off with the guns:** 23 minutes, 26 seamen, 10.0 miles. 12 minutes, 29 seamen, 9.2 miles. 25 minutes, 21 seamen, 9.2 miles. She struck each time.
+- **Running in to board:** 4 minutes, 19 soldiers, 12.4 miles. 12 minutes, 22 seamen and 2 soldiers, 11.5 miles. In the third the *Pelican* herself was taken, four minutes after the action began.
 
-**Sailing off with her.** With twenty men put into her and the two brigs steering east or so, close to the wind, they made seven to eight knots. The frigate stayed nine to ten miles astern and gained nothing. She gives up three hours after she turned, and then the day is won.
-Twice the prize was never secured: nobody was put into her after she struck. In both, the coded captain had been wounded and his order for the boat was not carried out, which is a fault of the script and not of the game.
+**Lying off or running in.** The earlier measure of forty fights (`boarding-while-fighting.md`) had the guns alone taking about an hour. That does not hold for this meeting: they took 12 to 25 minutes. Running in was the quicker here too, and it is the one way in which the ship was lost. Three fights each way cannot say more.
+
+**Sailing off with her.** In four of the five fights that we won, the prize was got away, in one of them before the frigate was ever seen. In the fifth the script's captain had not got clear by two in the afternoon, when it stops.
 
 ## What does not work as hoped
 
-1. **The frigate is a threat more than a danger.** In none of these fights was she within five miles when the corvette gave in. She matters to a captain who is slow to take possession, who leaves the prize, or who chases south.
-2. **Lying off was not slower than running in.** The earlier measure of forty fights each way (`boarding-while-fighting.md`) had the guns alone taking an hour. Three crews are too few to overturn that. It must be measured again with her own class, whose guns throw a lighter shot than these.
-3. **The choice to let her by costs nothing that the player can see** in the level alone. The ending can only say what he did not learn.
-4. **Nobody could say that her signal had been answered** until the frigate was seen. Ours would not hear the frigate's guns from twelve miles to leeward.
+1. **She can be stopped, but not most times.** A captain who does as he is advised has about three chances in eight. I found no way of sailing that did better. What was wanted was that one who sails well should stop her most times.
+2. **The frigate is a threat more than a danger.** She was nine miles off or more when each fight was settled.
+3. **The choice to let her by costs nothing that the player can see** in the level alone. So the ending says what came of it: the soldiers landed at Plymouth, and some days later what the corvette had been looking out for. Then the morning is offered again, with no score and no scolding.
+4. **Nobody can say that her signal has been answered** until the frigate is seen.
 
-None of these has been tuned away. The first is what the user asked for: she appears if the fight goes on too long. So she stays where she is, and the master tells what is seen of her, how far off, and when she would be up, and advises nothing. For the third, the ending says what came of it: the soldiers landed at Plymouth, and some days later what the corvette had been looking out for. Then the morning is offered again. There is no score and no scolding.
+Her captain has not been tuned to be caught. What might be changed, for the user to choose:
 
-**Played as a player would type it, by a captain who takes what Mr Ashby offers and no more,** two games went quite otherwise. In one she struck after five minutes, her captain shot and six of ours hurt. In the other it took ninety-nine minutes and forty-eight men, and the frigate was eight miles off when she was ours. So the coded captains above fight it better than a plain player may.
+- **Haze.** Nothing else in the rule of sight brings them nearer than two miles and a half in the dark: an overcast sky was tried and made no difference. Thick fog lay on this sea the next day. But haze that hides her at two miles hides the frigate too.
+- **The berth she wants.** Six cables is a little more than our carronades carry to any purpose, and is an estimate. A captain who cut it finer would be caught oftener.
+- **Leave it.** She gets by more often than not, and the morning is offered again.
+
+## Mended on the way, for every level
+
+- **Intercepting a ship** (`src/orders/chase.ts`). The master reckoned where they would meet by the speed he could make toward where she *was*. With her to windward and coming down, he said that she was drawing ahead or could not be met. He now reckons by the speed he can make to the meeting place. Before the watch has her course, he holds his tack and does not go about for where she lies. And when she is a little too fast to be met, he steers for where he would come nearest to her. In the same eight mornings he came as near as before or nearer in all of them: 5 to 10 cables became 0.2 to 7.
+- **"The Hermine as she looks, sir"** was said of a ship whose name nobody had read. She is now called what our people know her as.
 
 ## The morning, minute by minute
 
-- **7.20.** The written orders are laid on paper. It is not yet sunrise.
-- **7.27.** A sail. Mr Ashby says that she is a French brig, that she has seen us, and that she does not run. **First choice: stop her or let her by.**
-- **7.28 to 7.33.** Her flags go up and six guns are fired with no ball. Mr Ashby says it is strange, and that she may be signalling to somebody to the southward.
-- **About 8.00.** They meet, or she is past. **Second choice: lie off, or run straight in, with the soldiers or without.**
+- **7.05.** The written orders are laid on paper. It is dark.
+- **About 7.18.** A sail, two miles and a half off. Mr Ashby says that she is very likely a Frenchman, that she has seen us, and that she does not run. **First choice: stop her or let her by.**
+- **7.27 to 7.33.** It is light enough to read flags. Hers go up and six guns are fired with no ball. Mr Ashby says it is strange, and that she may be signalling to somebody to the southward.
+- **7.40 to 8.15.** They meet, or she runs by within long gunshot and the chase goes on. **Second choice: lie off, or run straight in, with the soldiers or without.**
 - **7.45 to 8.30.** A sail is hailed from the masthead, flying the same flags. The master says how long she will be.
 - **When the corvette gives in:** our people must be got into her, over the side if the ships are fast together, or by boat. **Third choice: how long to stay.** The master says how the frigate comes on, and nobody tells the captain what to do about it.
 - **Then** a signal to her to follow, a course away from the frigate, and the two of them run.

@@ -11,7 +11,7 @@
 import * as Maths from "../core/maths.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
-import { bearingTo, interceptTime, rangeTo, type Pt } from "../core/relative.ts";
+import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
 import type { RouteLeg } from "../crew/pilot.ts";
 import { bestMadeGoodKn } from "./objectives.ts";
 import { roundVessels } from "./clear-way.ts";
@@ -60,21 +60,42 @@ function reckoned(q: Quarry, now: number): Pt {
   return { x: q.x + q.east * dt, y: q.y + q.north * dt };
 }
 
-/** The best speed she could make good toward a bearing, or the speed she makes now if better (m/s). */
+/** The best speed she could make good toward a bearing (m/s), or the speed she makes now if better and she can lie that way. */
 function ourSpeed(world: World, toward: number): number {
-  const v = ours(world);
-  const table = bestMadeGoodKn(world, toward);
-  return Math.max(Maths.hypot(v.ship.u, v.ship.v), (table ?? 0) * KNOT);
+  const v = ours(world), table = bestMadeGoodKn(world, toward), now = Maths.hypot(v.ship.u, v.ship.v);
+  return table === null ? now : Math.max(table * KNOT, liesTo(world, v, toward) ? now : 0);
 }
 
-/** The meeting point for our ship, or null if she cannot be caught at our best speed. Unfigured, she is steered for as she lies. */
+/** Whether she can lie a course toward a bearing, and need not beat up to it. */
+const liesTo = (world: World, v: Vessel, toward: number): boolean => Math.abs(norm180(toward - (world.wind.meanDir + world.wind.veer))) >= v.crew.weatherliness.madeGoodTwa;
+
+/** He reckons the meeting so far ahead and no further (s), by times each so much longer than the last. */
+const REACH_S = 4 * 3600, STEP = 1.15;
+
+/**
+ * The meeting point for our ship: the first place on her course that we can be at as soon as she, at the speed we can make to that
+ * place (to windward of us, and coming down, she is met where she will be and not beaten up to where she is). Null if there is none. Unfigured, she is steered for as she lies.
+ */
 export function meetingPoint(world: World, q: Quarry): Pt | null {
   if (!q.figured) return { x: q.x, y: q.y };
-  const me = ours(world).ship;
-  const at = reckoned(q, world.t);
-  const speed = ourSpeed(world, bearingTo(me, at));
-  const t = interceptTime({ x: at.x - me.x, y: at.y - me.y }, q, speed);
-  return t === null ? null : { x: at.x + q.east * t, y: at.y + q.north * t };
+  const m = nearestTo(world, q);
+  return m.met ? m.at : null;
+}
+
+/** Where we can meet her, or else the place on her course where we should come nearest to her, she being too fast to be met. */
+function nearestTo(world: World, q: Quarry): { at: Pt; met: boolean; after: number } {
+  const me = ours(world).ship, at = reckoned(q, world.t);
+  const then = (t: number): Pt => ({ x: at.x + q.east * t, y: at.y + q.north * t });
+  const spare = (t: number): number => { const p = then(t); return ourSpeed(world, bearingTo(me, p)) * t - rangeTo(me, p); };
+  let before = 0, most = spare(0), after = 0;
+  for (let t = 30; t <= REACH_S; before = t, t *= STEP) {
+    const s = spare(t);
+    if (s < 0) { if (s > most + 1) { most = s; after = t; } continue; }
+    let late = t;
+    for (let i = 0; i < 8; i++) { const mid = (before + late) / 2; if (spare(mid) < 0) before = mid; else late = mid; }
+    return { at: then(late), met: true, after: late };
+  }
+  return { at: then(after), met: false, after };
 }
 
 /** Raking her: how far abaft her stern he crosses her wake (m), and how far out on her quarters he works round and runs on (m). */
@@ -118,14 +139,22 @@ function rakeLeg(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): Extract<R
   return { kind: "reach", point: { x: at.x - f.u.x * along + f.p.x * side, y: at.y - f.u.y * along + f.p.y * side }, arrival: 0 };
 }
 
+/** A place so far off (m) on the course she makes now, or as near it as she can lie on this tack. */
+function ahead(world: World, v: Vessel, far: number): Pt {
+  const wind = world.wind.meanDir + world.wind.veer, off = norm180(v.ship.heading - wind), least = v.crew.weatherliness.madeGoodTwa + 1;
+  const h = ((Math.abs(off) >= least ? v.ship.heading : wind + (off < 0 ? -least : least)) * Math.PI) / 180;
+  return { x: v.ship.x + far * Maths.sin(h), y: v.ship.y + far * Maths.cos(h) };
+}
+
 /** The leg he sails now, for the chase in hand: her place (pursuit, or close in), or where they meet. */
 export function chaseLeg(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): Extract<RouteLeg, { kind: "reach" }> {
   if (spec.how === "rake") return rakeLeg(world, v, spec, q);
   const at = reckoned(q, world.t);
   if (spec.how === "intercept" && rangeTo(v.ship, at) > CLOSE_IN) {
-    const meet = meetingPoint(world, q);
+    // Her course not yet made out, and she to windward: he holds the tack he is on till it is, and does not go about for where she lies.
+    if (!q.figured && !liesTo(world, v, bearingTo(v.ship, at))) return { kind: "reach", point: ahead(world, v, rangeTo(v.ship, at)), arrival: 0 };
     // Unreachable as a leg: he is up with her only near her, not at the point.
-    if (meet) return { kind: "reach", point: meet, arrival: 0 };
+    if (q.figured) { const m = nearestTo(world, q); if (m.met || m.after > 0) return { kind: "reach", point: m.at, arrival: 0 }; }
   }
   return { kind: "reach", point: at, arrival: UP_WITH };
 }

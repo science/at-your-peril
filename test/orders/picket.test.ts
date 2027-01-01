@@ -2,15 +2,19 @@
 import { describe, expect, it } from "vitest";
 import { FRIENDS, picketLevel } from "../../src/cli/picket-level.ts";
 import { norm180 } from "../../src/core/angles.ts";
-import { rangeTo } from "../../src/core/relative.ts";
+import { bearingTo, rangeTo } from "../../src/core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { captainOf } from "../../src/orders/captain.ts";
+import { lightNow } from "../../src/orders/clarity.ts";
+import { knownOf } from "../../src/orders/known.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { hoistsFlying, hoistsOf } from "../../src/orders/signals.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { SIGNAL } from "../../src/orders/picket.ts";
 import { prizeCourse } from "../../src/orders/picket-watch.ts";
 import { picketReport, picketWords } from "../../src/present/picket-words.ts";
+import { describeEvent } from "../../src/present/text.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 
 const NORTH = { from: 0, kn: 14 };
@@ -120,5 +124,29 @@ describe("the corvette struck", () => {
       const w = level({ bearing: 90, nm: 1 }, { from, kn: 14 }), h = prizeCourse(w);
       expect(Math.abs(norm180(h - w.wind.meanDir))).toBeGreaterThan(60); expect(Math.abs(norm180(h - 33))).toBeLessThan(100);
     }
+  });
+  it("they find each other in the dark before sunrise, two or three miles apart, each as soon as the other, and her captain is awake", () => {
+    for (const seed of [1, 2, 3]) {
+      const w = picketLevel(seed), v = w.ships[1]!, was = v.ship.heading; let at: number | undefined;
+      run(w, 2400, () => { if (at === undefined && knownOf(ours(w), v.id)) at = rangeTo(ours(w).ship, v.ship) / NAUTICAL_MILE; return at !== undefined; });
+      expect(at, `seed ${seed}`).toBeGreaterThan(1.5); expect(at, `seed ${seed}`).toBeLessThan(2.8);
+      // And we are between her and her friends: she bears from us as they do from her, or near it.
+      expect(Math.abs(norm180(bearingTo(ours(w).ship, v.ship) - (FRIENDS - 180))), `seed ${seed}`).toBeLessThan(15);
+      expect(lightNow(w)).toBeLessThan(1); expect(w.picket!.signal).toBeUndefined(); // no flags can be read yet
+      run(w, 120); expect(knownOf(v, ours(w).id)).toBeTruthy(); expect(captainOf(v)!.nextLook).toBeGreaterThan(w.t - 20);
+      expect(Number.isFinite(was)).toBe(true);
+      run(w, 1500, () => w.picket!.signal !== undefined); expect(w.picket!.signal).toBeDefined(); expect(lightNow(w)).toBeGreaterThanOrEqual(1);
+    }
+  });
+  it("the frigate keeps her place in the chain while she waits, and does not sail away from it", () => {
+    const w = level({ bearing: 20, nm: 9 }), f = w.ships[2]!, x = f.ship.x, y = f.ship.y; f.ship.x = x; w.picket!.signal = w.t; w.picket!.guns.left = 0;
+    let far = 0; for (let i = 0; i < 90; i++) { run(w, 60); if (w.picket!.friend.mood !== "standing") break; far = Math.max(far, Math.hypot(f.ship.x - x, f.ship.y - y)); }
+    expect(far / NAUTICAL_MILE).toBeLessThan(2.5);
+  });
+  it("how she looks is told of her by what she is known as, and her name is not given before anybody has read it", () => {
+    const w = level({ bearing: 20, nm: 1.5 }), v = w.ships[1]!; w.officers.enabled = true; w.picket!.guns.left = 0; beatToQuarters(w, ours(w));
+    const es = run(w, 1500, () => false).filter((e) => e.type === "HerLooks" && e.data!.vessel === v.id && !knownOf(ours(w), v.id)?.named);
+    expect(es.length).toBeGreaterThan(0);
+    for (const e of es) expect(describeEvent(e, w)).toMatch(/^.*The (brig|strange sail)/);
   });
 });

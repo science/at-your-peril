@@ -1463,10 +1463,10 @@ Also found by: the picket, the corvette, stop the corvette, the frigate comes. T
 
 ```text
 THE CORVETTE AT DAYBREAK
-npm start picket                     west of Ushant at twenty past seven, before sunrise
+npm start picket                     west of Ushant at five past seven, before sunrise
 npm start picket -- --soldiers 0     the same with no soldiers aboard (fifty, unless you say)
 A French brig of your own size comes straight for you, and wants to get past. Stop her, or don't.
-  intercept the strange sail
+  make all plain sail, then intercept the strange sail
                             the master steers to meet her. To hold her you must be on her own
                             course as she comes up with you
   hold your course          and she goes by

@@ -238,5 +238,5 @@ function howSheLooks(world: World, us: Vessel, her: Vessel, s: SeenOfHer): GameE
   const down = (r.killed ?? 0) + (r.wounded ?? 0), close = d <= MEN_SEEN_RANGE;
   const men = close && down > (s.menSeen ?? 0);
   s.menSeen = down;
-  return { t: world.t, type: "HerLooks", significance: 0, data: { vessel: her.id, name: her.ship.name, by: "first-lieutenant", away, split, masts, fire: s.fire, low: s.low, men, ...(hulled ? { hulled } : {}), ...(holed ? { holed } : {}), ...(wounded ? { wounded } : {}), ...(rigging ? { rigging } : {}), ...(scored ? { scored } : {}) } };
+  return { t: world.t, type: "HerLooks", significance: 0, data: { vessel: her.id, name: spokenName(world, her.id) ?? her.ship.name, by: "first-lieutenant", away, split, masts, fire: s.fire, low: s.low, men, ...(hulled ? { hulled } : {}), ...(holed ? { holed } : {}), ...(wounded ? { wounded } : {}), ...(rigging ? { rigging } : {}), ...(scored ? { scored } : {}) } };
 }

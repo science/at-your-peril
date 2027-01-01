@@ -6,13 +6,17 @@
 import { compassWords, describeRelative } from "../core/angles.ts";
 import * as Maths from "../core/maths.ts";
 import { numberWords } from "../core/words.ts";
-import { toKnots } from "../core/units.ts";
+import { rangeTo } from "../core/relative.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { boatToSend } from "../orders/boats.ts";
 import { minutesOff, prizeCourse } from "../orders/picket-watch.ts";
 import { knownOf } from "../orders/known.ts";
 import { ours, type World } from "../orders/world.ts";
 import { guess, her as spoken, orderName } from "./sortie-words.ts";
 import { takeOrder } from "./taking.ts";
+
+/** From here the long sixes may do something to her rigging (m). ESTIMATE. */
+const CHASE_GUNS = 8 * CABLE;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const n = (x: number): string => numberWords(Math.round(x));
@@ -35,9 +39,9 @@ const courseWords = (world: World): string => compassWords(prizeCourse(world));
 export function picketWords(d: Record<string, unknown>, world: World): string {
   const p = world.picket!, her = orderName(world, p.her), where = d.rel === undefined ? "" : describeRelative(Number(d.rel)), off = d.nm === undefined ? "" : guess(Number(d.nm));
   switch (d.what) {
-    case "counsel": return `That sail, sir, ${where}, ${off} off. ${d.rig ? `She's a ${d.rig} of about our size, and a Frenchman very likely` : "She's no great size, and hereabouts she's very likely a Frenchman"}. She has seen us, and she doesn't run. She's standing ${compassWords(Number(d.heading))}, straight for us or near it. Now why should she do that, with Brest not twelve leagues off? If we mean to stop her we must get across her road, and be on her own course when she comes up with us, or she'll be by. If we don't, we've only to let her go. (beat to quarters; or intercept ${her}; or hold your course)`;
+    case "counsel": return `That sail, sir, ${where}, ${off} off. ${d.rig ? `She's a ${d.rig} of about our size, and a Frenchman very likely` : "She's no great size, and hereabouts she's very likely a Frenchman"}. She has seen us, and she doesn't run. She's standing ${compassWords(Number(d.heading))}, straight for us or near it. Now why should she do that, with Brest not twelve leagues off? If we mean to stop her we must get across her road, and be on her own course when she comes up with us, or she'll be by. If we don't, we've only to let her go. (beat to quarters; or make all plain sail, then intercept ${her}; or hold your course)`;
     case "signals": return `She has a hoist up, sir, and it's nothing I know; and there goes a gun, with no ball in it. That's strange. There's nobody here to read it but ourselves. I think she may be signalling to somebody, sir, to the southward of us. (beat to quarters; or intercept ${her})`;
-    case "past": return `She's by us, sir, ${where}, ${off} off, and running ${compassWords(p.to)} as hard as she can. She's as fast as we are. ${d.fought ? "We may go after her, but it's towards her friends." : "We'd be all day coming up with her, and the further we go the nearer she is to whoever she was talking to."} (chase ${her}; or let her go: haul our wind)`;
+    case "past": return `She's by us, sir, ${where}, ${off} off, and running ${compassWords(p.to)} as hard as she can. She's as fast as we are. ${d.fought ? "We may go after her, but it's towards her friends." : "We'd be all day coming up with her, and the further we go the nearer she is to whoever she was talking to."}${Number(d.nm) * NAUTICAL_MILE < 1.3 * CHASE_GUNS ? " But our long sixes may reach her yet from the bow ports, if they're laid at her rigging." : ""} (chase ${her}; or let her go: haul our wind)`;
     case "friend": return `There's a ship, sir, ${where}, ${off} off: three masts, and her topgallant sails are all that's to be seen of her from aloft. She has three flags up, the same that the other had, and she's standing for us. ${upIn(d.mins)}`;
     case "friend-near": return `That ship's a frigate, sir, ${where}, ${off} off now. ${upIn(d.mins)}`;
     case "friend-up": return `The frigate's ${off} off, sir, ${where}. ${upIn(d.mins)}`;
@@ -74,7 +78,8 @@ export function picketAdvice(world: World): string | null {
   if (cv?.state === "taken") return `I'd be off ${courseWords(world)} with the two of us, sir${mins === null ? "" : `: the frigate will be up in ${about(mins)} if we stay as we are`}. (signal ${named} to follow us, then steer ${courseWords(world)}, then make all sail)`;
   if (p.action !== undefined || Maths.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y) < 900) return null;
   if (!knownOf(me, her.id)) return "There's nothing to be seen yet, sir. I'd lie as we are till there's light enough to see by. (next)";
-  return `If you want her, sir, we must be across her road and on her own course as she comes up with us. If you don't, we've only to hold on. She steers for the south-south-west, and ${toKnots(her.ship.u) > 5 ? "she's in a hurry" : "she's coming on"}. (beat to quarters; or intercept ${named}; or hold your course)`;
+  if (p.mood === "running" && rangeTo(her.ship, me.ship) < CHASE_GUNS) return `She'll not stop for us to come up with her, sir. But our two long sixes would reach her from the bow ports, and a topmast gone would bring her to us. (shift guns to the bow ports, then aim at her rigging, then fire as they bear)`;
+  return `If you want her, sir, we must be across her road and on her own course as she comes up with us. If you don't, we've only to hold on. She steers for the south-south-west, and ${toKnots(her.ship.u) > 5 ? "she's in a hurry" : "she's coming on"}. (beat to quarters; or make all plain sail, then intercept ${named}; or hold your course)`;
 }
 
 /** The day as it is told when it is over. */

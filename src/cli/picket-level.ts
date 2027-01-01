@@ -26,15 +26,20 @@ import { drawFrenchCrew } from "../ship/crews.ts";
 import { forceToKnots } from "../weather/beaufort.ts";
 import { soldiersNote, type SoldiersAboard } from "./hand-to-hand-level.ts";
 
-/** Twenty past seven (s after 08:00), and when it is too dark to see one another again. */
-/** Twenty past seven: counted from eight on the morning before, for the page's clock does not go back before its beginning. */
-const START = 86_400 - 2400, DUSK = 86_400 + 8.25 * 3600;
+/**
+ * Five past seven, in the dark, and when it is too dark to see one another again. Counted from eight on the morning before: nothing in a game may begin
+ * before its zero, where the page's clock stops and a captain takes his first look.
+ */
+const START = 86_400 - 3300, DUSK = 86_400 + 8.25 * 3600;
 /** How far one sees (m): a clear winter's day in the chops of the Channel. ESTIMATE. */
 export const CLEAR = 10 * NAUTICAL_MILE;
 /** Her friends are to the south-south-west of her, where the fleet should be at daybreak (deg true). */
 export const FRIENDS = 205;
-/** Where the corvette is from us, and the frigate (deg true, nautical miles). ESTIMATES, and measured (`scripts/picket.ts`). */
-export const HERS = { bearing: 12, nm: 4.5 }, FRIGATE = { bearing: 212, nm: 13.5 };
+/**
+ * Where the corvette is from us, and the frigate (deg true, nautical miles). The placing is ours: two ships that carry no lights, with the one between the
+ * other and her friends, come into sight of each other at two miles and a half, which is what the last of the night lets them see (`clarity`).
+ */
+export const HERS = { bearing: 11, nm: 3.8 }, FRIGATE = { bearing: 212, nm: 13.5 };
 
 /** M. de Kergoat's men aboard, unless it is asked otherwise (--soldiers; the plan for mission 3). */
 const SOLDIERS = 50;
@@ -55,7 +60,7 @@ export function picketLevel(seed = 1, o: PicketOptions = {}): World {
   const sails = (to: number, close: number) => { const off = norm180(to - wind.from); return Math.round(Math.abs(off) >= close ? to : norm360(wind.from + (off < 0 ? -close : close))); };
   const close = lie(ALBATROSS).closeHauledTwa + 4;
   const mine = sails(290, close), world = createWorld({
-    cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: mine, speedKn: 3, wind, seed, weatherliness: lie(ALBATROSS),
+    cls: ALBATROSS, name: "Pelican", preset: "close-reefed topsails", heading: mine, speedKn: 3, wind, seed, weatherliness: lie(ALBATROSS),
     origin: { lat: 48.45, lon: -6 }, t: START - 60, epoch: Date.UTC(1796, 11, 16, 8, 0),
   });
   world.visibility = { clear: CLEAR };
@@ -105,7 +110,7 @@ function orders(soldiers: number): LevelOrders {
       "If you should fall in with any of the enemy's ships that you have force enough to master, you will do by her what a King's officer ought. But you are to remember whom you have on board, and what is done with them if they are taken. Hereof you are not to fail, as you will answer the contrary at your peril.",
     ],
     notes: [
-      { head: "At twenty past seven in the morning", text: "It is the 17th of December 1796, with the sun not up. You have been a night at the rendezvous and ten miles beyond it, and have met with nobody. The *Pelican* is under her topsails, and it is growing light enough to see a ship by.".replaceAll("*", "") },
+      { head: "At five past seven in the morning", text: "It is the 17th of December 1796, with the sun not up. You have been a night at the rendezvous and ten miles beyond it, and have met with nobody. The *Pelican* has been jogging to the westward since midnight under close-reefed topsails, and in half an hour it will be light enough to see a ship a long way off.".replaceAll("*", "") },
       ...soldiersNote(soldiers, "Plymouth"),
       { head: "What may be ordered", text: "(A prototype: this level is in no menu and no career, and counts for nothing. Ask what would you advise? at any time. Next runs on to the next thing worth stopping for. Beat to quarters. Intercept the strange sail. Lay her aboard. Once she has struck: send the cutter to take possession of her; signal her to follow us.)" },
     ],

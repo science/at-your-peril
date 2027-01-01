@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
 import { hoistsOf } from "../../src/orders/signals.ts";
+import { picketAdvice } from "../../src/present/picket-words.ts";
 import { clockWithSeconds } from "../../src/core/clock.ts";
 import { picketLevel } from "../../src/cli/picket-level.ts";
 
@@ -20,10 +21,18 @@ describe("the corvette at daybreak, played", () => {
     const all = flat(read.join(" "));
     expect(all).toMatch(/straight for us/); expect(all).toMatch(/signalling to somebody, sir, to the southward/);
     // By the page's own clock it is not yet eight, and nobody has read her name.
-    expect(clockWithSeconds(s.clock.world.t)).toMatch(/^07:2/); expect(flat(say(s, "status"))).toMatch(/Stop the strange sail, or let her by/);
+    expect(clockWithSeconds(s.clock.world.t)).toMatch(/^07:2/); expect(flat(say(s, "status"))).toMatch(/Stop the (strange sail|brig), or let her by/);
     const orders = [...new Set([...offered(all), ...offered(say(s, "what would you advise?"))])];
     expect(orders.length).toBeGreaterThanOrEqual(3);
     for (const o of orders) { const t = fresh(); for (let i = 0; i < 12 && !t.clock.world.picket!.watch?.told.signal; i++) say(t, "next"); const r = flat(say(t, o)); expect(NOT_READ.test(r) ? `${o}: ${r}` : "").toBe(""); }
+  });
+  it("she running by within long gunshot, he advises the chase guns at her rigging, in orders that are read", () => {
+    const s = fresh(), w = s.clock.world; for (let i = 0; i < 12 && !w.picket!.watch?.told.signal; i++) say(s, "next");
+    const me = w.ships[0]!.ship, her = w.ships[1]!.ship, a = ((me.heading - 10) * Math.PI) / 180;
+    Object.assign(her, { x: me.x + 1150 * Math.sin(a), y: me.y + 1150 * Math.cos(a) });
+    const said = picketAdvice(w)!; expect(said).toMatch(/long sixes/);
+    const inside = said.match(/\((shift[^()]*)\)/)![1]!; const r = flat(say(s, inside));
+    expect(NOT_READ.test(r) ? r : "").toBe(""); expect(w.ships[0]!.guns!.aim).toBe("rigging");
   });
   it("her hoist is nobody's to read: it is never answered, and no number is given for it", () => {
     const s = fresh(); let all = say(s, "intercept the strange sail");

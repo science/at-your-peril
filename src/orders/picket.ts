@@ -20,6 +20,7 @@ import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { createCaptain, type Captain, type Look } from "./captain.ts";
 import { tableSpeed } from "./objectives.ts";
+import { lightNow } from "./clarity.ts";
 import { issueOrder } from "./orders.ts";
 import { chaseSail, sailable, sailOrders, workGuns } from "./routines.ts";
 import { sightOf } from "./sight.ts";
@@ -49,7 +50,7 @@ export interface Picket {
   /** When the last of them was fired. */
   blank?: number;
   /** The frigate: standing to the northward, making for them, in action, or gone back to her place; since when; and her temper, when she fights. */
-  friend: { mood: "standing" | "comes" | "fights" | "back"; since: number; next: number; from?: number; temperament: Captain["temperament"]; course?: number };
+  friend: { mood: "standing" | "comes" | "fights" | "back"; since: number; next: number; from?: number; temperament: Captain["temperament"]; course?: number; /** Her place in the chain, and whether she is on her way back to it. */ place?: Pt; back?: boolean };
   /** When he was first brought to action. */
   action?: number;
   /** What our officers have said, and how it ends (picket-watch.ts). */
@@ -74,6 +75,12 @@ export const HEARS = { gun: 10 * NAUTICAL_MILE, broadsides: 14 * NAUTICAL_MILE }
 const GUN_EVERY = 60, GUNS = 6;
 /** The frigate fights by a captain's rules from here (m), and gives it up so long after she made for them (s), unless she is in action. */
 const ENGAGES = 3 * NAUTICAL_MILE, GIVES_UP = 3 * 3600;
+/** Waiting, the frigate stands off and on: so far from her place, and back to within so much of it (m). ESTIMATES. */
+const OFF = NAUTICAL_MILE, ON = 0.4 * NAUTICAL_MILE;
+/** Light enough to read flags by (lux): a ship can then be seen four miles off. Before it she has nothing to say that they could read. ESTIMATE. */
+const READS_LUX = 1;
+/** Her flags are left flying so long (s), though she be brought to action meanwhile. */
+const FLIES_S = 180;
 
 const shipOf = (w: World, id: string): Vessel | undefined => w.ships.find((v) => v.id === id);
 const rad = (deg: number): number => (deg * Math.PI) / 180;
@@ -136,11 +143,13 @@ export function runsPast(l: Look): boolean {
 }
 
 /** She stands toward a place: straight for it if she can lie the course, and beating up to it if not. */
-function makesFor(world: World, v: Vessel, at: Pt): void {
+function makesFor(world: World, v: Vessel, at: Pt, oneTack = false): void {
   const to = Math.round(bearingTo(v.ship, at)), off = Math.abs(norm180(to - world.wind.meanDir)), x = shipOf(world, world.picket!.frigate)!, f = world.picket!.friend;
   if (v.crew.manoeuvre || (f.course !== undefined && Math.abs(norm180(to - f.course)) < 6 && v.order?.status === "active")) return;
   f.course = to;
-  if (off >= x.crew.weatherliness.closeHauledTwa + 3) issueOrder(world, { kind: "steer", heading: to }, v);
+  const close = x.crew.weatherliness.closeHauledTwa + 4, side = norm180(to - world.wind.meanDir) < 0 ? -1 : 1;
+  if (oneTack && off < close) issueOrder(world, { kind: "steer", heading: Math.round(norm360(world.wind.meanDir + side * close)) }, v);
+  else if (off >= x.crew.weatherliness.closeHauledTwa + 3) issueOrder(world, { kind: "steer", heading: to }, v);
   else issueOrder(world, { kind: "beat-to", bearing: to, distanceNm: Math.max(1, rangeTo(v.ship, at) / NAUTICAL_MILE) }, v);
 }
 
@@ -152,8 +161,8 @@ export function stepPicket(world: World): GameEvent[] {
   const p = world.picket!, out: GameEvent[] = [], me = ours(world), her = shipOf(world, p.her), friend = shipOf(world, p.frigate);
   if (!her || p.watch?.over) return out;
   const free = !hasStruck(world, her) && !her.rulings?.beaten, seen = sightOf(world, her, me);
-  // The brig seen: the numbers go up, and the guns after them.
-  if (free && p.signal === undefined && seen && seen.lost === undefined) {
+  // The brig seen, and light enough to read by: the numbers go up, and the guns after them.
+  if (free && p.signal === undefined && seen && seen.lost === undefined && lightNow(world) >= READS_LUX) {
     p.signal = world.t; p.guns.next = world.t + GUN_EVERY;
     makeHoist(world, her, { kind: "signal", flags: SIGNAL });
     out.push(ev(world, "signal", 0));
@@ -164,7 +173,7 @@ export function stepPicket(world: World): GameEvent[] {
     world.lastGun = { t: world.t, x: her.ship.x, y: her.ship.y }; p.blank = world.t;
   }
   // Her flags come down when she is fighting, or has struck; and the frigate's when she is near enough to fight.
-  if (!free || p.mood === "fighting") for (const h of hoistsFlying(her, world.t)) haulDown(world, h);
+  if (!free || (p.mood === "fighting" && world.t - (p.signal ?? world.t) >= FLIES_S)) for (const h of hoistsFlying(her, world.t)) haulDown(world, h);
   if (friend && p.friend.mood === "fights") for (const h of hoistsFlying(friend, world.t)) haulDown(world, h);
   if (friend) friendLooks(world, p, me, her, friend, free, out);
   return [...out, ...watchPicket(world, p)];
@@ -181,7 +190,14 @@ function friendLooks(world: World, p: Picket, me: Vessel, her: Vessel, v: Vessel
     makeHoist(world, v, { kind: "signal", flags: SIGNAL, repeat: true });
     out.push(ev(world, "friend-comes", 0, { by: heard ? "guns" : "sight" }));
   }
-  if (f.mood === "back" || f.mood === "standing") { if (f.mood === "back") makesFor(world, v, { x: v.ship.x + 2e4 * Maths.sin(rad(p.to)), y: v.ship.y + 2e4 * Maths.cos(rad(p.to)) }); return; }
+  if (f.mood === "standing") {
+    f.place ??= { x: v.ship.x, y: v.ship.y };
+    const off = rangeTo(v.ship, f.place);
+    if (!f.back && off > OFF) { f.back = true; delete f.course; } else if (f.back && off < ON) { f.back = false; delete f.course; }
+    makesFor(world, v, f.back ? f.place : { x: f.place.x - 2e4 * Maths.sin(rad(p.to)), y: f.place.y - 2e4 * Maths.cos(rad(p.to)) }, !f.back);
+    return;
+  }
+  if (f.mood === "back") { makesFor(world, v, { x: v.ship.x + 2e4 * Maths.sin(rad(p.to)), y: v.ship.y + 2e4 * Maths.cos(rad(p.to)) }); return; }
   // Whom she makes for: the corvette while she fights, her prize crew if they are the nearer, or the brig.
   const aim = free || rangeTo(v.ship, her.ship) < rangeTo(v.ship, me.ship) ? her : me, near = Math.min(rangeTo(v.ship, me.ship), free ? Infinity : rangeTo(v.ship, her.ship));
   if (f.mood === "comes") {

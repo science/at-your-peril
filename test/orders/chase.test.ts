@@ -2,8 +2,10 @@
  * Making for a ship under way, and intercepting her (docs/design/make-for-and-intercept.md).
  */
 import { describe, expect, it } from "vitest";
-import { rangeTo } from "../../src/core/relative.ts";
-import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
+import { bearingTo, rangeTo } from "../../src/core/relative.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../../src/core/units.ts";
+import { chaseLeg, meetingPoint } from "../../src/orders/chase.ts";
+import { bestMadeGoodKn } from "../../src/orders/objectives.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { CANNOT_INTERCEPT, compileDirective } from "../../src/orders/compile.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
@@ -114,5 +116,36 @@ describe("making for a ship, and intercepting her: sailed", () => {
     // He steers for her reckoned place, not her truth: the leg is not where she is.
     const leg = ours(w).crew.route!.legs[0]!;
     expect(leg.kind).toBe("reach");
+  });
+  it("a ship just sighted dead to windward: he holds the tack he is on till the watch has her course, and does not go about for where she lay", () => {
+    const { w } = quarry({ south: -6500, east: 2500, course: 255, preset: "topsails", speedKn: 8 }), me = ours(w);
+    issueOrder(w, { kind: "steer", heading: 290 }); sail(w, 240);
+    me.crew.watch.on["chase"]!.est.ready = false; // only now made out
+    issueOrder(w, { kind: "chase", target: "chase", name: "Chase", how: "intercept" });
+    let about = 0, was = false;
+    for (let t = 0; t < 600; t++) { sail(w, 1); const now = me.crew.manoeuvre?.kind === "tack"; if (now && !was) about++; was = now; }
+    expect(about).toBe(0);
+  });
+  it("where they will meet is reckoned by the speed he can make to that place, and not by what he would make beating up to where she is now", () => {
+    const { w } = quarry(), me = ours(w).ship, d = 3.5 * NAUTICAL_MILE, rad = Math.PI / 180;
+    // To windward of us and coming down across our road at nine knots, to pass to the westward.
+    const q = { x: me.x + d * Math.sin(25 * rad), y: me.y + d * Math.cos(25 * rad), east: 4.6 * Math.sin(250 * rad), north: 4.6 * Math.cos(250 * rad), figured: true };
+    me.u = 1.5; // under easy sail, with little way on
+    const at = meetingPoint(w, q); expect(at).not.toBeNull();
+    const t = Math.hypot(at!.x - q.x, at!.y - q.y) / 4.6, kn = toKnots(rangeTo(me, at!) / t), off = bearingTo(me, at!);
+    expect(Math.abs(kn - bestMadeGoodKn(w, off)!)).toBeLessThan(0.2);
+    // And one that goes straight away from us faster than we sail is not to be met.
+    expect(meetingPoint(w, { x: me.x, y: me.y - d, east: 0, north: -8, figured: true })).toBeNull();
+  });
+  it("she being a little too fast to be met, he steers for where he will come nearest to her, and not for where she lies", () => {
+    const { w } = quarry(), v = ours(w), me = v.ship, rad = Math.PI / 180, spec = { kind: "chase", target: "chase", name: "Chase", how: "intercept" } as const;
+    me.u = 2; me.v = 0;
+    // To windward, and reaching across our road to the westward at twelve knots.
+    const q = { x: me.x + 1400, y: me.y + 3800, east: 6.2 * Math.sin(255 * rad), north: 6.2 * Math.cos(255 * rad), figured: true };
+    expect(meetingPoint(w, q)).toBeNull();
+    const to = chaseLeg(w, v, spec, q).point; expect(to.x).toBeLessThan(me.x - 1000);
+    // And one that runs straight away from us is followed.
+    const away = { x: me.x, y: me.y - 3000, east: 0, north: -8, figured: true };
+    expect(rangeTo(chaseLeg(w, v, spec, away).point, away)).toBeLessThan(300);
   });
 });
