@@ -106,7 +106,7 @@ A week that was begun before this rule, and is kept in a career, goes on by its 
 
 You may call your officers down once in a day, in the forenoon, from when it is light until noon, and you need never do it. At other hours they are on deck or asleep: lay off a wait until daylight, and call them then. It takes two to four minutes. If
 you play from the chart's page, it is a scene with pictures, and you come back to the chart when it ends; in the terminal it is told in words. (The pictures are
-not painted yet. In their place are cards that say what each will show.) `leave` breaks it off at any moment, and nothing is lost by that.
+not painted yet. In their place are cards that say what each will show.) `leave` breaks it off at any moment, and nothing is lost by that: you keep your notes of what they have told you so far, nothing is settled, and you may call them again the same forenoon.
 
 Five of you sit round a table made for two: Mr Ashby, the first lieutenant; Mr Penhallow, the master; Mr Lisle, the second
 lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the surgeon, when he has wounded to speak for.

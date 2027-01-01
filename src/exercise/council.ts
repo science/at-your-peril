@@ -186,7 +186,11 @@ function takeNotes(week: Week, council: Council, been: readonly string[]): void 
 /** The week as it would be read for its notes while they are still sitting: a copy, with what has been said so far in it. */
 export function soFar(week: Week, council: Council, p: Play): Week { const w = structuredClone(week); takeNotes(w, council, beenTo(p)); return w; }
 
-/** The council over: what was settled written in the week, with whoever the captain heard against it; and what was said, so that it is not said again. Nothing, if it was broken off. */
+/** The council broken off: nothing is settled, it does not count as held, and they will say it all again if they are called; but what he has heard he keeps, for his notes and on the chart. */
+export function councilBroken(week: Week, council: Council, p: Play): void { const been = beenTo(p); takeNotes(week, council, been); tellOfJetty(week, council, been); }
+const tellOfJetty = (week: Week, council: Council, been: readonly string[]): void => { if (council.jetty && been.includes("table")) week.jetty ??= { by: council.jetty, day: week.day }; };
+
+/** The council over: what was settled written in the week, with whoever the captain heard against it; and what was said, so that it is not said again. For one that was broken off, `councilBroken`. */
 export function councilClosed(week: Week, council: Council, p: Play): void {
   if (!p.end) return;
   const been = beenTo(p), held = (week.council ??= { held: 0, said: {} });
@@ -195,7 +199,7 @@ export function councilClosed(week: Week, council: Council, p: Play): void {
   takeNotes(week, council, been);
   if (council.cove.some((where) => been.includes(where))) week.coveTold = true;
   if (council.sitting.some((where) => been.includes(where))) week.sittingTold = heardOn(week)!;
-  if (council.jetty && been.includes("table")) week.jetty ??= { by: council.jetty, day: week.day };
+  tellOfJetty(week, council, been);
   for (const c of week.counsel ?? []) if (c.came) c.told = true;
   if (p.end === "kept") agreeNext(week);
   const it = council.plans[p.end], heard = (c: Council["plans"][string]) => (c.against && c.heard && been.includes(c.heard) ? c.against : undefined);

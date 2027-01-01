@@ -8,7 +8,7 @@ import { heardIn, keptLine, readIn } from "../exercise/own-words.ts";
 import type { Ask } from "../core/questions.ts";
 import { companyOf } from "../exercise/council-facts.ts";
 import { agreeNext, planStands, type Stands } from "../exercise/council-plans.ts";
-import { councilClosed, councilOf, type Council } from "../exercise/council.ts";
+import { councilBroken, councilClosed, councilOf, type Council } from "../exercise/council.ts";
 import { doing, standsReport } from "../exercise/council-words.ts";
 import { weekChart } from "../exercise/week-chart.ts";
 import { readWeek } from "./week-said.ts";
@@ -82,7 +82,7 @@ function plainly(flow: WeekFlow, said: string): { say: Said[] } | { told: string
 /** One line typed while they sit. `over`: they have gone, and the chart is before him again; `kept`, by hours: what was settled before is to be gone on with. */
 export function councilLine(flow: WeekFlow, said: string): { lines: string[]; over?: true; kept?: true } {
   const st = flow.sitting!, heard = heardIn(said.trim()), line = said.trim().toLowerCase(), n = frameOf(st.play).says.length;
-  if (/^(leave|back|chart|skip|break( it)? off)$/.test(line)) { delete flow.sitting; return { lines: ["", "(You break it off, and nothing is settled.)"], over: true }; }
+  if (/^(leave|back|chart|skip|break( it)? off)$/.test(line)) { councilBroken(flow.week, st.council, st.play); delete flow.sitting; return { lines: ["", "(You break it off, and nothing is settled. What they have told you is in your notes.)"], over: true }; }
   const notes = notesLines(flow, said); if (notes) return { lines: [...notes, `(Choose 1 to ${n}; leave to break it off.)`] };
   const it = heard ? { say: [heard] } : /^\d+$/.test(line) ? { say: [Number(line)] } : plainly(flow, said), choose = `(Choose 1 to ${n}; leave to break it off.)`;
   if (it && "told" in it) return { lines: ["", ...wrap(it.told), "", choose] };

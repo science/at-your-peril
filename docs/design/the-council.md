@@ -129,6 +129,7 @@ The user, 2026-12-31: "all the info collected from the war council should be ava
 Everything of use that is said to the captain is kept as a short note, under the man who said it. On the chart, a place that is opened shows its notes in four groups: what is there, the landing and the hours, what was said for it, and what was said against it. A place that has notes is marked with a slip of paper, in the list and on the sheet. What belongs to no one place (the orders, the soldiers that can be landed, the surgeon's list, the weather, a plan to lie quiet) is under "Notes of the week", with the night that she is wanted at the cove. A note from an earlier morning has its day beside the name.
 
 - **Only what was heard.** A man who was not asked has no note, and a place that nobody spoke of has none.
+- **Broken off with `leave`,** what he had heard by then is kept, and the jetty is on the chart if it was spoken of. The council still does not count as held, and nothing is settled (`councilBroken`).
 - **In the terminal,** `notes` reads all of them and `notes brehat` one place's; they are also read with a place when it is looked at. `notes` may be typed while the officers sit.
 - **Not noted:** small talk, and what stands on the chart already (`decisions.md`, the same day).
 

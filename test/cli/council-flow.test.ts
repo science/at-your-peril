@@ -30,7 +30,7 @@ describe("calling the officers to council", () => {
   });
   it("is played by its numbers, and may be broken off, with nothing settled and nothing lost", () => {
     const f = week(); weekLine(f, "council"); expect(text(weekLine(f, "1").lines)).toMatch(/Mr Penhallow/); expect(text(weekLine(f, "tack ship").lines)).toMatch(/Choose 1 to/);
-    expect(text(weekLine(f, "leave").lines)).toMatch(/nothing is settled.*chart of the bay is on the table/); expect(f.week.plan).toBeUndefined(); expect(f.week.council).toBeUndefined(); expect(text(weekLine(f, "council").lines)).toMatch(/made for two/);
+    expect(text(weekLine(f, "leave").lines)).toMatch(/nothing is settled.*chart of the bay is on the table/); expect(f.week.plan).toBeUndefined(); expect(f.week.council).toMatchObject({ held: 0, said: {} }); expect(text(weekLine(f, "council").lines)).toMatch(/made for two/);
   });
   it("settles a plan, which is gone on with at a word", () => {
     const f = week(), end = text(settle(f).lines); expect(end).toMatch(/Settled: go in against the battery at .*\. Type go for that/); expect(f.week.plan).toMatchObject({ by: "order" });
