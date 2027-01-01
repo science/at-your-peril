@@ -364,3 +364,16 @@ describe("standing out by the captain's own eye", () => {
     expect(under(out + 11, 0).remind).toMatch(/steer north by west/); expect(under(out + 80, 1.5).remind).toMatch(/steer north by west/);
   });
 });
+
+describe("her head being turned before she is weighed", () => {
+  it("the captain is not told to weigh, nor to steer out: given again, the order weighed her before she was round, and she was lost on the bank (the browser's night, 2027-01-01)", () => {
+    const s = there({ t: at(18, 20), men: false }), w = s.clock.world; ours(w).ship.heading = 257;
+    expect(channelStep(w)!.remind).toMatch(/\(weigh anchor/);
+    expect(say(s, "weigh anchor")).toMatch(/turn her head to north by west before I weigh/);
+    say(s, "yes");
+    const now = channelStep(w)!;
+    expect(`${now.aim} ${now.remind ?? ""}`).not.toMatch(/weigh anchor|\(steer/);
+    expect(now.aim).toMatch(/The master is turning her head to north by west, and will weigh as soon as she's round/);
+    expect(say(s, "what do I do now?")).not.toMatch(/weigh anchor|\(steer/);
+  });
+});

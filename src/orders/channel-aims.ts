@@ -272,6 +272,9 @@ export function channelStep(world: World): LevelStep | null {
     const soon = !!bar && !!barLeft(world) && bar.until - world.t < 3600;
     if (shut) return { aim: shutAim(world, shut.opens, out) };
     if (tooLateToWeigh(world)) return { aim: `The bar shuts at ${shuts}, and she'd not be down to it by then: lie in the pool, and go out on the morning tide.` };
+    // The master at it already (turn-first.ts): "weigh anchor" said again weighed her before her head was round, and she went on the bank (the browser's night, 2027-01-01).
+    const turned = aimAbout(world, ANCHORS);
+    if (turned?.want === "weigh" && me.crew.moored && !sand) return { aim: `The master is turning her head to ${compassWords(turned.heading!)}, and will weigh as soon as she's round. There's water on the bar till ${shuts}, and none after it.` };
     const orders = outOrders(world, sweeps);
     return {
       aim: `Take her out by the channel${sweeps ? " under the sweeps" : ""}, ${out}, before the bar shuts${soon ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
