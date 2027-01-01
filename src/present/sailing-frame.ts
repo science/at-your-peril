@@ -29,7 +29,7 @@ export interface Craft {
   /** From full and by round to before the wind. */
   speeds: [number, number][];
 }
-export interface SailingFrame { wind: { from: number; kn: number; /** When he last had it; null, he is on deck in it. */ when: string | null }; craft: Craft[] }
+export interface SailingFrame { wind: { from: number; kn: number; /** When he last had it; null, he is on deck in it. */ when: string | null }; craft: Craft[]; /** A passage laid off may be ordered to be carried out (the road home with the news, level-3-the-news.md). */ carries?: true }
 
 const HALF_POINT = POINT / 2;
 /** Hurt aloft, she lies this much farther from the wind. ESTIMATE. */
@@ -40,6 +40,8 @@ const HURT_FROM = 0.98;
 /** What a vessel of each kind is taken to sail as: a class of ours that we have the figures of. A kind not here the officers will not answer for. */
 export const SAILS_AS: Readonly<Record<string, string>> = {
   frigate: "thames", "ship-sloop": "albatross", "brig-sloop": "albatross", corvette: "brig-corvette", "brig-corvette": "brig-corvette", "gun-brig": "gun-brig", lugger: "lugger", "chasse-marée": "chasse-maree",
+  // The game has no cutter of eighty tons: a lugger of that size, a little closer to the wind (`toldOf`). ESTIMATE.
+  "mail cutter": "lugger", "privateer cutter": "lugger",
   "merchant brig": "gun-brig", coaster: "chasse-maree", merchantman: "gun-brig",
 };
 /** How near each lies and what she makes good (deg), by her trials in sixteen knots (`estimateWeatherliness`, which takes too long to be asked in play). */
@@ -79,11 +81,11 @@ function takenFor(k: Known, cls: ShipClass): { kind: string; sure: boolean } | n
 
 const article = (w: string) => (/^[aeiou]/i.test(w) ? "an" : "a");
 
-function another(id: string, name: string, kind: string, by: string, kn: number): Craft | null {
+function another(id: string, name: string, kind: string, by: string, kn: number, closer = 0): Craft | null {
   const cls = SHIP_CLASSES.find((c) => c.id === SAILS_AS[kind]), lies = cls && LIES[cls.id];
   if (!cls || !lies) return null;
-  const half = (x: number) => Math.round(x / HALF_POINT) * HALF_POINT;
-  return { id, name, by: `${by}: ${article(kind)} ${kind}`, lies: lies[0], made: Math.max(lies[0], half(lies[1])), speeds: speedsOf(cls, kn, lies[0], (v) => Math.max(0.5, Math.round(v * 2) / 2)) };
+  const half = (x: number) => Math.round(x / HALF_POINT) * HALF_POINT, near = lies[0] - closer;
+  return { id, name, by: `${by}: ${article(kind)} ${kind}`, lies: near, made: Math.max(near, half(lies[1]) - closer), speeds: speedsOf(cls, kn, lies[0], (v) => Math.max(0.5, Math.round(v * 2) / 2)).map(([a, v], i): [number, number] => [i ? a : near, v]) };
 }
 
 /** Every vessel that a passage can be laid off for, our own first. */
@@ -103,7 +105,7 @@ export function craftOf(world: World, wind: { kn: number }): Craft[] {
     const tag = tagShown(k), c = another(k.id, k.named ? `the ${her.ship.name}` : `the ${as.kind}${tag ? ` ${tag}` : ""}`, as.kind, as.sure ? "by what can be seen of her" : "by the officers' judgement of her", wind.kn);
     return c ? [c] : [];
   });
-  const told = (world.toldOf ?? []).flatMap((o) => another(o.id, o.name, o.kind, `by what ${o.by} says of her`, wind.kn) ?? []);
+  const told = (world.toldOf ?? []).flatMap((o) => another(o.id, o.name, o.kind, `by what ${o.by} says of her`, wind.kn, o.closer) ?? []);
   return [own, ...others, ...told];
 }
 
@@ -118,5 +120,5 @@ export function sailingFrame(world: World): SailingFrame | null {
   const st = stationOf(world), below = st.at === "below", had = below ? st.wind : { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed), t: null };
   if (!had || world.wounded) return null;
   const wind = { from: norm360(Math.round(had.from / HALF_POINT) * HALF_POINT), kn: Math.round(had.kn) };
-  return { wind: { ...wind, when: had.t === null ? null : clockTime(had.t) }, craft: craftOf(world, wind) };
+  return { wind: { ...wind, when: had.t === null ? null : clockTime(had.t) }, craft: craftOf(world, wind), ...(world.road ? { carries: true as const } : {}) };
 }

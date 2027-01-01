@@ -9,6 +9,8 @@ import { boardersLevel } from "./boarders-level.ts";
 import { handToHandLevel } from "./hand-to-hand-level.ts";
 import { picketLevel } from "./picket-level.ts";
 import { calledOnDeckLevel } from "./called-on-deck-level.ts";
+import { newsLevel } from "./news-level.ts";
+import type { News } from "../exercise/news.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { BECALMED } from "../weather/beaufort.ts";
 import { raidDescribed, raidLevel, type RaidDay } from "./raid-level.ts";
@@ -67,6 +69,8 @@ export function sailDrill(seed = 1): World {
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
 const soldiersIn = (o?: ScenarioOptions): { soldiers?: number; herSoldiers?: number } => ({ ...(o?.soldiers ? { soldiers: o.soldiers } : {}), ...(o?.herSoldiers ? { herSoldiers: o.herSoldiers } : {}) });
 export interface ScenarioOptions {
+  /** The road home with the news, as it stands when the chart is laid before him again (news-flow.ts). */
+  news?: News;
   progress?: Progress; par?: boolean; part?: number; night?: number; hour?: LandingHour; marines?: number;
   /** The royalist soldiers aboard for the raid (the-royalists.md, R4). */
   royalists?: number;
@@ -264,6 +268,15 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "a lugger with ports in her side, and a chasse-marée, all with French colours up; and it is the first time in five days that anything on this coast has come out to look at you. In two nights more you "
       + "must be off the cove to take off your passengers, and whatever you do now, you must do it with that before you.",
     create: (seed?: number) => calledOnDeckLevel(seed ?? 1),
+  },
+  // The road home with the news of the Brest fleet (level-3-the-news.md): a prototype, started by name, in no menu and no career.
+  "the-news": {
+    title: "The news: the Brest fleet is at sea, and nobody knows it but you (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "The news: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, December 1796. You are below at the chart.",
+    create: (seed?: number, o?: ScenarioOptions) => newsLevel(seed ?? 1, o?.news ? { news: o.news } : {}),
   },
   anchorage: {
     title: "The anchorage: to an anchor in a cove, and a gale",

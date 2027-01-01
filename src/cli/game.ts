@@ -10,6 +10,7 @@ import { isPickup, pickupOptionsFor, royalistsAboard } from "./career-day.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import type { SloopArmament } from "../exercise/first-command.ts";
 import type { CoveDay } from "./landing-level.ts";
+import type { News } from "../exercise/news.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
 import { officersAre } from "../orders/boats.ts";
@@ -107,6 +108,8 @@ export interface LevelOptions {
   nextTaught?: true;
   /** He has been told that his officers may be asked what to do (T262), likewise. */
   askTold?: true;
+  /** The road home with the news, as it stands when the chart is laid before him again (news-flow.ts). */
+  news?: News;
   /** The edition for players (players.ts): the help without the terminal's part, no dev mode, and nothing said of where things are saved. */
   players?: boolean;
   /** Her officers, where a career has changed them (shipsOfficers). */
@@ -171,6 +174,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
     ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}), ...(royalists ? { royalists } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
     ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
+    ...(o.news && !replay ? { news: o.news } : {}),
     ...(o.armament && !replay ? { armament: o.armament } : {}),
   });
   // The captain's own soundings on this coast (T103): from the log played again, else the career's, else as passed.

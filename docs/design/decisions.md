@@ -38,6 +38,13 @@ Charts (T314):
 - **A chart book.** The user: "we need longer range maps in the chart room and a way to switch between them (index page, page forward/backward, like a chartbook?)"; "a map big enough to do analyses of each trip and tools to make the comparison." In levels 1, 2 and 3: "In level 1, there was an open sea tactical chart, but there could be several bigger area maps showing the location of the fight in a regional view(s)." The captain compares passages with his own tools, and nobody tells him which to take.
 - **A passage that crosses the land says so, and boards are cut shorter near it** (2027-01-01, the coordinator's direction). It is a fact about the line, and no advice.
 - **The chart of the bay has the same book behind it** (2027-01-01, the same). The plan by hours stays on its own sheet and keeps its own hours.
+## 2027-01-01: the road home with the news (level 3; the worker's choices, open to the user)
+
+- **No road is offered.** The captain lays a passage off and presses *Carry it out*. The button is the same by every passage, and nothing says that there are others he might lay. Jersey, Portsmouth and the cutter are named only in papers that would name them anyhow: the master's log, a newspaper, an old note.
+- **The wind holds at north for two days and is then the record's.** So a hurt ship beating to Plymouth is helped by the south-wester of the 20th, and is not so late as the plan had her.
+- **Portsmouth direct serves a sound ship nearly as well as Jersey.** It is as measured, and was not tuned.
+- **The mail packet is in from five in the evening of the 18th:** she leaves Weymouth on a Saturday, and the 17th was one.
+- **It ends when he has given in the news himself, or has sent it and lies at Jersey.** At sea he may look for the admiral for as long as he likes, until the 23rd.
 
 ## 2026-12-31: the captain's notes of his council (T309; the worker's choices, open to the user)
 

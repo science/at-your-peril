@@ -15,7 +15,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { gameSeed, npmKept, parseArgs, seedLine, soldiersOptions, weekOptions } from "./args.ts";
+import { gameSeed, newsOptions, npmKept, parseArgs, seedLine, soldiersOptions, weekOptions } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
@@ -32,6 +32,8 @@ import { wrap } from "../exercise/intro.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
 import { playersChoice, playersMenu } from "./players.ts";
+import { carriedOut, NEWS_LEVEL, newsSaid, onShore, openNews, type NewsFlow, type NewsResult } from "./news-flow.ts";
+import { sailsOf } from "./news-level.ts";
 import { roundsFor } from "./landing-level.ts";
 import { startLevel } from "./game.ts";
 import { dayKeeper, dropDay, keptDay, putBack, savesNow, takeUp, type KeptDay } from "./kept-day.ts";
@@ -98,6 +100,8 @@ async function main(argv: string[]): Promise<void> {
   let flow: CareerFlow | null = null;
   // The week between the landing and the pickup (week-flow.ts): its mornings' choices and evenings' reports.
   let week: WeekFlow | null = null;
+  // The road home with the news (news-flow.ts): the chart is a level, and what comes between two charts is on paper.
+  let news: NewsFlow | null = null;
   // The replay and --station belong to the level named on the command line, not to later ones.
   let firstLevel = true;
   // Every line is taken in turn, after the one before it is done, so a line typed after "quit"
@@ -254,8 +258,22 @@ async function main(argv: string[]): Promise<void> {
       print([...opened.lines, ...(drawn ? [seedLine(name, seed, weekOptions(args))] : [])], false, false, { here: sceneLines() });
       return true;
     }
+    if (name === NEWS_LEVEL && !(firstLevel && log)) {
+      const { seed, drawn } = gameSeed(args.seed);
+      news = openNews(seed, { ...(args.hurt ? { hurt: true } : {}), ...(args.hermine ? { hermine: true } : {}) });
+      if (drawn) console.log(seedLine(name, seed, newsOptions(args)));
+      return begin(name);
+    }
     if (SCENARIOS[name]?.kind === "career" && !(firstLevel && log) && !practice(name)) return toCareer();
     return begin(name);
+  };
+
+  /** What the road home hands back: its paper, and the chart laid before him again, or the menu. */
+  const along = async (r: NewsResult): Promise<void> => {
+    if (r.then && "menu" in r.then) { news = null; showMenu([...r.lines, ""]); return; }
+    if (r.then) { if (r.lines.length) print(r.lines); if (!(await begin(NEWS_LEVEL))) { news = null; showMenu(); } return; }
+    rl.setPrompt("> ");
+    print(r.lines);
   };
 
   /** The pages, up with the game and before any level (all-on-the-page.md, P3): the menu and the career's questions are played there. */
@@ -288,12 +306,12 @@ async function main(argv: string[]): Promise<void> {
     const journal = args.journal ? journalFile(name) : null;
     // A new seed for every new game (V1), unless --seed or a replay fixed it for the run.
     // A level the career hands over takes its seed from the career's (J6's UAT), unless a replay fixes it.
-    const { seed, drawn } = left ? { seed: left.seed, drawn: false } : fromCareer && !replay ? careerLevelSeed(args.save ? careerStore(args.save) : null, args.seed) : gameSeed(args.seed);
+    const { seed, drawn } = left ? { seed: left.seed, drawn: false } : fromCareer && !replay ? careerLevelSeed(args.save ? careerStore(args.save) : null, args.seed) : gameSeed(news?.news.seed ?? args.seed);
     if (left) putBack(args.save!, left.saves);
     const day = args.keepDay && args.save && !replay ? dayKeeper(args.save, { level: name, seed, service, fromCareer, journal }, process.env.AYP_BUILD ?? null) : null;
     // --damage overrides the level's (real-damage.md); a replay plays under the mode its log names, else under --damage.
     const rounds = roundsFor(name, args);
-    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, officerMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(args.nerve ? { nerve: true as const } : {}), ...(args.boarding ? { boarding: true as const } : {}), ...(args.company ? { company: args.company } : {}), ...(args.skills ? { skills: args.skills } : {}), ...(args.attention !== undefined ? { pickup: { attention: args.attention } } : {}), ...(args.royalists ? { royalists: args.royalists } : {}), ...(args.soldiers ? { soldiers: args.soldiers } : {}), ...(args.herSoldiers ? { herSoldiers: args.herSoldiers } : {}), ...(args.alarmed && name.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(args.night && name === "pilots-channel" ? { night: args.night } : {}), ...(service ? { service: true as const } : {}), ...(args.players ? { players: true } : {}) });
+    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, officerMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(args.nerve ? { nerve: true as const } : {}), ...(args.boarding ? { boarding: true as const } : {}), ...(args.company ? { company: args.company } : {}), ...(args.skills ? { skills: args.skills } : {}), ...(args.attention !== undefined ? { pickup: { attention: args.attention } } : {}), ...(args.royalists ? { royalists: args.royalists } : {}), ...(args.soldiers ? { soldiers: args.soldiers } : {}), ...(args.herSoldiers ? { herSoldiers: args.herSoldiers } : {}), ...(args.alarmed && name.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(args.night && name === "pilots-channel" ? { night: args.night } : {}), ...(news ? { news: news.news } : {}), ...(service ? { service: true as const } : {}), ...(args.players ? { players: true } : {}) });
     if ("error" in started) {
       print([started.error, ""]);
       return false;
@@ -349,6 +367,7 @@ async function main(argv: string[]): Promise<void> {
       else print(r.lines, false, false, { here: sceneLines() });
       return;
     }
+    if (news && !level) { await along(newsSaid(news, line)); return; }
     if (!level && args.players) {
       const choice = playersChoice(line);
       if ("level" in choice) { if (!(await go(choice.level.name))) showMenu(); }
@@ -374,6 +393,12 @@ async function main(argv: string[]): Promise<void> {
       clearInterval(timer);
       const keeper = level.career, { day } = level, on = session.goOn;
       level = null;
+      // A passage ordered at the chart: what comes of it is told on paper, and the chart laid before him again (news-flow.ts).
+      const { road } = session.clock.world;
+      if (news && road) news.news = road.news;
+      if (news && road?.order) { day?.done(); viz?.use(null); await along(carriedOut(news, road.order, sailsOf(session.clock.world, road.order.craft))); return; }
+      if (news && road?.ashore) { day?.done(); viz?.use(null); await along(onShore(news)); return; }
+      news = null;
       // On from a lesson or a trial to where he asked to go (learning.ts): another lesson, the same again, or his command.
       if (on !== undefined) { day?.done(); for (const l of out) console.log(l); viz?.use(null); if (!on || !(await go(on))) showMenu(); return; }
       const ended = session.readings.find((x) => x.unasked); // told as he quit, and not before

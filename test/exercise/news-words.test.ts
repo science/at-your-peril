@@ -8,7 +8,7 @@ describe("the hours in words", () => {
     expect(whenWords(11)).toBe("eleven in the forenoon of the 17th");
     expect(whenWords(42)).toBe("six in the evening of the 18th");
     expect(whenWords(60)).toBe("noon on the 19th");
-    expect([clockWords(23.8), dayWords(23.8)]).toEqual(["midnight", "the 18th"]);
+    expect([clockWords(23.8), dayWords(23.8)]).toEqual(["midnight", "the 17th"]);
   });
 });
 

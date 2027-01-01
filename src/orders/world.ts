@@ -151,6 +151,7 @@ import type { SeaObject } from "../objects/objects.ts";
 import { createContactState, detectContacts, separate, type Body, type ContactState } from "../contact/contact.ts";
 import { stepExercise, type Boarding, type Exercise, type ExerciseEvent, type PilotageSeen } from "../exercise/exercise.ts";
 import { noteFinish, stepBoard, type Board } from "../exercise/board.ts";
+import type { NewsRoad } from "../exercise/news.ts";
 import { boatSeen } from "./boat-seen.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState } from "../ship/types.ts";
 import { BECALMED, beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
@@ -315,8 +316,8 @@ export interface World {
   patrol?: PatrolNight;
   /** The places the captain has marked on his chart (waypoints.ts); none till he marks one. */
   waypoints?: Waypoint[];
-  /** Vessels he has only been told of, by whom, and of what kind ("lugger"): for a passage to be laid off for one at the chart (the-chart-book.md, 4). */
-  toldOf?: { id: string; name: string; kind: string; by: string }[];
+  /** Vessels he has only been told of, by whom, and of what kind ("lugger"): for a passage to be laid off for one at the chart (the-chart-book.md, 4). `closer`: she lies so much nearer the wind than others of her kind (deg). */
+  toldOf?: { id: string; name: string; kind: string; by: string; closer?: number }[];
   /** The pilot's channel (channel.ts): its line, its marks and its bar. Its level alone. */
   channel?: Channel;
   /** The rounds of the coast militia at the cove on the pickup's night, on a coast that has been stirred up (cove-rounds.ts). */
@@ -325,6 +326,8 @@ export interface World {
   cliff?: CliffNight;
   /** The French fleet standing out by night, its signals and what our people make of them (night-fleet.ts). The false lights' level alone. */
   nightFleet?: NightFleet;
+  /** The road home with the news of the Brest fleet (exercise/news.ts): what has come of it so far, and the passage that he orders at the chart. Its level alone. */
+  road?: NewsRoad;
   /** Vessels come out from under a battery by day to look at us (sortie.ts): what they are about, and what our officers have said of it. Its level alone. */
   sortie?: Sortie;
   /** A corvette gone ahead of her fleet, and the frigate that passes her signals on (picket.ts). Its level alone. */

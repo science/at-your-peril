@@ -1438,6 +1438,36 @@ ${more("boarders.md")}`,
     examples: { orders: [], replies: [], commands: [] },
   },
   {
+    id: "the-news", title: "The road home with the news", aliases: ["news", "carry out", "carry it out", "carry out a passage", "send a letter", "ashore"],
+    summary: "a prototype: the Brest fleet is at sea, only you know it, and you are at the chart",
+    guide: "the-news.md",
+    body: `THE ROAD HOME WITH THE NEWS
+npm start the-news                 a prototype, started by name, in no menu and no career
+npm start the-news -- --hurt       the same after a worse fight: she has lost spars and sails
+npm start the-news -- --hermine    with the French corvette taken. Both may be given
+
+You have seen the Brest fleet at sea, and nobody else has. You are below at the chart book, and
+what you do about it is for you to settle. Your papers are on the table: orders has them again.
+
+  Page Down, Page Up        the other sheets of the book (help chart-book)
+  Passage, among the tools  lays off a way from where she lies, by as many places as you like, with
+                            its miles and its hours in the wind there is now. Lay off several
+  Carry it out              the button beside a passage in the list. The hours pass, and you read
+                            how she went. If the wind changes she is sooner or later than it said
+  For ...                   another vessel, if you have one to send: lay off her passage and carry
+                            it out, and she takes a letter for you. You stay where you are
+  ashore                    at Gorey, back to Captain d'Auvergne
+
+The master refuses a line that runs over the land, or into a French harbour, or that begins a long
+way from where the vessel lies. At the terminal: carry out passage to plymouth, or carry out passage
+ship 48.45,-6.00 50.33,-4.15 (north, then east; west of Greenwich has a minus sign).
+
+It ends when you have given in your news at an English port, or have sent it and lie at Jersey for
+orders. You read what came of it, and may begin again. No score is given.
+${more("the-news.md")}`,
+    examples: { orders: [], replies: [], commands: [] },
+  },
+  {
     id: "cliff", title: "Lanterns on the cliff path", aliases: ["cliff path", "cliff-path", "lanterns on the cliff"],
     summary: "a prototype: lanterns come along the cliff while your boat is on the sand",
     guide: "cliff.md",

@@ -71,10 +71,33 @@ As `mission-3-plan.md` has it, in words and with no score:
 
 1. **It opens at eleven and not at dusk,** since the fight is now over by then. So the day's run to the west in `mission-3-plan.md` is not in these figures, and every road is some five hours shorter.
 2. **The ship is whole unless `--hurt` is given.**
-3. **The three vessels.** The lugger *Aristocrat*, at once, when her own master has his boats in. The mail cutter, a little faster, belongs to the Post Office, and somebody writes to London about it. A privateer's cutter lies round at St Helier, and her owner wants a paper with the captain's name on it. The game has no cutter of that size. Both are taken to sail as the lugger does and to lie half a point nearer the wind (an estimate).
+3. **The three vessels.** The lugger *Aristocrat*, at once, when her own master has his boats in. The mail cutter, a little closer-winded, is in from five in the evening of the 18th, belongs to the Post Office, and somebody writes to London about it. A privateer's cutter lies round at St Helier, and her owner wants a paper with the captain's name on it. The game has no cutter of that size. Both are taken to sail as the lugger does and to lie a quarter of a point nearer the wind (an estimate).
 4. **A second letter is a second vessel.** Nobody mentions it. He goes back to the chart and sends another.
 5. **Any other port on the south coast may be made for,** and the road from it is counted.
 6. **At Jersey he can't go on deck:** the game has no picture of the road at Gorey.
+
+## The hours by every road
+
+They are in `mission-3-plan.md`, "When the news arrives", measured by `npx tsx scripts/news-roads.ts [--hurt]`. One thing in them was not in the plan: a sound ship that beats straight to Portsmouth has the news in London at the same hour as by Jersey, if the telegraph can be read.
+
+## As built
+
+It was played from the page alone by a test (`./scripts/test.sh deck e2e-news`) in three ways: whole and straight to Plymouth; hurt, by Jersey, with Mr Lisle in the *Aristocrat*; and hurt with the corvette, she to Portsmouth with Mr Hext while the captain goes to Plymouth. What was mended by it:
+
+- **The book lies open at the sheet of the Channel,** and the ship's place is pencilled on it. At first he was shown a close chart of empty sea, and had to know where he was before he could lay anything off.
+- **The cutters were slower than the lugger** they are reckoned from. They now lie nearer the wind at the same speed.
+- **His orders were laid open again each time he came back to the chart,** above what was new. They are folded after the first time, a press away.
+- **Hours that he lets go by at the chart are counted.**
+
+What is not there:
+
+- **The corvette is not to be seen from the deck,** though the papers say that she keeps within hail. She is only on the chart's list.
+- **The wind does not change while he sits at the chart or stands on deck.** It changes on the passages.
+- **The night of the 17th,** the false lights and the errand from Jersey are other pieces.
+
+## Pictures wanted
+
+None has been made. Each scene is a page of words until the user has judged a picture for it: the letter on the chart (`m3-letter`), Mr Hext's slate (`m3-hext-slate`), Captain d'Auvergne's room over the gate at Gorey, the cutter going out (`m3-cutter-away`), Sir Edmund's room at Dock, Sir Peter Parker's window and the hill (`m3-portsmouth`), Lord Spencer at his desk (`m3-spencer`), and the newspaper (`m3-gazette`).
 
 ## Steps
 

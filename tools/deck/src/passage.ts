@@ -3,10 +3,13 @@
  * globe and their hours by what is known of her sailing in the wind there is. Pure. It is the same on whichever sheet it is laid. No set is counted in it.
  */
 import { compassName } from "../../../src/core/angles.ts";
+import { heads, speedAt } from "../../../src/core/passage.ts";
 import type { Craft, SailingFrame } from "../../../src/present/sailing-frame.ts";
 import { advance, offset, sailing, type LatLon, type PageSheet } from "./chart.ts";
 import { byName, landOn, portsClear, type Crossed } from "./shores.ts";
 import { beatTo, type Tack } from "./tacks.ts";
+
+export { speedAt };
 
 /** As he keeps it: where it goes, whose it is, and on which legs he would go about the other way round. */
 export interface Passage { id: string; name: string; craft: string; /** Her name, for when she is no longer among those he can ask for. */ of: string; points: LatLon[]; other: boolean[] }
@@ -24,25 +27,6 @@ const BOARD_LEAST = 3;
 /** Where a straight course crosses the land. */
 export type LandOn = typeof landOn;
 const off = (a: number, b: number) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
-
-/** Her speed at an angle from the wind (kn), between the figures on either side. */
-export function speedAt(c: Craft, twa: number): number {
-  const s = c.speeds;
-  if (!s.length) return 0;
-  if (twa <= s[0]![0]) return s[0]![1];
-  const k = s.findIndex(([a]) => a >= twa);
-  if (k < 0) return s.at(-1)![1];
-  const [a0, v0] = s[k - 1]!, [a1, v1] = s[k]!;
-  return v0 + ((v1 - v0) * (twa - a0)) / (a1 - a0);
-}
-
-/** How she must head to make good a track so far from the wind: her leeway is the whole of it close-hauled and none by a broad reach. */
-function heads(c: Craft, track: number): number {
-  const leeway = c.made - c.lies;
-  let twa = track;
-  for (let i = 0; i < 20; i++) twa = track - Math.max(0, leeway * (1 - (twa - c.lies) / (112.5 - c.lies)));
-  return twa;
-}
 
 /** One leg as she would sail it. */
 function legOf(c: Craft, wind: number, a: LatLon, b: LatLon, other: boolean, land: LandOn): PassageLeg {

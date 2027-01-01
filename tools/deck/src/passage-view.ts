@@ -40,8 +40,8 @@ export class PassageDesk {
   private open = false;
   private key = "";
 
-  /** `panel` lies over the captain's aims and orders, at the left, where no sheet is: the list in it, and under that `beside`, those set side by side. `laidDown`: he has done with it. */
-  constructor(private readonly panel: HTMLElement, private readonly listed: HTMLElement, private readonly beside: HTMLElement, private readonly changed: (list: readonly Passage[]) => void, private readonly redraw: () => void, private readonly laidDown: () => void) {
+  /** `panel` lies over the captain's aims and orders, at the left, where no sheet is: the list in it, and under that `beside`, those set side by side. `laidDown`: he has done with it. `send`: an order, where a passage may be carried out. */
+  constructor(private readonly panel: HTMLElement, private readonly listed: HTMLElement, private readonly beside: HTMLElement, private readonly changed: (list: readonly Passage[]) => void, private readonly redraw: () => void, private readonly laidDown: () => void, private readonly send: (line: string) => void) {
     // While he writes a name the page's keys are not for him.
     panel.addEventListener("keydown", (k) => { if ((k.target as HTMLElement).tagName === "INPUT") { k.stopPropagation(); if (k.key === "Enter" || k.key === "Escape") { k.preventDefault(); (k.target as HTMLElement).blur(); } } });
     panel.addEventListener("focusout", () => setTimeout(() => this.show(), 0));
@@ -181,6 +181,8 @@ export class PassageDesk {
     name.addEventListener("change", () => { const n = name.value.trim(); if (n) { this.list = this.list.map((x) => (x.id === p.id ? { ...x, name: n } : x)); this.changed(this.list); } });
     head.append(tick, swatch(linesFor(this.list).get(p.id)!), name, button("✕", "Rub it out (Ctrl+Z to have it again)", () => this.rubOut(p.id)));
     box.append(head, el("div", `${p.of}${this.craftFor(p.craft)?.hurt ? ", hurt" : ""}: ${l ? totals(l) : "nothing is known of her sailing now"}`), ...(l ? overLand(l).map((w) => el("div", w, "land")) : []));
+    // In the one level where a passage laid off is an order (the-news.md): the same button by every one of them.
+    if (this.sailing?.carries && l) { const b = button("Carry it out", "Order this passage to be carried out", () => this.send(`carry out passage ${p.craft} ${p.points.map((q) => `${q.lat.toFixed(3)},${q.lon.toFixed(3)}`).join(" ")}`)); b.className = "carry"; box.append(b); }
     return box;
   }
 

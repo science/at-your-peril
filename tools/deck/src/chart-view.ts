@@ -96,6 +96,8 @@ export class ChartPage {
   /** The page of the book that lies open (the-chart-book.md), and where each of the others was left. The close chart opens first. */
   page: PageId = "close";
   private views = new Map<PageId, ChartView>();
+  /** On the road home with the news the book is found open at the Channel (level-3-the-news.md): done once, and then he turns it as he likes. */
+  private turnedTo = false;
   private get wide() { return wideOf(this.page); }
   private get left(): number { return this.hooks.left ?? ORDERS_WIDTH; }
   /** The sheet of the page that lies open; none at the index, or while the close chart is blank. */
@@ -122,7 +124,7 @@ export class ChartPage {
     this.showBook();
   }
   /** The book shut: another game begins at its close chart, every page as it was printed. */
-  close(): void { this.open("close"); this.views.clear(); this.indexKey = ""; }
+  close(): void { this.turnedTo = false; this.open("close"); this.views.clear(); this.indexKey = ""; }
   /** A page on, or back. */
   turn(by: number): void { this.open(turned(this.page, by, this.herPlace())); }
 
@@ -205,7 +207,7 @@ export class ChartPage {
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly panel: HTMLElement, private readonly tools: HTMLElement,
     private readonly readoutEl: HTMLElement, private readonly nameEl: HTMLFormElement, private readonly hooks: ChartHooks) {
-    this.passages = new PassageDesk(document.getElementById("chart-passages")!, document.querySelector("#chart-passages .list")!, document.getElementById("chart-compare")!, (list) => this.hooks.passages(list), () => { this.dirty = true; }, () => { if (this.tool === "passage") this.setTool("move"); });
+    this.passages = new PassageDesk(document.getElementById("chart-passages")!, document.querySelector("#chart-passages .list")!, document.getElementById("chart-compare")!, (list) => this.hooks.passages(list), () => { this.dirty = true; }, () => { if (this.tool === "passage") this.setTool("move"); }, (line) => this.hooks.send(line));
     this.wireNaming();
     this.bar.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button"); if (!b) return; if (b.dataset.turn === "0") this.open(this.page === "index" ? "close" : "index"); else this.turn(Number(b.dataset.turn)); });
     this.index.addEventListener("click", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>("[data-page]"); if (c) this.open(c.dataset.page as PageId); });
@@ -715,6 +717,7 @@ export class ChartPage {
     }
     if (!this.bound && this.page !== "close") this.open("close");
     if (this.bar.hidden === this.bound) this.showBook();
+    if (chart.sailing?.carries && !this.turnedTo) { this.turnedTo = true; this.open("channel"); }
     // The panel is made again only when what it says has changed, and then with the set he was reading open at the same place.
     // The waypoint he has just marked is come back from the server: its name is asked for, unless he marks where to go about.
     const fresh = this.marking && chart.waypoints?.find((w) => !this.marking!.has(w.id) && !w.tack);

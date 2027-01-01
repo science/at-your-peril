@@ -90,12 +90,12 @@ export function careerAt(from: Career, step: Career["path"][number]): Career {
   return c;
 }
 
-/** `view`: the deck's, as it is asked for in the address. `shots`: the folder under DECK_SHOTS for its pictures. */
-export async function onThePageAlone(career: Career, o: { shots: string; seed?: number; view?: string }): Promise<PageGame> {
+/** `view`: the deck's, as it is asked for in the address. `shots`: the folder under DECK_SHOTS for its pictures. `start`: what is started in place of the career, with its options. */
+export async function onThePageAlone(career: Career | null, o: { shots: string; seed?: number; view?: string; start?: string[] }): Promise<PageGame> {
   const saves = mkdtempSync(join(tmpdir(), "deck-alone-")), store = careerStore("hale", saves);
-  store.save(career);
+  if (career) store.save(career);
   let said = "", heard = "";
-  const game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), "career", "--seed", `${o.seed ?? 1}`, "--viz", "0", "--save", "hale", "--offline", "--no-journal"], { env: { ...process.env, AYP_SAVES: saves } });
+  const game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), ...(o.start ?? ["career"]), "--seed", `${o.seed ?? 1}`, "--viz", "0", "--save", "hale", "--offline", "--no-journal"], { env: { ...process.env, AYP_SAVES: saves } });
   game.stdout.on("data", (b: Buffer) => { said += b.toString(); });
   game.stderr.on("data", (b: Buffer) => { said += b.toString(); });
   for (let i = 0; i < 1800 && !/Play: \S+\/deck\//.test(said); i++) await new Promise((ok) => setTimeout(ok, 100));

@@ -154,6 +154,7 @@ import { fighting } from "../orders/boarding.ts";
 import { boardingReport } from "../present/boarding-words.ts";
 import { meetingReport } from "../present/sortie-words.ts";
 import { picketReport } from "../present/picket-words.ts";
+import { newsNow, readPassage } from "./news-level.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -1248,6 +1249,17 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       note(s, { kind: "command" });
       return councilAnswer(world, text);
     }
+    // On the road home with the news, a passage laid off at the chart is carried out: the chart is done with till she is there (news-flow.ts).
+    const carried = world.road ? /^carry out(?: the)?(?: passage)?\s+(.+)$/i.exec(text) : null;
+    if (carried) {
+      note(s, { kind: "command" });
+      const read = readPassage(world, carried[1]!.split(/\s+/));
+      if ("refused" in read) return [read.refused];
+      world.road = { news: newsNow(world), order: read.order };
+      s.quit = true;
+      return [];
+    }
+    if (world.road?.news.at.kind === "port" && /^(?:go )?(?:ashore|on shore)[.!]?$/i.test(text)) { note(s, { kind: "command" }); world.road = { news: newsNow(world), ashore: true }; s.quit = true; return []; }
     if (cmd === "record" && !s.players) { note(s, { kind: "command" }); return record(s, rest[0] === "off" ? null : arg); }
     if ((cmd === "quit" || cmd === "exit") && alone) {
       note(s, { kind: "command" });
@@ -2730,6 +2742,8 @@ function goToStation(s: Session, to: Where): string[] {
   const world = s.clock.world, was = stationOf(world);
   // Wounded (--nerve; wounded.ts): in the cockpit for the rest of the mission.
   if (captainDown(world)) return [to === "deck" ? "(The surgeon will not hear of it: you are to lie still in the cockpit.)" : "(You are below, in the cockpit.)"];
+  // In the road at Gorey, which the game has no picture of (news-level.ts).
+  if (to === "deck" && world.road?.news.at.kind === "port") return ["(Mr Ashby has the deck, and she lies to her anchor. Your business is here at the chart, or on shore: type ashore.)"];
   // The walk takes game time: with the clock stopped he would stand on the ladder for ever (T231, the user: "it should tell the player: resume time first").
   const there = was.moving ? was.moving.to === to : was.at === to;
   if (s.clock.paused && !there && !s.lettingGo) {

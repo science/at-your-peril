@@ -54,6 +54,18 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - `npx tsx scripts/picket.ts --do order|hunt|guard|meet|let --fight [--board] --soldiers 50 --trace` measures it, and says in its head what each captain does. If its captain is wounded the script's order for the boat is not carried out, and the prize is not taken.
 - **At the chart of the bay** (`tools/scene/src/week/book.ts`, 2027-01-01): the same `ChartPage`, given a small chart frame made from `WeekAt.sea` (where she is, and `sailingOf` in the day's wind). `ChartHooks.home` says that its first page is somebody else's sheet, and is told of every page turned to. `sheet.ts` and `strip.ts` know nothing of it. Passages go by `/scene/week/passages` into `Week.passages` (`src/exercise/kept-passages.ts`, which the day at sea uses too). The sheets' style is in `tools/deck/src/chart-book.css`, for both pages.
 - **Browser tests:** `./scripts/test.sh deck e2e-chart-book`, and `deck e2e-week-book` for the chart of the bay.
+## The road home with the news, as a level by itself (level 3, 2027-01-01)
+
+`npm start the-news [-- --hurt] [--hermine]` (`level-3-the-news.md`), by name only: from the chart, thirty-five miles west of Ushant on the 17th of December 1796, to the letters and the newspaper in January. **Where it lives:**
+
+- **The rules, pure:** `src/exercise/news-road.ts` (the week's wind, a passage carried out hour by hour in it, the ports, the roads to London and the telegraph) and `news.ts` (`News`, the whole state between two charts; `AfterThePicket`, what the fight is to hand over; `cameOfIt`). Every word is in `news-words.ts`. The land, coarsely, is `src/coast/channel-land.ts`.
+- **The game:** `src/cli/news-level.ts` makes the world for each chart (`World.road`) and reads the order `carry out passage <whose> <lat,lon> ...` (`readPassage`). `src/cli/news-flow.ts` tells and asks what comes between two charts, on paper as the career's pages are. `main.ts` keeps the flow beside the week's.
+- **The page:** one button, *Carry it out*, beside each passage in the list, where the chart's `sailing.carries` is set. It sends that order as a line.
+- **How another vessel sails** is the chart's own (`World.toldOf`). `closer` puts a cutter nearer the wind than the lugger she is taken from. At first that made her slower, because the tables have a lower speed there: she keeps the lugger's speed at her own angle.
+- **`speedAt` and `heads`** went from the page's `passage.ts` to `src/core/passage.ts`, so that the level and the tool reckon alike.
+- **Measured by** `npx tsx scripts/news-roads.ts [--hurt]`; the figures are in `mission-3-plan.md`, "When the news arrives".
+- **To join the fight to it,** make an `AfterThePicket` from the fight's world and give it to `openNews`. The level now makes one from its options.
+- **Not recorded for replay:** `record` keeps one chart's lines, and not what was answered on paper between two charts.
 
 ## The captain's course, and the sail set in the pool (T310, 2026-12-31)
 
