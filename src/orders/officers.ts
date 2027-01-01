@@ -55,7 +55,7 @@ import { BECALMED, beaufortForce, probableWaveHeight } from "../weather/beaufort
 import { stormPlaces } from "../ship/storm.ts";
 import { makeSail } from "../crew/master.ts";
 import { chanceOfStaying } from "../crew/manoeuvres.ts";
-import { chooseCourse, inIrons, MUCH_WEATHER_HELM } from "../crew/under-way.ts";
+import { answersHelm, chooseCourse, inIrons, MUCH_WEATHER_HELM } from "../crew/under-way.ts";
 import { conOf } from "./con.ts";
 import { heldSails } from "./sails-kept.ts";
 import { reckoningSeed } from "./reckoning.ts";
@@ -1662,9 +1662,10 @@ function handlingChecks(world: World): Seen[] {
   const env = envOf(world), close = crew.weatherliness.closeHauledTwa;
   if (env.wind.speed < BECALMED) return [];
   const twa = norm180(env.wind.dir - ship.heading);
-  // In irons, or held inside the wind by a course she cannot lie: she will not sail so, whatever way she carries for a moment.
+  // In irons, or held inside the wind by a course she cannot lie: she will not sail so, whatever way she carries for a moment. But with way on
+  // her and her head on that course she is only pinched: a brig sixty degrees off the wind at five knots was said to be in irons (2027-01-01).
   // (A course she could lie when it was given, and the wind has headed her, is "headed", with its own proposal.)
-  const cannotLie = helm.kind === "course" && o.courseLay?.inside === true && Math.abs(norm180(env.wind.dir - helm.heading)) < couldLie(v) - IRONS_MARGIN && Math.abs(twa) < couldLie(v) - IRONS_MARGIN;
+  const cannotLie = helm.kind === "course" && !answersHelm(ship, helm.heading) && o.courseLay?.inside === true && Math.abs(norm180(env.wind.dir - helm.heading)) < couldLie(v) - IRONS_MARGIN && Math.abs(twa) < couldLie(v) - IRONS_MARGIN;
   const irons = inIrons(ship, env, close) || cannotLie;
   // Stopped on purpose, he says nothing of it (under-way.md, U3): no canvas set to drive her, a yard laid aback
   // or waiting to be, or a boat of hers away (lying to for it).

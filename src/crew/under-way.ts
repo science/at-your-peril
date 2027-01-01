@@ -48,6 +48,8 @@ export interface UnderWayTask {
 /** Headway that makes her under command (m/s): a knot and a half, on her course. */
 export const UNDER_COMMAND = 1.5 * KNOT;
 const ON_COURSE = 10; // degrees off her course, at most
+/** She is under command on this course: way on her, and her head where it was ordered. */
+export const answersHelm = (ship: ShipState, heading: number): boolean => ship.u >= UNDER_COMMAND && Math.abs(norm180(ship.heading - heading)) < ON_COURSE;
 const HELD = 30; // s under command before he gives her back
 export const GIVE_UP = 600; // s: not under command by then, he says so and gives her back
 const IRONS_INSIDE = 5; // degrees inside the close-hauled angle: in irons, or nearly

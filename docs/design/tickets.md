@@ -61,6 +61,15 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - The user: "We do need to make sure that boarding is something a captain knows they can do: so roadmap item to have a boarding training mission that uses the new boarding mechanics (we had an old one but used simplified boarding mechanics)."
 - The hoy of working up is the old one. The new: laying her aboard under fire, grapnels and lashings, sending men over, calling them back (`boarding-while-fighting.md`, `npm start boarders`). In the lessons (`learning-the-ropes.md`), with the book that says what is best done now. Wanted before level 3 is joined to the career.
 
+### T316. Her boats hung at their davits (found 2027-01-01) *For later; not to be built now.*
+
+- The user, of the boats drawn on board (2026-12-31): "let it alone until we dig into that level of detail down the road".
+- **What is wrong:** the sloop has three boats, and the deck page does not show them where she carries them. Her class (`src/ship/classes/albatross.ts`) has the launch on the booms amidships, the cutter at the quarter davits and the jolly boat at a stern davit. The new view draws the launch alone. The older view draws two, both on the booms, the cutter inside the launch; the jolly boat is not drawn. No davits are drawn in either.
+- **The pictures** (new view, at sea, all three stowed; on the user's machine, not in the repository): `/home/steve/dev/at-your-peril/.claude/day-2027-01-01/boats-stowed/boats-larboard.png` first, then `boats-stern.png` and `boats-launch.png` beside it.
+- **Where it is drawn:** `tools/deck/src/ship3d.ts`, "The boats on the booms over the waist", which takes the two longest boats of `ShipShape.boats` whatever their place. `src/ship/shape.ts` hands on each boat's id and length and not her `stowage`, which is the first thing to add.
+- **What it needs:** davits at the quarter and the stern; each boat hung outboard of them in both views, and gone when she is lowered (`showStowed`, from `boatsOut`, does that for the booms already); what they hide from the captain on his quarterdeck, and of a mark on the land (`hidden.ts`); and a jolly boat at the stern that the main boom clears.
+- **To be settled first:** whether a sloop of 1796 had quarter davits at all. `docs/references/ships-boats.md` gives a model of about 1810 for the pair at the quarters and *Atalante* in 1807 for the one at the stern. On which quarter the one cutter hung is not known. The Apollo's boats are all on her booms.
+
 ### T312. The captain goes aloft to look for himself (the user, 2026-12-31) *On the roadmap; not started.*
 
 - "I think this set of missions creates an opportunity for our "crow's nest" idea, where the captain climbs the crow's nest to look in at Brehat (or elsewhere) for himself. Since it's non-combat, it seems reasonable to allow it."

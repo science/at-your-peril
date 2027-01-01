@@ -335,7 +335,9 @@ falling toward. Every other order but quarters, the guns and hooking on takes th
 **U3, the offer.** A finding of the master's, `stalled` (`src/orders/findings.ts`), raised in
 `handlingChecks` (`src/orders/officers.ts`) when the captain has the helm and steers a course or
 by the wind, the master has no work in hand, and she is in irons, held inside the wind by a course
-she could not lie when given, or has under a quarter of a knot of way. It waits a minute (its own
+she could not lie when given, or has under a quarter of a knot of way. (Since 2027-01-01 a course
+inside the wind does not count while she answers her helm on it, `answersHelm`: a knot and a half
+on her, and her head within ten degrees of it. She is only pinched then.) It waits a minute (its own
 grace) and then follows the noticing system's rules, as the user asked: after a no it is not asked
 again for ten minutes, longer each time. Not raised when she was stopped on purpose: hove to,
 every sail lifting, no topsail or course set (bare poles), a yard aback by order or waiting to be

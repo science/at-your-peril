@@ -16,6 +16,13 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## "She's in irons, sir", at five knots (2027-01-01)
+
+Seen in a picture of the boarders' fight (seed 3, cut clear at 10:33): the master offered to box her off while she stood sixty degrees off the wind at five knots. The offer had not outlived the irons; it was wrong when he made it, for she had been steady on her course the whole minute before.
+- **The cause:** `handlingChecks` (`src/orders/officers.ts`) took any course more than five degrees inside the closest she is reckoned to lie (67 degrees for the sloop) as one she will not sail on. She does, more slowly. Over 144 trials (the Apollo and the Albatross, three winds, eight courses) he offered 138 times, 108 of them with a knot and a half or more on her.
+- **The mend:** not while she answers her helm on it (`answersHelm`, `src/crew/under-way.ts`: way on her and her head on the course, by which the master himself counts her under way). Now 70 offers, each with her head well off the course given, or the wind within thirty degrees of her bow and her way dying. None is missed where she lies stopped. Her way alone was not enough as a measure: steered at the wind's eye, a frigate wallows at a knot and a half with her head fifty degrees off.
+- A question of his falls away of itself when its cause is gone (`stands`), so this one does now too. Tests: `test/orders/stalled.test.ts`.
+
 ## The French brig-corvette (level 3, 2026-12-31)
 
 `BRIG_CORVETTE`, id `brig-corvette` (`src/ship/classes/brig-corvette.ts`): the *Hermine* of level 3, Forfait's Belliqueuse class of 1793. The sources, why she has two masts

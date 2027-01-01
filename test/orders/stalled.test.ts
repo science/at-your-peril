@@ -6,8 +6,11 @@
  */
 import { describe, expect, it } from "vitest";
 import { answerInquiry, answerQuestion, questionOrders, REASK } from "../../src/orders/officers.ts";
-import { issueOrder } from "../../src/orders/orders.ts";
-import { ours, type GameEvent, type World } from "../../src/orders/world.ts";
+import { norm180 } from "../../src/core/angles.ts";
+import { KNOT } from "../../src/core/units.ts";
+import { estimateWeatherliness, issueOrder } from "../../src/orders/orders.ts";
+import { createWorld, ours, type GameEvent, type World } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
@@ -63,6 +66,26 @@ describe("stalled under the captain's orders (U3)", () => {
     issueOrder(spilled, { kind: "shiver", groups: ["fore", "main", "mizzen", "spanker"], name: "every sail" });
     for (const g of ["head", "stay"] as const) ours(spilled).ship.trim[g].mode = "luff";
     expect(asked(sail(spilled, 600), "stalled")).toEqual([]);
+  });
+
+  // The brig cut clear of in a fight (boarders, seed 3): "She's in irons, sir, and won't answer her helm", at five knots on her course.
+  it.each([52, 56, 60])("pinched on a course inside what she lies best (%i degrees off the wind), but answering her helm with way on her, she is not in irons, and he does not say so", (heading) => {
+    for (const seed of [1, 2, 3]) {
+      const w = createWorld({ cls: ALBATROSS, name: "Pelican", preset: "topsails", heading, speedKn: 4, wind: { from: 0, kn: 13 }, seed, weatherliness: estimateWeatherliness(ALBATROSS, ALBATROSS.sailLadder[0]!, 13) });
+      issueOrder(w, { kind: "steer", heading, regardless: true });
+      expect(asked(sail(w, 900), "stalled")).toEqual([]);
+      expect(ours(w).ship.u).toBeGreaterThan(2.5 * KNOT); expect(Math.abs(norm180(ours(w).ship.heading - heading))).toBeLessThan(6);
+    }
+  });
+
+  it("his offer falls away of itself once she has gathered way", () => {
+    const w = steeredIntoTheWind(), me = ours(w);
+    sail(w, 180, (types) => types.includes("Inquiry"));
+    expect(w.officers.inquiry?.kind).toBe("stalled");
+    Object.assign(me.ship, { heading: 50, u: 4 * KNOT, v: 0, r: 0 });
+    issueOrder(w, { kind: "steer", heading: 50, regardless: true });
+    sail(w, 5);
+    expect(w.officers.inquiry).toBeNull();
   });
 
   it("a course steered as he would have it, she sailing, he says nothing", () => {

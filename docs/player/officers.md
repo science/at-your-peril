@@ -88,6 +88,8 @@ begins with the post alone.
   - lying stalled under your orders, a minute in irons or with no way on her while you steer a
     course: "She's in irons, sir, and won't answer her helm. Shall I box her off onto the
     larboard tack and get her under way, sir?" Yes is [`get her under way`](orders.md#manoeuvres).
+    Pinched, with way on her and steady on your course, she is not in irons, and he says nothing
+    of it; and if she gathers way while you think it over, the question falls away.
     He does not ask when you stopped her on purpose (hove to, under bare poles, a yard laid
     aback, a boat away), and after a no he waits ten minutes before asking again, longer each
     time (see [How long he waits after a no](#how-long-he-waits-after-a-no));
