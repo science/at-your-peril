@@ -6353,6 +6353,52 @@
       "model": []
     },
     {
+      "id": "keep-alongside",
+      "section": "deck",
+      "status": "active",
+      "canonical": "keep the cutter alongside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat",
+          "what": "recall",
+          "boat": "first-cutter",
+          "keep": "named"
+        }
+      },
+      "lexicon": [
+        "keep the cutter alongside",
+        "hold the cutter alongside",
+        "leave the cutter alongside",
+        "keep the cutter with us",
+        "have the cutter lie alongside"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "keep-her-alongside",
+      "section": "deck",
+      "status": "active",
+      "canonical": "keep her alongside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat",
+          "what": "recall",
+          "boat": "first-cutter",
+          "keep": "her"
+        }
+      },
+      "lexicon": [
+        "keep her alongside",
+        "leave her alongside",
+        "hold her alongside"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-boat",
       "section": "questions",
       "status": "active",

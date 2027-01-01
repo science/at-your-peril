@@ -58,7 +58,7 @@ import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal
 import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { fetchesMore, haveThemUp, inLaunch } from "../orders/launch-full.ts";
 import { atWork, boatMark, type BoatWant, type GivenUp, giveUp, jollyAt, restorer, seatsWords, workAt, workDoing } from "../orders/boat-errand.ts";
-import { askBeforeSending, askedOfAnother, fourStay, fourUnspoken, leaveSeats, madeReady, mayAskFour, seatedIn, takeSeats } from "../orders/seats.ts";
+import { askBeforeSending, askedOfAnother, forgetCalled, fourStay, fourUnspoken, leaveSeats, madeReady, mayAskFour, noteCalled, seatedIn, takeSeats } from "../orders/seats.ts";
 import { inHerPlace, manyBerths, peopleIn, roomFor, ropeOf, ropesOf, sideOf } from "../orders/berths.ts";
 import { fourRefuse, friendsKnown, hasFour } from "../orders/before-light.ts";
 import { backWords, boatNow, seatedWords, whoInHer } from "../present/boat-now.ts";
@@ -1474,7 +1474,13 @@ function launchFull(world: World, want: BoatWant): string | null {
   const then = want === "hoist" ? ", and then we'll hoist her in" : want === "tow" ? ", and then she'll be veered astern again" : want === "ashore" ? ", and then she'll go in again" : "";
   return emptying ? `Aye aye, sir. They're to come up out of her first${then}.` : `Haul the launch up alongside, aye aye, sir. There ${n === 1 ? "is one man" : `are ${many}`} in her, to come up the side first${then}.`;
 }
+/** "Keep her alongside": the boat last called back, else the one in the water last ordered. */
+function keptBoat(world: World): string {
+  const b = ours(world).boats, last = (at: [string, number][]) => at.sort((x, y) => y[1] - x[1])[0]?.[0];
+  return last(Object.entries(b.calledBack ?? {}).map(([id, c]) => [id, c.at])) ?? last(Object.entries(b.ordered ?? {}).filter(([id]) => boatVessel(world, id))) ?? FIRST_CUTTER;
+}
 function boatOrdered(world: World, said: DeckIntent): string[] {
+  if (said.kind === "boat" && said.keep === "her") said = { ...said, boat: keptBoat(world), keep: "named" };
   const order = meant(world, said), x = boatWanted(world, order);
   if (!x) return deckOrder(world, order);
   // Ordered in with nothing said of the four, who could go in her: he asks first, and she goes with them or without.
@@ -1490,6 +1496,9 @@ function boatOrdered(world: World, said: DeckIntent): string[] {
 }
 function boatDone(world: World, order: DeckIntent, x: { id: string; want: BoatWant }): string[] {
   if (ours(world).boats.free) ours(world).boats.free = ours(world).boats.free!.filter((b) => b !== x.id);
+  const called = order.kind === "boat" && order.what === "recall";
+  if (called && order.keep && boatInPlace(world, x.id) && !officerOf(world, x.id) && !workAt(world, x.id)) { forgetCalled(world, x.id); return [`Aye aye. We'll keep the ${boatName(ours(world).cls, x.id)} alongside, sir.`]; }
+  noteCalled(world, x.id, called && !order.keep);
   const { id, want } = x, me = ours(world), full = id === LAUNCH ? launchFull(world, want) : null;
   if ((want === "ashore" || want === "load") && me.boats.boats[id]!.stage === "stove") return [`The ${boatName(me.cls, id)}'s stove, sir: she'll not swim again today.`];
   if (full) return [full];

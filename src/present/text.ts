@@ -1479,7 +1479,8 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "darken": { const ask = "Shall I darken ship?"; return [ask, ask]; }
     case "tell-tomorrow": { const ask = f.seen ? "Shall I show them two lights first, for tomorrow night?" : "Shall we lie here till it shows, and answer it with two lights, for tomorrow night?"; return [ask, ask]; }
     case "take-his-men": return ["", ASKS_IN_SHORT];
-    case "send-early": if (f.count && !f.lies) return ["Shall I send her for them too?", `Shall I send the ${f.name} for the soldiers too?`];
+    case "send-early": if (f.back) return ["Shall I send her in again?", `Shall I send the ${f.name} in again?`];
+      if (f.count && !f.lies) return ["Shall I send her for them too?", `Shall I send the ${f.name} for the soldiers too?`];
       if (f.lies) return f.lies === "booms" || f.lies === "cleared" ? ["Shall I have her hoisted out?", "Shall I hoist out the launch for the soldiers?"] : ["Shall I send her in?", "Shall I send the launch for the soldiers?"];
       return f.both ? (f.four ? [`Shall I have them up out of her, and send ${p.also?.length === 1 ? andList([p.order, ...p.also].map((o) => `the ${boatCalled(o.boat)}`)) : "all three boats"} in without them?`, `Shall I send them ${p.also?.length === 1 ? "both" : "all"} in without them?`] : ["Are they to go all the same?", "Are they to go in, and wait for them?"]) : f.four ? ["Shall I have them up out of her, and send her in without them?", "Shall I send her in without them?"] : ["Is she to go all the same?", "Is she to go in, and wait for them?"];
     case "four-in": return f.here ? [`Shall the four go in the ${f.name} now?`, `Shall the four go in the ${f.name} now?`] : [`Shall the four go in with the ${f.name} on her next trip?`, `Shall the four go in with the ${f.name} on her next trip?`];
@@ -1830,6 +1831,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "seats-offered":
       return end(f.sent ? `The ${numberWords(Number(f.count))} are aboard yet, sir, and could go now.` : `The ${f.name}'s manned, sir.`);
     case "boat-idle":
+      if (f.back) return end(`The ${f.name}'s ${f.back === "aboard" ? "been aboard" : f.back === "astern" ? "lain astern" : "lain alongside"} since you called her back, sir, and there are men on the beach yet. She holds ${numberWords(Number(f.count))}.`);
       return end(`The ${f.name} has no orders, sir, and there are men on the beach yet. She holds ${numberWords(Number(f.count))}.`);
     case "launch-offered": {
       const long = minutesWords(Number(f.seconds)), would = `The launch could be bringing off the soldiers too, sir, ${numberWords(Number(f.count))} at a time.`;

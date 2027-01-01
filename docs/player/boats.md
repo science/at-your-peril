@@ -282,6 +282,12 @@ hail, she can read no flags, and is shown a lantern, which she sees at two miles
 about her orders it would be her recall, and he says so and shows none. Told to follow you when
 she is already on her way back, she comes alongside of herself once you heave to.
 
+**A boat called back from the beach.** Call a boat back with men on the beach yet, and when she has lain idle for five
+minutes the first lieutenant asks once, if there is still water for a trip: "The cutter's lain alongside since you called
+her back, sir, and there are men on the beach yet. She holds thirteen. Shall I send her in again?" Answer `no`, and he
+does not ask it again of that recall. `keep the cutter alongside` (or `keep her alongside`) brings her back and keeps
+her, and he does not ask at all.
+
 **The first lieutenant reminds you.** If she has lain waiting for three minutes, in sight and not
 recalled, he says: "The cutter has finished her course and lies waiting for our signal, sir.
 Shall I make her recall?" (within a cable of the ship: "Shall I hail her alongside?"). Answer

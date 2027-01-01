@@ -193,7 +193,7 @@ export type DeckIntent =
   /** Send a boat away under her own officer, or recall her. */
   /** `named`: a vessel the captain named that none in sight answers to, in his words (T60), for the first lieutenant to say so. */
   /** Recalling her, `quietly`: nothing heard or seen from far off (loudness.ts); `gun`: a gun fired with the recall at once (T247). */
-  | { kind: "boat"; what: "away" | "recall" | "possess"; boat: string; vessel?: string; named?: string; quietly?: true; gun?: true }
+  | { kind: "boat"; what: "away" | "recall" | "possess"; boat: string; vessel?: string; named?: string; quietly?: true; gun?: true; /** "Keep the cutter alongside": called back, if she is away, to lie there and be asked about no more (T313); `her`, the boat last called back or ordered. */ keep?: "named" | "her" }
   /** Our signals to a boat away: answer hers, or ask her to repeat it. */
   | { kind: "signal"; what: "answer" | "repeat" | "stall"; ruse?: "wrong" | "foul" | "muddle" }
   /** A question to the watch about a vessel ("what do you make of the hoy?"): answered at once, and no order. */

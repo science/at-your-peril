@@ -120,6 +120,14 @@ const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back",
   "collect *", "get * back", "get back *", "retrieve *", "take back *", "take * back", "pick up *", "fetch *", "fetch * back", "bring * alongside",
   // Hauled up from tow astern of us (T36).
   ...HAUL_UP_FRAMES];
+/** Kept at the ship's side on purpose (T313). */
+const KEEP = /^(?:keep|hold|leave|have) (.+?)(?: lie| lying)? (?:alongside(?: us)?|at our side|by us|with us)$/;
+function readKeep(said: string): DeckIntent | null {
+  const name = KEEP.exec(said)?.[1];
+  if (!name) return null;
+  if (BOAT_WORDS[name]) return { kind: "boat", what: "recall", boat: BOAT_WORDS[name]!, keep: "named" };
+  return name === "her" || name === "boat" || name === "the boat" ? { kind: "boat", what: "recall", boat: "first-cutter", keep: "her" } : null;
+}
 // The captain's own signals to a boat away (the-boat-ahead.md, G4).
 const ANSWER_WORDS = ["answer it", "answer her", "answer her signal", "answer signal", "answer that signal", "answer cutter", "answer cutter's signal", "answer cutters signal",
   "make answering pendant", "hoist answering pendant", "answering pendant", "make the reply", "make reply", "make our reply", "give the reply", "reply to her"];
@@ -2070,6 +2078,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (hailed) return hailed;
   const prize = readPossess(said, ctx);
   if (prize) return prize;
+  const keep = readKeep(said);
+  if (keep) return keep;
   const clear = boatIn(said, CLEAR_AWAY_FRAMES), secure = clear ? null : boatIn(said, SECURE_BOAT_FRAMES);
   if (clear) return { kind: "hoist", way: "clear", boat: clear };
   if (secure) return { kind: "hoist", way: "secure", boat: secure };

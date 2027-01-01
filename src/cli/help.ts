@@ -713,10 +713,10 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
                               empty, clear of shot; sent, hauled up, manned and away in two minutes;
                               brought up (haul her up), lies there manned. Two knots or less;
                               force 5+, may swamp. tow all three boats: in line, each costs her way
-  recall the cutter           (or call her back). Hailed within a cable, else her pendant over a
-                              weft at the main (by night a lantern). It undoes what she was told
-                              before (follow, heave to). She comes to your lee side, and is hauled
-                              in. With over three knots on, the master offers to heave to
+  recall the cutter           (or call her back; or keep her alongside, and he'll not ask to send
+                              her again). Hailed within a cable, else her pendant over a weft at the
+                              main (by night a lantern). It undoes what she was told before. She
+                              comes to your lee side. Over three knots, the master offers to heave to
   what's the status of the cutter?   (where is the cutter?, status) what she is about, how long
 
 Heave to first: the danger is the boat alongside with a tackle on her, lowered or hooked on.
@@ -740,7 +740,7 @@ How it goes:
   - She tacks in seconds, an oar taking her head round. Helpless in our way, the master gives way.
   - Force 6: she may swamp. Ensign union down (distress); she makes for us, a prize, or runs.
 ${more("boats.md")}`,
-    examples: { commands: ["hoist out the cutter", "clear away the cutter", "ready the cutter", "ready the cutter and jolly boat", "ready both boats", "belay hoisting out the cutter", "secure the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "hoist out the cutter and tow her astern", "tow the cutter and jolly boat behind us", "tow all three boats", "hoist out all the boats", "haul the cutter up alongside", "bring up the jolly boat", "what's the status of the cutter?", "status", "marks"] },
+    examples: { commands: ["hoist out the cutter", "clear away the cutter", "ready the cutter", "ready the cutter and jolly boat", "ready both boats", "belay hoisting out the cutter", "secure the cutter", "away the cutter", "recall the cutter", "keep the cutter alongside", "hoist in the cutter", "hoist out the cutter and tow her astern", "tow the cutter and jolly boat behind us", "tow all three boats", "hoist out all the boats", "haul the cutter up alongside", "bring up the jolly boat", "what's the status of the cutter?", "status", "marks"] },
   },
   {
     id: "signals", title: "Signals", aliases: ["signal", "flags", "flag", "lookout", "midshipman", "pendant", "preparative", "answering"],

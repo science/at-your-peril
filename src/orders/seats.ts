@@ -9,11 +9,13 @@
  */
 import type { Said } from "./boat-officer.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
-import { landAfterOf, landsAfter } from "../crew/boats.ts";
+import { aboard, landAfterOf, landsAfter } from "../crew/boats.ts";
 import { hasWork, peopleIn, ropeOf, sideOf } from "./berths.ts";
 import { boatInPlace, boatName, boatOfficerName, boatVessel, tacklesBusy } from "./boats.ts";
+import { lyingFast } from "./anchor-watch.ts";
+import { weighingNow } from "./anchors.ts";
 import type { DeckIntent } from "./directive.ts";
-import { carriesOff, onBeach, soldiersGone, soldiersOf, tooLateFor, tooShoalFor } from "./ferry.ts";
+import { carriesOff, onBeach, shuttleOf, soldiersGone, soldiersOf, tooLateFor, tooShoalFor } from "./ferry.ts";
 import { noticed, ofKind } from "./findings.ts";
 import { onErrand, partyOf, PER_HEAD, type ShoreParty } from "./landing.ts";
 import { friendsKnown, hasFour } from "./before-light.ts";
@@ -165,10 +167,34 @@ export function comesFree(world: World, boat: string): void {
   const b = ours(world).boats;
   if (!b.free?.includes(boat)) (b.free ??= []).push(boat);
 }
+/** Called back from the beach, a boat lies so long idle before he asks of her (s). ESTIMATE. */
+const LAIN_IDLE = 300;
+export const forgetCalled = (world: World, boat: string): void => { const c = ours(world).boats.calledBack; if (c?.[boat]) { delete c[boat]; if (!Object.keys(c).length) delete ours(world).boats.calledBack; } };
+/** An order of the captain's for her: a recall from her work for the men on the beach is kept, to be asked about once (T313), and any other ends it. */
+export function noteCalled(world: World, boat: string, recall: boolean): void {
+  const b = ours(world).boats, f = soldiersOf(world)?.ferried, o = boatOfficerOf(boatVessel(world, boat));
+  if (recall && (o?.landing?.how === "take-off" || f?.boat === boat || shuttleOf(f, boat) || (b.calledBack?.[boat] && !boatInPlace(world, boat)))) (b.calledBack ??= {})[boat] = { at: world.t };
+  else forgetCalled(world, boat);
+}
+/** Nothing in hand for her, wherever she has been put since: alongside, veered astern by the officers to make room, or the jolly boat at her davits. */
+const nothingToDo = (world: World, id: string): boolean => {
+  const b = ours(world).boats, o = boatOfficerOf(boatVessel(world, id)), there = aboard(b.boats[id]) || (boatInPlace(world, id) ? !o : o?.duty === "in-tow" && o.towedBy === ours(world).id);
+  return there && !hasWork(world, id) && !shuttleOf(soldiersOf(world)?.ferried, id) && !peopleIn(world, id) && b.work?.boat !== id;
+};
+/** After each step: since when each boat he called back has lain idle. */
+export function stepCalled(world: World): void {
+  for (const [id, c] of Object.entries(ours(world).boats.calledBack ?? {})) if (nothingToDo(world, id)) c.idle ??= world.t; else delete c.idle;
+}
 export function idleChecks(world: World): Seen[] {
   const me = ours(world), b = me.boats, p = soldiersOf(world);
-  if (!b.free?.length || !p?.place || p.where !== "ashore" || me.quarters || p.ferried!.held || p.ferried!.left || onBeach(world) <= 0 || soldiersGone(world)) return [];
-  const id = b.free.find((x) => !!boatInPlace(world, x) && !boatOfficerOf(boatVessel(world, x)) && !hasWork(world, x) && !peopleIn(world, x) && b.work?.boat !== x && !tooShoalFor(world, p, x) && !tooLateFor(world, p, x));
-  if (!id) return [];
-  return [noticed("boat-idle", { due: world.t, matter: `the ${boatName(me.cls, id)} with nothing to do`, facts: { name: boatName(me.cls, id), count: String(carriesOff(world, id)) }, proposal: { kind: "send-early", order: { kind: "take-off", boat: id, named: true, party: "soldiers" } } })];
+  if (!p?.place || p.where !== "ashore" || me.quarters || p.ferried!.held || p.ferried!.left || onBeach(world) <= 0 || soldiersGone(world)) return [];
+  const serves = (x: string) => !tooShoalFor(world, p, x) && !tooLateFor(world, p, x);
+  const ask = (id: string, matter: string, facts: Record<string, string> = {}): Seen[] => [noticed("boat-idle", { due: world.t, matter, facts: { name: boatName(me.cls, id), count: String(carriesOff(world, id)), ...facts }, proposal: { kind: "send-early", order: { kind: "take-off", boat: id, named: true, party: "soldiers" } } })];
+  const id = b.free?.find((x) => !!boatInPlace(world, x) && !boatOfficerOf(boatVessel(world, x)) && !hasWork(world, x) && !peopleIn(world, x) && b.work?.boat !== x && serves(x));
+  if (id) return ask(id, `the ${boatName(me.cls, id)} with nothing to do`);
+  // One question at a time, and none while she weighs or is under way: the boats are wanted aboard then.
+  const open = world.officers.inquiry;
+  if ((open && open.kind !== "boat-idle") || (world.channel && (!lyingFast(me) || weighingNow(me)))) return [];
+  const back = Object.entries(b.calledBack ?? {}).find(([x, c]) => c.idle !== undefined && world.t - c.idle >= LAIN_IDLE && serves(x));
+  return back ? ask(back[0], `the ${boatName(me.cls, back[0])} called back, ${back[1].at}`, { back: aboard(b.boats[back[0]]) ? "aboard" : boatInPlace(world, back[0]) ? "alongside" : "astern" }) : [];
 }
