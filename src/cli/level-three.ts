@@ -50,7 +50,7 @@ export function afterTheMorning(world: World): AfterThePicket {
     hurt: leftWith(me, aloft, kn) < 0.99, aloft, ...(wellFeet(me) >= WET ? { well: wellFeet(me) } : {}),
     hermine: how === "away" ? { papers: true, by, men: w.men!, left: leftWith(her, hers, kn), aloft: hers } : null,
     counted: { line: OF_THE_LINE, course: "to the westward" },
-    killed: c?.killed ?? r?.killed ?? 0, wounded: c?.wounded ?? r?.wounded ?? 0,
+    killed: Math.max(c?.killed ?? 0, r?.killed ?? 0), wounded: Math.max(c?.wounded ?? 0, r?.wounded ?? 0),
     soldiers: s ? s.began - s.killed - s.taken : 0, ...(s?.wounded ? { soldiersHurt: s.wounded } : {}), ...(s?.killed ? { soldiersKilled: s.killed } : {}), ...(s?.led === false ? { kergoat: true as const } : {}),
     how, over: world.t / 3600 - 16, where: toLatLon(world.origin, me.ship), wind: world.wind.meanDir, frigate: p.friend.mood === "back" ? "back" : "lost",
     ...(how === "retaken" && by === LEADS.first ? { lisle: "taken" as const, prisoners: w.men! } : fell ? { lisle: "hurt" as const } : {}),

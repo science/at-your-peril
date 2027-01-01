@@ -7,6 +7,7 @@ import { picketLevel } from "../../src/cli/picket-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { whatCameOfIt } from "../../src/exercise/news-words.ts";
 import type { PicketEnd } from "../../src/orders/picket-watch.ts";
+import { picketReport } from "../../src/present/picket-words.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { craftOf } from "../../src/present/sailing-frame.ts";
@@ -41,6 +42,19 @@ describe("the road home goes on from the morning", () => {
     const at = newsLevel(1, { news: onFromTheMorning(1, a).flow.news }), whole = craftOf(newsLevel(1), { kn: 16 })[0]!, hers = craftOf(at, { kn: 16 })[0]!;
     expect(ours(at).ship.sectionsLost["main-topgallant"]).toBe(true); expect(hers.hurt).toBe(true); expect(hers.speeds.at(-1)![1]).toBeLessThan(whole.speeds.at(-1)![1]);
     expect(at.t).toBe((16 + 10) * 3600); expect(at.levelOrders!.notes!.find((n) => n.head === "The ship")!.text).toMatch(/main topgallant mast is gone.*main topsail has been shot through/);
+  });
+});
+
+describe("the count of the killed and wounded", () => {
+  it("is the surgeon's last, on the day's paper and on the table: men are hit, and die, after she is carried", () => {
+    const w = over("away"), r = rulingsOf(ours(w)); r.killed = 9; r.wounded = 19;
+    expect(picketReport(w).join(" ")).toMatch(/nine killed and nineteen wounded/); expect(afterTheMorning(w)).toMatchObject({ killed: 9, wounded: 19 });
+  });
+});
+describe("a brig that was let by and gone after", () => {
+  it("is told of as a chase, and not as gone in half an hour", () => {
+    const w = over("by", { hailed: false }), p = w.picket!; delete p.action; delete p.watch!.fought; p.watch!.told.by = w.t - 3 * 3600;
+    expect(picketReport(w).join(" ")).toMatch(/you go after her\. At the end of three hours you are no nearer/); p.watch!.told.by = w.t - 900; expect(picketReport(w).join(" ")).toMatch(/in half an hour there is nothing of her/);
   });
 });
 

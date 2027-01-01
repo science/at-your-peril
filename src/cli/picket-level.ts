@@ -115,7 +115,7 @@ function orders(soldiers: number): LevelOrders {
     notes: [
       { head: "At five past seven in the morning", text: "It is the 17th of December 1796, with the sun not up. You have been a night at the rendezvous and ten miles beyond it, and have met with nobody. The *Pelican* has been jogging to the westward since midnight under close-reefed topsails, and in half an hour it will be light enough to see a ship a long way off.".replaceAll("*", "") },
       ...soldiersNote(soldiers, "Plymouth"),
-      { head: "What may be ordered", text: "(A prototype: this level is in no menu and no career, and counts for nothing. Ask what would you advise? at any time. Next runs on to the next thing worth stopping for. Beat to quarters. Intercept the strange sail. Lay her aboard. Once she has struck: send the cutter to take possession of her; signal her to follow us.)" },
+      { head: "What may be ordered", text: "(Ask what would you advise? at any time. Next runs on to the next thing worth stopping for. Beat to quarters. Intercept the strange sail. Lay her aboard. Once she has struck: send the cutter to take possession of her; signal her to follow us.)" },
     ],
   };
 }

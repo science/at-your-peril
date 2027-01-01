@@ -67,7 +67,7 @@ export function newsLevel(seed = 1, o: { news?: News; after?: AfterThePicket } =
     notes: [
       // Once he has read his orders, what is new lies open, and they are folded with the rest.
       ...(again ? [now, ...(ashore ? inTheRoad(n) : []), ...orders.map((text, i) => ({ head: `Your orders: ${ORDERS.heads[i]!.toLowerCase()}`, text, shut: true as const })), ...table.slice(1).map((x) => ({ ...x, shut: true as const }))] : table),
-      { head: "What may be ordered", text: `(A prototype: this level is in no menu and no career, and counts for nothing. At the chart take up the tool Passage, and click where she lies, each place that she is to go by, and the last place twice. Lay off as many as you like. Page Up and Page Down turn to the other sheets. When you have decided, press Carry it out beside the one you choose.${ashore ? " ashore takes you to Captain d'Auvergne again." : ""} orders, or Alt+R, has these papers again.)` },
+      { head: "What may be ordered", text: `(At the chart take up the tool Passage, and click where she lies, each place that she is to go by, and the last place twice. Lay off as many as you like. Page Up and Page Down turn to the other sheets. When you have decided, press Carry it out beside the one you choose.${ashore ? " ashore takes you to Captain d'Auvergne again." : ""} orders, or Alt+R, has these papers again.)` },
     ],
   };
   world.road = { news: n };

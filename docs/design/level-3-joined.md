@@ -35,6 +35,8 @@ The user, on 2026-12-31: "the first of the fleet is hailed from the masthead in 
 - **The killed and the wounded,** ours and M. de Kergoat's apart; whether M. de Kergoat, Mr Lisle or the captain was hit; who was taken in the prize.
 - **The hour, the place and the wind,** and what became of the frigate.
 
+The count of the killed and the wounded is the surgeon's last, and not the one made as she struck: men are hit, and die, after that. The wounded who die on the road, and the four who go up to the hospital at Gorey, are taken off the number in the cockpit from the hour at which it happens (`died`, `onShoreAt` in `src/exercise/news.ts`).
+
 One threshold there is, for words: with twenty wounded or more Mr Rennie wants a hospital, and some of them die for want of a bed on shore (`manyHurt`; an estimate, between the eight and the thirty-one of the level by itself).
 
 ## Where the two disagreed, and what was mended
@@ -46,6 +48,13 @@ One threshold there is, for words: with twenty wounded or more Mr Rennie wants a
 - **The master's log** had her lying to for the night, and the orders had her jogging to the westward. Now she lay to until midnight and then stood to the westward.
 - **The wind** of the morning is drawn from north-west round to east-north-east, and on the road it is north. The paper says that it has gone round.
 - **The frigate** was "last seen at nine" whatever had happened. She is told of as she was.
+
+Found by an independent play on 2027-01-01, and mended the same day:
+
+- **A letter given in at Portsmouth says how it went up.** If it went by the road, it says why: too dark to work the telegraph, or a haze (`noTelegraph`).
+- **Portugal** is in the newspaper on his table, so that what he may write of it he has read.
+- **Sir Edmund** is knocked up when she comes in by night, and no soldiers are landed in the dark.
+- **A brig let by and gone after** is told of as a chase.
 
 ## Saving
 

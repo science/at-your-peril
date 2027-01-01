@@ -90,7 +90,8 @@ export function picketAdvice(world: World): string | null {
 /** The day as it is told when it is over. */
 export function picketReport(world: World): string[] {
   const p = world.picket!, w = p.watch!, how = w.over!.how, me = ours(world).ship.name, f = w.fought, c = f?.cost, r = ours(world).rulings;
-  const killed = c?.killed ?? r?.killed ?? 0, wounded = c?.wounded ?? r?.wounded ?? 0, news = p.friend.from !== undefined, has = w.officer ?? "Mr Lisle";
+  // As the surgeon has them by now: men are hit, and die, after she is carried.
+  const killed = Math.max(c?.killed ?? 0, r?.killed ?? 0), wounded = Math.max(c?.wounded ?? 0, r?.wounded ?? 0), news = p.friend.from !== undefined, has = w.officer ?? "Mr Lisle";
   // The fleet hailed from the masthead, and then the ships of it told over.
   const hailed = w.told.fleet !== undefined, counted = w.told.line !== undefined, line = counted ? `the ${n(OF_THE_LINE)} ships of the line that Mr Hext counted to the southward` : "the ships that were hailed to the southward";
   // Nobody learnt her name who was never in her.
@@ -105,14 +106,17 @@ export function picketReport(world: World): string[] {
     ];
     case "left": return [`${took || "She struck to you"}, and ${w.theirs ? `you were not in her when it mattered. The frigate has come up with ${her} and put her own people aboard, and her colours are flying again` : `you left her with nobody of yours in her. Her own people have hoisted her colours again, and are making sail to the southward`}.`, `${bill} ${ahead}`];
     case "retaken": return [`${took || "She was yours"}, and for an hour or so ${her} was a King's ship. The frigate was the faster. ${cap(has)} hauled down what he had hoisted when she was within pistol shot, there being nothing else that he could do, and he and his ${n(w.men ?? 0)} men are prisoners in her.`, `${bill} ${ahead}`];
-    case "by": if (hailed) return [
+    case "by": { if (hailed) return [
       `${Her} has got clear of you, and the last that you see of her is her topsails to the southward, with the smoke of the fight still hanging about where you lie.`,
       `${bill} ${ahead} You know now what it was that she was looking out for.`,
-    ]; return [
-      p.action !== undefined || f ? `${Her} has got clear of you, and the last that you see of her is her topsails to the southward, with the smoke of the fight still hanging about where you lie.` : `${Her} goes by, and in half an hour there is nothing of her above the water but her topgallant sails. Nobody in the ${me} can say what she was doing there, or why she was in such haste to be somewhere else.`,
+    ];
+    // Let go by, she is gone in half an hour: longer, and he went after her.
+    const since = (w.over!.t - (w.told.by ?? w.over!.t)) / 60, chased = since > 45 ? since : 0;
+    return [
+      p.action !== undefined || f ? `${Her} has got clear of you, and the last that you see of her is her topsails to the southward, with the smoke of the fight still hanging about where you lie.` : chased ? `${Her} goes by, and you go after her. At the end of ${chased < 90 ? "an hour" : `${n(chased / 60)} hours`} you are no nearer to her than when you began, and she is no nearer to telling you what she was doing there.` : `${Her} goes by, and in half an hour there is nothing of her above the water but her topgallant sails. Nobody in the ${me} can say what she was doing there, or why she was in such haste to be somewhere else.`,
       `${bill} ${ahead} You land M. de Kergoat and his men at Plymouth on the third day, as you were ordered to.`,
       `On the last day of the year there is a newspaper in the cabin that has it from Falmouth and from Cork. A French fleet of more than forty sail came out of Brest on the night of the 16th with sixteen thousand soldiers on board, and a part of it has been lying in Bantry Bay, in the southwest of Ireland. The brig that came down on you at daybreak on the 17th, to the westward of Ushant, had been sent ahead of it to look out.`,
-    ];
+    ]; }
     default: return [`The ${me} is taken. Her people are sent below in their own ship with a French sentry at each hatchway, and the soldiers are taken out of her first, and not with the others.`, `${bill} ${ahead}`];
   }
 }

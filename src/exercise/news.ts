@@ -6,7 +6,7 @@
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
 import { seedFor } from "../orders/world.ts";
-import { carryOut, toLondon, windAt, type PortId, type Road, type SailsIn } from "./news-road.ts";
+import { carryOut, TELEGRAPH, toLondon, windAt, type PortId, type Road, type SailsIn } from "./news-road.ts";
 
 /** A vessel as she is aloft: her sails that are harmed, the lowest spar gone of each mast and what went with it, and the sails shot away from spars that stand. */
 export interface Aloft { sails: Record<string, { lost?: true; holes?: number }>; gone: string[]; away: string[] }
@@ -149,6 +149,16 @@ export interface CameOfIt {
   landed: boolean;
 }
 
+/** When there was first a bed on shore for the wounded; undefined while there has been none. */
+export const onShoreAt = (n: News): { t: number; port: PortId } | undefined => { const c = n.came.find((x) => x.at.kind === "port"); return c && { t: c.t, port: (c.at as { port: PortId }).port }; };
+/** Of the badly wounded, those who have died till then, or till now. */
+export const died = (n: News): number => (manyHurt(n.after) ? Math.max(0, Math.floor(((onShoreAt(n)?.t ?? n.t) - beginsAt(n.after)) / 24)) : 0);
+/** Why a letter given in at Portsmouth goes up by the road and not by the hill: there is no light to work it by, or none of the hills can be seen; and both, if the next day is as thick. */
+export function noTelegraph(n: News, t: number): { dark: boolean; haze: boolean } {
+  const h = t % 24, dark = h < TELEGRAPH.from || h > TELEGRAPH.to, day = Math.floor(t / 24) + (h > TELEGRAPH.to ? 1 : 0);
+  return { dark, haze: !clearOn(n)(day) };
+}
+
 /** What came of it: what each of them makes of it, and none of it in figures to the player (mission-3-plan.md, "What it is all worth"). */
 export function cameOfIt(n: News): CameOfIt {
   const up = london(n), letter = up?.from.letter, guessed: CameOfIt["guessed"] = [];
@@ -158,6 +168,5 @@ export function cameOfIt(n: News): CameOfIt {
   const admiralty: How = !up || up.at >= PELLEW.london ? "empty" : letter!.bound === "portugal" ? "empty" : soon || whither ? "distinguished" : "approved";
   const told = atPlymouth(n), first = told !== null && told < Math.min(up?.at ?? Infinity, byOthers(n)), landed = n.own?.port === "plymouth";
   const carrow: How = first ? "distinguished" : landed || (told !== null && told < byOthers(n)) ? "approved" : "empty";
-  const shore = n.came.find((c) => c.at.kind === "port")?.t ?? n.t;
-  return { martial, admiralty, carrow, guessed, london: up, died: manyHurt(n.after) ? Math.max(0, Math.floor((shore - beginsAt(n.after)) / 24)) : 0, landed };
+  return { martial, admiralty, carrow, guessed, london: up, died: died(n), landed };
 }

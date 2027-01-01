@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { afterThePicket, newNews, type News, type NewsLetter } from "../../src/exercise/news.ts";
-import { clockWords, dayWords, inPort, onTheTable, whatCameOfIt, whenWords } from "../../src/exercise/news-words.ts";
+import { afterThePicket, london, newNews, type News, type NewsLetter } from "../../src/exercise/news.ts";
+import { boundAsked, clockWords, dayWords, fromTheWindow, gorey, inPort, onTheTable, whatCameOfIt, whenWords } from "../../src/exercise/news-words.ts";
 import type { PortId } from "../../src/exercise/news-road.ts";
 
 describe("the hours in words", () => {
@@ -43,5 +43,41 @@ describe("what came of it", () => {
       expect(pages.some((p) => /AGENT/.test(p.title))).toBe(vessel !== "aristocrat");
       expect(pages.flatMap((p) => p.lines).join("\n")).not.toMatch(/undefined|NaN|\s{2}/);
     }
+  });
+});
+
+describe("the papers against one another (an independent play, 2027-01-01)", () => {
+  const at = (port: PortId, t: number, o: Partial<News> = {}, seed = 1): News => ({ ...newNews(seed, afterThePicket({ hurt: true })), t, at: { kind: "port", port }, came: [{ t, at: { kind: "port", port } }], ...o }), letter: NewsLetter = { number: "counted", bound: "unknown" };
+  const words = (n: News) => onTheTable(n).map((x) => x.text).join(" "), all = (n: News) => [inPort(n, n.own!.port!), ...whatCameOfIt(n)].flatMap((p) => p.lines).join(" ");
+  it("the wounded taken on shore at Gorey are no longer in the cockpit, and whoever died on the way is told of there and not for the first time afterwards", () => {
+    const first = newNews(1, afterThePicket({ hurt: true })), n = at("jersey", 37);
+    expect(words(first)).toMatch(/Nine men are dead, and Mr Rennie has thirty-one in the cockpit/);
+    expect(gorey(n, true).lines.join(" ")).toMatch(/One of the wounded died on the way here\. Mr Rennie .* has taken four of his people up/);
+    expect(words(n)).toMatch(/Ten men are dead, of whom one died of his wounds since the fight\. Mr Rennie has twenty-six in the cockpit, and four on shore in the hospital at Gorey\./);
+    expect(whatCameOfIt({ ...n, stays: true, sent: [{ vessel: "aristocrat", bearer: "hext", letter, port: "portsmouth", left: 39, arrives: 70 }] }).flatMap((p) => p.lines).join(" ")).toMatch(/One more of the wounded died before you came to Jersey, and there was a bed on shore to put him in/);
+  });
+  it("the packet is looked for this evening when it is Sunday, and the pumps are not still at the first hour's work", () => {
+    expect(fromTheWindow(at("jersey", 20)).join(" ")).toMatch(/by dark on Sunday/); expect(fromTheWindow(at("jersey", 36)).join(" ")).toMatch(/by dark this evening/);
+    const wet = { ...afterThePicket(), well: 4 }; expect(words(newNews(1, wet))).toMatch(/have not stopped for this hour/); expect(words({ ...newNews(1, wet), t: 21 })).not.toMatch(/this hour/);
+  });
+  it("Sir Edmund is knocked up in the night, and nobody lands soldiers in the dark", () => {
+    const own = (t: number) => inPort(at("plymouth", t, { own: { port: "plymouth", left: 12, arrives: t, letter } }), "plymouth").lines.join(" ");
+    expect(own(66)).toMatch(/The soldiers are being landed at the Barbican/); expect(own(73)).toMatch(/lantern.*as soon as it is light/); expect(own(73)).not.toMatch(/being landed/);
+  });
+  it("a letter that goes up from Portsmouth by the road says why it did not go by the telegraph", () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed < 12; seed++) for (const t of [70, 74, 78, 82, 86, 93]) {
+      const own = at("portsmouth", t, { own: { port: "portsmouth", left: 12, arrives: t, letter } }, seed), sent: News = { ...at("jersey", 30, {}, seed), stays: true, sent: [{ vessel: "aristocrat", bearer: "lisle", letter, port: "portsmouth", left: 32, arrives: t }] };
+      const by = london(own)!.by, dark = t % 24 < 8 || t % 24 > 16, mine = all(own), his = whatCameOfIt(sent)[0]!.lines.join(" ");
+      seen.add(`${by} ${dark}`);
+      if (by === "telegraph") { expect(his).toMatch(/up on the hill/); continue; }
+      expect(mine).toMatch(dark ? /nothing to be done with it in the dark, so he sends for a chaise/ : /there is a haze.*in a chaise and four/);
+      expect(his).toMatch(dark ? /too dark to work the telegraph/ : /There was a haze/);
+      expect(mine).not.toMatch(/by your officer's hand/);
+    }
+    expect([...seen].sort()).toEqual(expect.arrayContaining(["chaise false", "chaise true", "telegraph false"]));
+  });
+  it("what he may write of Portugal he has read, in the newspaper", () => {
+    const n = newNews(1, afterThePicket()); expect(boundAsked(n).choices.at(-1)!.words).toMatch(/the newspaper has from Paris/); expect(onTheTable(n).find((x) => x.head === "A newspaper")!.text).toMatch(/Paris.*Portugal/);
   });
 });
