@@ -21,6 +21,7 @@ import { atFerry, flatDries, GETTING_OUT, soldiersOf, tooLateForFour } from "./f
 import { errandBoat, onErrand } from "./landing.ts";
 import { aimAbout } from "./kept.ts";
 import { tableSpeed } from "./objectives.ts";
+import { turningToWeigh } from "./turn-first.ts";
 import { pilotSet } from "./pilot-aboard.ts";
 import { KNOT } from "../core/units.ts";
 import { friendsGone } from "./lanterns.ts";
@@ -193,6 +194,7 @@ function timeToWeigh(world: World): Seen[] {
   if (!bar || !v.crew.moored || channelStage(world) !== "pool" || (!guideAway(world) && !meet && bar.until - world.t > GETTING_OUT - LIGHT_AWAITED) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
   if (!meet && (atFerry(f) || f?.emptied !== undefined || onErrand(world, "take-off")) || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
   if (tooLateToWeigh(world)) return [noticed("time-to-weigh", { grace: 0, matter: "late", facts: { until: String(Math.round(bar.until)), late: "yes" }, proposal: null })];
+  if (turningToWeigh(world)) return []; // ordered already: she is weighed as soon as her head is round, and a yes weighed her there and then
   return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)), ...whyNow(world) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
 }
 
@@ -220,7 +222,7 @@ export const TO_THE_BAR = 900;
 /** The night gone by on the sand, and the morning's water coming: he does not wait to be asked. */
 function morningWater(world: World): Seen[] {
   const v = ours(world), bar = barWater(world);
-  if (!bar || v.ship.aground || !v.crew.moored || v.anchors?.some((a) => a.work) || world.t < bar.from - TO_THE_BAR || world.t >= bar.until || channelStage(world) === "offing") return [];
+  if (!bar || v.ship.aground || !v.crew.moored || turningToWeigh(world) || v.anchors?.some((a) => a.work) || world.t < bar.from - TO_THE_BAR || world.t >= bar.until || channelStage(world) === "offing") return [];
   const gun: Record<string, string> = gunServed(world) ? { gun: "yes" } : {}, from: Record<string, string> = world.t < bar.from ? { from: String(Math.round(bar.from)) } : {};
   return [noticed("time-to-weigh", { grace: 0, matter: "morning", facts: { until: String(Math.round(bar.until)), morning: "yes", ...from, ...gun }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
 }

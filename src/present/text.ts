@@ -680,7 +680,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "MarksApart": if (d.one) return `Mark! ${cap(String(d.a))} and ${d.b} are in one, sir.`; if (d.bears) return `Mark! ${cap(String(d.a))} bears ${d.bears}, sir.`; return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
     case "JollyBoat": return jollyWords(String(d.what));
-    case "OnTheLine": if (d.sail === "none") return `She's up to the line, sir, with way on her${d.out === undefined ? "" : `, and I'm steering ${compassWords(Number(d.out))} under the sweeps`}. Say the word when you want sail on her. (set the topsails)`; return `She's up to the line, sir, with way on her: I'm setting the sail now${d.out === undefined ? "" : `, and steering ${compassWords(Number(d.out))}`}.`;
+    case "OnTheLine": if (d.sail === "none") return `She's up to the line, sir, with way on her${d.out === undefined ? "" : `, and I'm steering ${compassWords(Number(d.out))} under the sweeps`}. Say the word when you want sail on her. (${d.sails === "plain" ? "set all plain sail" : "set the topsails"})`; return `She's up to the line, sir, with way on her: I'm setting ${d.sail === "plain" ? "all plain sail on her, for she'd fall off under the topsails alone" : "the sail now"}${d.out === undefined ? "" : `, and steering ${compassWords(Number(d.out))}`}.`;
     case "LineHeld": return d.sail === "none" ? "I've left off pulling her up to the line, sir." : "I've left off pulling her up to the line, sir. The sail's not set yet: give the word for it when you want it.";
     case "MarksLost": return `I can't make out ${d.a}${d.b ? ` and ${d.b}` : ""} any longer, sir: the light's gone.`;
     case "DistanceDoubted": return `It's only now come in sight, sir, and such a light carries two miles and a half. I have her but ${rangeWords(Number(d.off) / NAUTICAL_MILE)} off it, and I doubt we're so near.`;
@@ -1986,6 +1986,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "set-to-leeward": return setWords(f);
     case "row-her": return `She's no sail on her, sir, and no way, and the ground's close all about us. The sweeps would ${f.does === "move" ? "move" : "turn"} her without sail. Shall I get them out for it, sir?`;
     case "line-first":
+      if (f.plain) return `${f.again ? "Aye aye, sir, as soon as she's moving. But " : ""}${f.again ? "h" : "H"}er head will fall off under the topsails alone${f.again ? "" : ", sir"}, with the wind so far ahead, and the sand's close to leeward. All plain sail would hold her head up. Shall I set that? (yes; or no, and it's as you ordered)`;
       if (f.again) return "Aye aye, sir, as soon as she's moving. But shall I pull her up to the line with the sweeps first, and then set the sail? (yes; or no, and the sail's set now)";
       return `She lies ${countWords(Math.round(Number(f.off) * 1.0936 / 5) * 5)} yards to the ${f.side} of the line of the rock and the mill, sir, with little or no way on her. Set sail now, and she'll fall off farther to leeward before she gathers any, with the sand on that side. I'd pull her up to the line with the sweeps first, and set the sail there. Shall I? (yes; or no, and the sail's set now)`;
     case "out-ranged":
@@ -2037,7 +2038,7 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
   // The offer of a boat to a vessel struck to us carries our colours, flying already, only to carry the boat (lieutenant.ts):
   // asked again in short, it is the boat (the deck worker's replay, 2026-12-18: "Shall I hoist our own colours first?").
   if (q.kind === "prize-waiting") return q.facts.away ? `Shall I signal the ${q.facts.boat} to her?` : `Shall I send the ${q.facts.boat ?? "boat"}?`;
-  if (q.kind === "line-first") return "Shall I pull her up to the line first?";
+  if (q.kind === "line-first") return q.facts.plain ? "Shall I set all plain sail on her?" : "Shall I pull her up to the line first?";
   if (ROLE_OF[q.kind]) return asks(q.proposal, q.facts, q.role)[1];
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";

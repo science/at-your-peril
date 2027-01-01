@@ -6,8 +6,9 @@
  * the line she always went out clear; from the line itself not always; from forty to leeward one time in three she went on the sand. Pulled up to
  * the line by the sweeps first, and the sail set when she was moving, she went out clear every time.
  *
- * *Measured again 2026-12-31,* the user having been held back from fifteen metres to windward: from rest in the pool, eight winds each, she goes out clear from there, from the line, and from ten metres to
- * leeward of it, falling off at most fifteen metres under all plain sail and twenty-eight under the topsails. So he asks only of a ship that lies farther to leeward than that, and holds her no longer than the line.
+ * *Measured again 2026-12-31,* from rest in the pool, in six winds from WSW to WNW. **All plain sail,** the spanker with it, holds her head up: she slides twenty-eight to thirty-seven metres in
+ * every one of them. **The topsails alone** let her head fall off, the more the farther ahead the wind is: 15 metres with the wind abeam of the channel, 30 with it W by S (the usual), 48 at west, 77 at W by N, and
+ * that is on the sand. So the room that she wants goes by the sail and the wind (`room`). Where only the topsails want more than there is, he asks for all plain sail (`facts.plain`), and there is no pulling.
  *
  * - **Asked** (`questionLine`) of an order that would set sail on her there, the sweeps being manned and she to leeward; once in a night.
  * - **Yes** (`pullToTheLine`): the master pulls her up to it, and the sail and whatever was ordered with it wait. It is an aim in hand (kept.ts), about
@@ -34,8 +35,10 @@ import { ours, type World } from "./world.ts";
 /** What the aim is about. */
 export const LINE = "line";
 
-/** With no more than so much to leeward of the line (m) she may make sail from where she lies, with way on her or none. Measured: below. */
-const ROOM = 10;
+/** The lee sand from the line (m), and what is to be kept of it between. */
+const LEE_SAND = 68, KEEP = 15;
+/** How far she slides under all plain sail (m), and under less: at least `LESS`, with the wind `ABEAM` of the way out or abaft it, and so much more for each degree that it is ahead of that. Measured: above. */
+const PLAIN_SLIDES = 37, LESS = 15, ABEAM = 99, A_DEGREE = 2.05;
 /** Less wind than this across the channel (m/s) sets her nowhere. ESTIMATE. */
 const ACROSS = 1.5;
 /** The courses he pulls her up on: to windward of the way out by so much (deg), and by half as much when she is within so far of the line (m). As tried. */
@@ -51,8 +54,22 @@ function toLeeward(world: World): { off: number; side: "east" | "west" } | null 
 
 const setsSail = (x: OrderSpec): boolean => x.kind === "make-sail" ? x.preset !== "bare poles" : x.kind === "carry-sail" || x.kind === "under-way" || (x.kind === "handle-sail" && x.work === "set");
 const outOf = (world: World): number => norm360(world.channel!.line + 180);
-/** Room enough for her to pay off in. */
-const roomEnough = (off: number): boolean => off <= ROOM;
+const isPlain = (x: OrderSpec): boolean => x.kind === "carry-sail" || (x.kind === "make-sail" && x.preset === "all plain sail");
+/** With no more than so much to leeward of the line (m) she may make sail from where she lies: all plain sail, or less. Under nothing, she would have to lie to windward of it. */
+function room(world: World, plain: boolean): number {
+  const ahead = Math.abs(norm180(world.wind.meanDir + world.wind.veer - outOf(world)));
+  return LEE_SAND - KEEP - (plain ? PLAIN_SLIDES : LESS + Math.max(0, ABEAM - ahead) * A_DEGREE);
+}
+/** What sail is to be set on her for the way out, from where she lies or from the line if she must be pulled up to it first: the topsails, if they will not put her on the sand. */
+export function sailForOut(world: World): "topsails" | "all plain sail" {
+  const lee = toLeeward(world), off = lee && lee.off <= room(world, true) ? lee.off : 0;
+  return !lee || off <= room(world, false) ? "topsails" : "all plain sail";
+}
+/** The same orders with all plain sail in place of less, and the way out with them if it was for the master to choose the course. */
+export function withPlainSail(world: World, specs: OrderSpec[]): OrderSpec[] {
+  const rest = specs.filter((x) => !setsSail(x)), steers = specs.some((x) => x.kind === "under-way") && !rest.some((x) => x.kind === "steer");
+  return [{ kind: "make-sail", preset: "all plain sail" }, ...(steers ? [{ kind: "steer" as const, heading: outOf(world) }] : []), ...rest];
+}
 
 /** Sail ordered on her in the channel, on her way out, where she would fall off on to the lee sand: he asks to pull her to the line first. */
 export function questionLine(world: World, specs: OrderSpec[]): GameEvent | null {
@@ -63,21 +80,21 @@ export function questionLine(world: World, specs: OrderSpec[]): GameEvent | null
   const course = specs.find((x) => x.kind === "steer") ?? null, head = course?.kind === "steer" ? course.heading : v.ship.heading;
   if (Math.abs(norm180(head - outOf(world))) > 90 || !(stage === "pool" || marksSeen(world) || lightsOut(world))) return null;
   const lee = toLeeward(world);
-  if (!lee || roomEnough(lee.off)) return null;
+  if (!lee || lee.off <= room(world, specs.some(isPlain))) return null;
   c.lineAsked = true;
-  const his = ofKind("line-first"), facts = { side: lee.side, off: String(Math.round(lee.off)) };
-  const proposal: OrderSpec = { kind: "steer", heading: pullOn(world, lee) };
+  const plain = lee.off <= room(world, true), his = ofKind("line-first"), facts = { side: lee.side, off: String(Math.round(lee.off)), ...(plain ? { plain: "yes" } : {}) };
+  const proposal: OrderSpec = plain ? { kind: "make-sail", preset: "all plain sail" } : { kind: "steer", heading: pullOn(world, lee) };
   o.inquiry = { ...his, facts, proposal, at: world.t, matter: "line-first|", orders: specs };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 
 /** The master has the matter of the line in hand: he is pulling her up to it by order, or his question of it is open. Nobody gives another counsel beside his. */
-export const hisLine = (world: World): boolean => !!aimAbout(world, LINE) || world.officers.inquiry?.kind === "line-first";
+export const hisLine = (world: World): boolean => !!aimAbout(world, LINE) || (world.officers.inquiry?.kind === "line-first" && !world.officers.inquiry.facts.plain);
 
 /** Under her sweeps in there with no sail set, she lies where she is to be pulled up to the line before any is: the master's counsel, and nobody is to give another beside it. */
 export function lineFirst(world: World): boolean {
   const lee = whyNotPulled(world) === null && sweepsOut(ours(world)) ? toLeeward(world) : null;
-  return !!lee && !roomEnough(lee.off);
+  return !!lee && lee.off > room(world, true);
 }
 
 /** Why she is not to be pulled up to the line, told to be: nothing of it to do, or something else to be done first. Null when she may be. */
@@ -188,11 +205,11 @@ export function lineAim(world: World, aim: KeptAim): GameEvent[] {
   if (v.crew.moored && goesOn) return []; // the anchor is not up yet
   if (v.ship.aground || sailsSet(v)) { dropAim(world, LINE); return []; }
   if (!goesOn) { dropAim(world, LINE); return say("LineHeld", (aim.then ?? []).some(setsSail) ? {} : { sail: "none" }); }
-  if (!lee || lee.off <= (his ? ROOM : 0)) {
+  if (!lee || lee.off <= (his ? room(world, true) : 0)) {
     dropAim(world, LINE);
-    const then = aim.then ?? [], out = outOf(world);
+    const out = outOf(world), asked = aim.then ?? [], fuller = asked.some(setsSail) && !asked.some(isPlain) && sailForOut(world) !== "topsails", then = fuller ? withPlainSail(world, asked) : asked;
     issueOrders(world, his || then.some((x) => x.kind === "steer" || x.kind === "under-way") ? then : [...then, { kind: "steer", heading: out }], v);
-    return say("OnTheLine", { ...(his ? {} : { out }), ...(then.some(setsSail) ? {} : { sail: "none" }) });
+    return say("OnTheLine", { ...(his ? {} : { out }), ...(then.some(setsSail) ? (fuller ? { sail: "plain" } : {}) : { sail: "none", ...(sailForOut(world) === "topsails" ? {} : { sails: "plain" }) }) });
   }
   if (his) return [];
   const heading = pullOn(world, lee);

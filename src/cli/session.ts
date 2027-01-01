@@ -191,7 +191,7 @@ import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { heldSails } from "../orders/sails-kept.ts";
 import { type InTurn, partTurns, restWords, stands, takesHer, waitAhead, waitLeads } from "../orders/in-turn.ts";
-import { orderedOverTheQuestion, pullToTheLine, goesAsSheLies, takesTheHelm, waitsOnTheLine, overTheLine, sailNow, sailWaits } from "../orders/to-the-line.ts";
+import { orderedOverTheQuestion, withPlainSail, pullToTheLine, goesAsSheLies, takesTheHelm, waitsOnTheLine, overTheLine, sailNow, sailWaits } from "../orders/to-the-line.ts";
 import { leftAlone } from "../command/left-alone.ts";
 import { readWait, waitMinutes } from "../command/service-words.ts";
 import { boatsOut, isThing, waitCome, waitLook, type WaitThing } from "../orders/waits.ts";
@@ -1523,6 +1523,11 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
         return [...deckSaid, ...drain(s)];
       }
     }
+    // The course that he would turn her to, ordered over his question: that is a yes to it, and he asked it again (2026-12-31).
+    if (others && !deckSaid.length && world.officers.inquiry?.kind === "turn-first") {
+      const rest = compileDirective(world, others), to = Number(world.officers.inquiry.facts.heading);
+      if ("specs" in rest && rest.specs.length === 1 && rest.specs[0]!.kind === "steer" && Math.abs(norm180(rest.specs[0]!.heading - to)) <= 12) return runLine(s, "yes", undefined, escalate);
+    }
     // "Weigh anchor, then steer east", and the master asks first whether to turn her (T254): the course waits on the answer with the weighing.
     if (others && world.officers.inquiry?.kind === "turn-first" && world.officers.inquiry.at === world.t) {
       const rest = compileDirective(world, others), before = inquiryWords(world.officers.inquiry, world);
@@ -1863,6 +1868,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     return drain(s, [spoken("master", "why" in r ? r.why : issueAndAcknowledge(world, r.specs))]);
   }
   // Yes to pulling her to the pilot's line before sail is set on her (to-the-line.ts): the orders wait till she is there.
+  if (asked?.kind === "line-first" && answer === "yes" && asked.facts.plain) return drain(s, [spoken("master", issueAndAcknowledge(world, withPlainSail(world, asked.orders!)))]);
   if (asked?.kind === "line-first" && answer === "yes") {
     pullToTheLine(world, asked.orders!);
     return drain(s, [spoken("master", "Aye aye, sir. I'll pull her up to it under the sweeps, and set the sail as soon as she's there.")]);

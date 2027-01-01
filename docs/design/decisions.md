@@ -29,7 +29,8 @@ The user, going in to the pool: "I called for bare poles and then course west, a
 
 - **A course inside the wind, ordered again, is steered.** He says once that she will not lie it. The same course within five minutes is the captain's answer. `World.officers.notLain` holds what he last questioned.
 - **With the sail off her, or coming off, and way on her, it is steered the first time.** The captain is not sailing by it: he is using her way to put her head there.
-- **The master asks to pull her up to the line only when she lies more than ten metres to leeward of it.** He asked from twenty metres to windward, and for a knot of way. From rest, over eight winds, she goes out clear from fifteen to windward, from the line and from ten to leeward, and slides at most fifteen metres under all plain sail and twenty-eight under the topsails.
+- **The master asks to pull her up to the line only when she lies too far to leeward of it for the sail ordered and the wind there is.** He asked from twenty metres to windward, and for a knot of way. From rest she slides 28 to 37 metres under all plain sail in any wind from WSW to WNW. Under the topsails alone she slides 30 at west by south and 77, on to the sand, at west by north.
+- **With the wind nearer ahead he asks for all plain sail in place of the topsails,** and does not hold her back for the line. No, and the topsails are set as ordered. (The first form of this rule was a flat ten metres, measured only about west by south. It lost her in a night at west by north, on staging.)
 - **He says how far off she lies and what the line is,** and holds her no longer than till she is on it.
 - **A course ordered while he pulls her is steered at once,** and the sail that waited is set with it if that course would not bring her to the line.
 - **A picture with words on it is never shown to the player.** It stands for one not painted yet; what was up stays up. `?cards` on the page shows them.

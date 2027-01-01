@@ -20,7 +20,7 @@ import { tooFarForBoats, type LiesOut } from "../orders/channel-lie-outside.ts";
 import type { Meets } from "../orders/channel-meet.ts";
 import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts";
 import { aimAbout } from "../orders/kept.ts";
-import { hisLine, LINE, lineFirst } from "../orders/to-the-line.ts";
+import { hisLine, LINE, lineFirst, sailForOut } from "../orders/to-the-line.ts";
 import { boatName } from "../orders/boats.ts";
 import { flatDries, GETTING_OUT, onBeach, shuttles, soldiersOf } from "../orders/ferry.ts";
 import { rangeWords } from "../core/distance.ts";
@@ -252,7 +252,8 @@ export function channelAdvice(world: World): string | null {
   const steer = compassWords(outCourse(world));
   if (off && under && up) return `She wants to go to the ${off.toward}, sir, and she'll lie no higher under sail. I'd have the sail off her, and bring her up to it with the sweeps. (take in all sail; out sweeps; steer ${steer})`;
   if (aimAbout(world, LINE)) return `I'm pulling her up to the line now, sir, under the sweeps. I'd have no sail on her till she's there.`;
-  if (sailServes(world) && (hisLine(world) || lineFirst(world))) return `I'd have her up to the line under the sweeps first, sir, and set the topsails there: she's no way on her, and where she lies she'd fall off on to the sand as they filled. (pull her up to the line; set the topsails)`;
+  if (sailServes(world) && (hisLine(world) || lineFirst(world))) return `I'd have her up to the line under the sweeps first, sir, and set ${sailForOut(world) === "topsails" ? "the topsails" : "all plain sail"} there: she's no way on her, and where she lies she'd fall off on to the sand as they filled. (pull her up to the line; set ${sailForOut(world) === "topsails" ? "the topsails" : "all plain sail"})`;
+  if (sailServes(world) && sailForOut(world) !== "topsails") return `I'd set all plain sail, sir: with the wind so far ahead her head would fall off under the topsails alone. (set all plain sail; steer ${steer})`;
   if (sailServes(world)) return `I'd set the topsails, sir: she'll lie the channel under them, and make twice what she does under the sweeps. (set the topsails; steer ${steer})`;
   if (off) return `She wants to go to the ${off.toward}, sir. I'd steer ${steer} ${off.by === "both" ? "till the lights come opposite" : `till ${off.by === "boat" ? "her light bears" : "the light on the rock bears"} ${lightBears(world, off.by)}`}.`;
   return `I'd steer ${steer}, sir${l ? `, and keep ${l.by === "both" ? "the two lights opposite" : `${l.by === "boat" ? "her light" : "the light on the rock"} bearing ${lightBears(world, l.by)}`}` : ""}${under ? ". She'd be safer under the sweeps: with sail on her she'll lie no higher than this if she's set to leeward" : ""}.`;

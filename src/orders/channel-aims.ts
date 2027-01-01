@@ -14,7 +14,7 @@ import { ENTRY_ANGLE, entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
 import { aimAbout, ANCHORS } from "./kept.ts";
-import { hisLine, LINE, lineFirst } from "./to-the-line.ts";
+import { hisLine, LINE, lineFirst, sailForOut } from "./to-the-line.ts";
 import { boatName } from "./boats.ts";
 import { tackleOf } from "./anchors.ts";
 import { atFerry, ferryLeft, JOLLY, LAUNCH, shuttles, soldiersGone, soldiersOf, tooShoalFor } from "./ferry.ts";
@@ -156,21 +156,22 @@ export function standingOff(world: World, order: string): boolean {
 
 /** Under way in the channel with water on the bar: pulled up to the line, and the topsails set there. Null when the sweeps alone are to take her out. */
 function sailOut(world: World, sweeps: ReturnType<typeof sweepsServe>, out: string, shuts: string): LevelStep | null {
+  const plain = sailForOut(world) !== "topsails", sails = plain ? "all plain sail" : "the topsails", set = `set ${sails}`;
   if (aimAbout(world, LINE)?.then?.length) return { aim: `The master is pulling her up to the line, and will make sail there: then ${out}, before the bar shuts at ${shuts}.` };
   // Pulling her up by the captain's order, no sail waiting: he was asked for that again, and then for the topsails there and then. They are for the line, as the master has it; and they must be
   // spoken of now, for in the dark nobody can say where she lies once she has left the pool, and under the sweeps alone the ebb has her on the sand (measured, T277).
   if (aimAbout(world, LINE)) return {
-    aim: `The master is pulling her up to the line. Have the topsails set when she is there: then ${out}, before the bar shuts at ${shuts}.`,
-    remind: "The master's pulling her up to the line, sir, and she'll want her topsails there: she's slow under the sweeps, and the tide won't wait. Shall he set them as soon as she's up to it? (set the topsails)",
+    aim: `The master is pulling her up to the line. Have ${sails} set when she is there: then ${out}, before the bar shuts at ${shuts}.`,
+    remind: `The master's pulling her up to the line, sir, and she'll want ${plain ? sails : "her topsails"} there: she's slow under the sweeps, and the tide won't wait. Shall he set ${plain ? "it" : "them"} as soon as she's up to it? (${set})`,
   };
   // One counsel, and it is the master's: he would have her up to the line first, and the first lieutenant asked for the topsails there and then (a newcomer's play, 2026-12-28).
   if (sailServes(world, sweeps) && (hisLine(world) || lineFirst(world))) return {
-    aim: `Have the master pull her up to the line under the sweeps, and the topsails set there: then ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
-    remind: `There's no room for her to pay off in where she lies, sir: the master would have her pulled up to the line with the sweeps, and the topsails set there. There's water on the bar till ${shuts}, and none after it. Shall he? (pull her up to the line; set the topsails)`,
+    aim: `Have the master pull her up to the line under the sweeps, and ${sails} set there: then ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
+    remind: `There's no room for her to pay off in where she lies, sir: the master would have her pulled up to the line with the sweeps, and ${sails} set there. There's water on the bar till ${shuts}, and none after it. Shall he? (pull her up to the line; ${set})`,
   };
   if (sailServes(world, sweeps)) return {
-    aim: `Set the topsails, and take her out by the channel, ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
-    remind: `She's slow under the sweeps, sir, and she'll lie the channel under her topsails: there's water on the bar till ${shuts}, and none after it. Shall I set them?${toDo(["set the topsails", ...outOrders(world, sweeps)])}`,
+    aim: `Set ${sails}, and take her out by the channel, ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
+    remind: `She's slow under the sweeps, sir, and ${plain ? "with the wind so far ahead she wants all plain sail on her to hold her head up" : "she'll lie the channel under her topsails"}: there's water on the bar till ${shuts}, and none after it. Shall I set ${plain ? "it" : "them"}?${toDo([set, ...outOrders(world, sweeps)])}`,
   };
   return null;
 }

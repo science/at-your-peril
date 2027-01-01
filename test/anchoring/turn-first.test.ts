@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { aimAbout, ANCHORS } from "../../src/orders/kept.ts";
-import { noRoom, turnTo } from "../../src/orders/turn-first.ts";
+import { noRoom, turningToWeigh, turnTo } from "../../src/orders/turn-first.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { aimsInHand } from "../../src/present/aims-in-hand.ts";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
@@ -212,6 +212,15 @@ describe("in the pilot's pool", () => {
     const p = pool(); p.say("wait 1"); headToWind(p.w);
     expect(p.say("weigh anchor")).toMatch(/the sand .* Shall I get the sweeps out, and turn her head to north by west before I weigh\?/);
   }, 60_000);
+  it("the very course that he asks of, ordered over his question, is a yes to it; and nobody asks whether to weigh while he is at it (a night played on staging, 2026-12-31)", () => {
+    for (const wait of ["", "wait 1"]) {
+      const p = pool(); headToWind(p.w);
+      expect(p.say("weigh anchor")).toMatch(/turn her head to north by west/); if (wait) p.say(wait);
+      const said = p.say("steer north by west"); expect(said).not.toMatch(/Shall I get the sweeps out/); expect(said).toMatch(/weigh as soon as she's round/);
+      expect(turningToWeigh(p.w)).toBeTruthy(); expect(p.w.officers.inquiry).toBeNull();
+    }
+  });
+
   it("told no to his offer to turn her out, he does not ask it again when she weighs", () => {
     const p = pool(); let said = "";
     // While she lies there he leaves her head alone (the user, 2026-12-31): he asks as she is to weigh.

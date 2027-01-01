@@ -592,7 +592,9 @@ Let go near the edge of the pool, she lies clear while her head is to the wind. 
 The master tells you so once, with the water that is under her stern and the earliest hour she may touch, and offers what serves: to weigh, pull her a hundred yards or so down the channel with the sweeps, and let go again.
 Say yes, or `shift her berth`. It takes about a quarter of an hour, and the boats have that much farther to pull. Heaving in the cable does not serve: the anchor comes home. If she lies well where she is, he says so.
 "The line" is the middle of the channel, where the white rock and the mill stand one behind the other. With no way on her she slides to leeward, eastward with the wind in the west, while her sails fill.
-Lying on the line, or to windward of it, she has room for that: order the sail and north by west, and go. Lying well to the east of it with the anchor up, she may slide on to the sand.
+Lying on the line, or to windward of it, she commonly has room for that: order the sail and north by west, and go. Lying well to the east of it with the anchor up, she may slide on to the sand.
+How far she slides goes by the wind and the sail. The topsails alone serve with the wind about west by south. With the wind nearer ahead, at west or west by north, they let her head fall off, and she needs all plain sail
+to hold it up. The master says so if you order the topsails then, and asks whether to set all plain sail instead. Say yes, or no to have it as you ordered.
 The master asks, if you order sail there, whether he shall pull her up to the line with the sweeps first, and says how many yards off it she is. `pull her up to the line` asks for it yourself. When she is
 there he steers down the channel, and sets whatever sail you have ordered meanwhile. That is his advice and no more: give the sail order again, or say `now`, and he sets it at once, wherever she lies.
 A course you order while he is at it is steered at once. If it will not bring her up to the line he sets the sail with it, and says so.

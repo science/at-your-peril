@@ -1949,6 +1949,7 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
   how do the lights stand?      hers bears north by west on the line; if to one side, go that way
 "Shift her berth" there: weighed, pulled farther from the bank by the sweeps, and let go again.
 "Turn her head out" by the sweeps, weigh, "pull her up to the line", then topsails ("now": at once).
+With the wind near ahead, all plain sail holds her head up where the topsails alone do not.
 
 A tide across the line carries her off it. Point her up into the tide until the marks stay in one.
 If the master offers the nearest course that she can lie, say yes. Go in at three or four knots.
