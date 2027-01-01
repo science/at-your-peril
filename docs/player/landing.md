@@ -584,15 +584,18 @@ the sail in, and the sweeps out to turn her head down the channel. Or `round her
 `heave to` with only a staysail set carries her on for five minutes, and there is a bank beyond the pool: the master warns you.
 
 **At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
-not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes, or "turn her head out" before he asks: it
-takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground. While she rides to her cable the sweeps may
+not the way out. Leave her so while the boats are at work: turned, she has to be held there by the men at the sweeps. When you order the anchor
+up, the master offers to get the sweeps out and turn her head to north by west first. Say yes. It takes ten minutes or more, so give the order that much
+sooner: she must be pointing down the channel when the anchor leaves the ground. "Turn her head out" does it at any time. While she rides to her cable the sweeps may
 bring her head no nearer than two or three points from it. The master says so, and she comes round the rest of the way as the anchor comes up.
 Let go near the edge of the pool, she lies clear while her head is to the wind. With her head turned out her stern lies up toward the bank, and as the tide goes it may take the ground.
 The master tells you so once, with the water that is under her stern and the earliest hour she may touch, and offers what serves: to weigh, pull her a hundred yards or so down the channel with the sweeps, and let go again.
 Say yes, or `shift her berth`. It takes about a quarter of an hour, and the boats have that much farther to pull. Heaving in the cable does not serve: the anchor comes home. If she lies well where she is, he says so.
-Lying to the east of the line with the anchor up, she may fall off on to the sand while the sails fill. `pull her up to the line` has her swept up to
-it first; the master asks for it himself if you order sail there. When she is on the line he steers down the channel under the sweeps, and sets
-whatever sail you have ordered meanwhile. That is his advice and no more: give the sail order again, or say `now`, and he sets it at once, wherever she lies.
+"The line" is the middle of the channel, where the white rock and the mill stand one behind the other. With no way on her she slides to leeward, eastward with the wind in the west, while her sails fill.
+Lying on the line, or to windward of it, she has room for that: order the sail and north by west, and go. Lying well to the east of it with the anchor up, she may slide on to the sand.
+The master asks, if you order sail there, whether he shall pull her up to the line with the sweeps first, and says how many yards off it she is. `pull her up to the line` asks for it yourself. When she is
+there he steers down the channel, and sets whatever sail you have ordered meanwhile. That is his advice and no more: give the sail order again, or say `now`, and he sets it at once, wherever she lies.
+A course you order while he is at it is steered at once. If it will not bring her up to the line he sets the sail with it, and says so.
 While you wait for the friends' light the first lieutenant asks once: "We'll want the cutter and the jolly boat once their light's seen, sir, and they're at the davits yet. Shall I hoist them
 out now, and have them lie ready?" Say yes, and in seven minutes the jolly boat lies astern on her painter and the cutter alongside. The cutter can then take the
 passengers in as soon as the light is answered, and the jolly boat, when you send her, is away in two minutes and not four. Say no, and he does not ask again. "Hoist out both boats" is the same as the yes, whenever

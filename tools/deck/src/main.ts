@@ -37,7 +37,7 @@ import type { BookFrame } from "../../../src/learn/types.ts";
 import { byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import { createShow, didWords, ourSignalAt, slateOf } from "./night-signals.ts";
 import { glow, NightShow } from "./night3d.ts";
-import { alertParts, compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderRefusal, ladderWords, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
+import { alertParts, compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderRefusal, ladderWords, markName, mastheadMark, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ByAccount } from "../../../src/present/by-account.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
@@ -1671,7 +1671,7 @@ function drawRibbon(f: PovFrame): void {
   for (const r of f.reported) {
     const x = xOf(r.bearing);
     g.beginPath(); g.moveTo(x - 5, 0); g.lineTo(x + 5, 0); g.lineTo(x, 9); g.fill();
-    g.fillText(`masthead: ${markName(r)}, ${minutes(r.ago)} ago`, x, h - 2);
+    g.fillText(mastheadMark(r), x, h - 2);
   }
 }
 

@@ -43,7 +43,7 @@ export function inPool(t = at(16, 15)): { s: Session; w: World } {
   for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
   me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 };
   w.t = t; delete w.reckoned; delete w.channel!.planning;
-  w.officers.silenced.push("turn-her-out", "sweeps-tiring", "lights-showing", "boats-ready", "seats-offered", "jolly-offered", "launch-offered");
+  w.officers.silenced.push("sweeps-tiring", "lights-showing", "boats-ready", "seats-offered", "jolly-offered", "launch-offered");
   const s = sessionOf(w);
   say(s, "let go the anchor");
   return { s, w };

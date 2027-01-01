@@ -5,6 +5,8 @@
  * drives to leeward dragging it; then she falls off, to whichever side the wind takes her head, and gathers way. With shoal water
  * inside the ground she covers meanwhile (`noRoom`), the master offers to turn her with the sweeps before the anchor is off the bottom.
  *
+ * - **In the pilot's pool** he asks it of a ship whose head is not toward the way out, however the wind is: then, and not while she lies there. Turned sooner, she would have to be
+ *   held there by the men at the sweeps ("what good does it do except tire the men out"; the user, 2026-12-31).
  * - **Asked** (`asksToTurn`) of the order that weighs her, before the capstan is manned; once for each time she anchors.
  * - **Yes** (`turnThenWeigh`): the sweeps are got out, the course goes to the helm, and the cable is hove in to `HOVE_SHORT` times
  *   the depth, at which the anchor still holds. The weighing is an aim in hand (kept.ts, "weigh"), seen done here (`weighAim`).
@@ -20,7 +22,7 @@ import { CABLE, toKnots } from "../core/units.ts";
 import { chartDangers, chartSays, coastPoint, depthAt, tideHeight } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
 import { freeIn, HAWSE_HEIGHT, HEAVE_RATE, heaveTo, tackleOf, weigh, type AnchorState } from "./anchors.ts";
-import { wayOut, weighedEarly } from "./channel.ts";
+import { headOrderedOut, TO_TURN, wayOut, weighedEarly } from "./channel.ts";
 import { ofKind } from "./findings.ts";
 import { aimAbout, ANCHORS, dropAim, keepAim, type KeptAim } from "./kept.ts";
 import { lies } from "./lay-back.ts";
@@ -123,32 +125,29 @@ export function turnTo(world: World, v: Vessel, a: AnchorState, wanted?: number)
   return all.sort((p, q) => q.run - p.run || turn(p.h) - turn(q.h))[0]?.h ?? null;
 }
 
-/** He has put the same question in the pilot's pool (channel.ts, `turnChecks`), or it stands now. */
-const askedInThePool = (world: World): boolean =>
-  world.officers.inquiry?.kind === "turn-her-out" || Object.values(world.officers.memory).some((r) => r.kind === "turn-her-out");
-
 /** What he would ask of an order that weighs her, or null. */
 function offer(world: World, v: Vessel, orders: OrderSpec[]): { heading: number; facts: Record<string, string> } | null {
   const o = world.officers, down = holding(v), helm = v.crew.helm.order, kn = toKnots(world.wind.meanSpeed), close = v.crew.weatherliness.closeHauledTwa;
   if (!o.enabled || world.forecast || o.silenced.includes("turn-first") || v.turnAsked || !v.cls.sweeps || v.ship.aground || !down.length) return null;
-  if (askedInThePool(world) || down.some((a) => a.work?.kind === "slip" || (a.work?.kind === "heave" && a.work.weigh))) return null;
+  if (down.some((a) => a.work?.kind === "slip" || (a.work?.kind === "heave" && a.work.weigh))) return null;
   // A boat not back to her in the channel: the pilot speaks, and would have her wait at anchor (anchor-deck.ts).
   if (weighedEarly(world)) return null;
   // One anchor named of two: the other holds her yet.
   const first = orders[0], named = first?.kind === "anchor" ? first.deck.anchor : undefined;
   if (named && down.some((a) => a.id !== named)) return null;
   if (kn < NO_WIND || kn > TOO_MUCH_WIND || sweepsPush(v, 0, world.sea.waveHeight, v.sweeps ? world.t : undefined) <= 0) return null;
-  // Her sails would draw as she lies; or she is being turned already.
-  if (lies(world, v) !== "wind" && offWind(world, v.ship.heading) >= close) return null;
-  if (sweepsOut(v) && helm.kind === "course" && offWind(world, helm.heading) >= close) return null;
-  const pool = wayOut(world) !== null, near = noRoom(world, v, down[0]!);
+  // In the pilot's pool: her head is toward the way out, or ordered there. Elsewhere: her sails would draw as she lies; or she is being turned already.
+  const way = wayOut(world), pool = way !== null, wrong = pool && Math.abs(norm180(v.ship.heading - way)) > TO_TURN;
+  if (pool ? !wrong || headOrderedOut(world) : lies(world, v) !== "wind" && offWind(world, v.ship.heading) >= close) return null;
+  if (!pool && sweepsOut(v) && helm.kind === "course" && offWind(world, helm.heading) >= close) return null;
+  const near = noRoom(world, v, down[0]!);
   if (!pool && !near) return null;
   const heading = turnTo(world, v, down[0]!, wantedBy(world, v, orders));
   if (heading === null) return null;
   return {
     heading, facts: {
       heading: String(heading), ...(sweepsOut(v) ? { out: "yes" } : {}),
-      ...(pool ? { what: "sand" } : { what: near!.what, bearing: String(near!.bearing), distance: String(Math.round(near!.distance)) }),
+      ...(pool ? { what: "sand", ...(offWind(world, v.ship.heading) >= close ? { head: String(v.ship.heading) } : {}) } : { what: near!.what, bearing: String(near!.bearing), distance: String(Math.round(near!.distance)) }),
     },
   };
 }

@@ -7,7 +7,7 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { ENTRY_BEARINGS, byTheLine, onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { layOffEntry } from "../../src/orders/channel-entry.ts";
-import { channelChecks, barWater, channelStage, paceChecks, turnChecks } from "../../src/orders/channel.ts";
+import { channelChecks, barWater, channelStage, paceChecks } from "../../src/orders/channel.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
 import { levelStep } from "../../src/orders/level-orders.ts";
@@ -228,23 +228,24 @@ describe("the master's advice at anchor in the pool (PC6)", () => {
   const heard = (s: Session, re: RegExp, minutes = 25) => { let all = ""; for (let i = 0; i < minutes && !re.test(all); i++) all += `\n${say(s, "wait 1")}`; return all; };
   const off = (s: Session) => Math.abs(norm180(ours(s.clock.world).ship.heading - 348.75));
 
-  it("offers to turn her head out by the sweeps, and one yes gets them out and turns her", () => {
-    const s = anchored(), said = heard(s, /turn her/);
-    expect(said).toMatch(/Penhallow \(Master\): .*sweeps.*north by west.*\?/);
-    expect(say(s, "yes")).toMatch(/[Ss]weeps.*north by west/s);
-    say(s, "wait 20");
-    expect(off(s)).toBeLessThan(45);
-    expect(ours(s.clock.world).crew.moored).toBeTruthy();
+  it("he leaves her head as it lies while the boats are at work: turned now, she would have to be held there by the men at the sweeps (the user, 2026-12-31)", () => {
+    const s = anchored(), said = heard(s, /turn her head|wrong way/, 50);
+    expect(said).not.toMatch(/turn her head|wrong way/);
   }, 60_000);
 
-  it("offers the turn alone when the sweeps are out already, and nothing once she is ordered round", () => {
-    const s = anchored();
-    say(s, "wait 1"); say(s, "out sweeps"); say(s, "wait 5");
-    // Lying to the wind with them out: he offers the turn, and not the sweeps again.
-    const w = s.clock.world; ours(w).ship.heading = 258; ours(w).crew.helm.order = { kind: "wind", twa: 68 };
-    expect(turnChecks(w)[0]).toMatchObject({ kind: "turn-her-out", matter: "manned", proposal: { kind: "steer", heading: 348.75 } });
-    say(s, "steer north by west");
-    expect(turnChecks(w)).toEqual([]);
+  it("ordered to weigh, he asks to turn her first; and one yes gets the sweeps out, turns her and weighs", () => {
+    const s = anchored(); say(s, "wait 5");
+    const asked = say(s, "weigh anchor");
+    expect(asked).toMatch(/Penhallow \(Master\): She lies head to wind, sir, and the sand is close on either hand: .*sweeps out, and turn her head to north by west before I weigh\?/);
+    say(s, "yes"); for (let i = 0; i < 30 && ours(s.clock.world).crew.moored; i++) say(s, "wait 1");
+    expect(ours(s.clock.world).crew.moored).toBeFalsy(); expect(off(s)).toBeLessThan(45);
+  }, 60_000);
+
+  it("lying to the tide with her head the wrong way he asks it too, though her sails would draw; and not when she is ordered round, or points out", () => {
+    const asked = (heading: number, first?: string) => { const s = anchored(); say(s, "wait 1"); if (first) { say(s, "out sweeps"); say(s, "wait 5"); say(s, first); } ours(s.clock.world).ship.heading = heading; return say(s, "weigh anchor"); };
+    expect(asked(180)).toMatch(/Penhallow \(Master\): She lies with her head to the south, sir, the wrong way for going out, and the sand is close on either hand: .*Shall I/);
+    expect(asked(340)).not.toMatch(/Shall I (?:get the sweeps out, and )?turn her head/);
+    expect(asked(180, "steer north by west")).not.toMatch(/Shall I (?:get the sweeps out, and )?turn her head/);
   }, 60_000);
 
   it("the aim tells what is left of the tide", () => {

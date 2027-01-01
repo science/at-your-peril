@@ -25,7 +25,7 @@ function inPool(t = at(16, 0)): { s: Session; w: World } {
   for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
   me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 };
   w.t = t; delete w.reckoned; delete w.channel!.planning;
-  w.officers.silenced.push("turn-her-out", "sweeps-tiring", "lights-showing");
+  w.officers.silenced.push("sweeps-tiring", "lights-showing");
   const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
   say(s, "let go the anchor");
   return { s, w };

@@ -155,7 +155,7 @@ const FRAMES: Frame[] = [
   {
     verb: "steer",
     phrases: ["", "steer", "course", "make your course", "set a course of", "set a course", "come to", "hold on", "bring her round to",
-      "bring her to", "lay her on", "lay her", "head to course", "head", "make it", "set course", "set course to", "set a course to",
+      "bring her to", "lay her on", "lay her", "head to course", "head", "head up to", "head up to the", "head her up to", "head her up to the", "bring her up to the", "put her to head", "put the helm down and put her to head", "bring her up to", "make it", "set course", "set course to", "set a course to",
       "steer a course", "steer a course of", "steer course", "make course", "make a course of", "make her course"],
     read: course("What course, sir?"),
   },

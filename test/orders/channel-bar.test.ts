@@ -71,7 +71,7 @@ describe("hoist out both boats", () => {
     Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
     for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
     me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 };
-    w.t = at(16); delete w.reckoned; delete w.channel!.planning; w.officers.silenced.push("turn-her-out", "sweeps-tiring", "lights-showing");
+    w.t = at(16); delete w.reckoned; delete w.channel!.planning; w.officers.silenced.push("sweeps-tiring", "lights-showing");
     const s = session(w); say(s, "let go the anchor"); for (let i = 0; i < 6; i++) say(s, "wait 1");
     return s;
   }

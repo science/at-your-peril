@@ -197,7 +197,7 @@ describe("her broadside turned to the field-piece (the user, 2026-12-30)", () =>
     expect(sweepsState(turned.w, me)).toBe("in"); expect(me.parties?.find((p) => p.id === "sweeps")?.from ?? {}).toEqual({});
     // Nor does the master ask at once to have her head turned out again.
     expect(offers(turned.said)).toBe(1);
-    expect(turned.said.slice(turned.said.search(/Ashby.*broadside.*Shall I/), turned.said.indexOf("There'll be water on the bar"))).not.toMatch(/Penhallow.*wrong way for going out/);
+    expect(turned.said.slice(turned.said.search(/Ashby.*broadside.*Shall I/), turned.said.indexOf("There'll be water on the bar"))).not.toMatch(/Penhallow.*(?:wrong way for going out|turn her head to north by west)/);
     expect(turned.hits).toBeLessThan(lay.hits); expect(fieldPiece(turned.w)!.down).toBeGreaterThan(0);
   }, 120_000);
 

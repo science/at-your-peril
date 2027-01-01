@@ -7,7 +7,7 @@
  * anchor; anything that takes her elsewhere, before.
  *
  * After each of the separate orders, when the next is plainly wanted, he asks: here, sail left on her at her anchor (`sailAtAnchorChecks`); her head turned out,
- * channel.ts (`turnChecks`); letting go when she is rounded up, round-up.ts (`letGoChecks`).
+ * as she is weighed, turn-first.ts; letting go when she is rounded up, round-up.ts (`letGoChecks`).
  */
 import { depthAt } from "../coast/coast.ts";
 import { norm180 } from "../core/angles.ts";

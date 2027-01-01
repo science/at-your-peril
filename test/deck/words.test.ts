@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { alertParts, clockLine, compassPoint, ladderOrder, ladderRefusal, ladderWords, markName, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
+import { alertParts, clockLine, compassPoint, ladderOrder, ladderRefusal, ladderWords, markName, mastheadMark, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { alertLine, byUrgency, type Alert } from "../../src/present/alerts.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
+
+describe("what the masthead has in sight and the deck has not, on the ribbon", () => {
+  it("says that he sees her now, and when he first did", () => {
+    expect(mastheadMark({ name: "a brig", ago: 20 })).toBe("in sight from the masthead: A brig, just seen");
+    expect(mastheadMark({ name: "a brig", tag: "B", ago: 400 })).toBe("in sight from the masthead: B, a brig, first seen 6 min ago");
+  });
+});
 
 describe("the deck page's words (the-captains-view.md, CV9)", () => {
   it("names the compass points, by the point", () => {

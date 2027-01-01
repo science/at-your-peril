@@ -70,8 +70,9 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   her anchor, with no yard to back. With shoal water close inside the turn he stands on till there is room, and says how far. When her
   way is off he says how her head lies, and asks whether to let go. She does not lie so for long: with nothing ordered she falls off or
   goes astern, and he says so. With under a knot on her the helm will not bring her up. `round her up, then let go the anchor` is
-  both at once. A course straight into the wind ("steer west" with the wind west) is still refused, and he names this order in case it
-  is what you meant; going in to an anchorage he names it for a course close to the wind too. Told to come to an anchor with no topsails set to back, he brings her to in this way himself.
+  both at once. With the sail off her or coming off (`bare poles`) and a knot of way, a course into the wind ("west" with the wind
+  west) is steered as you give it, and her head comes up to it. Under sail he says once that she will not lie it, and names this order in case it
+  is what you meant; order the course again and it is steered. Told to come to an anchor with no topsails set to back, he brings her to in this way himself.
 - `moor her with her head out` (or `anchor and turn her head out`, `moor her with her head to the north`): all of it by one order. He brings her
   to, lets go, has the sail in and the sweeps out, and they turn her head and hold it there; he says when it is done, or how near they can
   bring it. "Out" is the way out of the pilot's channel; anywhere else he asks which way, so name a point of the compass. Her cable
@@ -79,8 +80,8 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   farther round as the cable is hove in. `turn her head to north`, at anchor with the sweeps out, is told of in the same way. In a wind of
   twelve knots the sweeps cannot bring her head far from it. `belay the anchor`, `in sweeps` or another course stops it where it is.
   A ship with no sweeps is offered a spring instead.
-- By separate orders the officers offer the next thing, once: her way off, to let go; at anchor with sail set, to take it in; in the
-  pool with her head the wrong way, to get the sweeps out and turn it.
+- By separate orders the officers offer the next thing, once: her way off, to let go; at anchor with sail set, to take it in. In the pool
+  with her head the wrong way, he offers to turn it with the sweeps when you order the anchor up, and not before.
 - `heave to` close to shoal water: he obeys, and if she will carry on to it he says so once. "She'll carry her way two cables yet, and
   there's the sand two cables ahead. The anchor would hold her."
 

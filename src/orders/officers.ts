@@ -82,8 +82,8 @@ import { outsideChecks } from "./channel-lie-outside.ts";
 import { setChecks, standOffOrders } from "./channel-set.ts";
 import { questionLine } from "./to-the-line.ts";
 import { broadsideChecks } from "./field-broadside.ts";
-import { byTheSands, noRoomToLieTo, paceChecks, turnChecks } from "./channel.ts";
-import { letGoChecks, upInTheWind } from "./round-up.ts";
+import { byTheSands, noRoomToLieTo, paceChecks, sailsSet } from "./channel.ts";
+import { letGoChecks, upInTheWind, WAY_TO_COME_UP } from "./round-up.ts";
 import { questionRowing } from "./sweeps-moves.ts";
 import { mooring, sailAtAnchorChecks } from "./moor.ts";
 import { waypointChecks } from "./waypoints.ts";
@@ -282,6 +282,8 @@ export interface Officers {
   unsure?: { doubt: number; level: number; /** The order he sounds in under, told yes (its id). */ sounding?: number };
   /** She was hove to by an order given since the level began, and lies so yet (T178 part 3, the master's offer to anchor). */
   hoveByOrder?: true;
+  /** The course inside the wind that the master last questioned, and when. */
+  notLain?: { course: number; at: number };
   /** Since when she has lain hove to, the manoeuvre done (anchor-watch.ts). */
   layToAt?: number;
   /** What he last made of the chart about her as a place to wait (anchor-watch.ts, every WAIT_LOOK): the land near, and open to the sea. */
@@ -539,7 +541,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast || upInTheWind(ours(world)) ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...(upInTheWind(ours(world)) ? [] : ironsChecks(world)), ...boatChecks(world), ...surfChecks(world), ...goneChecks(world), ...answerChecks(world), ...lightsChecks(world),
-    ...(mooring(world) ? [] : turnChecks(world)), ...sternChecks(world), ...broadsideChecks(world), ...letGoChecks(world), ...sailAtAnchorChecks(world), ...paceChecks(world), ...waypointChecks(world), ...courseAgainChecks(world), ...guideChecks(world), ...boatsReadyChecks(world), ...launchChecks(world), ...seatsChecks(world), ...fourNextChecks(world), ...sandChecks(world), ...outsideChecks(world), ...setChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast || upInTheWind(ours(world)) ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...sternChecks(world), ...broadsideChecks(world), ...letGoChecks(world), ...sailAtAnchorChecks(world), ...paceChecks(world), ...waypointChecks(world), ...courseAgainChecks(world), ...guideChecks(world), ...boatsReadyChecks(world), ...launchChecks(world), ...seatsChecks(world), ...fourNextChecks(world), ...sandChecks(world), ...outsideChecks(world), ...setChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast || upInTheWind(ours(world)) ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !hisAffair(world, f.kind)) // her berth being shifted
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
@@ -822,9 +824,27 @@ function questionAtAnchor(world: World, first: OrderSpec, specs: OrderSpec[]): G
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 
+/** So long after he questioned a course (s), the same ordered again is the captain's answer to him. */
+const SAID_AGAIN = 300;
+/** The course he has lately questioned, or has taken for the nearest she will lie, ordered again. */
+function orderedAgain(world: World, heading: number): boolean {
+  const q = world.officers.notLain, now = ours(world).order, taken = now?.status === "active" && now.spec.kind === "full-and-by" ? now.spec.wanted : undefined;
+  return [q && world.t - q.at <= SAID_AGAIN ? q.course : undefined, taken].some((c) => c !== undefined && Math.abs(norm180(c - heading)) < 1);
+}
+/** Her sail is off her, or coming off at the captain's word, and she has way enough to be steered up to a course inside the wind. */
+export function headsUp(world: World, heading: number): boolean {
+  const v = ours(world), sail = v.sailOrder?.spec, off = Math.abs(norm180(meanWindDir(world) - heading));
+  return off < couldLie(v) && (!sailsSet(v) || (sail?.kind === "make-sail" && sail.preset === "bare poles")) && v.ship.u >= WAY_TO_COME_UP && !v.ship.aground && !v.crew.moored && !underSweeps(v);
+}
+/** A course inside the wind, steered under sail or with what way she has: her way will be off her there. */
+export function insideTheWind(world: World, heading: number): boolean {
+  const v = ours(world);
+  return !underSweeps(v) && !v.crew.moored && !v.ship.aground && Math.abs(norm180(meanWindDir(world) - heading)) < couldLie(v);
+}
+
 /**
  * A course ordered inside the closest she will lie (under-way.md, U4): the master names the nearest she
- * will go and offers it, full and by on that tack. Yes gives that; any other answer steers the course
+ * will go and offers it, full and by on that tack. Yes gives that; any other answer, or the same course again, steers the course
  * as ordered, and he does not ask again of it. Judged in the mean wind.
  */
 function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" }>, specs: OrderSpec[]): GameEvent | null {
@@ -835,12 +855,15 @@ function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" 
   const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
   const off = norm180(wind - first.heading);
   if (Math.abs(off) >= couldLie(v)) return null; // one she could lie he steers, with a warning if her sail asks for more (fuller.ts)
+  // With the way she has on her, and no sail to lie by, he means her head to go there. And ordered again over the question, he has heard the master, and means it (the user, 2026-12-31: "west", three times, and three times refused).
+  if (headsUp(world, first.heading) || orderedAgain(world, first.heading)) return null;
   const side = off > 0 || (off === 0 && norm180(wind - v.ship.heading) >= 0) ? 1 : -1;
   const tack = side > 0 ? "starboard" : "larboard";
   const facts = { course: String(first.heading), nearest: String(norm360(wind - side * close)), tack, ahead: Math.abs(off) < POINT ? "yes" : "no" };
   // The distance he gave is kept, full and by (T266); an offing is the master's own, on the course he chose for it.
   const proposal: OrderSpec = { kind: "full-and-by", tack, ...(first.distanceNm !== undefined && !first.seaward ? { distanceNm: first.distanceNm } : {}) };
   const his = ofKind("cannot-lie");
+  o.notLain = { course: first.heading, at: world.t };
   o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), orders: [{ ...first, regardless: true }, ...specs.slice(1)] };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
@@ -862,6 +885,7 @@ export function takeNearest(world: World, specs: OrderSpec[]): OrderSpec[] {
   const point = (deg: number) => Math.round(norm360(deg) / POINT) % 32;
   const same = point(first.heading) === point(wind - side * close), now = norm180(wind - v.ship.heading);
   if (!same && !(byTheSands(world) && Math.sign(now) === side)) return specs;
+  if (headsUp(world, first.heading) || (!same && orderedAgain(world, first.heading))) return specs;
   return [{ kind: "full-and-by", tack: side > 0 ? "starboard" : "larboard", nearest: norm360(wind - side * close), ...(same ? {} : { wanted: first.heading }), ...(first.distanceNm !== undefined ? { distanceNm: first.distanceNm } : {}) }, ...specs.slice(1)];
 }
 

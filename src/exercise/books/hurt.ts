@@ -21,7 +21,7 @@ const TREES: readonly Line[] = [{ words: `"There were men under the trees, sir, 
 
 export const hurt: Book = {
   id: "hurt", title: "From the beach to Jersey", place: "The {ship}, at sea, the 28th and 29th of November 1796", enter: "Go on deck", leave: "Go on",
-  opens: "wounded-boat", with: "second-lieutenant", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby", cutter: "Mr Lisle", aboard: "a hundred and forty-three" },
+  opens: "wounded-deck", with: "second-lieutenant", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby", cutter: "Mr Lisle", aboard: "a hundred and forty-three" },
   called: { ashby: { post: "first-lieutenant" }, cutter: { event: "at-gorey", fact: "cutter" }, aboard: { event: "at-gorey", fact: "aboard" } },
   gallery: {},
   facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], crowded: ["yes", "no"], launch: ["no", "yes"], died: ["yes", "no"], fetched: ["yes", "no"], refused: ["no", "yes"] },

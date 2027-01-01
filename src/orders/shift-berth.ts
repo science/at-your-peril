@@ -134,7 +134,7 @@ export function shiftBerth(world: World): Shifted {
 export const shifting = (world: World): KeptAim | undefined => { const a = aimAbout(world, ANCHORS); return a?.want === "shift" ? a : undefined; };
 
 /** What the pilot and the master say of a ship on her way in, or of where to let go: she is the master's just now, and he knows where he is going. */
-const HIS_AFFAIR = new Set<FindingKind>(["pool-near", "short-of-pool", "near-entry", "coming-in-one", "off-the-line", "channel-pace", "turn-her-out", "losing-water", "let-go-here"]);
+const HIS_AFFAIR = new Set<FindingKind>(["pool-near", "short-of-pool", "near-entry", "coming-in-one", "off-the-line", "channel-pace", "losing-water", "let-go-here"]);
 /** The pilot looks only every few seconds (pilotage.ts), and what he last saw stands till then: it is not to be said just after the anchor is gone. */
 const JUST_GONE = 30;
 export const hisAffair = (world: World, kind: FindingKind): boolean => HIS_AFFAIR.has(kind) && (!!shifting(world) || tackleOf(ours(world)).some((a) => a.where === "down" && a.letGoAt !== undefined && world.t - a.letGoAt < JUST_GONE));

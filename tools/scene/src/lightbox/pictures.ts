@@ -16,3 +16,15 @@ export function picks(f: Pictured, o: { same: boolean; begun: boolean; here: rea
   return { answer: f.answer?.shows ? named(f.answer.shows) : STAYS,
     lines: f.lines.map((l, i) => (l.shows ? named(l.shows) : i === 0 && o.begun && !f.end && !(answered && o.same) ? general : STAYS)) };
 }
+
+/**
+ * The picture a scene opens on, under its title, and what goes up after it: the one that its first words (or the answer he had last, come back to in the middle) are told over, which is not put up again. Null: none of its own, and it is the book's.
+ * It opened on the book's, always, and where the first words had another, the book's was gone in a moment (the user, 2026-12-31, of the return to Jersey).
+ */
+export function opening(up: { answer: Up; lines: Up[] }, answered: boolean): { first: string | null; up: { answer: Up; lines: Up[] } } {
+  const first = (answered ? up.answer : up.lines[0])?.([]) ?? null;
+  return { first, up: first === null ? up : answered ? { ...up, answer: STAYS } : { ...up, lines: up.lines.map((u, i) => (i ? u : STAYS)) } };
+}
+
+/** A stand-in for a picture not painted yet, with words on it for the painter (tools/scene/cards.py): known by its size. */
+export const isCard = (w: number, h: number): boolean => w === 1600 && h === 900;

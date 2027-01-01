@@ -30,7 +30,6 @@ import { draughtOf } from "./lighten.ts";
 import type { Sights } from "./marks.ts";
 import type { ShutNight } from "./shut-in.ts";
 import type { SandVerdict } from "./channel-sand.ts";
-import { heldForGuns } from "./field-broadside.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
@@ -284,41 +283,11 @@ export function knownGround(world: World, kind: FindingKind): boolean {
 }
 
 /** Her head this far (deg) from the way out at her anchor, she is to be turned; the sweeps hold her within three points of it. ESTIMATE. */
-const TO_TURN = 45;
-/** He lets her finish swinging to her anchor before he speaks of it (s). ESTIMATE. */
-const SWUNG = 180;
-
-/** She drifts so far (m) as she is turned, and is to have so much water under her (m). ESTIMATES, the first from the nights measured. */
-const TURN_DRIFTS = 20, TURN_WANTS = 0.3;
-/** Water enough all round her, as far as her stern and her head reach, by the lead from a boat. */
-function roomToTurn(world: World): boolean {
-  const v = ours(world), r = v.cls.hull.lwl / 2 + TURN_DRIFTS, wants = draughtOf(v) + TURN_WANTS;
-  return Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).every((a) => depthAt(world, { x: v.ship.x + r * Maths.sin(a), y: v.ship.y + r * Maths.cos(a) }) >= wants);
-}
-
+export const TO_TURN = 45;
 /** The sweeps manned, and her head ordered to the way out. */
 export function headOrderedOut(world: World): boolean {
   const v = ours(world), helm = v.crew.helm.order;
   return !!world.channel && sweepsOut(v) && helm.kind === "course" && Math.abs(norm180(helm.heading - norm360(world.channel.line + 180))) <= TO_TURN;
-}
-
-/**
- * The master's, at anchor in the pool (PC6): to have her head turned out by the sweeps while there is time, so that she is pointing
- * down the channel when the anchor leaves the ground. None once she has been ordered round, or while she weighs or slips.
- */
-export function turnChecks(world: World): Seen[] {
-  const c = world.channel, v = ours(world);
-  if (!c || !v.crew.moored || !v.cls.sweeps || v.ship.aground || channelStage(world) !== "pool") return [];
-  if ((v.anchors ?? []).some((a) => a.work?.kind === "heave" || a.work?.kind === "slip")) return [];
-  // By the bank at the side of the pool, with the tide making: he waits till there is water for her stern to go round in (the whole mission played, 2026-12-28: aground aft).
-  if (tideHeight(world, world.t + 300, v.ship) > tideHeight(world, world.t, v.ship) && !roomToTurn(world)) return [];
-  if (heldForGuns(world)) return [];
-  const out = norm360(c.line + 180), manned = sweepsOut(v);
-  if (Math.abs(norm180(v.ship.heading - out)) <= TO_TURN || headOrderedOut(world)) return [];
-  return [noticed("turn-her-out", {
-    grace: SWUNG, matter: manned ? "manned" : "in", facts: { out: String(out) },
-    proposal: manned ? { kind: "steer", heading: out } : { kind: "sweeps", work: "out", turn: out },
-  })];
 }
 
 /** The paces he would take her in at, the slowest first (kn): the measures are in the-pilots-channel.md, "How fast to take her in". */

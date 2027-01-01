@@ -166,7 +166,7 @@ What play changed:
 
 **PC6 (2026-12-26).** `turnChecks` and `barLeft` in `src/orders/channel.ts`, the finding `turn-her-out`.
 
-- **The master offers to turn her,** three minutes after she has swung to her anchor with her head the wrong way. One yes gets the sweeps out and turns her (`turn` on the sweeps order). If they are out already he offers the turn alone.
+- *(Since 2026-12-31 he offers it when she is ordered to weigh, and not before: `turn-first.ts`. The user: "If we put men on the sweeps to hold her north the whole time, what good does it do except tire the men out on the sweeps?")* **The master offers to turn her,** three minutes after she has swung to her anchor with her head the wrong way. One yes gets the sweeps out and turns her (`turn` on the sweeps order). If they are out already he offers the turn alone.
 - **He does not advise the stream anchor,** which the design above has him do. It was tried in the pool against the best bower. Both were off the ground five minutes after "weigh anchor", and the stream came home before it held.
   To advise it would be false. What makes her quick is the short cable, and he veers no more than thirteen or fourteen fathoms there as it is.
 - **The tide is told as time left,** in the aim at each stage in the pool and going out: "There is water on the bar for about two hours and three quarters yet."
@@ -336,8 +336,9 @@ An agent that had never seen the level played it, and lost her twice in the pool
 
 - **Sail set with no way on her.** Her head falls off to leeward while she gathers way, and she drives 15 to 60 m to the east. The sand is within 80. From 30 m west of the line she went out clear 6 times of 6;
   from 10 to 40 m east of it, 11 of 16. Pulled up to the line by the sweeps first, and the sail set when she was moving, she went out clear 12 of 12, from the line and from 45 and 65 m east of it.
-- **So the master asks first** (`src/orders/to-the-line.ts`, the finding `line-first`), once in a night, when sail is ordered with the sweeps manned and she lies less than 20 m west of the line. Yes, and he pulls her up to 20 m
-  west of it, about five minutes, and then sets the sail and steers north by west. It is an aim in hand (`orders-as-aims.md`). The way out ordered meanwhile waits with the sail. Another course ends it, and he says the sail is not set.
+- **Measured again 2026-12-31** from rest in the pool: clear from 15 m to windward, from the line and from 10 m to leeward, eight winds each. He asks now only of a ship farther to leeward than that (decisions.md, "the captain's course is steered").
+- **So the master asks first** (`src/orders/to-the-line.ts`, the finding `line-first`), once in a night, when sail is ordered with the sweeps manned and she lies more than 10 m to leeward of the line (till 2026-12-31: less than 20 m to windward). Yes, and he pulls her up to
+  it, and then sets the sail and steers north by west. It is an aim in hand (`orders-as-aims.md`). The way out ordered meanwhile is steered at once, and the sail set with it. Another course ends it, and he says the sail is not set.
   The captain may take the helm on the way up: while his course is still bound out (within 60 degrees), the sail waits for the line as before. The way out ordered over the open question does not lose the sail: he asks once more, and then does as he is told.
 - **Pulled and not sailed, she steers the course ordered,** however near the wind: the master no longer makes it "full and by", nor says that she will not lie it.
 - **Whole nights** (`scripts/channel-nights.ts out --out sail`): 24 of 24 out under topsails, clear at about 18:36.

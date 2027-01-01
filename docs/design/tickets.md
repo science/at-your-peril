@@ -32,6 +32,14 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - "I prefer click to advance, and autoplay could be the other option": a tick at the top right, off to begin with, and kept.
 - "At the end of the dialog with pilot and master it says "go on deck" but I go straight to the charts": before the pilot's channel the button is "Lay off your course on the chart", and the last thing told is that he sits down to it.
 
+### T310. The captain's course, and the pictures of the way home (the user, playing, 2026-12-31) *Done; four pictures are owed.*
+
+- "He simply wouldn't take the course west despite repeated ordering for it": done (`questionCourse`, `headsUp` in `src/orders/officers.ts`).
+- "He won't set a course ... until 'she's up to the line' whatever that means": done (`src/orders/to-the-line.ts`).
+- "There's an insert card remaining in the conversation with Mr Lisle after the mission ends", and "in the Rennie and Doctor scene there's a title card remaining": no card is shown now. **Seven pictures are owed still.** Painted, and waiting for the user's judgement on `judge-t298b.html`: `breakfast-rennie-grave`, `wounded-gunwale`, `wounded-sand`. Not painted: `wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`.
+- "On the return to Jersey the first image passes by too quickly (or it was shown erroneously)": shown in error; done, for every scene (`opening` in `tools/scene/src/lightbox/pictures.ts`).
+- "The image with the Pilot pointing out the pool in the cove is misplaced in the war council": moved to the talk before the landing. The council has the officers at the table in its place.
+
 ### T308. The three boats in the pool, from the user's play (2026-12-31) *Being built, in one landing with T305's second part.*
 
 The user towed all three boats in through the channel, which is the plan that the mission is meant to reward, and no test had played it. Their words:
@@ -48,6 +56,8 @@ The user towed all three boats in through the channel, which is the plan that th
 - "It's a really nice feature to have to hunt on shore for landmarks with the glass and have them pop up when found." Lost on 2026-12-30, when Alt+M took over the measuring and the naming with it. A mark is found again by two seconds' hold, and only one that is found is offered to be measured (decisions.md, 2026-12-31).
 - "Physically it's hard to press alt-m with one hand while moving the mouse": Alt+B.
 - "I'm towing all three boats and there's still a boat rendered on board": each boat on the booms is drawn apart from the ship, and is not drawn while the frame says that she is off the deck (`OwnShip.boatsOut`; `showStowed` in `ship3d.ts`). The boats at the davits are not drawn at all yet.
+- "The master is repeatedly asking to bring the ship to point to the exit, while the boats are loading soldiers. [...] He should suggest the sweeps when the anchor is weighed": so he does, once, and no sooner (`turn-first.ts`).
+- "There's a persistent marker that doesn't make sense to me [...] Masthead: jolly-boat, 172 min ago": the boat had been hoisted in, and the ship's book still had her in sight from aloft. A boat of ours that is out of the water is out of the book, and the mark now says that the lookout sees the thing and when he first saw it (`mastheadMark`).
 - "Nice the various application and subagents": the test browsers had left the group of processes that the session is held to, and had eleven cores; `test/support/browser.ts` keeps them in it.
 
 ### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *The good ones in the game; four are to be made again: Mr Rennie's two at the table, `surgeon-below` and `wounded-side`.*

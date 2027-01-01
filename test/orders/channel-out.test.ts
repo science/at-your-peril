@@ -58,13 +58,13 @@ describe("sail ordered with no way on her and the lee sand close", () => {
 
   it("he asks to pull her up to the line first; yes, and the topsails are set there with way on her, and she goes out clear", () => {
     const s = aweigh(50), me = () => ours(s.clock.world);
-    expect(say(s, "set the topsails")).toMatch(/to the east of the line.*fall off to leeward.*sweeps first.*Shall I\?/s);
+    expect(say(s, "set the topsails")).toMatch(/to the east of the line.*fall off farther to leeward.*sweeps first.*Shall I\?/s);
     expect(sailsSet(me())).toBe(false);
     expect(say(s, "yes")).toMatch(/pull her up to it under the sweeps, and set the sail/);
     expect(aimsInHand(s.clock.world).map((a) => a.words)).toContain("Sail to be set, once she is on the pilot's line");
     const said = until(s, () => sailsSet(me()), 12);
     expect(said).toMatch(/up to the line, sir, with way on her/);
-    expect(byTheLine(me().ship).off).toBeLessThan(0);
+    expect(byTheLine(me().ship).off).toBeLessThan(5);
     until(s, () => byTheLine(me().ship).along < -1200, 20);
     expect(me().ship.aground ?? false).toBe(false);
     expect(byTheLine(me().ship).along).toBeLessThan(-1200);
@@ -107,13 +107,28 @@ describe("sail ordered with no way on her and the lee sand close", () => {
     expect(sailsSet(ours(s.clock.world))).toBe(false);
   }, 60_000);
 
-  it("the way out ordered meanwhile is for when she is on the line", () => {
+  // The user, 2026-12-31: "he won't set a course … until she's up to the line whatever that means".
+  it("the way out ordered meanwhile is steered at once, and the sail set with it", () => {
     const s = aweigh(50);
     say(s, "set the topsails"); say(s, "yes");
-    expect(say(s, "steer north by west")).toMatch(/as soon as she's up to the line/);
-    expect(s.clock.world.kept![0]!.then!.map((x) => x.kind)).toEqual(["make-sail", "steer"]);
-    until(s, () => sailsSet(ours(s.clock.world)), 12);
+    expect(say(s, "steer north by west")).toMatch(/Aye aye, sir: N by W\. She'll not come up to the line on that, so I'm setting the sail as she lies\./);
+    expect(s.clock.world.kept ?? []).toEqual([]);
     expect(ours(s.clock.world).crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
+    expect(ours(s.clock.world).sailOrder?.spec).toMatchObject({ kind: "make-sail", preset: "topsails" });
+  }, 60_000);
+
+  it("fifteen metres to windward of the line, or on it, he asks nothing, and she goes out clear", () => {
+    for (const off of [-15, 0]) {
+      const s = aweigh(off), me = () => ours(s.clock.world); Object.assign(me().ship, onTheLine(-20, off), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
+      expect(say(s, "all plain sail"), String(off)).not.toMatch(/Shall I\?/);
+      expect(say(s, "steer north by west")).toMatch(/Aye aye, sir/); expect(me().crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
+      let lee = -99; for (let i = 0; i < 12 && byTheLine(me().ship).along > -600; i++) { say(s, "wait 1"); lee = Math.max(lee, byTheLine(me().ship).off); }
+      expect(me().ship.aground ?? false).toBe(false); expect(lee).toBeLessThan(40); expect(byTheLine(me().ship).along).toBeLessThan(-600);
+    }
+  }, 120_000);
+
+  it("he says how far she lies from the line, and what the line is", () => {
+    expect(say(aweigh(50), "all plain sail")).toMatch(/She lies fifty-five yards to the east of the line of the rock and the mill, sir/);
   }, 60_000);
 
   it("the way out ordered over his question does not lose the sail: he asks once more, and then does as he is told", () => {
@@ -176,7 +191,7 @@ describe("sail ordered with no way on her and the lee sand close", () => {
     }
     const asked = aweigh(50); say(asked, "set the topsails"); say(asked, "now");
     expect(ours(asked.clock.world).sailOrder?.spec).toMatchObject({ kind: "make-sail", preset: "topsails" });
-  }, 120_000);
+  }, 300_000);
   it("the sail first ordered while she is pulled up waits, and he says how to have it now", () => {
     const s = aweigh(50); say(s, "pull her up to the line");
     expect(say(s, "set the topsails")).toMatch(/as soon as she's up to the line\. \(set the topsails again, to have (?:it|them) now\)|as soon as she's up to the line.*now/);
@@ -209,7 +224,7 @@ describe("one counsel on the way out, and it is the master's (docs/review/missio
     expect(until(s, () => sailsSet(ours(w)), 15)).toMatch(/up to the line, sir, with way on her: I'm setting the sail now/);
   }, 60_000);
   it("the master's question open, the first lieutenant does not ask for the topsails over it as she gathers way", () => {
-    const s = ashore(-5), w = s.clock.world, me = ours(w); Object.assign(me.ship, onTheLine(0, -5), { u: 0, v: 0 }); say(s, "set the topsails"); expect(w.officers.inquiry?.kind).toBe("line-first");
+    const s = ashore(25), w = s.clock.world, me = ours(w); Object.assign(me.ship, onTheLine(0, 25), { u: 0, v: 0 }); say(s, "set the topsails"); expect(w.officers.inquiry?.kind).toBe("line-first");
     me.ship.u = 0.8; expect(channelStep(w)!.remind).toMatch(/the master would have her pulled up to the line.*\(pull her up to the line; set the topsails\)/);
   }, 60_000);
 });

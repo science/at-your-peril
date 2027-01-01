@@ -152,6 +152,12 @@ export function markName(t: { name: string; tag?: string; struck?: string }): st
   return (t.tag ? `${t.tag}, ${t.name}` : capital(t.name)) + struckAfter(t);
 }
 
+/** What the lookout aloft has in sight and the deck has not, on the ribbon: he sees her now, and first saw her so long since. */
+export function mastheadMark(r: { name: string; tag?: string; ago: number }): string {
+  const n = Math.floor(r.ago / 60);
+  return `in sight from the masthead: ${markName(r)}, ${n < 1 ? "just seen" : `first seen ${n} min ago`}`;
+}
+
 /** A sail's words pencilled on the chart (T150): her letter while she is a stranger, else as she was called; then her state if she has struck (T154). */
 export function pencilName(m: { name: string; tag?: string; struck?: string }): string {
   return (m.tag ?? m.name) + struckAfter(m);

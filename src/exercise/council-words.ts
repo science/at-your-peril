@@ -100,7 +100,7 @@ export function opening(x: Ctx): Line[] {
     out.push(...line(week.gorey && week.hours?.at === 8 ? FROM_GOREY(x.company.sitters.length + 1, x.company.ship) : FIRST(x.company.sitters.length + 1)));
     const more = choicesLeft(week), two = "It takes her two of them to get to a place and do anything there and get clear of it again";
     out.push({ words: byThree(week) && left > 1 ? (more > 1 ? `You have ${plural(left, "day")} to fill before she goes back to the cove on ${x.chart.cove.pickup}. ${two}, so that you have ${numberWords(more)} things to choose, and this is the ${more === 3 ? "first" : "next"} of them.` : `You have ${plural(left, "day")} left before she goes back to the cove on ${x.chart.cove.pickup}. ${two}, and so whatever you choose this morning is the last of it.`)
-      : left > 1 ? `You have ${plural(left, "day")} to fill before she goes back to the cove on ${x.chart.cove.pickup}, and whatever you settle here the whole ship will be at work upon by noon.` : `She goes back to the cove tomorrow night, and what you do today you cannot mend afterwards.`, shows: "breakfast-chart" });
+      : left > 1 ? `You have ${plural(left, "day")} to fill before she goes back to the cove on ${x.chart.cove.pickup}, and whatever you settle here the whole ship will be at work upon by noon.` : `She goes back to the cove tomorrow night, and what you do today you cannot mend afterwards.`, shows: "breakfast-table" });
   } else { const ways = week.hours && week.hours.at % 24 > 8.6 ? AGAIN.slice(1) : AGAIN; out.push(...line(ways[(held - 1 + week.seed) % ways.length])); }
   for (const a of x.company.away) out.push(...line(x.pick(`away-${a.name}`, a.fate === "killed" ? [`Nobody has taken ${a.name}'s stool. The steward set it out from habit, and then had not the face to carry it away again.`]
     : a.fate === "taken" ? [`${a.name} is a prisoner on shore. His stool has been put away behind the door, and the others sit a little wider to fill the place.`]
@@ -519,26 +519,26 @@ const BEATS = [
   "The boatswain can be heard through the skylight, giving his opinion of somebody's knot.", "For a little while they only eat.", "Somebody asks for the pencil, and marks the place.", "Two of them begin to speak at once, and each gives way to the other.", "The ship's cat comes in, and the steward puts her out again.", "The pump is heard for a minute or two, and stops.",
   "They move along a little, to give one another room.", "The mustard slides to the edge of the table, and somebody catches it.",
 ];
-export const beat = (x: Ctx): Line => ({ words: x.turn("beat", BEATS), shows: "breakfast-chart" });
+export const beat = (x: Ctx): Line => ({ words: x.turn("beat", BEATS), shows: "breakfast-table" });
 
 /** What they do when he asks what else there is in the bay. Twelve, of which a morning is given five, so that no two mornings of the week begin with the same. */
 const ELSEWHERE = [
   "Somebody hands the dividers across.", "They all bend over the chart.", "Two of them point, at opposite ends of it.", "They take the plates off the western end of it.", "They take their elbows off the chart.",
   "The coffee-pot has been standing upon Fréhel, and the steward takes it away.", "Somebody lays the ruler along the coast, and it slides away as she rolls.", "They move up a little, so that you may have the whole of it in front of you.", "Somebody unrolls the corner of the chart again, and stands a mug upon it.", "The names are read out from one end to the other, and no two men say them alike.", "The steward unhooks the lamp, and holds it over the table.", "A thumb is found to have been covering eleven miles of France.",
 ];
-export const elsewhere = (x: Ctx): Line => ({ words: x.turn("elsewhere", ELSEWHERE), shows: "breakfast-chart" });
+export const elsewhere = (x: Ctx): Line => ({ words: x.turn("elsewhere", ELSEWHERE), shows: "breakfast-table" });
 
 const BACK = [
   "They wait to hear what you will ask next.", "You look along the coast for another place.", "Cups are filled, and the chart is turned a little so that you may see it better.", "Two bells are struck on deck.", "Some of the breakfast has got into the bay of Saint-Brieuc, and is brushed out of it.", "The dividers go back into the middle of the bay.",
   "The bread is moved from Saint-Quay to Saint-Cast, so that you may see the western end.", "They lean out of your light.", "You put your finger upon the cove, and look from there to the right and to the left.", "The chart has to be taken from under somebody's plate.", "The steward takes away the plates.", "The lamp swings, and the shadow of it goes along the whole coast and back again.",
 ];
 /** Told as he comes back to the chart. */
-export const back = (x: Ctx): Line => ({ words: x.turn("back", BACK), shows: "breakfast-chart" });
+export const back = (x: Ctx): Line => ({ words: x.turn("back", BACK), shows: "breakfast-table" });
 /** Told when he has begun upon a thing of his own, and when he has heard what is against it. */
 export const ownLine = (x: Ctx): Line => { const n = oneOf(x, "master", "order").name; return { words: x.turn("own-of", [`"It will be one that we have all passed over," says ${n}.`, `"There's more than three things to be done in a bay of that size," says ${n}.`, `"I said that he had something," says ${n} to his neighbour.`, `"Where is it to be, sir?" says ${n}.`, `"We're listening, sir," says ${n}.`]), shows: face(n, "plain") }; };
 export const yours = (x: Ctx): Line => ({ words: x.turn("yours", ["He has said it, and the rest of them look to you.", "The others leave him to it, and wait to hear what you will say.", "Nobody takes it up, for it is you who must decide it.", "One or two of them nod. They would all go, if you told them to.", "He has done his duty by it, and goes back to his bacon."]), shows: "breakfast-table" });
 /** The plans over again, in few words, when he has gone back to the chart and come from it. */
-export const inShort = (x: Ctx, plans: readonly Plan[]): Line => ({ words: `${cap(apart(plans.map((p, i) => `${p.name}${i ? "" : " would"} ${doing(x.week, p.aims[0]!)}`)))}: they have not altered their minds.`, shows: "breakfast-chart" });
+export const inShort = (x: Ctx, plans: readonly Plan[]): Line => ({ words: `${cap(apart(plans.map((p, i) => `${p.name}${i ? "" : " would"} ${doing(x.week, p.aims[0]!)}`)))}: they have not altered their minds.`, shows: "breakfast-table" });
 export const veryGood = (x: Ctx): Line => { const n = oneOf(x, "order", "french", "master").name; return { words: x.turn("very-good", [`"Very good, sir," says ${n}.`, `"As you please, sir," says ${n}.`, `"Aye aye, sir," says ${n}, and looks round for his hat.`]), shows: face(n, "plain") }; };
 
 // The plans, and what is said against them.
@@ -814,5 +814,5 @@ export const leftLine = (x: Ctx, pencil = false): Line => ({ words: pencil ? "Th
   "You tell them that you will think of it. The steward clears everything away but the chart.", "They leave you with it, and nobody asks what you mean to do; though he who goes last looks back at the chart.", "\"Very good, sir,\" says everybody, and the cabin is empty.", "You have heard them all, and want to think of it by yourself. They go up on deck and leave you.",
 ]), shows: "breakfast-after" });
 export const keptLine = (x: Ctx, after = false): Line => { const o = oneOf(x, "order", "french", "master"); return { words: after ? x.turn("kept-after", [`"Aye aye, sir," says ${o.name}. "Then that's settled as well."`, `"Aye aye, sir," says ${o.name}. "I thought that you might, and I've said nothing to anybody."`]) : x.turn("kept", [`"Aye aye, sir," says ${o.name}. "I like a plan that I've already got used to."`, `"Aye aye, sir," says ${o.name}, and that is all that needs to be said, so that for once there is time to eat.`, `"As we settled, sir," says ${o.name}, and gets up.`, `"I'm glad of it, sir," says ${o.name}. "I've told everybody already."`, `"Very good, sir," says ${o.name}. Nobody else says anything, for they are all pleased, and have their mouths full.`]), shows: face(o.name, "plain") }; };
-export const waitingLine = (x: Ctx): Line => ({ words: x.turn("own", ["They wait for you to say what it is.", "Everybody looks at the chart, to see what it can be that he has missed.", "They lay down their forks.", "They sit back as far as the bulkheads allow.", "Nobody seems surprised."]), shows: "breakfast-chart" });
+export const waitingLine = (x: Ctx): Line => ({ words: x.turn("own", ["They wait for you to say what it is.", "Everybody looks at the chart, to see what it can be that he has missed.", "They lay down their forks.", "They sit back as far as the bulkheads allow.", "Nobody seems surprised."]), shows: "breakfast-table" });
 export const plansLine = (x: Ctx): Line => ({ words: x.turn("ask-plans", ["For a moment all of them are eating.", "You have asked for it, and you get it.", "It appears that they have talked it over already, and have not agreed.", "They have their answers ready, and each has been waiting for another man to begin.", "You put it to them, and there is a pause, in which the most junior is expected to speak and does not.", "They look at one another across the bay."]), shows: "breakfast-table" });

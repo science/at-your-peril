@@ -6,13 +6,16 @@
 import * as THREE from "three";
 import { Easel } from "./able.ts";
 import { along, frameOn, fitting, held, inPicture, inWindow, type Move, type Screen, type View } from "./pan.ts";
+import { isCard } from "./lightbox/pictures.ts";
 import { HELD, MOVES } from "./stills.ts";
 
 /** What is written on a sheet in a painting: three pictures laid over one another on it, and the way from the painting to the sheet, by the painting's name (letter/sheet.ts). */
 export interface Written { layers: readonly [THREE.Texture, THREE.Texture, THREE.Texture]; onto(name: string): readonly number[] }
 interface Shown { name: string; written: Written | null; picture: THREE.Texture; aspect: number; move: Move; since: number; view: View; /** Taken by the player's hand: how fast it was let go, in pictures a second. */ hand: { x: number; y: number } | null }
-/** A stand-in card (tools/scene/cards.py): its size, by which it is known, and where its words are, which are kept in sight and still, so that they may be read. */
-const CARD = { w: 1600, h: 900, box: [0.09, 0.15, 0.64, 0.85] as const };
+/** On a stand-in card (tools/scene/cards.py), where its words are, which are kept in sight and still, so that they may be read. */
+const CARD = [0.09, 0.15, 0.64, 0.85] as const;
+/** They are shown to whoever asks for them by `?cards`. */
+const CARDS = new URLSearchParams(location.search).has("cards");
 const NEAREST = 2.2, SLIP = 4;
 const LOOK = /* glsl */ `
   vec3 look(sampler2D t, vec4 f, vec2 size, vec2 screen) {
@@ -94,16 +97,18 @@ export class Album {
   }
 
   /** Dissolves to a painting. If it cannot be had, what is up stays up, and it is not asked for again until others have been. */
-  async show(name: string, seconds = 1.8, written: Written | null = null): Promise<void> {
-    const mine = ++this.told; if (name === this.showing) { this.write(written); return; }
-    let bits: ImageBitmap; try { bits = await createImageBitmap(await this.fetched(name), { colorSpaceConversion: "none", premultiplyAlpha: "none" }); } catch (e) { console.error(String(e)); this.had.push(name); return; }
-    if (mine !== this.told) { bits.close(); return; }
+  async show(name: string, seconds = 1.8, written: Written | null = null): Promise<boolean> {
+    const mine = ++this.told; if (name === this.showing) { this.write(written); return true; }
+    let bits: ImageBitmap; try { bits = await createImageBitmap(await this.fetched(name), { colorSpaceConversion: "none", premultiplyAlpha: "none" }); } catch (e) { console.error(String(e)); this.had.push(name); return false; }
+    if (mine !== this.told) { bits.close(); return true; }
+    // A card with words on it is for the painter, and is never put before the player: what is up stays up (the user, 2026-12-31).
+    if (isCard(bits.width, bits.height) && !CARDS) { bits.close(); this.had.push(name); return false; }
     const t = new THREE.Texture(bits as unknown as HTMLImageElement); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; this.r.initTexture(t);
-    const aspect = bits.width / bits.height, box = bits.width === CARD.w && bits.height === CARD.h ? CARD.box : HELD[name], still = box && fitting(box, aspect, this.screen), m = (box === CARD.box ? undefined : MOVES[name]) ?? (still ? { from: still, to: still, seconds: 0.01 } : { from: { x: 0.5, y: 0.5, z: 1.2 }, to: { x: 0.5, y: 0.5, z: 1.1 }, seconds: 24 }), s = this.screen, move = { ...m, from: held(m.from, aspect, s), to: held(m.to, aspect, s) };
+    const aspect = bits.width / bits.height, box = isCard(bits.width, bits.height) ? CARD : HELD[name], still = box && fitting(box, aspect, this.screen), m = (box === CARD ? undefined : MOVES[name]) ?? (still ? { from: still, to: still, seconds: 0.01 } : { from: { x: 0.5, y: 0.5, z: 1.2 }, to: { x: 0.5, y: 0.5, z: 1.1 }, seconds: 24 }), s = this.screen, move = { ...m, from: held(m.from, aspect, s), to: held(m.to, aspect, s) };
     const before = this.old; this.old = this.up; this.let(before); this.up = { name, written, picture: t, aspect, move, since: 0, view: this.quiet ? move.to : move.from, hand: null }; this.had.push(name);
     this.over = { t: this.old ? 0 : 1, seconds: Math.max(0.01, seconds) }; document.body.classList.add("still");
     // Over the bare room it comes up as a whole; over another it is mixed with it.
-    if (!this.old) { this.el.style.transition = `opacity ${seconds}s ease-in-out`; void this.el.offsetWidth; this.full = performance.now() + seconds * 1000; } this.el.style.opacity = "1"; this.wake();
+    if (!this.old) { this.el.style.transition = `opacity ${seconds}s ease-in-out`; void this.el.offsetWidth; this.full = performance.now() + seconds * 1000; } this.el.style.opacity = "1"; this.wake(); return true;
   }
   /** What is written on the sheet that is up; and it is drawn again when that has changed. */
   write(w: Written | null): void { if (this.up) { this.up.written = w; this.wake(); } }

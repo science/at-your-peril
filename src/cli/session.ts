@@ -132,7 +132,8 @@ import { ridingToAnchor } from "../orders/boat-officer.ts";
 import { BOAT_BLOW, lastPickupGone, leaveForTonight, leaveThemAshore, mayComeAgain, oneNight, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
 import { lapse, lapsedLately, takeUpAgain } from "../orders/heard.ts";
 import { specOf } from "../orders/findings.ts";
-import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
+import { WAY_TO_COME_UP } from "../orders/round-up.ts";
+import { insideTheWind, adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { pilotsWord, type PilotsWord } from "../orders/pilots-word.ts";
@@ -190,7 +191,7 @@ import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { heldSails } from "../orders/sails-kept.ts";
 import { type InTurn, partTurns, restWords, stands, takesHer, waitAhead, waitLeads } from "../orders/in-turn.ts";
-import { orderedOverTheQuestion, pullToTheLine, takesTheHelm, waitsOnTheLine, overTheLine, sailNow, sailWaits } from "../orders/to-the-line.ts";
+import { orderedOverTheQuestion, pullToTheLine, goesAsSheLies, takesTheHelm, waitsOnTheLine, overTheLine, sailNow, sailWaits } from "../orders/to-the-line.ts";
 import { leftAlone } from "../command/left-alone.ts";
 import { readWait, waitMinutes } from "../command/service-words.ts";
 import { boatsOut, isThing, waitCome, waitLook, type WaitThing } from "../orders/waits.ts";
@@ -1437,6 +1438,11 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     }
     // An order of his own is his answer to whatever was proposed; a question is not.
     if (world.levelOrders?.proposed && reply.kind === "directive" && reply.directive.intent.kind !== "ask" && reply.directive.intent.kind !== "measure") delete world.levelOrders.proposed;
+    // "Bring her head to the west": at anchor or rowed it is the sweeps' work; with way on her it is a course (the user, 2026-12-31).
+    if (reply.kind === "directive" && reply.directive.intent.kind === "sweeps" && typeof reply.directive.intent.turn === "number") {
+      const v = ours(world);
+      if (!v.crew.moored && !underSweeps(v) && !v.ship.aground && v.ship.u >= WAY_TO_COME_UP) reply.directive = { ...reply.directive, intent: { kind: "steer", course: { kind: "absolute", deg: reply.directive.intent.turn } } };
+    }
     // An order of several parts, one of them to wait for another (in-turn.ts): what is to be done first now, and the rest when that is done.
     const past = world.inTurn ? overtakes(world, reply.directive) : [];
     const { now, rest: later } = waitLeads(reply.directive) >= 0 ? { now: reply.directive, rest: null } : partTurns(reply.directive);
@@ -1695,6 +1701,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     // Being pulled up to the pilot's line, the way out and more sail are for when she is there (to-the-line.ts).
     if (overTheLine(world, specs, NOW_IN.test(text))) { resume(s.clock); return [...deckSaid, ...drain(s, [spoken("master", SAIL_NOW[sailNow(world, specs)])])]; }
+    const asIs = goesAsSheLies(world, specs);
+    if (asIs) { const c = specs[0] as Extract<OrderSpec, { kind: "steer" }>; resume(s.clock); return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: ${courseName(c.heading)}.${asIs.sail ? " She'll not come up to the line on that, so I'm setting the sail as she lies." : ""}`)])]; }
     if (waitsOnTheLine(world, specs)) {
       resume(s.clock);
       return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: as soon as she's up to the line.${specs.some((x) => x.kind !== "steer") ? " (now, to have it set at once)" : ""}`)])];
@@ -3273,6 +3281,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "steer": if (spec.seaward) return `Aye aye, sir. I'll stand her out to sea: ${compassName(spec.heading)}, and ${distanceWords(spec.distanceNm!)} of it will give us an offing.`;
       if (turnsAtAnchor(ours(world), spec)) return `Aye aye, sir: the sweeps shall turn her head to ${courseName(spec.heading)}, and hold it there.`;
       if (underSweeps(ours(world)) && !ours(world).ship.aground && !spec.seaward) return `${spec.getOut ? "I'll get the sweeps out for it, sir. " : ""}${rowedAnswer(world, spec)}`;
+      if (spec.distanceNm === undefined && spec.forS === undefined && insideTheWind(world, spec.heading)) return `Aye aye, sir: her head up to ${courseName(spec.heading)}. She'll lose her way as she comes to the wind, and she'll not lie so for long.`;
       return spec.distanceNm === undefined && !(spec.forS !== undefined && spec.regardless) ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${courseName(spec.heading)} ${forWords(spec)}.`;
     case "keep-on": return keepOnAnswer(world, spec);
     case "full-and-by": {

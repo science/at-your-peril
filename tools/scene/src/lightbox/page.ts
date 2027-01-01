@@ -8,7 +8,7 @@ import { begin, frameOf, paintingsAt, play as playSaid, type Book, type Drawn, t
 import { deck, goOn } from "../../../deck/src/follow.ts";
 import { wordsFor } from "../../../deck/src/site.ts";
 import { OwnWords } from "./own.ts";
-import { picks, type Up } from "./pictures.ts";
+import { opening, picks, type Up } from "./pictures.ts";
 import { $, query, Stage } from "./stage.ts";
 
 const stage = new Stage(), { album } = stage, career = query.has("career");
@@ -70,7 +70,8 @@ async function show(mine?: { words: string; told?: string }): Promise<void> {
   $("choices").replaceChildren(); stage.onward(null); stage.keep(() => (f.end ? { choices: [], on: f.leave } : { choices: offered() }));
   if (mine) putHis(mine);
   // The answer first, and time to read it and see how he takes it, before he goes on.
-  const up = picks(f, { same: asked === at, begun: !!(f.answer || mine), here: paintingsAt(book, at) }), put = (p: Up, seconds?: number) => { const name = p(album.had); if (name) void album.show(name, seconds); };
+  const all = picks(f, { same: asked === at, begun: !!(f.answer || mine), here: paintingsAt(book, at) }), up = entered ? all : opening(all, !!f.answer).up, put = (p: Up, seconds?: number) => { const name = p(album.had); if (name) void album.show(name, seconds); };
+  entered = true;
   if (f.answer) { put(up.answer); await stage.wait(0.5); stage.line(f.answer.words, cls(f.answer)); await stage.read(f.answer.words, 1, !f.lines.length); }
   for (const [i, l] of f.lines.entries()) {
     put(up.lines[i]!, l.shows && i ? 2.2 : undefined);
@@ -84,10 +85,17 @@ async function show(mine?: { words: string; told?: string }): Promise<void> {
 let offer = (): void => {};
 for (const id of ["room", "lines"]) $(id).addEventListener("click", () => stage.hurry());
 
+/** Under the title is the picture that the scene begins with, and it stays as he goes in; the book's own, if it begins with none, or with one not painted yet. */
+let entered = false;
+async function opensOn(): Promise<void> {
+  const f = frameOf(play), at = play.at, asked = play.waits ? at : play.said.at(-1)?.moment ?? at;
+  const { first } = opening(picks(f, { same: asked === at, begun: said.length > 0, here: paintingsAt(book, at) }), !!f.answer);
+  if (first === null || !(await album.show(first, 0.01))) await album.show(book.opens, 0.01);
+}
 async function open(): Promise<void> {
   if (career && !at0) { $("cardline").textContent = ""; if (!(await goOn())) closed(NOT_NOW); return; }
   if (career) { const a = document.createElement("a"); a.href = deck(true); a.textContent = "In words"; a.title = "The same, in words on the deck's page"; $("tools").prepend(a); }
-  document.title = `At Your Peril: ${book.title}`; await album.show(book.opens, 0.01);
+  document.title = `At Your Peril: ${book.title}`; await opensOn();
   stage.title(book.title, book.enter, (career ? [] : book.trials).map((t) => ({ words: t.words, query: { book: book.id, ...t.facts }, here: Object.entries(t.facts).every(([k, v]) => play.facts[k] === v) })), () => { stage.sound.place({ day: true, pumps: false }); before(); void show(said.length ? his(said.length - 1) : undefined); });
   album.ready([...new Set([...all, ...Object.values(book.moments).flatMap((m) => m.lines.flatMap((l) => (typeof l.shows === "object" ? l.shows : []))), ...Object.values(book.acts).flatMap((a) => a.answers.flatMap((l) => (typeof l.shows === "object" ? l.shows : [])))])]);
 }

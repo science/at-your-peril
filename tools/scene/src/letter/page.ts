@@ -36,7 +36,7 @@ const mending = (): boolean => frame.beat === "letter" && frame.asks?.now !== un
 let typed = false;
 function print(ps: readonly { kind: string; words: string }[]): void { type = ps; $("plain-type").hidden = !ps.length; $("sheet").replaceChildren(...ps.map((p) => stage.el("p", p.words, p.kind))); $("sheet").hidden = !typed || !ps.length; $("sheet").scrollTop = 0; }
 let type: readonly { kind: string; words: string }[] = [];
-const sheetUp = (seconds = 1.4): Promise<void> => album.show("letter-paper", seconds, paper.written);
+const sheetUp = (seconds = 1.4): Promise<boolean> => album.show("letter-paper", seconds, paper.written);
 function clear(): void { for (const i of ["lines", "question", "choices", "place", "hint"]) $(i).replaceChildren(); own.hidden = true; print([]); onward(null); label(null); }
 
 // ---------------------------------------------------------------- what comes back to him

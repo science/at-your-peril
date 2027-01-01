@@ -86,7 +86,7 @@ export function councilOf(week: Week, company: Company): Council {
   // A line for each time he comes back to it: the same two were told every time (found in play, 2026-12-26).
   const TIMES = 5, each = (f: () => Line) => Array.from({ length: TIMES }, (_, i): Line => ({ ...f(), when: { count: "asked", ...(i ? { least: i + 1 } : {}), ...(i < TIMES - 1 ? { most: i + 1 } : {}) } }));
   act("bay", at("said bay", () => each(() => W.elsewhere(x))));
-  moment("bay", "breakfast-chart", at("bay", () => each(() => W.back(x))), [...ofHis, ...kept, ...ask, advise, leave], null);
+  moment("bay", "breakfast-table", at("bay", () => each(() => W.back(x))), [...ofHis, ...kept, ...ask, advise, leave], null);
 
   // Each place: the master's hours, then whoever has the most to say of it, and the rest if they are asked, in any order.
   const seats = company.sitters.map((s) => s.seat).filter((s) => s !== "surgeon"), first: Seat = seats.includes("master") ? "master" : seats[0]!, after = (["french", "pilot", "order"] as const).filter((s) => s !== first && seats.includes(s));
@@ -104,7 +104,7 @@ export function councilOf(week: Week, company: Company): Council {
       if (!moments[id]) moment(id, shows, lines, [...rest.filter((r) => !asked.includes(r.id)).map((r, j): Say => ({ act: r.id, words: j ? `And you, ${r.name}?` : `What do you say, ${r.name}?`, to: come([...asked, r.id], W.face(r.name, "plain"), r.lines.slice(1)) })), more, advise, leave], null);
       return id;
     };
-    come([], "breakfast-chart", speaks.length ? speaks : at(`at-${p.id}`, () => [W.beat(x)]));
+    come([], "breakfast-table", speaks.length ? speaks : at(`at-${p.id}`, () => [W.beat(x)]));
   });
 
   // What each of them would do, what is said against it, and what the captain has in his own mind.
@@ -136,15 +136,15 @@ export function councilOf(week: Week, company: Company): Council {
   const [opens, ...rest] = at("plans", () => mine.map((plan) => W.planWords(x, plan, planStands(week, plan))));
   moment("plans", "breakfast-table", [opens!, ...(soonest ? [soonest] : []), ...rest], weigh, hears, { count: "heard", by: 1 });
   act("against", [answers[0]!], { count: "con", by: 1 });
-  moment("weighed", "breakfast-chart", [answers[1]!], weigh.filter((s) => s.act !== "against"), hears);
-  moment("weighing", "breakfast-chart", [W.inShort(x, mine)], weigh, hears);
+  moment("weighed", "breakfast-table", [answers[1]!], weigh.filter((s) => s.act !== "against"), hears);
+  moment("weighing", "breakfast-table", [W.inShort(x, mine)], weigh, hears);
   mine.forEach((plan, i) => act(`take-${i + 1}`, at(`said take-${i + 1}`, () => [W.taken(x, plan)]), end(`plan-${i + 1}`)));
   if (kept.length) act("keep", at("said keep", () => [W.keptLine(x, stands?.after)]), end("kept"));
 
   const captain = company.captain, again: Say = { act: "again", words: "No. Let me think of yours again.", to: "weighing" };
   act("own", at("said own", () => [W.waitingLine(x)]));
   act("again", at("said again", () => [W.beat(x)]));
-  moment("own", "breakfast-chart", at("own", () => [W.ownLine(x)]), [...wants.slice(0, OWN).map((c, i): Say => ({ act: `own-${i + 1}`, words: `We'll ${W.doing(week, c)}.`, to: `own-${i + 1}` })), again, leave], null);
+  moment("own", "breakfast-table", at("own", () => [W.ownLine(x)]), [...wants.slice(0, OWN).map((c, i): Say => ({ act: `own-${i + 1}`, words: `We'll ${W.doing(week, c)}.`, to: `own-${i + 1}` })), again, leave], null);
   // He will hear only one of these, or two: so what was said on another morning counts for more than what is written here for the others.
   shared = 0.1;
   wants.forEach((c, i) => {
@@ -159,7 +159,7 @@ export function councilOf(week: Week, company: Company): Council {
   if (his.length) {
     const { lines, against } = noting("said mine", () => W.againstHis(x, his)), plan: Plan = { by: "captain", name: captain, aims: his, day: week.day }; plans.mine = { plan, ...(against ? { against, heard: "said mine" } : {}) };
     act("mine", at("said mine", () => [lines[0] ?? W.beat(x)]), { count: "shown", by: 1 });
-    moment("mine", "breakfast-chart", [...lines.slice(1), ...at("mine", () => [W.yours(x)])], [{ act: "stands", words: "I have heard you, and it stands as I have it.", to: "settled" }, { ...advise, words: "What would you have me do instead?" }, { ...more, words: "Let me hear more of the bay first." }, leave], null);
+    moment("mine", "breakfast-table", [...lines.slice(1), ...at("mine", () => [W.yours(x)])], [{ act: "stands", words: "I have heard you, and it stands as I have it.", to: "settled" }, { ...advise, words: "What would you have me do instead?" }, { ...more, words: "Let me hear more of the bay first." }, leave], null);
     act("stands", at("said stands", () => [W.taken(x, plan)]), end("mine"));
   }
   act("leave", at("said leave", () => [W.veryGood(x)]));

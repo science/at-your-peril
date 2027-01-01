@@ -238,6 +238,7 @@ The user, having chosen an answer by a click meant to hurry the talk: "the dialo
 The user: "Before they are labeled, the "auto-identify" system (hold in glass for a couple seconds) should be in effect. Once they are labeled, then the "alt-m to measure bearing" system should go into effect."
 
 - **Two steps.** A mark not yet found is found by two seconds' hold, and gets its name; nothing is measured and nobody speaks (`findLandmark`, `Sights.found`). Only then is Alt+M offered on it. This takes the place of "a mark has no name till it is measured", below, by which Alt+M had done both and the hunt was lost.
+- **Her head is turned out as she is weighed, and not while she lies in the pool** (the user, playing: "He should suggest the sweeps when the anchor is weighed"). The early offer is gone (`turn-her-out`). It had also stopped the question at weighing from being asked at all. That is now asked whenever her head is not toward the way out, and not only when she lies head to wind.
 - **The key is Alt+B,** and no longer Alt+M (the user: "physically it's hard to press alt-m with one hand while moving the mouse"). In a lesson or a trial Alt+B is the book's, and there are no such marks there.
 - **Decided here:** before it is found the glass gives no sign that a mark is under it. A bearing asked for by name still finds the mark.
 

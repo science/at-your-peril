@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
-import { addVessel, ours, type GameEvent, type World } from "../../src/orders/world.ts";
+import { addVessel, ours, removeVessel, type GameEvent, type World } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { bookOf, keepKnown, knownOf } from "../../src/orders/known.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { FIRST_CUTTER, hoistOut } from "../../src/orders/boats.ts";
+import { captainFrame } from "../../src/present/captain-frame.ts";
 
 const miles = (n: number) => n * NAUTICAL_MILE;
 
@@ -21,6 +23,14 @@ describe("what the ship knows of each thing (the-captains-view.md, model 3)", ()
     const events = sail(w, 30);
     expect(events.filter((e) => e.type === "Sighted")).toEqual([]);
     expect(knownOf(ours(w), "stranger")).toMatchObject({ first: { t: 0.5 }, deck: true });
+  });
+
+  it("a boat of ours hoisted in again is out of the book, and not in sight from the masthead for ever (the user, 2026-12-31: 'Masthead: jolly-boat, 172 min ago')", () => {
+    const w = frigateAtSea({ preset: "bare poles", heading: 0, windKn: 8.5, speedKn: 0 });
+    hoistOut(w); sail(w, 900, (types) => types.includes("BoatInWater")); sail(w, 10);
+    expect(knownOf(ours(w), FIRST_CUTTER)).not.toBeNull();
+    bookOf(ours(w)).list[FIRST_CUTTER]!.masthead = true; removeVessel(w, FIRST_CUTTER); keepKnown(w, ours(w));
+    expect(knownOf(ours(w), FIRST_CUTTER)).toBeNull(); expect(captainFrame(w).reported).toEqual([]);
   });
 
   it("hails a sail first seen once the lookout has had her a while, and records when and by whom", () => {

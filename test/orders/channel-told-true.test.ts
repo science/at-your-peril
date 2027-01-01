@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
-import { knownGround, knownInPool, OUT, turnChecks } from "../../src/orders/channel.ts";
+import { knownGround, knownInPool, OUT } from "../../src/orders/channel.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { lightsLie, outCourse } from "../../src/orders/channel-lead.ts";
 import { sandChecks, shutIn } from "../../src/orders/channel-sand.ts";
@@ -340,12 +340,6 @@ describe("the whole mission played, 2026-12-28", () => {
   it("standing in on the pilot's line, the master does not tell of the lee shore; standing out, he may", () => {
     const w = start(), me = ours(w); Object.assign(me.ship, onTheLine(-1500, 0), { heading: PILOTS_LINE }); w.t = at(16, 25);
     expect(knownGround(w, "lee-shore")).toBe(true); me.ship.heading = PILOTS_LINE + 180; expect(knownGround(w, "lee-shore")).toBe(false);
-  });
-  it("by the bank at the side of the pool, the master does not ask to turn her till the tide gives her stern room", () => {
-    const s = there({ men: false }), w = s.clock.world, me = ours(w), asks = (along: number, off: number, t: number) => {
-      Object.assign(me.ship, onTheLine(along, off), { heading: PILOTS_LINE }); me.crew.helm.order = { kind: "rudder", angle: 0 }; w.t = t; return turnChecks(w).length;
-    };
-    expect(asks(0, 0, at(16, 25))).toBe(1); expect(asks(60, 104, at(16, 25))).toBe(0); expect(asks(60, 104, at(17, 45))).toBe(1);
   });
 });
 
