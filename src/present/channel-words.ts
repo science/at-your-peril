@@ -20,7 +20,7 @@ import { tooFarForBoats, type LiesOut } from "../orders/channel-lie-outside.ts";
 import type { Meets } from "../orders/channel-meet.ts";
 import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts";
 import { aimAbout } from "../orders/kept.ts";
-import { hisLine, LINE, lineFirst, sailForOut } from "../orders/to-the-line.ts";
+import { hisLine, LINE, lineFirst, overFirst, sailForOut } from "../orders/to-the-line.ts";
 import { boatName } from "../orders/boats.ts";
 import { flatDries, GETTING_OUT, onBeach, shuttles, soldiersOf } from "../orders/ferry.ts";
 import { rangeWords } from "../core/distance.ts";
@@ -254,6 +254,8 @@ export function channelAdvice(world: World): string | null {
   const off = l && Math.abs(l.off) >= l.near ? l : null, up = off && Maths.sin(((world.wind.meanDir - out) * Math.PI) / 180) * (off.toward === "west" ? -1 : 1) > 0;
   const steer = compassWords(outCourse(world));
   if (off && under && up) return `She wants to go to the ${off.toward}, sir, and she'll lie no higher under sail. I'd have the sail off her, and bring her up to it with the sweeps. (take in all sail; out sweeps; steer ${steer})`;
+  const over = aimAbout(world, LINE) ? null : overFirst(world), sailsFor = sailForOut(world) === "topsails" ? "the topsails" : "all plain sail";
+  if (over) return `She lies too far to the ${over} to go out from here, sir: she'd have the bank on that side ahead of her. I'd have her over to the line under the sweeps first${sailServes(world) ? `, and set ${sailsFor} there. (pull her over to the line; set ${sailsFor})` : ". (pull her over to the line)"}`;
   if (aimAbout(world, LINE)) return `I'm pulling her up to the line now, sir, under the sweeps. I'd have no sail on her till she's there.`;
   if (sailServes(world) && (hisLine(world) || lineFirst(world))) return `I'd have her up to the line under the sweeps first, sir, and set ${sailForOut(world) === "topsails" ? "the topsails" : "all plain sail"} there: she's no way on her, and where she lies she'd fall off on to the sand as they filled. (pull her up to the line; set ${sailForOut(world) === "topsails" ? "the topsails" : "all plain sail"})`;
   if (sailServes(world) && sailForOut(world) !== "topsails") return `I'd set all plain sail, sir: with the wind so far ahead her head would fall off under the topsails alone. (set all plain sail; steer ${steer})`;
@@ -325,6 +327,6 @@ export function lightsWords(world: World, l: LightsLie): string {
   const on = Math.abs(l.off) < l.near, off = `I judge us ${yardsSaid(yardsOff(l.off))} off the line. She wants to go to the ${l.toward}.`;
   if (l.by === "both") return on ? "The two lights are opposite each other, sir: she's on the line." : `They both lie to ${l.hand}, sir: ${off}`;
   const it = l.by === "boat" ? "The jolly boat's light" : "The light on the white rock", bears = lightBears(world, l.by);
-  return on ? `${it} bears ${bears}, sir: she's on the line, as near as the compass can tell it.` : `${it} should bear ${bears}, sir, and lies to ${l.hand} of that: ${off}`;
+  return on ? `${it} bears ${bears}, sir: she's on the line, as near as the compass can tell it.` : `${it} should bear ${bears}, sir, and lies to the ${l.toward} of that: ${off}`;
 }
 

@@ -16,9 +16,9 @@ import { patrolVessel } from "../orders/patrol.ts";
 import { broughtBack, onErrand, errandBoat, PER_HEAD } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
-import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
+import { lightsLie, recallGuide, sendGuide, yardsOff } from "../orders/channel-lead.ts";
 import { poolMarksAnswer } from "../present/night-answers.ts";
-import { lieOutsideWords, outFirstWords, barPlaceWords, barWords, lieOutQuestion, meetOutQuestion, weighByWords, guideWords, meetOutsideWords, rockWords, NO_LIGHT, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
+import { lieOutsideWords, outFirstWords, barPlaceWords, barWords, lieOutQuestion, meetOutQuestion, weighByWords, guideWords, meetOutsideWords, rockWords, NO_LIGHT, jollyWhere, lightsWords, poolWords, yardsSaid } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -28,7 +28,8 @@ import { orderSweeps, sweepsOut, underSweeps } from "../orders/sweeps.ts";
 import { moveBySweeps } from "../orders/sweeps-moves.ts";
 import { resolveCourse } from "../orders/compile.ts";
 import { movedAnswer, rowedAnswer } from "../present/sweeps-words.ts";
-import { pullToTheLine, whyNotPulled, type NotPulled } from "../orders/to-the-line.ts";
+import type { OrderSpec } from "../orders/types.ts";
+import { asksToBring, farUp, pullToTheLine, whyNotPulled, type NotPulled } from "../orders/to-the-line.ts";
 import { orderedPlace, saidOrders } from "../orders/level-orders.ts";
 import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
 import { ENTRY, ENTRY_NOWHERE, entryAt, entryMarks, entryUnlaid, layOffBar, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
@@ -1679,7 +1680,7 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "anchor" && asksFartherOut(world, order)) return [`Master: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "anchor" && asksShortOfPool(world, order)) return [`Pilot: ${inquiryWords(world.officers.inquiry!, world)}`];
-  if (order.kind === "anchor" && order.what === "weigh" && asksToTurn(world, [{ kind: "anchor", deck: order }])) return [`Master: ${inquiryWords(world.officers.inquiry!, world)}`];
+  if (order.kind === "anchor" && order.what === "weigh" && (asksToTurn(world, [{ kind: "anchor", deck: order }]) || asksToBring(world, [{ kind: "anchor", deck: order }]))) return [`Master: ${inquiryWords(world.officers.inquiry!, world)}`];
   // "Bring our broadside to bear on her", at sea with no spring to work: it is the ship that is turned for it (mission-1-newcomer.md).
   if (order.kind === "anchor" && order.what === "spring" && order.how === "bear" && order.target && !(ours(world).crew.moored || tackleOf(ours(world)).some((a) => a.spring || a.where === "down"))) return [yaw(world, order.target)];
   if (order.kind === "anchor") return anchorAnswer(world, order);
@@ -1743,14 +1744,28 @@ const NOT_PULLED: Record<NotPulled, string> = {
 
 /** "Pull her up to the line" (to-the-line.ts): a yes to his question, if it stands; else the sweeps got out for it if they are not. */
 function pullUp(world: World): string[] {
-  const why = whyNotPulled(world), q = world.officers.inquiry, me = ours(world), asked = q?.kind === "line-first" ? q.orders ?? [] : null;
+  const q = world.officers.inquiry, me = ours(world), asked = q?.kind === "line-first" ? q.orders ?? [] : null;
+  if (asked && q!.facts.far) { world.officers.inquiry = null; return bringOver(world, asked); }
+  const why = whyNotPulled(world);
   if (why) return [NOT_PULLED[why].replace("north by west", compassWords(norm360((world.channel?.line ?? 0) + 180)))];
   if (asked) world.officers.inquiry = null;
   const got = sweepsOut(me) ? null : orderSweeps(world, me, "out");
   enforce(world, me);
   if (!sweepsOut(me)) return [got!.master, ...(got!.lieutenant ? [spoken("first-lieutenant", got!.lieutenant)] : [])];
+  const far = farUp(world);
   pullToTheLine(world, asked ?? []);
-  return [`${got ? `${got.master} ` : "Aye aye, sir. "}I'll pull her up to it under the sweeps${asked?.length ? ", and set the sail as soon as she's there" : ""}.`, ...(got?.lieutenant ? [spoken("first-lieutenant", got.lieutenant)] : [])];
+  return [`${got ? `${got.master} ` : "Aye aye, sir. "}${far ? `She lies ${yardsSaid(yardsOff(far.off))} to the ${far.side} of it, with the bank on that side ahead of her: I'll bring her over to it` : "I'll pull her up to it"} under the sweeps${asked?.length ? ", and set the sail as soon as she's there" : ""}.`, ...(got?.lieutenant ? [spoken("first-lieutenant", got.lieutenant)] : [])];
+}
+
+/** Yes to his bringing her over to the line from too far to windward of it: weighed first, if it was of the weighing that he asked, and the sweeps got out if they are not. */
+export function bringOver(world: World, orders: OrderSpec[]): string[] {
+  const me = ours(world), weigh = orders.find((x) => x.kind === "anchor"), rest = orders.filter((x) => x !== weigh);
+  const lines = weigh?.kind === "anchor" ? carryOutDeck(world, weigh.deck) : [], got = sweepsOut(me) ? null : orderSweeps(world, me, "out");
+  enforce(world, me);
+  if (!sweepsOut(me)) return [...lines, spoken("master", got!.master), ...(got!.lieutenant ? [spoken("first-lieutenant", got!.lieutenant)] : [])];
+  pullToTheLine(world, rest);
+  const sail = rest.some((x) => x.kind !== "steer");
+  return [...lines, spoken("master", `${got ? got.master : "Aye aye, sir."} I'll bring her over to it under the sweeps${weigh ? " as soon as the anchor's up" : ""}${sail ? ", and set the sail as soon as she's there" : ", and then take her out"}.`), ...(got?.lieutenant ? [spoken("first-lieutenant", got.lieutenant)] : [])];
 }
 
 /** "Turn her head out": the sweeps got out for it if they are not, and the course held at her anchor. */

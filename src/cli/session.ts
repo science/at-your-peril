@@ -74,7 +74,7 @@ import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, marksSought, 
 import { sailWorkWords } from "../ship/groups.ts";
 import { anchorToWait, turnFirstAnswer } from "./anchor-deck.ts";
 import { asksToTurn, joinToQuestion, turningToWeigh, waitsOnTurn } from "../orders/turn-first.ts";
-import { carryOutDeck, readyBoatsAnswer, waitForLight, STAND_OUT, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
+import { bringOver, carryOutDeck, readyBoatsAnswer, waitForLight, STAND_OUT, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
 import { chaseAgain, turnBack } from "../orders/yaw.ts";
@@ -1902,6 +1902,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   }
   // Yes to pulling her to the pilot's line before sail is set on her (to-the-line.ts): the orders wait till she is there.
   if (asked?.kind === "line-first" && answer === "yes" && asked.facts.plain) return drain(s, [spoken("master", issueAndAcknowledge(world, withPlainSail(world, asked.orders!)))]);
+  if (asked?.kind === "line-first" && answer === "yes" && asked.facts.far) return drain(s, bringOver(world, asked.orders!));
   if (asked?.kind === "line-first" && answer === "yes") {
     pullToTheLine(world, asked.orders!);
     return drain(s, [spoken("master", "Aye aye, sir. I'll pull her up to it under the sweeps, and set the sail as soon as she's there.")]);

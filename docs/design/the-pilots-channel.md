@@ -345,6 +345,9 @@ An agent that had never seen the level played it, and lost her twice in the pool
   No, and the sail is set as ordered. Sail ordered while she rides waits for the anchor as before, and he asks when she is free.
 - **A course ordered while the anchor came up** was turned into "get her under way": he took the ship and set the topsails, which nobody had ordered. With the sweeps manned the course is now steered under them in the channel, and no sail is set.
 
+**Too far to windward, 2027-01-01.** An independent player anchored a hundred and twenty metres west of the line, in the breadth of the pool. Ordered to pull her up to the line, the master said that she was well up to it already, and had her topsails set. She was on the west bank in two minutes. He had taken any place to windward of the line for a safe one.
+Now he knows better (`farUp`, `to-the-line.ts`). More than fifty-three metres to windward, and about to weigh with her head out, he says how many yards off the line she lies and asks to bring her over with the sweeps first. She is turned where she lies, rowed across on a course most of a right angle from the way out, and let go on from thirty metres off. Tried in three winds from south-west by west to west by north, she came out clear each time (`too-far-up.test.ts`); before, she took the ground in all three.
+
 ## Why the ship goes in: the men on the beach (the user, 2026-12-28; T252)
 
 The user, playing: "we need some decent reason for why we wouldn't just send the cutter in on the same wind". They were right. Four people and their bags are one trip for a cutter, which can cross the sands anywhere near high water.

@@ -147,11 +147,11 @@ describe("one light, by the compass", () => {
   const asked = (w: World) => say(session(w), "how do the lights stand?"), opens = (w: World) => guideChecks(w).some((f) => f.kind === "lights-open");
   it("the boat's bears north by west from the line, and lies to one side of that off it", () => {
     expect(asked(by(0, { boat: true }))).toMatch(/jolly boat's light bears north by west, sir: she's on the line/);
-    expect(asked(by(60, { boat: true }))).toMatch(/jolly boat's light should bear north by west, sir, and lies to larboard of that.*go to the west/);
+    expect(asked(by(60, { boat: true }))).toMatch(/jolly boat's light should bear north by west, sir, and lies to the west of that.*go to the west/);
   });
   it("the rock's bears south by east", () => {
     expect(asked(by(0, { rock: true }))).toMatch(/light on the white rock bears south by east, sir: she's on the line/);
-    expect(asked(by(-70, { rock: true }))).toMatch(/light on the white rock should bear south by east.*starboard.*go to the east/);
+    expect(asked(by(-70, { rock: true }))).toMatch(/light on the white rock should bear south by east, sir, and lies to the east of that.*go to the east/);
   });
   it("leaves some yards in doubt, and more the farther off it is; the two together leave none", () => {
     const off = 33;

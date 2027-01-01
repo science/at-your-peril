@@ -12,6 +12,7 @@ import { mayMeanUp } from "../orders/round-up.ts";
 import { sternBankWords, tideLostWords, timeToWeighWords } from "./sand-words.ts";
 import { gunOpensWords, shutInWords } from "./shut-in-words.ts";
 import { channelStage, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
+import { yardsOff } from "../orders/channel-lead.ts";
 import { yardsSaid, jollyWords, lightsOn, setWords, theyAre } from "./channel-words.ts";
 import { patrolWords } from "./patrol-words.ts";
 import { boardingWords } from "./boarding-words.ts";
@@ -762,7 +763,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return ["stream", "kedge"].includes(String(d.anchor)) ? `The ${d.anchor}'s hawser is bent, sir.` : `The ${String(d.anchor).replace("-", " ")}'s cable is bent and the anchor cock-billed, sir.`;
     case "CableVeered": return `Veered to ${fathomsSaid(Number(d.fathoms))}, sir.`;
     case "CableHoveIn": return `Hove in to ${fathomsSaid(Number(d.fathoms))}, sir.`;
-    case "TurnedToWeigh": return d.short ? `She won't come all the way round while the cable holds her, sir. I'm heaving up the anchor now, and she'll come as it shortens: about ${roughMinutes(Number(d.seconds))}.${heldUpWords(d.up)}` : `Her head's round to ${compassWords(Number(d.heading))}, sir. I'm heaving up the anchor now: about ${roughMinutes(Number(d.seconds))}.${heldUpWords(d.up)}`;
+    case "TurnedToWeigh": return d.short ? `She won't come all the way round while the cable holds her, sir. I'm heaving up the anchor now, and she'll come as it shortens: about ${roughMinutes(Number(d.seconds))}.${heldUpWords(d.up, d.far)}` : `Her head's round to ${compassWords(Number(d.heading))}, sir. I'm heaving up the anchor now: about ${roughMinutes(Number(d.seconds))}.${heldUpWords(d.up, d.far)}`;
     case "WeighingHeld": return d.why === "no men" ? "There are no men to spare for the capstan, sir, and we're at anchor yet. (weigh anchor)" : "She's not being turned now, sir, and we're at anchor yet. (weigh anchor, to weigh her as she lies)";
     case "AnchorUpAndDown": return `Up and down, sir.`;
     case "AnchorAweigh": return `The ${String(d.anchor).replace("-", " ")}'s a-weigh, sir.${d.then === "under-way" ? " I'll get her under way." : ""}`;
@@ -1627,7 +1628,7 @@ export function bendWords(world: World, results: { sail: string; refused: string
 
 /** A time as an officer reckons a piece of work: to five minutes, "twenty minutes", "an hour and more". */
 /** Her head kept up toward the pilot's line while the anchor comes home (`heldUp`, to-the-line.ts). */
-const heldUpWords = (up: unknown): string => up === undefined ? "" : ` She'll set to leeward with nothing to hold her, so I'll hold her up to ${compassWords(Number(up))} till it's home.`;
+const heldUpWords = (up: unknown, far?: unknown): string => up === undefined ? "" : far ? ` She lies too far to the ${far} to go out from here, so I'll bring her over to the line first, under the sweeps.` : ` She'll set to leeward with nothing to hold her, so I'll hold her up to ${compassWords(Number(up))} till it's home.`;
 function roughMinutes(seconds: number): string {
   const m = Math.max(5, Math.round(seconds / 300) * 5);
   return m >= 60 ? "an hour and more" : `${countWords(m)} minutes`;
@@ -2000,6 +2001,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "row-her": return `She's no sail on her, sir, and no way, and the ground's close all about us. The sweeps would ${f.does === "move" ? "move" : "turn"} her without sail. Shall I get them out for it, sir?`;
     case "line-first":
       if (f.plain) return `${f.again ? "Aye aye, sir, as soon as she's moving. But " : ""}${f.again ? "h" : "H"}er head will fall off under the topsails alone${f.again ? "" : ", sir"}, with the wind so far ahead, and the sand's close to leeward. All plain sail would hold her head up. Shall I set that? (yes; or no, and it's as you ordered)`;
+      if (f.far) {
+        const over = `${f.again ? "But shall" : "Shall"} I bring her over to the line with the sweeps first, and ${f.sail ? "take her out from there" : "set the sail there"}?`, as = f.sail ? "she goes out from where she lies" : "the sail's set now";
+        return f.again ? `Aye aye, sir. ${over} (yes; or no, and ${as})` : `She lies ${yardsSaid(yardsOff(Number(f.off)))} to the ${f.side} of the line of the rock and the mill, sir. There's room for that in the pool and none in the channel: she'd have the bank on that side ahead of her. ${over} (yes; or no, and ${as})`;
+      }
       if (f.again) return "Aye aye, sir, as soon as she's moving. But shall I pull her up to the line with the sweeps first, and then set the sail? (yes; or no, and the sail's set now)";
       return `She lies ${countWords(Math.round(Number(f.off) * 1.0936 / 5) * 5)} yards to the ${f.side} of the line of the rock and the mill, sir, with little or no way on her. Set sail now, and she'll fall off farther to leeward before she gathers any, with the sand on that side. I'd pull her up to the line with the sweeps first, and set the sail there. Shall I? (yes; or no, and the sail's set now)`;
     case "out-ranged":
@@ -2051,7 +2056,7 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
   // The offer of a boat to a vessel struck to us carries our colours, flying already, only to carry the boat (lieutenant.ts):
   // asked again in short, it is the boat (the deck worker's replay, 2026-12-18: "Shall I hoist our own colours first?").
   if (q.kind === "prize-waiting") return q.facts.away ? `Shall I signal the ${q.facts.boat} to her?` : `Shall I send the ${q.facts.boat ?? "boat"}?`;
-  if (q.kind === "line-first") return q.facts.plain ? "Shall I set all plain sail on her?" : "Shall I pull her up to the line first?";
+  if (q.kind === "line-first") return q.facts.far ? "Shall I bring her over to the line first?" : q.facts.plain ? "Shall I set all plain sail on her?" : "Shall I pull her up to the line first?";
   if (ROLE_OF[q.kind]) return asks(q.proposal, q.facts, q.role)[1];
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";

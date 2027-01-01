@@ -10,7 +10,10 @@
  * every one of them. **The topsails alone** let her head fall off, the more the farther ahead the wind is: 15 metres with the wind abeam of the channel, 30 with it W by S (the usual), 48 at west, 77 at W by N, and
  * that is on the sand. So the room that she wants goes by the sail and the wind (`room`). Where only the topsails want more than there is, he asks for all plain sail (`facts.plain`), and there is no pulling.
  *
- * - **Asked** (`questionLine`) of an order that would set sail on her there, the sweeps being manned and she to leeward; once in a night.
+ * *Too far to windward* (`farUp`), 2027-01-01: the pool is twice as broad as the channel, and a berth a hundred and twenty metres to windward of the line has the weather bank ahead of it. He had told a player there
+ * that she was "well up to the line already", and she was on the bank in two minutes. From there she is brought over to the line by the sweeps in the same way, across the pool first and then out.
+ *
+ * - **Asked** (`questionLine`) of an order that would set sail on her there, the sweeps being manned and she to leeward; or, too far to windward, of one that would take her out at all, or weigh her with her head out (`asksToBring`). Once in a night.
  * - **Yes** (`pullToTheLine`): the master pulls her up to it, and the sail and whatever was ordered with it wait. It is an aim in hand (kept.ts), about
  *   `LINE`, seen done here (`lineAim`): on the line with way on her he gives the orders. The captain may take the helm meanwhile (`takesTheHelm`): bound out
  *   still, the sail waits for the line as before. A course that is not the way out, or the sweeps laid in, ends it, and he says so.
@@ -28,7 +31,7 @@ import { ofKind } from "./findings.ts";
 import { weighingNow } from "./anchors.ts";
 import { aimAbout, dropAim, keepAim, type KeptAim } from "./kept.ts";
 import { issueOrder, issueOrders } from "./orders.ts";
-import { sweepsOut } from "./sweeps.ts";
+import { lyingOnOars, sweepsOut } from "./sweeps.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
 import { ours, type World } from "./world.ts";
 
@@ -39,6 +42,12 @@ export const LINE = "line";
 const LEE_SAND = 68, KEEP = 15;
 /** How far she slides under all plain sail (m), and under less: at least `LESS`, with the wind `ABEAM` of the way out or abaft it, and so much more for each degree that it is ahead of that. Measured: above. */
 const PLAIN_SLIDES = 37, LESS = 15, ABEAM = 99, A_DEGREE = 2.05;
+/** Farther to windward of the line than this (m), or to either side with no wind across it, the bank on that side is ahead of her; brought over from there, she is let go on out from so near it (m), for she slides yet as her head comes round. */
+const TOO_FAR = LEE_SAND - KEEP, NEAR_ENOUGH = 30;
+/** The course he brings her over on, from the way out (deg): most of it across, for there are not two ships' lengths of the pool before the banks begin. As tried. */
+const ACROSS_ON = 67.5;
+/** Her head within so much of it (deg), she has come round to a course. */
+const COME_ROUND = 20;
 /** Less wind than this across the channel (m/s) sets her nowhere. ESTIMATE. */
 const ACROSS = 1.5;
 /** The courses he pulls her up on: to windward of the way out by so much (deg), and by half as much when she is within so far of the line (m). As tried. */
@@ -50,6 +59,19 @@ function toLeeward(world: World): { off: number; side: "east" | "west" } | null 
   if (Math.abs(across) < ACROSS) return null;
   const { off } = byTheLine(ours(world).ship);
   return across > 0 ? { off, side: "east" } : { off: -off, side: "west" };
+}
+
+/** How far she lies from the line to windward of it, or to either side with no wind across it, and on which side; null to leeward of it. */
+function toWindward(world: World): { off: number; side: "east" | "west" } | null {
+  const lee = toLeeward(world), { off } = byTheLine(ours(world).ship);
+  return lee && lee.off > 0 ? null : { off: Math.abs(off), side: off > 0 ? "east" : "west" };
+}
+/** She lies so far to windward of the line that the bank on that side is ahead of her: how far, and on which side. Null where he could not know it, or it is not so. */
+export function farUp(world: World): { off: number; side: "east" | "west" } | null {
+  const v = ours(world), stage = channelStage(world);
+  if (!world.channel || v.ship.aground || !(stage === "pool" || (stage === "line" && (marksSeen(world) || lightsOut(world))))) return null;
+  const up = toWindward(world);
+  return up && up.off > TOO_FAR ? up : null;
 }
 
 const setsSail = (x: OrderSpec): boolean => x.kind === "make-sail" ? x.preset !== "bare poles" : x.kind === "carry-sail" || x.kind === "under-way" || (x.kind === "handle-sail" && x.work === "set");
@@ -71,14 +93,33 @@ export function withPlainSail(world: World, specs: OrderSpec[]): OrderSpec[] {
   return [{ kind: "make-sail", preset: "all plain sail" }, ...(steers ? [{ kind: "steer" as const, heading: outOf(world) }] : []), ...rest];
 }
 
+/** His question: she lies too far to windward to go out from there, and he would bring her over to the line first. `orders`: what waits for it, or is done on a no. */
+function askToBring(world: World, far: { off: number; side: "east" | "west" }, orders: OrderSpec[]): GameEvent {
+  const his = ofKind("line-first"), facts = { side: far.side, off: String(Math.round(far.off)), far: "yes", ...(orders.some(setsSail) ? {} : { sail: "none" }) }, proposal: OrderSpec = { kind: "steer", heading: overOn(world, far) };
+  world.channel!.lineAsked = true;
+  world.officers.inquiry = { ...his, facts, proposal, at: world.t, matter: "line-first|", orders };
+  return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
+}
+
+/** To be weighed in the pool with her head out already, and nothing else to ask of it, she lies too far to windward of the line: whether he has asked to bring her over to it first. */
+export function asksToBring(world: World, orders: OrderSpec[]): boolean {
+  const c = world.channel, o = world.officers, v = ours(world), far = farUp(world);
+  if (!c || !far || c.lineAsked || !o.enabled || world.forecast || o.inquiry || !v.cls.sweeps || channelStage(world) !== "pool" || sailsSet(v) || Math.abs(norm180(v.ship.heading - outOf(world))) > 90) return false;
+  askToBring(world, far, orders);
+  return true;
+}
+
 /** Sail ordered on her in the channel, on her way out, where she would fall off on to the lee sand: he asks to pull her to the line first. */
 export function questionLine(world: World, specs: OrderSpec[]): GameEvent | null {
   const c = world.channel, o = world.officers, v = ours(world), stage = channelStage(world);
   if (!c || c.lineAsked || !o.enabled || world.forecast || (stage !== "pool" && stage !== "line")) return null;
-  if (!specs.some(setsSail) || sailsSet(v) || v.ship.aground || !sweepsOut(v)) return null;
+  if (sailsSet(v) || v.ship.aground) return null;
+  const far = stage === "pool" && v.cls.sweeps ? farUp(world) : null;
+  if (far ? !specs.some((x) => setsSail(x) || x.kind === "steer") : !specs.some(setsSail) || !sweepsOut(v)) return null;
   // On her way out: her head, or the course ordered, nearer the way out than the way in. And he knows where she lies: by the marks, by the lights, or by her berth in the pool.
   const course = specs.find((x) => x.kind === "steer") ?? null, head = course?.kind === "steer" ? course.heading : v.ship.heading;
   if (Math.abs(norm180(head - outOf(world))) > 90 || !(stage === "pool" || marksSeen(world) || lightsOut(world))) return null;
+  if (far) return v.crew.moored && !weighingNow(v) ? null : askToBring(world, far, specs);
   const lee = toLeeward(world);
   if (!lee || lee.off <= room(world, specs.some(isPlain))) return null;
   c.lineAsked = true;
@@ -108,9 +149,15 @@ export function whyNotPulled(world: World): NotPulled | null {
   if (v.crew.moored && !weighingNow(v)) return "at-anchor";
   if (sailsSet(v)) return "sail";
   if (!(stage === "pool" || marksSeen(world) || lightsOut(world))) return "no-marks";
+  if (farUp(world)) return null;
   const lee = toLeeward(world);
   return !lee ? "no-wind" : lee.off <= 0 ? "up" : null;
 }
+/** Under her sweeps in there with no sail set, she lies too far to windward of the line to go out: on which side of it. */
+export const overFirst = (world: World): "east" | "west" | null => (whyNotPulled(world) === null && sweepsOut(ours(world)) ? farUp(world)?.side ?? null : null);
+
+/** The course he brings her over to the line on, from too far to windward of it. */
+const overOn = (world: World, far: { side: "east" | "west" }): number => norm360(outOf(world) + (far.side === "east" ? -ACROSS_ON : ACROSS_ON));
 
 /** The course he pulls her up to the line on. */
 function pullOn(world: World, lee: { off: number; side: "east" | "west" }): number {
@@ -120,8 +167,10 @@ function pullOn(world: World, lee: { off: number; side: "east" | "west" }): numb
 
 /** Yes: she is pulled up to the line, and the orders wait. */
 export function pullToTheLine(world: World, then: OrderSpec[]): void {
-  const lee = toLeeward(world), heading = lee ? pullOn(world, lee) : outOf(world);
-  issueOrder(world, { kind: "steer", heading }, ours(world));
+  const far = farUp(world), lee = toLeeward(world), heading = far ? overOn(world, far) : lee ? pullOn(world, lee) : outOf(world);
+  // Brought over, she is turned where she lies before she is rowed across: turning with way on her she would be on the bank ahead.
+  const still = far && !ours(world).crew.moored && Math.abs(norm180(heading - ours(world).ship.heading)) > COME_ROUND;
+  issueOrder(world, { kind: "steer", heading, ...(still ? { sweeps: "turn" as const } : {}) }, ours(world));
   // The way out he ordered as she began to weigh waits with them, or it was given as the anchor broke out and ended this (the second newcomer, 2026-12-28).
   const v = ours(world), waiting = v.afterWeigh && goesWith(world, v.afterWeigh) ? v.afterWeigh : null;
   if (waiting) delete v.afterWeigh;
@@ -136,6 +185,8 @@ export function pullToTheLine(world: World, then: OrderSpec[]): void {
 export function heldUp(world: World, then: OrderSpec[]): number | null {
   const v = ours(world), stage = channelStage(world), helm = v.crew.helm.order;
   if (stage !== "pool" || helm.kind !== "course" || Math.abs(norm180(helm.heading - outOf(world))) > THE_WAY_OUT || !goesWith(world, then) || then.some((x) => x.kind === "steer" && x.distanceNm !== undefined)) return null;
+  const far = farUp(world);
+  if (far) { v.afterWeigh = then; pullToTheLine(world, []); return overOn(world, far); }
   const lee = toLeeward(world);
   if (!lee || lee.off <= 0) return null;
   const heading = pullOn(world, lee);
@@ -222,6 +273,12 @@ export function lineAim(world: World, aim: KeptAim): GameEvent[] {
   if (v.crew.moored && goesOn) return []; // the anchor is not up yet
   if (v.ship.aground || sailsSet(v)) { dropAim(world, LINE); return []; }
   if (!goesOn) { dropAim(world, LINE); return say("LineHeld", (aim.then ?? []).some(setsSail) ? {} : { sail: "none" }); }
+  // Brought over from too far to windward: across till she is near it.
+  const up = toWindward(world);
+  if (up && up.off > NEAR_ENOUGH && (his ? up.off > TOO_FAR : Math.abs(norm180(aim.heading! - outOf(world))) >= ACROSS_ON - 1)) {
+    if (!his && lyingOnOars(v) && Math.abs(norm180(aim.heading! - v.ship.heading)) <= COME_ROUND) issueOrder(world, { kind: "steer", heading: aim.heading! }, v);
+    return [];
+  }
   if (!lee || lee.off <= (his ? room(world, true) : 0)) {
     dropAim(world, LINE);
     const out = outOf(world), asked = aim.then ?? [], fuller = asked.some(setsSail) && !asked.some(isPlain) && sailForOut(world) !== "topsails", then = fuller ? withPlainSail(world, asked) : asked;

@@ -14,7 +14,7 @@ import { ENTRY_ANGLE, entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
 import { aimAbout, ANCHORS } from "./kept.ts";
-import { hisLine, LINE, lineFirst, sailForOut } from "./to-the-line.ts";
+import { hisLine, LINE, lineFirst, overFirst, sailForOut } from "./to-the-line.ts";
 import { boatName } from "./boats.ts";
 import { tackleOf } from "./anchors.ts";
 import { atFerry, ferryLeft, JOLLY, LAUNCH, shuttles, soldiersGone, soldiersOf, tooShoalFor } from "./ferry.ts";
@@ -163,6 +163,11 @@ function sailOut(world: World, sweeps: ReturnType<typeof sweepsServe>, out: stri
   if (aimAbout(world, LINE)) return {
     aim: `The master is pulling her up to the line. Have ${sails} set when she is there: then ${out}, before the bar shuts at ${shuts}.`,
     remind: `The master's pulling her up to the line, sir, and she'll want ${plain ? sails : "her topsails"} there: she's slow under the sweeps, and the tide won't wait. Shall he set ${plain ? "it" : "them"} as soon as she's up to it? (${set})`,
+  };
+  const over = overFirst(world);
+  if (over && sailServes(world, sweeps)) return {
+    aim: `Have the master bring her over to the line under the sweeps, and ${sails} set there: then ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
+    remind: `She lies too far to the ${over} to go out from here, sir: the master would have her brought over to the line with the sweeps, and ${sails} set there. There's water on the bar till ${shuts}, and none after it. Shall he? (pull her over to the line; ${set})`,
   };
   // One counsel, and it is the master's: he would have her up to the line first, and the first lieutenant asked for the topsails there and then (a newcomer's play, 2026-12-28).
   if (sailServes(world, sweeps) && (hisLine(world) || lineFirst(world))) return {

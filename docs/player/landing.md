@@ -600,6 +600,8 @@ How far she slides goes by the wind and the sail. The topsails alone serve with 
 to hold it up. The master says so if you order the topsails then, and asks whether to set all plain sail instead. Say yes, or no to have it as you ordered.
 With a boat of yours still away he asks the same, and says that she is not back. Yes serves if you mean to go out while she works; `belay`, and the ship waits for her at anchor.
 If he has turned her head with the sweeps to weigh, and she lies to leeward of the line, he holds her up toward it while the anchor comes in. That is so that she does not set down on the sand with nothing to hold her.
+The pool is twice as broad as the channel. If she lies near its west side when you weigh, she has the bank ahead of her, and the master says so and asks whether to bring her over to the line with the sweeps first. Say yes; or no, and she goes out
+from where she lies. `pull her over to the line` asks for it yourself.
 The master asks, if you order sail there, whether he shall pull her up to the line with the sweeps first, and says how many yards off it she is. `pull her up to the line` asks for it yourself. When she is
 there he steers down the channel, and sets whatever sail you have ordered meanwhile. That is his advice and no more: give the sail order again, or say `now`, and he sets it at once, wherever she lies.
 A course you order while he is at it is steered at once. If it will not bring her up to the line he sets the sail with it, and says so.

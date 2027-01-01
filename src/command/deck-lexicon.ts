@@ -861,8 +861,8 @@ function readTurnHead(said: string, ctx: ParseContext): DeckIntent | null {
   return turn === null ? null : { kind: "sweeps", work: "out", turn };
 }
 
-/** "Pull her up to the line": the master's own words (to-the-line.ts), in the pilot's channel. Brought or taken there, only `up` to it or under the sweeps: a course is what else would do it. */
-const TO_LINE = /^(?:(?:pull|sweep|row|haul|work|warp) (?:her|ship|us|our ship)(?: back)?(?: up)? (?:on ?to|to|on|over to)|(?:bring|take|get|move) (?:her|ship|us|our ship)(?: back)? up (?:on ?to|to)|(?:bring|take|get|move) (?:her|ship|us|our ship)(?: back)? (?:on ?to|to|over to)(?= .* sweeps$)) (?:pilot's |marks' )?line(?: of (?:pilot's )?marks)?(?: (?:first|now))?(?: (?:with|by|under) (?:our |her )?sweeps)?$/;
+/** "Pull her up to the line": the master's own words (to-the-line.ts), in the pilot's channel. Brought or taken there, only `up` (down, over) to it or under the sweeps: a course is what else would do it. */
+const TO_LINE = /^(?:(?:pull|sweep|row|haul|work|warp) (?:her|ship|us|our ship)(?: back)?(?: up| down| over| across)? (?:on ?to|to|on)|(?:bring|take|get|move) (?:her|ship|us|our ship)(?: back)? (?:up|down|over|across) (?:on ?to|to)|(?:bring|take|get|move) (?:her|ship|us|our ship)(?: back)? (?:on ?to|to|over to)(?= .* sweeps$)) (?:pilot's |marks' )?line(?: of (?:pilot's )?marks)?(?: (?:first|now))?(?: (?:with|by|under) (?:our |her )?sweeps)?$/;
 const readToLine = (said: string, ctx: ParseContext): DeckIntent | null => (ctx.marks.some((x) => x.place && x.id === "entry") && TO_LINE.test(said) ? { kind: "sweeps", work: "out", to: "line" } : null);
 
 function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
