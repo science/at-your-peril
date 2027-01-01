@@ -128,6 +128,23 @@ export function pullToTheLine(world: World, then: OrderSpec[]): void {
   keepAim(world, { about: LINE, want: "on-the-line", owner: "master", heading, then: waiting ? joined(waiting, then) : then });
 }
 
+/**
+ * Her head round and the anchor to be weighed in the pool, to leeward of the line: for the minutes that it takes to come home she has nothing to hold her, and with her head straight down the channel she sets
+ * toward the lee sand (from 26 m to 59, and aground, measured 2026-12-31). So he keeps her head up toward the line. With no sail waiting he pulls her up to it; with sail waiting, that is given when she
+ * is free, and the way out with it. The course he holds, or null where there is no need, or the captain has other orders waiting for her.
+ */
+export function heldUp(world: World, then: OrderSpec[]): number | null {
+  const v = ours(world), stage = channelStage(world), helm = v.crew.helm.order;
+  if (stage !== "pool" || helm.kind !== "course" || Math.abs(norm180(helm.heading - outOf(world))) > THE_WAY_OUT || !goesWith(world, then) || then.some((x) => x.kind === "steer" && x.distanceNm !== undefined)) return null;
+  const lee = toLeeward(world);
+  if (!lee || lee.off <= 0) return null;
+  const heading = pullOn(world, lee);
+  if (!then.some(setsSail)) { v.afterWeigh = then; pullToTheLine(world, []); return heading; }
+  issueOrder(world, { kind: "steer", heading }, v);
+  v.afterWeigh = then.some((x) => x.kind === "steer" || x.kind === "under-way") ? then : [...then, { kind: "steer", heading: outOf(world) }];
+  return heading;
+}
+
 /** So near the way out (deg), a course ordered with the sail goes with it. */
 const THE_WAY_OUT = 12;
 /** A course this far to windward of the way out (deg) brings her up to the line in time. ESTIMATE. */

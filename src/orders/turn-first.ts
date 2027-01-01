@@ -29,6 +29,7 @@ import { lies } from "./lay-back.ts";
 import { draughtOf } from "./lighten.ts";
 import { issueOrder } from "./orders.ts";
 import { UNDER_KEEL } from "./pilotage.ts";
+import { heldUp } from "./to-the-line.ts";
 import { orderSweeps, sweepsOut, sweepsPulling, sweepsPush } from "./sweeps.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -219,6 +220,8 @@ export function weighAim(world: World, aim: KeptAim): GameEvent[] {
   if (!isRound && down.some((a) => a.work)) { aim.short = world.t; return []; }
   if (!isRound && world.t - Math.max(aim.short ?? aim.at, v.sweeps!.ready) < WAITS) return [];
   const seconds = Math.max(...down.map((a) => freeIn(world, a)));
+  const at = helm.heading, then = aim.then ?? [];
   if (!weighNow(world, v, aim)) return say("WeighingHeld", { why: "no men" }, 2);
-  return say("TurnedToWeigh", { heading: helm.heading, seconds, ...(isRound ? {} : { short: true }) }, 1);
+  const up = heldUp(world, then);
+  return say("TurnedToWeigh", { heading: at, seconds, ...(up === null ? {} : { up }), ...(isRound ? {} : { short: true }) }, 1);
 }

@@ -760,7 +760,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return ["stream", "kedge"].includes(String(d.anchor)) ? `The ${d.anchor}'s hawser is bent, sir.` : `The ${String(d.anchor).replace("-", " ")}'s cable is bent and the anchor cock-billed, sir.`;
     case "CableVeered": return `Veered to ${fathomsSaid(Number(d.fathoms))}, sir.`;
     case "CableHoveIn": return `Hove in to ${fathomsSaid(Number(d.fathoms))}, sir.`;
-    case "TurnedToWeigh": return d.short ? `She won't come all the way round while the cable holds her, sir. I'm heaving up the anchor now, and she'll come as it shortens: about ${roughMinutes(Number(d.seconds))}.` : `Her head's round to ${compassWords(Number(d.heading))}, sir. I'm heaving up the anchor now: about ${roughMinutes(Number(d.seconds))}.`;
+    case "TurnedToWeigh": return d.short ? `She won't come all the way round while the cable holds her, sir. I'm heaving up the anchor now, and she'll come as it shortens: about ${roughMinutes(Number(d.seconds))}.${heldUpWords(d.up)}` : `Her head's round to ${compassWords(Number(d.heading))}, sir. I'm heaving up the anchor now: about ${roughMinutes(Number(d.seconds))}.${heldUpWords(d.up)}`;
     case "WeighingHeld": return d.why === "no men" ? "There are no men to spare for the capstan, sir, and we're at anchor yet. (weigh anchor)" : "She's not being turned now, sir, and we're at anchor yet. (weigh anchor, to weigh her as she lies)";
     case "AnchorUpAndDown": return `Up and down, sir.`;
     case "AnchorAweigh": return `The ${String(d.anchor).replace("-", " ")}'s a-weigh, sir.${d.then === "under-way" ? " I'll get her under way." : ""}`;
@@ -1620,6 +1620,8 @@ export function bendWords(world: World, results: { sail: string; refused: string
 }
 
 /** A time as an officer reckons a piece of work: to five minutes, "twenty minutes", "an hour and more". */
+/** Her head kept up toward the pilot's line while the anchor comes home (`heldUp`, to-the-line.ts). */
+const heldUpWords = (up: unknown): string => up === undefined ? "" : ` She'll set to leeward with nothing to hold her, so I'll hold her up to ${compassWords(Number(up))} till it's home.`;
 function roughMinutes(seconds: number): string {
   const m = Math.max(5, Math.round(seconds / 300) * 5);
   return m >= 60 ? "an hour and more" : `${countWords(m)} minutes`;

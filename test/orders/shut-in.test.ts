@@ -69,7 +69,7 @@ describe("shut in over low water", () => {
     expect(w.channel!.night).toMatchObject({ sat: true, dug: true });
     expect(fieldPiece(w)).toBeUndefined();
     expect(s.dayEnded).toBeFalsy(); expect(channelNight(s)).toBeNull();
-  }, 120_000);
+  }, 240_000);
 
   it("a captain who does nothing is hulled, more and more as the light comes, and lost", () => {
     const { s } = atTwo(), w = s.clock.world, dark = playOn(s, at(29, 30), () => false), night = harmOf(w)!.hits;

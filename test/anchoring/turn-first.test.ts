@@ -14,7 +14,7 @@ import { noRoom, turningToWeigh, turnTo } from "../../src/orders/turn-first.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { aimsInHand } from "../../src/present/aims-in-hand.ts";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
-import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import type { Coast } from "../../src/coast/coast.ts";
 import { anchorage, bandX, rideFor, riding } from "./support.ts";
@@ -199,9 +199,9 @@ describe("the ground she would drive over", () => {
 });
 
 describe("in the pilot's pool", () => {
-  function pool(): { w: World; say: (l: string) => string } {
+  function pool(east = 0): { w: World; say: (l: string) => string } {
     const w = pilotsLevel(1), me = ours(w);
-    Object.assign(me.ship, onTheLine(-40), { heading: PILOTS_LINE + 12, u: 2, v: 0 });
+    Object.assign(me.ship, onTheLine(-40, east), { heading: PILOTS_LINE + 12, u: 2, v: 0 });
     w.t = 8 * 3600 + 40 * 60;
     const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), say = (l: string) => execute(s, l).join("\n");
     say("darken ship"); say("let go the anchor"); say("take in all sail");
@@ -220,6 +220,16 @@ describe("in the pilot's pool", () => {
       expect(turningToWeigh(p.w)).toBeTruthy(); expect(p.w.officers.inquiry).toBeNull();
     }
   });
+
+  // Her head held straight down the channel while the anchor came home, she set from 26 m to leeward of the line to 59, and on to the sand (measured 2026-12-31).
+  it("weighed to leeward of the line, he holds her head up toward it while the anchor comes in, and says so; and she steers down the channel when she is on it", () => {
+    const p = pool(27), me = ours(p.w), off = () => byTheLine(me.ship).off; p.say("wait 12"); const lay = off(); expect(lay).toBeGreaterThan(15);
+    p.say("weigh anchor"); let said = p.say("yes"), most = off();
+    for (let i = 0; i < 40 && (me.crew.moored || off() > 0) && !me.ship.aground; i++) { said += p.say("wait 1"); most = Math.max(most, off()); }
+    expect(said).toMatch(/heaving up the anchor now.*hold her up to (?:north-west|northwest) by north/s);
+    expect(me.crew.moored ?? null).toBeNull(); expect(me.ship.aground ?? false).toBe(false); expect(most).toBeLessThan(lay + 5);
+    p.say("wait 2"); expect(me.crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
+  }, 60_000);
 
   it("told no to his offer to turn her out, he does not ask it again when she weighs", () => {
     const p = pool(); let said = "";

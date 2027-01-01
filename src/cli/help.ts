@@ -1867,10 +1867,9 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 she keeps two hundred yards ahead, at two knots and a half
   how do the lights stand?      hers bears north by west on the line; if to one side, go that way
 "Shift her berth" there: weighed, pulled farther from the bank by the sweeps, and let go again.
-"Turn her head out" by the sweeps, weigh, "pull her up to the line", then topsails ("now": at once).
-With the wind near ahead, all plain sail holds her head up where the topsails alone do not.
-
-A tide across the line carries her off it. Point her up into the tide until the marks stay in one.
+"Turn her head out" by the sweeps, weigh, "pull her up to the line", then topsails ("now": at once);
+all plain sail, if the wind is near ahead. A tide across the line carries her off it:
+point her up into the tide until the marks stay in one.
 If the master offers the nearest course that she can lie, say yes. Go in at three or four knots.
 ${more("landing.md")}`,
     examples: { orders: ["how do the marks stand?", "lay off the entry for me", "how do I find the entry?", "a little more to the west", "more to the east", "a good deal more to the west"] },
