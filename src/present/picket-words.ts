@@ -35,6 +35,8 @@ function about(mins: number): string {
 const upIn = (mins: unknown): string => (typeof mins === "number" ? `She'll be up with us in ${about(mins)}, as we're going now.` : "She's gaining nothing on us as we're going now.");
 /** The course the two of them should sail to be rid of the frigate, as an order has it. */
 const courseWords = (world: World): string => compassWords(prizeCourse(world));
+/** What gets the two of us away: the prize in our wake, the course, and the sail. */
+const awayOrders = (world: World, her: string): string => `signal ${her} to follow us, then steer ${courseWords(world)}, then make all sail`;
 
 export function picketWords(d: Record<string, unknown>, world: World): string {
   const p = world.picket!, her = orderName(world, p.her), where = d.rel === undefined ? "" : describeRelative(Number(d.rel)), off = d.nm === undefined ? "" : guess(Number(d.nm));
@@ -47,7 +49,7 @@ export function picketWords(d: Record<string, unknown>, world: World): string {
     case "friend-up": return `The frigate's ${off} off, sir, ${where}. ${upIn(d.mins)}`;
     case "leaving": return `${cap(her)} is ${off} off now, sir, ${where}, and there's nobody of ours in her. If we leave her they'll have their colours up again. (make for ${her}; or send the cutter to take possession of her)`;
     case "friend-back": return "The frigate has hauled her wind, sir. She's standing away from us.";
-    case "ours": return `She's ours, sir, and Mr Lisle has her. She'll do as she's signalled. (signal ${her} to follow us)`;
+    case "ours": return `She's ours, sir, and Mr Lisle has her. She'll do as she's signalled. (${awayOrders(world, her)})`;
     case "over": return overWords(String(d.how), world);
     default: return "";
   }
@@ -75,7 +77,7 @@ export function picketAdvice(world: World): string | null {
     const boat = boatToSend(world, her.id);
     return boat ? `She's struck, sir, but she's not ours till we've people in her. (${takeOrder(named, boat.name)}; or lay ${named} aboard)` : `Lay her aboard, sir, and put our people into her over the rail. (lay ${named} aboard)`;
   }
-  if (cv?.state === "taken") return `I'd be off ${courseWords(world)} with the two of us, sir${mins === null ? "" : `: the frigate will be up in ${about(mins)} if we stay as we are`}. (signal ${named} to follow us, then steer ${courseWords(world)}, then make all sail)`;
+  if (cv?.state === "taken") return `I'd be off ${courseWords(world)} with the two of us, sir${mins === null ? "" : `: the frigate will be up in ${about(mins)} if we stay as we are`}. (${awayOrders(world, named)})`;
   if (p.action !== undefined || Maths.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y) < 900) return null;
   if (!knownOf(me, her.id)) return "There's nothing to be seen yet, sir. I'd lie as we are till there's light enough to see by. (next)";
   if (p.mood === "running" && rangeTo(her.ship, me.ship) < CHASE_GUNS) return `She'll not stop for us to come up with her, sir. But our two long sixes would reach her from the bow ports, and a topmast gone would bring her to us. (shift guns to the bow ports, then aim at her rigging, then fire as they bear)`;

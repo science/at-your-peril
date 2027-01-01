@@ -105,7 +105,8 @@ describe("the corvette struck", () => {
     const w = struck(); w.picket!.watch!.possess = w.t + 30;
     const es = run(w, 120);
     expect(w.convoy!.vessels[0]!.state).toBe("taken"); expect(w.ships[1]!.prize).toBeDefined();
-    expect(picketWords(of(es, "ours")[0]!.data!, w)).toMatch(/signal the .* to follow us/);
+    // All that gets the two of them away is in the one offer: the prize alone signalled to follow, he lay hove to for four hours till the frigate was up (played from the page, 2027-01-01).
+    expect(picketWords(of(es, "ours")[0]!.data!, w)).toMatch(/\(signal the .* to follow us, then steer .*, then make all sail\)/);
     w.picket!.friend.mood = "back"; run(w, 30);
     expect(w.picket!.watch!.over!.how).toBe("away"); expect(picketReport(w).join(" ")).toMatch(/signal book/);
   });
