@@ -50,7 +50,7 @@ export const WIDE_SHEETS: readonly WideSheet[] = [
   {
     id: "ushant", name: "Ushant to the Start", covers: "The mouth of the Channel: Brest, the north coast of Brittany, and England from the Land's End to the Start",
     sheet: { south: 48.1, north: 50.5, west: -6.5, east: -3, mercator: true }, thin: 0.25, every: 7.5,
-    title: { lat: 49.62, lon: -5.95, lines: ["THE ENTRANCE OF THE", "ENGLISH CHANNEL", "Soundings in fathoms at low water"] },
+    title: { lat: 49.62, lon: -5.72, lines: ["THE ENTRANCE OF THE", "ENGLISH CHANNEL", "Soundings in fathoms at low water"] },
     names: [USHANT, BREST, BAS, MORLAIX, SEVEN, LIZARD, FALMOUTH, DEADMAN, PLYMOUTH, START, land("Scilly", 49.92, -6.3), land("The Land's End", 50.066, -5.715), land("Abrevrack", 48.61, -4.58), water("The Iroise", 48.24, -4.95)],
   },
   {

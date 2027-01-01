@@ -65,6 +65,13 @@ export function layOff(p: Pick<Passage, "points" | "other">, c: Craft, wind: { f
   return { legs, miles: sum((l) => l.miles), sailed: sum((l) => l.sailed), hours: sum((l) => l.hours), about: sum((l) => Math.max(0, l.boards.length - 1)) };
 }
 
+/** A new passage's name, numbered where there is one of that name already. */
+export function nameFor(name: string, list: readonly Passage[]): string {
+  let n = 1, out = name;
+  while (list.some((p) => p.name === out)) out = `${name} (${++n})`;
+  return out;
+}
+
 /** How a passage is drawn, on the sheet and beside its name in the list: strokes and gaps (px, round-ended, so that one of no length is a dot) and the pencil. */
 export interface PassageLine { dash: readonly number[]; ink: string }
 const GREY = "#3f3c38", BROWN = "#8a4a1c";

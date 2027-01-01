@@ -7,7 +7,7 @@ import type { ChartSet } from "../../../src/present/beat-frame.ts";
 import type { Craft, SailingFrame } from "../../../src/present/sailing-frame.ts";
 import { PAPER, SERIF } from "./chart-paper.ts";
 import { dotBox, labelRoom, placeLabel, setWords, type LabelBox, type LatLon } from "./chart.ts";
-import { byWords, hoursWords, layOff, legWords, linesFor, milesWords, type Laid, type Passage, type PassageLine } from "./passage.ts";
+import { byWords, hoursWords, layOff, legWords, linesFor, milesWords, nameFor, type Laid, type Passage, type PassageLine } from "./passage.ts";
 
 /** So many at most stand side by side. */
 const SIDE_BY_SIDE = 3;
@@ -75,7 +75,7 @@ export class PassageDesk {
     this.inHand = null;
     if (h && c && h.points.length > 1) {
       const id = String(Math.max(0, ...[...this.list, ...this.rubbed].map((p) => Number(p.id))) + 1);
-      this.list = [...this.list, { id, name: this.endName ? `To ${this.endName}` : `Passage ${id}`, craft: c.id, of: c.name, points: h.points, other: h.other }];
+      this.list = [...this.list, { id, name: nameFor(this.endName ? `To ${this.endName}` : `Passage ${id}`, this.list), craft: c.id, of: c.name, points: h.points, other: h.other }];
       this.changed(this.list);
     }
     this.endName = null;

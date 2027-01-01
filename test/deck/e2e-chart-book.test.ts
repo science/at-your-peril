@@ -116,23 +116,21 @@ describe.skipIf(!RUN)("the chart book on the raid's day", () => {
 });
 
 describe.skipIf(!RUN)("the Pelican's own book", () => {
-  let browser: Browser; const errors: string[] = [], ROSCOFF = { lat: 48.727, lon: -3.98 }, PLYMOUTH = { lat: 50.365, lon: -4.14 }, GOREY = { lat: 49.2, lon: -2.02 };
-  beforeAll(async () => { browser = await deckBrowser(); }, 60_000);
-  afterAll(async () => { await browser?.close(); });
+  const errors: string[] = [], ROSCOFF = { lat: 48.727, lon: -3.98 }, PLYMOUTH = { lat: 50.365, lon: -4.14 }, GOREY = { lat: 49.2, lon: -2.02 };
   const below = async (session: Session) => {
-    execute(session, "resume"); execute(session, "wait 10"); execute(session, "go below"); execute(session, "wait 20");
-    const server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 }), page = await deckPage(browser, errors);
+    execute(session, "resume"); execute(session, "wait 10"); execute(session, "resume"); execute(session, "go below"); execute(session, "wait 20");
+    const server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 }), browser = await deckBrowser(), page = await deckPage(browser, errors);
     await page.goto(`${server.url}deck/${VIEW}`);
     await page.waitForFunction(() => { const d = (window as unknown as D).__deck; return !!d && !(document.querySelector("#chart") as HTMLElement).hidden && !!d.chart() && d.chartDraws > 0; }, undefined, { timeout: 30_000 });
     const sheet = async (id: string) => { await page.keyboard.press("Alt+KeyI"); await page.click(`#chart-index [data-page="${id}"]`); await page.waitForTimeout(300); };
     const shot = async (name: string) => { await page.waitForTimeout(300); if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${name}.png`) }); } };
     const choices = () => page.evaluate(() => [...document.querySelectorAll("#chart-passages option")].map((o) => o.textContent));
-    return { server, page, sheet, shot, choices };
+    return { end: async () => { await browser.close(); await server.close(); }, page, sheet, shot, choices };
   };
   const panel = (page: Page) => page.evaluate(() => (document.querySelector("#chart-passages") as HTMLElement).innerText);
 
   it("in the first command, a passage of her own and one of a coaster's, by what the officers take her for, and the two side by side", async () => {
-    const { server, page, sheet, shot, choices } = await below(createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1, autoPause: false }));
+    const { end, page, sheet, shot, choices } = await below(createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1, autoPause: false }));
     await page.click('#chart-tools button[data-tool="passage"]');
     expect((await choices())[0]).toBe("Pelican"); expect(await choices()).toContain("the coaster F");
     await shot("first-1-close");
@@ -146,12 +144,12 @@ describe.skipIf(!RUN)("the Pelican's own book", () => {
     await shot("first-3-side-by-side");
     const words = await panel(page);
     expect(words).toMatch(/Pelican: \d/); expect(words).toMatch(/the coaster F: \d/); expect(words).not.toMatch(/Deux|Albatross/i);
-    await server.close(); expect(errors).toEqual([]);
+    await end(); expect(errors).toEqual([]);
   }, 120_000);
 
   it("in mission 2's week, on the day of the raid on Erquy, she is the Pelican, and three passages stand side by side", async () => {
     const day = raidOptionsFor(landingEnded(careerAtService("James Darrow"), "landed", 3));
-    const { server, page, sheet, shot, choices } = await below(createSession(raidLevel(1, day), { scenario: "raid", seed: 1, autoPause: false }));
+    const { end, page, sheet, shot, choices } = await below(createSession(raidLevel(1, day), { scenario: "raid", seed: 1, autoPause: false }));
     await page.click('#chart-tools button[data-tool="passage"]');
     expect((await choices())[0]).toBe("Pelican");
     await shot("week-1-close");
@@ -160,7 +158,7 @@ describe.skipIf(!RUN)("the Pelican's own book", () => {
     for (const way of [[GOREY], [{ lat: 48.97, lon: -2.35 }, GOREY], [{ lat: 48.9, lon: -2.95 }]]) { await clickAt(page, from); for (const p of way) await clickAt(page, p); await page.keyboard.press("Enter"); }
     for (const id of ["1", "2", "3"]) await page.click(`#chart-passages [data-passage="${id}"] input[type="checkbox"]`);
     await shot("week-2-three");
-    expect(await panel(page)).not.toMatch(/Albatross/);
-    await server.close(); expect(errors).toEqual([]);
+    expect(await panel(page)).not.toMatch(/Albatross/); expect(await panel(page)).toContain("To Gorey (2)");
+    await end(); expect(errors).toEqual([]);
   }, 120_000);
 });
