@@ -90,6 +90,16 @@ Then, from a worktree that will stay until morning (the runner reads its `shots.
 - **Small faults cost nothing by hand:** a flag, a hat's plume, hair painted too white. Save them as a new file beside the painting (`<name>.b.flag.png`), and give the page that one.
 - **Ask the gate for few cores.** Unreal and Blender on the card use one or two; asking for six, they waited behind the whole suite.
 
+## A ship
+
+A ship needs neither the card nor Blender: the game's own deck page draws her, and that is the first picture (2027-01-01, level 3's three; the user has yet to judge them).
+
+- **The photograph:** `npm run deck:build`, then `npx tsx tools/deck/fine/model.ts <out.png> --ship brig-corvette --heading 150 --wind 40 --from 196 --off 44 ...`. Hull, masts, yards and the set of every sail come out right, and the paint keeps them.
+- **The wind decides where a flag blows.** Work it out first: what she feels is the true wind less her own way. Choose her heading and the camera's side so that her flags stream across the picture. Signal flags were drawn onto the photograph by a few lines of Python, and the paint kept their colours and order.
+- **A ship far off** is the same photograph with the sea pasted higher, over her hull.
+- **Painted whole, then in two or three parts** (`part.py`): her hull and people, her sails, her flags. Whole, the paint always makes three faults. Her people are giants: say that a head is no larger than a gun's muzzle, and that they stand behind the rail. Her canvas is cracked like bark: ask for straight narrow seams hardly darker than the cloth. Her flags are boards, or get swallow tails: ask for four corners and a straight hem.
+- **For the hull of a second picture of her, give the finished hull of the first** beside the part. Without it she became a toy.
+
 ## What is not automatic
 
 The card, the recipe, the shot, a new set or pose; every judgement; charts, flags, spectacles and parts painted again; putting an approved painting into the game (`week-names.test.ts` and `the-jersey-scenes.md` say how). For the user's own judgement, give him the page of the last stop: one large picture each, Good or Again, and one button that copies his answers.
