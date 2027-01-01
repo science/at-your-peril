@@ -13,7 +13,10 @@ import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { SIGNAL } from "../../src/orders/picket.ts";
 import { prizeCourse } from "../../src/orders/picket-watch.ts";
-import { picketReport, picketWords } from "../../src/present/picket-words.ts";
+import { picketAdvice, picketReport, picketWords } from "../../src/present/picket-words.ts";
+import { ordersPut } from "../../src/cli/laid.ts";
+import { contextFor } from "../../src/command/context.ts";
+import { interpretOffline } from "../../src/command/interpret.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 
@@ -94,6 +97,24 @@ describe("the frigate told of", () => {
   });
 });
 
+/** What the page makes of an officer's words: a button for each order in them that is understood (laid.ts). */
+const buttons = (said: string, w: World) => ordersPut(said, (x) => { const it = interpretOffline(x, contextFor(w)); return !it.unresolved && it.reply.kind === "directive"; }).answers;
+
+/** What an order is understood as, step by step. */
+const intents = (x: string, w: World) => { const r = interpretOffline(x, contextFor(w)).reply, out: string[] = []; for (let d = r.kind === "directive" ? r.directive : undefined; d; d = d.then) out.push(d.intent.kind); return out; };
+
+describe("the chase", () => {
+  it("running from us within reach of the long sixes, the three orders for them are one button", () => {
+    const w = level({ bearing: 15, nm: 4 }), her = w.ships[1]!, me = ours(w).ship; run(w, 20);
+    Object.assign(her.ship, { x: me.x, y: me.y - 6 * CABLE }); run(w, 90); expect(rangeTo(her.ship, me)).toBeLessThan(8 * CABLE);
+    expect(buttons(picketAdvice(w)!, w)).toEqual(["shift guns to the bow ports, then aim at her rigging, then fire as they bear"]);
+  });
+  it("by us, there is a button to chase her and a button to let her go", () => {
+    const w = level({ bearing: 15, nm: 4 }); run(w, 20);
+    expect(buttons(picketWords({ who: "first-lieutenant", what: "past", rel: 180, nm: 2 }, w), w)).toEqual([expect.stringMatching(/^chase the /), "haul our wind"]);
+  });
+});
+
 describe("the corvette struck", () => {
   const struck = () => { const w = level({ bearing: 90, nm: 0.3 }); run(w, 20); rulingsOf(w.ships[1]!).beaten = { t: w.t, why: "men" }; run(w, 20); return w; };
   it("at the guns she is not ours till there are people in her; and the day is not over with the fight", () => {
@@ -106,7 +127,10 @@ describe("the corvette struck", () => {
     const es = run(w, 120);
     expect(w.convoy!.vessels[0]!.state).toBe("taken"); expect(w.ships[1]!.prize).toBeDefined();
     // All that gets the two of them away is in the one offer: the prize alone signalled to follow, he lay hove to for four hours till the frigate was up (played from the page, 2027-01-01).
-    expect(picketWords(of(es, "ours")[0]!.data!, w)).toMatch(/\(signal the .* to follow us, then steer .*, then make all sail\)/);
+    expect(picketWords(of(es, "ours")[0]!.data!, w)).toMatch(/\(steer .*; make all sail; signal the .* to follow us\)/);
+    expect(buttons(picketWords(of(es, "ours")[0]!.data!, w), w)).toEqual([expect.stringMatching(/^steer .*, then make all sail, then signal the .* to follow us$/)]);
+    // The signal first, the course and the sail were read as signals to the prize, and our own ship lay where she was.
+    for (const said of [picketWords(of(es, "ours")[0]!.data!, w), picketAdvice(w)!]) expect(buttons(said, w).map((x) => intents(x, w))).toEqual([["steer", "make-sail", "signal-vessel"]]);
     w.picket!.friend.mood = "back"; run(w, 30);
     expect(w.picket!.watch!.over!.how).toBe("away"); expect(picketReport(w).join(" ")).toMatch(/signal book/);
   });

@@ -59,7 +59,7 @@ Her captain has not been tuned to be caught. What might be changed, for the user
 ## Mended on the way, for every level
 
 - **Intercepting a ship** (`src/orders/chase.ts`). The master reckoned where they would meet by the speed he could make toward where she *was*. With her to windward and coming down, he said that she was drawing ahead or could not be met. He now reckons by the speed he can make to the meeting place. Before the watch has her course, he holds his tack and does not go about for where she lies. And when she is a little too fast to be met, he steers for where he would come nearest to her. The last of the three was measured by itself over the same eight mornings: he came nearer in seven and as near in the eighth, by one to four and a half cables.
-- **"The Hermine as she looks, sir"** was said of a ship whose name nobody had read. She is now called what our people know her as.
+- **The name nobody has read.** "The Hermine as she looks, sir", and the master's word of what is shot away from her, gave the name of a ship that nobody had made out. Both now call her what our people know her as.
 
 ## The morning, minute by minute
 
