@@ -75,7 +75,32 @@ That is what Mr Ashby had been advising in words all along, so his offer is not 
 
 Morning by morning, running in was the quicker in 11 of 20, which is no better than chance. It was the cheaper in men in 4 of 20. So here **running in is not the quicker to be relied on, and it costs about twice the men.** Five of those fights went beyond an hour, and none of the others did. She was carried over the rail in only two of the nineteen: in the other seventeen she struck. The same forty had been fought once before the last mend to "intercept", and said the same: 31 minutes and 16 men lying off, 24 minutes and 47 men running in.
 
-This goes against what was measured in `boarding-while-fighting.md` and is said in `mission-3-plan.md`, that running straight in is quicker and costs fewer men. Those fights were begun in another level (`hand-to-hand`), and not from a chase. What makes the difference has not been looked for.
+This goes against what was measured in `boarding-while-fighting.md`, that running straight in is quicker and costs fewer men.
+
+**Why running in costs more here** (2027-01-01). The same twenty were fought again with each loss set down where it fell (`scripts/losses.ts`), and so were twenty of the earlier level, `hand-to-hand`, with fifty soldiers, run in at once by the same rules (`scripts/hand-to-hand.ts --only once --soldiers 50 --losses`). Averages, seamen and soldiers killed and wounded, here and then there:
+
+- **On the way in, more than a cable off:** 7.3 and 0.3 here; 3.1 and 0.1 there.
+- **Within a cable, not yet touching:** 30.8 and 2.7 here; 15.8 and 1.1 there. The time was the same, 12 minutes and 13.
+- **Touching, before anybody crossed:** 0.8 and 2.8 here; 1.1 and 2.6 there.
+- **On deck, hers or ours:** 0.1 and 0.5 here; 0.1 and 0.5 there.
+- **After the ships parted again:** 10.6 and 0.5 here; 1.5 and 0.1 there. A third of it here was with the frigate within six cables, all of it in one fight.
+- **In all:** 56 here, 26 there.
+
+So the men are lost to her guns, and not in boarding her. What was found of the cause:
+
+- **Her own guns, and the stronger wind.** In `hand-to-hand` she is a copy of our own brig, with 32-pounder carronades, and it blows 12 knots. Here she has long 8-pounders, and it blows 14 to 19. Put into the earlier level one at a time, each raised our loss in running in: her class from 26 to 42, and 17 knots of wind from 26 to 51. Together they gave 42, so they do not add up, and how much belongs to each is not settled (the error of each average is 4 to 7 men). With both, lying off cost 25 in the earlier level, where it had cost 41. So **the cheaper way turns over with her class and the wind, and not with the chase.**
+- **For her guns there is more to go on.** A copy of our brig put into level 3 was fought in eleven of the twenty mornings: it cost 28 of ours, against 50 in the same mornings with her own class. And of her long 8s' balls that struck our side within a cable, four in five went through it. Of the carronades', one in three did.
+- **The ships do not hold together, and then it is the guns again.** They touched in 12 of the 20. In 10 of those they came apart, or she struck, before anybody had crossed, mostly within a minute or two. In four fights the guns then cost us 31 men or more.
+
+Her captain was made by the same rule in both, and our fifty soldiers were placed alike. Her speed, and the beginning from a chase, were not tried by themselves.
+
+**What is done against the advice, or against the history.** Nothing here was mended.
+
+- **She is boarded whole.** Mr Ashby said, in all sixteen fights read for it, that it was too soon, that she had hardly been hurt, and that he would give her some broadsides first and grape at the last. The script's captain runs in all the same, for that is the plan measured. `docs/references/boarding-cases.md` is on Mr Ashby's side: of 27 first rushes that succeeded, about 17 were on a crew already broken, and what wins is what is done to her deck before the rush. Guns first and then across was not measured.
+- **No grape.** Our guns fired round shot alone in both levels, because the script never orders grape. She fires it at us.
+- **Nobody is told off to board till the ships touch.** The script does not give "stand by to board", which the game has. In the fights read, the first party was formed about a minute after touching, when the ships were already coming apart. Both levels are alike in this, and it matters more here.
+
+**A doubt under all of it.** That most 32-pound carronade balls fired within a cable stick in our side, where most 8-pound balls go through, rests on two of the game's estimates in `src/orders/rulings.ts`. Our side is taken as 13 inches of oak, a frigate's made less by her breadth, and the same at the gun deck of a flush-decked brig, where it is her bulwark; a frigate's own bulwark is under 5. And a ball that goes through strikes as many men whatever its weight. The code marks both as estimates, and says that Steel's tables of timbers, which would settle the first, have not been read. If they are wrong, both measures are, and the cheaper way may turn over again. That wants looking into before the user decides by these figures.
 
 **Sailing off with her.** After the twenty fights lying off, the script's captain got clear with the prize in 13; after the twenty running in, in 9. The *Pelican* was herself taken in 3 and in 8, every time with the frigate come up by then. Once the frigate took the prize back. What a player would do may be better or worse.
 

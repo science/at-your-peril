@@ -4,9 +4,10 @@
  * neither comes at us nor fears us. Last on each line, how long (s) her captain held each intention to board us, and what ended it. At the guns our
  * ship is fought by the coded captain's rules; on deck the first lieutenant does what he would advise. The whole world is stepped: some seconds a fight.
  *
- *   npx tsx scripts/hand-to-hand.ts [--seeds 20] [--from 1] [--only words] [--without]
+ *   npx tsx scripts/hand-to-hand.ts [--seeds 20] [--from 1] [--only words] [--without] [--losses]
  *       [--soldiers 60] [--her-soldiers 30] [--ordinary] [--slower] [--shown] [--start cable|hidden|anchor|anchor-near|topmast]
  *
+ * `--losses`: a line more for each fight, where our men fell (losses.ts).
  * Soldiers (B8): ours are kept below till the ships are a cable apart and lie down till she is fast, or, at the guns, stand to the rail within half a musket shot; `--shown`
  * has them at the rail from the start; `--ordinary`, their nerve breaks as anybody's does; `--slower`, they are a band slower to break
  * than ordinary men (the plan, "B8, measured further"). `--start`, four other beginnings (the same): `cable`, she is a cable off and not four; `hidden`, the same, and ours stay below till she is fast;
@@ -32,6 +33,7 @@ import { menOut } from "../src/orders/rulings.ts";
 import { placeSoldiers } from "../src/orders/soldiers.ts";
 import { CABLE } from "../src/core/units.ts";
 import { ours, stepWorld, type World } from "../src/orders/world.ts";
+import { Losses } from "./losses.ts";
 
 const arg = (name: string, or: string) => { const i = process.argv.indexOf(name); return i < 0 ? or : process.argv[i + 1]!; };
 const seeds = Number(arg("--seeds", "20")), from = Number(arg("--from", "1")), only = arg("--only", ""), without = process.argv.includes("--without"), JUDGE = "each by his own judgement";
@@ -98,6 +100,7 @@ for (const [name, boards] of Object.entries(PLANS)) if (name.includes(only)) {
     if (without) delete captainOf(v)!.mind;
     const mind = name === JUDGE && !without ? createMind(0.8 + ((seed * 7919) % 41) / 100) : undefined;
     let last = false, touched = false; // she boarded us this time; they have touched
+    const losses = new Losses(w, v.id);
     let was = false, ordered = false, meant: number | undefined;
     while (!w.handToHand!.ended && w.t - t0 < 5 * 3600) {
       const b = w.handToHand!, now = fighting(w);
@@ -111,7 +114,8 @@ for (const [name, boards] of Object.entries(PLANS)) if (name.includes(only)) {
       }
       if (!now && !w.wounded && flag("--shown")) place(w);
       was = now;
-      for (const e of stepWorld(w)) if (e.type === "DeckFight" && ["means-to-board", "sheers-off", "shies", "waits", "he-cuts"].includes(String(e.data!.what))) {
+      const events = stepWorld(w); losses.step(w, events);
+      for (const e of events) if (e.type === "DeckFight" && ["means-to-board", "sheers-off", "shies", "waits", "he-cuts"].includes(String(e.data!.what))) {
         const what = String(e.data!.what);
         told[what] = (told[what] ?? 0) + 1;
         if (what === "means-to-board") meant = w.t; else if (what === "sheers-off" && meant !== undefined) { held.push(`${Math.round(w.t - meant)} ${e.data!.why}`); meant = undefined; }
@@ -123,6 +127,7 @@ for (const [name, boards] of Object.entries(PLANS)) if (name.includes(only)) {
     }
     seamen += c0(w).killed + c0(w).wounded; seamenKilled += c0(w).killed; hers += c0(w).hersDown;
     for (const [x, mine] of [[me, true], [v, false]] as const) if (x.soldiers) { const n = x.soldiers.killed + x.soldiers.wounded; if (mine) { troops += n; troopsKilled += x.soldiers.killed; } else herTroops += n; }
+    if (flag("--losses")) console.log(`seed ${seed} ${losses.line(w)}`);
     const how = w.handToHand!.ended?.how ?? "going on", c = wholeCost(w, w.handToHand!);
     ends[how] = (ends[how] ?? 0) + 1; mins.push(Math.round((w.t - t0) / 60)); down += c.killed + c.wounded; if (w.wounded) struckDown++;
   }

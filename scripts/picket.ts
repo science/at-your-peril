@@ -33,6 +33,8 @@ import { beatToQuarters } from "../src/orders/quarters.ts";
 import { placeSoldiers } from "../src/orders/soldiers.ts";
 import { ours, stepWorld, type World } from "../src/orders/world.ts";
 
+import { Losses } from "./losses.ts";
+
 const arg = (name: string, or: string) => { const i = process.argv.indexOf(name); return i < 0 ? or : process.argv[i + 1]!; }, flag = (name: string) => process.argv.includes(name);
 const seeds = Number(arg("--seeds", "8")), first = Number(arg("--from", "1")), plan = arg("--do", "meet"), soldiers = Number(arg("--soldiers", "0")), trace = flag("--trace"), fight = flag("--fight"), holds = flag("--held");
 const hunts = plan === "order" || plan === "hunt", boards = plan === "board" || flag("--board");
@@ -106,6 +108,7 @@ for (let seed = first; seed < first + seeds; seed++) {
   beatToQuarters(w, me);
   let sighted: number | undefined, sheSees: number | undefined, least = Infinity, leastAt = 0, mast: number | undefined, deck: number | undefined, action: number | undefined, settled: number | undefined, how = "", past: number | undefined, lie = "", broke: number | undefined, side = "", fought = "", up: number | undefined, rounds = 0, handed = false, shifted = false, boarding = false, sailed = false, gap0: number | undefined, follows = false, sent = false;
   const limit = fight ? 7 * 3600 : 2 * 3600;
+  const losses = new Losses(w, v.id);
   while (w.t - t0 < limit) {
     const t = w.t - t0, r = rangeTo(me.ship, v.ship), b = w.handToHand, watch = w.picket!.watch, taken = watch?.taken !== undefined;
     if ((settled === undefined || fight) && Math.abs(t % 10) < 0.01) {
@@ -143,7 +146,8 @@ for (let seed = first; seed < first + seeds; seed++) {
       if (r < 7 * CABLE && !me.guns?.fire && plan !== "let" && !captainOf(me)) { runOut(w); fireAsTheyBear(w); }
     }
     if (fighting(w)) { boarding = false; lieutenantFights(w, b!, () => {}); }
-    for (const e of stepWorld(w)) { if (e.type === "ShotsFired") rounds++; if (trace && (e.type === "Picket" || (e.type === "DeckFight" && Number(e.significance) > 2))) console.log(hhmm(w.t), e.type, JSON.stringify(e.data)); }
+    const events = stepWorld(w); if (fight && settled === undefined) losses.step(w, events);
+    for (const e of events) { if (e.type === "ShotsFired") rounds++; if (trace && (e.type === "Picket" || (e.type === "DeckFight" && Number(e.significance) > 2))) console.log(hhmm(w.t), e.type, JSON.stringify(e.data)); }
     if (Math.abs(t % 30) > 0.01) continue;
     if (sighted === undefined && sees("masthead", v.id)) sighted = w.t;
     sheSees ??= w.picket!.signal;
@@ -166,6 +170,7 @@ for (let seed = first; seed < first + seeds; seed++) {
     if (fight && watch?.fought && settled === undefined) { settled = w.t; const c = watch.fought.cost; fought = `${watch.fought.how} after ${watch.fought.minutes} min, ours down ${c.killed + c.wounded}${soldiers ? ` and ${me.soldiers!.killed + me.soldiers!.wounded} soldiers` : ""}, hers ${c.hersDown}, the frigate ${(rangeTo(f.ship, me.ship) / NAUTICAL_MILE).toFixed(1)} nm off`; note("minutes of it", watch.fought.minutes); note("ours down", c.killed + c.wounded); note("the frigate off when it is settled (nm)", rangeTo(f.ship, me.ship) / NAUTICAL_MILE); }
     if (watch?.over) { how = watch.over.how; break; }
   }
+  if (fight) console.log(losses.line(w));
   if (!how) how = action ? "still at it" : past ? "still chasing" : "never met";
   ends[how] = (ends[how] ?? 0) + 1;
   const at = (x: number | undefined) => (x === undefined ? "never" : hhmm(x));
