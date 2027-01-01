@@ -26,6 +26,7 @@ function nerveOf(w: World, v: Vessel, n: number, state: NerveStateName): void {
 function at(range: number, nerve = true): World {
   const w = createFirstCommand(1), us = ours(w), her = brig(w);
   w.damage = "real";
+  w.briefing!.strangers = w.briefing!.strangers.filter((id) => id !== "vigilante"); // known to us by name already
   if (nerve) w.nerve = true;
   her.ship.x = us.ship.x + range;
   her.ship.y = us.ship.y;

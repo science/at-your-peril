@@ -17,8 +17,10 @@ import { describeEvent } from "../../src/present/text.ts";
 
 const ruling = (r: Partial<Ruling>): Ruling => ({ t: 0, by: "pelican", kind: "through", men: 0, ...r });
 
-function near(): World {
+/** The brig half a mile off, and known to us by name already unless said otherwise. */
+function near(named = true): World {
   const w = createFirstCommand(1);
+  if (named) w.briefing!.strangers = w.briefing!.strangers.filter((id) => id !== "vigilante");
   const us = ours(w), her = w.ships.find((v) => v.id === "vigilante")!;
   her.ship.x = us.ship.x + 0.5 * NAUTICAL_MILE;
   her.ship.y = us.ship.y;
@@ -43,6 +45,12 @@ describe("her damage, as seen from our deck", () => {
     const said = seen(w, 10);
     expect(said).toContainEqual("Master: The Vigilante's fore topsail is shot away, sir! Her mainmast is gone by the board!");
     expect(seen(w, 10)).toEqual([]); // told once
+  });
+
+  it("her name not read yet, the master does not give it", () => {
+    const w = near(false);
+    rulingsOf(brig(w)).log.push(ruling({ kind: "sail", sail: "fore-topsail", away: true }));
+    expect(seen(w, 10)).toContainEqual("Master: The strange sail's fore topsail is shot away, sir!");
   });
 
   it("her guns dismounted: the first lieutenant marks her fire slackening, at a third and at two thirds of them", () => {

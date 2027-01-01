@@ -16,8 +16,10 @@ import { describeEvent, harmWords } from "../../src/present/text.ts";
 const ruling = (r: Partial<Ruling>): Ruling => ({ t: 0, by: "pelican", kind: "through", men: 0, ...r });
 const brig = (w: World) => w.ships.find((v) => v.id === "vigilante")!;
 
-function at(cables: number): World {
+/** The brig so many cables off: known to us by name already, as the Furet was in the user's fight, unless said otherwise. */
+function at(cables: number, named = true): World {
   const w = createFirstCommand(1);
+  if (named) w.briefing!.strangers = w.briefing!.strangers.filter((id) => id !== "vigilante");
   const us = ours(w), her = brig(w);
   her.ship.x = us.ship.x + cables * CABLE;
   her.ship.y = us.ship.y;
@@ -52,6 +54,14 @@ describe("what the glass shows at two or three cables", () => {
     expect(looks(w, 610)).toEqual([
       "First lieutenant: The Vigilante as she looks, sir: we're hulling her again and again; her canvas full of holes; her foremast looks wounded.",
     ]);
+  });
+
+  it("her name not read yet, he does not give it", () => {
+    const w = at(2, false);
+    struck(w);
+    const said = looks(w, 610);
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(/^First lieutenant: The strange sail as she looks, sir: we're hulling her/);
   });
 
   it("a little harm, a little said: one ball through her and two holes in her canvas", () => {

@@ -2256,7 +2256,7 @@ export function harmWords(h: { away: string[]; split: string[]; masts: string[];
 /** Real damage, step 5: another vessel's harm as our officers see it from the deck (orders/seen.ts). */
 function seenWords(d: Record<string, unknown>): string {
   const items = (d.items as { what: string; sail?: string; mast?: string; stage?: number }[]) ?? [];
-  const who = `The ${String(d.name)}`;
+  const who = cap(theOf(d.name));
   return items.map((f, i) => {
     const first = i === 0;
     switch (f.what) {

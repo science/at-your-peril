@@ -141,7 +141,7 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
   if (d <= HOLES_SEEN_RANGE && captainOf(her)?.down && !s.captain) { fire.push({ what: "captain" }); s.captain = true; }
   const out: GameEvent[] = [];
   const said = (by: string, items: SeenItem[]) => {
-    if (items.length) out.push({ t: world.t, type: "SeenOfHer", significance: 2, data: { vessel: her.id, name: her.ship.name, by, items } });
+    if (items.length) out.push({ t: world.t, type: "SeenOfHer", significance: 2, data: { vessel: her.id, name: spokenName(world, her.id) ?? her.ship.name, by, items } });
   };
   said("master", [...rigging, ...water]);
   said("first-lieutenant", fire);
