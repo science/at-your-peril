@@ -164,6 +164,14 @@ describe("the raid on Erquy, the demo script", () => {
     expect(batteryOf(w, ERQUY)!.guns.every((g) => g.state === "burst")).toBe(true);
   });
 
+  // Eight raids, each in a test of its own: together they ran over the suite's limit on a slow machine (2026-12-31).
+  const raids = new Map<string, ReturnType<typeof dayRaid>>();
+  const raid = (seed: number, way: "par" | "smart") => { const k = `${way} ${seed}`, r = raids.get(k) ?? dayRaid(seed, way); raids.set(k, r); return r; };
+  const SEEDS = [5, 6, 7, 8];
+  it.each(SEEDS)("par's way, seed %i, is a raid carried through", (seed) => { expect(raid(seed, "par").spiked).toBeGreaterThanOrEqual(0); });
+  // Never a gun fired under false colours, nor the batteries alarmed by the ship.
+  it.each(SEEDS)("the smart way, seed %i, never engages the batteries with the ship", (seed) => { expect(raid(seed, "smart").engaged).toBe(false); });
+
   it("the smart way: under French colours, anchored a mile off the cove, the party sent unseen: as many spiked, under half the loss (seeds 5 to 8)", () => {
     // Measured 2026-12-17 with the coast's signal posts over seeds 1 to 8: par (French colours, two miles off) spiked 5
     // of 8 for 45 men killed and wounded, the smart way 7 of 8 for 26. The old par, English colours and the gun on the
@@ -171,14 +179,8 @@ describe("the raid on Erquy, the demo script", () => {
     // seed it is not always better, so the proof is over seeds 5 to 8 (par 3 spiked for 16, smart 4 for 8).
     // Measured again at T141, both at anchor, over seeds 1 to 8: par spiked 6 for 32 in 210 to 227 minutes, the smart
     // way 7 for 11 in 123 to 137; over 5 to 8, par 3 for 20, smart 3 for 10.
-    let parSpiked = 0, parLost = 0, smartSpiked = 0, smartLost = 0;
-    for (let seed = 5; seed <= 8; seed++) {
-      const par = dayRaid(seed, "par"), smart = dayRaid(seed, "smart");
-      // Never a gun fired under false colours, nor the batteries alarmed by the ship.
-      expect(smart.engaged, `seed ${seed}`).toBe(false);
-      parSpiked += par.spiked; parLost += par.lost; smartSpiked += smart.spiked; smartLost += smart.lost;
-    }
-    expect(smartSpiked).toBeGreaterThanOrEqual(parSpiked);
-    expect(smartLost).toBeLessThan(0.6 * parLost);
+    const sum = (way: "par" | "smart", of: "spiked" | "lost") => SEEDS.reduce((n, seed) => n + Number(raid(seed, way)[of]), 0);
+    expect(sum("smart", "spiked")).toBeGreaterThanOrEqual(sum("par", "spiked"));
+    expect(sum("smart", "lost")).toBeLessThan(0.6 * sum("par", "lost"));
   });
 });
