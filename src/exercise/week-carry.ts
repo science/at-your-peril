@@ -4,6 +4,7 @@
  */
 import { compassWords } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
+import { rubOut } from "./council-notes.ts";
 import { burialWords, leftWords, shortOfHands } from "./royalists.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { passageFrom, stationAt, type Passage, type Station } from "./week-bay.ts";
@@ -69,8 +70,9 @@ function goesHome(week: Week): Stopped {
   h.legs = []; h.back = { from, hours: sailing, beating, late }; week.day = weekDays(week) + 1; return { why: "over" };
 }
 
-/** It goes on from where it stands. `does` does a thing at a place, and tells of it by the log. */
-export function carryOn(week: Week, does: (c: Choice) => unknown): Stopped {
+/** It goes on from where it stands. `does` does a thing at a place, and tells of it by the log. What was reckoned for him from where she lay before is rubbed out. */
+export function carryOn(week: Week, does: (c: Choice) => unknown): Stopped { const stopped = goesOn(week, does); rubOut(week); return stopped; }
+function goesOn(week: Week, does: (c: Choice) => unknown): Stopped {
   const h = week.hours!; if (h.back) return { why: "over" };
   // What is wrong with it is known to him when he gives the word: only what is wrong besides, by another wind, brings him back to the chart.
   let known = faults(reckon(week));
@@ -117,4 +119,4 @@ export function settleUp(week: Week): void {
 }
 
 /** A party or the boats sent in, as `does` does it, and what is told of it. */
-export function sendIn(week: Week, does: () => unknown): Stopped { does(); tell(week, week.log.at(-1)!.words); settleUp(week); return { why: "told" }; }
+export function sendIn(week: Week, does: () => unknown): Stopped { does(); tell(week, week.log.at(-1)!.words); settleUp(week); rubOut(week); return { why: "told" }; }

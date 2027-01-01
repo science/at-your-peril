@@ -87,6 +87,14 @@ export function keepNotes(held: CouncilsHeld, notes: readonly Noting[], day: num
   for (const { from: _, ...n } of notes) { const i = now.findIndex((y) => y.id === n.id); if (i >= 0) now.splice(i, 1); now.push({ ...n, day, ...(hour !== undefined ? { hour } : {}) }); }
 }
 
+/** Whether what held for one hour only is over: another hour has come, and she is not where she was. */
+const gone = (week: Week, n: CouncilNote): boolean => n.only === "hour" && !(n.day === week.day && n.hour === week.hours?.at);
+/** The hours that were reckoned from where she no longer is, rubbed out of the week, and with them the plans as they were laid off from there (T313). All else that was told him stays. */
+export function rubOut(week: Week): void {
+  if (week.council?.notes) week.council.notes = week.council.notes.filter((n) => !gone(week, n));
+  if (week.hours && week.put && week.put.at !== week.hours.at) delete week.put;
+}
+
 /** A note as it is read, `when` being the day it was said, if that is not today. */
 export interface SaidOf { by: string; words: string; when?: string }
 export interface NoteGroup { title: string; said: SaidOf[] }
@@ -96,7 +104,7 @@ const TITLES: Readonly<Record<Bears, string>> = { there: "What is there", landin
 
 /** Whether a thing that was told him is still worth reading: not the hours from where she no longer is, nor what was to be done about a battery that is gone, nor what might lie in a harbour that has been looked into since. */
 function holds(week: Week, n: CouncilNote): boolean {
-  const now = n.day === week.day; if (n.only === "day" && !now) return false; if (n.only === "hour" && !(now && n.hour === week.hours?.at)) return false;
+  const now = n.day === week.day; if ((n.only === "day" && !now) || gone(week, n)) return false;
   const [, battery] = /-raid-(.+)$/.exec(n.id) ?? [], [, harbour] = /^told-(.+)$/.exec(n.id) ?? [];
   if (battery && week.targets[battery] === "destroyed") return false;
   return !harbour || !week.log.some((l) => l.choice.kind === "look" && l.choice.harbour === harbour && l.outcome === "looked");

@@ -10,6 +10,7 @@ import { begin, frameOf, play, say, sayingsOf, type Play } from "../../src/exerc
 import { royalistsOf } from "../../src/exercise/royalists.ts";
 import type { DistrictId } from "../../src/exercise/week-bay.ts";
 import { weekChart } from "../../src/exercise/week-chart.ts";
+import { carryOn, sendIn } from "../../src/exercise/week-carry.ts";
 import { morningChoices, raidPlayed, reportDay } from "../../src/exercise/week-day.ts";
 import { eightOn } from "../../src/exercise/week-hours.ts";
 import { createWeek, weekDays, type Week } from "../../src/exercise/week.ts";
@@ -97,6 +98,15 @@ describe("over the mornings of the week", () => {
     const { w } = held(week(3), "advise", "leave"), ids = () => w.council!.notes!.map((n) => n.id), a = w.put!.plans[0]!.plan.aims[0]!; if (a.kind !== "raid") throw new Error();
     expect(at(w, a.district)).toContain("the boats in at"); w.hours!.at += 1; expect(at(w, a.district)).not.toContain("the boats in at"); expect(at(w, a.district)).toContain("Would go in");
     next(w); held(w, "advise", "leave"); expect(new Set(ids()).size).toBe(ids().length); expect(at(w, a.district)).toContain("the boats in at");
+  });
+  it("the hours of a plan are rubbed out of the week once she has moved, with the plans as they were laid off, and all else that was told him stays (T313)", () => {
+    for (const seed of [1, 3, 5]) {
+      const { w } = held(week(seed), "ask-brehat", "advise", "against", "leave"), was = structuredClone(w.council!.notes!), stays = was.filter((n) => n.only !== "hour"); expect(was.some((n) => n.id.startsWith("hours-of-"))).toBe(true); expect(stays.length).toBeGreaterThan(4);
+      const sent = structuredClone(w); w.hours!.legs = []; carryOn(w, () => undefined); expect(w.council!.notes, "she has not stirred").toEqual(was); expect(w.put).toBeTruthy();
+      w.hours!.legs = [{ kind: "sail", to: "saint-quay" }]; carryOn(w, () => undefined); expect(w.hours!.at).toBeGreaterThan(8); expect(w.council!.notes).toEqual(stays); expect(w.put).toBeUndefined();
+      // And when it is a party that has taken the time, and not the ship.
+      sendIn(sent, () => { sent.log.push({ day: 1, at: 8, until: 12, choice: { kind: "show", district: "brehat" }, how: "reported", outcome: "seen", words: "We were seen." } as never); sent.hours!.owes = 12; }); expect(sent.council!.notes).toEqual(stays);
+    }
   });
   it("is done with a battery when there is nothing left of it", () => {
     const { w } = held(week(3), "advise", "against", "leave"), raid = w.put!.plans.map((y) => y.plan.aims[0]!).find((a) => a.kind === "raid")!; if (raid.kind !== "raid") throw new Error();

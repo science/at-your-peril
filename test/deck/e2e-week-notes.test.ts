@@ -45,12 +45,16 @@ describe.skipIf(!RUN)("the notes of the council on the chart's page", () => {
     expect(await text("#notes")).toMatch(/Mr Ashby\. .*making a noise/); await page.evaluate(() => document.querySelector("#notes")!.scrollIntoView()); await shot("3-of-the-week");
     await page.click("#places button:has-text('Erquy')", LONG); await page.waitForFunction(() => /Erquy/.test(document.querySelector("#here h2")?.textContent ?? ""), undefined, LONG); expect(await count("#here .notes")).toBe(0);
     await page.fill("#order input", "notes brehat"); await page.press("#order input", "Enter"); await page.waitForSelector("#here .notes", LONG);
+    // The hours that they gave for their plans, at the places that they are for: until she moves (T313).
+    const ofPlans = async (): Promise<string> => { let all = await text("#notes"); for (const p of ["Bréhat", "Saint-Quay", "Saint-Brieuc", "Erquy", "Fréhel", "Saint-Cast"]) { await page.click(`#places button:has-text('${p}')`, LONG); await page.waitForFunction((n) => (document.querySelector("#here h2")?.textContent ?? "").includes(n), p, LONG); all += await text("#here"); } return all; };
+    expect(await ofPlans()).toMatch(/By his plan: /);
     // One thing at a time: the button says how far she goes, and the officers' plans that the rest of any may be altered.
     for (const [n, leg] of ["sail to brehat", "wait till daylight", "look at the landing", "sail to saint-quay"].entries()) { await page.fill("#order input", leg); await page.press("#order input", "Enter"); await page.waitForFunction((k) => document.querySelectorAll("#plan .legs li").length === k, n + 1, LONG); }
     expect(await text("#plan .do.go")).toMatch(/^Carry it out\.She goes as far as the look at the landing at Bréhat, and then waits for your orders\. You may alter the rest then/); expect(await text("#plan .homeward")).toContain("no need to settle them now"); await page.evaluate(() => document.querySelector("#plan .do.go")!.scrollIntoView({ block: "center" })); await shot("4-one-thing");
     // Carried out as far as the look, he is told what it found, and has it beside the place; and asked to go on deck, the page says why not (T311).
     await page.click("#table button:has-text('Carry it out.')", LONG); await page.waitForFunction(() => /scramble to the guns.*I like it still/.test(document.querySelector("#told")!.textContent!), undefined, LONG); await shot("5-what-was-found");
     expect(await text("#here")).toMatch(/We looked at the landing at Bréhat from well out, at .*Nobody has looked into the harbour of Bréhat yet\..*What your officers told you of it.*Seen from well out.*There's a ledge right under the battery/); await page.evaluate(() => document.querySelector("#here")!.scrollIntoView()); await shot("6-beside-the-place");
+    { const now = await ofPlans(); expect(now).not.toMatch(/By his plan: /); expect(now).toMatch(/Would /); expect(now).toMatch(/Rocks for a league round it/); await shot("6-hours-rubbed-out"); }
     await page.fill("#order input", "go on deck"); await page.press("#order input", "Enter"); await page.waitForFunction(() => /nothing for you to do on deck now/.test(document.querySelector("#own .reply")?.textContent ?? ""), undefined, LONG); await shot("7-on-deck");
     expect(errors).toEqual([]);
   }, 240_000);

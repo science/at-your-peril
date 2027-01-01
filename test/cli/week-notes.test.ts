@@ -64,4 +64,13 @@ describe("in the career's save", () => {
       const { flow: g, lines } = openCareer(seen); expect(text(lines)).toMatch(/ten minutes' scramble to the guns/); expect(text(flowLine(g, "brehat").lines)).toMatch(/Seen from well out Master: There's a ledge/); }
     const kept = s.load()!; expect(kept.service!.week!.council!.notes!.length).toBeGreaterThan(0); delete kept.service!.week!.council!.notes; s.save(kept); expect(again()).toBe(first);
   });
+  it("that holds the hours of a plan from before she moved opens with everything else, and they are written in it no more (T313)", () => {
+    const s = careerStore("finch", mkdtempSync(join(tmpdir(), "ayp-notes-"))), w = asked().week; w.hours!.at = 14; w.station = "saint-quay"; expect(w.council!.notes!.some((n) => n.id.startsWith("hours-of-"))).toBe(true); expect(w.put).toBeTruthy();
+    s.save({ ...newCareer("Thomas Finch"), path: ["a-particular-service"], service: { part: "week", week: w, landed: "landed", pilot: "smuggler" } } as Career);
+    for (const old of ["with them", "with no notes at all"]) {
+      if (old !== "with them") { const c = s.load()!; c.service!.week = structuredClone(w); delete c.service!.week!.council!.notes; s.save(c); }
+      const { flow } = openCareer(s), all = text(flowLine(flow, "notes").lines); expect(all, old).toMatch(/Rocks for a league/); expect(all, old).toMatch(/Would /); expect(all, old).not.toMatch(/By his plan/);
+      if (flow.stage.kind !== "week") throw new Error(flow.stage.kind); expect(flow.stage.flow.week.council!.notes!.filter((n) => n.only === "hour"), old).toEqual([]); expect(flow.stage.flow.week.put, old).toBeUndefined();
+    }
+  });
 });

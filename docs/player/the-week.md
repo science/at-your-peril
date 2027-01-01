@@ -137,8 +137,8 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
 
 **What they told you is kept.** Open a place on the chart, and under what the chart prints you have your own notes of what was said of it: what is there, the landing and the hours, what was said for going, and what was said
 against it, each with the name of the man who said it. A place that you have notes of is marked with a slip of paper. What belongs to no one place is at the foot of the page, under "Notes of the week", with the night that she is wanted
-at the cove. In the terminal type `notes`, or `notes brehat`; you may do it while they are still sitting. You have notes only of what you asked and were told. They last all the week, and one from an earlier morning says which. The hours that a man
-gave for his plan are struck out when she has moved.
+at the cove. In the terminal type `notes`, or `notes brehat`; you may do it while they are still sitting. You have notes only of what you asked and were told. They last all the week, and one from an earlier morning says which. The hours
+that a man gave you, for his plan or for getting to a place, are rubbed out once she has moved, since they were reckoned from where she lay then. The hours on the chart are always from where she is now.
 
 What you settle is laid off on the chart in legs, in the place of what was there, each thing at an hour that the officers would choose. If it is your own plan that you let stand, it is left as you have it. You may alter it as you may any plan, and `go` carries it out.
 

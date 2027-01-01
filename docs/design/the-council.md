@@ -130,6 +130,7 @@ Everything of use that is said to the captain is kept as a short note, under the
 
 - **Only what was heard.** A man who was not asked has no note, and a place that nobody spoke of has none.
 - **Broken off with `leave`,** what he had heard by then is kept, and the jetty is on the chart if it was spoken of. The council still does not count as held, and nothing is settled (`councilBroken`).
+- **Once she has moved,** the hours that they gave him are rubbed out, from the chart and from the save (the user, T313). All else that was told of a place stays.
 - **In the terminal,** `notes` reads all of them and `notes brehat` one place's; they are also read with a place when it is looked at. `notes` may be typed while the officers sit.
 - **Not noted:** small talk, and what stands on the chart already (`decisions.md`, the same day).
 
