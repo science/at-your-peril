@@ -385,11 +385,11 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       outcome = "seen";
       said = `We stood in off ${d.name} ${there.at}, sir, and were seen: the smoke went up on ${post}, and along the coast after it. We hauled off ${there.late ? "as the light went" : week.hours ? `again at ${timeWords(week.hours.at + SHOW)}` : "before the light went"}.`;
     } else if (choice.kind === "beach") {
-      // How awake the place was, before she woke it. From well out she is seldom noticed, and nobody can be counted.
+      // How awake the place was, before she woke it. From well out she is seldom noticed, and nobody can be counted. What was found besides is told after this (week-look.ts).
       const near = choice.from === "near", saw = turnedOut(roused(week, d.id)), noticed = !near && rng.chance(NOTICED, "week: she is noticed, well out"); outcome = "looked"; done = near ? { saw } : noticed ? { noticed } : {};
       if (near || noticed) { raise(att, d.id, "seen-by-day"); alarmAlong(att); }
-      said = near ? `We stood in off ${d.name} ${there.at}, sir, to within half a mile of the beach, and we saw where a boat may lie, and where the path goes up from it. ${saw === 0 ? "We saw no soldiers." : `${capital(GUARDS[saw])} turned out on the shore to look at us.`} They saw us as well as we saw them, and the smoke went up on ${post}.`
-        : `We lay well out off ${d.name} ${there.at}, sir, and had the glasses on the shore for half an hour. The landing places are marked on the chart, with as much of the way up from them as can be seen from there. ${noticed ? `Somebody there has good eyes, for the smoke went up on ${post} before we had done.` : "Nobody came out to look at us."}`;
+      said = near ? `We stood in off ${d.name} ${there.at}, sir, to within half a mile of the beach, and ${saw === 0 ? "saw no soldiers, though" : `${GUARDS[saw]} turned out on the shore to look at us, and`} the smoke went up on ${post}.`
+        : `We lay well out off ${d.name} ${there.at}, sir, with the glasses on the shore for half an hour, ${noticed ? `but somebody there has good eyes, and the smoke went up on ${post} before we had done` : "and nobody came out to look at us"}.`;
     } else if (choice.kind === "look") {
       const says = rng.chance(FISHERMAN, "week: a fisherman questioned") ? fishermansWord(week) : null;
       const untrue = !!says && !says.about && rng.chance(INVENTS, "week: he says what is not so"), fisherman = untrue ? invented(rng, choice.district) : says;

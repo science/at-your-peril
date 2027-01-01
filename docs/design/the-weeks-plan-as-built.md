@@ -59,6 +59,14 @@ At every stop he may rub out and lay off again.
 
 An older week asks for one of the three hours, and its odds and its words are what they were.
 
+## What a look finds (T311)
+
+The user looked at Bréhat from well out and was told nothing by it (2026-12-31). `src/exercise/week-look.ts` has what each landing shows: the ground of each place, from well out and from close in; the tide at that hour; the sea by that day's force; and what the first lieutenant makes of it. It is told after the report of the look, and stands in the place's notes (`looksAt`, read by `notesOf`).
+
+- **It is worked out from the log,** and not kept. `tellLooks`, called as the career opens its week, puts it after an old report that had nothing in it.
+- **Nothing said from well out may turn on how awake the place is,** for that cannot be seen from there. A test plays it both ways.
+- **A figure altered in `SITES` must be altered here too:** the hours of the way up are in the words.
+
 ## The older weeks
 
 - A week with `three` and no `hours` goes by three choices to its end.

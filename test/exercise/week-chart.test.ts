@@ -61,8 +61,8 @@ describe("the chart of the bay on the first morning", () => {
     expect(facts(c, "erquy")).toBe("chart: A lookout post and a battery on the Cap d'Erquy, and the harbours of Erquy and Dahouët.");
     expect(["brehat", "saint-quay", "frehel", "saint-cast"].map((id) => at(c, id).known[0]!.words)).toEqual(["A lookout post, a battery, and a harbour.",
       "A lookout post on the Pointe de Plouézec, a battery at Saint-Quay, and the harbours of Saint-Quay and Binic.", "A lookout post on Cap Fréhel, and the guns of Fort-la-Latte.", "A lookout post and a harbour."]);
-    expect(at(c, "erquy").unseen).toBe("Neither Erquy nor Dahouët has been looked into yet.");
-    expect(at(c, "saint-brieuc").unseen).toBe("Le Légué has not been looked into yet.");
+    expect(at(c, "erquy").unseen).toBe("Nobody has looked into the harbours of Erquy and Dahouët yet.");
+    expect(at(c, "saint-brieuc").unseen).toBe("Nobody has looked into the harbour of Le Légué yet.");
     expect(at(c, "frehel").unseen).toBeUndefined();
   });
 });

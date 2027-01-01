@@ -12,7 +12,7 @@ const group = (g: NoteGroup): HTMLElement[] => [el("h3", g.title), list(g.said)]
 /** The notes of one place; nothing, if nobody has spoken of it. */
 export function notesOfPlace(now: WeekAt, id: string): HTMLElement[] {
   const gs = now.notes.places[id as keyof WeekAt["notes"]["places"]]; if (!gs) return [];
-  const box = el("div", "", "notes"); box.append(el("p", "What your officers said of it", "head"), ...gs.flatMap(group)); return [box];
+  const box = el("div", "", "notes"); box.append(el("p", "What your officers told you of it", "head"), ...gs.flatMap(group)); return [box];
 }
 /** And those that are of no one place, always to be read, with the night that she is wanted at the cove. */
 export function notesOfWeek(now: WeekAt): HTMLElement[] { return [el("h2", "Notes of the week"), el("p", now.notes.cove), ...(now.notes.general.length ? [list(now.notes.general)] : [])]; }

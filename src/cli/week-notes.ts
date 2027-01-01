@@ -24,7 +24,7 @@ export const notedMark = (notes: Notes, d: DistrictId): string => (notes.places[
 const line = (s: SaidOf): string[] => wrap(`${s.by}${s.when ? `, ${s.when}` : ""}: ${s.words}`, "      ", "    ");
 const groups = (gs: readonly NoteGroup[]): string[] => gs.flatMap((g) => [`  ${g.title}`, ...g.said.flatMap(line)]);
 /** Under what is known of a place, what they said of it; nothing, if nobody has. */
-export function placeNotes(week: Week, d: DistrictId): string[] { const gs = notesOf(week).places[d]; return gs ? ["WHAT THEY SAID OF IT", ...groups(gs), ""] : []; }
+export function placeNotes(week: Week, d: DistrictId): string[] { const gs = notesOf(week).places[d]; return gs ? ["WHAT THEY TOLD YOU OF IT", ...groups(gs), ""] : []; }
 
 /** `notes`, or `notes brehat`, and what is answered; null for any other line. While the officers sit it is what they have said so far. */
 export function notesLines(flow: WeekFlow, said: string): string[] | null {
@@ -35,5 +35,5 @@ export function notesLines(flow: WeekFlow, said: string): string[] | null {
     const gs = notes.places[p.id]; return ["", ...(gs ? [p.name.toUpperCase(), ...groups(gs)] : wrap(`(They have told you nothing of ${p.name}.)`)), ""];
   }
   const ids = Object.keys(notes.places) as DistrictId[];
-  return ["", "NOTES OF THE COUNCIL", "", ...wrap(notes.cove, "    ", "  "), ...notes.general.flatMap(line), ...ids.flatMap((id) => ["", named(id).toUpperCase(), ...groups(notes.places[id]!)]), ...(notes.general.length || ids.length ? [] : ["", ...wrap("(Your officers have told you nothing yet. council calls them, in the forenoon.)")]), ""];
+  return ["", "YOUR NOTES", "", ...wrap(notes.cove, "    ", "  "), ...notes.general.flatMap(line), ...ids.flatMap((id) => ["", named(id).toUpperCase(), ...groups(notes.places[id]!)]), ...(notes.general.length || ids.length ? [] : ["", ...wrap("(Your officers have told you nothing yet. council calls them, in the forenoon.)")]), ""];
 }

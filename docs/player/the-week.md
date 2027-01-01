@@ -51,6 +51,7 @@ The chart has six places on it, numbered from west to east: Bréhat, Saint-Quay,
 
 - **Sail to a place.** The hours are worked out for you. You may put the arrival later, and she goes easy.
 - **Look at the landing** there, from well out or from close in. It wants daylight. Boats that go in by night to a beach that nobody in them has seen are longer in finding it, and a party may miss its way up from it altogether, unless there are people of the country with it. You see most from close in, how many soldiers turn out too, but they see the ship as well, and will look for her there. From well out she is seldom noticed.
+  You are told at once what was found: from well out the beach, the sea on it that day, whether the boats have a clear way in, and the way up to the guns with its time; from close in the guns and the land side of the battery as well, and how many soldiers turned out. Last, your first lieutenant says whether he likes the place. All of it stays in the notes of the place, with the day.
 - **Look into a harbour, or show her off the place.** Both want daylight, and both are seen.
 - **Stand off and wait,** out of sight: until the light goes, until it is dark, until daylight, until the moon is down, until the tide serves for the boats, or until an hour.
 - **Land the party** against a battery. The first lieutenant says how long he would want. The hours that you allow are for your plan only: ashore it takes as long as it takes.
@@ -69,6 +70,7 @@ The plan is yours, and most of these you may go on with. In too much sea, with t
 
 ### On the page
 
+- **There is nothing to do on deck** while the chart is open. Your officers sail her, and you are on deck again when a party or the boats go in, if you choose it. To learn more of a place, look at its landing or into its harbour.
 - **The list** of the legs stands beside the chart, with its hours under each. The small buttons put a wait or an arrival earlier or later, or alter the hours that you allow; the cross rubs the leg out.
 - **The line** of the plan is pencilled on the chart, with the number of each leg on it. It is broken where the wind may have changed by then, and dotted for the way back to the cove.
 - **The strip of hours** under the chart is all the time that is left. The nights are dark on it, with the moon and the high waters marked, and each leg is a block upon it. A leg that will not do is outlined in red, with a stroke through it.

@@ -1,84 +1,73 @@
-/** The look at a landing, by day, before anybody is sent to it in the dark (docs/design/the-weeks-plan-as-built.md; T290, WP4). */
+/** What a look at a landing tells him (docs/design/the-weeks-plan-as-built.md, "What a look finds"; T311): the user looked at Bréhat from well out, and was told nothing. */
 import { describe, expect, it } from "vitest";
-import { DISTRICTS } from "../../src/exercise/week-bay.ts";
-import { carryOn, sendIn } from "../../src/exercise/week-carry.ts";
-import { raidNightFor, reportDay } from "../../src/exercise/week-day.ts";
-import { sitUpFor } from "../../src/exercise/week-feint.ts";
-import { eightOn, nightOn, type Leg } from "../../src/exercise/week-hours.ts";
-import { advised, landingSeen, landingTakes, lay, layAims, reckon } from "../../src/exercise/week-legs.ts";
-import { whyWords } from "../../src/exercise/week-plan-words.ts";
+import { notesOf } from "../../src/exercise/council-notes.ts";
 import { royalistsOf } from "../../src/exercise/royalists.ts";
-import { comesOf, strays, type RaidPlan } from "../../src/exercise/storming.ts";
-import { createWeek, type Choice, type Week } from "../../src/exercise/week.ts";
+import { weekChart } from "../../src/exercise/week-chart.ts";
+import type { DistrictId } from "../../src/exercise/week-bay.ts";
+import { carryOn } from "../../src/exercise/week-carry.ts";
+import { reportDay } from "../../src/exercise/week-day.ts";
+import { foundAt, tellLooks } from "../../src/exercise/week-look.ts";
+import { createWeek, type Week } from "../../src/exercise/week.ts";
 
-const PLAN: RaidPlan = { beach: "far", hour: "late", stay: "many", work: "burst", then: "wait" };
-const RAID: Extract<Choice, { kind: "raid" }> = { kind: "raid", district: "saint-quay", battery: "saint-quay" }, LAND: Leg = { kind: "land", district: "saint-quay", battery: "saint-quay" };
-const look = (from: "far" | "near"): Extract<Leg, { kind: "look" }> => ({ kind: "look", district: "saint-quay", from });
-/** She lies off Saint-Quay, with nobody of the country aboard unless it is said. */
-function week(seed = 3, came = 0): Week {
-  const w = createWeek(seed, 28, { hours: true, royalists: royalistsOf(came) }); w.weather = w.weather.map(() => ({ from: 247, force: 3 })); w.temptations = []; for (const d of DISTRICTS) w.patrols[d.id] = []; w.station = "saint-quay"; w.hours!.at = 10; return w;
+const PLACES = ["brehat", "saint-quay", "saint-brieuc", "erquy", "frehel"] as const, FROM = ["far", "near"] as const;
+/** She lies off it at nine on the second morning, and looks. */
+function looked(d: DistrictId, from: "far" | "near", o: { force?: number; awake?: number; at?: number; before?: (w: Week) => void } = {}): Week {
+  const w = createWeek(3, 28, { hours: true, royalists: royalistsOf(120) }); w.weather = w.weather.map(() => ({ from: 247, force: o.force ?? 3 })); w.day = 2; w.station = d; w.hours!.at = o.at ?? 33; w.attention[d] = o.awake ?? 0; o.before?.(w);
+  w.hours!.legs = [{ kind: "look", district: d, from }]; expect(carryOn(w, (c) => reportDay(w, c)).why).toBe("told"); return w;
 }
-const does = (w: Week) => (c: Choice) => reportDay(w, c);
-/** The look taken, if there is one, and then the small hours of the next morning, without a moon. */
-function toNight(w: Week, from?: "far" | "near"): Week { if (from) { lay(w, look(from)); carryOn(w, does(w)); } w.hours!.at = nightOn(w, 2).first - 4; return w; }
+const told = (w: Week) => w.hours!.told!.join("\n"), sentences = (s: string) => s.split(/[.?!](?:\s|$)/).filter((x) => x.trim()).length;
 
-describe("what a look is worth", () => {
-  it("is that a party with nobody of the country in it seldom misses its way in the dark: most from close in, and a good part of it from well out", () => {
-    const lost = (from?: "far" | "near") => { let n = 0; for (let s = 1; s <= 1500; s++) if (strays(raidNightFor(toNight(week(s), from), RAID), PLAN)) n++; return n / 15; };
-    const none = lost(), far = lost("far"), near = lost("near");
-    expect(none).toBeGreaterThan(8); expect(far).toBeLessThan(none * 0.65); expect(near).toBeLessThan(far); expect(near).toBeGreaterThan(0);
-  });
-  it("moves none of the night's dice, whichever look it was, and changes nothing else for a party that would not have been lost", () => {
-    for (let s = 1; s <= 60; s++) {
-      const w = toNight(week(s), "far"), a = raidNightFor(w, RAID); w.log.at(-1)!.choice = { kind: "beach", district: "saint-quay", from: "near" }; const b = raidNightFor(w, RAID); expect(b).toEqual({ ...a, known: "near" });
-      if (!strays(a, PLAN)) expect(comesOf(b, PLAN)).toEqual(comesOf(a, PLAN));
+describe("what a look at a landing finds", () => {
+  it("at each place the beach, the water, the way up with its time, the battery, and what the first lieutenant thinks of it; in six sentences, and in other words at each", () => {
+    for (const from of FROM) {
+      const all = PLACES.map((d) => told(looked(d, from)));
+      for (const t of all) { expect(sentences(t), t).toBeLessThanOrEqual(6); expect(t).toMatch(/^First lieutenant: .*\nMaster: .*(surf|swell).*\nFirst lieutenant: .*(minutes|quarter of an hour).* guns?\b.*\bI\b/s); expect(t).not.toMatch(/\d/); }
+      for (const part of [1, 2]) expect(new Set(all.map((t) => t.split("\n")[part])).size).toBe(PLACES.length);
     }
   });
-  it("is nothing to a week of three choices, which has the odds that it had", () => {
-    const w = week(5); delete w.hours; w.station = "offing"; const n = raidNightFor(w, RAID); expect(n.known).toBeUndefined(); expect("at" in n).toBe(false);
-  });
-  it("brings the boats in sooner, for they know what they are looking for: half an hour is allowed for finding a beach that nobody has seen, with soldiers of the country in them or none", () => {
-    for (const came of [0, 60]) {
-      const blind = toNight(week(3, came)), seen = toNight(week(3, came), "far"); lay(blind, LAND); lay(seen, LAND);
-      const a = reckon(blind).legs[0]!, b = reckon(seen).legs[0]!; expect(a.to - a.from - (b.to - b.from)).toBeCloseTo(0.5, 5); expect(raidNightFor(blind, RAID).at! - raidNightFor(seen, RAID).at!).toBeCloseTo(0.5, 5);
-      const from = blind.hours!.at; sendIn(blind, () => reportDay(blind, RAID)); const l = blind.log.at(-1)!; if (l.raid!.went !== "lost") expect(l.until! - from).toBeCloseTo(landingTakes("saint-quay", l.raid!.plan.beach, true), 5);
+  it("from well out counts neither guns nor men, and says so; from close in, both, and the land side", () => {
+    for (const d of PLACES) {
+      expect(told(looked(d, "far"))).toMatch(/couldn't count its guns from there, nor see the land side of it, nor how many men/); expect(told(looked(d, "far"))).not.toMatch(/two guns|three guns|soldiers turned out/);
+      expect(told(looked(d, "near"))).toMatch(d === "erquy" ? /counted three guns/ : /counted two guns.*on the land side/);
     }
   });
-  it("is wanted by nobody who lands by day, nor where they have landed before, nor at Erquy, where the captain landed in March", () => {
-    const day = week(); lay(day, LAND); expect(reckon(day).legs[0]!.why).not.toContain("unseen"); expect(strays({ ...raidNightFor(day, RAID), dice: { ...raidNightFor(day, RAID).dice, way: 1 } }, PLAN)).toBe(false);
-    const again = toNight(week()); again.log.push({ day: 1, choice: RAID, how: "reported", outcome: "beaten-off", words: "", led: "first-lieutenant", raid: { went: "beaten", plan: PLAN } }); expect(landingSeen(again, "saint-quay")).toBe("near");
-    expect(landingSeen(week(), "erquy")).toBe("near"); expect(landingSeen(week(), "brehat")).toBeUndefined();
+  it("from well out does not let him guess how awake they are, which cannot be seen from there", () => {
+    for (const d of PLACES) { const [a, b] = [0, 1].map((awake) => looked(d, "far", { awake })), noticed = (w: Week) => w.log.at(-1)!.noticed; expect(noticed(a!)).toBe(noticed(b!)); expect(told(a!)).toBe(told(b!)); }
   });
-  it("is had in part from a look into the harbour there", () => { const w = week(); w.log.push({ day: 1, choice: { kind: "look", district: "saint-quay", harbour: "saint-quay" }, how: "reported", outcome: "looked", words: "" }); expect(landingSeen(w, "saint-quay")).toBe("far"); });
-});
-
-describe("what a look costs", () => {
-  it("is nothing much from well out: she is seldom noticed, and when she is she is told of it", () => {
-    let seen = 0; for (let s = 1; s <= 300; s++) { const w = week(s), was = w.attention["saint-quay"]; lay(w, look("far")); carryOn(w, does(w)); const l = w.log.at(-1)!; if (w.attention["saint-quay"] > was) { seen++; expect(l.noticed).toBe(true); expect(l.words).toMatch(/smoke/); } else expect(l.words).toMatch(/Nobody came out/); }
-    expect(seen).toBeGreaterThan(8); expect(seen).toBeLessThan(60);
+  it("from close in, the first lieutenant likes it less with soldiers awake there", () => {
+    expect(told(looked("brehat", "near"))).toMatch(/saw no soldiers.*I like it, sir/s); expect(told(looked("brehat", "near", { awake: 1 }))).toMatch(/company of soldiers turned out.*I don't like it now, sir/s);
   });
-  it("is, from close in, that they see her as well as she sees them, and look for her there the same night; and she has seen how many of them there are", () => {
-    const w = week(), was = w.attention["saint-quay"]; w.attention["saint-quay"] = 0.5; lay(w, look("near")); carryOn(w, does(w)); const l = w.log.at(-1)!;
-    expect(w.attention["saint-quay"]).toBeGreaterThan(0.5); expect(l.saw).toBeDefined(); expect(l.words).toMatch(/turned out/); expect(l.words).toMatch(/They saw us/);
-    const quiet = week(); quiet.attention["saint-quay"] = was; lay(quiet, look("near")); carryOn(quiet, does(quiet)); expect(quiet.log.at(-1)!.words).toMatch(/no soldiers/);
-    const a = raidNightFor(toNight(week(), "far"), RAID), b = raidNightFor(toNight(week(), "near"), RAID); expect(b.quiet).toBeLessThanOrEqual(a.quiet); expect(b.danger).toBeGreaterThanOrEqual(a.danger);
+  it("tells the sea of that day, and the tide of that hour", () => {
+    expect(told(looked("brehat", "far", { force: 5 }))).toMatch(/a sea running on the beach/); expect(told(looked("brehat", "far", { force: 6 }))).toMatch(/too much sea on the shore for any boat to land.*I'd not put a boat in there today/s);
+    const tides = new Set([33, 34, 35, 36, 37, 38].map((at) => /it was (dry|covered)/.exec(told(looked("saint-brieuc", "far", { at })))?.[1])); expect(tides).toEqual(new Set(["dry", "covered"]));
   });
-  it("draws them there after a raid somewhere else, as any sight of her by day does", () => {
-    const w = week(); w.log.push({ day: 1, choice: { kind: "raid", district: "brehat", battery: "brehat" }, how: "reported", outcome: "destroyed", words: "", led: "first-lieutenant" }); expect(sitUpFor(w, "frehel")).toBeDefined();
-    const near = structuredClone(w); lay(near, look("near")); carryOn(near, does(near)); expect(sitUpFor(near, "frehel")).toBeUndefined(); expect(sitUpFor(near, "saint-quay")).toBeDefined();
+  it("of a battery that is gone, or that has beaten them, says that", () => {
+    const raid = (outcome: "destroyed" | "beaten-off") => (w: Week) => { w.log.push({ day: 1, at: 20, until: 24, choice: { kind: "raid", district: "brehat", battery: "brehat" }, how: "reported", outcome, words: "" }); if (outcome === "destroyed") w.targets.brehat = "destroyed"; };
+    const gone = told(looked("brehat", "far", { before: raid("destroyed") })); expect(gone).toMatch(/nothing left there to land for/); expect(gone).not.toMatch(/count its guns/);
+    expect(told(looked("brehat", "near", { before: raid("beaten-off") }))).toMatch(/beaten us off from there once/);
   });
 });
 
-describe("a landing laid off with no look before it", () => {
-  it("is remarked on once, plainly, and is not wrong", () => {
-    for (const came of [0, 60]) {
-      const w = toNight(week(3, came)); lay(w, LAND); const r = reckon(w).legs[0]!, said = whyWords(w, r).filter((x) => /has seen that beach/.test(x.words));
-      expect(said).toHaveLength(1); expect(said[0]!.wrong).toBe(false); expect(said[0]!.words).toMatch(came ? /^Master: None of our own people/ : /^First lieutenant: Nobody aboard/); expect(said[0]!.words).not.toMatch(/\d|per cent|in ten|chance|odds/);
-    }
+describe("and keeps of it", () => {
+  const seen = (w: Week, d: DistrictId) => notesOf(w).places[d] ?? [];
+  it("all that was found, in the place's notes, with the day when it is another", () => {
+    const w = looked("brehat", "far"), [g] = seen(w, "brehat"); expect(g!.title).toBe("Seen from well out"); expect(g!.said.map((s) => `${s.by}: ${s.words}`)).toEqual(w.hours!.told!.slice(1)); expect(g!.said[0]!.when).toBeUndefined();
+    w.hours!.at += 24; w.day++; expect(seen(w, "brehat")[0]!.said[0]!.when).toBe("Wednesday"); expect(seen(w, "erquy")).toEqual([]);
   });
-  it("is not, when the look is laid off before it in the same plan, by daylight; and is, if there would be nothing to see at that hour", () => {
-    const w = week(); lay(w, look("far")); lay(w, { kind: "wait", until: { at: eightOn(2) - 5 } }); lay(w, LAND); expect(reckon(w).legs.at(-1)!.why).not.toContain("unseen");
-    const late = week(); late.hours!.at = 22; lay(late, look("near")); lay(late, LAND); expect(reckon(late).legs[0]!.why).toContain("too-dark"); expect(reckon(late).legs.at(-1)!.why).toContain("unseen");
-    layAims(w, []); expect(advised(LAND as never, true) - advised(LAND as never)).toBeCloseTo(0.5, 5);
+  it("the look from close in, in the place of one from well out before it; and of two from one distance the later", () => {
+    const w = looked("brehat", "far"); for (const from of ["near", "far"] as const) { w.hours!.at += 2; delete w.hours!.owes; w.hours!.legs = [{ kind: "look", district: "brehat", from }]; carryOn(w, (c) => reportDay(w, c)); }
+    expect(seen(w, "brehat").map((g) => g.title)).toEqual(["Seen from close in"]);
+  });
+  it("on the chart, when it was looked at and from how far; and that the harbour is what nobody has looked into", () => {
+    const p = weekChart(looked("brehat", "far")).places[0]!; expect(p.known.at(-1)!.words).toMatch(/^We looked at the landing at Bréhat from well out, at nine o'clock in the forenoon\./); expect(p.unseen).toBe("Nobody has looked into the harbour of Bréhat yet.");
   });
 });
+
+it("a week saved after a look that told him nothing has the findings when it is opened again, and once", () => {
+  const w = looked("brehat", "far"), want = structuredClone(w.hours!.told!), l = w.log.at(-1)!;
+  // As it was told before: one paragraph, and nothing in it.
+  l.words = "First lieutenant: We lay well out off Bréhat at nine o'clock in the morning, sir, and had the glasses on the shore for half an hour. The landing places are marked on the chart, with as much of the way up from them as can be seen from there. Nobody came out to look at us."; w.hours!.told = ["Master: It's nine.", l.words];
+  const old = JSON.parse(JSON.stringify(w)) as Week; tellLooks(old); tellLooks(old); expect(old.hours!.told).toEqual(["Master: It's nine.", l.words, ...want.slice(1)]); expect(old.log).toEqual(w.log); expect(seenOnce(old)).toBe(1);
+  const other = JSON.parse(JSON.stringify(w)) as Week; other.hours!.told = ["Master: Something since."]; tellLooks(other); expect(other.hours!.told).toEqual(["Master: Something since."]); expect(foundAt(other, l)).toHaveLength(2);
+});
+const seenOnce = (w: Week) => notesOf(w).places.brehat!.length;

@@ -41,13 +41,17 @@ describe.skipIf(!RUN)("the notes of the council on the chart's page", () => {
     // The page has gone to the council's own while they sat, and comes back of itself; or it is loaded afresh.
     await page.goto(/http:\/\/localhost:\d+\/scene\/week\.html/.exec(printed)![0], LONG);
     await page.waitForSelector("#places .noted", LONG); await shot("1-marked"); await page.click("#places button:has-text('Bréhat')", LONG); await page.waitForSelector("#here .notes", LONG);
-    const said = await text("#here .notes"); expect(said).toMatch(/What your officers said of it/); expect(said).toMatch(/The landing and the hours.*Mr Penhallow\. .*Rocks for a league round it/); await shot("2-brehat");
+    const said = await text("#here .notes"); expect(said).toMatch(/What your officers told you of it/); expect(said).toMatch(/The landing and the hours.*Mr Penhallow\. .*Rocks for a league round it/); await shot("2-brehat");
     expect(await text("#notes")).toMatch(/Mr Ashby\. .*making a noise/); await page.evaluate(() => document.querySelector("#notes")!.scrollIntoView()); await shot("3-of-the-week");
     await page.click("#places button:has-text('Erquy')", LONG); await page.waitForFunction(() => /Erquy/.test(document.querySelector("#here h2")?.textContent ?? ""), undefined, LONG); expect(await count("#here .notes")).toBe(0);
     await page.fill("#order input", "notes brehat"); await page.press("#order input", "Enter"); await page.waitForSelector("#here .notes", LONG);
     // One thing at a time: the button says how far she goes, and the officers' plans that the rest of any may be altered.
     for (const [n, leg] of ["sail to brehat", "wait till daylight", "look at the landing", "sail to saint-quay"].entries()) { await page.fill("#order input", leg); await page.press("#order input", "Enter"); await page.waitForFunction((k) => document.querySelectorAll("#plan .legs li").length === k, n + 1, LONG); }
     expect(await text("#plan .do.go")).toMatch(/^Carry it out\.She goes as far as the look at the landing at Bréhat, and then waits for your orders\. You may alter the rest then/); expect(await text("#plan .homeward")).toContain("no need to settle them now"); await page.evaluate(() => document.querySelector("#plan .do.go")!.scrollIntoView({ block: "center" })); await shot("4-one-thing");
+    // Carried out as far as the look, he is told what it found, and has it beside the place; and asked to go on deck, the page says why not (T311).
+    await page.click("#table button:has-text('Carry it out.')", LONG); await page.waitForFunction(() => /scramble to the guns.*I like it still/.test(document.querySelector("#told")!.textContent!), undefined, LONG); await shot("5-what-was-found");
+    expect(await text("#here")).toMatch(/We looked at the landing at Bréhat from well out, at .*Nobody has looked into the harbour of Bréhat yet\..*What your officers told you of it.*Seen from well out.*There's a ledge right under the battery/); await page.evaluate(() => document.querySelector("#here")!.scrollIntoView()); await shot("6-beside-the-place");
+    await page.fill("#order input", "go on deck"); await page.press("#order input", "Enter"); await page.waitForFunction(() => /nothing for you to do on deck now/.test(document.querySelector("#own .reply")?.textContent ?? ""), undefined, LONG); await shot("7-on-deck");
     expect(errors).toEqual([]);
   }, 240_000);
 });

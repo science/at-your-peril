@@ -8,7 +8,7 @@
  * (test/exercise/week-chart.test.ts holds it to that).
  */
 import { JETTY_DISTRICT, wetWords, type Jetty } from "./week-jetty.ts";
-import { dayOf } from "./week-hours.ts";
+import { dayOf, timeWords } from "./week-hours.ts";
 import { THEIR_OFFICER } from "./royalists.ts";
 import type { LatLon } from "../core/geo.ts";
 import { compassWords } from "../core/angles.ts";
@@ -188,7 +188,8 @@ function sawIn(week: Week, log: DayLog, harbour: string): string | undefined {
 function doneThere(week: Week, l: DayLog): string {
   const c = l.choice, craftOut = !!l.met?.patrols?.length, saw = c.kind === "look" && l.outcome === "looked" ? `: ${sawIn(week, l, c.harbour) ?? (week.log.some((x) => x.day < l.day && x.choice.kind === "look" && x.choice.harbour === c.harbour && x.outcome === "looked" && !sawIn(week, x, c.harbour)) ? `as it was before${craftOut ? "" : ", with nothing armed"}` : quietWords(c.harbour, craftOut))}` : "";
   const craft = l.met?.patrols?.length ? ` ${capital(patrolWords(l.met.patrols))} ${c.kind === "raid" ? "lay under the battery" : c.kind === "look" ? "lay outside it" : "came out"}.` : "";
-  return `We ${dayDone(l, week)}${saw}.${craft}${l.saw ? ` ${capital(GUARDS[l.saw])} turned out on the shore.` : ""}`;
+  const when = c.kind === "beach" && l.at !== undefined ? `, at ${timeWords(l.at)}` : "";
+  return `We ${dayDone(l, week)}${when}${saw}.${craft}${l.saw ? ` ${capital(GUARDS[l.saw])} turned out on the shore.` : ""}`;
 }
 
 /** The jetty, once it has been spoken of: what it is, whether the man who keeps it has been paid, and when there is water at it. */
@@ -210,7 +211,7 @@ function unseenOf(week: Week, d: District): string | undefined {
   const seen = (h: string) => week.log.some((l) => l.choice.kind === "look" && l.choice.harbour === h && l.outcome === "looked");
   const not = d.harbours.filter((h) => !seen(h)).map((h) => place(h).name);
   if (!not.length) return undefined;
-  return not.length > 1 ? `Neither ${listed(not, "nor")} has been looked into yet.` : `${not[0]} has not been looked into yet.`;
+  return `Nobody has looked into the harbour${not.length > 1 ? "s" : ""} of ${listed(not)} yet.`;
 }
 
 /** What a fisherman said of the coast at large stands on the chart so many mornings after the one it was reported on; then it is old news. */

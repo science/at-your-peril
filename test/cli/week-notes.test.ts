@@ -18,8 +18,8 @@ const asked = (o: object = by): WeekFlow => { const { flow } = openWeek(3, o); w
 
 describe("the notes of the council, at the chart", () => {
   for (const [how, o] of [["by hours", by], ["by three choices", {}]] as const) it(`are read with a place, and by themselves at a word, in a week ${how}`, () => {
-    const f = asked(o), there = text(weekLine(f, "brehat").lines); expect(there).toMatch(/WHAT THEY SAID OF IT.*The landing and the hours.*Mr Penhallow: .*Rocks for a league round it/); weekLine(f, "chart");
-    const all = text(weekLine(f, "notes").lines); expect(all).toMatch(/NOTES OF THE COUNCIL.*wanted at the cove on the night of.*Mr Ashby: The orders are to spend the week making a noise.*BRÉHAT.*Rocks for a league/); expect(all).not.toMatch(/SAINT-BRIEUC|ERQUY/);
+    const f = asked(o), there = text(weekLine(f, "brehat").lines); expect(there).toMatch(/WHAT THEY TOLD YOU OF IT.*The landing and the hours.*Mr Penhallow: .*Rocks for a league round it/); weekLine(f, "chart");
+    const all = text(weekLine(f, "notes").lines); expect(all).toMatch(/YOUR NOTES.*wanted at the cove on the night of.*Mr Ashby: The orders are to spend the week making a noise.*BRÉHAT.*Rocks for a league/); expect(all).not.toMatch(/SAINT-BRIEUC|ERQUY/);
     for (const line of ["notes brehat", "notes on Bréhat", "notes 1"]) { const one = text(weekLine(f, line).lines); expect(one, line).toMatch(/BRÉHAT.*Rocks for a league/); expect(one, line).not.toMatch(/The orders are to/); }
     expect(text(weekLine(f, "notes erquy").lines)).toMatch(/nothing of Erquy/); expect(text(weekLine(f, "notes of Paris").lines)).toMatch(/no place/i);
   });
@@ -59,6 +59,9 @@ describe("in the career's save", () => {
     flowLine(now.flow, "council"); for (const re of [/What of Bréhat/, /That will do/]) flowLine(now.flow, String(frameOf(now.week.sitting!.play).says.findIndex((y) => re.test(y.words)) + 1));
     const again = (): string => text(flowLine(open().flow, "notes brehat").lines), first = again(); expect(first).toMatch(/Rocks for a league/);
     const off = careerStore("moss", mkdtempSync(join(tmpdir(), "ayp-notes-"))), c = { ...s.load()! }; c.service = { ...c.service!, week: createWeek(3, 28, by) }; off.save(c); const g = openCareer(off).flow; flowLine(g, "council"); flowLine(g, "1"); flowLine(g, "leave"); expect(text(flowLine(openCareer(off).flow, "notes brehat").lines), "broken off").toMatch(/Rocks for a league/);
+    // And one saved after a look at a landing, when a look told him nothing (T311): it is told again as the career is opened.
+    { const w = createWeek(3, 28, by); w.station = "brehat"; w.hours!.at = 31.5; const words = "First lieutenant: We lay well out off Bréhat."; w.hours!.told = [words]; w.log = [{ day: 1, at: 31, until: 31.5, choice: { kind: "beach", district: "brehat", from: "far" }, how: "reported", outcome: "looked", words }]; const seen = careerStore("pole", mkdtempSync(join(tmpdir(), "ayp-notes-"))), c = { ...s.load()! }; c.service = { ...c.service!, week: w }; seen.save(c);
+      const { flow: g, lines } = openCareer(seen); expect(text(lines)).toMatch(/ten minutes' scramble to the guns/); expect(text(flowLine(g, "brehat").lines)).toMatch(/Seen from well out Master: There's a ledge/); }
     const kept = s.load()!; expect(kept.service!.week!.council!.notes!.length).toBeGreaterThan(0); delete kept.service!.week!.council!.notes; s.save(kept); expect(again()).toBe(first);
   });
 });

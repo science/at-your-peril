@@ -7,11 +7,12 @@ import { wrap } from "../exercise/intro.ts";
 import { numberWords } from "../core/words.ts";
 import { replyOffline } from "../command/replies.ts";
 import { weekChart } from "../exercise/week-chart.ts";
-import { type DistrictId } from "../exercise/week-bay.ts";
+import { districtOf, type DistrictId } from "../exercise/week-bay.ts";
+import { place } from "../coast/places.ts";
 import { BATTERY_NAMES, dayName, morningReport, reporter, weekReport, type Choice, type Settled } from "../exercise/week-day.ts";
 import { carryOn, sendIn, settleUp, type Stopped } from "../exercise/week-carry.ts";
 import { daylight, endOf, lightAt, timeWords, type Leg } from "../exercise/week-hours.ts";
-import { advised, deedOf, lay, reckon, rub, whereNow, type Plan, type Reckoned } from "../exercise/week-legs.ts";
+import { advised, batteryAt, deedOf, lay, reckon, rub, whereNow, type Plan, type Reckoned } from "../exercise/week-legs.ts";
 import { beforeTheyGo, FIRST_PART, RECKLESS, hintWords, homeWords, legHours, legWords, lengthWords, offersAnywhere, offersAt, shipWords, untilWords, weekday, whyWords } from "../exercise/week-plan-words.ts";
 import { stripOf, type Strip } from "../exercise/week-strip.ts";
 import { isStormed } from "../exercise/storming.ts";
@@ -168,6 +169,11 @@ function layOff(flow: WeekFlow, legs: Leg[], before?: number): FlowResult {
   if (said.length) (h.told ??= []).push(...said);
   return altered(flow, said);
 }
+/** Why he can't go on deck from the chart, and what he may do from it instead (T311: the user wanted to see for himself). */
+function onDeck(week: Week): string {
+  const at = week.station, here = at !== "offing" && !week.hours!.here, d = here ? districtOf(at) : undefined, name = d?.name, into = d?.harbours.map((h) => place(h).name) ?? [], look = d && batteryAt(week, d.id) ? "look at the landing, from well out or from close in" : "";
+  return `There is nothing for you to do on deck now: the days of this week go by on the chart, and your officers sail her from one place to the next. ${d ? `To learn more of ${name}, ${[look, into.length ? `look into ${into.join(" or ")}` : ""].filter(Boolean).join(", or ") || "show her off it"}.` : "Sail to a place first, and then look at the landing or into the harbour there."} You will be asked when a party or the boats are to go in, and may be on deck for that.`;
+}
 /** Nothing has come of what he said, and he is told why. */
 function aside(flow: WeekFlow, words: string): FlowResult { flow.reply = words.replace(/^\((.*)\)$/s, "$1"); return { lines: ["", ...wrap(words)] }; }
 /** What wants putting before a leg, at a word, for what is wrong with it. */
@@ -208,6 +214,7 @@ export function planLine(flow: WeekFlow, said: string): FlowResult {
   if (/\b(council|officers)\b/.test(line)) { delete flow.at; return { lines: callable(week) ? callCouncil(flow) : wrap("(The officers are about their duties. They come to you once in the forenoon, when it is light, and before noon.)") }; }
   if (!line) return { lines: standing(flow) };
   const theirPlan = pencil(flow, said); if (theirPlan) return theirPlan;
+  if (/^(let me )?((go|come|get|be) )?(up )?(on|to the|onto the) ?deck\b|^deck$/.test(line.replace(/[.!]$/, ""))) return aside(flow, `(${onDeck(week)})`);
   const o = readPlan(week, chart, said, plan);
   if (!o) return aside(flow, "(That was not understood. A leg may be put in your own words: sail to Bréhat, look at the landing, wait till dark, land for 3 hours, 2 till 9 pm, rub out 3, home.)");
   switch (o.do) {

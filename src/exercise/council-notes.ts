@@ -9,6 +9,7 @@ import type { Seat } from "./council-facts.ts";
 import type { CouncilsHeld } from "./council-plans.ts";
 import { coveOf, DISTRICTS, type DistrictId } from "./week-bay.ts";
 import { dayName } from "./week-day.ts";
+import { looksAt } from "./week-look.ts";
 import { dateOf, today, type Week } from "./week.ts";
 
 /** What a note bears on: what is there; the landing, the water and the hours; what was said for going there; and what was said against it. */
@@ -102,12 +103,12 @@ function holds(week: Week, n: CouncilNote): boolean {
 }
 const spoken = (week: Week, n: CouncilNote): string | undefined => { const on = dateOf({ day: n.day, at: n.hour }); return on === today(week) ? undefined : dayName(on, false, week.first).split(" ")[0]!; };
 
-/** What he was told at every council of the week, and by whom, as it stands this morning. */
+/** What he was told at every council of the week, and by whom, as it stands this morning; and before it at each place what was found by looking at the landing there (week-look.ts; T311). */
 export function notesOf(week: Week): Notes {
   const notes = (week.council?.notes ?? []).filter((n) => holds(week, n)), out: Notes = { general: [], places: {} };
   // What one man said on one morning of one matter is read as one.
   const said = (ns: readonly CouncilNote[]): SaidOf[] => { const ss: SaidOf[] = []; for (const n of ns) { const when = spoken(week, n), it = ss.find((s) => s.by === n.by && s.when === when); if (it) it.words += ` ${n.words}`; else ss.push({ by: n.by, words: n.words, ...(when ? { when } : {}) }); } return ss; };
   out.general = said(notes.filter((n) => !n.at));
-  for (const d of DISTRICTS) { const here = notes.filter((n) => n.at === d.id), groups = (Object.keys(TITLES) as Bears[]).map((of) => ({ title: TITLES[of], said: said(here.filter((n) => n.of === of)) })).filter((g) => g.said.length); if (groups.length) out.places[d.id] = groups; }
+  for (const d of DISTRICTS) { const here = notes.filter((n) => n.at === d.id), looks = looksAt(week, d.id).map(({ title, log, found }): NoteGroup => { const on = dateOf(log), when = on === today(week) ? undefined : dayName(on, false, week.first).split(" ")[0]!; return { title, said: found.map((f) => ({ ...f, ...(when ? { when } : {}) })) }; }), groups = [...looks, ...(Object.keys(TITLES) as Bears[]).map((of) => ({ title: TITLES[of], said: said(here.filter((n) => n.of === of)) })).filter((g) => g.said.length)]; if (groups.length) out.places[d.id] = groups; }
   return out;
 }

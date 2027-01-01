@@ -11,6 +11,7 @@ import { passDay } from "./week-between.ts";
 import { reporter, turnDay } from "./week-day.ts";
 import { dayOf, daylight, eightOn, endOf, timeWords, type Leg } from "./week-hours.ts";
 import { deedOf, faults, reckon, waitEnds, whereNow } from "./week-legs.ts";
+import { lookTold } from "./week-look.ts";
 import { maySpeak } from "./week-jetty.ts";
 import { hourWords, stationName, weekday, whyWords } from "./week-plan-words.ts";
 import { weekDays, type Choice, type Week } from "./week.ts";
@@ -100,7 +101,7 @@ export function carryOn(week: Week, does: (c: Choice) => unknown): Stopped {
       }
       default: {
         if (daylight(week, h.at) < 0.5) { tell(week, `${reporter(week)}: There's nothing to be seen of it at this hour, sir. We must have daylight for that.`); return { why: "dark" }; }
-        does(deedOf(leg)!); tell(week, week.log.at(-1)!.words); settleUp(week); return { why: "told" };
+        does(deedOf(leg)!); { const l = week.log.at(-1)!; tell(week, l.words, ...lookTold(week, l)); } settleUp(week); return { why: "told" };
       }
     }
   }

@@ -1605,7 +1605,7 @@ and of a battery tried again that has beaten you off: both go badly.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast
-  Look at the landing       easier then to find in the dark; close in, you see more, and are seen
+  Look at the landing       beach, sea and way up, kept in its notes; close in, guns too, and seen
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
   Raid a battery            a landing party after dark: the battery blown up, or beaten off
   Cut out a vessel          once found by looking in

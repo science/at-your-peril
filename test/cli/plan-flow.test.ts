@@ -122,6 +122,10 @@ describe("the plan for the chart's page", () => {
     expect(weekOpen(flow)!.hours!.first).toBeUndefined(); say(flow, "council"); say(flow, "What would you have me do?"); say(flow, "Pencil them on the chart for me, and I'll look at them there.");
     const first = "You may carry out the first part of any of them, and alter the rest when you see what comes of it."; expect(weekOpen(flow)!.hours!.first).toBe(first); expect(say(flow, "plan")).toContain(first);
   });
+  it("asked to go on deck, says why not, and what he can do from the chart", () => {
+    const { flow } = open(); for (const line of ["go on deck", "Go on deck.", "on deck", "let me go up on deck"]) expect(say(flow, line), line).toMatch(/There is nothing for you to do on deck now: .*your officers sail her.*Sail to a place first/);
+    say(flow, "sail to saint-quay"); say(flow, "go"); expect(say(flow, "go on deck")).toMatch(/To learn more of Saint-Quay, look at the landing, from well out or from close in, or look into Saint-Quay or Binic/); expect(weekOpen(flow)!.hours!.reply).toMatch(/nothing for you to do on deck/);
+  });
   it("changes its key with the plan, and tells of nothing that he cannot know", () => {
     const { flow } = open(), key = weekOpen(flow)!.key; weekLine(flow, "sail to saint-quay"); expect(weekOpen(flow)!.key).not.toBe(key); expect(JSON.stringify(weekOpen(flow)!.hours)).not.toMatch(/attention|corvette/);
   });

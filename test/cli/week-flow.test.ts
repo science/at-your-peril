@@ -48,7 +48,7 @@ describe("the week at the terminal", () => {
   it("a place chosen by number or name shows what is known there and what may be done, with a way back", () => {
     const { flow } = westerly();
     const said = text(weekLine(flow, "4").lines).replace(/\s+/g, " ");
-    expect(said).toMatch(/ERQUY.*By the chart: A lookout post and a battery on the Cap d'Erquy.*Neither Erquy nor Dahouët has been looked into yet\./);
+    expect(said).toMatch(/ERQUY.*By the chart: A lookout post and a battery on the Cap d'Erquy.*Nobody has looked into the harbours of Erquy and Dahouët yet\./);
     expect(said).toMatch(/1\. Show her off Erquy\. 2\. Look into Erquy\. 3\. Look into Dahouët\. 4\. Raid the battery on the Cap d'Erquy\. 5\. Back to the chart/);
     expect(text(weekLine(flow, "5").lines)).toMatch(/1\. Bréhat/);
     expect(text(weekLine(flow, "erquy").lines)).toMatch(/ERQUY/);

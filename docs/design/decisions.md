@@ -21,6 +21,7 @@ settled questions.
 ## 2026-12-31: the chart says that one thing at a time is enough (the user, playing)
 
 - **The user took it that the whole week had to be planned at once,** and thought that a mistake in the design. The rules never asked it: she stops when anything has been done at a place. The page did not say so. Now the master says it over an empty plan, the button says how far she goes before she waits for his orders, and a line under the officers' plans says that the rest of any may be altered. No rule is changed.
+- **A look at a landing tells what could be seen, and what could not** (T311; the user, who looked at Bréhat and learnt nothing). It says only what the rules hold, and alters none of them. From well out neither the guns nor the soldiers are counted.
 - **The way home no longer reads as the end of the matter.** With half a day or more over, and the plan not going home itself, the master says that the time is in hand and need not be settled now.
 
 ## 2026-12-31: soldiers aboard in a fight (B8; the worker's choices, open to the user)

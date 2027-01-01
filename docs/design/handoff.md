@@ -35,6 +35,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **On the page:** `tools/scene/src/week/notes.ts`; `WeekAt.notes` is worked out in `src/cli/week-notes.ts`.
 - **A plan's reasons are noted by the words in which they are said** (`REASONS`, `council-words.ts`). A test fails if the words are altered and the table is not.
 - **The chart says that one thing at a time is enough** (`untilWords` and the rest: `the-weeks-plan-as-built.md`).
+- **What a look at a landing finds** (T311) is in the same notes, before what was said: `week-look.ts`, and `the-weeks-plan-as-built.md`, "What a look finds". `go on deck`, typed at the chart, says why not (`onDeck`, `plan-flow.ts`).
 - **Left:** the council's own page does not show the notes while they sit. The terminal does.
 
 ## Jev's re-record before mission 2's playtest (2026-12-31)
