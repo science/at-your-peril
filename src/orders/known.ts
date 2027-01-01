@@ -298,7 +298,7 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
   }
   // What has gone out of the world is seen by nobody. A boat of ours that has gone, hoisted in or lost, is out of the book: her officers tell of her, and she was marked on the ribbon as the masthead's for hours after (the user, 2026-12-31).
   for (const k of Object.values(book.list)) {
-    if (k.kind !== "vessel" || world.ships.some((s) => s.id === k.id)) continue;
+    if (k.kind !== "vessel" || world.ships.some((s) => s.id === k.id) || world.objects.some((o) => o.id === k.id)) continue;
     k.deck = k.masthead = false;
     if (ours && v.cls.boats?.some((b) => b.id === k.id)) delete book.list[k.id];
   }

@@ -6,6 +6,7 @@ import { createObject } from "../../src/objects/objects.ts";
 import { bookOf, keepKnown, knownOf } from "../../src/orders/known.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { FIRST_CUTTER, hoistOut } from "../../src/orders/boats.ts";
+import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 
 const miles = (n: number) => n * NAUTICAL_MILE;
@@ -33,6 +34,11 @@ describe("what the ship knows of each thing (the-captains-view.md, model 3)", ()
     expect(knownOf(ours(w), FIRST_CUTTER)).not.toBeNull();
     bookOf(ours(w)).list[FIRST_CUTTER]!.masthead = true; removeVessel(w, FIRST_CUTTER); keepKnown(w, ours(w));
     expect(knownOf(ours(w), FIRST_CUTTER)).toBeNull(); expect(captainFrame(w).reported).toEqual([]);
+  });
+
+  it("the hoy, which is no ship of the engine's but a thing afloat with a motion of her own, is in sight still when the book is made up", () => {
+    const w = SCENARIOS.hoy!.create(1); sail(w, 5);
+    expect(w.ships.some((x) => x.id === "hoy")).toBe(false); expect(knownOf(ours(w), "hoy")).toMatchObject({ kind: "vessel", masthead: true });
   });
 
   it("hails a sail first seen once the lookout has had her a while, and records when and by whom", () => {
