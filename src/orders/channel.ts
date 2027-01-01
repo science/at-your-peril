@@ -12,11 +12,12 @@
  * - `bar-water`: she stands for the bar before there is water on it, or lies off when it is time to go in, or lies inside with the water going.
  * The figures marked ESTIMATE are decided here.
  */
-import { ropesOf } from "./berths.ts";
+import { besideHer } from "./boat-at-work.ts";
+import { boatOfficerOf } from "./boat-officer.ts";
 import * as Maths from "../core/maths.ts";
 import { angleBetween, byTheLine, onTheLine, PILOTS_ENTRY, PILOTS_POOL, type Landmark } from "../coast/pilots-bay.ts";
 import { aboutTime } from "../core/clock.ts";
-import { aboutWords } from "../core/words.ts";
+import { aboutWords, listWords } from "../core/words.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
@@ -34,7 +35,7 @@ import type { SandVerdict } from "./channel-sand.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
-import { boatName } from "./boats.ts";
+import { boatName, boatVessel } from "./boats.ts";
 import { sweepsOut, underSweeps } from "./sweeps.ts";
 import { couldLie } from "./fuller.ts";
 import { comesUp, tackleOf } from "./anchors.ts";
@@ -623,15 +624,21 @@ export function asksShortOfPool(world: World, order: Extract<DeckIntent, { kind:
 
 /**
  * The anchor ordered up in the channel with a boat of ours still away (the user's game, 2026-12-27: weighed to be ready for the cutter, she drifted a cable toward the
- * east bank before the boat was up with her, and nobody had said so): the boat, and the side the wind will set her to; null when there is nothing to say.
+ * east bank before the boat was up with her, and nobody had said so): every boat of ours that is away, and the side the wind will set her to; null when there is nothing to say. One
+ * made fast to her on either side, held there at her work, or in tow of her, is back; and one that is away is away, whoever else lies alongside (berths.ts).
+ * `boat`: their names in words, "cutter and the launch".
  */
-export function weighedEarly(world: World): { boat: string; side: "east" | "west" } | null {
+export function weighedEarly(world: World): { boats: string[]; boat: string; side: "east" | "west" } | null {
   const c = world.channel, stage = channelStage(world);
   if (!c || guideAway(world) || !world.officers.enabled || (stage !== "line" && stage !== "pool") || sweepsOut(ours(world))) return null;
-  const boat = world.ships.slice(1).find((v) => v.officer?.kind === "boat" && v.officer.duty !== "at-work");
-  if (!boat || ropesOf(ours(world)).length) return null;
+  const me = ours(world), away = Object.keys(me.boats.boats).filter((id) => {
+    const v = boatVessel(world, id), o = boatOfficerOf(v);
+    return !!v && !besideHer(me, v) && !(o?.duty === "in-tow" && o.towedBy === me.id);
+  });
+  if (!away.length) return null;
+  const boats = away.map((id) => boatName(me.cls, id)), boat = listWords(boats.map((n, i) => (i ? `the ${n}` : n)));
   const across = Maths.sin(((world.wind.meanDir + world.wind.veer - c.line) * Math.PI) / 180) * world.wind.meanSpeed;
-  return Math.abs(across) < SETS_HER ? null : { boat: boatName(ours(world).cls, boat.id), side: across > 0 ? "east" : "west" };
+  return Math.abs(across) < SETS_HER ? null : { boats, boat, side: across > 0 ? "east" : "west" };
 }
 
 /** How long there is water on the bar yet, in words: "about an hour and a half"; null before there is any, or after. */

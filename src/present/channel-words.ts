@@ -189,13 +189,16 @@ export function meetOutsideWords(world: World, r: Meets): string {
   }
 }
 
-/** Who would be left by going now: a boat of ours away, or the men on the beach that the tide still serves for. Null when it is nobody. The jolly boat gone ahead with her light is left by nobody: she leads. */
-export function leftBehind(world: World): string | null {
+/** "cutter's", "cutter and the launch are": of the boats that are away, after "The". */
+export const theyAre = (boats: readonly string[]): string => `${listWords(boats.map((n, i) => (i ? `the ${n}` : n)))}${boats.length > 1 ? " are" : "'s"}`;
+
+/** Who would be left by going now: a boat of ours away, or the men on the beach that the tide still serves for. Null when it is nobody. The jolly boat gone ahead with her light is left by nobody: she leads. `boatsTold`: the boats have been spoken of already, and only the men are to be. */
+export function leftBehind(world: World, boatsTold = false): string | null {
   if (soldiersOf(world)?.ferried?.outside) return null; // they are to come out after her, by his order
-  const p = soldiersOf(world), boat = errandBoat(world), away = [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...shuttles(p?.ferried).map((id) => boatName(ours(world).cls, id))];
+  const p = soldiersOf(world), boat = errandBoat(world), away = boatsTold ? [] : [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...shuttles(p?.ferried).map((id) => boatName(ours(world).cls, id))];
   const men = p?.where === "ashore" && p.place && p.ferried!.held !== "told" && p.ferried!.toldLeft !== onBeach(world) && !tripsFor(world)?.boats.every((t) => t.trips === 0) ? onBeach(world) : 0; // none could be off in time: he has been told that
   if (!away.length && !men) return null;
-  const boats = away.length ? `The ${listWords(away.map((n, i) => (i ? `the ${n}` : n)))}${away.length > 1 ? " are" : "'s"} not back yet, sir` : "", there = men ? `there are ${countWords(men)} of the soldiers on the beach yet` : "";
+  const boats = away.length ? `The ${theyAre(away)} not back yet, sir` : "", there = men ? `there are ${countWords(men)} of the soldiers on the beach yet` : "";
   return boats && there ? `${boats}, and ${there}.` : boats ? `${boats}.` : `There are ${there.slice("there are ".length)}, sir.`;
 }
 

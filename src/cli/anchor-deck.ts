@@ -35,7 +35,7 @@ import { shiftBerth } from "../orders/shift-berth.ts";
 import { yardsSaid } from "../present/channel-words.ts";
 import { yardsWords } from "../orders/sweeps.ts";
 import { isSet } from "../ship/ship.ts";
-import { leftBehind } from "../present/channel-words.ts";
+import { leftBehind, theyAre } from "../present/channel-words.ts";
 
 type AnchorOrder = Extract<DeckIntent, { kind: "anchor" }>;
 
@@ -89,8 +89,8 @@ export function anchorAnswer(world: World, o: AnchorOrder): string[] {
     case "veer": return [veerAnswer(world, v, o)];
     case "heave-in": return [heaveInAnswer(world, v, o)];
     case "weigh": {
-      const early = weighedEarly(world), left = !early && world.channel && world.officers.enabled ? leftBehind(world) : null;
-      return [weighAnswer(world, v, o), ...(early ? [`Pilot: The ${early.boat}'s not back yet, Captain, and once the anchor's up the wind will set her on to the sand to the ${early.side}. Better she waits for the boat at anchor, or has the sweeps out first. (belay weighing)`] : left ? [`${LIEUTENANT}${left} (belay weighing)`] : [])];
+      const early = weighedEarly(world), left = world.channel && world.officers.enabled ? leftBehind(world, !!early) : null;
+      return [weighAnswer(world, v, o), ...(early ? [`Pilot: The ${theyAre(early.boats)} not back yet, Captain, and once the anchor's up the wind will set her on to the sand to the ${early.side}. Better she waits for the boat${early.boats.length > 1 ? "s" : ""} at anchor, or has the sweeps out first. (belay weighing)`] : []), ...(left ? [`${LIEUTENANT}${left}${early ? "" : " (belay weighing)"}`] : [])];
     }
     case "slip": case "cut": return [slipAnswer(world, v, o)];
     case "buoy": return [buoyAnswer(world, v, o)];
