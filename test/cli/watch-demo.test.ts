@@ -83,7 +83,7 @@ describe("the watch on vessels, in the user's session of the hoy", () => {
     expect(kn()).toBeLessThan(5.0); // as played, 5.93
     run(1000);
     expect(most).toBeLessThan(5.3); // as played, 6.26
-  }, 120_000);
+  });
 
   it("the short script: match her speed, a speed of our own, match her speed again; the second match is at the braces within 15 seconds", () => {
     const s = createSession(SCENARIOS.hoy!.create(1), { autoPause: "off" });
@@ -108,5 +108,5 @@ describe("the watch on vessels, in the user's session of the hoy", () => {
     expect(JSON.stringify(me.ship.trim)).toBe(spilled);
     run(w.t + 15);
     expect(keeper.rung).toBeGreaterThan(rung); // more sail spilled, in the hands' ten seconds and a little
-  }, 120_000);
+  });
 });

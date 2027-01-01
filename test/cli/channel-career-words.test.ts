@@ -49,7 +49,7 @@ describe("the jolly boat pulling after her", () => {
     expect(said).not.toMatch(/nothing here to wait for|Run on until something/);
     expect(said).toMatch(/jolly boat's alongside/i);
     expect(s.dayEnded).toBeFalsy();
-  }, 60_000);
+  });
 });
 
 describe("the jolly boat left behind", () => {

@@ -54,5 +54,5 @@ describe("boarding the hoy, played through the REPL", () => {
     expect(ex.progress.taken).toBe(true);
     expect(has(log, /\] Master: Finished, sir/)).toBe(true);
     expect(say(s, "course", log).join("\n")).toMatch(/\(taken\)[\s\S]*result: accomplished/);
-  }, 120_000);
+  });
 });

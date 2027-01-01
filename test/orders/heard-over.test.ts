@@ -113,5 +113,5 @@ describe("a captain who answers nothing", () => {
     const w = level(), told = silentFor(w, hours * HOUR);
     expect(told.length).toBeGreaterThan(0);
     for (const x of told) { expect(mostWithin(x, HOUR / 2), x.matter).toBeLessThanOrEqual(4); expect(x.at.length, x.matter).toBeLessThanOrEqual(4 * hours); }
-  }, 120_000);
+  });
 });

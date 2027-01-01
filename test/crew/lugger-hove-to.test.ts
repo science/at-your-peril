@@ -43,6 +43,6 @@ describe("a lugger hove to", () => {
           for (const o of off) { expect(o, label).toBeGreaterThan(30); expect(o, label).toBeLessThan(95); }
         }
       }
-    }, 120_000);
+    });
   }
 });

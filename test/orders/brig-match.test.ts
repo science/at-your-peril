@@ -35,5 +35,5 @@ describe("the brig matches a vessel's speed as the frigate does", () => {
       const frigate = slide(APOLLO, seed), brig = slide(ALBATROSS, seed);
       expect(Math.abs(brig), `seed ${seed}: the brig slides ${brig.toFixed(0)} m, the frigate ${frigate.toFixed(0)} m`).toBeLessThan(80);
     }
-  }, 120_000);
+  });
 });

@@ -129,7 +129,7 @@ describe("on her weather side, he edges down gently", () => {
       const blows = es.filter((e) => e.type === "Struck" || e.type === "ContactStarted").map((e) => e.data?.how);
       expect(blows).not.toContain("firm");
       expect(blows).not.toContain("hard");
-    }, 60_000);
+    });
   }
 });
 
@@ -150,7 +150,7 @@ describe("crossing her wake, when the captain names the other side", () => {
     }
     expect(crossedAt).not.toBeNull();
     expect(crossedAt!).toBeLessThan(-40); // under her stern, clear of it
-  }, 60_000);
+  });
 
   it("from her lee beam to her weather side: under her stern inside twelve minutes, alongside inside twenty, no hard blow", () => {
     const w = lying(0, -150);
@@ -168,7 +168,7 @@ describe("crossing her wake, when the captain names the other side", () => {
     expect((w.t - t0) / 60).toBeLessThan(20);
     const blows = es.filter((e) => e.type === "Struck" || e.type === "ContactStarted").map((e) => e.data?.how);
     expect(blows).not.toContain("hard"); // a firm knock as she comes alongside is told and runs on (the plan's A8)
-  }, 60_000);
+  });
 
   it("from her weather beam to her lee side: across her wake and alongside without a hard blow", () => {
     const w = lying(0, 150);
@@ -179,5 +179,5 @@ describe("crossing her wake, when the captain names the other side", () => {
     expect(from(w).toLarboard).toBeLessThan(0);
     const blows = es.filter((e) => e.type === "Struck" || e.type === "ContactStarted").map((e) => e.data?.how);
     expect(blows).not.toContain("hard"); // a firm knock as she comes alongside is told and runs on (the plan's A8)
-  }, 60_000);
+  });
 });

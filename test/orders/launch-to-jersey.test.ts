@@ -30,34 +30,34 @@ describe("the last load in the launch, the ship outside the bar", () => {
     say(s, "wait 2"); expect(boatOfficerOf(boatVessel(w, LAUNCH))?.duty).toBe("in-tow"); expect(inHer(w, boatVessel(w, LAUNCH)!)).toEqual({ count: 19, who: "soldiers" });
     expect(captainFrame(w).own.brought).toBe(126); expect(say(s, "how many soldiers are left?")).toMatch(/hundred and forty-five.*nineteen of them in the launch/);
     expect(nightOutWords(w).join(" ")).toMatch(/six sound men have gone up.*Nineteen more are in the launch astern/);
-  }, 120_000);
+  });
   it("the last of them all: the night's work is done with them in her", () => {
     const { s, w, f, p } = outside({ t: at(19, 0), aboard: 161 }), said = until(s, () => f.aboard === 180, 25);
     expect(said).toMatch(/nobody left on the beach.*M\. de Kergoat/s); expect(p.where).toBe("ship"); expect(ferryLeft(w)).toBe(0);
-  }, 120_000);
+  });
   it("with any of the hurt in her she is emptied, as she was", () => {
     const { s, f } = outside({ t: at(19, 25), aboard: 115, hurt: 5 }), said = until(s, () => f.aboard > 115, 30);
     expect(said).toMatch(/up the side/); expect(f.towed).toBeUndefined();
-  }, 120_000);
+  });
   it("with time for another trip she is emptied, and goes in again", () => {
     const { s, w, f } = outside({ t: at(18, 10), aboard: 126 }), said = until(s, () => f.aboard > 126, 25);
     expect(onBeach(w)).toBeGreaterThan(0); expect(said).toMatch(/up the side.*The launch's away again/s); expect(f.towed).toBeUndefined();
-  }, 120_000);
+  });
   it("ordered to be hoisted in, she is hauled up, they are had out of her, and then she comes in", () => {
     const { s, w, f } = outside({ t: at(19, 25), aboard: 126 }); until(s, () => f.aboard > 126, 25); say(s, "wait 2");
     expect(say(s, "hoist in the launch")).toMatch(/nineteen in her.*first/);
     const said = until(s, () => ours(w).boats.boats[LAUNCH]!.stage === "stowed", 40);
     expect(said).toMatch(/Nineteen of the sound men are up out of the launch, sir/); expect(f.towed).toBeUndefined(); expect(f.aboard).toBe(145); expect(boatInPlace(w)).not.toBe(LAUNCH);
-  }, 120_000);
+  });
   it("with way on the ship they are not had up out of her till it is off; and she is not sent in again for nobody", () => {
     const { s, w, f } = outside({ t: at(19, 25), aboard: 126 }); until(s, () => f.aboard > 126, 25); say(s, "wait 2");
     expect(say(s, "send the launch in for the soldiers")).toMatch(/nineteen men in her, sir, and nobody that she could come to/); expect(f.launch).toBeUndefined();
     for (const a of ours(w).anchors ?? []) if (a.where === "down") a.where = "slipped";
     ours(w).crew.moored = false; ours(w).ship.u = 2.5;
     expect(say(s, "bring the launch alongside")).toMatch(/nineteen men in her, sir, and we've too much way on/); expect(f.towed).toBe(19);
-  }, 120_000);
+  });
   it("nobody speaks of it beforehand", () => {
     const { s, f } = outside({ t: at(19, 25), aboard: 126 }), said = until(s, () => f.aboard > 126, 25).split("The launch is up with us")[0]!;
     expect(said).not.toMatch(/Jersey/);
-  }, 120_000);
+  });
 });

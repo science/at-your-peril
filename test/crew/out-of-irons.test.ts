@@ -44,7 +44,7 @@ describe("with her fore topsail and jib split, in a light air and a swell", () =
       expect(completed(events), `phases: ${phases(events).join(", ")}; now ${m.phase}`).toBe(true);
       expect(twaOf(s)).toBeLessThan(0); // on the larboard tack
       expect(Math.abs(twaOf(s))).toBeGreaterThan(CLOSE_HAULED - 20); // not lying in irons on it
-    }, 60_000);
+    });
   }
 });
 
@@ -64,7 +64,7 @@ describe("thrown back through the wind after \"let go and haul\"", () => {
       expect(completed(events), `phases: ${phases(events).join(", ")}; now ${m.phase}`).toBe(true);
       expect(s.ship.u).toBeGreaterThan(0);
       expect(Math.abs(twaOf(s))).toBeGreaterThan(CLOSE_HAULED - 20);
-    }, 60_000);
+    });
   }
 });
 
@@ -89,7 +89,7 @@ describe("round at last, her sails are left drawing", () => {
       }
     }
     expect(seen).toBeGreaterThan(5); // the cases do miss stays
-  }, 120_000);
+  });
 });
 
 describe("box-hauling (I3, Hutchinson)", () => {
@@ -108,7 +108,7 @@ describe("box-hauling (I3, Hutchinson)", () => {
     expect(sternway).toBeLessThan(-0.2); // a sternboard
     expect(completed(events)).toBe(true);
     expect(twaOf(s)).toBeLessThan(0);
-  }, 60_000);
+  });
 
   it("a wear that stalls for want of headway is box-hauled too", () => {
     const s = crippled();
@@ -116,7 +116,7 @@ describe("box-hauling (I3, Hutchinson)", () => {
     const { events } = runScenario(s, 2400, { manoeuvre: m, until: completed });
     expect(completed(events), `phases: ${phases(events).join(", ")}; now ${m.phase}`).toBe(true);
     expect(twaOf(s)).toBeLessThan(0);
-  }, 60_000);
+  });
 });
 
 describe("filling on the old tack (I2)", () => {
@@ -136,7 +136,7 @@ describe("filling on the old tack (I2)", () => {
       expect(twaOf(s), `seed ${seed}`).toBeLessThan(0);
     }
     expect(seen).toBeGreaterThanOrEqual(1);
-  }, 120_000);
+  });
 
   it("filled, with way on her, he tries the tack once more if he judges she will stay; never a third time", () => {
     // A tack put in hand with almost no way on her, in a good breeze: she misses for want of way, not
@@ -157,7 +157,7 @@ describe("filling on the old tack (I2)", () => {
       expect(twaOf(s), `seed ${seed}`).toBeLessThan(0);
     }
     expect(retried).toBeGreaterThanOrEqual(1);
-  }, 120_000);
+  });
 
   it("with her canvas forward gone he judges she will not stay, and does not try again", () => {
     for (let seed = 1; seed <= 6; seed++) {
@@ -166,5 +166,5 @@ describe("filling on the old tack (I2)", () => {
       const { events } = runScenario(s, 2400, { manoeuvre: m, until: completed });
       expect(phases(events).filter((p) => p === "helm's a-lee").length, `seed ${seed}`).toBe(1);
     }
-  }, 120_000);
+  });
 });

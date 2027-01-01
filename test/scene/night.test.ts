@@ -7,4 +7,4 @@ it("goes through every stage, stops for an eye, for the user and for the money, 
   const r = spawnSync("python3", [fileURLToPath(new URL("night_test.py", import.meta.url))], { encoding: "utf8", env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } });
   expect(r.stderr + r.stdout).toMatch(/\nOK\n/);
   expect(r.status).toBe(0);
-}, 120_000);
+});

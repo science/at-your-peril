@@ -25,7 +25,7 @@ describe("who is in a boat beside her crew", () => {
     steps(s, 30, () => j()?.stage === "emptying", () => { if (j()?.stage === "out") expect(now()).toBe(9); });
     steps(s, 6, () => soldiersOf(w)!.ferried!.aboard === 9, () => { if (j()?.stage === "emptying") emptying.push(now()); });
     expect(new Set(emptying).size).toBeGreaterThan(4); expect(emptying).toEqual([...emptying].sort((a, b) => b - a));
-  }, 120_000);
+  });
 
   it("the passengers sit in the cutter on the way in, and are out of her on the beach", () => {
     const { s, w } = bothOut(at(17, 0));
@@ -36,7 +36,7 @@ describe("who is in a boat beside her crew", () => {
     expect(inHer(w, cutter())).toMatchObject({ count: 4, who: "passengers" }); expect(boatSeen(w, FIRST_CUTTER)!.boat).toMatchObject({ aboard: 4, who: "passengers" });
     steps(s, 60, () => four(w).where === "ashore", () => {});
     expect(inHer(w, cutter()).who).not.toBe("passengers");
-  }, 120_000);
+  });
 
   it("the jolly boat held at the side is seen to lie alongside, with her oars boated", () => {
     const { s, w } = inPool(at(16, 30));
@@ -44,5 +44,5 @@ describe("who is in a boat beside her crew", () => {
     say(s, "send the jolly boat for the soldiers");
     steps(s, 6, () => !!jolly(w) && !!boatOfficerOf(jolly(w)!)?.work?.side && !boatOfficerOf(jolly(w)!)!.work!.side!.to, () => {});
     expect(boatSeen(w, "jolly-boat")!.alongside).toMatch(/larboard|starboard/);
-  }, 60_000);
+  });
 });

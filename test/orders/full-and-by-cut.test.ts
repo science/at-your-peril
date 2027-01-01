@@ -43,7 +43,7 @@ describe("full and by with the fore braces cut (T128)", () => {
       expect(r.leastKn, `seed ${seed}: down to ${r.leastKn.toFixed(1)} kn`).toBeGreaterThan(1);
       expect(twaOf(w), `seed ${seed}: on the larboard tack still`).toBeLessThan(0);
     }
-  }, 120_000);
+  });
 
   it("the master tells the captain once why she lies further off, by her course", () => {
     const w = brigBracesCut({ foreBrace: 104 });
@@ -64,7 +64,7 @@ describe("full and by with the fore braces cut (T128)", () => {
     expect(again).toHaveLength(1);
     expect(describeEvent(again[0]!, w)).toMatch(/fore braces are knotted, sir: she's full and by again/);
     expect(Math.abs(twaOf(w))).toBeLessThan(close + 10);
-  }, 60_000);
+  });
 
   it("her fore yards cut sharp up for this tack: full and by as before, and nothing said", () => {
     const w = brigBracesCut({ foreBrace: 146 });
@@ -73,5 +73,5 @@ describe("full and by with the fore braces cut (T128)", () => {
     const r = watch(w, 600, 300);
     expect(r.events.some((e) => e.type === "FullAndByHeldOff")).toBe(false);
     expect(Math.abs(twaOf(w))).toBeLessThan(close + 10);
-  }, 60_000);
+  });
 });

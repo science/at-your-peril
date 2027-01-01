@@ -30,7 +30,7 @@ describe("the four before the light", () => {
     expect(four(w).where).toBe("ship"); expect(boatOfficerOf(cutter(w))).toBeFalsy();
     until(s, () => !!lastSeenLantern(w), 90);
     until(s, () => four(w).where === "boat", 20);
-  }, 120_000);
+  });
 
   it("sit down in her when they are asked to, and go no farther", () => {
     const { s, w } = start();
@@ -38,7 +38,7 @@ describe("the four before the light", () => {
     expect(say(s, "send the cutter ashore")).toMatch(/^The count /);
     say(s, "wait 5");
     expect(four(w).where).toBe("ship"); expect(boatInPlace(w)).toBe("first-cutter");
-  }, 120_000);
+  });
 });
 
 describe("a boat with her crew alone", () => {
@@ -48,7 +48,7 @@ describe("a boat with her crew alone", () => {
     expect(w.officers.inquiry).toBeNull();
     until(s, () => boatOfficerOf(cutter(w))?.landing?.how === "take-off", 5);
     expect(four(w).where).toBe("ship");
-  }, 120_000);
+  });
 
   // The user, playing (2026-12-30): with nobody in her but her crew, the count refused for the four, who were not in her, three times over.
   it.each(["send the cutter to shore", "send the cutter to the shore", "send her in", "send the boat to the beach"])("goes in at the plain word too, with none of the four in her: %s", (line) => {
@@ -56,7 +56,7 @@ describe("a boat with her crew alone", () => {
     expect(said).toMatch(/The cutter for the soldiers, aye aye, sir.*The four stay aboard/s); expect(said).not.toMatch(/count/);
     until(s, () => boatOfficerOf(cutter(w))?.landing?.how === "take-off", 5);
     expect(four(w).where).toBe("ship");
-  }, 120_000);
+  });
   it("goes at the plain word after the four have been ordered in and would not go; and they go in with her next trip", () => {
     const { s, w } = start();
     expect(say(s, "land the passengers")).toMatch(/^The count /);
@@ -65,24 +65,24 @@ describe("a boat with her crew alone", () => {
     until(s, () => soldiers(w).ferried!.contact !== undefined, 60);
     say(s, "yes"); until(s, () => four(w).where === "ashore", 60);
     expect(four(w).met).toBe(true);
-  }, 240_000);
+  });
   it("does not go at the plain word with the four in her, or going down into her: that is for them", () => {
     const { s, w } = start(); say(s, "put the passengers in the cutter"); say(s, "wait 1");
     expect(say(s, "send the cutter to shore")).toMatch(/^The count /);
     expect(say(s, "remove the passengers from the cutter")).toMatch(/up out of the cutter, aye aye, sir/); until(s, () => !seatedIn(w), 10);
     expect(say(s, "send the cutter to shore")).toMatch(/for the soldiers.*The four stay aboard/s);
-  }, 120_000);
+  });
 
   it.each(["remove the passengers from the cutter", "take the french party off the cutter", "take the passengers off the boat", "clear the passengers out of the cutter", "remove the passengers", "unload the french shore party", "get the french party out of the cutter", "unload the passengers"])("the four are had up out of her: %s", (line) => {
     const { s, w } = start();
     say(s, "put the passengers in the cutter"); say(s, "wait 7");
     expect(say(s, line)).toMatch(/four up out of the cutter, aye aye, sir/);
     until(s, () => !seatedIn(w), 10);
-  }, 120_000);
+  });
 
   it.each(["remove the passengers from the cutter", "take the passengers off the cutter"])("and with none of them in her, he says so: %s", (line) => {
     const { s } = start(); expect(say(s, line)).toMatch(/nobody but her crew in the cutter/);
-  }, 120_000);
+  });
 
   it.each(["load the cutter with her crew only", "man the cutter without the passengers", "keep the passengers aboard"])("is manned, and nobody else goes down into her: %s", (line) => {
     const { s, w } = inPool(at(15, 45));
@@ -92,7 +92,7 @@ describe("a boat with her crew alone", () => {
     if (!/keep/.test(line)) until(s, () => boatInPlace(w) === "first-cutter" && !ours(w).boats.work, 10); else say(s, "wait 2");
     say(s, "wait 5");
     expect(seatedIn(w)).toBeNull(); expect(ours(w).boats.seatAfter).toBeFalsy(); expect(w.officers.inquiry?.kind).not.toBe("seats-offered");
-  }, 120_000);
+  });
 
   it("sent for the soldiers with the four in her, he asks, and yes has them up and sends her", () => {
     const { s, w } = start();
@@ -101,7 +101,7 @@ describe("a boat with her crew alone", () => {
     expect(say(s, "yes")).toMatch(/aye aye, sir/i);
     until(s, () => boatOfficerOf(cutter(w))?.landing?.how === "take-off", 20);
     expect(four(w).where).toBe("ship");
-  }, 120_000);
+  });
 
   it("he asks when the cutter lies manned whether they are to go down into her", () => {
     const { s, w } = start();
@@ -109,7 +109,7 @@ describe("a boat with her crew alone", () => {
     until(s, () => w.officers.inquiry?.kind === "seats-offered", 5);
     say(s, "no"); say(s, "wait 5");
     expect(seatedIn(w)).toBeNull();
-  }, 120_000);
+  });
 });
 
 describe("our boat meets the friends", () => {
@@ -127,7 +127,7 @@ describe("our boat meets the friends", () => {
     until(s, () => four(w).where === "ashore", 25);
     expect(four(w).met).toBe(true);
     until(s, () => soldiers(w).ferried!.aboard >= 26, 25);
-  }, 240_000);
+  });
 
   it("the jolly boat may be the one that meets them", () => {
     const { s, w } = start();
@@ -136,7 +136,7 @@ describe("our boat meets the friends", () => {
     expect(say(s, "yes")).toMatch(/four/);
     until(s, () => four(w).where === "boat", 20);
     until(s, () => soldiers(w).ferried!.aboard >= 9, 25);
-  }, 240_000);
+  });
 });
 
 describe("the four and the mud", () => {
@@ -148,5 +148,5 @@ describe("the four and the mud", () => {
     const heard = until(s, () => four(w).where === "ship" && boatInPlace(w) === "first-cutter" && !boatOfficerOf(cutter(w)), 90);
     expect(four(w).where).toBe("ship");
     expect(heard).toMatch(/mud/);
-  }, 240_000);
+  });
 });

@@ -173,7 +173,7 @@ describe("the boat's officer on the lugger's night", () => {
     // Carried further off: that is a change, and he asks again.
     shift(700);
     expect(describeEvent(lights(run(w, 700))[0]!, w)).toMatch(/\(show one light\)$/);
-  }, 60_000);
+  });
 
   it("the coast roused with the passengers still in the boat, he brings them back", () => {
     const w = boatAway();

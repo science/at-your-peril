@@ -109,13 +109,13 @@ describe("the master, as she comes to one", () => {
     expect(said).toMatch(/Master\): We're at the gap, sir, by my reckoning/);
     expect(run(s, 5, /the gap/i)).not.toMatch(/the gap/i);
     expect(interrupts({ t: 0, type: "WaypointPassed", significance: 3, data: {} }, 1, "normal")).toBe(true);
-  }, 60_000);
+  });
 
   it("passing to one side of it, says how far off it is, and on which hand", () => {
     const s = session(sea(), "first-command"), w = s.clock.world; say(s, `mark a waypoint at ${ahead(w, 700, 250)}`);
     say(s, `steer ${Math.round(ours(w).ship.heading)}`);
     expect(run(s, 14, /waypoint P/i)).toMatch(/Waypoint P's abeam, sir, by my reckoning: a cable (and a half )?to starboard/);
-  }, 60_000);
+  });
 
   it("at the pilot's entry he says nothing to a ship coming in, for it is the captain's to find (the user, 2026-12-29), and names it to one standing out", () => {
     const passed = (hdg: number) => {
@@ -128,13 +128,13 @@ describe("the master, as she comes to one", () => {
     const out = passed(350);
     expect(out).toMatch(/entry(?:'s abeam)?, sir, by my reckoning/i);
     expect(out).not.toMatch(/line in/); expect(out).toMatch(/She's standing out, with the channel astern of her\./);
-  }, 60_000);
+  });
 
   it("says nothing of one that she passes a mile off, or of two lines that merely cross", () => {
     const s = session(sea(), "first-command"), w = s.clock.world; say(s, `mark a waypoint at ${ahead(w, 700, 1852)}`);
     say(s, `steer ${Math.round(ours(w).ship.heading)}`);
     expect(run(s, 12, /waypoint/i)).not.toMatch(/waypoint/i);
-  }, 60_000);
+  });
 
   it("where the Tacks tool put the going about, asks to do it, and a yes tacks her", () => {
     const s = session(sea(), "first-command"), w = s.clock.world;
@@ -145,14 +145,14 @@ describe("the master, as she comes to one", () => {
     expect(said).toMatch(/We're at your mark to go about, sir\. Shall we\?/);
     say(s, "yes");
     expect(ours(w).crew.manoeuvre?.kind).toBe("tack");
-  }, 60_000);
+  });
 
   it("on that tack already, he does not ask", () => {
     const s = session(sea(), "first-command"), w = s.clock.world;
     say(s, "full and by on the starboard tack"); run(s, 12, /Full and by, sir/);
     say(s, `mark a waypoint at ${ahead(w, 600)} to go about on the starboard tack`);
     expect(run(s, 10, /go about/)).not.toMatch(/go about/);
-  }, 60_000);
+  });
 });
 
 describe("\"how do we beat up to it?\" (T243, question 2)", () => {

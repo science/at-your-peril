@@ -70,13 +70,13 @@ describe("soldiers with a ship fast alongside, in the world", () => {
     expect(p).toMatchObject({ men: 60, embarked: true, stands: true, lying: true, at: { deck: "ours", place: b.fight.ways[0]!.ours } });
     lieDown(w, false); expect(p.lying).toBe(false); lieDown(w, true); expect(p.lying).toBe(true);
     expect(sendSoldiers(w).ok).toBe(true); expect(p.lying).toBe(false);
-  }, 60_000);
+  });
   it("who are below come up when they are called, and are a minute about it", () => {
     const w = fast({ soldiers: 60 }), b = w.handToHand!;
     expect(partyBy(b.fight, SOLDIERS)).toBeUndefined();
     placeSoldiers(w, ours(w), "rail"); on(w, 58); expect(partyBy(b.fight, SOLDIERS)).toBeUndefined();
     on(w, 4); expect(partyBy(b.fight, SOLDIERS)!.men).toBeGreaterThan(40); expect(partyBy(b.fight, SOLDIERS)!.lying).toBeFalsy();
-  }, 60_000);
+  });
   it("sent after the first party they follow it over the same way, and are called home with it", () => {
     const w = fast({ soldiers: 60 }, (x) => placeSoldiers(x, ours(x), "lying")), b = w.handToHand!;
     callBand(w, "first"); on(w, 61); sendBand(w, "first"); on(w, 10); sendSoldiers(w); on(w, 20);
@@ -84,11 +84,11 @@ describe("soldiers with a ship fast alongside, in the world", () => {
     expect(across(one)).toBeGreaterThan(3); expect(across(s)).toBe(0);
     on(w, 400, () => { if (across(s) > 5) recallAll(w); });
     expect(s.fallen === undefined || s.gone !== undefined || s.at.deck === "ours").toBe(true);
-  }, 60_000);
+  });
   it("may be posted on our own deck, and are the first to be named when help is wanted", () => {
     const w = fast({ soldiers: 60 }, (x) => placeSoldiers(x, ours(x), "lying"));
     expect(toSend(w.handToHand!, "quarterdeck")[0]).toBe("soldiers"); expect(post(w, "soldiers", "quarterdeck")).toBe("going");
-  }, 60_000);
+  });
   it("whatever comes of it every man is in one place, and theirs are told apart from ours", () => {
     for (const seed of [2, 3]) {
       const w = fast({ soldiers: 60, herSoldiers: 30 }, (x) => { placeSoldiers(x, ours(x), "lying"); placeSoldiers(x, x.ships[1]!, "rail"); }, seed), b = w.handToHand!;
@@ -100,15 +100,15 @@ describe("soldiers with a ship fast alongside, in the world", () => {
       if (w.handToHand !== b) expectOneCompany(w);
       expect(wholeCost(w, w.handToHand!).killed + wholeCost(w, w.handToHand!).wounded).toBeLessThanOrEqual(Math.max(menOut(ours(w)), down));
     }
-  }, 240_000);
+  });
   it("the first lieutenant thinks sooner of going with sixty of them than with none, and sends them after the first party", () => {
     const said = (n: number) => { const w = fast({ soldiers: n }, (x) => placeSoldiers(x, ours(x), "lying")); w.handToHand!.guess = 0.95; callBand(w, "first"); on(w, 62); return counsel(w.handToHand!); };
     expect(said(0)).toBe("soon"); expect(said(60)).toBe("go");
-  }, 60_000);
+  });
   it("hers follow her boarders when it is she who boards", () => {
     const w = boardersLevel(1, { repel: true, herSoldiers: 30 }), b = w.handToHand!;
     expect(b.attack!.waves.map((x) => x.party)).toContain(THEIR_TROOPS); expect(partyBy(b.fight, THEIR_TROOPS)!.men).toBe(30);
     let most = 0; for (let i = 0; i < 1000 && !b.ended; i++) { stepWorld(w); most = Math.max(most, across(partyBy(b.fight, THEIR_TROOPS)!)); }
     expect(most).toBeGreaterThan(5);
-  }, 60_000);
+  });
 });

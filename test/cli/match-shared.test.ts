@@ -16,11 +16,11 @@ describe("coded matches shared among worker processes", () => {
     expect(shared.flatMap(matchLines)).toEqual(inTurn.flatMap(matchLines));
     expect(summaryLines(shared)).toEqual(summaryLines(inTurn));
     expect(shared).toEqual(inTurn);
-  }, 240_000);
+  });
 
   it("plays them in this process when given one job", async () => {
     const got: MatchReport[] = [];
     await playMatches(setups.slice(0, 1), 1, (i, r) => { got[i] = r; });
     expect(got).toEqual([codedMatch(setups[0]!)]);
-  }, 120_000);
+  });
 });

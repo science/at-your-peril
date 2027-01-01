@@ -44,7 +44,7 @@ describe("searching in fog, by character", () => {
     run(w, 20 * 60);
     expect(circe.order?.spec.kind === "heave-to" || off() < before - 3 * CABLE).toBe(true);
     expect(circe.order?.spec.kind).toMatch(/beat-to|heave-to/);
-  }, 120_000);
+  });
 
   it("an eager captain searches longer, sweeping across her last course", () => {
     const { w, circe, captain } = lostHer("eager");
@@ -54,7 +54,7 @@ describe("searching in fog, by character", () => {
     expect(headings.size).toBeGreaterThan(2);
     run(w, SEARCH_S.eager - SEARCH_S.careful);
     expect(captain.search?.gaveUp).toBeDefined();
-  }, 120_000);
+  });
 
   it("given up, he listens: our gun brings him back searching towards it", () => {
     const { w, captain } = lostHer("careful");
@@ -65,7 +65,7 @@ describe("searching in fog, by character", () => {
     run(w, 30);
     expect(captain.search?.gaveUp).toBeUndefined();
     expect(captain.search).toMatchObject({ heard: "gun", ...us });
-  }, 120_000);
+  });
 
   it("and our bell, struck at the half hour, within a mile", () => {
     const { w, circe, captain } = lostHer("careful");
@@ -77,7 +77,7 @@ describe("searching in fog, by character", () => {
     Object.assign(circe.ship, { x: at.x, y: at.y });
     run(w, 60);
     expect(captain.search).toMatchObject({ heard: "bell" });
-  }, 120_000);
+  });
 
   it("an escort that gives up goes back to the convoy: she keeps station on the brig", () => {
     const w = createFirstCommand(1);
@@ -95,7 +95,7 @@ describe("searching in fog, by character", () => {
     run(w, SEARCH_S.careful + 240);
     expect(c.search?.gaveUp).toBeDefined();
     expect(furet.order?.spec).toMatchObject({ kind: "keep-station", target: "vigilante" });
-  }, 120_000);
+  });
 });
 
 describe("the convoy judges the sloop by what it sees", () => {
@@ -111,7 +111,7 @@ describe("the convoy judges the sloop by what it sees", () => {
     };
     expect(scene(false)).toBe("enemy");
     expect(scene(true)).toBe("friend");
-  }, 120_000);
+  });
 });
 
 describe("a merchant running loses the sloop in the fog (in it herself)", () => {
@@ -127,5 +127,5 @@ describe("a merchant running loses the sloop in the fog (in it herself)", () => 
     run(w, LOST_S + 120);
     expect(x.state).toBe("lying-to");
     expect(snapshot(w).ships.find((s) => s.id === "marie-jeanne")!.convoy?.doing).toBe("lying to in the fog");
-  }, 120_000);
+  });
 });

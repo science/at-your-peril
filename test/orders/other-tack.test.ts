@@ -39,7 +39,7 @@ describe("an order on the other tack (ticket T1)", () => {
     expect([...r.kinds]).toContain("wear");
     expect(twa(w)).toBeLessThan(0);
     expect(Math.abs(Math.abs(twa(w)) - ours(w).crew.weatherliness.closeHauledTwa)).toBeLessThan(10);
-  }, 60_000);
+  });
 
   it("close-hauled on the starboard tack, full and by on the larboard: he tacks her", () => {
     const w = frigateAtSea({ heading: 300, windKn: 13, speedKn: 7 });
@@ -48,7 +48,7 @@ describe("an order on the other tack (ticket T1)", () => {
     expect([...r.kinds]).toContain("tack");
     expect(twa(w)).toBeLessThan(0);
     expect(Math.abs(Math.abs(twa(w)) - ours(w).crew.weatherliness.closeHauledTwa)).toBeLessThan(10);
-  }, 60_000);
+  });
 
   it("in a light air, full and by on the other tack: she comes round onto it, tacked or worn as he judges, and is never taken aback", () => {
     const w = frigateAtSea({ heading: 300, windKn: 4, speedKn: 1.5 });
@@ -56,7 +56,7 @@ describe("an order on the other tack (ticket T1)", () => {
     expect(r.aback).toBe(false);
     expect(r.kinds.size).toBeGreaterThan(0);
     expect(twa(w)).toBeLessThan(0);
-  }, 60_000);
+  });
 
   it("with hardly any way on her, he judges she will not stay, and wears her", () => {
     const w = frigateAtSea({ heading: 300, windKn: 6, speedKn: 0.6 });
@@ -64,7 +64,7 @@ describe("an order on the other tack (ticket T1)", () => {
     expect(r.aback).toBe(false);
     expect([...r.kinds]).toEqual(["wear"]);
     expect(twa(w)).toBeLessThan(0);
-  }, 60_000);
+  });
 
   it("a course on the other tack that the helm would reach through the wind: she goes about first, and steers it", () => {
     const w = frigateAtSea({ heading: 290, windKn: 13, speedKn: 8 });
@@ -72,13 +72,13 @@ describe("an order on the other tack (ticket T1)", () => {
     expect(r.aback).toBe(false);
     expect(r.kinds.size).toBeGreaterThan(0);
     expect(Math.abs(norm180(ours(w).ship.heading - 75))).toBeLessThan(10);
-  }, 60_000);
+  });
 
   it("a course on the same tack is steered by the helm, with no manoeuvre", () => {
     const w = frigateAtSea({ heading: 90, windKn: 13, speedKn: 8 });
     const r = goRound(w, { kind: "steer", heading: 120 }, 3 * 60);
     expect(r.kinds.size).toBe(0);
-  }, 60_000);
+  });
 
   it("the master says what he will do: wear her round sailing large, ready about close-hauled; on the same tack, as before", () => {
     const say = (heading: number, line: string) => execute(createSession(frigateAtSea({ heading, windKn: 13, speedKn: 8 }), { autoPause: "off" }), line).join("\n");
@@ -86,5 +86,5 @@ describe("an order on the other tack (ticket T1)", () => {
     expect(say(300, "full and by on the larboard tack")).toContain("Master: Full and by on the larboard tack, sir: ready about!");
     expect(say(290, "steer east by north")).toContain("Master: Aye aye, sir: ready about!");
     expect(say(60, "full and by on the larboard tack")).toContain("Master: Full and by, sir.");
-  }, 60_000);
+  });
 });

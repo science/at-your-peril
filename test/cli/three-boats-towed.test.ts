@@ -44,7 +44,7 @@ describe("the order for all three", () => {
       expect(boats(s).work).toMatchObject({ boat: CUTTER, kind: "hoist-out" });
       expect(waiting(boats(s)).map((x) => [x.boat, x.tow])).toEqual([[JOLLY, true], [LAUNCH, true]]);
     }
-  }, 60_000);
+  });
 
   it("both boats are the cutter and the jolly boat", () => {
     const s = sloop();
@@ -68,7 +68,7 @@ describe("the order for all three", () => {
       until(s, (w) => inTow(w).length === 2 && ours(w).boatRope?.vessel === CUTTER && !boats(s).work, 1800);
       expect(inTow(world(s))).toEqual([JOLLY, LAUNCH]);
     }
-  }, 60_000);
+  });
 
   it("ready all three boats: each cleared away, with her crew", () => {
     const s = sloop();
@@ -99,7 +99,7 @@ describe("three in tow", () => {
       for (const b of ["cutter", "jolly boat", "launch"]) expect(said.toLowerCase()).toContain(`the ${b}`);
       expect(said).not.toMatch(/launch[^.]*aboard/);
     }
-  }, 60_000);
+  });
 
   it("each is in the captain's frame, in tow, by day and in the dark, and in the god view's", () => {
     const s = towed(), w = world(s);
@@ -110,7 +110,7 @@ describe("three in tow", () => {
     expect(captainFrame(n).things.filter((t) => t.towed).map((t) => t.name)).toEqual(["the cutter", "the jolly boat", "the launch"]);
     expect(snapshot(w).ships[0]!.boats!.filter((b) => b.towed).map((b) => b.id).sort()).toEqual([CUTTER, JOLLY, LAUNCH]);
     expect(snapshot(w).ships.filter((x) => x.going === "tow").map((x) => x.id).sort()).toEqual([CUTTER, JOLLY, LAUNCH]);
-  }, 60_000);
+  });
 
   it("empty, going at our speed: nobody pulls an oar in her", () => {
     const s = towed(), w = world(s);
@@ -148,7 +148,7 @@ describe("three in tow", () => {
     const s = (() => { const c = channel(); say(c, "heave to"); say(c, "tow all three boats"); until(c, (w) => inTow(w).length === 3, 2400); return c; })(), w = world(s);
     const clear = () => { expect(inTow(w)).toEqual(ALL); for (const id of ALL) expect(astern(w, id) - boatVessel(w, id)!.cls.hull.lwl / 2).toBeGreaterThan(ours(w).cls.hull.lwl / 2 + 5); };
     for (const line of ["take in all sail", "out sweeps", "turn her head to the north west", "lay all aback", "take in all sail", "let go the anchor"]) { say(s, line); for (let i = 0; i < 6; i++) { sail(w, 60); clear(); } }
-  }, 60_000);
+  });
 
   it("each has her own drag, and three cost her more way than one", () => {
     const s = towed(), w = world(s), drag = (ours(w).ship.dragging ?? []).filter((d) => d.id.startsWith("towed-"));

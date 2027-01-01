@@ -127,7 +127,7 @@ describe("the boats told to come out to her", () => {
     say(s, "send the cutter for one more load and meet her outside");
     const said = until(s, (x) => aboard(x) > n, 40);
     expect(said).toMatch(/The cutter's away again/); expect(said).not.toMatch(/kept her alongside/);
-  }, 60_000);
+  });
 });
 
 /** Going out by the channel under her topsails, the cutter astern with a load. */
@@ -145,7 +145,7 @@ const asksToHeaveTo = (w: World) => { stepWorld(w); return w.officers.findings.f
 describe("going out with a boat still in", () => {
   it("nobody asks to heave to for her in the channel, where there is no room for it", () => {
     for (const along of [-300, -900, -1500, -1900]) expect(asksToHeaveTo(goingOut(along).clock.world), String(along)).toEqual([]);
-  }, 60_000);
+  });
   it("outside it, told to meet her there, they have her two lanterns to steer by", () => {
     const s = goingOut(-2520), w = s.clock.world, asked = () => { stepWorld(w); return sandChecks(w).find((x) => x.kind === "boats-to-come")!; };
     expect(asked().facts).not.toHaveProperty("lanterns");
@@ -155,12 +155,12 @@ describe("going out with a boat still in", () => {
     const words = (facts: Record<string, string>) => inquiryWords({ kind: "boats-to-come", facts, proposal: null }, w);
     expect(words({ ...f, unseen: "yes" })).toMatch(/two lanterns to steer by/);
     expect(words({ ...f, unseen: "yes" })).not.toMatch(/miss us/);
-  }, 60_000);
+  });
   it("and outside it the first lieutenant does", () => {
     const s = goingOut(-2520), w = s.clock.world;
     expect(asksToHeaveTo(w).length).toBeGreaterThan(0);
     expect(channelStep(w)!.remind).toMatch(/heave to/);
-  }, 60_000);
+  });
 });
 
 /** In the pool with the first load aboard, the jolly boat gone down to the bar with her light, and the clock stopping for whatever is to be answered. */
@@ -186,7 +186,7 @@ describe("a boat coming out to a ship that lies outside the sands", () => {
       if (!next || Math.abs(next.off) > 5 || next.along >= along || next.along < along - 200) wrong.push(`${along} ${off} at ${t}: ${JSON.stringify(next)}`);
     }
     expect(wrong).toEqual([]);
-  }, 120_000);
+  });
 });
 
 // She ran on ten minutes past the bar at seed 3, for it was said only to a captain who asked; the cutter missed her in the dark, and the night was worth half as many men (2026-12-28).
@@ -196,7 +196,7 @@ describe("clear of the sands with a boat of ours still to come", () => {
     expect(said).toMatch(/well clear of the sands by now, sir, and the jolly boat.*Shall we heave to for her\?/s);
     expect(byTheLine(ours(w).ship).along).toBeLessThan(-2470); expect(byTheLine(ours(w).ship).along).toBeGreaterThan(-2700);
     say(s, "yes"); expect(ours(w).crew.manoeuvre?.kind).toBe("heave-to");
-  }, 120_000);
+  });
   it("he says it once, and not among the sands, nor with every boat in", () => {
     const asks = (w: World) => sandChecks(w).filter((f) => f.kind === "boats-to-come").length;
     const s = pastTheBar(-1900), w = s.clock.world; expect(asks(w)).toBe(0);
@@ -205,7 +205,7 @@ describe("clear of the sands with a boat of ours still to come", () => {
     const said = say(s, "wait 1") + say(s, "no") + say(s, "wait 8"); expect(said.match(/clear of the sands by now, sir, and/g)).toHaveLength(1);
     w.channel!.guide!.stage = "alongside"; delete soldiersOf(w)!.ferried!.jolly; for (const v of w.ships.slice(1)) if (v.officer?.kind === "boat") delete v.officer;
     expect(asks(w)).toBe(0);
-  }, 120_000);
+  });
 });
 
 /** What follows by a captain who does what his officers say, till `done`. */
@@ -229,5 +229,5 @@ describe("played from the pool", () => {
     expect(smart.said).not.toMatch(/taken the ground|got no nearer|run down to her/);
     const told = played(["weigh anchor"], (w) => w.t >= t);
     expect(aboard(told.w)).toBe(13);
-  }, 240_000);
+  });
 });

@@ -45,7 +45,7 @@ describe("\"anchor outside the sands and send the boats in\"", () => {
     expect(rest).not.toMatch(GO_IN);
     expect(levelStep(w)!.remind).toMatch(/Shall we send them both\? \(answer with one light/); expect(levelStep(w)!.remind).not.toMatch(/tomorrow|make for the entry/);
     expect(say(s, "what do I do now?")).not.toMatch(/pilot's marks/);
-  }, 120_000);
+  });
   it("there already, he is taken at his word; and from the pool he is told how she must go", () => {
     const s = session(put(-2350, at(15, 50))); say(s, "let go the anchor"); say(s, "wait 5");
     expect(say(s, "anchor outside the sands")).toMatch(/lies outside|lies there/); expect(s.clock.world.channel!.outside).toBe("lies");
@@ -70,13 +70,13 @@ describe("anchored outside by his own order, with nothing said of why", () => {
     const { w, s } = down(); expect(say(s, "lie here")).toMatch(/aye/i);
     const said = till(s, (x) => x.t > at(16, 40)); expect(said).not.toMatch(GO_IN); expect(w.channel!.outside).toBe("lies");
     expect(levelStep(w)!.aim).not.toMatch(/Weigh/);
-  }, 60_000);
+  });
   it("he waits for the water: the pilot says when to weigh; and told no, he is taken at his word", () => {
     const { w, s } = down(); say(s, "wait for the water");
     const said = till(s, (x) => x.officers.inquiry?.kind === "bar-water"); expect(said).toMatch(/Shall we weigh, and stand in/);
     say(s, "no"); expect(w.channel!.outside).toBe("lies");
     expect(till(s, (x) => x.t > at(16, 40))).not.toMatch(GO_IN);
-  }, 60_000);
+  });
 });
 
 describe("the anchor ordered down where the ebb would leave her", () => {
@@ -85,7 +85,7 @@ describe("the anchor ordered down where the ebb would leave her", () => {
     expect(said).toMatch(/master: .*(?:nine|ten|eleven)(?: o'clock)? in the evening.*farther out.*fathoms/s); expect(ours(w).crew.moored).toBeFalsy();
     say(s, "yes"); till(s, (x) => !!ours(x).crew.moored && !ours(x).comingTo);
     expect(ours(w).crew.moored).toBeTruthy(); expect(atLow(w)).toBeGreaterThan(1.2);
-  }, 60_000);
+  });
   it("no, and it is let go there; and in good water he asks nothing", () => {
     const w = put(-1900, at(16, 5)), s = session(w); say(s, "let go the anchor"); say(s, "no"); say(s, "wait 1"); expect(ours(w).crew.moored).toBeTruthy();
     const d = session(put(-2350, at(16, 5))); say(d, "let go the anchor"); say(d, "wait 1"); expect(ours(d.clock.world).crew.moored).toBeTruthy();
@@ -94,7 +94,7 @@ describe("the anchor ordered down where the ebb would leave her", () => {
     const w = beating(at(15, 40)), s = session(w); say(s, "anchor off the entry");
     const said = till(s, (x) => !!ours(x).crew.moored && !ours(x).comingTo);
     expect(ours(w).crew.moored).toBeTruthy(); expect(atLow(w)).toBeGreaterThan(1.2); expect(said).not.toMatch(/helm is yours|Stand off to windward|put her about/);
-  }, 120_000);
+  });
 });
 
 describe("his order given before the light's end can be told", () => {

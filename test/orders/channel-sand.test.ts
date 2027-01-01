@@ -47,7 +47,7 @@ describe("hove on, aground in a tideway", () => {
     expect(stream.where).toBe("down");
     expect((w.t - from) / out.seconds!).toBeGreaterThan(0.75);
     expect((w.t - from) / out.seconds!).toBeLessThan(1.35);
-  }, 60_000);
+  });
 
   it("she goes the way the cable pulls her, and is not carried over the sand by the stream", () => {
     const w = touched(16, 1, "east"), me = ours(w);
@@ -62,7 +62,7 @@ describe("hove on, aground in a tideway", () => {
     expect(farthest).toBeLessThan(before + 0.5);
     expect(byTheLine(me.ship).off).toBeLessThanOrEqual(before - 5);
     expect(w.t).toBeLessThan(at(17, 15));
-  }, 60_000);
+  });
 });
 
 const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
@@ -93,13 +93,13 @@ describe("on the bank to leeward with the tide making", () => {
     run(s, 40, () => !ours(w).ship.aground && Math.abs(byTheLine(ours(w).ship).off) < 45);
     expect(Math.abs(byTheLine(ours(w).ship).off)).toBeLessThan(45);
     expect(w.t).toBeLessThan(at(17, 30));
-  }, 60_000);
+  });
 
   it("the master does not take the sails and give them back each time she lifts and touches", () => {
     const s = session(touched(16, 1, "east"));
     const said = say(s, "take in all sail") + run(s, 45);
     expect((said.match(/I have the sails/g) ?? []).length).toBeLessThanOrEqual(1);
-  }, 60_000);
+  });
 });
 
 describe("on the bank to windward with the tide making", () => {

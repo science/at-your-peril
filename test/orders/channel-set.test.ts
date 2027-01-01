@@ -120,7 +120,7 @@ describe("the user's own run", () => {
     }
     expect(asked).toBe(1); expect(said).toMatch(/Shall we fill, and stand off on the larboard tack/);
     expect(channelStage(w)).toBe("line"); expect(w.t).toBeGreaterThan(at(15, 36)); expect(w.t).toBeLessThan(at(16, 5)); expect(marksSeen(w)).toBe(true);
-  }, 60_000);
+  });
 
   it("a no to everybody hears of it twice, and once that it is too late", () => {
     const { w, s } = his(), asked: string[] = []; let last = -1;
@@ -129,5 +129,5 @@ describe("the user's own run", () => {
       execute(s, q ? "no" : "wait 5");
     }
     expect(asked).toEqual(["set-to-leeward|sets", "set-to-leeward|sets", "set-to-leeward|late"]);
-  }, 60_000);
+  });
 });

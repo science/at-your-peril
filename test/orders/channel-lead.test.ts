@@ -44,7 +44,7 @@ describe("the jolly boat sent to lie at the bar", () => {
     expect(Math.abs(p.off)).toBeLessThan(5);
     expect(p.along).toBeLessThan(-1900);
     expect(channelLights(s.clock.world).map((l) => l.id)).toEqual(["jolly-boat"]);
-  }, 60_000);
+  });
 
   // The user, 2026-12-29: "I can see no reason for the pilot to go with either the jolly boat or the cutter".
   it("while she is away the pilot is aboard, and answers", () => {
@@ -92,7 +92,7 @@ describe("the jolly boat leading", () => {
     expect(ahead()).toBeGreaterThan(150);
     expect(ahead()).toBeLessThan(220);
     expect(Math.abs(byTheLine(guide(s)).off)).toBeLessThan(10);
-  }, 60_000);
+  });
 });
 
 describe("the ship coming up on her as she leads", () => {
@@ -115,7 +115,7 @@ describe("the jolly boat brought home", () => {
     const said = say(s, "take in all sail") + until(s, () => guide(s).stage === "alongside", 15);
     expect(said).toMatch(/jolly boat's alongside/i);
     expect(channelLights(s.clock.world)).toEqual([]);
-  }, 60_000);
+  });
   it("is called back by the captain's word", () => {
     const s = session(outward(-600, 0, 0));
     s.clock.world.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2000) };
@@ -134,7 +134,7 @@ describe("the master's suggestion", () => {
     said = say(s, "yes");
     expect(said).toMatch(/jolly boat, aye aye/i);
     expect(guide(s).stage).not.toBe("alongside");
-  }, 60_000);
+  });
   it("in another level there is no channel to send her down", () => {
     const w = start(); delete w.channel;
     expect(say(session(w), "send the jolly boat to the bar with a lantern")).toMatch(/no channel/);

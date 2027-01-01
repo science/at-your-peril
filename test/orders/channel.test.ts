@@ -216,7 +216,7 @@ describe("her head turned at her anchor", () => {
     expect(me().crew.moored).toBeFalsy();
     say(s, "wait 1");
     expect(off()).toBeLessThan(12);
-  }, 60_000);
+  });
 });
 
 describe("the master's advice at anchor in the pool (PC6)", () => {
@@ -231,7 +231,7 @@ describe("the master's advice at anchor in the pool (PC6)", () => {
   it("he leaves her head as it lies while the boats are at work: turned now, she would have to be held there by the men at the sweeps (the user, 2026-12-31)", () => {
     const s = anchored(), said = heard(s, /turn her head|wrong way/, 50);
     expect(said).not.toMatch(/turn her head|wrong way/);
-  }, 60_000);
+  });
 
   it("ordered to weigh, he asks to turn her first; and one yes gets the sweeps out, turns her and weighs", () => {
     const s = anchored(); say(s, "wait 5");
@@ -239,18 +239,18 @@ describe("the master's advice at anchor in the pool (PC6)", () => {
     expect(asked).toMatch(/Penhallow \(Master\): She lies head to wind, sir, and the sand is close on either hand: .*sweeps out, and turn her head to north by west before I weigh\?/);
     say(s, "yes"); for (let i = 0; i < 30 && ours(s.clock.world).crew.moored; i++) say(s, "wait 1");
     expect(ours(s.clock.world).crew.moored).toBeFalsy(); expect(off(s)).toBeLessThan(45);
-  }, 60_000);
+  });
 
   it("lying to the tide with her head the wrong way he asks it too, though her sails would draw; and not when she is ordered round, or points out", () => {
     const asked = (heading: number, first?: string) => { const s = anchored(); say(s, "wait 1"); if (first) { say(s, "out sweeps"); say(s, "wait 5"); say(s, first); } ours(s.clock.world).ship.heading = heading; return say(s, "weigh anchor"); };
     expect(asked(180)).toMatch(/Penhallow \(Master\): She lies with her head to the south, sir, the wrong way for going out, and the sand is close on either hand: .*Shall I/);
     expect(asked(340)).not.toMatch(/Shall I (?:get the sweeps out, and )?turn her head/);
     expect(asked(180, "steer north by west")).not.toMatch(/Shall I (?:get the sweeps out, and )?turn her head/);
-  }, 60_000);
+  });
 
   it("the aim tells what is left of the tide", () => {
     const s = anchored();
     say(s, "wait 5");
     expect(levelStep(s.clock.world)!.aim).toMatch(/water on the bar for about two hours and a half/);
-  }, 60_000);
+  });
 });

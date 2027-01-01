@@ -222,7 +222,7 @@ describe("at anchor outside when the water comes", () => {
     expect(said).toMatch(/Shall we weigh, and stand in for the entry/); expect(said).not.toMatch(/call you when it shows/);
     execute(s, "yes"); for (let i = 0; i < 8 && ours(w).crew.moored; i++) execute(s, w.officers.inquiry ? "no" : "wait 5");
     expect(ours(w).crew.moored).toBeFalsy();
-  }, 60_000);
+  });
 });
 
 describe("at the entry, but wide of the line", () => {

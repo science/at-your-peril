@@ -92,7 +92,7 @@ describe("sail, to press her off", () => {
     say(session(pressed), "all plain sail");
     const without = clears(bare)!, with_ = clears(pressed)!;
     expect(with_).toBeLessThan(without * 0.6);
-  }, 60_000);
+  });
   it("a course ordered aground leaves the sails as he ordered them, and the master says that she cannot turn yet", () => {
     const w = lying("west", 0.3), s = session(w); w.officers.enabled = false;
     for (let i = 0; i < 4; i++) stepWorld(w);
@@ -101,7 +101,7 @@ describe("sail, to press her off", () => {
     for (let i = 0; i < 600; i++) stepWorld(w);
     expect(isSet(ours(w).ship.sails["fore-course"]!)).toBe(true);
     expect(ours(w).crew.underWay ?? null).toBeNull();
-  }, 60_000);
+  });
   it("lies over to leeward and draws less at ten degrees of heel, but not at twenty-five, when her bilge is the lowest of her", () => {
     const w = lying("west", 0.1), me = ours(w), hull = ALBATROSS.hull;
     const lacks = (heel: number) => keelOnGround(w, { ...me.ship, heel }, hull)?.lacking ?? 0;
@@ -120,16 +120,16 @@ describe("the master, aground with the wind to help or to hurt", () => {
     say(s, "yes");
     for (let i = 0; i < 700; i++) stepWorld(w);
     expect(isSet(ours(w).ship.sails["main-topsail"]!)).toBe(true);
-  }, 60_000);
+  });
   it("with the wind on to the bank and sail on her, offers to take it off", () => {
     const w = lying("east", 0.3);
     for (const id of ["fore-topsail", "main-topsail", "jib"]) ours(w).ship.sails[id]!.stage = "set";
     expect(asked(w, 2).said).toMatch(/Penhallow.*The wind's setting her on, sir, and her sails with it\. Shall I take the sail off her\?/);
-  }, 60_000);
+  });
   it("says nothing of it to a ship with the sail she wants already set", () => {
     const w = lying("west", 0.3); w.officers.enabled = false;
     say(session(w), "all plain sail"); for (let i = 0; i < 700 && ours(w).ship.aground; i++) stepWorld(w);
     w.officers.enabled = true;
     expect(asked(w, 1).said).not.toMatch(/press her off/);
-  }, 60_000);
+  });
 });

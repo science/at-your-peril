@@ -49,14 +49,14 @@ describe("done", () => {
     expect(say(s, "how do the lights stand?")).toMatch(/light on the white rock bears south by east, sir: she's on the line/);
     expect(say(s, ASK)).toMatch(/burning now/);
     w.t += 3 * 3600; expect(rockLit(w)).toBe(true);
-  }, 90_000);
+  });
   it("a boat that has left the ship already has not got it", () => {
     const { s } = pool(), w = s.clock.world;
     say(s, "send the jolly boat for the soldiers"); until(s, () => soldiersOf(w)!.ferried!.jolly?.stage === "in", 10); say(s, "wait 2");
     expect(say(s, ASK)).toMatch(/next boat that goes in/);
     until(s, () => soldiersOf(w)!.ferried!.jolly?.stage === "out", 20);
     expect(w.channel!.rock!.burns).toBeUndefined();
-  }, 90_000);
+  });
   it("with nobody ashore, or no water for a boat, he says so", () => {
     const { s } = pool(); s.clock.world.t = at(20, 30); expect(say(s, ASK)).toMatch(/no water left for a boat/);
     const gone = pool().s; soldiersOf(gone.clock.world)!.where = "ship"; expect(say(gone, ASK)).toMatch(/nobody ashore/);
@@ -71,5 +71,5 @@ describe("nobody speaks of it", () => {
     for (const q of ["what would you advise?", "what do I do now?", "how do the lights stand?", "help marks", "how do we get out?"]) said += say(s, q);
     expect(said).toMatch(/jolly boat's light/);
     expect(said).not.toMatch(/(?:light|lantern)[^.]*\bon the (?:white )?rock/i);
-  }, 90_000);
+  });
 });

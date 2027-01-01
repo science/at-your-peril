@@ -45,5 +45,5 @@ describe("the brig hove to", () => {
         expect(mean, label).toBeLessThan(1.2);
       }
     }
-  }, 120_000);
+  });
 });

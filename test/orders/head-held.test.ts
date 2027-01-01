@@ -43,11 +43,11 @@ describe("her head ordered to north by west at a single anchor", () => {
     let nearest = 180;
     for (let i = 0; i < 6; i++) { say(s, "wait 1"); nearest = Math.min(nearest, Math.abs(norm180(ours(w).ship.heading - OUT))); }
     expect(nearest).toBeLessThan(8);
-  }, 90_000);
+  });
 
   it("a course the cable lets her lie is said to be reached", () => {
     const s = inPool();
     say(s, "out sweeps"); say(s, "turn her head to west-northwest");
     expect([1, 2, 3].map(() => say(s, "wait 5")).join("\n")).toMatch(/Her head's [\w-]+(?: by \w+)?, sir\. The sweeps will hold it there\. \(in sweeps, to let her swing\)/);
-  }, 60_000);
+  });
 });

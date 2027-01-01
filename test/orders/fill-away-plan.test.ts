@@ -34,5 +34,5 @@ describe("making sail from hove to", () => {
     sail(w, 900);
     expect(prizeDuty(v).kind).toBe("follow");
     expect(Math.hypot(v.ship.x - us.ship.x, v.ship.y - us.ship.y)).toBeLessThan(0.4 * NAUTICAL_MILE);
-  }, 120000);
+  });
 });

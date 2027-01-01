@@ -39,7 +39,7 @@ describe("studding sails with the wind forward of the beam (T128)", () => {
       expect(said.length, `seed ${seed}`).toBeGreaterThan(0);
       expect(forward, `seed ${seed}: seconds/2 with studding sails set and the wind before the beam`).toBe(0);
     }
-  }, 120_000);
+  });
 
   it("he says the wind has come forward, not that it is on the quarter", () => {
     const w = brigCarrying();
@@ -50,5 +50,5 @@ describe("studding sails with the wind forward of the beam (T128)", () => {
     const words = said.map((e) => describeEvent(e, w)).join(" | ");
     expect(words).toMatch(/Taking in the studding sails, sir, now we're close-hauled: they'll not draw with the wind forward\./);
     expect(words).not.toMatch(/on the quarter/);
-  }, 60_000);
+  });
 });

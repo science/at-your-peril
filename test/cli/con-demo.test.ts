@@ -100,5 +100,5 @@ describe("the con, played through the REPL", () => {
     expect(has(/I cannot hold her/, mine)).toBe(false);
     expect(log.slice(mine).filter((l) => /struck the hoy hard|minutes added/i.test(l))).toEqual([]);
     expect(say("who has the ship?")).toBe("Master: I have the ship, sir. I intend to steer the hoy's course and hold her speed with the sails.");
-  }, 120_000);
+  });
 });

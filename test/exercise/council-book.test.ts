@@ -38,7 +38,7 @@ function mornings(seeds: number, f: (w: Week, c: Career, what: string) => void):
 }
 
 describe("the book of a morning", () => {
-  it("has nothing wrong in it, on any morning", () => { mornings(5, (w, c, what) => expect(faultsOf(held(w, c).book, PICTURES), what).toEqual([])); }, 120_000);
+  it("has nothing wrong in it, on any morning", () => { mornings(5, (w, c, what) => expect(faultsOf(held(w, c).book, PICTURES), what).toEqual([])); });
   it("nor with a man away, the wounded, a plan that stands or is off, a new man at the table, or no career", () => {
     const w = createWeek(1); raidPlayed(w, { kind: "raid", district: "brehat", battery: "brehat" }, { ended: "back", state: "standing", killed: 1, wounded: 4, missing: 0 });
     w.plan = { by: "order", name: "Mr Ashby", aims: [{ kind: "raid", district: "brehat", battery: "brehat" }], day: 1 };

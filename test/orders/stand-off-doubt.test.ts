@@ -27,7 +27,7 @@ describe("standing off with the lead against the chart", () => {
     }
     expect(asked).toBeDefined();
     expect(Math.cos(((asked!.data!.proposal as { heading: number }).heading * Math.PI) / 180)).toBeGreaterThan(0.9);
-  }, 60_000);
+  });
 
   it("on the rough night he finds a place to lie with room to leeward, and does not make for the cove itself", () => {
     const w = landingLevel(1, 28, "flood", { rough: true }), p = leeRoomPoint(w, ours(w), COVE);

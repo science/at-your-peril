@@ -97,7 +97,7 @@ describe("a table's work shared among worker processes", () => {
     const got = new Map<number, unknown>();
     await shareAmong(CUTTER, "cell", tasks, 2, (i, cells) => got.set(i, cells), { execArgv: loader });
     tasks.forEach((k, i) => expect(got.get(i)).toEqual(measureCellTask(CUTTER, k)));
-  }, 120_000);
+  });
 
   it("measures the same ladder states as one process does", async () => {
     // A table of two cells is enough to ask for their ladders.
@@ -107,9 +107,9 @@ describe("a table's work shared among worker processes", () => {
     const got = new Map<number, unknown>();
     await shareAmong(CUTTER, "ladder", tasks, 2, (i, states) => got.set(i, states), { execArgv: loader });
     tasks.forEach((k, i) => expect(got.get(i)).toEqual(measureLadderTask(CUTTER, k)));
-  }, 120_000);
+  });
 
   it("fails when a worker fails", async () => {
     await expect(shareAmong(CUTTER, "cell", [{ f: 0, a: 0, force: 99, twa: 90 }], 1, () => {}, { execArgv: loader, silent: true })).rejects.toThrow(/worker/);
-  }, 60_000);
+  });
 });

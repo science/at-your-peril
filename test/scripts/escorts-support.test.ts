@@ -56,7 +56,7 @@ describe("the lugger's support of the brig, measured (T171)", () => {
     const shown = { ...g, support: { within: 6, of: 10 }, after: { windward: 3, leeward: 1 }, lugger: "away" as const };
     expect(gameLine(shown)).toContain("lugger within 4 cables of the brig 6 of his 10 min fighting; he struck, to windward 3 min, to leeward 1; she got away");
     expect(summary([shown, { ...shown, support: { within: 0, of: 0 } }])).toContain("lugger supporting 60% of the brig's fighting; got away in 2");
-  }, 60_000);
+  });
 });
 
 describe("the lugger hunted first (T171): the demo's opening, the lugger, then the brig", () => {

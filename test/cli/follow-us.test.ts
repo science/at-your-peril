@@ -64,7 +64,7 @@ describe("follow us (T174, item 2)", () => {
     expect(officerOf(w)!.signalled?.kind).toBe("follow");
     expect(astern(w, "first-cutter")).toBeGreaterThan(0.5 * CABLE);
     expect(range(w, "first-cutter")).toBeLessThan(3 * CABLE);
-  }, 240000);
+  });
 
   it("more than half a mile astern, the officer of the watch says she cannot keep up, once", () => {
     const w = cutterAway(), s = createSession(w), boat = boatVessel(w)!;
@@ -78,7 +78,7 @@ describe("follow us (T174, item 2)", () => {
     const said = run(w, 15 * 60);
     expect(said.filter((l) => /The cutter is dropping astern, sir: she cannot keep up with us\./.test(l))).toHaveLength(1);
     expect(officerOf(w)!.signalled?.kind).toBe("follow");
-  }, 240000);
+  });
 
   it("within a cable the cutter is hailed to follow", () => {
     const w = cutterAway(), s = createSession(w), boat = boatVessel(w)!;

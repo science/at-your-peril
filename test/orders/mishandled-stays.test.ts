@@ -23,7 +23,7 @@ describe("a tack mishandled", () => {
       expect(has(events, "MissedStays"), `left ${left}`).toBe(left);
       expect(has(events, "ManoeuvreCompleted"), `left ${left}`).toBe(true);
     }
-  }, 120_000);
+  });
 
   it("a French captain's hands mishandle about one tack in seven, judged once a tack, as they go to their stations", () => {
     const { w, circe } = shamFight({ seed: 3 });

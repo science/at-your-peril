@@ -19,21 +19,21 @@ describe("tasks shared among worker processes", () => {
     expect(got).toEqual(tasks.map((n) => n * n));
     // The slow small numbers were not waited for: something later came back before the first.
     expect(order).not.toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-  }, 60_000);
+  });
 
   it("gives a worker its next task as it answers, so that no worker is idle while tasks remain", async () => {
     // One worker keeps the first task until all the others are answered, so that the other must have had every one of them, however busy the machine is (by a clock it failed twice under load, 2026-12-28).
     const until = join(mkdtempSync(join(tmpdir(), "workers-")), "answered"), by: number[] = []; let left = 9;
     await shareTasks<number, Answer>(WORKER, [0, 5, 5, 5, 5, 5, 5, 5, 5, 5], 2, (i, r) => { by[i] = r.pid; if (i && !--left) writeFileSync(until, ""); }, { ...loader, init: { until } });
     expect(new Set(by.slice(1)).size).toBe(1); expect(by[0]).not.toBe(by[1]);
-  }, 60_000);
+  });
 
   it("starts no more workers than there are tasks, and hands each what all of them need to know", async () => {
     const pids = new Set<number>(), withs: unknown[] = [];
     await shareTasks<number, Answer>(WORKER, [4, 5], 6, (_, r) => { pids.add(r.pid); withs.push(r.with); }, { ...loader, init: { cls: "cutter" } });
     expect(pids.size).toBeLessThanOrEqual(2);
     expect(withs).toEqual([{ cls: "cutter" }, { cls: "cutter" }]);
-  }, 60_000);
+  });
 
   it("limits each worker's heap as a test worker's is", async () => {
     // 2,048 MB of old space and three 16 MB semi-spaces (T173 part 6): under 2,048 MB the game runs slower.
@@ -41,7 +41,7 @@ describe("tasks shared among worker processes", () => {
     await shareTasks<number, Answer>(WORKER, [4], 1, (_, r) => { heap = r.heapMb; }, loader);
     expect(heap).toBeGreaterThan(2047);
     expect(heap).toBeLessThan(2150);
-  }, 60_000);
+  });
 
   it("says what a worker asks of the gate: 350 MB", () => {
     expect(WORKER_MB).toBe(350);
@@ -52,7 +52,7 @@ describe("tasks shared among worker processes", () => {
     await expect(shareTasks<number, Answer>(WORKER, [1, 1, -1, 1, 1, 1], 2, (_, r) => { pids.add(r.pid); }, { ...loader, silent: true })).rejects.toThrow(/worker/);
     await new Promise((r) => setTimeout(r, 300));
     for (const pid of pids) expect(() => process.kill(pid, 0)).toThrow();
-  }, 60_000);
+  });
 
   it("does nothing for no tasks", async () => {
     await shareTasks<number, Answer>(WORKER, [], 4, () => { throw new Error("no task, no answer"); }, loader);

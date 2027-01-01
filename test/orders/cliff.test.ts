@@ -48,7 +48,7 @@ describe("the night's people", () => {
     for (let seed = 7; seed <= 24 && seeds.size <= 2; seed++) seeds.add(cliffLevel(seed).cliff!.parties.map((p) => p.kind).join());
     expect(seeds.size).toBeGreaterThan(2);
     expect(cliffLevel(3).cliff!.parties).toEqual(levels[2]!.cliff!.parties);
-  }, 120_000);
+  });
   it("shows no lantern at a post, or when they have covered it", () => {
     const w = nightOne();
     expect(lanternOf(w, party({}))).not.toBeNull();
@@ -68,7 +68,7 @@ describe("the boat on the sand", () => {
     expect(w.cliff!.landed.map((x) => x.who)).toEqual(["the young woman", "the count", "his nephew", "the priest"]);
     expect(w.service!.ended).toBe("landed");
     expect(told(events)).toContain("all-out");
-  }, 120_000);
+  });
   it("comes off at one light with those still in her, and those landed go on with their friends", () => {
     const w = onSand();
     run(w, (x) => x.cliff!.landed.length === 2, 1);
@@ -79,7 +79,7 @@ describe("the boat on the sand", () => {
     expect(levelStep(w)?.remind).toMatch(/\(stand out to sea\)$/); // or a captain who does as he is told lies there till day
     expect(w.shoreParties![0]).toMatchObject({ where: "ship", count: 2, names: ["his nephew", "the priest"] });
     expect(events.find((e) => e.type === "LandingReported")!.data).toMatchObject({ cut: "called", out: ["the young woman", "the count"] });
-  }, 120_000);
+  });
   it("come off with nobody landed, the friends show their light again if nobody is about, and not with a company on the sand", () => {
     for (const quiet of [true, false]) {
       const w = onSand();
@@ -91,7 +91,7 @@ describe("the boat on the sand", () => {
       expect(events.some((e) => e.type === "ShoreLight"), String(quiet)).toBe(quiet);
       expect(events.map((e) => e.type)).not.toContain("DistanceDoubted");
     }
-  }, 120_000);
+  });
   it("stops work while a lantern is in her officer's sight, and goes on when it has been gone five minutes", () => {
     const w = onSand();
     w.cliff!.parties.push(party({ x: -300, y: -700, to: 900 }));
@@ -102,7 +102,7 @@ describe("the boat on the sand", () => {
     run(w, (x) => x.service!.ended !== undefined, 3);
     expect(w.service!.ended).toBe("landed");
     expect(w.cliff!.roused).toBeUndefined(); // a man on the path does not see a boat lying close on the sand
-  }, 120_000);
+  });
   it("is caught, or driven off under fire, when a company comes down in the dark and nobody calls her off", () => {
     const w = onSand();
     w.cliff!.parties.push(party({ kind: "company", men: 30, dark: true, x: WAY_DOWN - 60, y: -700, to: WAY_DOWN, pace: PACE.company }));
@@ -110,7 +110,7 @@ describe("the boat on the sand", () => {
     expect(told(events)).toContain("shots");
     expect(["boat-taken", "part-landed", "not-landed"]).toContain(w.service!.ended);
     expect(w.cliff!.roused?.by).toBe("boat");
-  }, 120_000);
+  });
 });
 
 describe("before she goes in", () => {
@@ -127,14 +127,14 @@ describe("before she goes in", () => {
     expect(w.t - from).toBeLessThan(600);
     expect(w.shoreParties![0]).toMatchObject({ where: "ship", count: 4 });
     expect(w.cliff!.sand?.onSand).toBeUndefined();
-  }, 120_000);
+  });
   it("soldiers seen to go to the beach before the friends' light: he is told there will be no landing, and may give it up", () => {
     const w = nightOne();
     w.cliff!.parties = [party({ kind: "company", men: 30, lanterns: 3, x: -1000, y: -600, to: WAY_DOWN, pace: PACE.company })];
     w.lanterns![0]!.from = w.t + 1800;
     run(w, () => false, 2);
     expect(levelStep(w)?.remind).toMatch(/driven off.*\(come back tomorrow\)/);
-  }, 120_000);
+  });
 });
 
 describe("on her way in", () => {
@@ -153,14 +153,14 @@ describe("on her way in", () => {
     const at = { ...boat().ship };
     run(w, () => false, 0.4);
     expect(Math.hypot(boat().ship.x - at.x, boat().ship.y - at.y)).toBeLessThan(60);
-  }, 120_000);
+  });
   it("the master does not doubt his place when their light was only covered from a lantern", () => {
     const w = nightOne();
     w.cliff!.parties = [party({ x: 300, y: -700, to: -900, from: 900 })];
     const events = run(w, (x) => x.lanterns![0]!.watch?.reported !== undefined, 2);
     expect(w.t - w.lanterns![0]!.from).toBeGreaterThan(600);
     expect(events.map((e) => e.type)).not.toContain("DistanceDoubted");
-  }, 120_000);
+  });
 });
 
 describe("the lights and the jolly boat", () => {
@@ -173,7 +173,7 @@ describe("the lights and the jolly boat", () => {
       return w.cliff!.parties[0]!.doing;
     });
     expect(new Set(down)).toEqual(new Set(["walking", "to-beach"]));
-  }, 120_000);
+  });
   it("goes to the point, makes her noise, rouses the coast, and draws the round to it; and they come back", () => {
     const w = nightOne();
     w.cliff!.parties = [party({ x: -500, y: -700 })];
@@ -185,7 +185,7 @@ describe("the lights and the jolly boat", () => {
     expect(w.cliff!.parties[0]!.doing).toBe("drawn");
     run(w, (x) => x.cliff!.parties[0]!.doing === "walking", 1);
     expect(w.cliff!.parties[0]!.x).toBeCloseTo(NOISY.west.x, -2);
-  }, 120_000);
+  });
   it("lies off the point till she is shown a light", () => {
     const w = nightOne();
     w.cliff!.parties = [];
@@ -195,7 +195,7 @@ describe("the lights and the jolly boat", () => {
     expect(w.cliff!.roused).toBeUndefined();
     expect(sendDecoy(w, undefined, false)).toBe("at once");
     expect(w.cliff!.decoy.stage).toBe("noise");
-  }, 120_000);
+  });
 });
 
 describe("what the pages are given", () => {
@@ -217,7 +217,7 @@ describe("what the watch says", () => {
     expect(told(events).slice(0, 3)).toEqual(["lantern", "pace", "choices"]);
     expect(told(events)).toContain("gone-out");
     expect(JSON.stringify(events.filter((e) => e.type === "CliffNight" && e.data!.what !== "letter"))).not.toMatch(/company|officer's|thirty/);
-  }, 120_000);
+  });
   it("counsels the captain of the lanterns that will be there first, and answers what lanterns there are", () => {
     const w = onSand();
     w.cliff!.parties.push(party({ id: "c", kind: "company", men: 30, lanterns: 3, x: -1700, y: -400, to: WAY_DOWN, pace: PACE.company }));
@@ -229,7 +229,7 @@ describe("what the watch says", () => {
     const s = createSession(w, { scenario: "cliff-path", seed: 1, autoPause: "off" });
     const said = execute(s, "any lanterns on the cliff?").join();
     expect(said).toMatch(/Officer of the watch: Three lanterns together: .* to the westward of the beach, and over it in about .*A lantern: .* to the eastward/);
-  }, 120_000);
+  });
   it("a light shown before the soldiers were there is no news of the beach after", () => {
     const w = nightOne();
     w.cliff!.parties = [party({ id: "c", kind: "company", men: 30, lanterns: 2, covers: true, x: -1700, y: -400, to: WAY_DOWN, pace: PACE.company })];
@@ -243,10 +243,10 @@ describe("what the watch says", () => {
     const advice = execute(s, "what would you advise?").join();
     expect(advice).toMatch(/not send the boat until we do/);
     expect(advice).not.toMatch(/quarter past seven/);
-  }, 120_000);
+  });
   it("ends with a letter that says who they were", () => {
     const w = onSand();
     const events = run(w, (x) => x.service!.ended !== undefined, 3);
     expect(told(events)).toContain("letter");
-  }, 120_000);
+  });
 });

@@ -81,5 +81,5 @@ describe("keeping station on the hoy, played through the REPL", () => {
     until(s, "next 5", () => has(log, /Three cables off the hoy, sir\./, from), log);
     expect(has(log, /Three cables off the hoy, sir\./, from)).toBe(true);
     expect(range()).toBeGreaterThan(450);
-  }, 180_000);
+  });
 });

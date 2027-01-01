@@ -46,7 +46,7 @@ describe("the master's judgement whether she will stay", () => {
       right += Number(said === !missesInFact(closeHauled({ preset: "all plain sail", windKn: 5, waveHeight: 3, seed })));
     }
     expect(right).toBeGreaterThanOrEqual(7);
-  }, 60_000);
+  });
 
   // A heavy swell left by a gale in a light breeze (the-first-command.md, "Missing stays"): the frigate
   // misses about one tack in two, half of them from a gust or a shift of wind as her head nears it. In
@@ -65,7 +65,7 @@ describe("the master's judgement whether she will stay", () => {
     expect(steady / n - stayed / n).toBeGreaterThan(0.15);
     // 0.2 since the rudder's drag (rudder-and-pitch.md): his forecast reads some 15 points high, 0.59 against 0.44 stayed.
     expect(Math.abs(fluky / n - stayed / n)).toBeLessThan(0.2);
-  }, 120_000);
+  });
 });
 
 describe("the master's own tacks (goAbout)", () => {

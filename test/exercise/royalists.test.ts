@@ -189,7 +189,7 @@ describe("the officers' council with royalists aboard", () => {
   const mornings = (came: number, f: (w: Week, what: string) => void, alarmed = false, seeds = 12) => { for (let s = 1; s <= seeds; s++) { const w = createWeek(s, 29, { ...(came >= 0 ? { royalists: royalistsOf(came) } : {}), alarmed }); while (w.day <= weekDays(w)) { f(w, `seed ${s}, day ${w.day}`); const cs = morningChoices(w); reportDay(w, cs[(s * 5 + w.day * 3) % cs.length]!); } } };
   it("has nothing wrong in it, on any morning, with many of them or few or none left", () => {
     for (const [came, alarmed] of [[1, false], [45, true], [110, false], [0, false]] as const) mornings(came, (w, what) => { const { book } = held(w), all = JSON.stringify(book); expect(faultsOf(book, PICTURES), what).toEqual([]); expect(all, what).not.toMatch(/undefined|null|NaN|\{\w+\}|  /); }, alarmed, 2);
-  }, 120_000);
+  });
   it("has M. de Kergoat at the table, who proposes Fort-la-Latte when he has many, and nobody does when he has few", () => {
     let his = 0; mornings(110, (w) => { for (const p of plans(w)) if (p.aims.some((a) => JSON.stringify(a) === JSON.stringify(LATTE))) { expect(w.royalists!.fit).toBeGreaterThanOrEqual(47); if (p.by === "royalist") his++; } }); expect(his).toBeGreaterThan(8);
     mornings(16, (w, what) => { for (const p of plans(w)) expect(p.aims, what).not.toContainEqual(LATTE); if (w.day === 1 && w.seed < 4) expect(says(w), what).toMatch(/M\. de Kergoat/); });

@@ -51,7 +51,7 @@ describe("a question left unanswered does not silence the others", () => {
     expect(w.officers.inquiry?.kind).toBe("lights-showing");
     const said = steps(w, 5);
     expect(said.some((e) => finding(e, "on-the-sand"))).toBe(true);
-  }, 60_000);
+  });
 });
 
 describe("the evening lost on the sand", () => {
@@ -60,7 +60,7 @@ describe("the evening lost on the sand", () => {
     expect(w.officers.inquiry?.kind).toBe("lights-showing");
     const said = steps(w, 10);
     expect(said.filter((e) => finding(e, "tide-lost"))).toHaveLength(1);
-  }, 60_000);
+  });
 });
 
 describe("on the sand with their light showing", () => {
@@ -69,17 +69,17 @@ describe("on the sand with their light showing", () => {
     const said = steps(w, 30).filter((e) => e.type === "LevelReminder").map((e) => String(e.data!.words)).join("\n");
     expect(said).toMatch(/Their light's showing, sir, and the boats can go in from where she lies/);
     expect(said).toMatch(/\(answer with one light, and land the passengers\)/);
-  }, 60_000);
+  });
   it("and asks it though she took the ground steering for the cove, by an order that stands yet", () => {
     const w = onTheSand(17, 25); ours(w).lights = "darkened";
     w.levelOrders!.steered = PILOTS_LINE; w.levelOrders!.toward = true;
     expect(steps(w, 30).filter((e) => e.type === "LevelReminder").map((e) => String(e.data!.words)).join("\n")).toMatch(/Their light's showing, sir, and the boats can go in/);
-  }, 60_000);
+  });
   it("and once they have gone up from the beach he does not speak of waiting for their light", () => {
     const w = onTheSand(20, 58); ours(w).lights = "darkened"; steps(w, 4);
 
     expect(say(session(w), "what do we do now?")).not.toMatch(/when the friends' light shows/);
-  }, 60_000);
+  });
 });
 
 describe("held fast on the ground", () => {
@@ -94,7 +94,7 @@ describe("held fast on the ground", () => {
     say(session(w), "keep the lead going");
     const calls = steps(w, 60).filter((e) => e.type === "Sounding");
     expect(calls.length).toBeLessThanOrEqual(5);
-  }, 60_000);
+  });
 });
 
 describe("run far off the land, the pilot's call to go in not answered", () => {
@@ -182,7 +182,7 @@ describe("small words put right", () => {
     const t = w.t, said = say(s, "next");
     expect(said).not.toMatch(/no orders in hand to see through/);
     expect(w.t).toBeGreaterThan(t);
-  }, 60_000);
+  });
   it("both boats, said so, are both hoisted out", () => {
     const ctx = contextFor(start());
     expect(boatsEach("hoist out both boats", ctx)).toEqual(["hoist out the jolly boat and tow her astern", "hoist out the cutter"]);

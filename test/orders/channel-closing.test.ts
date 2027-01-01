@@ -43,14 +43,14 @@ describe("standing in with the marks closing", () => {
     execute(g.s, `steer ${steer}`); let most = -Infinity; const t = g.w.t - at(16, 15);
     for (let k = 10; k <= 180; k += 10) { g.run(t + k); most = Math.max(most, g.place().off); }
     expect(most).toBeLessThan(30); expect(g.me.ship.aground).toBeFalsy();
-  }, 60_000);
+  });
 
   it("from the east, closing slowly close-hauled, likewise", () => {
     const g = standsIn(-2700, 90, "steer south by west", 189);
     g.run(400, COMING);
     expect(g.said.filter((x) => /won't bring/.test(x.words))).toEqual([]);
     expect(g.said.some((x) => COMING.test(x.words))).toBe(true);
-  }, 60_000);
+  });
 
   it("on a course that does not bring them together he still speaks, and the course he gives takes her to the line and not over it on to the other bank", () => {
     const g = standsIn(-2400, -150, "steer south", 180);
@@ -59,5 +59,5 @@ describe("standing in with the marks closing", () => {
     expect(g.run(900, COMING)).toBe(true); const back = COMING.exec(g.said.at(-1)!.words)![1]!; execute(g.s, `steer ${back}`);
     let most = -Infinity; const t = g.w.t - at(16, 15); for (let k = 10; k <= 120; k += 10) { g.run(t + k); most = Math.max(most, g.place().off); }
     expect(most).toBeLessThan(35);
-  }, 60_000);
+  });
 });

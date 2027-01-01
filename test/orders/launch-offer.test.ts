@@ -24,39 +24,39 @@ describe("the launch offered for the soldiers", () => {
     expect(asks(g.w)).toBe(true); expect(["clearing", "pulling"]).toContain(stage(g.w));
     expect(said).toMatch(/Ashby.*The launch could be bringing off the soldiers too, sir, nineteen at a time\. But she's on the booms yet, and it's (?:eight|nine) minutes before she'd be away\. Shall I have her hoisted out\?/);
     expect(said).not.toMatch(/tow|outside|sooner/i);
-  }, 120_000);
+  });
 
   it("yes: she is hoisted out for them, and it is not asked again", () => {
     const g = game(); landed(g);
     expect(say(g.s, "yes")).toMatch(/The launch for the soldiers, aye aye, sir\. She comes off the booms, and she'll be away in (?:eight|nine) minutes\. They're in the wood yet/);
     expect(ours(g.w).boats.work).toMatchObject({ kind: "hoist-out", boat: "launch" });
     until(g.s, () => (soldiersOf(g.w)!.ferried!.launch?.load ?? 0) === 19, 30); expect(asks(g.w)).toBe(false);
-  }, 120_000);
+  });
 
   it("no: she stays where she is, and is not spoken of again, nor put into his own orders for the boats", () => {
     const g = game(); landed(g);
     expect(say(g.s, "no")).toMatch(/Aye aye, sir\. She'll stay as she is/);
     let again = 0; for (let i = 0; i < 24; i++) { say(g.s, "wait 0.5"); if (asks(g.w)) again++; }
     expect(again).toBe(0); expect(ours(g.w).boats.work).toBeNull();
-  }, 120_000);
+  });
 
   it("cleared away beforehand she takes less, and lying in tow the least", () => {
     const cleared = game(); say(cleared.s, "clear away the launch"); say(cleared.s, "wait 4");
     expect(landed(cleared)).toMatch(/She's cleared away, and she'd be out and manned in (?:four|five) minutes\. Shall I have her hoisted out\?/);
     const towed = game(); say(towed.s, "tow the launch"); until(towed.s, () => boatOfficerOf(boatVessel(towed.w, "launch"))?.duty === "in-tow" && !ours(towed.w).boats.work, 14);
     expect(landed(towed)).toMatch(/She's lying astern, and she'd be manned and away in two minutes\. Shall I send her in\?/);
-  }, 180_000);
+  });
 
   it("not when the captain has given her that work himself, or has had her hoisted in", () => {
     const sent = game(); say(sent.s, "send the launch for the soldiers"); landed(sent); expect(asks(sent.w)).toBe(false);
     const kept = game(); say(kept.s, "hoist in the launch"); landed(kept); expect(asks(kept.w)).toBe(false);
-  }, 180_000);
+  });
 
   it("the captain's own order for her answers it", () => {
     const g = game(); landed(g);
     say(g.s, "send the launch for the soldiers");
     expect(asks(g.w)).toBe(false); expect(soldiersOf(g.w)!.ferried!.launch).toBeTruthy();
-  }, 120_000);
+  });
 
   it("he does not send for them himself with a boat that lies on the booms: he names the other two, till she is in the water", () => {
     const { s, w } = inPool(at(17, 20)); Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.place = "cove";
@@ -70,5 +70,5 @@ describe("the launch offered for the soldiers", () => {
     expect(asked).toMatch(/The launch is bringing off the royalists, sir, a hundred and [a-z-]+ to come yet, and the cutter and the jolly boat lie idle\. Shall we send them in with her\? \(send the cutter and the jolly boat for the soldiers\)/);
     expect(say(g.s, "yes")).toMatch(/cutter.*jolly boat/s);
     const f = soldiersOf(g.w)!.ferried!; expect([f.boat, !!f.jolly, !!f.launch]).toEqual(["first-cutter", true, true]);
-  }, 120_000);
+  });
 });

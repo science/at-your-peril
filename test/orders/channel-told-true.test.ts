@@ -300,14 +300,14 @@ describe("the way out, the anchor up and the wind serving", () => {
     say(s, "wait 9");
     expect(effectiveArea(me)).toBeGreaterThan(0);
     expect(aim(s)).not.toMatch(/Set the topsails/);
-  }, 60_000);
+  });
   it("the sail ordered and the hands aloft, he does not ask for it again; nor does a shift of the wind's change his mind", () => {
     const s = away(), w = s.clock.world;
     Object.assign(ours(w).ship, onTheLine(0, -40)); w.wind.veer = 9;
     expect(aim(s)).toMatch(/Set the topsails/);
     say(s, "set the topsails"); if (w.officers.inquiry) say(s, "no");
     expect(aim(s)).not.toMatch(/Set the topsails|under the sweeps/);
-  }, 60_000);
+  });
   it("with the wind too near the way out for her to lie it, the sweeps take her out, as before", () => {
     const s = away({ veer: 34 });
     expect(aim(s)).toMatch(/under the sweeps/); expect(aim(s)).not.toMatch(/topsails/);

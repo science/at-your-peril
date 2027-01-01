@@ -36,5 +36,5 @@ describe("keeping station, in irons", () => {
       expect(offWind(w, "vigilante"), label).toBeGreaterThan(45);
       expect(toKnots(v.ship.u), label).toBeGreaterThan(0.5);
     }
-  }, 120_000);
+  });
 });

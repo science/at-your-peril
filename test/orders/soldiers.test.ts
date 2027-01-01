@@ -63,7 +63,7 @@ describe("soldiers aboard", () => {
     const w = level(60, 30);
     for (let i = 0; i < 1200; i++) stepWorld(w);
     expectOneCompany(w);
-  }, 60_000);
+  });
 });
 
 /** The Hermine beside us, so far off (m), and neither of them sailing anywhere; both have fired. */

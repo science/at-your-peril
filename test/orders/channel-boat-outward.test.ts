@@ -28,4 +28,4 @@ it("recalled from the beach to the ship outside, she comes straight home", () =>
   say(s, "send the cutter in without the passengers"); say(s, "yes"); say(s, "wait 59"); say(s, "recall the cutter");
   const said = until(s, () => boatInPlace(w) === "first-cutter", 50);
   expect(said).not.toMatch(/no nearer/);
-}, 120_000);
+});

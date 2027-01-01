@@ -188,5 +188,5 @@ describe("a replay across the close of the day", () => {
     expect(y.board!.progress).toEqual(x.board!.progress);
     expect(y.t).toBe(x.t);
     expect(ours(y).ship).toEqual(ours(x).ship);
-  }, 60_000);
+  });
 });

@@ -33,12 +33,12 @@ describe("the cliff path, played", () => {
     expect(played).toMatch(/at a good pace, sir/);
     expect(played).toMatch(/If they're coming on in the dark, they'll be over the beach in [a-z-]+ minutes\./);
     expect(played).toMatch(/One light calls her off/);
-  }, 120_000);
+  });
   it("called off, she brings them all back, and the letter says who they were", () => {
     const { s } = dark();
     expect(say(s, "call the boat off")).toMatch(/One light toward the shore, aye aye, sir: come off\./);
     expect(until(s, /The cutter's back/)).toMatch(/saw our light, and came off\. Nobody was landed/);
-  }, 120_000);
+  });
   it("left to it, she is fired on, and one of them is taken", () => {
     const { s } = dark();
     expect(say(s, "leave her to it")).not.toMatch(/see no|don't understand/);
@@ -46,5 +46,5 @@ describe("the cliff path, played", () => {
     expect(said).toMatch(/Musketry, sir, on the beach!/);
     expect(said).toMatch(/A company of thirty was sent to the cove with three lanterns/);
     expect(said).not.toMatch(/First lieut[^\n]*Some days after/);
-  }, 120_000);
+  });
 });

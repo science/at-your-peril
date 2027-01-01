@@ -43,6 +43,6 @@ describe("a station to windward", () => {
       // Arrived: hove to by her station, she and the brig may drift apart after (the station is not taken up again once hove to).
       expect(nearest / CABLE, `nearest ${(nearest / CABLE).toFixed(1)} cables`).toBeLessThan(1.75);
       expect(luffed, "her head through the wind with no tack in hand").toEqual([]);
-    }, 120_000);
+    });
   }
 });

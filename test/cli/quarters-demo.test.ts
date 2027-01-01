@@ -65,5 +65,5 @@ describe("quarters, played through the REPL", () => {
     expect(has(log, /First lieutenant: The hoy is ours, sir\. Shall I beat the retreat, sir\?/, after)).toBe(true);
     expect(say(s, "yes", log).join("\n")).toMatch(/Beat the retreat, aye aye, sir\./);
     expect(say(s, "status", log).join("\n")).not.toMatch(/quarters/);
-  }, 120_000);
+  });
 });

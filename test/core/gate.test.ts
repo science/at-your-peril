@@ -58,5 +58,5 @@ describe("a tool asking the gate", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  }, 60_000);
+  });
 });

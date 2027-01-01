@@ -56,5 +56,5 @@ describe("match course with the hoy, played through the REPL", () => {
     say(s, "steer 270", log);
     expect(ours(w).crew.herCourse).toBeNull();
     expect(say(s, "status", log).join("\n")).toMatch(/Orders: steer W; match the hoy's speed/);
-  }, 120_000);
+  });
 });

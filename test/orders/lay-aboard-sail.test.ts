@@ -50,7 +50,7 @@ describe("he makes the sail to come up with her", () => {
     const es = sail(w, 2400, (types) => types.includes("OrderCompleted"));
     expect(o.status).toBe("completed");
     expect(told(es, "Struck").map((e) => e.data!.how)).not.toContain("hard");
-  }, 60_000);
+  });
 });
 
 describe("he shortens sail not to overrun her", () => {
@@ -65,7 +65,7 @@ describe("he shortens sail not to overrun her", () => {
     expect(canvas(w)).toBeLessThan(before);
     expect(o.status).toBe("completed");
     expect(told(es, "Struck").map((e) => e.data!.how)).not.toContain("hard");
-  }, 60_000);
+  });
 
   it("when she cannot come up with her under all she will bear, he says so once, naming her", () => {
     const w = astern({ preset: "topsails", windKn: 5, speedKn: 2, ahead: 300 });

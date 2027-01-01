@@ -27,6 +27,6 @@ describe("the lugger and the chasse-marée in stays", () => {
           if (windKn === 13.5) expect(elapsed, label).toBeLessThan(120);
         }
       }
-    }, 120_000);
+    });
   }
 });

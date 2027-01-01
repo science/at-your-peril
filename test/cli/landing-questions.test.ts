@@ -93,7 +93,7 @@ describe("whether we are seen", () => {
     expect(say(s, "are we hidden?")).toMatch(/lights.*darken ship/s);
     say(s, "darken ship");
     expect(say(s, "are we hidden?")).toMatch(/darkened/);
-  }, 60_000);
+  });
 });
 
 describe("standing in", () => {
@@ -137,17 +137,17 @@ describe("waiting", () => {
     for (let i = 0; i < 6 && world(s).lanterns![0]!.watch?.reported === undefined; i++) a += lie(s, line);
     expect(a).toMatch(/heave to/i);
     expect(world(s).lanterns![0]!.watch?.reported).toBe(3);
-  }, 60_000);
+  });
   it("wait until dark", () => {
     const s = off(3000);
     lie(s, "wait until dark");
     expect(world(s).sky?.dark).toBe(true);
-  }, 60_000);
+  });
   it("wait here until 4:30", () => {
     const s = off(3000), t = world(s).t;
     lie(s, "wait here until 16:30");
     expect(world(s).t - t).toBeGreaterThan(20 * 60);
-  }, 60_000);
+  });
 });
 
 describe("to sea", () => {
@@ -197,7 +197,7 @@ describe("the boat", () => {
     expect(say(s, "land the passengers in the cutter")).toMatch(/haul the cutter up alongside.*Land the passengers|Land the passengers.*haul/s);
     for (let i = 0; i < 25 && world(s).shoreParties![0]!.where === "ship"; i++) say(s, "wait 1");
     expect(world(s).shoreParties![0]!.where).toBe("boat");
-  }, 60_000);
+  });
 });
 
 describe("the work done", () => {
@@ -208,7 +208,7 @@ describe("the work done", () => {
     let heard = "";
     for (let i = 0; i < 9; i++) heard += say(s, "wait 6");
     expect(heard).toMatch(/passengers are ashore.*stand out to sea/s);
-  }, 60_000);
+  });
 });
 
 it("reads where she is reckoned, not where she is", () => { const s = off(1400); expect(reckonedOf(world(s)).y).toBeCloseTo(1400, 0); });
@@ -231,7 +231,7 @@ describe("dark, and her lights showing", () => {
     expect(world(s).officers.inquiry?.kind).toBe("lights-showing");
     expect(say(s, "yes")).toMatch(/Darken ship, aye aye, sir/);
     expect(ours(world(s)).lights).toBe("darkened");
-  }, 60_000);
+  });
 });
 
 describe("the hour, the weather and the sea's words", () => {

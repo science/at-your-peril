@@ -41,14 +41,14 @@ describe("in the pilot's pool under bare poles, the sweeps out", () => {
     }
     const h = ours(s.clock.world).ship.heading;
     expect(Math.min(h, 360 - h)).toBeLessThan(12);
-  }, 60_000);
+  });
 
   it("\"turn her around\" and \"stop her\" are the sweeps' work with no word of them, and are asked nothing", () => {
     const s = inThePool(0.4, ["out sweeps", "wait 5"]);
     expect(say(s, "turn her around")).toMatch(/The sweeps shall turn her to north by east/);
     expect(say(s, "stop her")).toMatch(/Hold water, aye aye, sir\./);
     expect(ours(s.clock.world).sweeps?.lying).toBe(true);
-  }, 60_000);
+  });
 
   it("hove to, the sweeps ordered out: he says they will lie on their oars; and a hundred yards ahead is made, she stops, and no sail is set", () => {
     const s = inThePool(0.4, ["heave to"]);
@@ -65,5 +65,5 @@ describe("in the pilot's pool under bare poles, the sweeps out", () => {
     expect(yards).toBeLessThan(125);
     expect(sailsSet(w())).toBe(false);
     expect(w().crew.underWay).toBeNull();
-  }, 60_000);
+  });
 });

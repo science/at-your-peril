@@ -117,5 +117,5 @@ describe("alongside by hand, played through the REPL", () => {
     expect(byHandStops.filter((x) => x !== "Inquiry")).toEqual(["Fast", "Finished"]); // boarded is told (T115)
     expect(has(/The sails are yours, sir/, byHand)).toBe(false);
     expect(conOf(w)).toMatchObject({ sails: "master", sailWork: "plan" });
-  }, 120_000);
+  });
 });

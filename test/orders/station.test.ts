@@ -229,7 +229,7 @@ describe("closing on a vessel as she gets under way", () => {
     expect(seen).not.toContain("ContactStarted");
     // Swinging round her to her beam over the close's end (the user, 2026-12-11), he cuts inside two cables a little.
     expect(nearest).toBeGreaterThan(1.25 * CABLE);
-  }, 60_000);
+  });
 });
 
 describe("an officer's sail offer taken while keeping station (21's nerve playtest, 2026-12-19)", () => {

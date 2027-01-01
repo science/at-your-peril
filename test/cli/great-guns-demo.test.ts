@@ -52,5 +52,5 @@ describe("the great guns at a mark, played through the REPL", () => {
     expect(has(log, /The last shot's fallen, sir: 88 rounds in \d+ minutes?.*; \d+ close enough to be called effective; \d+ on the mark, \d+ through the canvas and \d+ in the cask(; \d+ fired from nearer than 300 yards, and not counted)?\.$/m)).toBe(true);
     expect(has(log, /We gain nothing on the cask/)).toBe(false);
     expect(say(s, "course", log).join("\n")).toMatch(/88 fired, \d+ effective, \d+ on the mark[\s\S]*result: accomplished/); // the master's way always passes (mark-par.test.ts)
-  }, 120_000);
+  });
 });

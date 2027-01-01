@@ -39,7 +39,7 @@ describe("recalled, she comes alongside, whatever she was told before", () => {
       const { s, w } = cutterOff(duty); told(w, step(w)); say(s, "wait 1");
       expect(say(s, "recall the cutter")).toMatch(/Recall the cutter, aye aye, sir/);
       expect(home(s)).not.toBeNull();
-    }, 60_000);
+    });
   }
   it("and on her way back with nothing else told her, he says so", () => {
     const { s } = cutterOff("returning"); expect(say(s, "recall the cutter")).toMatch(/on her way back to us already/);
@@ -70,7 +70,7 @@ describe("by night", () => {
     expect(say(s, "recall the cutter")).toMatch(/a lantern shown toward her/);
     for (let i = 0; i < 4; i++) say(s, "wait 1");
     expect(officerOf(w)!.duty).toBe("returning");
-  }, 60_000);
+  });
 });
 
 describe("following us on her way back", () => {
@@ -78,11 +78,11 @@ describe("following us on her way back", () => {
     const { s, w } = cutterOff("returning"); told(w, { kind: "follow" }); Object.assign(ours(w).ship, { heading: 45, u: 2 }); say(s, "wait 1"); say(s, "heave to");
     let all = ""; for (let i = 0; i < 30 && !back(w); i++) all += say(s, "wait 1");
     expect(back(w)).toBe(true); expect(all).toMatch(/We're stopped, sir, and the cutter's coming in alongside\./);
-  }, 60_000);
+  });
   it("sent out to follow us, and not on her way back, she keeps her station while we lie to", () => {
     const { s, w } = cutterOff("leading"); told(w, { kind: "follow" }); say(s, "heave to");
     expect(home(s, 20)).toBeNull();
-  }, 60_000);
+  });
 });
 
 describe("overdue", () => {

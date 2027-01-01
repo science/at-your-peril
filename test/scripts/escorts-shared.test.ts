@@ -28,12 +28,12 @@ describe("the fight measure's games shared among worker processes", () => {
     expect(shared.map(gameLine)).toEqual(inTurn.map(gameLine));
     expect(summary(shared)).toBe(summary(inTurn));
     expect(shared).toEqual(inTurn);
-  }, 240_000);
+  });
 
   it("plays them in this process when given one job", async () => {
     const tasks = gameTasks(["ruse"], [1], ["umpires"], ["coordinated"], { limit: 5 });
     const got: Game[] = [];
     await playGames(tasks, 1, (i, g) => { got[i] = g; });
     expect(got.map(gameLine)).toEqual(tasks.map(playTask).map(gameLine));
-  }, 120_000);
+  });
 });

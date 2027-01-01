@@ -71,7 +71,7 @@ describe("yawing to fire (T97)", () => {
     expect(ours(w).yaw).toBeUndefined();
     run(w, 60);
     expect(Math.abs(norm180(ours(w).ship.heading - 0))).toBeLessThan(15);
-  }, 120_000);
+  });
 
   it("the guns not firing, he holds her abeam no more than the half minute, and says why he brings her back", () => {
     const w = ahead(40);
@@ -85,14 +85,14 @@ describe("yawing to fire (T97)", () => {
     const vig = w.ships.find((v) => v.id === "vigilante")!;
     expect(Math.abs(relativeBearing(ours(w).ship, vig.ship))).toBeGreaterThan(60);
     expect(YAW_HOLD_S).toBe(30);
-  }, 120_000);
+  });
 
   it("no gun on that side loaded and run out, he does not yaw", () => {
     const w = ahead(40);
     for (const s of Object.values(gunsOf(ours(w)).state)) s.loaded = null;
     expect(carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ")).toMatch(/None of the starboard guns is loaded and run out/);
     expect(ours(w).yaw).toBeUndefined();
-  }, 120_000);
+  });
 
   it("the side she lies on cannot fire, the other broadside loaded and run out: he yaws to bring that one to bear, and says why (the coordinator's default 3, 2026-12-19)", () => {
     const w = ahead(40), us = ours(w), st = gunsOf(us);
@@ -102,13 +102,13 @@ describe("yawing to fire (T97)", () => {
     const said = carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ");
     expect(said).toMatch(/Aye aye, sir\. None of the starboard guns is loaded and run out, sir, so I'll yaw her to [A-Za-z ]+ to bring the larboard broadside to bear instead/);
     expect(us.yaw?.side).toBe("larboard");
-  }, 120_000);
+  });
 
   it("she beyond the reach of every gun of that side, he does not yaw (the agent's UAT, 2026-12-19: eight and a half cables off in a calm)", () => {
     const w = ahead(40, 9);
     expect(carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ")).toMatch(/She's nine cables off, sir, beyond the reach of our starboard guns: a yaw would fire nothing\./);
     expect(ours(w).yaw).toBeUndefined();
-  }, 120_000);
+  });
 
   it("she on our beam already, he says so and does not turn", () => {
     const w = ahead(90);
@@ -117,7 +117,7 @@ describe("yawing to fire (T97)", () => {
     const before = ours(w).ship.heading;
     run(w, 40);
     expect(Math.abs(norm180(ours(w).ship.heading - before))).toBeLessThan(5);
-  }, 120_000);
+  });
 
   it("not at quarters, he says so and does not yaw", () => {
     const w = createFirstCommand(1);

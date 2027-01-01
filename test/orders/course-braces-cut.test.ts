@@ -38,7 +38,7 @@ describe("a course ordered with the fore braces cut (T128, part 4)", () => {
       expect(r.nearest, `seed ${seed}: came to ${r.nearest.toFixed(0)}° off the wind`).toBeGreaterThan(90);
       expect(r.leastKn, `seed ${seed}: down to ${r.leastKn.toFixed(1)} kn`).toBeGreaterThan(1);
     }
-  }, 120_000);
+  });
 
   it("the master says once that she'll not hold it and the best she'll lie; knotted, he gives it back and says so", () => {
     const w = brigBracesCut({ foreBrace: 104 });
@@ -52,7 +52,7 @@ describe("a course ordered with the fore braces cut (T128, part 4)", () => {
     expect(told).toHaveLength(1);
     expect(describeEvent(told[0]!, w)).toMatch(/Master: The fore braces are knotted, sir: she'll hold W by S now\.$/);
     expect(Math.abs(norm180(ours(w).ship.heading - 259))).toBeLessThan(10);
-  }, 60_000);
+  });
 
   // T147, 15 (the agent's UAT of 2026-12-20, game b, 09:48): held off so, the status read "Orders: none".
   it("held off, the captain's view names the course ordered and the one she is held to", () => {
@@ -63,7 +63,7 @@ describe("a course ordered with the fore braces cut (T128, part 4)", () => {
     delete ours(w).ship.fouled;
     watch(w, 400, 300);
     expect(perceive(w).order ?? "").not.toMatch(/held/);
-  }, 60_000);
+  });
 
   it("a course well off the wind, where the yards draw as they are: steered as ordered, and nothing said", () => {
     const w = brigBracesCut({ foreBrace: 104 });
@@ -71,5 +71,5 @@ describe("a course ordered with the fore braces cut (T128, part 4)", () => {
     const r = watch(w, 600, 300);
     expect(r.events.some((e) => e.type === "CourseHeldOff")).toBe(false);
     expect(Math.abs(norm180(ours(w).ship.heading - 337))).toBeLessThan(10);
-  }, 60_000);
+  });
 });

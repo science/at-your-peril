@@ -44,5 +44,5 @@ describe("the opposing captain in fog (fog-for-every-ship.md, model 4)", () => {
     expect(captain.search).toBeUndefined();
     const raised = [captain.pending, ...captain.decided.slice(before)].filter(Boolean);
     expect(raised[0]).toMatchObject({ about: "plan", why: "assumption" });
-  }, 120_000);
+  });
 });

@@ -46,9 +46,9 @@ describe("the jolly boat home to a ship with a little way on her", () => {
     ["ahead, a cable and a half off, with the cutter in the weather berth", { x: 300, lee: 10 }, "windward"],
   ] as const) it(`${what}, she goes round the hull and is alongside within eight minutes`, () => {
     expect(home(from, rope, 0.34)).toBeLessThan(8 * 60);
-  }, 60_000);
+  });
 
   it("with no way on her she is no longer about it than she was", () => {
     expect(home({ x: -60, lee: -40 }, "windward", -1)).toBeLessThan(3 * 60);
-  }, 60_000);
+  });
 });

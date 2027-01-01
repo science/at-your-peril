@@ -116,7 +116,7 @@ describe("the master judges his own tacks", () => {
     expect(events.find((e) => e.type === "ManoeuvreCompleted")?.data?.kind).toBe("wear");
     const said = events.filter((e) => e.type === "WearsInstead").map((e) => describeEvent(e, world));
     expect(said[0]).toMatch(/She'll not stay in this, sir/);
-  }, 60_000);
+  });
 
   it("in a fresh breeze he tacks as ever", () => {
     const world = frigateAtSea({ heading: 62 });
@@ -142,5 +142,5 @@ describe("ten minutes in irons, the master tells the captain (I4)", () => {
     expect(told[0]!.t - missed.t).toBeLessThan(610);
     expect(told[0]!.data?.role).toBe("master");
     expect(events.some((e) => e.type === "OrderCompleted")).toBe(true);
-  }, 60_000);
+  });
 });

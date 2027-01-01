@@ -177,7 +177,7 @@ describe("near daylight", () => {
     const w = late();
     expect(levelStep(w)!.remind).toMatch(/day/);
     expect(levelStep(w)!.remind).toMatch(/two lights/);
-  }, 120_000);
+  });
   it("the night is not over while the boat is in: she comes back with them, or is lost", () => {
     const w = late(), s = createSession(w, { scenario: "pickup-watched", seed: 1, autoPause: "off" });
     execute(s, "answer with one light");
@@ -188,7 +188,7 @@ describe("near daylight", () => {
     const events = run(w, (x) => x.service!.ended !== undefined, 4);
     expect(w.service!.ended).toBe("taken-off");
     expect(events.some((e) => e.type === "CliffNight" && e.data!.what === "gone-out")).toBe(false);
-  }, 120_000);
+  });
 });
 
 describe("the boat fetching them", () => {

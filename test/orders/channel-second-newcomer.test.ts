@@ -61,7 +61,7 @@ describe("a boat coming back to the ship fast on the sand", () => {
     }
     expect(said).toMatch(/Thirteen of the hurt up the side/);
     expect(pulled).toBe(true);
-  }, 60_000);
+  });
 });
 
 describe("the jolly boat sent for, with soldiers in her", () => {
@@ -73,11 +73,11 @@ describe("the jolly boat sent for, with soldiers in her", () => {
     const said = untilOr(s, () => false, 14);
     expect(said).toMatch(/Nine of the hurt up the side/);
     expect(said).not.toMatch(/Shall I send her\?/);
-  }, 60_000);
+  });
 
   it("the men aboard are none, and not no", () => {
     expect(say(there({ anchored: true }), "how many are aboard?")).toMatch(/with none aboard/);
-  }, 60_000);
+  });
 });
 
 describe("a boat kept off, with the ship fast to an anchor laid out to heave on", () => {
@@ -111,7 +111,7 @@ describe("the light gone, and she outside yet", () => {
     for (let i = 0; i < 40 && !/We should be near the entry/.test(said); i++) said += `\n${say(s, "wait 1")}`;
     expect(said).toMatch(/We should be near the entry[^\n]*the marks are gone with the light[^\n]*compass/);
     expect(said).not.toMatch(/through the glass/);
-  }, 60_000);
+  });
 
   it("the ship is to be darkened now, and not before a dusk gone by", () => {
     const w = landingLevel(1); w.t = at(19); delete w.reckoned;
@@ -186,7 +186,7 @@ describe("on the sand", () => {
     expect(channelStep(s.clock.world)!.aim).toMatch(/land the passengers/);
     say(s, "land the passengers at the cove"); say(s, "wait 8");
     expect(channelStep(s.clock.world)!.aim).not.toMatch(/when the friends' light shows/);
-  }, 60_000);
+  });
 });
 
 describe("the jolly boat, in the water already", () => {
@@ -197,14 +197,14 @@ describe("the jolly boat, in the water already", () => {
     say(s, "send the jolly boat for the soldiers"); say(s, "wait 1");
     expect(s.clock.world.ships.filter((v) => v.id === JOLLY).map((v) => boatOfficerOf(v)?.duty)).toEqual(["at-work"]);
     expect(say(s, "where is the jolly boat?")).toMatch(/jolly boat/);
-  }, 60_000);
+  });
 
   it("and so when she takes the pilot to the bar", () => {
     const s = there({ anchored: true, t: at(18, 0) });
     say(s, "hoist out the jolly boat"); say(s, "wait 12");
     say(s, "send the jolly boat to the bar with a lantern"); say(s, "wait 1");
     expect(s.clock.world.ships.filter((v) => v.id === JOLLY).map((v) => boatOfficerOf(v)?.duty)).toEqual(["at-work"]);
-  }, 60_000);
+  });
 });
 
 it("the leadsman with less than a fathom under his hand calls the feet, and not a half of nothing", () => {
@@ -268,7 +268,7 @@ describe("the light gone with her in the channel", () => {
     expect(said).toMatch(/I've lost the marks, Captain\. The pool was [^\n]* on when I had them last[^\n]*by the compass: steer south[^\n]*the lead going/);
     expect(said.match(/I've lost the marks/g)).toHaveLength(1);
     expect(say(s, "wait 4")).not.toMatch(/Pilot\)?: (?:I've lost the marks|Steer)/);
-  }, 60_000);
+  });
 
   it("and says nothing of it going out", () => {
     const w = there({ along: -1073, off: -5, t: at(18, 35) }).clock.world;

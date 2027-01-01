@@ -47,7 +47,7 @@ describe("the launch sent for the soldiers", () => {
     watch(s, w, 30, () => ferried(w).aboard > 0, () => { const b = ferried(w).launch!; if (b.stage === "in" || b.stage === "out") least = Math.min(least, depthAt(w, launch(w)!.ship)); if (b.stage === "out" && b.load) expect(inHer(w, launch(w)!).count).toBe(19); });
     expect(ferried(w).aboard).toBe(19); expect(least).toBeGreaterThan(0.5);
     expect(ferried(w).launch?.stage).toBe("in");
-  }, 120_000);
+  });
 
   it("is away much sooner from in tow, and leaves the boat rope to the cutter", () => {
     const { s, w } = inPool(at(17, 0));
@@ -57,14 +57,14 @@ describe("the launch sent for the soldiers", () => {
     say(s, "send the launch for the soldiers");
     expect(watch(s, w, 6, () => ferried(w).launch?.stage === "in")).toBeLessThan(4);
     expect(ours(w).boatRope?.vessel).toBe(CUTTER);
-  }, 120_000);
+  });
 
   it("is left in tow astern when her work is done, for nobody has ordered her in", () => {
     const { s, w } = pool();
     say(s, "send the launch for the soldiers"); watch(s, w, 40, () => ferried(w).launch?.stage === "out");
     say(s, "recall the launch"); watch(s, w, 25, () => !ferried(w).launch); say(s, "wait 1");
     expect(launch(w)).toBeTruthy(); expect(ferried(w).aboard).toBe(19);
-  }, 120_000);
+  });
 });
 
 describe("all three of them", () => {
@@ -85,7 +85,7 @@ describe("all three of them", () => {
       expect(ferried(w).aboard + onBeach(w)).toBeLessThanOrEqual(FOUND.count); expect(n).toBeLessThanOrEqual(41);
     });
     expect(seen).toContain(LAUNCH); expect(seen).toContain(JOLLY);
-  }, 240_000);
+  });
 
   it("are named by both boats as two, the cutter and the jolly boat", () => {
     const { s, w } = pool();

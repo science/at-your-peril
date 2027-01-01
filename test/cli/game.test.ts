@@ -107,7 +107,7 @@ describe("the level menu, played", () => {
     expect(say(s, "quit")).toMatch(/Very good, sir/);
 
     expect(readMenu("captain", dir).lines.join("\n")).toMatch(/\[x\] Follow the cutter: satisfactory \(\d+ (minutes|hour)/);
-  }, 240_000);
+  });
 
   it("--no-save writes nothing", () => {
     const dir = tmp();

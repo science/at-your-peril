@@ -123,6 +123,6 @@ describe("the drive searches passing over braces that cannot be best (T173 part 
       }
     }
     expect(compared).toBeGreaterThan(500_000);
-  }, 120_000);
+  });
 });
 

@@ -38,13 +38,13 @@ describe("soldiers aboard, played", () => {
     const w = r.session.clock.world, v = a.clock.world;
     expect(w.t).toBe(v.t); expect(w.ships.map((x) => [x.ship.x, x.ship.y, x.soldiers])).toEqual(v.ships.map((x) => [x.ship.x, x.ship.y, x.soldiers]));
     expect(readFileSync(file, "utf8")).not.toMatch(/undefined/);
-  }, 60_000);
+  });
   it("play.ts takes them, and a move later they are still there", async () => {
     const file = join(mkdtempSync(join(tmpdir(), "ayp-")), "g.jsonl");
     await main(["new", "hand-to-hand", "--seed", "1", "--soldiers", "50", "--game", file]);
     expect(readCommandLog(readFileSync(file, "utf8")).header).toMatchObject({ soldiers: 50 });
     expect((await main(["move", file, "how are the soldiers", "--for", "1", "--no-picture"])).join("\n")).toMatch(/fifty/i);
-  }, 60_000);
+  });
 
   it("at the guns they are sent on deck, to the rail and below, and each is answered by how it stands", () => {
     const s = start({ soldiers: 60 }), me = ours(s.clock.world);
@@ -74,7 +74,7 @@ describe("soldiers aboard, played", () => {
       expect(boardingReport(w).join(" ")).toMatch(/Of the sixty soldiers/); went++;
     }
     expect(went).toBeGreaterThan(0);
-  }, 240_000);
+  });
   it("asked how many are lost, the first lieutenant answers for the soldiers in a sentence of their own", () => {
     const s = start({ soldiers: 60 }); strikeSoldiers(s.clock.world, ours(s.clock.world), 7);
     expect(say(s, "how many men have we lost?")).toMatch(/of the soldiers/i);
@@ -94,5 +94,5 @@ describe("soldiers aboard, played", () => {
       for (const o of seen) if (!known.has(o)) expect([say(t, o), say(s, o)].some((r) => !NOT_READ.test(r)), o).toBe(true);
     }
     expect(all.some((o) => /soldiers/.test(o)), all.join("; ")).toBe(true);
-  }, 240_000);
+  });
 });

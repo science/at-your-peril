@@ -49,7 +49,7 @@ describe("the jolly boat sent for the soldiers", () => {
     expect(gone).toBe(0);
     expect(furthest).toBeGreaterThan(300);
     expect(leap).toBeLessThan(15); // five seconds at three knots is under eight metres
-  }, 120_000);
+  });
 
   it("is held with her bow to the sand while they get in, and has water under her on the way", () => {
     const { s, w } = inPool(at(17, 25)); menDown(w);
@@ -63,7 +63,7 @@ describe("the jolly boat sent for the soldiers", () => {
     expect(least).toBeGreaterThan(0.45);
     expect(heads.length).toBeGreaterThan(3);
     for (const h of heads.slice(3)) expect(Math.abs(h - 180)).toBeLessThan(5); // the cove opens to the north
-  }, 120_000);
+  });
 
   it("lies at the other side of the ship from the cutter, and neither lies in the other or in the ship", () => {
     const { s, w } = bothOut(at(17, 25)); menDown(w);
@@ -76,7 +76,7 @@ describe("the jolly boat sent for the soldiers", () => {
     expect(Math.abs(mine.y)).toBeGreaterThan(HALF_BEAM);
     expect(Math.abs(mine.y)).toBeLessThan(HALF_BEAM + 4);
     if (rope) expect(Math.sign(mine.y)).toBe(-Math.sign(rope.y));
-  }, 120_000);
+  });
 
   it("is seen from the deck and in the god view, pulling her four oars", () => {
     const { s, w } = inPool(at(17, 0)); menDown(w);
@@ -86,7 +86,7 @@ describe("the jolly boat sent for the soldiers", () => {
     expect(seen).toBeDefined();
     expect(seen!.boat).toMatchObject({ going: "oars", oars: 4 });
     expect(snapshot(w).ships.some((v) => v.id === "jolly-boat")).toBe(true);
-  }, 60_000);
+  });
 });
 
 describe("asked where the boats are", () => {
@@ -95,7 +95,7 @@ describe("asked where the boats are", () => {
     say(s, "send the jolly boat for the soldiers"); say(s, "wait 6");
     const said = say(s, "where are the boats?");
     expect(said).toMatch(/jolly boat's pulling in to the beach/); expect(said).not.toMatch(/standing on her course/); expect(said.match(/jolly boat/g)).toHaveLength(1);
-  }, 60_000);
+  });
 });
 
 describe("the jolly boat with the light at the bar", () => {
@@ -112,5 +112,5 @@ describe("the jolly boat with the light at the bar", () => {
     const to = onTheLine(-2020);
     expect(Math.hypot(v.ship.x - to.x, v.ship.y - to.y)).toBeLessThan(20);
     expect(byTheLine(v.ship).along).toBeLessThan(-1990);
-  }, 120_000);
+  });
 });

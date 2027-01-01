@@ -60,7 +60,7 @@ describe("a merchant running for the fog runs until she reaches it (T63)", () =>
     expect(x.state).toBe("escaped");
     expect(events.some((e) => e.type === "MerchantEscaped" && e.data?.vessel === "jeune-adele")).toBe(true);
     expect(rangeTo(v.ship, w.convoy!.fog)).toBeLessThan(3 * CABLE + 50);
-  }, 120_000);
+  });
 });
 
 describe("every man for himself sends the convoy running for the fog (T63)", () => {
@@ -87,14 +87,14 @@ describe("every man for himself sends the convoy running for the fog (T63)", () 
       expect(v.order?.spec).toMatchObject({ kind: "steer", heading: Math.round(bearingTo(v.ship, w.convoy!.fog)) });
       const runs = events.find((e) => e.type === "MerchantRuns" && e.data?.vessel === "sainte-anne");
       expect(runs?.data?.why).toBe("every man");
-    }, 120_000);
+    });
   }
 
   it("the officer of the watch tells it when we can see her", () => {
     const { w } = everyMan("lying-to");
     const runs = run(w, 30).find((e) => e.type === "MerchantRuns")!;
     expect(describeEvent(runs, w)).toMatch(/^Officer of the watch: .* has made all sail and is running, sir\. She's obeying the brig's signal, I think\.$/);
-  }, 120_000);
+  });
 
   it("and says nothing of it when we cannot", () => {
     const { w, v } = everyMan("lying-to");
@@ -108,17 +108,17 @@ describe("every man for himself sends the convoy running for the fog (T63)", () 
     const runs = run(w, 30).find((e) => e.type === "MerchantRuns")!;
     expect(convoyOf(w, "sainte-anne").state).toBe("running");
     expect(describeEvent(runs, w)).toBeNull();
-  }, 120_000);
+  });
 
   it("a merchant too far from the brig to read her flags does not see it, and does not run", () => {
     const { w, x } = everyMan("lying-to", 3 * NAUTICAL_MILE);
     run(w, 30);
     expect(x.state).not.toBe("running");
-  }, 120_000);
+  });
 
   it("a struck merchant stays struck", () => {
     const { w, x } = everyMan("struck");
     run(w, 30);
     expect(x.state).toBe("struck");
-  }, 120_000);
+  });
 });

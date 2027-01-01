@@ -117,7 +117,7 @@ describe("gathering at the gun-brig (MM2)", () => {
         expect(Math.hypot(m.x - brig.x, m.y - brig.y), `seed ${seed}: ${cv.id}`).toBeLessThan(926);
       }
     }
-  }, 120_000);
+  });
 });
 
 describe("found out: the alarm, then strike or run (MM4)", () => {

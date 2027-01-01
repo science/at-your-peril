@@ -70,7 +70,7 @@ describe("an open-sea fight, played", () => {
       // Read at the guns or, once she is fast, there: one or the other must know it.
       for (const o of seen) expect([say(t, o), say(s, o)].some((r) => !NOT_READ.test(r)), o).toBe(true);
     }
-  }, 240_000);
+  });
   it("two orders sent up from the cockpit close together are each told once, in their order, with one time to a line", () => {
     const s = fresh(1); say(s, "next"); woundCaptain(s.clock.world, "hermine");
     say(s, "load with grape"); say(s, "stand by to board");

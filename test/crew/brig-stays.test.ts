@@ -33,7 +33,7 @@ describe("the French gun-brig in stays (the brig-sloop's rig on a crank hull)", 
         expect(completed(events), `${windKn} kn, seed ${seed}`).toBe(true);
       }
     }
-  }, 120_000);
+  });
 });
 
 describe("the brig in stays", () => {

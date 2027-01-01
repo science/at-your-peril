@@ -45,7 +45,7 @@ describe("what is laid before him, under Alerts", () => {
     expect(choices(s)).toHaveLength(1);
     execute(s, "leave her to it");
     expect(choices(s)).toEqual([]);
-  }, 60_000);
+  });
   it("the night over with nobody landed: it is said to be night still, and the way out of it is laid before him", () => {
     const s = createSession(cliffLevel(3), { scenario: "cliff-path", seed: 3, autoPause: "normal" }), w = s.clock.world;
     execute(s, "next");
@@ -62,7 +62,7 @@ describe("what is laid before him, under Alerts", () => {
     expect(s.readings).toMatchObject([{ title: "The night is over", unasked: true }]);
     expect(s.readings[0]!.lines.join(" ")).toMatch(/a letter came from Captain d'Auvergne.*The night is over/);
     expect(alertsOf(s)).toEqual([]);
-  }, 60_000);
+  });
   it("the night given up by his own word: the letter all the same, and no hour is named for friends who keep none", () => {
     const s = createSession(cliffLevel(3), { scenario: "cliff-path", seed: 3, autoPause: "normal" });
     execute(s, "next");

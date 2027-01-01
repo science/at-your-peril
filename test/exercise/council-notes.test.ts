@@ -73,7 +73,7 @@ describe("everything of use that is said is noted, and nothing else", () => {
       }
     }
     for (const key of ["ground-brehat", "lieutenant-frehel", "orders-saint-cast", "pilot-erquy", "theirs-many", "theirs-few", "warned"]) expect([...seen], key).toContain(key);
-  }, 120_000);
+  });
   it("but what she has seen for herself, and the fisherman's word, and the jetty, stand on the chart already, and are not written twice", () => {
     const { w, told } = held(week(3), "leave"); expect(told.join(" ")).toContain("Le Portrieux"); expect(words(notesOf(w))).not.toContain("Le Portrieux");
     expect(weekChart(w).places.find((p) => p.id === "saint-quay")!.known.map((f) => f.words).join(" ")).toContain("Le Portrieux");

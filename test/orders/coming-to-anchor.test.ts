@@ -54,7 +54,7 @@ describe("rounded up into the wind", () => {
     expect(toWind(s)).toBeLessThan(25);
     expect(sailsSet(ship(s))).toBe(false);
     expect(say(s, "yes")).toMatch(/Let go, sir\. The .*bower is down/);
-  }, 60_000);
+  });
 
   it("left with nothing ordered, he says that she is creeping ahead, or falling off, before she touches", () => {
     const s = goingIn();
@@ -63,7 +63,7 @@ describe("rounded up into the wind", () => {
     if (/Shall I let go/.test(said)) say(s, "no");
     for (let i = 0; i < 12 && !/no way on her to steer by/.test(said); i++) said += minutes(s, 1);
     expect(said).toMatch(/She's (?:falling off to|going astern|creeping ahead).* no way on her to steer by/);
-  }, 60_000);
+  });
 
   it("with no way on her, says that the helm will not bring her up", () => {
     expect(say(goingIn(-34, { kn: 0.2, bare: true }), "bring her head to wind")).toMatch(/She hasn't way enough on her to come up into the wind, sir: the helm won't turn her\. The sweeps would\./);
@@ -89,12 +89,12 @@ describe("her head put where the captain will have it", () => {
     let near = 180; for (let i = 0; i < 12; i++) { say(s, "wait 0.5"); near = Math.min(near, Math.abs(((ship(s).ship.heading - 270 + 540) % 360) - 180)); }
     expect(near).toBeLessThan(25);
     expect(say(s, "let go the anchor")).toMatch(/Let go, sir/);
-  }, 60_000);
+  });
   it("so it is in whatever words he puts it", () => {
     for (const line of ["put the helm down and put her to head west", "put her to head west", "head up to the west", "bring her up to west", "put her head to the west", "bring her head to the west", "turn her head to west"]) {
       const s = goingIn(); say(s, "bare poles"); expect(say(s, line), line).toMatch(/Aye aye, sir: her head up to W\./); expect(ship(s).crew.helm.order, line).toMatchObject({ kind: "course", heading: 270 });
     }
-  }, 60_000);
+  });
   it("under sail he says once that she will not lie it, and does it when it is ordered again", () => {
     const w = frigateAtSea({ preset: "topsails", heading: 60, windKn: 13, speedKn: 4 }), s = createSession(w, { autoPause: "off" });
     expect(say(s, "steer north by east")).toMatch(/She'll not lie N by E/);
@@ -120,7 +120,7 @@ describe("moored with her head out", () => {
     expect(said).toMatch(/She's at her anchor with the sail in, sir, and her head's /);
     expect(said).not.toMatch(/Shall I (?:get the sweeps out|take|let go)/);
     expect(toWayOut(s)).toBeLessThan(45);
-  }, 90_000);
+  });
 
   it("the sweeps ordered in stop it there, and he says so", () => {
     const s = goingIn();
@@ -128,7 +128,7 @@ describe("moored with her head out", () => {
     minutes(s, 7);
     say(s, "in sweeps");
     expect(minutes(s, 4)).toMatch(/The sweeps are in, sir, so I leave off turning her/);
-  }, 60_000);
+  });
 
   it("let go with sail set on her, he asks to take it in; yes does it, and the turn is offered when she is to weigh", () => {
     const s = goingIn(-34, { along: -60, kn: 0.4 });
@@ -140,7 +140,7 @@ describe("moored with her head out", () => {
     expect(sailsSet(ship(s))).toBe(false);
     expect(after).not.toMatch(TURN);
     expect(say(s, "weigh anchor")).toMatch(TURN);
-  }, 60_000);
+  });
 
   it("let go by the separate orders, he offers to turn her head out when she is to weigh, and not while she lies there", () => {
     const s = goingIn();
@@ -150,7 +150,7 @@ describe("moored with her head out", () => {
     say(s, "darken ship");
     expect(minutes(s, 9)).not.toMatch(TURN);
     expect(say(s, "weigh anchor")).toMatch(TURN);
-  }, 60_000);
+  });
 });
 
 describe("hove to with the bank ahead", () => {
@@ -171,7 +171,7 @@ describe("a move ordered with no sail on her", () => {
     minutes(s, 3);
     expect(sweepsOut(ship(s))).toBe(true);
     expect(sailsSet(ship(s))).toBe(false);
-  }, 60_000);
+  });
 
   it("in and not ready, near the ground: he asks, and yes rows her there with no sail set", () => {
     const s = goingIn(0, { along: -20, kn: 0, bare: true });
@@ -180,7 +180,7 @@ describe("a move ordered with no sail on her", () => {
     expect(say(s, "yes")).toMatch(/A hundred yards north under the sweeps, aye aye, sir, as soon as they're out/);
     minutes(s, 10);
     expect(sailsSet(ship(s))).toBe(false);
-  }, 60_000);
+  });
 
   it("no leaves her as she is, and no sail is made", () => {
     const s = goingIn(0, { along: -20, kn: 0, bare: true });
@@ -189,5 +189,5 @@ describe("a move ordered with no sail on her", () => {
     minutes(s, 3);
     expect(sailsSet(ship(s))).toBe(false);
     expect(sweepsOut(ship(s))).toBe(false);
-  }, 60_000);
+  });
 });

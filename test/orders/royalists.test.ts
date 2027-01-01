@@ -63,7 +63,7 @@ describe("the men on the beach", () => {
     w.t = barWater(w)!.until - GETTING_OUT - 1700; said = "";
     for (let i = 0; i < 40 && !soldiersOf(w)!.ferried!.held; i++) said += minute(s);
     expect(said).toMatch(/we might not get the ship out.*M\. de Kergoat/s);
-  }, 120_000);
+  });
 });
 
 describe("the way out by the two lights", () => {
@@ -100,5 +100,5 @@ describe("a course to be given", () => {
     let last = ""; for (let i = 0; i < 12 && !/light bears as it should/.test(last); i++) last = say(s, "next 10");
     expect(last).toMatch(/light bears as it should, sir.*steer north by west/s);
     expect(last.split("\n").filter((l) => /^\[/.test(l)).at(-1)).toMatch(/light bears as it should/);
-  }, 60_000);
+  });
 });

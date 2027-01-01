@@ -50,7 +50,7 @@ describe("the master lays her aboard", () => {
       expect(a.gap).toBeLessThanOrEqual(8);
       expect(a.relKn).toBeLessThanOrEqual(1);
       expect(a.angle).toBeLessThanOrEqual(30);
-    }, 60_000);
+    });
   }
 });
 
@@ -64,7 +64,7 @@ describe("under plain sail, the jib and staysails drawing", () => {
       expect(seen.filter((e) => e.type === "Struck").map((e) => e.data!.how)).not.toContain("firm");
       expect(seen.filter((e) => e.type === "Struck").map((e) => e.data!.how)).not.toContain("hard");
       expect(seen.some((e) => e.type === "OrderCompleted"), `alongside within the hour (t=${w.t})`).toBe(true);
-    }, 60_000);
+    });
   }
 });
 

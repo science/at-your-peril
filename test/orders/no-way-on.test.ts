@@ -72,7 +72,7 @@ describe("a wear ordered with no way on her (T128)", () => {
       expect(r.events.some((e) => e.type === "ManoeuvreCompleted"), how).toBe(true);
       expect(norm180(200 - ours(w).ship.heading), how).toBeGreaterThan(0);
     }
-  }, 120_000);
+  });
 
   it("her head through the wind all the same: he says she has come round, and does not wear her on round the circle", () => {
     for (const seed of SEEDS) {
@@ -91,7 +91,7 @@ describe("a wear ordered with no way on her (T128)", () => {
       expect(r.events.some((e) => e.type === "ManoeuvreCompleted"), `seed ${seed}`).toBe(true);
       expect(norm180(200 - ours(w).ship.heading), `seed ${seed}`).toBeGreaterThan(0);
     }
-  }, 120_000);
+  });
 
   it("a tack ordered so is questioned first (out-of-irons.md: he judges she would end in irons); his wear, given, casts her head", () => {
     const w = brigInTheWind({ off: 30 });
