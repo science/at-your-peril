@@ -26,32 +26,42 @@ Taken again on 2027-01-01, with her own class (`BRIG_CORVETTE`), and with her ca
 
 **Her run past us.** On sighting us she bears away some fifty degrees. It costs her nothing toward her friends: dead before the wind she makes 6 or 7 knots, and with it on her quarter 9 or 10. She means to pass six cables (1,200 yards) off.
 
-**What is counted.** Her captain gives up running and fights when we have been within three cables of her for three minutes. That is not the same as being stopped: a ship that goes by at ten knots can be as long as that about it. So a morning is counted only if she is *held*: still fighting, and within seven cables, twenty minutes later (`--held`).
+**What is counted.** Her captain gives up running and fights when we have been within three cables of her for three minutes. That is not the same as being stopped: a ship that goes by at ten knots can be as long as that about it. So a morning is counted only if she is *held*: still fighting, and within seven cables, twenty minutes later.
 
-**What failed at first, and what was mended.** The first measure had her brought to action in three mornings of eight by Mr Ashby's offer. There were two causes.
+**What failed, and what was mended.** The first measure had her brought to action in three mornings of eight by Mr Ashby's offer. There were three causes.
 
 - **The place.** We lay on the line to her friends itself, jogging across it. She bore away to the other side, and we had to turn, make sail and catch a ship as fast as our own. In the five misses we were two to five cables *abaft* her beam, on nearly her own course.
-- **The order.** "Intercept" steered for the meeting place to the last. Coming from her own side of it, the master crossed her on the opposite course, or tacked in her road and lay stopped while she went by. Now he turns onto her course before they meet, going round before the wind, and edges in on her as she comes abreast (`ontoHerCourse` in `src/orders/chase.ts`). That is what Mr Ashby had been advising in words all along, so his offer is not changed.
+- **The order crossed her.** "Intercept" steered for the meeting place to the last. Coming from her own side of it, the master met her on the opposite course: one broadside, and she was by. Now he turns onto her course before they meet, going round before the wind, and edges in on her as she comes abreast (`ontoHerCourse` in `src/orders/chase.ts`).
+- **The order tacked in her road.** When the meeting place moved to our other tack, he put the ship about with the corvette four minutes off or less, and lay stopped while she went by. Now, if there is no time to go about, he bears round onto her course at once and lets her come up.
 
-**Held, of the mornings played,** each with its own wind, with fifty soldiers aboard and her own class:
+That is what Mr Ashby had been advising in words all along, so his offer is not changed.
 
-- **Mr Ashby's offer, from the new place:** 20 of 24. The place and the order were chosen by looking at the first eight mornings (6 of 8), with 0, 20, 25 and 40 degrees tried for the place. The other sixteen were played once, afterwards, with nothing changed: 14 of 16. She is brought to action between 7.28 and 7.39, and once at 8.12.
-- **The same offer, from the old place:** 10 of the same 24. So the order by itself was not enough.
+**Held, as the morning is played** (`scripts/picket-played.ts`): through the game's own session, with every officer speaking, and a captain who gives Mr Ashby's orders and says yes to whatever he is asked. Each morning has its own wind; fifty soldiers are aboard; she is of her own class.
+
+- **The first eight mornings:** 6 of 8.
+- **The first twenty-four, those eight among them:** 19 of 24. The place and the order were mended by looking at these, with 0, 20, 25 and 40 degrees tried for the place. So they flatter it.
+- **Twenty-four others, played once, with nothing changed afterwards:** 22 of 24. This is the figure to trust.
+- **A captain who says no to everything** (the first twenty-four): 15 of 24. In four more she got away after being brought to action, and once the *Pelican* was taken.
+
+**Held, by captains who do otherwise** (`scripts/picket.ts --held`, with the officers silent, the first eight mornings):
+
 - **He holds his course:** none of eight. She passes nine to twenty-six cables off.
-- **He heaves to when he sees her, and never stirs:** 3 of 8 from the new place, and in a fourth she fought for nine minutes and then got away. From the old place she was not once brought to action in eight. This is not what was wanted. She runs down within a cable and a half of him, takes his broadside, and turns to fight.
+- **He heaves to when he sees her, and never stirs:** 3 of 8, and in a fourth she fought for nine minutes and then got away. This is not what was wanted. She runs down within a cable and a half of him, takes his broadside, and turns to fight. From the old place she was not once brought to action so.
 
-**How near, and at what angle,** in the first eight mornings by the offer. The distance is the nearest they came; the angle is between their courses when she was brought to action, or at the nearest if she never was:
+**What the place was worth:** with the officers silent, and before the last mend to the order, 20 of 24 from the new place and 10 of the same 24 from the old one.
 
-- **1:** 0.7 cables; 11 degrees. Held.
-- **2:** 6.2 cables; 6 degrees, we abaft her beam. Not stopped.
-- **3:** 0.7 cables; 2 degrees. Held.
-- **4:** 0.8 cables; 11 degrees. Held.
-- **5:** 0.7 cables; 4 degrees. Held.
-- **6:** 0.3 cables; 6 degrees. Held.
-- **7:** 0.7 cables; on her own course. Held.
-- **8:** 3.9 cables; 2 degrees, we abaft her beam. Not stopped.
+**How they met,** in the first eight mornings as played. The range and the angle between their courses when she was brought to action, and then how near they ever came:
 
-In all four misses of the twenty-four we ended abaft her beam. In three of them the wind was within three degrees of right behind her on her road, where neither side of it is to windward.
+- **1:** at 7.37, 1.7 cables off, 0 degrees. Nearest 1.0 cable. Held.
+- **2:** never. Nearest 5.2 cables, 5 degrees, with the corvette ahead. Not stopped.
+- **3:** at 7.33, 1.0 cable off, 1 degree. Nearest 0.8. Held.
+- **4:** at 7.43, 1.8 cables off, 2 degrees. Nearest 1.0. Held.
+- **5:** at 7.32, 0.7 cables off, 16 degrees, and no nearer. Held.
+- **6:** at 7.26, 1.1 cables off, 8 degrees. Nearest 1.0. Held.
+- **7:** at 7.33, 1.0 cable off, 2 degrees. Nearest 0.8. Held.
+- **8:** never. Nearest 5.6 cables, 99 degrees: the master was putting her about at 7.28. Not stopped.
+
+**Not mended:** he still goes about late in a few mornings (8 and 14 here). And once he is ahead of her on her course he does not check his way for her of himself. If she only followed him she would not come up; here she always tries to pass, and so she does.
 
 - **A stern chase is not won by sailing.** Running free her class is the faster by three or four parts in a hundred.
 - **The chase guns** fire and hit: in one chase 39 rounds in an hour, and 28 strikes on her. They are six-pounders, and did not bring her to.
