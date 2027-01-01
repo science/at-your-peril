@@ -69,7 +69,7 @@ describe("shut in over low water", () => {
     expect(w.channel!.night).toMatchObject({ sat: true, dug: true });
     expect(fieldPiece(w)).toBeUndefined();
     expect(s.dayEnded).toBeFalsy(); expect(channelNight(s)).toBeNull();
-  }, 240_000);
+  });
 
   it("a captain who does nothing is hulled, more and more as the light comes, and lost", () => {
     const { s } = atTwo(), w = s.clock.world, dark = playOn(s, at(29, 30), () => false), night = harmOf(w)!.hits;
@@ -83,7 +83,7 @@ describe("shut in over low water", () => {
     expect(s.dayEnded).toBe(true); expect(w.channel!.night!.lost).toBe("daylight");
     expect(light).toMatch(/is lost/); expect(light).not.toMatch(/on for the night/); expect(light).toMatch(/hulled/); expect(light).not.toMatch(/battery in the bay|guard doubled/);
     expect(channelNight(s)).toMatchObject({ landed: true, lost: true });
-  }, 240_000);
+  });
 
   it("one who weighs for the first water, and steers as they are told, is out of its reach, hurt, and stands out to sea", () => {
     const { s } = atTwo(), w = s.clock.world, me = ours(w); let weighed = false, sail = false, hinted = 0;
@@ -100,7 +100,7 @@ describe("shut in over low water", () => {
     expect(s.dayEnded).toBe(true); expect(w.t).toBeLessThan(at(29)); expect(w.channel!.night!.lost).toBeUndefined();
     expect(said).toMatch(/lay on the sand from eight o'clock/); expect(said).toMatch(/She was hulled \w+ times?/); expect(said).not.toMatch(/log .*(gun|sand|hulled)/);
     expect(channelNight(s)).toMatchObject({ landed: true, shelled: true, ...(harm.killed ? { killed: harm.killed } : {}), ...(harm.wounded ? { wounded: harm.wounded } : {}) });
-  }, 240_000);
+  });
 });
 
 /** Riding to her anchor just inside the bar on the morning's ebb, the night on the sand behind her, she swings her stern on to the bank ten minutes before day; and is seen to, or left there. */
@@ -133,20 +133,20 @@ describe("on the sand when day breaks (the user, 2026-12-30)", () => {
     expect(channelNight(s)).toMatchObject({ landed: true, seen: true });
     // Outside in the daylight, with men on the beach yet, the pilot does not call her in again; and nobody speaks of a daylight still to come.
     expect(said).not.toMatch(/stand in for the entry|make for the entry|undefined/i); expect(said).not.toMatch(/by daylight|by the time that it is light/);
-  }, 120_000);
+  });
   it("left there, she is lost as before", () => {
     const { s } = byTheBar(false); expect(s.clock.world.channel!.night!.lost).toBe("daylight"); expect(channelNight(s)).toMatchObject({ lost: true });
-  }, 120_000);
+  });
   it("and afloat in the pool when it breaks, she has been seen as well, and he says so (the user, 2026-12-30)", () => {
     const s = inThePool(1, at(30, 50)), w = s.clock.world; w.channel!.night = { low: at(23, 37), high: at(29, 46), sat: true };
     const said = playOn(s, at(31), () => false); expect(ours(w).ship.aground).toBeFalsy(); expect(said).toMatch(/Day's breaking/); expect(said).not.toMatch(/on the sand yet/);
     expect(w.channel!.seen).toBe("afloat"); expect(said.match(/Ashby.*inside the sands yet.*horseman.*Saint-Brieuc.*battery/g)).toHaveLength(1);
     expect(seenThereWords(w).join(" ")).toMatch(/day before she was out over the bar/); expect(channelNight({ ...s, dayEnded: true })).toMatchObject({ seen: true, afloat: true });
-  }, 60_000);
+  });
   it("outside the bar by then, she has not", () => {
     const s = inThePool(1, at(30, 50), [-3200, 0]), w = s.clock.world;
     playOn(s, at(31), () => false); expect(ours(w).ship.aground).toBeFalsy(); expect(w.channel!.seen).toBeUndefined();
-  }, 60_000);
+  });
 });
 
 describe("out in time", () => {
@@ -154,7 +154,7 @@ describe("out in time", () => {
     const s = inThePool(1, at(18)), w = s.clock.world;
     playOn(s, at(18, 20), () => false);
     expect(w.channel!.night).toBeUndefined(); expect(fieldPiece(w)).toBeUndefined();
-  }, 60_000);
+  });
 });
 
 describe("why she must weigh", () => {
@@ -162,7 +162,7 @@ describe("why she must weigh", () => {
     const s = inThePool(1, at(18, 48)), said = playOn(s, at(19, 12), () => false);
     expect(said.match(/one field-piece/g)).toHaveLength(1);
     expect(said).toMatch(/Ashby.*If it shuts on us.*dry sand by .*broadside.*field-piece.*fired into.*Shall we weigh\?/s);
-  }, 60_000);
+  });
   it("but not where the sand will not dry about her", () => {
     expect(timeToWeighWords({ until: String(at(19, 16)) })).toMatch(/bar till .*Shall we weigh\?/); expect(timeToWeighWords({ until: String(at(19, 16)) })).not.toMatch(/field-piece/);
   });
@@ -184,7 +184,7 @@ describe("her broadside turned to the field-piece (the user, 2026-12-30)", () =>
     expect(gunsBearing(w, fieldPiece(w)!)).toBe(0);
     expect(said.indexOf("A flash on the beach")).toBeGreaterThan(0); expect(said.search(/Ashby.*broadside.*Shall I/)).toBeGreaterThan(said.indexOf("A flash on the beach"));
     expect(offers(said)).toBe(1);
-  }, 60_000);
+  });
 
   it("yes: the sweeps turn her till the larboard guns bear, and the men at them go back to their guns; and she is hulled the less for it", () => {
     const fought = (yes: boolean) => {
@@ -199,12 +199,12 @@ describe("her broadside turned to the field-piece (the user, 2026-12-30)", () =>
     expect(offers(turned.said)).toBe(1);
     expect(turned.said.slice(turned.said.search(/Ashby.*broadside.*Shall I/), turned.said.indexOf("There'll be water on the bar"))).not.toMatch(/Penhallow.*(?:wrong way for going out|turn her head to north by west)/);
     expect(turned.hits).toBeLessThan(lay.hits); expect(fieldPiece(turned.w)!.down).toBeGreaterThan(0);
-  }, 120_000);
+  });
 
   it("riding to her anchor she is swinging to it by herself, and he says nothing; nor of a ship aground", () => {
     const s = underTheGun(false), w = s.clock.world, said = playOn(s, at(27, 40), () => false, () => undefined);
     expect(gunsBearing(w, fieldPiece(w)!)).toBe(9); expect(offers(said)).toBe(0);
     const g = underTheGun(false, at(26, 30)); const fast = playOn(g, at(26, 50), () => false, () => undefined);
     expect(ours(g.clock.world).ship.aground).toBeTruthy(); expect(fast).toMatch(/A flash on the beach/); expect(offers(fast)).toBe(0);
-  }, 120_000);
+  });
 });

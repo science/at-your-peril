@@ -398,7 +398,7 @@ describe("the first lieutenant's reminder", () => {
     let said = ""; for (let i = 0; i < 60 && !w.service!.ended; i++) said += say(s, w.officers.inquiry ? "yes" : "wait 5");
     expect(said).toMatch(/passengers are landed\. (?:The [a-z-]+ royalists are upon the beach yet, and the water will have left it|[A-Z][a-z-]+ of the royalists are coming off in the boats)/s);
     expect(said).not.toMatch(/night's work is done/);
-  }, 120_000);
+  });
 
   it("and with the light answered, he is sending the four in: the landing's own steps", () => {
     const s = outside(), w = s.clock.world; w.lanterns![0]!.answered = w.t;

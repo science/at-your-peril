@@ -37,7 +37,7 @@ describe("at anchor by the edge of the pool with her head turned out", () => {
     // Told no, she takes the ground there: not before the hour he gave by more than a few minutes, and not long after it.
     expect(g.me.ship.aground?.at).toBe("heel"); expect(g.w.t - told).toBeGreaterThan(15 * 60); expect(g.w.t - Number(q.facts.at)).toBeGreaterThan(-5 * 60); expect(g.w.t - Number(q.facts.at)).toBeLessThan(40 * 60);
     expect(g.text()).not.toMatch(BANK); expect(g.text()).not.toMatch(/she'll sit down here in about an hour/);
-  }, 120_000);
+  });
 
   it("at a word he weighs, pulls her down the channel with the sweeps, lets go again and has her head out; and she floats there till the bar shuts", () => {
     const g = lying(100, 40); g.run(60, g.asked); const from = byTheLine(g.me.ship).along, begun = g.w.t; g.said.length = 0;
@@ -51,19 +51,19 @@ describe("at anchor by the edge of the pool with her head turned out", () => {
     expect(g.text()).toMatch(/I.ve let go, sir/); expect(g.text()).not.toMatch(/Shall we let go|pool/); expect(sternOnBank(g.w)).toBeNull();
     let touched = false; while (g.w.t < barWater(g.w)!.until - 60) { g.run(1); touched ||= !!g.me.ship.aground; }
     expect(touched).toBe(false); expect(g.text()).not.toMatch(BANK);
-  }, 120_000);
+  });
 
   it("belayed as she weighs, it is left off", () => {
     const g = lying(100, 40); g.run(60, g.asked); say(g.s, "yes"); g.run(1); say(g.s, "belay weighing"); g.run(2);
     expect(g.w.kept ?? []).toEqual([]); expect(lyingFast(g.me)).toBe(true); expect(g.me.afterWeigh).toBeUndefined();
-  }, 60_000);
+  });
 });
 
 it("in the middle of it she has room, and he says nothing; told to shift her all the same, he says that she lies well", () => {
   const g = lying(0, 0); g.run(80); expect(g.text()).not.toMatch(BANK); expect(sternOnBank(g.w)).toBeNull();
   expect(execute(g.s, "shift her berth").join("\n")).toMatch(/She lies well enough where she is/);
-}, 60_000);
+});
 
 it("the captain may order it himself, asked or not", () => {
   const g = lying(100, 40); g.run(60, g.asked); say(g.s, "no"); expect(say(g.s, "shift her berth farther from the bank")).toMatch(/Aye aye, sir.*weigh/i); expect(g.w.kept?.[0]).toMatchObject({ want: "shift" });
-}, 60_000);
+});
