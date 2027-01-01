@@ -20,6 +20,8 @@ import { Kit, STUFF, binnacle, boatHull, boatSize, box, capstan, gun, hatch, lan
 import { levelsOf, mastAt, standingRigging, yardRigging, shroudsBy } from "./rigging.ts";
 import { CLOTH_TILE, PLANK_TILE, grating, planks, sailcloth, sidePlanks } from "./textures.ts";
 import { buildFlags, type Flags } from "./flags.ts";
+import { buildHoists } from "./hoist.ts";
+import type { HoistSeen } from "../../../src/present/captain-frame.ts";
 import { INBOARD, slope } from "./fine/boatmen.ts";
 import { peakOf, sparsOf } from "./fine/spars.ts";
 import type { SailMaker } from "./fine/sails.ts";
@@ -62,6 +64,9 @@ export interface RigState {
   /** The colours she shows (a nation), or none; and the nation whose pennant she wears, if it is known. */
   colours?: string | null;
   pennant?: string | null;
+  /** The signals she has flying (hoist.ts), and the side of her that is nearer the eye (+1 starboard), where they are hoisted. */
+  hoists?: readonly HoistSeen[];
+  near?: 1 | -1;
 }
 
 export interface ShipModel {
@@ -378,6 +383,8 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
 
   const flags: Flags = buildFlags(shape, keep, o.sails ? 4 : 1);
   root.add(flags.root);
+  const hoists = buildHoists(shape, keep);
+  flags.root.add(hoists.root);
 
   const levelOf = (section: string) => (section.endsWith("-topgallant") ? 2 : section.endsWith("-top") ? 1 : 0);
   const runningPts: P3[] = [];
@@ -573,6 +580,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
         }
       }
       flags.update(state.colours ?? null, state.pennant ?? null, state.windFrom, state.windSpeed ?? 6, state.time, peak);
+      hoists.update(state.hoists ?? [], state.braces, state.near ?? 1, state.windFrom, state.windSpeed ?? 6, state.time);
     },
     glow(share) {
       sailMat.emissiveIntensity = share;

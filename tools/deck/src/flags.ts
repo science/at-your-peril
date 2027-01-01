@@ -96,7 +96,8 @@ const COLS_ = 14, ROWS_ = 3;
 
 interface Flag { cols: number; rows: number; flying: Flying | null; shape: Float32Array | null; way: number; mesh: THREE.Mesh; len: number; hoist: number; taper: number; nation: string; at: [number, number, number] }
 
-function flagMesh(canvas: HTMLCanvasElement, keep: <M extends THREE.Material & { color: THREE.Color }>(m: M) => M, COLS: number, ROWS: number): THREE.Mesh {
+/** A flag's cloth, flat till it is flown: its picture on a net of so many columns and rows. */
+export function flagMesh(canvas: HTMLCanvasElement, keep: <M extends THREE.Material & { color: THREE.Color }>(m: M) => M, COLS: number, ROWS: number): THREE.Mesh {
   const g = new THREE.BufferGeometry();
   const n = (COLS + 1) * (ROWS + 1);
   g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));

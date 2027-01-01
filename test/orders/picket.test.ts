@@ -5,7 +5,8 @@ import { norm180 } from "../../src/core/angles.ts";
 import { rangeTo } from "../../src/core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { captainOf } from "../../src/orders/captain.ts";
-import { hoistsOf } from "../../src/orders/signals.ts";
+import { captainFrame } from "../../src/present/captain-frame.ts";
+import { hoistsFlying, hoistsOf } from "../../src/orders/signals.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { SIGNAL } from "../../src/orders/picket.ts";
 import { prizeCourse } from "../../src/orders/picket-watch.ts";
@@ -32,6 +33,13 @@ describe("the corvette for getting back to her friends", () => {
     expect(Math.abs(norm180(v.ship.heading - FRIENDS))).toBeLessThan(60);
     expect(w.picket!.mood).toBe("running");
   });
+  it("the page is sent her three flags as they look, and each gun with no ball from her lee side", () => {
+    const w = level({ bearing: 15, nm: 0.8 }, { from: 100, kn: 14 }); run(w, 300); run(w, 90, () => w.picket!.blank === w.t);
+    const f = captainFrame(w), t = f.things.find((x) => x.id === w.picket!.her)!, g = f.boatGuns!.find((x) => x.gun === "signal")!, h = (t.heading * Math.PI) / 180;
+    expect(t.hoists![0]!.looks.map((l) => l.pattern)).toEqual(["vertical-halves", "quartered", "centre"]);
+    // The wind on her larboard side: to starboard of her, and forward of her middle.
+    const dx = g.dx - t.dx, dy = g.dy - t.dy; expect(dx * Math.cos(h) - dy * Math.sin(h)).toBeGreaterThan(2); expect(dx * Math.sin(h) + dy * Math.cos(h)).toBeGreaterThan(5); expect(g.flash).toBe(true);
+  });
   it("with water enough on one side she gives us a wide berth, and does not give up half her way for it", () => {
     // The wind square across her road, so that either side of it is the same to her: with us to the westward of it she keeps to the eastward, and the other way about.
     for (const [bearing, side] of [[50, -1], [0, 1]] as const) {
@@ -42,6 +50,7 @@ describe("the corvette for getting back to her friends", () => {
   it("with us close to her for three minutes she turns and fights; clear of us and past us, she runs again", () => {
     const w = level({ bearing: 90, nm: 0.2 }), v = w.ships[1]!;
     for (let i = 0; i < 30; i++) { run(w, 10); Object.assign(v.ship, { x: ours(w).ship.x + 300, y: ours(w).ship.y }); }
+    expect(hoistsFlying(v, w.t)).toHaveLength(0); // there is nobody to read them now
     expect(w.picket!.mood).toBe("fighting"); expect(w.picket!.action).toBeDefined();
     Object.assign(v.ship, { x: ours(w).ship.x - 600, y: ours(w).ship.y - 1600 }); run(w, 15);
     expect(w.picket!.mood).toBe("running");

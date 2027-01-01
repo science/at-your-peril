@@ -24,7 +24,7 @@ import { issueOrder } from "./orders.ts";
 import { chaseSail, sailable, sailOrders, workGuns } from "./routines.ts";
 import { sightOf } from "./sight.ts";
 import { hasStruck } from "./strike.ts";
-import { makeHoist, type FlagId } from "./signals.ts";
+import { haulDown, hoistsFlying, makeHoist, type FlagId } from "./signals.ts";
 import { watchPicket, type PicketWatch } from "./picket-watch.ts";
 import { crippled } from "./windward-fight.ts";
 import type { GameEvent } from "./types.ts";
@@ -163,6 +163,9 @@ export function stepPicket(world: World): GameEvent[] {
     out.push(ev(world, "gun", 0, { x: her.ship.x, y: her.ship.y, left: p.guns.left }));
     world.lastGun = { t: world.t, x: her.ship.x, y: her.ship.y }; p.blank = world.t;
   }
+  // Her flags come down when she is fighting, or has struck; and the frigate's when she is near enough to fight.
+  if (!free || p.mood === "fighting") for (const h of hoistsFlying(her, world.t)) haulDown(world, h);
+  if (friend && p.friend.mood === "fights") for (const h of hoistsFlying(friend, world.t)) haulDown(world, h);
   if (friend) friendLooks(world, p, me, her, friend, free, out);
   return [...out, ...watchPicket(world, p)];
 }

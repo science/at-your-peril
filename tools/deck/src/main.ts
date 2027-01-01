@@ -945,18 +945,19 @@ function glassAt(f: PovFrame): { x: number; z: number } {
   return { x: Math.sin(a) * d, z: -Math.cos(a) * d };
 }
 
-/** Our boats firing on soldiers at a beach (T292): each round heard when its sound has come, and seen where the flash was in sight, from the boat's bow for the carronade. */
+/** Our boats firing on soldiers at a beach (T292), and a vessel's gun with no ball in it (orders/picket.ts): each round heard when its sound has come, and seen where the flash was in sight, from the boat's bow for the carronade. */
 const roundsTold = new Set<string>();
-const BOAT_BORE = { carronade: 0.115, swivel: 0.04 }, BOAT_LOUD = { carronade: 0.6, swivel: 0.25 };
+const BOAT_BORE = { carronade: 0.115, swivel: 0.04, signal: 0.1 }, BOAT_LOUD = { carronade: 0.6, swivel: 0.25, signal: 1 };
 function boatsFired(frame: PovFrame, rate: number): void {
   for (const s of newRounds(roundsTold, frame.boatGuns)) {
     const h = s.heading * RAD, dx = s.dx + Math.sin(h) * 3.5, dy = s.dy + Math.cos(h) * 3.5, off = Math.hypot(dx, dy), at = aboutHer({ dx, dy }, frame.own.heading);
     if (sound instanceof FineSound) sound.fired(off, at, rate, BOAT_LOUD[s.gun]);
     else sound.gun(`boat:${s.t}:${s.gun}`, off, rate, at, BOAT_LOUD[s.gun]);
     if (!s.flash) continue;
-    if (!fine) { puffs.fire({ dx: dx + run.east, dy: dy + run.north, z: 1.2 }, frame.t); continue; }
+    const up = s.gun === "signal" ? 2.4 : 1.2;
+    if (!fine) { puffs.fire({ dx: dx + run.east, dy: dy + run.north, z: up }, frame.t); continue; }
     const p = offsetToScene(dx, dy);
-    fine.smoke.gun({ x: p[0] + run.east, y: 1.2 + sea.heightAt(p[0], p[2]) * 0.6, z: p[2] - run.north }, { x: Math.sin(h), y: 0.02, z: -Math.cos(h) }, BOAT_BORE[s.gun], frame.t);
+    fine.smoke.gun({ x: p[0] + run.east, y: up + sea.heightAt(p[0], p[2]) * 0.6, z: p[2] - run.north }, { x: Math.sin(h), y: 0.02, z: -Math.cos(h) }, BOAT_BORE[s.gun], frame.t);
   }
 }
 
@@ -1031,7 +1032,7 @@ function ownRig(f: PovFrame, wall: number): RigState {
   return {
     braces: Object.fromEntries(Object.entries(f.own.trim).map(([g, t]) => [g, t.brace])), sails, lost: f.own.lost,
     windFrom: f.wind.apparentAngle, windSpeed: flagWind ?? f.wind.apparentSpeed, time: wall,
-    rudder: f.own.rudder, gunsOut: gunsOut(f.told.quarters), colours: f.own.colours ?? null, pennant: f.own.nation ?? "british",
+    rudder: f.own.rudder, gunsOut: gunsOut(f.told.quarters), hoists: f.own.hoists, colours: f.own.colours ?? null, pennant: f.own.nation ?? "british",
     chase: Object.fromEntries((f.own.chase ?? []).map((c) => [c.gun, { port: c.port, out: c.out }])),
     ...(f.own.boatsOut ? { boatsOut: f.own.boatsOut } : {}),
   };
@@ -1145,7 +1146,7 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   const boated = !!t.alongside || !!t.towed || !!t.boat?.held;
   if (t.boat) oarsDrawn.set(t.id, model.oars(t.alongside || t.towed ? "sail" : boated ? "lying" : t.boat.going, boated ? 0 : t.boat.oars, wall, t.boat.sides));
   if (t.boat) model.boatGuns(t.boat);
-  model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: flagWind ?? f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
+  model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: flagWind ?? f.wind.speed, time: wall, ...(t.hoists ? { hoists: t.hoists } : {}), near: -t.dx * Math.cos(t.heading * RAD) + t.dy * Math.sin(t.heading * RAD) >= 0 ? 1 : -1, colours: t.colours ?? null, pennant: t.colours ?? null });
   model.holes(holes.of(t.id));
   if (fine) showHarm(t.id, model, f, t.heading, wall);
   model.fade(Math.sqrt(t.air), fogColour);

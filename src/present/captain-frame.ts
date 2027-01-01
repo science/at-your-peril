@@ -34,7 +34,7 @@ import { landmarksSeen, landShapes, type LandmarkSeen } from "./landmarks.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { inIrons } from "../crew/under-way.ts";
-import { compassName, norm360, POINT } from "../core/angles.ts";
+import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { boatGoing } from "../orders/boats.ts";
 import { heldAtSide } from "../orders/boat-at-work.ts";
@@ -65,7 +65,7 @@ const tagged = (k: Known | undefined | null): { tag?: string; stage?: string } =
   const t = tagShown(k), stage = k.kind === "vessel" ? `${k.named ? "named" : Object.keys(k.made ?? {}).sort().join(",")}|${k.supposed ?? ""}` : undefined;
   return { ...(t ? { tag: t } : {}), ...(stage !== undefined ? { stage } : {}) };
 };
-import { hoistsFlying } from "../orders/signals.ts";
+import { FLAGS, hoistsFlying } from "../orders/signals.ts";
 import { canMakeOut } from "../orders/stages.ts";
 import { struckLabel } from "../orders/struck-known.ts";
 import { herFireShort } from "./her-fire.ts";
@@ -131,9 +131,9 @@ export interface PovFrame {
   falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" | "earth"; part?: string; z?: number; mark?: "hole" | "scar" }[];
   /**
    * A gun of our boats' fired upon soldiers at a beach in the last seconds (orders/boat-guns.ts, T292): when, and where the boat lies from us (m). `flash`: the flash was in sight, in the dark or because the
-   * boat is; heard in any case. Absent when none has.
+   * boat is; heard in any case. And a vessel's gun fired with no ball, to call her friends' eyes to her flags (`signal`, orders/picket.ts): from her lee side forward. Absent when none has.
    */
-  boatGuns?: { t: number; gun: "carronade" | "swivel"; dx: number; dy: number; heading: number; flash: boolean }[];
+  boatGuns?: { t: number; gun: "carronade" | "swivel" | "signal"; dx: number; dy: number; heading: number; flash: boolean }[];
   /** What the captain is told: the text game's view of the same beliefs. */
   told: CaptainView;
   /** Where he is (the-chart-table.md, model 1): on deck or below, and where he is going if he is on the ladder. */
@@ -247,6 +247,8 @@ export interface OwnSail {
 export interface HoistSeen {
   place: string;
   flags: string[];
+  /** What each flag looks like, in order from the top. */
+  looks: { colors: string[]; pattern: string; pendant?: boolean }[];
 }
 
 export interface SeenThing {
@@ -480,7 +482,7 @@ function courseOf(world: World, me: Vessel): { course?: number; courseBy?: "capt
 }
 
 function hoistsOf(world: World, v: Vessel): HoistSeen[] {
-  return hoistsFlying(v, world.t).map((x) => ({ place: x.place, flags: [...x.flags] }));
+  return hoistsFlying(v, world.t).map((x) => ({ place: x.place, flags: [...x.flags], looks: x.flags.map((id) => { const f = FLAGS[id]; return { colors: [...f.colors], pattern: f.pattern, ...(f.pendant ? { pendant: true } : {}) }; }) }));
 }
 
 /** What guns are in a boat of ours: the carronade in the launch when it is shipped, and the swivels in a boat that is on a raid. */
@@ -491,6 +493,15 @@ function gunsIn(world: World, id: string): { carronade?: true; swivels?: number 
 
 /** So long (s) the page is told of a round fired from a boat. */
 const SHOWN_S = 5;
+
+/** The corvette's last gun with no ball in it (orders/picket.ts), from a port on her lee side, well forward. */
+function blankFired(world: World, me: Vessel, seen: (x: number, y: number, z: number) => boolean): NonNullable<PovFrame["boatGuns"]> {
+  const t = world.picket?.blank, her = world.picket && world.ships.find((v) => v.id === world.picket!.her);
+  if (t === undefined || !her || world.t - t >= SHOWN_S) return [];
+  const lee = norm180(world.wind.meanDir - her.ship.heading) >= 0 ? -1 : 1, h = her.ship.heading, rad = Math.PI / 180, on = 0.28 * her.cls.hull.lwl, out = lee * her.cls.hull.beam / 2;
+  const x = her.ship.x + on * Maths.sin(h * rad) + out * Maths.cos(h * rad), y = her.ship.y + on * Maths.cos(h * rad) - out * Maths.sin(h * rad);
+  return [{ t, gun: "signal", dx: x - me.ship.x, dy: y - me.ship.y, heading: norm360(h + 90 * lee), flash: seen(x, y, 3) }];
+}
 
 /** What the ship sees and knows, as the deck view needs it. */
 function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported" | "ghosts" | "shot" | "falls" | "boatGuns"> {
@@ -573,9 +584,10 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     ...(e.kind === "strike" && e.mark && Maths.hypot(e.x - at.x, e.y - at.y) <= holesSeenWithin(true) ? { mark: e.mark } : {}),
   }));
   const boat = world.raid?.boatGuns && world.ships.find((v) => v.id === world.raid!.boat), night = lightNow(world) < DAYLIGHT_LUX;
-  const boatGuns = boat ? world.raid!.boatGuns!.shots.filter((s) => world.t - s.t < SHOWN_S).map((s) => ({
+  const boatGuns: NonNullable<PovFrame["boatGuns"]> = boat ? world.raid!.boatGuns!.shots.filter((s) => world.t - s.t < SHOWN_S).map((s) => ({
     t: s.t, gun: s.gun, dx: boat.ship.x - at.x, dy: boat.ship.y - at.y, heading: boat.ship.heading, flash: night || seenPoint(boat.ship.x, boat.ship.y, 2),
   })) : [];
+  boatGuns.push(...blankFired(world, me, seenPoint));
   return { things, reported, ghosts, shot, falls, ...(boatGuns.length ? { boatGuns } : {}) };
 }
 
