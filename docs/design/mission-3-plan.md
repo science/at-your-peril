@@ -1,11 +1,24 @@
 # Mission 3, the plan: the picket and the news
 
-Status: **a plan, for the user to judge** (written the night of 2026-12-30). Nothing is built, and nothing will be until the user has said so. It follows the user's
+Status: **answered by the user on 2026-12-31; the fight is to be built first** (written the night of 2026-12-30; the answers are in the next section, and they stand above whatever below says otherwise). It follows the user's
 six answers of that evening, which are in `decisions.md` word for word.
 
 It replaces the shape of the two older papers, `mission-3-sketch.md` and `the-fleet-is-out.md`. Their history, faces, tone and research still hold.
 
 The first section is the whole of it, to be read in five minutes. The rest is for whoever wants to check it.
+
+## What the user answered (2026-12-31), and what it changes
+
+The user's words are in `decisions.md`, "levels 2 and 3". All eight questions at the end are settled.
+
+- **The opening is new.** It is daybreak on the 17th. The corvette has run ahead of her fleet and out of its sight, and in the night the *Pelican* has come between them. She must get past him to warn the fleet. So she steers toward him and not away, and that is the first thing odd about her. The evening's chase is gone.
+- **His first choice:** to stop her, or to let her by and carry his soldiers to Plymouth. Let by, she brings the frigate sooner, or he goes home having missed what she was; then the short ending, and the level offered again.
+- **The hint:** she hoists a new signal and fires guns with no ball in them. Mr Ashby says that it is strange, and that he thinks she may be signalling to somebody to the southward. The first of the fleet is hailed from the masthead in the fight.
+- **To be worked out and measured before it is built:** where the fleet lies. With it to the south and the wind in the north, the corvette comes down on him with the wind behind her, and the frigate has to beat up to the smoke. That is a slower frigate than the plan below reckons with, and she no longer lies across his way home. The two hours from the hail, the run by day and the way back in the dark were all reckoned for a fleet to the south-west and a chase the other way.
+- **The roads:** as measured below. The fleet that matters is found at Spithead. Colpoys is at sea where the record has him, and no search finds him.
+- **The corvette, taken, is another road.** Whether she is the better vessel to windward is to be measured after such a fight, and not assumed. The master may remark on how she or the lugger lies to the wind, when the captain has seen it or asks: a fact, and no plan.
+- **The chart book** (T314) is wanted before the roads, and not before the fight.
+- **Boarding** stays as it is measured: running straight in is quicker and costs fewer men, with soldiers or without.
 
 ## The story, and what the player does
 

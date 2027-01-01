@@ -187,6 +187,7 @@ on the booms were a splinter hazard). This reuses the boat lifecycle built in wo
 
 Boarding was left out here, for a game master to adjudicate in milestone 4. **No longer** (the user,
 2026-12-30): it is on the immediate roadmap as a coded fight on deck, `boarding-while-fighting.md`.
+A lesson in it, in the new mechanics, comes before level 3 is joined to the career (T315; the user, 2026-12-31). The chart book (T314) comes before level 3's roads home.
 
 **Gunnery in working up takes most of this milestone's fighting** (`gunnery.md`, proposed
 2026-12-06). The sham fight with a lesser British frigate builds steps 2 (a second frigate

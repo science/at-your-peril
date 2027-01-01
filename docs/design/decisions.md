@@ -10,6 +10,30 @@ settled questions.
 - **A passage's hours go by the master's table of her,** not by her speed this minute. The older tools keep to the user's ruling of 2026-12-28.
 - **Another vessel's hours go by what the officers take her for,** and the chart does not say when they are wrong.
 - **Set and drift are shown and not counted,** as in the other tools. No passage is called the better one.
+## 2026-12-31: levels 2 and 3, the user's interview of the evening
+
+Level 2 (T313):
+
+- **M. de Kergoat's hurt men refused to the end costs more with d'Auvergne than a night that failed.** The captain chose to leave them, and he says so.
+- **A boat the captain has called back himself: Mr Ashby asks once whether to send her in again.** (I had advised that he leave it to the captain.)
+- **The hours pencilled for the rest of a plan are rubbed out once she has moved.**
+- **With nobody brought off, the scene of the passage does not go below at all:** the moment on the empty lower deck is cut, and no picture is painted for it.
+
+Level 3 (`mission-3-plan.md`, "What the user answered"):
+
+- **The *Fraternité* takes the place of the *Séduisant*.** The wind may depart from the record for two days.
+- **The corvette has to get past him.** The user: "a day break, the corvette has run too fast and strayed out of range of the fleet. The Pelican has sailed between the corvette and the fleet, and the corvette needs to get past you to warn the fleet that the Royal Navy is about. So it will try to run past the Pelican (given away the weather gauge if the wind is from the north). But however the wind, the corvette will need to steer somehow past the Pelican, making interception much easier, and making a boarding approach easier." The level opens at daybreak, and his first choice is to stop her or let her by.
+- **What he knows of the fleet then is a hint.** The user: "the corvette hauls up new signal flags and starts firing a signal gun towards the Pelican. The 1st LT says, that's damned strange, she's firing blank charges, not ball. I think she might be signaling someone to the south.."
+- **The road by Jersey always pays, if the letter goes on to Portsmouth:** fifteen hours in a sound brig, more than a day in a hurt one. That is as measured, and is enough.
+- **Portsmouth is wanted,** with the telegraph and the slight to Sir Edmund. **The fleet is found there:** Bridport's lay at Spithead, as in the record. A search for the squadron at sea finds nothing.
+- **Soldiers who give no quarter are the captain's to stop,** shown briefly.
+- **The boarding is left as it is measured.** The user: "running in close is the clever way. We do need to make sure that boarding is something a captain knows they can do": a boarding lesson in the new mechanics goes on the roadmap (T315).
+- **The fight is built first, as a level by itself,** and the rest waits on his play of it.
+- **Another road: the corvette herself, if she is taken.** The user: "If the corvette is captured, it might be weatherly and faster? Is that another route? It's quite a leap to ask someone to imagine commandeering a faster boat -- maybe the master has to suggest it?" This softens the ruling of the 30th, that nobody says so: the master may remark on a vessel's sailing, as a fact and not as a plan.
+
+Charts (T314):
+
+- **A chart book.** The user: "we need longer range maps in the chart room and a way to switch between them (index page, page forward/backward, like a chartbook?)"; "a map big enough to do analyses of each trip and tools to make the comparison." In levels 1, 2 and 3: "In level 1, there was an open sea tactical chart, but there could be several bigger area maps showing the location of the fight in a regional view(s)." The captain compares passages with his own tools, and nobody tells him which to take.
 
 ## 2026-12-31: the captain's notes of his council (T309; the worker's choices, open to the user)
 

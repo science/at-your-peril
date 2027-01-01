@@ -40,6 +40,27 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - **"Has not been looked into"** is meant of the harbour, and is to say so. A landing that has been looked at is shown as looked at, with the day and from how far.
 - The user's other point, that the page seemed to want the whole week planned at once, is answered in T309's landing: she waits for his orders after each thing done.
 
+### T313. Level 2, four answers of the evening's interview (the user, 2026-12-31) *Handed out.*
+
+- **The hurt refused.** M. de Kergoat refused twice and all of them taken back: d'Auvergne's regard falls further than for a night that failed, and he says why (`ChannelNight.refused`). In his own speech at Jersey, in words (no score).
+- **A boat called back by the captain:** with men still on the beach and time for a trip, Mr Ashby asks once, when she has lain idle some minutes, whether to send her in again.
+- **The hours of a plan in the week are rubbed out once she has moved.** The notes of T309 kept them, marked as old.
+- **The passage to Jersey with nobody brought off:** the moment on the empty lower deck is cut (`straw` in `src/exercise/books/hurt.ts`).
+
+### T314. The chart book (the user, 2026-12-31) *A plan first.*
+
+- The user: "we're going to need a map that's used for navigation that covers Jersey and Plymouth, so the choice can be seen on a map. This navigation map is needed (not just tactical maps, but now we need longer range maps in the chart room and a way to switch between them (index page, page forward/backward, like a chartbook?)". And: "we need a map big enough to do analyses of each trip and tools to make the comparison."
+- **Pages:** the close chart that there is now, and charts of a wider and wider view. Level 1: "several bigger area maps showing the location of the fight in a regional view(s)". Level 2: the cove, the bay, and Jersey to Bréhat. Level 3: the Channel from Ushant to Portsmouth.
+- **An index page,** and a page forward and back, by button and by key.
+- **Comparing passages with his own tools:** he lays off a passage, tacks and all; it is kept in a list beside the chart with its miles and its hours in the wind there is now; two or three stand side by side. Set and drift are shown and not counted, as the other tools have it. Nobody tells him which to take.
+- **A passage for another vessel** that he has seen or asked about, by what his officers reckon she can do: the lugger at Jersey, and the corvette if she is taken.
+- The coast must come from a source we may publish (the repository is public).
+
+### T315. A lesson in boarding, in the new mechanics (the user, 2026-12-31) *On the roadmap.*
+
+- The user: "We do need to make sure that boarding is something a captain knows they can do: so roadmap item to have a boarding training mission that uses the new boarding mechanics (we had an old one but used simplified boarding mechanics)."
+- The hoy of working up is the old one. The new: laying her aboard under fire, grapnels and lashings, sending men over, calling them back (`boarding-while-fighting.md`, `npm start boarders`). In the lessons (`learning-the-ropes.md`), with the book that says what is best done now. Wanted before level 3 is joined to the career.
+
 ### T312. The captain goes aloft to look for himself (the user, 2026-12-31) *On the roadmap; not started.*
 
 - "I think this set of missions creates an opportunity for our "crow's nest" idea, where the captain climbs the crow's nest to look in at Brehat (or elsewhere) for himself. Since it's non-combat, it seems reasonable to allow it."
