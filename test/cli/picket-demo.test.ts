@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
 import { hoistsOf } from "../../src/orders/signals.ts";
+import { clockWithSeconds } from "../../src/core/clock.ts";
 import { picketLevel } from "../../src/cli/picket-level.ts";
 
 const fresh = (seed = 1) => createSession(picketLevel(seed, { wind: { from: 0, kn: 14 } }), { scenario: "picket", seed, autoPause: "normal" });
@@ -18,13 +19,15 @@ describe("the corvette at daybreak, played", () => {
     for (let i = 0; i < 12 && !/signalling to somebody/.test(flat(read.join(" "))); i++) read.push(say(s, "next"));
     const all = flat(read.join(" "));
     expect(all).toMatch(/straight for us/); expect(all).toMatch(/signalling to somebody, sir, to the southward/);
+    // By the page's own clock it is not yet eight, and nobody has read her name.
+    expect(clockWithSeconds(s.clock.world.t)).toMatch(/^07:2/); expect(flat(say(s, "status"))).toMatch(/Stop the strange sail, or let her by/);
     const orders = [...new Set([...offered(all), ...offered(say(s, "what would you advise?"))])];
     expect(orders.length).toBeGreaterThanOrEqual(3);
     for (const o of orders) { const t = fresh(); for (let i = 0; i < 12 && !t.clock.world.picket!.watch?.told.signal; i++) say(t, "next"); const r = flat(say(t, o)); expect(NOT_READ.test(r) ? `${o}: ${r}` : "").toBe(""); }
   });
   it("her hoist is nobody's to read: it is never answered, and no number is given for it", () => {
     const s = fresh(); let all = say(s, "intercept the strange sail");
-    for (let i = 0; i < 20 && s.clock.world.t < 120; i++) all += say(s, "next");
+    for (let i = 0; i < 20 && s.clock.world.t < 86_520; i++) all += say(s, "next");
     expect(flat(all)).toMatch(/made a signal/); expect(flat(all)).not.toMatch(/number undefined|cannot make it out/);
     expect(hoistsOf(s.clock.world.ships[0]!)).toHaveLength(0);
   });

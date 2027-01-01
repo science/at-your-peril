@@ -45,7 +45,7 @@ function meet(w: World): void {
   const t = interceptTime({ x: v.x - me.x, y: v.y - me.y }, { east: vx, north: vy }, Math.max(3, Maths.hypot(me.u, me.v)));
   steer(w, t === null || t > 7200 ? bearingTo(me, v) : bearingTo(me, { x: v.x + vx * t, y: v.y + vy * t }));
 }
-const hhmm = (t: number): string => { const m = Math.round(t / 60) + 480; return `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`; };
+const hhmm = (t: number): string => { const m = (Math.round(t / 60) + 480) % 1440; return `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`; };
 
 const sums: Record<string, number[]> = {}, note = (k: string, x: number | undefined): void => { if (x !== undefined) (sums[k] ??= []).push(x); }, ends: Record<string, number> = {};
 for (let seed = first; seed < first + seeds; seed++) {

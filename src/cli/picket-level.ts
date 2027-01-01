@@ -27,7 +27,8 @@ import { forceToKnots } from "../weather/beaufort.ts";
 import { soldiersNote, type SoldiersAboard } from "./hand-to-hand-level.ts";
 
 /** Twenty past seven (s after 08:00), and when it is too dark to see one another again. */
-const START = -2400, DUSK = 8.25 * 3600;
+/** Twenty past seven: counted from eight on the morning before, for the page's clock does not go back before its beginning. */
+const START = 86_400 - 2400, DUSK = 86_400 + 8.25 * 3600;
 /** How far one sees (m): a clear winter's day in the chops of the Channel. ESTIMATE. */
 export const CLEAR = 10 * NAUTICAL_MILE;
 /** Her friends are to the south-south-west of her, where the fleet should be at daybreak (deg true). */
@@ -55,7 +56,7 @@ export function picketLevel(seed = 1, o: PicketOptions = {}): World {
   const close = lie(ALBATROSS).closeHauledTwa + 4;
   const mine = sails(290, close), world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: mine, speedKn: 3, wind, seed, weatherliness: lie(ALBATROSS),
-    origin: { lat: 48.45, lon: -6 }, t: START - 60, epoch: Date.UTC(1796, 11, 17, 8, 0),
+    origin: { lat: 48.45, lon: -6 }, t: START - 60, epoch: Date.UTC(1796, 11, 16, 8, 0),
   });
   world.visibility = { clear: CLEAR };
   const me = ours(world), course = sails(FRIENDS, close);

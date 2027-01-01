@@ -19,7 +19,7 @@ const of = (es: GameEvent[], what: string) => es.filter((e) => e.type === "Picke
 function level(at: { bearing: number; nm: number }, wind = NORTH): World {
   const w = picketLevel(1, { wind, soldiers: 0 }), a = (at.bearing * Math.PI) / 180, me = ours(w).ship;
   w.officers.enabled = false;
-  w.t = 1800; w.picket!.next = w.picket!.friend.next = 0; // an hour after sunrise
+  w.t = 86_400 + 1800; w.picket!.next = w.picket!.friend.next = 0; // an hour after sunrise
   Object.assign(w.ships[1]!.ship, { x: me.x + at.nm * NAUTICAL_MILE * Math.sin(a), y: me.y + at.nm * NAUTICAL_MILE * Math.cos(a) });
   return w;
 }
