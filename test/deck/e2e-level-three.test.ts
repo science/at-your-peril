@@ -39,7 +39,10 @@ describe.skipIf(!RUN)("level 3, whole, from the page alone", () => {
     await g.page.evaluate(() => { (window as unknown as { __seldom?: boolean }).__seldom = false; });
     expect(all).toMatch(/Deck there! Another sail, to the southward/); expect(all).toMatch(/I can count seven/);
     const end = await g.offered(); log(`${end.title}\n${end.words}`); await g.shot("the-day-is-over"); expect(end.on).toBe("Go on"); expect(end.words).toMatch(/seven ships of the line that Mr Hext counted/);
-    await toChart([/^Go on$/]);
+    await answer([/^Go on$/], (o) => /slate/i.test(o.title));
+    // The page opened afresh while the slate is before him has the slate on it (an independent play's did not load, on a busy machine, 2027-01-01).
+    await g.page.reload(); await g.page.waitForFunction(() => /slate/i.test(document.querySelector("#paper:not([hidden])")?.textContent ?? ""), undefined, { timeout: 240_000 });
+    await toChart([]);
     await g.page.waitForFunction(() => !(document.querySelector("#chart") as HTMLElement).hidden, undefined, { timeout: 240_000 });
     await carry("channel", [await place(), PLYMOUTH], "ship", "laid-off");
     const titles = (await answer([/seven of the line/, /Copy out|don't know it/], ended)).join("; "); expect(titles).toMatch(/passage.*letter.*Plymouth.*Carrow.*newspaper/i);

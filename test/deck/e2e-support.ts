@@ -22,6 +22,7 @@ export interface Page {
   on(ev: "pageerror", fn: (e: Error) => void): void;
   on(ev: "console", fn: (m: { type(): string; text(): string; location(): { url: string } }) => void): void;
   goto(url: string, o?: { timeout: number }): Promise<unknown>;
+  reload(): Promise<unknown>;
   waitForFunction<A>(fn: (arg: A) => unknown, arg?: A, opts?: { timeout: number }): Promise<unknown>;
   waitForSelector(sel: string, opts?: { timeout: number }): Promise<unknown>;
   waitForTimeout(ms: number): Promise<void>;

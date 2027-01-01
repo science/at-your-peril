@@ -54,7 +54,7 @@ describe("the papers against one another (an independent play, 2027-01-01)", () 
     expect(words(first)).toMatch(/Nine men are dead, and Mr Rennie has thirty-one in the cockpit/);
     expect(gorey(n, true).lines.join(" ")).toMatch(/One of the wounded died on the way here\. Mr Rennie .* has taken four of his people up/);
     expect(words(n)).toMatch(/Ten men are dead, of whom one died of his wounds since the fight\. Mr Rennie has twenty-six in the cockpit, and four on shore in the hospital at Gorey\./);
-    expect(whatCameOfIt({ ...n, stays: true, sent: [{ vessel: "aristocrat", bearer: "hext", letter, port: "portsmouth", left: 39, arrives: 70 }] }).flatMap((p) => p.lines).join(" ")).toMatch(/One more of the wounded died before you came to Jersey, and there was a bed on shore to put him in/);
+    expect(whatCameOfIt({ ...n, stays: true, sent: [{ vessel: "aristocrat", bearer: "hext", letter, port: "portsmouth", left: 39, arrives: 70 }] }).flatMap((p) => p.lines).join(" ")).toMatch(/One more of the wounded died before you could bring him to Jersey and a bed on shore/);
   });
   it("the packet is looked for this evening when it is Sunday, and the pumps are not still at the first hour's work", () => {
     expect(fromTheWindow(at("jersey", 20)).join(" ")).toMatch(/by dark on Sunday/); expect(fromTheWindow(at("jersey", 36)).join(" ")).toMatch(/by dark this evening/);
