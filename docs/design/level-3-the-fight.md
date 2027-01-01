@@ -61,6 +61,22 @@ Her captain has not been tuned to be caught. What might be changed, for the user
 - **Intercepting a ship** (`src/orders/chase.ts`). The master reckoned where they would meet by the speed he could make toward where she *was*. With her to windward and coming down, he said that she was drawing ahead or could not be met. He now reckons by the speed he can make to the meeting place. Before the watch has her course, he holds his tack and does not go about for where she lies. And when she is a little too fast to be met, he steers for where he would come nearest to her. The last of the three was measured by itself over the same eight mornings: he came nearer in seven and as near in the eighth, by one to four and a half cables.
 - **The name nobody has read.** "The Hermine as she looks, sir", and the master's word of what is shot away from her, gave the name of a ship that nobody had made out. Both now call her what our people know her as.
 
+## Played from the page
+
+Three mornings were played from the deck page alone, each to its ending on paper (`test/deck/e2e-picket.test.ts`, 2027-01-01), against the stand-in for her class. **The two with a fight were picked:** they are mornings on which she can be stopped, and on most she cannot. They show that the level can be played through, and not how often she is taken.
+
+- **Straight in to board:** up with her at 7.38, and she struck after forty-eight minutes. Ours at 8.35, with the frigate ten miles off, and away with her. Three killed and twelve wounded.
+- **Lying off with the guns:** she struck after seventy minutes. Ours at 9.01, and the frigate gave up at 10.38. Four killed and sixteen wounded.
+- **Let by:** over in seven turns, with what came of it.
+
+What the page showed, and what was mended:
+
+- **Mr Ashby's advice for getting away with the prize did not move our own ship.** "Signal her to follow us, then steer so, then make all sail" is read as three signals to the prize. Our course and sail now come first.
+- **Three of his offers made no button.** An offer of more than twelve words makes none, nor does one with a colon in it. They are now written by steps, and a test holds that each makes its button.
+- **The ending said that the frigate never came up,** on a morning when she had, and had struck the captain down.
+
+Left as it is, for every level: an order for sail puts an end to "board her" or "keep station on her". The master says so, and the order must be given again.
+
 ## The morning, minute by minute
 
 - **7.05.** The written orders are laid on paper. It is dark.

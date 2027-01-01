@@ -51,8 +51,10 @@ export async function playOnPage(level: string, world: World, seed: number, o: {
   pause(s.clock);
   const server = await startVizServer(s, { port: 0, deckDir: PAGE, liveHz: 10 }), browser = await deckBrowser(), page = await deckPage(browser, errors);
   await (page as unknown as { addInitScript(f: (ms: number) => void, ms: number): Promise<void> }).addInitScript((ms) => { const next = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => window.setTimeout(() => next(f), ms); }, o.every ?? 2500);
+  // The game and the page's driver are one process here: a long "next" holds the driver up, which a player's browser never sees.
+  (page as unknown as { setDefaultTimeout(ms: number): void }).setDefaultTimeout(240_000);
   await page.goto(`${server.url}deck/${VIEW}`);
-  await page.waitForFunction(() => { const d = (window as unknown as Handle).__deck; return !!d && d.connected && d.framesIn > 0; }, undefined, poll(60_000));
+  await page.waitForFunction(() => { const d = (window as unknown as Handle).__deck; return !!d && d.connected && d.framesIn > 0; }, undefined, poll(240_000));
   let seen = (await deckOf(page, (d) => d.words())).length, all = "", lastSeen = "";
   const now = () => s.clock.world.t, log = (text: string) => { if (process.env.DECK_LOG) appendFileSync(process.env.DECK_LOG, text); };
 
@@ -60,9 +62,9 @@ export async function playOnPage(level: string, world: World, seed: number, o: {
   const after = async (what: string, act: () => Promise<unknown>): Promise<string> => {
     if (s.dayEnded) throw new Error(`the level is over already, before "${what}"`);
     await act();
-    await page.waitForFunction((n) => (window as unknown as Handle).__deck.words().length > n, seen, poll(60_000));
+    await page.waitForFunction((n) => (window as unknown as Handle).__deck.words().length > n, seen, poll(240_000));
     for (let i = 0; i < 6000 && s.inFlight > 0; i++) await new Promise((ok) => setTimeout(ok, 10));
-    await page.waitForFunction((t) => ((window as unknown as Handle).__deck.latest()?.t ?? 0) >= t - 0.01, now(), poll(30_000));
+    await page.waitForFunction((t) => ((window as unknown as Handle).__deck.latest()?.t ?? 0) >= t - 0.01, now(), poll(120_000));
     await page.waitForTimeout(130); // the alerts and the chart go out by the server's own beat
     const words = await page.evaluate((n) => (window as unknown as Handle).__deck.words().slice(n), seen);
     seen += words.length;
@@ -103,16 +105,16 @@ export async function playOnPage(level: string, world: World, seed: number, o: {
       return said;
     },
     lookAt: async (words) => {
-      await page.waitForFunction((re) => [...document.querySelectorAll("#labels .label, #labels .edge")].some((x) => new RegExp(re, "i").test(x.textContent!)), words.source, poll(30_000));
+      await page.waitForFunction((re) => [...document.querySelectorAll("#labels .label, #labels .edge")].some((x) => new RegExp(re, "i").test(x.textContent!)), words.source, poll(120_000));
       await page.evaluate((re) => ([...document.querySelectorAll("#labels .edge")].find((x) => new RegExp(re, "i").test(x.textContent!)) as HTMLElement | undefined)?.click(), words.source);
     },
-    sees: async (words) => { await page.waitForFunction((re) => [...document.querySelectorAll("#labels .label:not(.edge)")].some((x) => new RegExp(re, "i").test(x.textContent!)), words.source, poll(30_000)); },
+    sees: async (words) => { await page.waitForFunction((re) => [...document.querySelectorAll("#labels .label:not(.edge)")].some((x) => new RegExp(re, "i").test(x.textContent!)), words.source, poll(120_000)); },
     glass: async (up) => { if (await page.evaluate(() => (window as unknown as Handle).__deck.look.glass) !== up) await page.keyboard.press("Tab"); },
     shot: async (name) => {
       if (!SHOTS) return;
       // Drawn seldom, so the picture waits until what is drawn is the moment the game stands at, by the page's own clock, and is drawn twice after he has looked round.
       const n = await deckOf(page, (d) => d.renders), at = clockWithSeconds(await deckOf(page, (d) => d.latest()!.t));
-      await page.waitForFunction(([x, c]) => (window as unknown as Handle).__deck.renders > (x as number) + 1 && document.querySelector("#time")!.textContent!.startsWith(c as string), [n, at] as (string | number)[], poll(60_000));
+      await page.waitForFunction(([x, c]) => (window as unknown as Handle).__deck.renders > (x as number) + 1 && document.querySelector("#time")!.textContent!.startsWith(c as string), [n, at] as (string | number)[], poll(240_000));
       mkdirSync(SHOTS, { recursive: true });
       await page.screenshot({ path: join(SHOTS, `${level}-${name}.png`), timeout: 90_000 });
     },
