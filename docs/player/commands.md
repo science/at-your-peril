@@ -52,6 +52,7 @@ Type help <topic> for any of these:
   hand-to-hand a prototype: a brig of your own size, to beat with the guns or lay aboard
   picket     a prototype: a French corvette to stop, or to let by, and a frigate that comes for her
   soldiers-aboard a prototype: soldiers carried in your ship, or in hers, and what they are good for
+  level-three a prototype: the corvette at daybreak, and then the road home, in one game
   the-news   a prototype: the Brest fleet is at sea, only you know it, and you are at the chart
   cliff      a prototype: lanterns come along the cliff while your boat is on the sand
   pickup-watched a prototype: fetching your people off a beach that the week has roused
@@ -1508,6 +1509,26 @@ A captain who sees a crowd of soldiers at your rail may not let you near him. Ly
 few men to her guns, and at the rail they fall as your seamen do.
 Yours expect no quarter, and will not give way. Their dead and hurt are told apart from your own.
 More: docs/player/boarders.md
+```
+
+## help level-three: Level three, from the fight to the news
+
+Also found by: level 3, level three, go on. The guide's page: [Level three, from the fight to the news](the-news.md).
+
+```text
+LEVEL THREE
+npm start level-three                     a prototype, started by name, in no menu and no career
+npm start level-three -- --soldiers 0     the same with no soldiers aboard (fifty, unless you say)
+The morning is that of "help picket", and what follows it is that of "help the-news", in one game.
+When the morning is over you read how it came out. Then:
+
+  Go on                     to what you do about it: a page, and then the chart. Your ship is as the
+                            fight has left her, and where it has left her
+  The morning again         from before sunrise
+  Leave the level
+
+There is nothing to go on to if you are taken, or if you let her by and saw nobody else.
+More: docs/player/the-news.md
 ```
 
 ## help the-news: The road home with the news

@@ -3,7 +3,7 @@
 2026-12-31. The story is in `mission-3-plan.md`; what stands there under "What the user answered" goes before the rest of it. This is its second half, built as a level by itself: `npm start the-news`, by name only, in no menu and no career.
 It is played from the deck page alone, from the chart to the last letter.
 
-**Status: being built.** The steps are at the end, and what differs from this is under "As built".
+**Status: built, and joined to the fight** (`level-3-joined.md`). What differs from this is under "As built".
 
 ## What the player does
 

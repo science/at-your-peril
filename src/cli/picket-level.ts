@@ -10,6 +10,7 @@ import { numberWords } from "../core/words.ts";
 import { sparesBelow } from "../crew/bending.ts";
 import { crewCompany } from "../crew/enemy-company.ts";
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
+import { ORDERS } from "../exercise/news-words.ts";
 import { createCaptain } from "../orders/captain.ts";
 import { showColours } from "../orders/colours.ts";
 import { createConvoy } from "../orders/convoy.ts";
@@ -110,13 +111,7 @@ export function picketLevel(seed = 1, o: PicketOptions = {}): World {
 function orders(soldiers: number): LevelOrders {
   return {
     id: "picket",
-    from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
-    heads: ["The letters", "The passengers", "The enemy"],
-    lines: [
-      "You are to proceed with the letters that you will receive herewith to the rendezvous of Vice-Admiral Colpoys, which is eight leagues to the westward of Ushant, and to deliver them into his own hands. If when you have been there a night you have seen nothing of him, you are not to look for him any longer.",
-      `You are then to make the best of your way to Plymouth, and to land there M. de Kergoat and ${soldiers ? `the ${numberWords(soldiers)} men of his that you carry, who` : "the officers that you carry with him, who"} are promised to another service and are waited for.`,
-      "If you should fall in with any of the enemy's ships that you have force enough to master, you will do by her what a King's officer ought. But you are to remember whom you have on board, and what is done with them if they are taken. Hereof you are not to fail, as you will answer the contrary at your peril.",
-    ],
+    from: ORDERS.from, heads: ORDERS.heads, lines: ORDERS.lines(soldiers),
     notes: [
       { head: "At five past seven in the morning", text: "It is the 17th of December 1796, with the sun not up. You have been a night at the rendezvous and ten miles beyond it, and have met with nobody. The *Pelican* has been jogging to the westward since midnight under close-reefed topsails, and in half an hour it will be light enough to see a ship a long way off.".replaceAll("*", "") },
       ...soldiersNote(soldiers, "Plymouth"),

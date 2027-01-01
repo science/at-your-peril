@@ -61,6 +61,17 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - `npx tsx scripts/picket.ts --do order|hunt|guard|meet|let --fight [--board] --soldiers 50 --trace` measures it, and says in its head what each captain does. If its captain is wounded the script's order for the boat is not carried out, and the prize is not taken.
 - **At the chart of the bay** (`tools/scene/src/week/book.ts`, 2027-01-01): the same `ChartPage`, given a small chart frame made from `WeekAt.sea` (where she is, and `sailingOf` in the day's wind). `ChartHooks.home` says that its first page is somebody else's sheet, and is told of every page turned to. `sheet.ts` and `strip.ts` know nothing of it. Passages go by `/scene/week/passages` into `Week.passages` (`src/exercise/kept-passages.ts`, which the day at sea uses too). The sheets' style is in `tools/deck/src/chart-book.css`, for both pages.
 - **Browser tests:** `./scripts/test.sh deck e2e-chart-book`, and `deck e2e-week-book` for the chart of the bay.
+## Level 3 as one piece (2027-01-01)
+
+`npm start level-three` (`level-3-joined.md`), by name only: `picket`'s world, and then the road home. **Where it lives:** `src/cli/level-three.ts` (`goesOn`, which endings have a road; `afterTheMorning`, the `AfterThePicket` made from the world the fight left); `theSlate` in `news-words.ts` and `onFromTheMorning` in `news-flow.ts`, the page between; the *Go on* button and its line in `session.ts` (`onward`); `main.ts` (`goOn` of `the-news` from a world with a picket).
+
+- **The fleet's hail** is in `picket-watch.ts` (`HAILED_S`, `COUNTED_S`): events `fleet`, `line` and `line-off` of `Picket`, words alone. It is in `npm start picket` too.
+- **A ship's hurt goes on as her sails and spars** (`Aloft`), and `newsLevel` puts them on the new world's ship. A sail with a spare in the locker is taken to be bent again.
+- **Another vessel on the chart may be hurt:** `World.toldOf` has `left`, the share of her speed that is left her.
+- **`PicketWatch.fought.fell`** has the officers struck down in the boarding. The open-sea fight is deleted when it is settled, and nothing else kept them.
+- **The level's orders** are in one place, `ORDERS` in `news-words.ts`, for both halves.
+- **The browser tests** share `test/deck/news-page.ts`: a passage laid off and carried out, and papers answered.
+
 ## The road home with the news, as a level by itself (level 3, 2027-01-01)
 
 `npm start the-news [-- --hurt] [--hermine]` (`level-3-the-news.md`), by name only: from the chart, thirty-five miles west of Ushant on the 17th of December 1796, to the letters and the newspaper in January. **Where it lives:**
@@ -71,7 +82,7 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - **How another vessel sails** is the chart's own (`World.toldOf`). `closer` puts a cutter nearer the wind than the lugger she is taken from. At first that made her slower, because the tables have a lower speed there: she keeps the lugger's speed at her own angle.
 - **`speedAt` and `heads`** went from the page's `passage.ts` to `src/core/passage.ts`, so that the level and the tool reckon alike.
 - **Measured by** `npx tsx scripts/news-roads.ts [--hurt]`; the figures are in `mission-3-plan.md`, "When the news arrives".
-- **To join the fight to it,** make an `AfterThePicket` from the fight's world and give it to `openNews`. The level now makes one from its options.
+- **The fight is joined to it** by `level-three`, above. By itself the level makes an `AfterThePicket` from its options.
 - **Not recorded for replay:** `record` keeps one chart's lines, and not what was answered on paper between two charts.
 
 ## The captain's course, and the sail set in the pool (T310, 2026-12-31)

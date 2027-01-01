@@ -9,7 +9,7 @@ import { numberWords } from "../core/words.ts";
 import { rangeTo } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { boatToSend } from "../orders/boats.ts";
-import { minutesOff, prizeCourse } from "../orders/picket-watch.ts";
+import { minutesOff, OF_THE_LINE, prizeCourse } from "../orders/picket-watch.ts";
 import { knownOf } from "../orders/known.ts";
 import { ours, type World } from "../orders/world.ts";
 import { guess, her as spoken, orderName } from "./sortie-words.ts";
@@ -49,7 +49,10 @@ export function picketWords(d: Record<string, unknown>, world: World): string {
     case "friend-up": return `The frigate's ${off} off, sir, ${where}. ${upIn(d.mins)}`;
     case "leaving": return `${cap(her)} is ${off} off now, sir, ${where}, and there's nobody of ours in her. If we leave her they'll have their colours up again. (make for ${her}; or send the cutter to take possession of her)`;
     case "friend-back": return "The frigate has hauled her wind, sir. She's standing away from us.";
-    case "ours": return `She's ours, sir, and Mr Lisle has her. She'll do as she's signalled. (${awayOrders(world, her)})`;
+    case "fleet": return `Deck there! Another sail, to the southward${d.past ? ", a long way beyond that frigate" : ""}! There's two of 'em together! No, there's more than that!`;
+    case "line": return `They're ships of the line, sir! Three masts, all of them, and two decks of guns! I can count ${n(Number(d.count))}, with frigates about them, and they're standing to the westward.`;
+    case "line-off": return `They're far to leeward of us, sir, and it would take the nearest of them most of the day to beat up to us.${d.mins === undefined ? "" : ` The frigate's the near one. ${upIn(d.mins)}`}`;
+    case "ours": return `She's ours, sir, and ${p.watch?.officer ?? "Mr Lisle"} has her. She'll do as she's signalled. (${awayOrders(world, her)})`;
     case "over": return overWords(String(d.how), world);
     default: return "";
   }
@@ -60,7 +63,7 @@ function overWords(how: string, world: World): string {
   switch (how) {
     case "away": return "There's nothing after us now, sir, and we have her.";
     case "left": return `${Her} has her colours up again, sir. We've lost her.`;
-    case "retaken": return `They've got ${her} back, sir, and Mr Lisle with her.`;
+    case "retaken": return `They've got ${her} back, sir, and ${world.picket!.watch?.officer ?? "Mr Lisle"} with her.`;
     case "by": return `We've done with ${her}, sir. She's away to her friends.`;
     default: return "It's no use, sir. They have us.";
   }
@@ -81,29 +84,34 @@ export function picketAdvice(world: World): string | null {
   if (p.action !== undefined || Maths.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y) < 900) return null;
   if (!knownOf(me, her.id)) return "There's nothing to be seen yet, sir. I'd lie as we are till there's light enough to see by. (next)";
   if (p.mood === "running" && rangeTo(her.ship, me.ship) < CHASE_GUNS) return `She'll not stop for us to come up with her, sir. But our two long sixes would reach her from the bow ports, and a topmast gone would bring her to us. (shift guns to the bow ports; aim at her rigging; fire as they bear)`;
-  return `If you want her, sir, we must be across her road and on her own course as she comes up with us. If you don't, we've only to hold on. She steers for the south-south-west, and ${toKnots(her.ship.u) > 5 ? "she's in a hurry" : "she's coming on"}. (beat to quarters; or make all plain sail, then intercept ${named}; or hold your course)`;
+  return `If you want her, sir, we must be across her road and on her own course as she comes up with us. If you don't, we've only to hold on. She steers for the south-southwest, and ${toKnots(her.ship.u) > 5 ? "she's in a hurry" : "she's coming on"}. (beat to quarters; or make all plain sail, then intercept ${named}; or hold your course)`;
 }
 
 /** The day as it is told when it is over. */
 export function picketReport(world: World): string[] {
   const p = world.picket!, w = p.watch!, how = w.over!.how, me = ours(world).ship.name, f = w.fought, c = f?.cost, r = ours(world).rulings;
-  const killed = c?.killed ?? r?.killed ?? 0, wounded = c?.wounded ?? r?.wounded ?? 0, news = p.friend.from !== undefined;
+  const killed = c?.killed ?? r?.killed ?? 0, wounded = c?.wounded ?? r?.wounded ?? 0, news = p.friend.from !== undefined, has = w.officer ?? "Mr Lisle";
+  // The fleet hailed from the masthead, and then the ships of it told over.
+  const hailed = w.told.fleet !== undefined, counted = w.told.line !== undefined, line = counted ? `the ${n(OF_THE_LINE)} ships of the line that Mr Hext counted to the southward` : "the ships that were hailed to the southward";
   // Nobody learnt her name who was never in her.
   const her = f || w.taken !== undefined ? `the ${nameOf(world, p.her)}` : spoken(world, p.her), Her = cap(her);
   const bill = killed + wounded === 0 ? "You have lost nobody by it." : `It has cost you ${[killed ? `${n(killed)} killed` : "", wounded ? `${n(wounded)} wounded` : ""].filter(Boolean).join(" and ")}${c && c.hersDown >= 5 ? `, and ${her} ${n(Math.round(c.hersDown / 5) * 5)} or so` : ""}.`;
-  const ahead = news ? "What she had to tell went before her, by flags and by guns, to the frigate, and from the frigate to somebody further off whom you have not seen." : "To whom she was making her signals you do not know.";
+  const ahead = hailed ? `What she had to tell went before her, by flags and by guns, to the frigate, and from the frigate to ${line}.` : news ? "What she had to tell went before her, by flags and by guns, to the frigate, and from the frigate to somebody further off whom you have not seen." : "To whom she was making her signals you do not know.";
   const took = f && (f.how === "carried" || f.how === "struck") ? `${f.how === "carried" ? "You carried her over her own rail" : "She struck to you"} after ${n(f.minutes)} minutes` : "";
   switch (how) {
     case "away": return [
-      `${took || "She is yours"}, and ${p.friend.fought !== undefined ? `the frigate, which came up and fought you for her, ${p.friend.mood === "back" ? "has hauled her wind and gone back to where she is wanted" : "is out of sight astern"}` : p.friend.mood === "back" ? "the frigate, which had been three hours making for the smoke, has hauled her wind and gone back to where she is wanted" : "the frigate, if she has come up to where the smoke was, has found some broken hammock boards there and a hat"}. ${Her} follows you under what sail she can set, with Mr Lisle on her quarterdeck, ${n(w.men ?? 0)} of your people to work her, and the rest of hers under the hatches.`,
-      `${bill} ${ahead} A corvette does not go out alone to look for a fleet of her own, and in the desk in her cabin, which her captain had not time to empty, there is a signal book with the numbers of more ships in it than you have ever seen together.`,
+      `${took || "She is yours"}, and ${p.friend.fought !== undefined ? `the frigate, which came up and fought you for her, ${p.friend.mood === "back" ? "has hauled her wind and gone back to where she is wanted" : "is out of sight astern"}` : p.friend.mood === "back" ? "the frigate, which had been three hours making for the smoke, has hauled her wind and gone back to where she is wanted" : "the frigate, if she has come up to where the smoke was, has found some broken hammock boards there and a hat"}. ${Her} follows you under what sail she can set, with ${has} on her quarterdeck, ${n(w.men ?? 0)} of your people to work her, and the rest of hers under the hatches.`,
+      `${bill} ${ahead} ${hailed ? "In" : "A corvette does not go out alone to look for a fleet of her own, and in"} the desk in her cabin, which her captain had not time to empty, there is a signal book with the numbers of more ships in it than you have ever seen together.`,
     ];
     case "left": return [`${took || "She struck to you"}, and ${w.theirs ? `you were not in her when it mattered. The frigate has come up with ${her} and put her own people aboard, and her colours are flying again` : `you left her with nobody of yours in her. Her own people have hoisted her colours again, and are making sail to the southward`}.`, `${bill} ${ahead}`];
-    case "retaken": return [`${took || "She was yours"}, and for an hour or so ${her} was a King's ship. The frigate was the faster. Mr Lisle hauled down what he had hoisted when she was within pistol shot, there being nothing else that he could do, and he and his ${n(w.men ?? 0)} men are prisoners in her.`, `${bill} ${ahead}`];
-    case "by": return [
+    case "retaken": return [`${took || "She was yours"}, and for an hour or so ${her} was a King's ship. The frigate was the faster. ${cap(has)} hauled down what he had hoisted when she was within pistol shot, there being nothing else that he could do, and he and his ${n(w.men ?? 0)} men are prisoners in her.`, `${bill} ${ahead}`];
+    case "by": if (hailed) return [
+      `${Her} has got clear of you, and the last that you see of her is her topsails to the southward, with the smoke of the fight still hanging about where you lie.`,
+      `${bill} ${ahead} You know now what it was that she was looking out for.`,
+    ]; return [
       p.action !== undefined || f ? `${Her} has got clear of you, and the last that you see of her is her topsails to the southward, with the smoke of the fight still hanging about where you lie.` : `${Her} goes by, and in half an hour there is nothing of her above the water but her topgallant sails. Nobody in the ${me} can say what she was doing there, or why she was in such haste to be somewhere else.`,
       `${bill} ${ahead} You land M. de Kergoat and his men at Plymouth on the third day, as you were ordered to.`,
-      `On the last day of the year there is a newspaper in the cabin that has it from Falmouth and from Cork. A French fleet of more than forty sail came out of Brest on the night of the 16th with sixteen thousand soldiers on board, and a part of it has been lying in Bantry Bay, in the south-west of Ireland. The brig that came down on you at daybreak on the 17th, to the westward of Ushant, had been sent ahead of it to look out.`,
+      `On the last day of the year there is a newspaper in the cabin that has it from Falmouth and from Cork. A French fleet of more than forty sail came out of Brest on the night of the 16th with sixteen thousand soldiers on board, and a part of it has been lying in Bantry Bay, in the southwest of Ireland. The brig that came down on you at daybreak on the 17th, to the westward of Ushant, had been sent ahead of it to look out.`,
     ];
     default: return [`The ${me} is taken. Her people are sent below in their own ship with a French sentry at each hatchway, and the soldiers are taken out of her first, and not with the others.`, `${bill} ${ahead}`];
   }

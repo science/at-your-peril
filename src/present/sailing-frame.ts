@@ -63,6 +63,12 @@ function leftAloft(ship: ShipState, cls: ShipClass, preset: string): number {
   return whole ? Math.sqrt(left / whole) : 1;
 }
 
+/** The share of her speed across the wind that is left to a vessel by what she has lost aloft, in a wind of so many knots (1, whole). */
+export function speedLeft(v: { cls: ShipClass; ship: ShipState; crew: { weatherliness: { closeHauledTwa: number } } }, kn: number): number {
+  const at = speedAt(v.cls, kn, 90, v.crew.weatherliness.closeHauledTwa);
+  return at ? leftAloft(v.ship, v.cls, at.preset) : 1;
+}
+
 /** Her speeds from full and by to before the wind, a point of the compass apart. */
 function speedsOf(cls: ShipClass, kn: number, lies: number, said: (v: number, preset: string) => number): [number, number][] {
   const out: [number, number][] = [];
@@ -81,19 +87,18 @@ function takenFor(k: Known, cls: ShipClass): { kind: string; sure: boolean } | n
 
 const article = (w: string) => (/^[aeiou]/i.test(w) ? "an" : "a");
 
-function another(id: string, name: string, kind: string, by: string, kn: number, closer = 0): Craft | null {
+function another(id: string, name: string, kind: string, by: string, kn: number, closer = 0, left = 1): Craft | null {
   const cls = SHIP_CLASSES.find((c) => c.id === SAILS_AS[kind]), lies = cls && LIES[cls.id];
   if (!cls || !lies) return null;
-  const half = (x: number) => Math.round(x / HALF_POINT) * HALF_POINT, near = lies[0] - closer;
-  return { id, name, by: `${by}: ${article(kind)} ${kind}`, lies: near, made: Math.max(near, half(lies[1]) - closer), speeds: speedsOf(cls, kn, lies[0], (v) => Math.max(0.5, Math.round(v * 2) / 2)).map(([a, v], i): [number, number] => [i ? a : near, v]) };
+  const half = (x: number) => Math.round(x / HALF_POINT) * HALF_POINT, hurt = left < HURT_FROM, near = lies[0] - closer + (hurt ? HURT_OFF : 0);
+  return { id, name, ...(hurt ? { hurt: true as const } : {}), by: `${by}: ${article(kind)} ${kind}`, lies: near, made: Math.max(near, half(lies[1]) - closer + (hurt ? HURT_OFF : 0)), speeds: speedsOf(cls, kn, lies[0], (v) => Math.max(0.5, Math.round(v * left * 2) / 2)).filter(([a], i) => !i || a > near).map(([a, v], i): [number, number] => [i ? a : near, v]) };
 }
 
 /** Every vessel that a passage can be laid off for, our own first. */
 export function craftOf(world: World, wind: { kn: number }): Craft[] {
   const v = ours(world), w = v.crew.weatherliness;
   let hurt = false;
-  const at = speedAt(v.cls, wind.kn, 90, w.closeHauledTwa), left = at ? leftAloft(v.ship, v.cls, at.preset) : 1;
-  if (left < HURT_FROM) hurt = true;
+  if (speedLeft(v, wind.kn) < HURT_FROM) hurt = true;
   const off = hurt ? HURT_OFF : 0;
   const own: Craft = {
     id: "ship", name: v.ship.name, ...(hurt ? { hurt: true as const } : {}), lies: w.closeHauledTwa + off, made: Math.round((w.madeGoodTwa + off) * 10) / 10,
@@ -105,7 +110,7 @@ export function craftOf(world: World, wind: { kn: number }): Craft[] {
     const tag = tagShown(k), c = another(k.id, k.named ? `the ${her.ship.name}` : `the ${as.kind}${tag ? ` ${tag}` : ""}`, as.kind, as.sure ? "by what can be seen of her" : "by the officers' judgement of her", wind.kn);
     return c ? [c] : [];
   });
-  const told = (world.toldOf ?? []).flatMap((o) => another(o.id, o.name, o.kind, `by what ${o.by} says of her`, wind.kn, o.closer) ?? []);
+  const told = (world.toldOf ?? []).flatMap((o) => another(o.id, o.name, o.kind, `by what ${o.by} says of her`, wind.kn, o.closer, o.left) ?? []);
   return [own, ...others, ...told];
 }
 

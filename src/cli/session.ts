@@ -155,6 +155,8 @@ import { boardingReport } from "../present/boarding-words.ts";
 import { meetingReport } from "../present/sortie-words.ts";
 import { picketReport } from "../present/picket-words.ts";
 import { newsNow, readPassage } from "./news-level.ts";
+import { NEWS_LEVEL } from "./news-flow.ts";
+import { goesOn, LEVEL_THREE } from "./level-three.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -472,6 +474,8 @@ const LEAVE = { words: "Leave the level", line: "quit" };
 /** How the level ended, told whoever is to read it, with the way out of it at the foot. */
 /** In the career nobody leaves anything: the story goes on from it. */
 const GOES_ON = { words: "Go on", line: "quit" };
+/** The morning of level 3 is over, and the road home is still before him (level-three.ts). */
+const onward = (s: Session): boolean => s.meta.scenario === LEVEL_THREE && goesOn(s.clock.world);
 const ending = (s: Session, title: string, lines: string[], buttons = [s.inCareer ? GOES_ON : LEAVE]): string[] => reading(s, { title, lines, buttons, unasked: true });
 
 /** What came of the night that he could not know on board, and how the landing or the pickup was left, for its last page, whichever way he left it. */
@@ -523,7 +527,7 @@ function onEvent(s: Session, e: GameEvent): void {
   }
   // The corvette that ran ahead of her fleet (picket-watch.ts): the fight is not the end of it.
   if (e.type === "Picket" && e.data?.what === "over") {
-    s.pending.push("", ...ending(s, "The day is over", picketReport(s.clock.world), [{ words: "The morning again", line: "again" }, LEAVE]), "", "(The level is over. Again begins the morning afresh; quit leaves it.)");
+    s.pending.push("", ...ending(s, "The day is over", picketReport(s.clock.world), [...(onward(s) ? [{ words: "Go on", line: "go on" }] : []), { words: "The morning again", line: "again" }, LEAVE]), "", onward(s) ? "(Go on, to what you do about it. Again begins the morning afresh; quit leaves it.)" : "(The level is over. Again begins the morning afresh; quit leaves it.)");
     s.dayEnded = true;
     pause(s.clock);
     return;
@@ -3554,9 +3558,16 @@ function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg:
   // No board: the first command's day over (T79). Reports may still be read; nothing else is done.
   if (!world.board) {
     if (AFTER_THE_LEVEL.includes(cmd) && (rest.length === 0 || cmd === "help" || cmd === "?")) return sessionCommand(s, cmd, rest, arg, false)!;
+    // On from it to the road home with the news, where the program can (main.ts, `goOn`).
+    if (onward(s) && /^(go on|on|next|yes)[.!]?$/i.test(text.trim())) {
+      s.quit = true; s.goOn = NEWS_LEVEL;
+      if (s.trace) flushTrace(s.trace);
+      if (s.record) record(s, null);
+      return [];
+    }
     // The corvette's morning offered again (level-3-the-fight.md): the level begun afresh, where the program can (main.ts, `goOn`).
     if (world.picket && /^(again|(play|try) (it|the morning|the level) again|the morning again|yes)[.!]?$/i.test(text.trim())) {
-      s.quit = true; s.goOn = "picket";
+      s.quit = true; s.goOn = s.meta.scenario === LEVEL_THREE ? LEVEL_THREE : "picket";
       if (s.trace) flushTrace(s.trace);
       if (s.record) record(s, null);
       return ["(The morning again, from before sunrise.)"];

@@ -10,6 +10,8 @@ A prototype level. It is not in the level menu, and nothing of it is in your car
 - `npm start the-news -- --hurt` begins it after a worse fight: she has lost her main topgallant mast and her jib-boom, and will neither lie so near the wind nor go so fast.
 - `npm start the-news -- --hermine` begins it with the French corvette *Hermine* taken. The two may be given together.
 
+`npm start level-three` is the whole of it in one game: first the fight with the French corvette at daybreak ([The corvette at daybreak](boarders.md#the-corvette-at-daybreak)), and then this. See "From the fight to the chart" below. What comes next here is the road home begun by itself.
+
 It is the 17th of December 1796, at eleven in the forenoon. You are thirty-five miles west of Ushant. You have seen the Brest fleet at sea, and nobody else has. What you do about it is for you to settle.
 
 ## At the chart
@@ -37,3 +39,14 @@ From the terminal: `carry out passage to plymouth`, or `carry out passage ship 4
 ## How it ends
 
 It ends when you have given in your news yourself at an English port, or when you have sent it and choose to lie at Jersey for orders. You may look for the admiral at sea if you like. Afterwards you read the letters that come, and a newspaper. No score is given. Then you may begin again at the same forenoon.
+
+## From the fight to the chart
+
+In `npm start level-three` the morning is played first. When it is over you read how it came out, and under that there are buttons. In the game: `help level-three`.
+
+- **Go on** takes you to a page that Mr Hext brings you, and then to the chart. It is an hour after the morning ended, and you are where it ended.
+- **Your ship is as the fight left her.** The sails for which there was a spare have been replaced. What else she has lost she goes without, and the hours on the chart are longer for it.
+- **The corvette is with you** if you took her and brought her away. She may have been hurt as well.
+- **The morning again** begins from before sunrise, and is offered once more when everything is over.
+
+There is nothing to go on to if you are taken yourself, or if you let her by and saw nobody else.

@@ -316,8 +316,8 @@ export interface World {
   patrol?: PatrolNight;
   /** The places the captain has marked on his chart (waypoints.ts); none till he marks one. */
   waypoints?: Waypoint[];
-  /** Vessels he has only been told of, by whom, and of what kind ("lugger"): for a passage to be laid off for one at the chart (the-chart-book.md, 4). `closer`: she lies so much nearer the wind than others of her kind (deg). */
-  toldOf?: { id: string; name: string; kind: string; by: string; closer?: number }[];
+  /** Vessels he has only been told of, by whom, and of what kind ("lugger"): for a passage to be laid off for one at the chart (the-chart-book.md, 4). `closer`: she lies so much nearer the wind than others of her kind (deg); `left`: the share of her speed that is left her, if she is hurt aloft. */
+  toldOf?: { id: string; name: string; kind: string; by: string; closer?: number; left?: number }[];
   /** The pilot's channel (channel.ts): its line, its marks and its bar. Its level alone. */
   channel?: Channel;
   /** The rounds of the coast militia at the cove on the pickup's night, on a coast that has been stirred up (cove-rounds.ts). */

@@ -4,9 +4,9 @@
  * is to be laid before him again. The rules are in news.ts, the words in news-words.ts.
  */
 import { wrap, paragraphs } from "../exercise/intro.ts";
-import { afterThePicket, deliver, isOver, newNews, sailOwn, send, type BearerId, type News, type NewsLetter, type PassageOrder, type VesselId } from "../exercise/news.ts";
+import { afterThePicket, deliver, type AfterThePicket, isOver, newNews, sailOwn, send, type BearerId, type News, type NewsLetter, type PassageOrder, type VesselId } from "../exercise/news.ts";
 import { portOf, type PortId, type SailsIn } from "../exercise/news-road.ts";
-import { askedFor, awayWords, bearerAsked, boundAsked, dayWords, clockWords, fromTheWindow, gorey, inPort, letterSays, lieHere, metWith, nobodyHere, numberAsked, passageLog, whatCameOfIt, type Page } from "../exercise/news-words.ts";
+import { askedFor, awayWords, bearerAsked, boundAsked, dayWords, clockWords, fromTheWindow, gorey, inPort, letterSays, lieHere, metWith, nobodyHere, numberAsked, passageLog, theSlate, whatCameOfIt, type Page } from "../exercise/news-words.ts";
 
 export const NEWS_LEVEL = "the-news";
 
@@ -24,12 +24,18 @@ type Stage =
   /** Read one after another; and then, if it is not the end of it, what comes next. */
   | { kind: "pages"; pages: Page[]; at: number; then?: Stage }
   | { kind: "over" };
-export interface NewsFlow { news: News; stage: Stage; /** What was last asked, for a line that is no answer to it. */ most: number }
+export interface NewsFlow { news: News; /** The road home comes after the morning that was played (level-three.ts), and it is the morning that is offered again. */ joined?: true; stage: Stage; /** What was last asked, for a line that is no answer to it. */ most: number }
 
-/** `chart`: the chart is laid before him again. `menu`: it is done with. */
-export interface NewsResult { lines: string[]; then?: { chart: true } | { menu: true } }
+/** `chart`: the chart is laid before him again. `menu`: it is done with. `morning`: the whole of level 3 again, from before sunrise. */
+export interface NewsResult { lines: string[]; then?: { chart: true } | { menu: true } | { morning: true } }
 
 export const openNews = (seed: number, o: { hurt?: boolean; hermine?: boolean } = {}): NewsFlow => ({ news: newNews(seed, afterThePicket(o)), stage: { kind: "chart" }, most: 0 });
+
+/** On from the morning of the fight, by what came of it: Mr Hext's slate, and then the chart. */
+export function onFromTheMorning(seed: number, after: AfterThePicket): { flow: NewsFlow; result: NewsResult } {
+  const flow: NewsFlow = { news: newNews(seed, after), joined: true, stage: { kind: "chart" }, most: 0 };
+  return { flow, result: goOn(flow, { kind: "chart" }, [theSlate(flow.news)]) };
+}
 
 const ON = "(Enter to go on.)";
 /** A page with what he may answer to it, numbered. */
@@ -50,7 +56,8 @@ function open(f: NewsFlow): string[] | null {
     case "number": { const q = numberAsked(n); return asked(f, q, q.choices.map((c) => c.words)); }
     case "bound": { const q = boundAsked(n); return asked(f, q, q.choices.map((c) => c.words)); }
     case "pages": { f.most = 0; return told(st.pages[st.at]!); }
-    case "over": return asked(f, { title: "THE END OF IT", lines: ["You may have the forenoon of the 17th again, and do otherwise."] }, ["Begin again at the chart.", "Leave it."]);
+    case "over": return f.joined ? asked(f, { title: "THE END OF IT", lines: ["You may have the 17th of December again, from before sunrise, and do otherwise."] }, ["Begin again on the morning of the 17th.", "Leave it."])
+      : asked(f, { title: "THE END OF IT", lines: ["You may have the forenoon of the 17th again, and do otherwise."] }, ["Begin again at the chart.", "Leave it."]);
   }
 }
 
@@ -118,6 +125,7 @@ export function newsSaid(f: NewsFlow, line: string): NewsResult {
     }
     case "over": {
       if (k) return { lines: [], then: { menu: true } };
+      if (f.joined) return { lines: [], then: { morning: true } };
       f.news = newNews(f.news.seed, f.news.after);
       return goOn(f, { kind: "chart" });
     }

@@ -269,6 +269,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "must be off the cove to take off your passengers, and whatever you do now, you must do it with that before you.",
     create: (seed?: number) => calledOnDeckLevel(seed ?? 1),
   },
+  // Level 3 as one piece (level-three.ts): the picket's morning, and then the road home. A prototype, started by name, in no menu and no career.
+  "level-three": {
+    title: "Level three: a French corvette at daybreak, and what comes of it (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "Level three: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, twelve leagues west of Ushant, the 17th of December 1796, five past seven in the morning and the sun not up. You have been a night at the rendezvous with letters for an admiral who "
+      + "is not there, and have M. de Kergoat and his soldiers aboard, who are to go to Plymouth. Mr Ashby has sent a man to the masthead to look round as soon as there is anything to be seen.",
+    create: (seed?: number, o?: ScenarioOptions) => picketLevel(seed ?? 1, { ...(o?.soldiers !== undefined ? { soldiers: o.soldiers } : {}), ...(o?.herSoldiers ? { herSoldiers: o.herSoldiers } : {}) }),
+  },
   // The road home with the news of the Brest fleet (level-3-the-news.md): a prototype, started by name, in no menu and no career.
   "the-news": {
     title: "The news: the Brest fleet is at sea, and nobody knows it but you (a prototype)",

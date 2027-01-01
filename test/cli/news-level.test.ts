@@ -37,7 +37,7 @@ describe("the chart on the road home", () => {
 describe("the papers on his table", () => {
   it("have his orders open the first time, and folded after it, with what is new above them", () => {
     const first = writtenOrders(newsLevel(1))!, then = writtenOrders(newsLevel(1, { news: atGorey() }))!;
-    expect(first.parts.map((p) => p.head)).toEqual(["The letters", "The passengers"]);
+    expect(first.parts.map((p) => p.head)).toEqual(["The letters", "The passengers", "The enemy"]);
     expect(then.parts).toEqual([]);
     expect(then.notes!.filter((n) => !n.shut).map((n) => n.head)).toEqual(["At six in the evening on the 18th", "In the island", "What may be ordered"]);
     expect(then.notes!.filter((n) => n.shut).slice(0, 2).map((n) => n.head)).toEqual(["Your orders: the letters", "Your orders: the passengers"]);

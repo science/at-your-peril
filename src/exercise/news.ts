@@ -8,17 +8,35 @@ import { Rng } from "../core/rng.ts";
 import { seedFor } from "../orders/world.ts";
 import { carryOut, toLondon, windAt, type PortId, type Road, type SailsIn } from "./news-road.ts";
 
-/** What came of the fight, handed on to the road home: by the fight's own level, one day. */
+/** A vessel as she is aloft: her sails that are harmed, the lowest spar gone of each mast and what went with it, and the sails shot away from spars that stand. */
+export interface Aloft { sails: Record<string, { lost?: true; holes?: number }>; gone: string[]; away: string[] }
+/** What came of the fight, handed on to the road home: by the fight's own level (src/cli/level-three.ts), or as it is taken to have come out (`afterThePicket`). */
 export interface AfterThePicket {
-  /** Hurt aloft: sails and spars gone. */
-  hurt: boolean;
-  /** The corvette is his; `papers`: her captain's desk with her, which says where the fleet is bound. */
-  hermine: { papers: boolean } | null;
+  /** Hurt aloft: sails and spars gone. Without `aloft`, as a bad fight is taken to leave her. */
+  hurt: boolean; aloft?: Aloft;
+  /** What there was in her well when it was over (feet), if it was more than there should be. */
+  well?: number;
+  /** The corvette is his; `papers`: her captain's desk with her, which says where the fleet is bound. `by`: who has her, with so many men; `left`: the share of her speed that is left her. */
+  hermine: { papers: boolean; by?: string; men?: number; left?: number; aloft?: Aloft } | null;
   /** What Mr Hext counted, and how they were steering. */
   counted: { line: number; course: string };
   killed: number; wounded: number;
-  /** M. de Kergoat's men aboard. */
-  soldiers: number;
+  /** M. de Kergoat's men aboard, those who are alive; and how many of them are hurt, and were killed. */
+  soldiers: number; soldiersHurt?: number; soldiersKilled?: number;
+  /** He is hit himself. */
+  kergoat?: true;
+  /** How the morning came out, where it was played; when (hours, as all here), and where the ship then was. */
+  how?: "away" | "left" | "retaken" | "by"; over?: number; where?: LatLon;
+  /** The morning's wind (deg true), which goes round to the north before he sits down to the chart. */
+  wind?: number;
+  /** The frigate: gone back of herself, or only lost sight of. */
+  frigate?: "back" | "lost";
+  /** Mr Lisle, if he is not to be had: struck down, or a prisoner in the prize with so many men. */
+  lisle?: "hurt" | "taken"; prisoners?: number;
+  /** The captain was struck himself. */
+  captain?: true;
+  /** What was hailed from the masthead of the fleet before it ended: some sail, or the ships of the line told over. */
+  hailed?: "sail" | "counted";
 }
 /** What is taken to have come of it where no fight was played: the plan's own figures for a fight that went well, and for one that did not (ESTIMATES). */
 export const afterThePicket = ({ hurt = false, hermine = false }: { hurt?: boolean; hermine?: boolean } = {}): AfterThePicket =>
@@ -56,7 +74,14 @@ export interface NewsRoad { news: News; order?: PassageOrder; /** He goes on sho
 /** Eleven in the forenoon of the 17th, the frigate out of sight: and where the fight was. */
 export const BEGINS = 11;
 export const FIGHT: LatLon = { lat: 48.45, lon: -6 };
-export const newNews = (seed: number, after: AfterThePicket): News => ({ seed, after, t: BEGINS, at: { kind: "sea", ...FIGHT }, sent: [], came: [], looked: 0 });
+/** So long after the morning is over (h) the deck is fit to be left, and he sits down to the chart. ESTIMATE. */
+const PUT_TO_RIGHTS = 1;
+/** When he first sits down to it. */
+export const beginsAt = (a: AfterThePicket): number => (a.over === undefined ? BEGINS : a.over + PUT_TO_RIGHTS);
+export const newNews = (seed: number, after: AfterThePicket): News => ({ seed, after, t: beginsAt(after), at: { kind: "sea", ...(after.where ?? FIGHT) }, sent: [], came: [], looked: 0 });
+/** So many wounded that the surgeon wants a hospital for them, and some will not wait. Between the eight and the thirty-one of the two fights that the level takes for granted. ESTIMATE. */
+const MANY = 20;
+export const manyHurt = (a: AfterThePicket): boolean => a.wounded + (a.soldiersHurt ?? 0) >= MANY;
 
 /** Sir Edward Pellew's own news of it, as the record has it: at Falmouth late on the 20th; in London on the forenoon of the 22nd, and by the same road at Plymouth on the morning of the 21st (the last an ESTIMATE). */
 export const PELLEW = { london: 5 * 24 + 10, plymouth: 4 * 24 + 8 } as const;
@@ -95,7 +120,7 @@ export function send(n: News, vessel: VesselId, sails: SailsIn, from: LatLon, po
   return { road, news: { ...n, t: left, sent: [...n.sent, { vessel, bearer, letter, port: on ? "plymouth" : ends, left, arrives: road.arrives + (on ? SENT_ON : 0), ...(hasty ? { hasty: true as const } : {}) }] } };
 }
 /** His own letter given in where he lies. */
-export const deliver = (n: News, letter: NewsLetter): News => { const port = portHere(n); return port ? { ...n, own: { port, left: BEGINS, arrives: n.t, letter } } : n; };
+export const deliver = (n: News, letter: NewsLetter): News => { const port = portHere(n); return port ? { ...n, own: { port, left: beginsAt(n.after), arrives: n.t, letter } } : n; };
 /** Whether anything more is for him to do. */
 export const isOver = (n: News): boolean => !!n.own || !!n.stays || (n.at.kind === "sea" && n.t >= SEARCHED_OUT);
 
@@ -134,5 +159,5 @@ export function cameOfIt(n: News): CameOfIt {
   const told = atPlymouth(n), first = told !== null && told < Math.min(up?.at ?? Infinity, byOthers(n)), landed = n.own?.port === "plymouth";
   const carrow: How = first ? "distinguished" : landed || (told !== null && told < byOthers(n)) ? "approved" : "empty";
   const shore = n.came.find((c) => c.at.kind === "port")?.t ?? n.t;
-  return { martial, admiralty, carrow, guessed, london: up, died: n.after.hurt ? Math.max(0, Math.floor((shore - BEGINS) / 24)) : 0, landed };
+  return { martial, admiralty, carrow, guessed, london: up, died: manyHurt(n.after) ? Math.max(0, Math.floor((shore - beginsAt(n.after)) / 24)) : 0, landed };
 }

@@ -6,9 +6,9 @@ import { norm360 } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { toLatLon } from "../core/geo.ts";
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
-import { afterThePicket, BEGINS, isIn, newNews, type AfterThePicket, type News, type PassageOrder } from "../exercise/news.ts";
+import { afterThePicket, beginsAt, isIn, newNews, type AfterThePicket, type News, type PassageOrder } from "../exercise/news.ts";
 import { between, frenchAt, overLand, PORTS, portAt, windAt, type PortId, type SailsIn } from "../exercise/news-road.ts";
-import { clockWords, dayWords, inTheRoad, onTheTable, ORDERS, VESSEL_NAMES } from "../exercise/news-words.ts";
+import { clockWords, dayWords, embarked, inTheRoad, onTheTable, ORDERS, VESSEL_NAMES } from "../exercise/news-words.ts";
 import { plotBrief } from "../orders/chart.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { createOfficers } from "../orders/officers.ts";
@@ -16,6 +16,7 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createWorld, ours, type World } from "../orders/world.ts";
 import { craftOf } from "../present/sailing-frame.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
+import { carryAway } from "../ship/ship.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 
 /** The road at Gorey, and where the privateer lies round at St Helier. */
@@ -40,7 +41,11 @@ export function newsLevel(seed = 1, o: { news?: News; after?: AfterThePicket } =
     weatherliness: estimateWeatherliness(ALBATROSS, ALBATROSS.sailLadder[0]!, wind.kn), origin: lies(n), t: (n.t + CLOCK) * 3600, epoch: Date.UTC(1796, 11, 16, 8, 0),
   });
   const me = ours(world);
-  if (n.after.hurt) {
+  const { aloft } = n.after;
+  if (aloft) {
+    for (const id of aloft.gone) carryAway(me.ship, ALBATROSS, id);
+    for (const [id, x] of Object.entries(aloft.sails)) Object.assign(me.ship.sails[id]!, x);
+  } else if (n.after.hurt) {
     for (const id of SHOT_AWAY) me.ship.sails[id]!.lost = true;
     for (const [id, holes] of Object.entries(SHOT_THROUGH)) me.ship.sails[id]!.holes = holes;
   }
@@ -48,7 +53,7 @@ export function newsLevel(seed = 1, o: { news?: News; after?: AfterThePicket } =
   world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(french ? { french } : {}) }));
   world.cabin = { at: "below", moving: null, log: { t: world.t, kn: ashore ? 0 : 3 }, wind: { t: world.t, from: wind.from, kn: wind.kn, force: beaufortForce(wind.kn) } };
   world.toldOf = [
-    ...(n.after.hermine && !n.sent.some((s) => s.vessel === "hermine") ? [{ id: "hermine", name: VESSEL_NAMES.hermine, kind: "brig-corvette", by: "Mr Penhallow" }] : []),
+    ...(n.after.hermine && !n.sent.some((s) => s.vessel === "hermine") ? [{ id: "hermine", name: VESSEL_NAMES.hermine, kind: "brig-corvette", by: "Mr Penhallow", ...(n.after.hermine.left !== undefined ? { left: n.after.hermine.left } : {}) }] : []),
     ...(n.at.kind === "port" && n.at.port === "jersey" ? [
       ...(isIn(n, "aristocrat") ? [{ id: "aristocrat", name: VESSEL_NAMES.aristocrat, kind: "lugger", by: "her master" }] : []),
       ...(isIn(n, "mail") ? [{ id: "mail", name: "the Weymouth packet", kind: "mail cutter", by: "Mr Penhallow", closer: CUTTER_CLOSER }] : []),
@@ -56,7 +61,7 @@ export function newsLevel(seed = 1, o: { news?: News; after?: AfterThePicket } =
     ] : []),
   ];
   world.aims = ["Let those know of the Brest fleet who can do something about it", "See M. de Kergoat and his men landed"];
-  const table = onTheTable(n), orders = ORDERS.lines(n.after.soldiers), again = n.t > BEGINS, now = { head: `At ${clockWords(n.t)} on ${dayWords(n.t)}`, text: ashore ? "You are aboard again in the road at Gorey, with the chart before you." : "You have the chart before you again, and Mr Ashby has the deck." };
+  const table = onTheTable(n), orders = ORDERS.lines(embarked(n)), again = n.came.length + n.sent.length > 0 || n.t > beginsAt(n.after) + 0.01, now = { head: `At ${clockWords(n.t)} on ${dayWords(n.t)}`, text: ashore ? "You are aboard again in the road at Gorey, with the chart before you." : "You have the chart before you again, and Mr Ashby has the deck." };
   world.levelOrders = {
     id: "the-news", from: ORDERS.from, heads: again ? [] : ORDERS.heads, lines: again ? [] : orders,
     notes: [

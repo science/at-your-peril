@@ -79,7 +79,7 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    fire, the first lieutenant's word of it, and "how are the people?".
 35. [Command reference](commands.md): the in-game help, every topic, word for word.
 36. [Boarding a ship that still fights](boarders.md): a prototype level, a French brig fast alongside, and when to send your people over.
-37. [The road home with the news](the-news.md): a prototype level, the Brest fleet at sea, and how to carry the news of it.
+37. [The road home with the news](the-news.md): a prototype level, the Brest fleet at sea, and how to carry the news of it; and `level-three`, the fight before it and the road home in one game.
 
 ## The shortest possible start
 

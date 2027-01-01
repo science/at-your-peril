@@ -7,7 +7,7 @@ import { norm180, norm360 } from "../core/angles.ts";
 import { rangeTo, relativeBearing } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { GUNS_AT } from "./boarding-guns.ts";
-import { LEADS, wholeCost, type Cost } from "./boarding.ts";
+import { LEADS, partyLost, wholeCost, type Band, type Cost } from "./boarding.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { prizeCrewFor } from "./boats.ts";
 import { captainOf } from "./captain.ts";
@@ -22,15 +22,17 @@ import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 export type PicketEnd = "away" | "left" | "retaken" | "by" | "taken";
 export interface PicketWatch {
   /** What has been said, and when. */
-  told: Partial<Record<"counsel" | "signal" | "by" | "friend" | "answers" | "two" | "ours" | "back" | "leaving", number>>;
+  told: Partial<Record<"counsel" | "signal" | "by" | "friend" | "answers" | "two" | "ours" | "back" | "leaving" | "fleet" | "line", number>>;
   next: number;
   /** The fight, once it is settled: how, what it cost, how long it took; and whether the ships were fast, so that our people were in her. */
-  fought?: { how: "carried" | "struck" | "parted" | "lost"; cost: Cost; minutes: number; fast: boolean; t: number };
+  fought?: { how: "carried" | "struck" | "parted" | "lost"; cost: Cost; minutes: number; fast: boolean; t: number; /** Officers of ours struck down at the head of their people in her: no prize is given to one of them. */ fell?: string[] };
   /** Our people go through her and take her over: when they have. */
   possess?: number;
   taken?: number;
   /** How many of our people are in her. */
   men?: number;
+  /** And who has her. */
+  officer?: string;
   /** The frigate has her, and not only her own people. */
   theirs?: boolean;
   /** Since when the frigate has been out of sight of us and the prize, and they of her. */
@@ -41,6 +43,14 @@ export interface PicketWatch {
 }
 
 const LOOK_S = 10;
+/**
+ * The fleet that she was the lookout of, hailed from the masthead in the fight (the user, 2026-12-31): a sail, and then three-masted ships of the line and how many. So long after she
+ * is first brought to action (s), and not before the frigate has her signal: of twenty fights the half were settled in thirty-five minutes at the guns, or in twenty-seven by boarding,
+ * and after any of them there are twenty-five at the least before we are away with her, so that whoever goes on from here has heard both. Words alone: the ships are not in the
+ * world, nothing is drawn by chance, and nobody's play is changed by it. That they come in sight then, and are seven, is ours (mission-3-plan.md, "Where it happens").
+ */
+const HAILED_S = 900, COUNTED_S = 1500;
+export const OF_THE_LINE = 7;
 /** People over there already, she is ours so long after she strikes (s): her arms taken from her and somebody at the wheel. And so many are left in her. ESTIMATES. */
 const SECURED_S = 300, PRIZE_MEN = 20;
 /** From here the two may come to close quarters (m): well inside the distance at which an open-sea fight is given up (boarding-guns.ts). */
@@ -52,6 +62,8 @@ const GONE = 2.5 * NAUTICAL_MILE, OUT_OF_SIGHT_S = 1200;
 /** Her flags are made out at this from our deck with a glass (m). ESTIMATE, as in signals.ts for a large flag. */
 const FLAGS = 4 * NAUTICAL_MILE;
 
+/** Who takes her over: Mr Lisle, unless he was struck down in her. */
+const prizeOfficer = (w: PicketWatch): string => (w.fought?.fell?.includes(LEADS.first) ? "a master's mate" : LEADS.first);
 const shipOf = (w: World, id: string): Vessel | undefined => w.ships.find((v) => v.id === id);
 const inSight = (w: World, v: Vessel): boolean => { const k = knownOf(ours(w), v.id); return !!k && (k.deck || k.masthead); };
 /** The course to be rid of the frigate by: away from her and toward home, as near as two brigs can lie to the wind, and never closer to it (deg true). */
@@ -81,7 +93,8 @@ export function watchPicket(world: World, p: Picket): GameEvent[] {
   if (b?.ended?.how === "parted" && b.ended.t < world.t) delete world.handToHand;
   // The fight settled: what it cost is kept, and the two are ordinary ships again. Put by a step late, for the words that tell of it read it.
   else if (b?.ended && b.ended.t < world.t) {
-    w.fought = { how: b.ended.how, cost: wholeCost(world, b), minutes: Math.max(1, Math.round((b.ended.t - (p.action ?? b.ended.t)) / 60)), fast: b.guns === undefined && gapBetween(me, her) < GUNS_AT, t: world.t };
+    const down = { ...b.open?.down, ...partyLost(b).leaders }, fell = (Object.keys(down) as Band[]).map((k) => LEADS[k]);
+    w.fought = { how: b.ended.how, cost: wholeCost(world, b), minutes: Math.max(1, Math.round((b.ended.t - (p.action ?? b.ended.t)) / 60)), fast: b.guns === undefined && gapBetween(me, her) < GUNS_AT, t: world.t, ...(fell.length ? { fell } : {}) };
     delete world.handToHand;
     if (b.ended.how === "carried" || b.ended.how === "struck") {
       rulingsOf(her).beaten ??= { t: world.t, why: "men" };
@@ -95,7 +108,7 @@ export function watchPicket(world: World, p: Picket): GameEvent[] {
     delete w.possess; w.men = PRIZE_MEN;
     // The lashings and grapnels are let go, and she is pushed clear.
     if (world.holds) { world.holds.list = []; world.holds.work = []; }
-    out.push({ t: world.t, type: "PrizeBoarded", significance: 0, data: { vessel: her.id, men: PRIZE_MEN, officer: LEADS.first, fromShip: true } });
+    out.push({ t: world.t, type: "PrizeBoarded", significance: 0, data: { vessel: her.id, men: PRIZE_MEN, officer: prizeOfficer(w), fromShip: true } });
   }
   if (world.t + 1e-9 < w.next) return out;
   w.next = world.t + LOOK_S;
@@ -115,8 +128,13 @@ export function watchPicket(world: World, p: Picket): GameEvent[] {
     else if (off < 5 * NAUTICAL_MILE && once("answers")) tell("master", 3, { what: "friend-near", ...at(friend), mins, hers, stop: true });
     else if (off < 2 * NAUTICAL_MILE && once("two")) tell("master", 3, { what: "friend-up", ...at(friend), mins, hers, stop: true });
   }
+  if (p.action !== undefined && p.friend.from !== undefined) {
+    const since = world.t - p.action, frigate = friend && inSight(world, friend) && p.friend.mood !== "back" ? { mins: minutesOff(world, friend) } : {};
+    if (since > HAILED_S && once("fleet")) tell("lookout", 3, { what: "fleet", past: "mins" in frigate, stop: true });
+    else if (since > COUNTED_S && once("line")) { tell("lookout", 3, { what: "line", aloft: "Mr Hext", count: OF_THE_LINE, stop: true }); tell("master", 2, { what: "line-off", ...frigate }); }
+  }
   if (cv?.state === "taken") {
-    if (w.taken === undefined) { w.taken = world.t; w.men ??= prizeCrewFor(her.cls); }
+    if (w.taken === undefined) { w.taken = world.t; w.men ??= prizeCrewFor(her.cls); w.officer = prizeOfficer(w); }
     if (world.t - w.taken >= 30 && once("ours")) tell("first-lieutenant", 3, { what: "ours", wind: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed), friend: friend && inSight(world, friend) ? at(friend) : null, stop: true });
     // Away with her: the frigate has gone back, or has been out of sight of both for so long.
     const hid = friend ? [me, her].every((x) => { const k = knownOf(friend, x.id); return !k || (!k.deck && !k.masthead); }) : true;

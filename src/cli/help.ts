@@ -1438,6 +1438,25 @@ ${more("boarders.md")}`,
     examples: { orders: [], replies: [], commands: [] },
   },
   {
+    id: "level-three", title: "Level three, from the fight to the news", aliases: ["level 3", "level three", "go on"],
+    summary: "a prototype: the corvette at daybreak, and then the road home, in one game",
+    guide: "the-news.md",
+    body: `LEVEL THREE
+npm start level-three                     a prototype, started by name, in no menu and no career
+npm start level-three -- --soldiers 0     the same with no soldiers aboard (fifty, unless you say)
+The morning is that of "help picket", and what follows it is that of "help the-news", in one game.
+When the morning is over you read how it came out. Then:
+
+  Go on                     to what you do about it: a page, and then the chart. Your ship is as the
+                            fight has left her, and where it has left her
+  The morning again         from before sunrise
+  Leave the level
+
+There is nothing to go on to if you are taken, or if you let her by and saw nobody else.
+${more("the-news.md")}`,
+    examples: { orders: [], replies: [], commands: [] },
+  },
+  {
     id: "the-news", title: "The road home with the news", aliases: ["news", "carry out", "carry it out", "carry out a passage", "send a letter", "ashore"],
     summary: "a prototype: the Brest fleet is at sea, only you know it, and you are at the chart",
     guide: "the-news.md",

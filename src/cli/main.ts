@@ -32,7 +32,8 @@ import { wrap } from "../exercise/intro.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
 import { playersChoice, playersMenu } from "./players.ts";
-import { carriedOut, NEWS_LEVEL, newsSaid, onShore, openNews, type NewsFlow, type NewsResult } from "./news-flow.ts";
+import { afterTheMorning, LEVEL_THREE } from "./level-three.ts";
+import { carriedOut, NEWS_LEVEL, newsSaid, onFromTheMorning, onShore, openNews, type NewsFlow, type NewsResult } from "./news-flow.ts";
 import { sailsOf } from "./news-level.ts";
 import { roundsFor } from "./landing-level.ts";
 import { startLevel } from "./game.ts";
@@ -271,6 +272,7 @@ async function main(argv: string[]): Promise<void> {
   /** What the road home hands back: its paper, and the chart laid before him again, or the menu. */
   const along = async (r: NewsResult): Promise<void> => {
     if (r.then && "menu" in r.then) { news = null; showMenu([...r.lines, ""]); return; }
+    if (r.then && "morning" in r.then) { news = null; if (!(await go(LEVEL_THREE))) showMenu(); return; }
     if (r.then) { if (r.lines.length) print(r.lines); if (!(await begin(NEWS_LEVEL))) { news = null; showMenu(); } return; }
     rl.setPrompt("> ");
     print(r.lines);
@@ -399,6 +401,13 @@ async function main(argv: string[]): Promise<void> {
       if (news && road?.order) { day?.done(); viz?.use(null); await along(carriedOut(news, road.order, sailsOf(session.clock.world, road.order.craft))); return; }
       if (news && road?.ashore) { day?.done(); viz?.use(null); await along(onShore(news)); return; }
       news = null;
+      // On from the morning of level 3 to the road home with the news, by what came of it (level-three.ts).
+      if (on === NEWS_LEVEL && session.clock.world.picket) {
+        day?.done(); viz?.use(null);
+        const next = onFromTheMorning(session.meta.seed ?? 1, afterTheMorning(session.clock.world));
+        news = next.flow; await along(next.result);
+        return;
+      }
       // On from a lesson or a trial to where he asked to go (learning.ts): another lesson, the same again, or his command.
       if (on !== undefined) { day?.done(); for (const l of out) console.log(l); viz?.use(null); if (!on || !(await go(on))) showMenu(); return; }
       const ended = session.readings.find((x) => x.unasked); // told as he quit, and not before

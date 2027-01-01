@@ -121,5 +121,6 @@ It ends when one side has the other's deck, when one of you strikes, or, after y
 - **To stop her,** `make all plain sail, then intercept the strange sail` (or `the brig`, once she is made out to be one). She is as fast as you are, so be across her road and turning onto her own course as she comes up with you. If you lie still and wait, she goes round you.
 - **She makes a signal and fires guns with no ball.** You can't stop that. Somebody may come of it, and you will be told from the masthead when there is a sail.
 - **When she strikes she is not yours yet.** If the ships are fast together, your people go through her in about five minutes. If they are not, `send the cutter to take possession of her`, and stay by her while it is done.
+- **Listen for the masthead in the fight.** What is hailed from there to the southward is worth knowing afterwards.
 - **You will be told of whoever is coming:** what is seen of her, how far off, and when she would be up with you. What you do about it is yours to settle.
 - **Then be gone.** `Signal her to follow us`. Given while the two ships are still fast, she does it as soon as she is cast off. If you run off and leave her she will be taken back, and your people with her.

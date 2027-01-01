@@ -5,12 +5,14 @@
  * Two rules of the user's hold over all of it. Nobody suggests Jersey, or Portsmouth, or a faster vessel: such things are only told where they would be told in any case.
  * And no score is shown.
  */
-import { compassWords } from "../core/angles.ts";
+import { compassName, compassWords, norm180 } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { numberWords } from "../core/words.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { between, portOf, type Blow, type PortId, type Road } from "./news-road.ts";
-import { atPlymouth, cameOfIt, london, PELLEW, type BearerId, type News, type NewsLetter, type Sent, type VesselId } from "./news.ts";
+import { wellDepth } from "../orders/water.ts";
+import { sectionName } from "../ship/ship.ts";
+import { atPlymouth, cameOfIt, london, manyHurt, PELLEW, type Aloft, type BearerId, type News, type NewsLetter, type Sent, type VesselId } from "./news.ts";
 
 export interface Page { title: string; lines: string[] }
 export interface Note { head: string; text: string; shut?: true }
@@ -30,28 +32,84 @@ export function clockWords(t: number): string {
 export const whenWords = (t: number): string => `${clockWords(t)}${/noon$|midnight/.test(clockWords(t)) && !clockWords(t).includes(" ") ? " on" : " of"} ${dayWords(t)}`;
 const windWords = (w: Blow): string => `a ${beaufortName(beaufortForce(w.kn))} from the ${compassWords(w.from)}`;
 
-/** The captain's orders, as they still stand. */
+/** The captain's orders, for the whole of level 3: the morning of the fight and the road home (picket-level.ts, news-level.ts). */
 export const ORDERS = {
   from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
-  heads: ["The letters", "The passengers"],
+  heads: ["The letters", "The passengers", "The enemy"],
   lines: (soldiers: number): string[] => [
     "You are to proceed with the letters that you will receive herewith to the rendezvous of Vice-Admiral Colpoys, which is eight leagues to the westward of Ushant, and to deliver them into his own hands. If when you have been there a night you have seen nothing of him, you are not to look for him any longer.",
-    `You are then to make the best of your way to Plymouth, and to land there M. de Kergoat and the ${numberWords(soldiers)} men of his that you carry, who are promised to another service and are waited for; and you will there report yourself to Vice-Admiral Sir Edmund Carrow, under whose orders you remain. Hereof you are not to fail, as you will answer the contrary at your peril.`,
+    `You are then to make the best of your way to Plymouth, and to land there M. de Kergoat and ${soldiers ? `the ${numberWords(soldiers)} men of his that you carry, who` : "the officers that you carry with him, who"} are promised to another service and are waited for; and you will there report yourself to Vice-Admiral Sir Edmund Carrow, under whose orders you remain.`,
+    "If you should fall in with any of the enemy's ships that you have force enough to master, you will do by her what a King's officer ought. But you are to remember whom you have on board, and what is done with them if they are taken. Hereof you are not to fail, as you will answer the contrary at your peril.",
   ],
 };
+/** How many of M. de Kergoat's men came aboard at Jersey. */
+export const embarked = (n: News): number => n.after.soldiers + (n.after.soldiersKilled ?? 0);
+
+const listed = (xs: readonly string[]): string => xs.join(", ").replace(/, ([^,]*)$/, " and $1");
+const sailName = (id: string): string => `the ${id.replace(/-/g, " ")}`;
+/** So much of a sail shot into holes is worth the telling. */
+const HOLED = 0.05;
+/** What a ship wants aloft, in sentences; none, if there is nothing to speak of. */
+function aloftWords(a: Aloft): string[] {
+  const out: string[] = [], holed = Object.entries(a.sails).filter(([, s]) => !s.lost && (s.holes ?? 0) > HOLED).map(([id]) => sailName(id)), many = a.gone.length > 1;
+  if (a.gone.length) out.push(`${cap(listed(a.gone.map((id) => `the ${sectionName(id)}`)))} ${many ? "are" : "is"} gone, with all that ${many ? "they" : "it"} carried.`);
+  if (a.away.length) out.push(`${cap(listed(a.away.map(sailName)))} ${a.away.length > 1 ? "have" : "has"} been shot away, and there is no spare that will serve.`);
+  if (holed.length) out.push(holed.length > 4 ? "A good many of her sails have been shot through." : `${cap(listed(holed))} ${holed.length > 1 ? "have" : "has"} been shot through.`);
+  return out;
+}
+const dotted = (deg: number): string => `${[...compassName(Math.round(deg / 22.5) * 22.5)].join(".").toUpperCase()}.`;
+
+/** What was seen of the frigate at the last, by how the morning came out. */
+function frigateWords(n: News): string {
+  const { how, frigate } = n.after;
+  if (how === undefined) return "The French frigate was last seen at nine, hull down to the southward, and the masthead has had nothing to report of her since.";
+  if (how === "left" || how === "retaken") return "The French frigate has the Hermine to put to rights, and when you last saw the two of them they were standing away to the southward together.";
+  if (how === "by") return "The brig has gone to her friends, and the French frigate has not thought you worth following.";
+  return frigate === "back" ? "The French frigate has gone back to the southward, and the masthead has had nothing to report of her since." : "The French frigate has been out of sight of the masthead this hour and more.";
+}
+/** The morning's wind, if it was another than he has now. */
+function windShifted(n: News): string {
+  const w = n.after.wind;
+  return w === undefined || Math.abs(norm180(w)) < 12 ? "" : ` The wind was at ${compassWords(Math.round(w / 22.5) * 22.5)} when the sun rose, and has gone round since to the north, where Mr Penhallow thinks that it will stay.`;
+}
+
+/**
+ * The hour between the fight and the chart: what Mr Hext has on his slate. He has hailed the deck already with most of it, if the fight was long enough for that (picket-watch.ts);
+ * if not, the hail comes now.
+ */
+export function theSlate(n: News): Page {
+  const { counted, hailed, captain } = n.after, line = numberWords(counted.line);
+  return { title: "MR HEXT'S SLATE", lines: [
+    hailed === "sail" ? `Mr Hext took a glass up to the crosstrees as soon as those sails were hailed to the southward. When there is nobody left within gunshot he comes down by a backstay, with his slate hung round his neck on a piece of spunyarn.`
+      : hailed ? `When there is nobody left within gunshot Mr Hext comes down from the crosstrees by a backstay, with his slate hung round his neck on a piece of spunyarn, and brings it to you ${captain ? "where you lie" : "before he has got his breath"}.`
+      : `You are hardly clear when the masthead hails that there is another sail to the southward, and then that there are more than can be told over from there by a man without a glass. Mr Hext takes one up to the crosstrees, and is half an hour there, and comes down by a backstay with his slate hung round his neck on a piece of spunyarn.`,
+    `There are ${line} strokes on it in a row, which are ships of the line, every one of them with two decks, and round about them a number of smaller strokes, of which some have been rubbed out and put in again because the frigates would not keep still. An arrow under the whole of it points ${counted.course}. He tells you that they were under easy sail, and did not seem to him to be in any hurry.`,
+    `It is the Brest fleet, or a good half of it, which Admiral Colpoys was sent here to keep in, and it is at sea with nobody to follow it. Mr Ashby looks at the slate for some time, and asks if he may have it copied into the log.`,
+    ...(captain ? ["Mr Rennie has taken a piece of the hammock rail out of your shoulder. He lets you get up, on your promise that you will do no more than sit at a table."] : []),
+  ] };
+}
 
 /** What lies on his table as it begins: the first three open, and the rest to be taken up. */
 export function onTheTable(n: News): Note[] {
-  const { hurt, hermine, counted, killed, wounded, soldiers } = n.after;
+  const { hurt, aloft, hermine, counted, killed, wounded, soldiers, soldiersHurt = 0, soldiersKilled = 0, how } = n.after, sent = n.sent.some((s) => s.vessel === "hermine");
+  const wants = aloft ? aloftWords(aloft) : [], dead = killed ? `${cap(numberWords(killed))} ${killed > 1 ? "men are" : "man is"} dead` : "Nobody has been killed";
+  const his = soldiersKilled || soldiersHurt ? `M. de Kergoat has lost ${soldiersKilled ? `${numberWords(soldiersKilled)} of his men killed` : "none of his men"}${soldiersHurt ? `, and has ${numberWords(soldiersHurt)} hurt, who lie beside yours` : ""}.` : soldiers ? `M. de Kergoat and his ${numberWords(soldiers)} are where they were, and have been sick.` : "M. de Kergoat has been sick.";
+  const bill = `${dead}, and Mr Rennie has ${wounded ? numberWords(wounded) : "nobody"} in the cockpit${!wounded ? "" : manyHurt(n.after) ? ", and does not like the look of some of them" : wounded > 1 ? ", all of whom he expects to keep" : ", whom he expects to keep"}.`;
+  const { well } = n.after, pumped = well ? ` There were ${wellDepth(well)} in the well when it was over. The carpenter has plugged every hole since that he can come at, and the pumps have not stopped for this hour, and are gaining on it.` : "";
+  const hers = hermine?.aloft && hermine.left !== undefined && hermine.left < 0.95 ? aloftWords(hermine.aloft) : [];
   return [
-    { head: "At eleven in the forenoon", text: `It is Saturday, the 17th of December 1796. The French frigate was last seen at nine, hull down to the southward, and the masthead has had nothing to report of her since. You have given the deck to Mr Ashby and come below to the chart, for you know where the Brest fleet is, and as far as you can tell nobody else in the King's service does.` },
+    { head: `At ${clockWords(n.t)}`, text: `It is Saturday, the 17th of December 1796. ${frigateWords(n)}${windShifted(n)} You have given the deck to Mr Ashby and come below to the chart, for you know where the Brest fleet is, and as far as you can tell nobody else in the King's service does.` },
     { head: "What was seen of the fleet", text: `Mr Hext counted them from the main topmast crosstrees, and has them on his slate: ${numberWords(counted.line)} of the line in sight together, every one of them with two decks, and frigates and smaller vessels about them that would not keep still to be counted. They were steering ${counted.course} under easy sail. ${hermine?.papers ? "" : "Where they are bound nobody aboard can tell you."}`.trim() },
-    { head: "The ship", text: hurt
-      ? `The main topgallant mast is gone, with all that was above it, and the jib-boom with it, so that there is no jib to set. The topsails and the fore course have been shot through in a good many places. Mr Penhallow says that she will neither lie so near the wind as she did nor go so fast, and that he would not answer for more. ${cap(numberWords(killed))} men are dead. Mr Rennie has ${numberWords(wounded)} in the cockpit, and does not like the look of some of them.`
-      : `She had some rigging cut up, which Mr Coombe has knotted, and she will carry whatever you like to set. ${cap(numberWords(killed))} men are dead, and Mr Rennie has ${numberWords(wounded)} in the cockpit, all of whom he expects to keep. M. de Kergoat and his ${numberWords(soldiers)} are where they were, and have been sick.` },
-    ...(hermine && !n.sent.some((s) => s.vessel === "hermine") ? [{ head: "The Hermine", text: `Mr Lisle has her, with twenty-five of your people, and she keeps within hail. Most of your shot went into her hull, and her masts and sails are very little hurt. Mr Penhallow has watched her all the forenoon, and says that she lies as near the wind as we ever did, and no nearer, and that she makes no more fuss about it.` }] : []),
-    ...(hermine?.papers ? [{ head: "From her captain's desk", shut: true as const, text: `He had orders to look into the Channel for the English squadron as far as the Casquets, and to be twelve leagues to the westward of Ushant at daybreak on the 27th Frimaire, which is the 17th of December, there to join. With them was a sealed cover, to be opened if he should lose the fleet, and you have opened it. It names a headland, where he is to cruise for five days. The headland is Mizen Head, and Mr Penhallow, who had to turn over a good many charts to find it, has put his finger on the south-west corner of Ireland.` }] : []),
-    { head: "Mr Penhallow's log", shut: true, text: `"Wednesday the 14th, Gorey road. Wind N.E., fresh. At ten the Weymouth packet, cutter, weighed and stood out past us close-hauled. By the compass she lay a point and a half nearer the wind than we can. Out of sight within the hour. Received on board fifty soldiers. Thursday the 15th. Wind E. Weighed at daylight. Friday the 16th. Wind E. At noon at the rendezvous. Saw no ship. Lay to for the night. Saturday the 17th. Wind N., having shifted in the middle watch. Saw a strange sail at daylight."` },
+    { head: "The ship", text: wants.length
+      ? `${wants.join(" ")} Mr Coombe has bent what he had and knotted the rest, and Mr Penhallow says that she will neither lie so near the wind as she did nor go so fast.${pumped} ${bill} ${his}`
+      : hurt && !aloft
+      ? `The main topgallant mast is gone, with all that was above it, and the jib-boom with it, so that there is no jib to set. The topsails and the fore course have been shot through in a good many places. Mr Penhallow says that she will neither lie so near the wind as she did nor go so fast, and that he would not answer for more. ${bill}`
+      : `She had some rigging cut up, which Mr Coombe has knotted, and she will carry whatever you like to set.${pumped} ${bill} ${his}` },
+    ...(hermine && !sent ? [{ head: "The Hermine", text: `${cap(hermine.by ?? "Mr Lisle")} has her, with ${numberWords(hermine.men ?? 25)} of your people, and she keeps within hail. ${hers.length
+      ? `${hers.join(" ")} Mr Penhallow has watched her since she was taken, and says that she neither lies so near the wind nor goes so fast as a whole ship of her kind, and has not the hands to put it right.`
+      : "Most of your shot went into her hull, and her masts and sails are very little hurt. Mr Penhallow has watched her since she was taken, and says that she lies as near the wind as we ever did, and no nearer, and that she makes no more fuss about it."}` }] : []),
+    ...(hermine?.papers ? [{ head: "From her captain's desk", shut: true as const, text: `He had orders to look into the Channel for the English squadron as far as the Casquets, and to be twelve leagues to the westward of Ushant at daybreak on the 27th Frimaire, which is the 17th of December, there to join. With them was a sealed cover, to be opened if he should lose the fleet, and you have opened it. It names a headland, where he is to cruise for five days. The headland is Mizen Head, and Mr Penhallow, who had to turn over a good many charts to find it, has put his finger on the southwest corner of Ireland.` }] : []),
+    { head: "Mr Penhallow's log", shut: true, text: `"Wednesday the 14th, Gorey road. Wind N.E., fresh. At ten the Weymouth packet, cutter, weighed and stood out past us close-hauled. By the compass she lay a point and a half nearer the wind than we can. Out of sight within the hour. Received on board ${embarked(n) ? `${numberWords(embarked(n))} soldiers` : "M. de Kergoat and his officers"}. Thursday the 15th. Wind E. Weighed at daylight. Friday the 16th. Wind E. At noon at the rendezvous. Saw no ship. Lay to until midnight, and then stood to the westward under easy sail. Saturday the 17th. Wind ${dotted(n.after.wind ?? 0)}, having shifted in the middle watch. Saw a strange sail before sunrise."` },
     { head: "A newspaper", shut: true, text: `It was printed at Weymouth ten days ago, came over in the packet, and has been through the gunroom. Lord Bridport lies at Spithead with the ships of the Channel fleet, and has given a dinner. The new line of telegraphs between the Admiralty and the hill above Portsmouth is now at work, and on a clear day last week a question was sent down and the answer had again in less than a quarter of an hour, which the writer supposes will be the ruin of a great many post-horses. The Postmasters General give notice that the mails for the Islands are made up for the packet that leaves Weymouth every Saturday. A lady in Dorchester has lost a spaniel.` },
     { head: "A note of Captain d'Auvergne's", shut: true, text: `It came off with the letters on Wednesday. "You must forgive the haste of this. My last to Sir Edmund went over on Sunday night in the Aristocrat, with the wind as foul as it could be, and he had it before his dinner on Tuesday, and has answered it already. I wish that all my correspondents were so prompt, or so short. Keep M. de Kergoat from the cutlasses if you can."` },
   ];
@@ -109,7 +167,7 @@ export function gorey(n: News, first: boolean): Page {
   return { title: "GOREY", lines: first ? [
     `You bring up in the road at Gorey at ${whenWords(n.t)}, and are pulled on shore to Captain d'Auvergne, ${night ? "who comes down to you with his coat over his nightshirt and a candle in his hand" : "who has been told that it is you, and has wondered why"}. He takes you to the room over the gate, shuts the door himself, and reads Mr Hext's figures standing up.`,
     `"I have been telling them since October that they would come out," he says, "and I find that I did not believe it. I have nothing here to send against a single one of these. You are Sir Edmund's officer, Captain, and not mine, and I shall not tell you your business."`,
-    `M. de Kergoat, who has come on shore in the same boat, asks whether his men are to get down. ${n.after.hurt ? "Mr Rennie has asked already for the hospital, and has taken four of his people up to it in blankets." : ""}`.trim(),
+    `M. de Kergoat, who has come on shore in the same boat, asks whether his men are to get down. ${manyHurt(n.after) ? "Mr Rennie has asked already for the hospital, and has taken four of his people up to it in blankets." : ""}`.trim(),
   ] : [`Captain d'Auvergne has a fire in the room over the gate, and has not gone ${night ? "back to bed" : "out"}. It is ${clockWords(n.t)}.${n.sent.some((s) => s.hasty) ? " He has written his own letter all the same, and has it on the table before him with nobody to give it to." : ""}`] };
 }
 /** What can be seen from his window, and what he says of it when he is asked whose they are. */
@@ -144,7 +202,7 @@ export const VESSEL_NAMES: Readonly<Record<VesselId, string>> = { aristocrat: "t
 /** Whom he sends. */
 export function bearerAsked(n: News, v: VesselId): { title: string; lines: string[]; choices: { words: string; bearer: BearerId }[] } {
   // Mr Lisle has the prize, while she is with us.
-  const inHer = !!n.after.hermine && v !== "hermine" && !n.sent.some((s) => s.vessel === "hermine"), gone = (b: BearerId) => (b === "lisle" && inHer) || n.sent.some((s) => s.bearer === b);
+  const hers = n.after.hermine, inHer = !!hers && (hers.by ?? "Mr Lisle") === "Mr Lisle" && v !== "hermine" && !n.sent.some((s) => s.vessel === "hermine"), gone = (b: BearerId) => (b === "lisle" && (inHer || n.after.lisle !== undefined)) || n.sent.some((s) => s.bearer === b);
   const all: { words: string; bearer: BearerId }[] = [
     { words: "Mr Ashby, who is the surest of them, and whom you can worst spare.", bearer: "ashby" },
     { words: v === "hermine" ? "Mr Lisle, who has her already, and would like nothing better." : "Mr Lisle, who has asked for it twice since he heard of it.", bearer: "lisle" },
@@ -230,11 +288,11 @@ function carrow(n: News): Page {
 }
 
 function hisPeople(n: News): Page {
-  const c = cameOfIt(n), { hurt } = n.after, lost = c.died ? `${cap(numberWords(c.died))} more of the wounded died before there was a bed on shore to put them in. Mr Rennie gives you the name${c.died > 1 ? "s" : ""}, and says that he can't tell whether he would have kept ${c.died > 1 ? "them" : "him"}, and that he has been asking himself.` : `Mr Rennie has kept every one of those who were alive when you came below on the 17th, and has told you so twice, which for him is boasting.`;
+  const c = cameOfIt(n), { hurt, how, kergoat, lisle, prisoners } = n.after, lost = c.died ? `${cap(numberWords(c.died))} more of the wounded died before there was a bed on shore to put them in. Mr Rennie gives you the name${c.died > 1 ? "s" : ""}, and says that he can't tell whether he would have kept ${c.died > 1 ? "them" : "him"}, and that he has been asking himself.` : `Mr Rennie has kept every one of those who were alive when you sat down to the chart on the 17th, and has told you so twice, which for him is boasting.`;
   return { title: "ABOARD THE PELICAN", lines: [
     lost,
-    `${n.sent.some((s) => s.bearer === "ashby") ? "Mr Ashby's chest has gone, and Mr Lisle has his cabin, and has hit his head on the same beam that he did." : "Mr Ashby has the decks as they should be, and has asked whether the topgallant masts are to be painted."} ${n.sent.some((s) => s.bearer === "hext") ? "Mr Hext is back, and has to be asked not to wear the gloves." : "Mr Hext has not rubbed out his slate."}`,
-    `M. de Kergoat takes his leave of you upon the quarterdeck${hurt ? ", with his arm in a handkerchief" : ""}. "You had us in sight of seven ships, Captain, and we are all to be hanged by any one of them," he says. "My men wish me to tell you that they were never so sick in their lives, and that they would go with you again."`,
+    `${n.sent.some((s) => s.bearer === "ashby") ? lisle ? "Mr Ashby's chest has gone, and his cabin stands empty." : "Mr Ashby's chest has gone, and Mr Lisle has his cabin, and has hit his head on the same beam that he did." : "Mr Ashby has the decks as they should be, and has asked whether the topgallant masts are to be painted."} ${n.sent.some((s) => s.bearer === "hext") ? "Mr Hext is back, and has to be asked not to wear the gloves." : "Mr Hext has not rubbed out his slate."}${lisle === "taken" ? ` Nothing has been heard yet of Mr Lisle, or of the ${numberWords(prisoners ?? 20)} men who were taken with him.` : lisle === "hurt" ? " Mr Lisle is on his feet again, against Mr Rennie's orders." : ""}`,
+    `M. de Kergoat takes his leave of you upon the quarterdeck${kergoat || (hurt && how === undefined) ? ", with his arm in a handkerchief" : ""}. "You had us in sight of seven ships, Captain, and we are all to be hanged by any one of them," he says. "My men wish me to tell you that they were never so sick in their lives, and that they would go with you again."`,
   ] };
 }
 
@@ -249,7 +307,7 @@ function bills(n: News): Page | null {
 function newspaper(n: News): Page {
   const c = cameOfIt(n), warned = !!c.london && c.london.at < 5 * 24 && c.london.from.letter.bound === "papers";
   return { title: "A NEWSPAPER, THE MIDDLE OF JANUARY", lines: [
-    `The French armament has come to nothing. They were off Bantry Bay, in the south-west of Ireland, on the 21st of December, and some of them lay in it for a week, near enough to the beach to see who was standing on it, while it blew a hard gale from the eastward with snow. Not a man was landed. They cut their cables and went home by ones and twos, and some of them have not got there.`,
+    `The French armament has come to nothing. They were off Bantry Bay, in the southwest of Ireland, on the 21st of December, and some of them lay in it for a week, near enough to the beach to see who was standing on it, while it blew a hard gale from the eastward with snow. Not a man was landed. They cut their cables and went home by ones and twos, and some of them have not got there.`,
     warned ? `The General at Cork is praised for having had notice of their coming, by way of Dublin, two days before they were seen. The people had driven their cattle up into the hills, and have now to go and find them again.` : `The General at Cork had the first word of them from a gentleman who saw them out of his bedroom window.`,
     `Lord Bridport got to sea on the 3rd of January, after two of his ships had run foul of two others and a fifth had been aground. Vice-Admiral Colpoys came into Spithead on the 31st, with his ships a good deal shaken, and is to be relieved. He had never seen the enemy. ${n.looked ? "By the track that is printed with it, he was some twenty leagues from where you looked for him." : ""}`.trim(),
     `It is not known what has become of the frigate that had the French admiral in her.`,
