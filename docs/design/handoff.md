@@ -22,6 +22,26 @@ Seen in a picture of the boarders' fight (seed 3, cut clear at 10:33): the maste
 - **The cause:** `handlingChecks` (`src/orders/officers.ts`) took any course more than five degrees inside the closest she is reckoned to lie (67 degrees for the sloop) as one she will not sail on. She does, more slowly. Over 144 trials (the Apollo and the Albatross, three winds, eight courses) he offered 138 times, 108 of them with a knot and a half or more on her.
 - **The mend:** not while she answers her helm on it (`answersHelm`, `src/crew/under-way.ts`: way on her and her head on the course, by which the master himself counts her under way). Now 70 offers, each with her head well off the course given, or the wind within thirty degrees of her bow and her way dying. None is missed where she lies stopped. Her way alone was not enough as a measure: steered at the wind's eye, a frigate wallows at a knot and a half with her head fifty degrees off.
 - A question of his falls away of itself when its cause is gone (`stands`), so this one does now too. Tests: `test/orders/stalled.test.ts`.
+## The landing night, what is said and asked (2027-01-01)
+
+An independent player's night from the deck page found words that were not so. What was mended, and where (`test/orders/night-said.test.ts`, `test/orders/channel-meet.test.ts`, `test/present/night-out-words.test.ts`):
+
+- **Asked and not ordered.** With the four ashore "can the boats meet us outside?" was carried out. `meetApart` (`src/command/meet-outside.ts`) now sends every such question ("could the launch", "shall we have the boats") to the answer; "can you have them meet us?" is still the order.
+- **"Beat to quarters?" told no is kept** by who fires (`Officers.noQuarters`, `quartersChecks`): asked again for another enemy, or once she floats if she was aground when it was refused. Each lull of two minutes in the fire had made it a new matter.
+- **Men down** are "at the guns" only at quarters (`roughWords`).
+- **M. de Kergoat ashore at the end** (`Ferried.leader === "ashore"`) gives nobody's name: the first lieutenant counts, and the page says that he is still ashore (`stillAshore`, `night-out-words.ts`). The week and Jersey do not know it yet: there he is always aboard (a question for the user).
+- **"No"** stands beside what the first lieutenant asks with one order (`alertsOf`), and is heard for as long as it lies there (`stillProposed`).
+- **Afloat is told once:** `Vessel.floatSaid`, set when anyone has said "She's afloat" (`handedOut`, `session.ts`). Where the pilot had said that the tide would not lift her and she comes off under sail, the master says that it was the sails; the pilot no longer says "whatever you do".
+- **The lead on dry sand** is called once and then not till there is a fathom (`dried`, `lead.ts`; the boats' landing of the same morning).
+- **Over the bar on the way out** the pilot says so once (`overTheBar`, `channel.ts`): by five fathoms of the lead and the reckoning, or by the reckoning alone two cables farther out.
+- **"The launch is", "the launch has"** are put right where the lines are handed out (`launchIs`, `speaker.ts`), and not in the hundred places that say "'s".
+## Too far to windward of the pilot's line, and courses left hauled up (2027-01-01)
+
+From an independent play of the landing night (`the-pilots-channel.md`, "Too far to windward").
+- **The line:** `farUp(world)` in `src/orders/to-the-line.ts`: more than 53 m to windward in the pool, going straight out puts her on that bank. `asksToBring` is his question as she is to be weighed (kind `line-first`, `facts.far`), `bringOver` in `src/cli/deck.ts` is its yes, `overFirst` the course across.
+  She is first turned where she lies (`sweeps: "turn"`), for turning with way on her puts her ashore. A "no" is remembered (`channel.lineAsked`), and sail ordered after it is set as ordered.
+- **The courses:** heaving to hauls them up, and an order for a course does not set them again. `hauledFrom` (`src/ship/ship.ts`) finds a plan set but for its courses, and the master asks once for each order (`could-carry-more`, `facts.hauled`). He does not ask in the dark, nor standing in unsure.
+- **One light** is said to lie to the west or the east of where it should bear, and no longer to larboard or starboard.
 
 ## The French brig-corvette (level 3, 2026-12-31)
 
