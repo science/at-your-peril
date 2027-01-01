@@ -65,6 +65,25 @@ export function layOff(p: Pick<Passage, "points" | "other">, c: Craft, wind: { f
   return { legs, miles: sum((l) => l.miles), sailed: sum((l) => l.sailed), hours: sum((l) => l.hours), about: sum((l) => Math.max(0, l.boards.length - 1)) };
 }
 
+/** How a passage is drawn, on the sheet and beside its name in the list: strokes and gaps (px, round-ended, so that one of no length is a dot) and the pencil. */
+export interface PassageLine { dash: readonly number[]; ink: string }
+const GREY = "#3f3c38", BROWN = "#8a4a1c";
+const LINES: readonly PassageLine[] = [
+  { dash: [11, 7], ink: GREY }, { dash: [0.1, 6], ink: BROWN }, { dash: [13, 6, 0.1, 6], ink: GREY },
+  { dash: [11, 7], ink: BROWN }, { dash: [0.1, 6], ink: GREY }, { dash: [13, 6, 0.1, 6], ink: BROWN },
+];
+/** The line of each passage in the list, by its id: its own while the list is short, else the next that is free. Past six they are used again. */
+export function linesFor(list: readonly Passage[]): Map<string, PassageLine> {
+  const out = new Map<string, PassageLine>(), taken = new Set<number>();
+  for (const p of list) {
+    if (taken.size === LINES.length) taken.clear();
+    let k = Math.max(0, (Number(p.id) || 1) - 1) % LINES.length;
+    while (taken.has(k)) k = (k + 1) % LINES.length;
+    taken.add(k); out.set(p.id, LINES[k]!);
+  }
+  return out;
+}
+
 /** Hours as he reads them: "40 minutes", "6½ hours", "1 day 9 hours". */
 export function hoursWords(h: number): string {
   if (!Number.isFinite(h)) return "no wind to sail by";

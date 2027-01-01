@@ -223,7 +223,8 @@ place.
 
 ### Passages
 
-A passage is a way from one place to another, with its miles and its hours. Take up **Passage**.
+A passage is a way from one place to another, with its miles and its hours. Take up **Passage**. The list of your passages then lies at the left, where your aims and orders were, so that it covers no part of the chart. Take up another tool, or press
+the cross at its head, and your orders are there again. The passages stay drawn on the chart.
 
 - **Whose it is:** the box in the list says. It is your own ship, or a vessel your officers can speak for: one they have judged by her look, or one you have been told of.
 - **To lay it off:** click where it begins, then each place it goes by. **Enter**, or a click on the last place again, ends it. **Backspace** takes back the last
@@ -234,8 +235,8 @@ A passage is a way from one place to another, with its miles and its hours. Take
   minute, as the other tools have it. When the wind on the chart changes, so do the hours. **Set and drift are shown and not counted, nor is the way lost in going about.**
 - **Hurt aloft,** she is slower by the canvas she has lost, and lies half a point farther from the wind. The list says that she is hurt. That is the master's judgement, and the roughest of his figures.
 - **Another vessel's hours** go by what your officers take her for. If they have taken her wrongly, the hours are wrong too.
-- **The list** keeps every passage, with its name, its miles and its hours. Write over a name to change it. The cross rubs one out, and Ctrl+Z brings it back.
-- **To compare:** tick two or three, and they stand side by side, leg by leg. Nobody will tell you which to take.
+- **The list** keeps every passage, with its name, its miles and its hours. Each is drawn in a line of its own, dashed or dotted, grey or brown. A piece of that line stands beside its name in the list, and by its name on the chart. Write over a name to change it. The cross rubs one out, and Ctrl+Z brings it back.
+- **To compare:** tick two or three, and they stand side by side under the list, leg by leg. They stay there while you use the other tools, until you press the cross. Nobody will tell you which to take.
 
 ## Waypoints
 

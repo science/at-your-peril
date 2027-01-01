@@ -38,13 +38,13 @@ const HURT_OFF = HALF_POINT;
 const HURT_FROM = 0.98;
 
 /** What a vessel of each kind is taken to sail as: a class of ours that we have the figures of. A kind not here the officers will not answer for. */
-const SAILS_AS: Readonly<Record<string, string>> = {
-  frigate: "thames", "ship-sloop": "albatross", "brig-sloop": "albatross", corvette: "albatross", "gun-brig": "gun-brig", lugger: "lugger", "chasse-marée": "chasse-maree",
+export const SAILS_AS: Readonly<Record<string, string>> = {
+  frigate: "thames", "ship-sloop": "albatross", "brig-sloop": "albatross", corvette: "brig-corvette", "brig-corvette": "brig-corvette", "gun-brig": "gun-brig", lugger: "lugger", "chasse-marée": "chasse-maree",
   "merchant brig": "gun-brig", coaster: "chasse-maree", merchantman: "gun-brig",
 };
 /** How near each lies and what she makes good (deg), by her trials in sixteen knots (`estimateWeatherliness`, which takes too long to be asked in play). */
-const LIES: Readonly<Record<string, readonly [number, number]>> = {
-  thames: [61.875, 66.4], albatross: [67.5, 71.3], "gun-brig": [67.5, 71.9], lugger: [50.625, 58.2], "chasse-maree": [56.25, 63.5],
+export const LIES: Readonly<Record<string, readonly [number, number]>> = {
+  thames: [61.875, 66.2], albatross: [67.5, 71.1], "brig-corvette": [67.5, 70.7], "gun-brig": [67.5, 71.9], lugger: [50.625, 58.2], "chasse-maree": [56.25, 63.5],
 };
 
 /** Her speed at an angle under the sail the master would carry there (kn); null where there is no figure. */

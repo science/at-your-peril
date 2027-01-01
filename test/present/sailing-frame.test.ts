@@ -3,11 +3,16 @@
  * what the officers can say of other vessels, which is of the kind they take each for and not of what she is.
  */
 import { describe, expect, it } from "vitest";
-import { raidLevel } from "../../src/cli/raid-level.ts";
+import { careerAtService } from "../../src/cli/career.ts";
+import { raidLevel, raidOptionsFor } from "../../src/cli/raid-level.ts";
+import { SCENARIOS } from "../../src/cli/scenarios.ts";
+import { landingEnded } from "../../src/exercise/service.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
+import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
-import { craftOf } from "../../src/present/sailing-frame.ts";
+import { craftOf, LIES, SAILS_AS } from "../../src/present/sailing-frame.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
-import { addVessel, ours, stepWorld } from "../../src/orders/world.ts";
+import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
 import { outOfAction } from "../../src/trials/damaged.ts";
 import { goTo } from "../../src/orders/cabin.ts";
@@ -74,4 +79,27 @@ it("is sent where there is a book, in the wind as he last had it, and nowhere el
   goTo(w, "below"); for (let i = 0; i < 400; i++) stepWorld(w);
   expect(chartFrame(w).sailing!.wind.when).toMatch(/^\d\d:\d\d$/);
   expect(chartFrame(createTrial("out-and-back", 1, { par: false })).sailing).toBeUndefined();
+});
+
+describe("the figures kept of each class", () => {
+  it("are what its own trial in sixteen knots gives, so that a class altered is measured again", () => {
+    for (const [id, [lies, made]] of Object.entries(LIES)) {
+      const cls = SHIP_CLASSES.find((c) => c.id === id);
+      if (!cls) continue;
+      const w = estimateWeatherliness(cls, "plain sail", 16);
+      expect([id, w.closeHauledTwa]).toEqual([id, lies]);
+      expect(Math.abs(w.madeGoodTwa - made), id).toBeLessThan(0.1);
+    }
+  });
+  it("there is one for every kind the officers can name, the French brig-corvette by her own", () => {
+    for (const [kind, id] of Object.entries(SAILS_AS)) expect(LIES[id], kind).toBeDefined();
+    expect(SAILS_AS["brig-corvette"]).toBe("brig-corvette");
+  });
+});
+
+it("our own ship is there by her own name: the Pelican in the first command, in the week's raid and wherever the career takes her", () => {
+  const name = (w: World) => craftOf(w, WIND)[0]!.name;
+  expect(name(SCENARIOS["first-command"]!.create(1))).toBe("Pelican");
+  expect(name(raidLevel(1, raidOptionsFor(landingEnded(careerAtService("James Darrow"), "landed", 3))))).toBe("Pelican");
+  expect(name(SCENARIOS["pilots-channel"]!.create(1))).toBe("Pelican");
 });

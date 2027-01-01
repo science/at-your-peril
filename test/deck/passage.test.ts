@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { craftOf, type Craft } from "../../src/present/sailing-frame.ts";
-import { hoursWords, layOff, legWords, speedAt } from "../../tools/deck/src/passage.ts";
+import { hoursWords, layOff, legWords, speedAt, linesFor, type Passage } from "../../tools/deck/src/passage.ts";
 
 const FIGHT = { lat: 48.45, lon: -6 }, PLYMOUTH = { lat: 50.33, lon: -4.15 }, FALMOUTH = { lat: 50.12, lon: -5.03 }, HELIER = { lat: 49.16, lon: -2.14 }, PORTSMOUTH = { lat: 50.68, lon: -1.1 };
 const world = createFirstCommand(1), pelican = craftOf(world, { kn: 16 })[0]!;
@@ -60,4 +60,22 @@ describe("a leg she cannot lie", () => {
 it("hours are said as he would read them", () => {
   expect([0.5, 1, 6.4, 23, 24, 33.2, 49].map(hoursWords)).toEqual(["30 minutes", "1 hour", "6½ hours", "23 hours", "1 day", "1 day 9 hours", "2 days 1 hour"]);
   expect(hoursWords(Infinity)).toBe("no wind to sail by");
+});
+
+describe("each passage has a line of its own, on the sheet and in the list", () => {
+  const p = (id: string): Passage => ({ id, name: `Passage ${id}`, craft: "ship", of: "Pelican", points: [], other: [] });
+  const lines = (ids: string[]) => { const m = linesFor(ids.map(p)); return ids.map((id) => m.get(id)!); };
+  it("no two alike among six, and two laid off one after the other differ in the stroke and in the pencil", () => {
+    const six = lines(["1", "2", "3", "4", "5", "6"]);
+    expect(new Set(six.map((l) => JSON.stringify(l))).size).toBe(6);
+    expect(six[0]!.dash).not.toEqual(six[1]!.dash);
+    expect(six[0]!.ink).not.toBe(six[1]!.ink);
+  });
+  it("one rubbed out, the others keep theirs; and one laid off after takes a line that is free", () => {
+    const [one, two, three] = lines(["1", "2", "3"]);
+    expect(lines(["1", "3"])).toEqual([one, three]);
+    expect(lines(["2", "3"])).toEqual([two, three]);
+    const [first, seventh] = lines(["1", "7"]);
+    expect(first).toEqual(one); expect(seventh).not.toEqual(one);
+  });
 });

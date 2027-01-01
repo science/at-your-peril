@@ -87,7 +87,7 @@ passages come out at 88 hours where the mission's plan had 93, and 33 where it h
 
 Their figures are rounder than our own: speeds to the half knot, and how near the wind she lies to the half point. The passage says "by the master's judgement of such a lugger".
 
-**The list** lies beside the chart. Each line has a name he may change, the vessel, the miles and the hours. He ticks two or three, and they stand side by side, leg by leg. When the wind on the chart changes, all the hours change with it. **No order of merit, no best
+**The list** lies at the left, in the place of his aims and orders while he has the tool in hand or is comparing, so that no sheet is under it. Each line has a name he may change, the vessel, the miles and the hours. He ticks two or three, and they stand side by side, leg by leg. When the wind on the chart changes, all the hours change with it. **No order of merit, no best
 one picked out, and no officer says a word about it.**
 
 ## 5. Steps
@@ -122,8 +122,10 @@ B1 to B7 are built. How it differs from the plan:
 
 - **Level 1 is moved** to 48° 57' N 4° 6' W. Two fights were played at both places, one with real damage: every word said and every figure of the game was the same, but for the latitude and the longitude. One thing to know: a day of level 1 left half-way before this, in which he had marked a waypoint by its latitude and longitude, has that mark in the wrong place when it is taken up again.
 - **Level 1's close chart is still open sea.** The coast is on the sheets behind it.
-- **The levels with a book** are those laid at a place of their own: the first command, all of mission 2, and the prototypes on the French coast. The trials, the lessons and the levels put nowhere in particular have none.
+- **The levels with a book** are those laid at a place of their own: the first command, mission 2's levels on the deck page, and the prototypes on the French coast. The chart of the bay on the week's mornings (`/scene/week.html`) is a page of its own, and has no book. The trials, the lessons and the levels put nowhere in particular have none.
 - **No level yet tells him of a vessel that he has not seen.** The place for it is made (`World.toldOf`), and tested. Level 3 is to fill it.
-- **A kind the game has no class for** goes by the nearest it has: a ship-sloop and a corvette by our brig-sloop, a merchant brig by the gun-brig. For a two-decker the officers give no figures, and she is not in the box.
+- **A kind the game has no class for** goes by the nearest it has: a ship-sloop by our brig-sloop, a merchant brig by the gun-brig. A corvette goes by the French brig-corvette. For a two-decker the officers give no figures, and she is not in the box.
 - **The hurt ship's figures** go by the canvas lost: her speed by the square root of what is left. It is an estimate, and no ship has been sailed to check it.
 - **A passage takes no account of the land,** and neither do its boards. He sees where they go.
+- **Each passage has a line of its own** (2027-01-01): dashed, dotted or both by turns, in a grey pencil or a brown one, with its name once by its end. Six can be told apart; past that the lines are used again.
+- **She is called by her own name.** That is the *Pelican* in the first command, the career and the week. The raid and the pilotage trial played by name are the *Albatross*'s, as their opening words say, and so is the box there.

@@ -5,17 +5,27 @@
 import { compassName } from "../../../src/core/angles.ts";
 import type { ChartSet } from "../../../src/present/beat-frame.ts";
 import type { Craft, SailingFrame } from "../../../src/present/sailing-frame.ts";
-import { INK, PAPER, PENCIL, SERIF } from "./chart-paper.ts";
-import { setWords, type LatLon } from "./chart.ts";
-import { byWords, hoursWords, layOff, legWords, milesWords, type Laid, type Passage } from "./passage.ts";
+import { PAPER, SERIF } from "./chart-paper.ts";
+import { dotBox, labelRoom, placeLabel, setWords, type LabelBox, type LatLon } from "./chart.ts";
+import { byWords, hoursWords, layOff, legWords, linesFor, milesWords, type Laid, type Passage, type PassageLine } from "./passage.ts";
 
 /** So many at most stand side by side. */
 const SIDE_BY_SIDE = 3;
 /** The one in hand, in blue chalk as the other tools have theirs. */
 const IN_HAND = "rgba(30, 110, 210, 0.85)";
+/** A passage's line (px). */
+const WIDTH = 2.2;
 type Px = { px: number; py: number };
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+/** A short piece of a passage's own line, to know it by on the sheet. */
+function swatch(l: PassageLine): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), line = document.createElementNS(ns, "line");
+  for (const [k, v] of Object.entries({ class: "line", width: 44, height: 10, "aria-hidden": "true" })) svg.setAttribute(k, String(v));
+  for (const [k, v] of Object.entries({ x1: 3, y1: 5, x2: 41, y2: 5, stroke: l.ink, "stroke-width": WIDTH, "stroke-linecap": "round", "stroke-dasharray": l.dash.join(" ") })) line.setAttribute(k, String(v));
+  svg.append(line);
+  return svg;
+}
 const button = (words: string, title: string, press: () => void): HTMLButtonElement => { const b = el("button", words); b.type = "button"; b.title = title; b.addEventListener("click", press); return b; };
 
 export class PassageDesk {
@@ -30,9 +40,10 @@ export class PassageDesk {
   private open = false;
   private key = "";
 
-  constructor(private readonly panel: HTMLElement, private readonly beside: HTMLElement, private readonly changed: (list: readonly Passage[]) => void, private readonly redraw: () => void) {
+  /** `panel` lies over the captain's aims and orders, at the left, where no sheet is: the list in it, and under that `beside`, those set side by side. `laidDown`: he has done with it. */
+  constructor(private readonly panel: HTMLElement, private readonly listed: HTMLElement, private readonly beside: HTMLElement, private readonly changed: (list: readonly Passage[]) => void, private readonly redraw: () => void, private readonly laidDown: () => void) {
     // While he writes a name the page's keys are not for him.
-    for (const e of [panel, beside]) e.addEventListener("keydown", (k) => { if ((k.target as HTMLElement).tagName === "INPUT") { k.stopPropagation(); if (k.key === "Enter" || k.key === "Escape") { k.preventDefault(); (k.target as HTMLElement).blur(); } } });
+    panel.addEventListener("keydown", (k) => { if ((k.target as HTMLElement).tagName === "INPUT") { k.stopPropagation(); if (k.key === "Enter" || k.key === "Escape") { k.preventDefault(); (k.target as HTMLElement).blur(); } } });
     panel.addEventListener("focusout", () => setTimeout(() => this.show(), 0));
   }
 
@@ -90,29 +101,36 @@ export class PassageDesk {
     return [...legWords(leg), ...(all.legs.length > 1 ? [`In all ${milesWords(all.sailed)}, ${hoursWords(all.hours)}`] : []), setWords(this.drift)].join("\n");
   }
 
-  /** Every passage pencilled on the sheet, and the one in hand as far as the pointer. */
-  draw(g: CanvasRenderingContext2D, at: (p: LatLon) => Px, line: (a: Px, b: Px, id: string) => void, to: LatLon | null, other: boolean): void {
-    const path = (l: Laid, each: (a: Px, b: Px, k: number) => void) => { let k = 0; for (const leg of l.legs) for (const b of leg.boards) each(at(b.from), at(b.to), k++); };
-    g.save();
-    for (const p of this.list) {
-      const l = this.laid(p), pts: [Px, Px][] = [];
-      if (l) path(l, (a, b) => pts.push([a, b])); else p.points.slice(1).forEach((b, i) => pts.push([at(p.points[i]!), at(b)]));
-      g.strokeStyle = g.fillStyle = PENCIL;
-      pts.forEach(([a, b], k) => { line(a, b, `passage:${p.id}:${k}`); g.beginPath(); g.arc(b.px, b.py, 3, 0, 2 * Math.PI); g.stroke(); });
-      const long = [...pts].sort((x, y) => Math.hypot(y[1].px - y[0].px, y[1].py - y[0].py) - Math.hypot(x[1].px - x[0].px, x[1].py - x[0].py))[0];
-      if (!long) continue;
-      const x = (long[0].px + long[1].px) / 2, y = (long[0].py + long[1].py) / 2 - 6, words = l ? `${p.name}: ${hoursWords(l.hours)}` : p.name;
-      g.font = `italic 12px ${SERIF}`; g.textAlign = "center"; g.lineJoin = "round"; g.strokeStyle = PAPER; g.lineWidth = 3;
-      g.strokeText(words, x, y); g.fillText(words, x, y); g.lineWidth = 1.2;
+  /** Every passage on the sheet, each in a line of its own with its name once, by its end; and the one in hand as far as the pointer. `placed`: the words there already; `within`: the sheet, as much as he sees of it. */
+  draw(g: CanvasRenderingContext2D, at: (p: LatLon) => Px, to: LatLon | null, other: boolean, placed: readonly LabelBox[], within: LabelBox): void {
+    const route = (l: Laid): Px[] => l.legs.flatMap((leg, i) => [...(i ? [] : [at(leg.boards[0]!.from)]), ...leg.boards.map((b) => at(b.to))]);
+    const run = (pts: readonly Px[]) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p.px, p.py) : g.moveTo(p.px, p.py))); g.stroke(); };
+    const seen = (p: Px) => p.px >= within.x0 && p.px <= within.x1 && p.py >= within.y0 && p.py <= within.y1;
+    const lines = linesFor(this.list), drawn = this.list.map((p) => { const l = this.laid(p); return { p, l, line: lines.get(p.id)!, pts: l ? route(l) : p.points.map(at) }; }), boxes = [...placed];
+    g.save(); g.lineJoin = "round";
+    for (const d of drawn) {
+      g.strokeStyle = g.fillStyle = d.line.ink; g.lineWidth = WIDTH; g.lineCap = "round"; g.setLineDash([...d.line.dash]); run(d.pts); g.setLineDash([]);
+      for (const q of d.p.points) { const s = at(q); g.beginPath(); g.arc(s.px, s.py, 3, 0, 2 * Math.PI); g.fill(); }
+      // No name is written along a line.
+      d.pts.slice(1).forEach((b, i) => { const a = d.pts[i]!, n = Math.ceil(Math.hypot(b.px - a.px, b.py - a.py) / 12); for (let k = 1; k < n; k++) boxes.push(dotBox({ px: a.px + ((b.px - a.px) * k) / n, py: a.py + ((b.py - a.py) * k) / n }, 3)); });
+    }
+    for (const d of drawn) {
+      const end = [...d.pts].reverse().find(seen);
+      if (!end) continue;
+      const words = d.l ? `${d.p.name}: ${hoursWords(d.l.hours)}` : d.p.name, mark = 30;
+      g.font = `italic bold 13px ${SERIF}`; g.textAlign = "left";
+      const width = g.measureText(words).width + mark, room = labelRoom(end, width, 12, boxes, { within }) ?? placeLabel(end, width, 12, [], { within });
+      boxes.push(room.box);
+      g.fillStyle = PAPER; g.globalAlpha = 0.85; g.fillRect(room.box.x0 - 2, room.box.y0 - 1, width + 4, 17); g.globalAlpha = 1;
+      g.strokeStyle = g.fillStyle = d.line.ink; g.lineWidth = WIDTH; g.setLineDash([...d.line.dash]); run([{ px: room.x + 2, py: room.y - 4 }, { px: room.x + mark - 6, py: room.y - 4 }]); g.setLineDash([]);
+      g.fillText(words, room.x + mark, room.y);
     }
     const h = this.inHand, c = this.craft();
     if (h && c && this.sailing) {
-      const points = [...h.points, ...(to ? [to] : [])];
-      g.strokeStyle = IN_HAND; g.fillStyle = IN_HAND; g.lineWidth = 2.5;
-      path(layOff({ points, other: [...h.other, other] }, c, this.sailing.wind), (a, b) => { g.beginPath(); g.moveTo(a.px, a.py); g.lineTo(b.px, b.py); g.stroke(); });
+      g.strokeStyle = g.fillStyle = IN_HAND; g.lineWidth = 2.5;
+      run(route(layOff({ points: [...h.points, ...(to ? [to] : [])], other: [...h.other, other] }, c, this.sailing.wind)));
       for (const p of h.points) { const s = at(p); g.beginPath(); g.arc(s.px, s.py, 4, 0, 2 * Math.PI); g.fill(); }
     }
-    g.fillStyle = INK;
     g.restore();
   }
 
@@ -122,9 +140,13 @@ export class PassageDesk {
     const key = JSON.stringify([this.open, this.list, this.sailing ?? null, this.chosen, this.ticked, this.inHand?.points.length ?? 0, this.drift ?? null]);
     if (key === this.key || (document.activeElement?.tagName === "INPUT" && this.panel.contains(document.activeElement))) return;
     this.key = key;
-    this.panel.hidden = !this.open && !this.list.length;
-    this.panel.replaceChildren(el("h4", "Passages"), ...(this.open ? this.tool() : []), ...this.list.map((p) => this.row(p)), ...(this.list.length ? [el("p", "Set and drift are not counted, nor the way lost in going about. Tick two or three to set them side by side.", "note")] : []));
-    this.compare();
+    const two = this.sailing ? this.list.filter((p) => this.ticked.includes(p.id)) : [], comparing = two.length > 1, shown = this.open || comparing;
+    this.panel.hidden = !shown;
+    document.body.classList.toggle("at-passages", shown);
+    const away = button("✕", "Put the passages away, and have your orders here again", () => { this.ticked = []; this.laidDown(); this.show(); });
+    away.className = "away";
+    this.listed.replaceChildren(away, el("h4", "Passages"), ...(this.open ? this.tool() : []), ...this.list.map((p) => this.row(p)), ...(this.list.length ? [el("p", "Set and drift are not counted, nor the way lost in going about. Tick two or three to set them side by side.", "note")] : []));
+    this.compare(comparing ? two : []);
   }
 
   private tool(): HTMLElement[] {
@@ -148,19 +170,19 @@ export class PassageDesk {
     tick.addEventListener("change", () => { this.ticked = tick.checked ? [...this.ticked, p.id].slice(-SIDE_BY_SIDE) : this.ticked.filter((x) => x !== p.id); tick.blur(); this.show(); });
     name.className = "name"; name.value = p.name; name.maxLength = 40; name.title = "Its name: write another over it";
     name.addEventListener("change", () => { const n = name.value.trim(); if (n) { this.list = this.list.map((x) => (x.id === p.id ? { ...x, name: n } : x)); this.changed(this.list); } });
-    head.append(tick, name, button("✕", "Rub it out (Ctrl+Z to have it again)", () => this.rubOut(p.id)));
+    head.append(tick, swatch(linesFor(this.list).get(p.id)!), name, button("✕", "Rub it out (Ctrl+Z to have it again)", () => this.rubOut(p.id)));
     box.append(head, el("div", `${p.of}${this.craftFor(p.craft)?.hurt ? ", hurt" : ""}: ${l ? totals(l) : "nothing is known of her sailing now"}`));
     return box;
   }
 
-  private compare(): void {
-    const s = this.sailing, two = this.list.filter((p) => this.ticked.includes(p.id));
+  private compare(two: readonly Passage[]): void {
+    const s = this.sailing, lines = linesFor(this.list);
     this.beside.hidden = two.length < 2 || !s;
     if (this.beside.hidden || !s) { this.beside.replaceChildren(); return; }
     const columns = el("div", undefined, "columns");
     for (const p of two) {
       const col = el("section"), c = this.craftFor(p.craft), l = this.laid(p);
-      col.append(el("h4", p.name), el("div", cap(p.of)));
+      col.append(swatch(lines.get(p.id)!), el("h4", p.name), el("div", cap(p.of)));
       if (c && l) {
         col.append(el("b", hoursWords(l.hours)), el("div", `${milesWords(l.sailed)} sailed${l.about ? `, ${milesWords(l.miles)} on the chart` : ""}`), el("div", l.about ? `goes about ${l.about === 1 ? "once" : l.about === 2 ? "twice" : `${l.about} times`}` : "no need to tack"));
         const legs = el("ol");
@@ -169,7 +191,7 @@ export class PassageDesk {
       } else col.append(el("p", "Nothing is known of her sailing now.", "note"));
       columns.append(col);
     }
-    this.beside.replaceChildren(button("✕", "Put them away", () => { this.ticked = []; this.show(); }), columns, el("p", `${setWords(this.drift)}. Nor is the way lost in going about. The wind is taken to hold at ${compassName(s.wind.from)}.`, "note"));
+    this.beside.replaceChildren(columns, el("p", `${setWords(this.drift)}. Nor is the way lost in going about. The wind is taken to hold at ${compassName(s.wind.from)}.`, "note"));
   }
 }
 

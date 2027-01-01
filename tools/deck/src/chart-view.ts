@@ -100,6 +100,8 @@ export class ChartPage {
   private readonly bar = document.getElementById("chart-book")!;
   private readonly index = document.getElementById("chart-index")!;
   private indexKey = "";
+  /** The names and words written on the sheet when it was last drawn. */
+  private written: LabelBox[] = [];
   /** The passages he has laid off (passage-view.ts). */
   readonly passages: PassageDesk;
 
@@ -185,7 +187,7 @@ export class ChartPage {
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly panel: HTMLElement, private readonly tools: HTMLElement,
     private readonly readoutEl: HTMLElement, private readonly nameEl: HTMLFormElement, private readonly hooks: ChartHooks) {
-    this.passages = new PassageDesk(document.getElementById("chart-passages")!, document.getElementById("chart-compare")!, (list) => this.hooks.passages(list), () => { this.dirty = true; });
+    this.passages = new PassageDesk(document.getElementById("chart-passages")!, document.querySelector("#chart-passages .list")!, document.getElementById("chart-compare")!, (list) => this.hooks.passages(list), () => { this.dirty = true; }, () => { if (this.tool === "passage") this.setTool("move"); });
     this.wireNaming();
     this.bar.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button"); if (!b) return; if (b.dataset.turn === "0") this.open(this.page === "index" ? "close" : "index"); else this.turn(Number(b.dataset.turn)); });
     this.index.addEventListener("click", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>("[data-page]"); if (c) this.open(c.dataset.page as PageId); });
@@ -479,7 +481,8 @@ export class ChartPage {
     const p = this.tool === "passage" ? this.pointer : null, to = p && !this.busy ? this.placeAt(p) : null;
     const sheet = this.sheet!, sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
     g.save(); g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip(); // a passage may run off the sheet
-    this.passages.draw(g, at, (a, b, id) => pencilLine(g, a, b, id), to, this.otherWay);
+    const inside = { x0: Math.max(sw.px, ORDERS_WIDTH) + 2, y0: Math.max(ne.py, 0) + 2, x1: Math.min(ne.px, this.canvas.clientWidth) - 2, y1: Math.min(sw.py, this.canvas.clientHeight) - 2 };
+    this.passages.draw(g, at, to, this.otherWay, this.written, inside);
     g.restore();
     if (this.tool !== "passage") return;
     const words = p ? this.passages.readout(to, this.otherWay) : "";
@@ -861,6 +864,7 @@ export class ChartPage {
     this.drawProtractor(g);
     this.drawTacks(g, sheet, at);
     this.drawStation(g, sheet, at);
+    this.written = names;
     this.drawPassages(g, at);
     // The sheet may have moved under the pointer, or a mark gone: what is under it now.
     this.light(); this.dirty = false;
