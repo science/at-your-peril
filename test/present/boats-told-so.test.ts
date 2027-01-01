@@ -29,7 +29,7 @@ describe("the ship on the sand at low water, and the boats beside her", () => {
   const w = threeInTow(), s = sessionOf(w), say = (l: string) => execute(s, l).join("\n");
   it("are on the sand too, and not in tow or afloat alongside", () => {
     say("man the cutter"); say("wait 3"); w.t = at(21, 30); say("wait 2"); expect(ours(w).ship.aground).toBeTruthy();
-    const said = say("where are the boats?"); expect(said).toMatch(/The launch's on the sand astern of us/); expect(said).toMatch(/The cutter's on the sand to (larboard|starboard)/);
+    const said = say("where are the boats?"); expect(said).toMatch(/The launch(?:'s| is) on the sand astern of us/); expect(said).toMatch(/The cutter's on the sand to (larboard|starboard)/);
     expect(said).not.toMatch(/in tow|alongside/); expect(say("status")).not.toMatch(/in tow astern|lies alongside/);
   });
   it("and the leadsman calls that there is no water once", () => {

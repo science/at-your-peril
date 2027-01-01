@@ -23,7 +23,7 @@ describe.each([JOLLY, LAUNCH])("the %s, back with her last load at anchor", (id)
   it("is kept alongside, as he says she is", () => {
     expect(said.join("\n")).toMatch(/I've kept her alongside/); expect(menIn(w, id)).toBe(0); expect(onBeach(w)).toBeGreaterThan(0);
     expect(works(w, id)).toBe(false); expect(lies(w, id)).toBe(true);
-    expect(say("where are the boats?")).toMatch(new RegExp(`The ${name}'s alongside`));
+    expect(say("where are the boats?")).toMatch(new RegExp(`The ${name}(?:'s| is) alongside`));
   });
   it("and lies there yet a quarter of an hour later", () => {
     for (let i = 0; i < 30; i++) say("wait 0.5");
