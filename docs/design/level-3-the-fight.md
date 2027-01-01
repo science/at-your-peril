@@ -18,6 +18,8 @@ It begins at daybreak and ends on paper. It is to be played from the deck page a
 
 ## What was measured
 
+**Withdrawn, 2027-01-01: every figure in this section, and item 2 of the next, is to be taken again.** The level then began at a time before the game's own zero, which is eight o'clock, and a French captain takes his first look at zero. So until eight her captain gave no order, and she came straight down on the *Pelican*. That is why she was brought to action just after eight in every wind. The level now counts from the morning before, and her captain is awake from the first. In the first games so, one in each of four winds, she bore away about fifty degrees on sighting the *Pelican*, lost nothing toward her friends by it, and passed 8 to 14 cables off a captain who steered to meet her. She was never brought to action. The fights below all began from the false meeting.
+
 `npx tsx scripts/picket.ts` plays it with coded captains. The corvette here is a stand-in: the *Pelican*'s own hull with a French crew and the *Pelican*'s guns. Her own class is being made, and these figures are to be taken again with it.
 The samples are small: one game for each wind and plan, and ten different fights with three different French crews. They show the shape and not the odds.
 

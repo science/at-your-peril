@@ -2,10 +2,11 @@
  * The corvette that runs for her fleet (docs/design/level-3-the-fight.md), measured: her run past the brig by what the brig does about it, when the frigate shows
  * and comes up, the fight that follows, and the prize sailed away from the frigate afterwards. The whole world is stepped: some seconds a seed.
  *
- *   npx tsx scripts/picket.ts [--seeds 8] [--from 1] [--wind 0] [--kn 16] [--do meet|wait|late|let|board] [--soldiers 50] [--fight] [--trace]
+ *   npx tsx scripts/picket.ts [--seeds 8] [--from 1] [--wind 0] [--kn 16] [--do meet|wait|late|let|board|order [--sail]] [--soldiers 50] [--fight] [--trace]
  *
  * `meet`: he steers to meet her from the first and turns onto her course beside her; `wait`, lies to under topsails where he is until she is within a mile and a half;
- * `late`, sets off to meet her after ten minutes; `let`, holds on and does nothing; `board`, meets her and lays her aboard. Without `--wind`, each seed's own.
+ * `late`, sets off to meet her after ten minutes; `let`, holds on and does nothing; `board`, meets her and lays her aboard;
+ * `order`, gives the player's own order, "intercept the strange sail", as she is sighted (with `--sail`, all plain sail first), and leaves it to the master. Without `--wind`, each seed's own.
  * `--fight`: the thing is played out, our ship fought by the coded captain's rules once she is brought to action, and the prize taken sailed for the north-east.
  */
 import * as Maths from "../src/core/maths.ts";
@@ -59,6 +60,9 @@ for (let seed = first; seed < first + seeds; seed++) {
     const t = w.t - t0, r = rangeTo(me.ship, v.ship), b = w.handToHand, watch = w.picket!.watch, taken = watch?.taken !== undefined;
     if ((settled === undefined || fight) && Math.abs(t % 10) < 0.01) {
       if (plan === "let") steer(w, 290);
+      else if (plan === "order" && !fight) { // what Mr Ashby offers, and no more: the master's own rule (chase.ts)
+        if (sighted !== undefined && !sailed) { sailed = true; if (flag("--sail")) issueOrder(w, { kind: "make-sail", preset: "all plain sail" }); issueOrder(w, { kind: "chase", target: v.id, name: v.ship.name, how: "intercept" }); }
+      }
       else if (taken || (fight && watch?.fought)) { // the prize to follow, or herself to be boarded first, and away
         if (captainOf(me)) me.officer = null;
         if (taken && !follows) { follows = true; setPrizeDuty(w, v, [{ kind: "follow" }]); issueOrder(w, { kind: "make-sail", preset: toKnots(w.wind.meanSpeed) > 16 ? "plain sail" : "all plain sail" }); note("the frigate off when she is ours (nm)", rangeTo(f.ship, me.ship) / NAUTICAL_MILE); }
@@ -66,8 +70,7 @@ for (let seed = first; seed < first + seeds; seed++) {
         else if (!sent && watch?.possess === undefined) { sent = true; const said = execute(createSession(w), "send the cutter to take possession of her").join(" "); if (trace) console.log(hhmm(w.t), said.slice(0, 300)); }
         else if (sent && !taken && me.crew.task?.kind !== "alongside") steer(w, norm360(w.wind.meanDir + 70)); // standing by her, under easy sail
       }
-      else if (!b) { /* nothing to fight */ }
-      else if (b.guns === undefined) { /* on deck */ }
+      else if (b && b.guns === undefined) { /* on deck */ }
       else if (fight && w.picket!.mood === "fighting" && plan !== "board") { if (!captainOf(me)) me.officer = createCaptain(v.id); }
       else if (plan === "board" && r < 2.5 * CABLE) {
         me.officer = null;
