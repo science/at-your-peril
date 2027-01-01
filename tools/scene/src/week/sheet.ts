@@ -166,7 +166,7 @@ export class Sheet {
       g.save();
       g.beginPath(); g.arc(at.px, at.py, CIRCLE, 0, 2 * Math.PI); g.fillStyle = chosen ? CHOSEN : PAPER; g.fill(); g.strokeStyle = chosen ? CHOSEN : colour; g.lineWidth = 1.6; g.stroke();
       g.fillStyle = chosen ? PAPER : colour; g.font = `bold 15px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(p.n), at.px, at.py + 1);
-      if (this.notes?.places[p.id]) slip(g, at.px + CIRCLE - 5, at.py - CIRCLE - 6);
+      if (this.notes?.places[p.id]) slip(g, at.px - 5, at.py - CIRCLE - 14);
       g.restore();
     });
     const news = p.known.filter((f) => f.from !== "chart" && f.from !== "seen").at(-1);
