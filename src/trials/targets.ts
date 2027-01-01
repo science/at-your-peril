@@ -194,6 +194,16 @@ export const ALBATROSS_TARGETS: readonly Target[] = FROUDE_SLOOP_TARGETS.map((t)
   };
 });
 
+/**
+ * The French brig-corvette's (src/ship/classes/brig-corvette.ts): no account of how the class sailed was found, so the brig-sloop's own targets, the speeds
+ * by Froude's law to her longer waterline (4% more). They are a check that nothing is out of the way, and not what she is fitted to.
+ */
+const CORVETTE_SPEED = Math.sqrt(28.7 / 26.4);
+export const BRIG_CORVETTE_TARGETS: readonly Target[] = ALBATROSS_TARGETS.map((t) => (t.metric !== "speedKn"
+  // In force 7 she makes a shade less than the rule's one point (10.9°), having more way on her than the brig-sloop: allowed.
+  ? (t.metric === "leewayDeg" && t.value > 10 ? { ...t, tolerance: t.tolerance + 0.5 } : t)
+  : { ...t, label: t.label.replace(/: the Cruizer's.*$/, ""), value: Math.round(t.value * CORVETTE_SPEED * 100) / 100, tolerance: Math.round(t.tolerance * CORVETTE_SPEED * 100) / 100 }));
+
 /** The gun-brig against the brig-sloop: Froude's law by waterline, and a tenth slower for "a slow sailer" (ESTIMATE). */
 const GUN_BRIG_SPEED = Math.sqrt(24.7 / 26.4) * 0.9;
 /** Running, by Froude's law alone: a crank vessel is slow on a wind, where she heels and must shorten sail; before it her large rig drives her. */

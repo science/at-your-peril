@@ -686,13 +686,21 @@ export function wheelPlace(shape: ShipShape): { x: number; z: number } {
 /** Her hull's form above the waterline's plan: the sheer of her rail, her tumblehome and the rake of her stem and counter. */
 export function hullForm(h: ShipShape["hull"]) {
   const L = h.lwl;
-  const sheer = (x: number) => sheerAt(L, x); // rail.ts: the captain's eye is kept above it (eyeOverRail)
+  const sheer = (x: number) => sheerAt(h, x); // rail.ts: the captain's eye is kept above it (eyeOverRail)
   // Tumblehome: widest a little above the water, drawn in toward the rail.
   const top = h.raised?.rail ?? h.rail;
-  const tumble = (z: number) => (z < 0 ? 1 - 0.25 * Math.min(1, -z / Math.max(0.5, h.draught)) ** 1.5 : 1.02 - 0.07 * Math.min(1, z / top));
+  const tumble = (z: number) => (z < 0 ? 1 - 0.25 * Math.min(1, -z / Math.max(0.5, h.draught)) ** 1.5 : 1.02 - (h.look?.tumblehome ?? 0.07) * Math.min(1, z / top));
   // Rake: the stem raked forward and the counter aft, as they rise.
   const rake = (x: number, z: number) => (x > 0.3 * L ? 0.22 * Math.max(0, z) * (x / L - 0.3) / 0.2 : x < -0.4 * L ? -0.12 * Math.max(0, z) * (-x / L - 0.4) / 0.1 : 0);
   return { sheer, top, tumble, rake };
+}
+
+/** Her paint above the copper: the yellow from `bandLo` to `bandHi` (m above the water), and the middle of the black wale below it. */
+export function paintOf(shape: ShipShape): { bandLo: number; bandHi: number; wale: number } {
+  // The band along the ports: where the upper deck's guns stand, or a little below the rail. Yellow sides run on down to the wale.
+  const upper = shape.guns.filter((g) => g.deckId === "upper");
+  const lo = upper.length ? Math.min(...upper.map((g) => g.z)) - 0.45 : shape.hull.deck - 0.3, bandHi = lo + 0.95;
+  return shape.hull.look?.sides === "yellow" ? { bandLo: lo - 0.42, bandHi, wale: lo - 0.67 } : { bandLo: lo, bandHi, wale: lo - 0.62 };
 }
 
 /** Half her breadth `x` forward of midships at a height above the water (m), as her side is drawn. */
@@ -748,10 +756,7 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
   const { sheer, top, tumble, rake } = hullForm(h);
   const at = (p: [number, number], z: number): P3 => [p[0] + rake(p[0], z), p[1] * tumble(z), z];
 
-  // The band along the ports: where the upper deck's guns stand, or a little below the rail.
-  const upper = shape.guns.filter((g) => g.deckId === "upper");
-  const bandLo = upper.length ? Math.min(...upper.map((g) => g.z)) - 0.45 : h.deck - 0.3;
-  const bandHi = bandLo + 0.95;
+  const upper = shape.guns.filter((g) => g.deckId === "upper"), { bandLo, bandHi, wale } = paintOf(shape);
   const bottom = -0.85 * h.draught;
   {
     const n = outline.length, pos: number[] = [], col: number[] = [], uv: number[] = [];
@@ -778,7 +783,7 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
       }
       run += seg;
     }
-    const form = { sheer, top, tumble, rake, bandLo, bandHi };
+    const form = { sheer, top, tumble, rake, bandLo, bandHi, wale };
     const g = k.maker ? k.maker.side(shape, outline, form) : new THREE.BufferGeometry();
     if (!k.maker) {
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -798,7 +803,7 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
   }
   // The ports of the upper deck, black in the band; their lids open when the guns are out (not shown).
   const fit = new Kit();
-  if (k.maker) k.maker.fit(fit, shape, outline, { sheer, top, tumble, rake, bandLo, bandHi }, k.own);
+  if (k.maker) k.maker.fit(fit, shape, outline, { sheer, top, tumble, rake, bandLo, bandHi, wale }, k.own);
   else for (const g of upper) {
     const y = halfBreadthAt(h.outline, g.x) * tumble(g.z) + 0.04;
     const port = new THREE.PlaneGeometry(0.7, 0.62);

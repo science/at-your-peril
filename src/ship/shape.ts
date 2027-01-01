@@ -87,6 +87,18 @@ export interface HullShape {
   raised?: { deck: number; rail: number; aftOf: number; foreOf: number };
   /** An open boat: no deck, the hands sitting. */
   open: boolean;
+  /** Where she differs to the eye from a British man-of-war's hull; absent, she is drawn as one. */
+  look?: HullLook;
+}
+
+/** How a hull looks, for the picture only. */
+export interface HullLook {
+  /** How much higher her rail is at the ends than amidships (m); a British ship's 0.35. */
+  sheer: number;
+  /** How far her side leans in from the water to the rail, as a share of her breadth there; a British ship's 0.07. */
+  tumblehome: number;
+  /** Her paint: black with a yellow band along the ports, or yellow from the wale to just under the rail. */
+  sides: "banded" | "yellow";
 }
 
 export interface MastShape {
@@ -129,6 +141,14 @@ const STEEL = {
 /** The deck's length over the waterline's, where the class gives no gundeck (ship-shapes.md, 4.2). */
 const DECK_PER_WATERLINE = { ship: 1.065, brig: 1.1 };
 const FOOT = 0.3048;
+
+/**
+ * Hulls that do not look British (docs/references/french-brig-corvettes.md). "Yellow sides" is what a British log of 1805 wrote of the French
+ * frigate Didon; the flatter sheer and the greater tumblehome are what is commonly said of French hulls, and no more certain than that.
+ */
+const LOOKS: Readonly<Record<string, HullLook>> = {
+  "brig-corvette": { sheer: 0.25, tumblehome: 0.11, sides: "yellow" },
+};
 
 const memo = new WeakMap<ShipClass, ShipShape>();
 
@@ -242,7 +262,8 @@ function hullOf(cls: ShipClass): HullShape {
     const main = mastStation(cls, "main"), fore = mastStation(cls, "fore");
     return { lwl, beam, draught, outline, deck: waist, rail: top + 1.1, raised: { deck: top, rail: top + 1.1, aftOf: main + 2, foreOf: fore - 3 }, open: false };
   }
-  return { lwl, beam, draught, outline, deck: top, rail: top + 1, open: false };
+  const look = LOOKS[cls.id];
+  return { lwl, beam, draught, outline, deck: top, rail: top + 1, open: false, ...(look ? { look } : {}) };
 }
 
 interface MastRig {

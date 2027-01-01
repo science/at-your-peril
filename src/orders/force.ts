@@ -35,7 +35,7 @@ const PLURAL: Readonly<Record<number, string>> = {
   3: "threes", 4: "fours", 6: "sixes", 8: "eights", 9: "nines", 12: "twelves", 18: "eighteens", 24: "twenty-fours", 32: "thirty-twos", 36: "thirty-sixes",
 };
 /** Kinds the officers know for a King's or a national ship of war at sight. */
-const MEN_OF_WAR = new Set(["frigate", "brig-sloop", "gun-brig"]);
+const MEN_OF_WAR = new Set(["frigate", "brig-sloop", "gun-brig", "brig-corvette"]);
 
 /** The master's sentence on her force, or null when nothing of it can be made out. */
 export function forceWords(world: World, me: Vessel, target: Vessel): string | null {

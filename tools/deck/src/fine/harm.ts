@@ -132,7 +132,7 @@ export class Harm {
     }
     if (holes.length !== this.holed) {
       for (const h of holes.slice(Math.max(0, this.holed))) {
-        const x = Math.max(-shape.hull.lwl / 2 + 0.5, Math.min(shape.hull.lwl / 2 - 0.5, h.x)), z = Math.max(0.25, Math.min((shape.hull.raised?.rail ?? shape.hull.rail) + sheerAt(shape.hull.lwl, x) - 0.2, h.z)), y = sideAt(shape, x, z), seed = Math.abs(Math.round(h.x * 131 + h.z * 977)), r = chance(seed);
+        const x = Math.max(-shape.hull.lwl / 2 + 0.5, Math.min(shape.hull.lwl / 2 - 0.5, h.x)), z = Math.max(0.25, Math.min((shape.hull.raised?.rail ?? shape.hull.rail) + sheerAt(shape.hull, x) - 0.2, h.z)), y = sideAt(shape, x, z), seed = Math.abs(Math.round(h.x * 131 + h.z * 977)), r = chance(seed);
         if (h.scar) { this.raw.push({ at: new THREE.Vector3(x, z, h.side * (y + 0.01)), out: new THREE.Vector3(0, 0, h.side), n: 7, long: 0.22, wide: 0.10, seed }); continue; }
         this.raw.push({ at: new THREE.Vector3(x, z, h.side * (y - 0.01)), out: new THREE.Vector3(0, 0, h.side), n: 5 + Math.round(7 * r()), long: 0.09, wide: 0.06, seed });
         // Within, where the ball breaks out, the plank is burst inboard and its chips lie about the deck.

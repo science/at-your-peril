@@ -54,7 +54,7 @@ export const BUILD_BAND: Band = 2;
 /** Where each class was built (question 4): a prize keeps hers whatever colours she flies. */
 const BUILD: Readonly<Record<string, Nation>> = {
   apollo: "british", thames: "british", albatross: "british", cutter: "british",
-  "gun-brig": "french", lugger: "french", "chasse-maree": "french",
+  "gun-brig": "french", "brig-corvette": "french", lugger: "french", "chasse-maree": "french",
 };
 export function buildOf(cls: ShipClass): Nation {
   return BUILD[cls.id] ?? "british";
@@ -70,6 +70,8 @@ const LADDERS: Readonly<Record<string, readonly string[]>> = {
 /** Each class's place: its rig's ladder and its word there. */
 const CLASS_WORD: Readonly<Record<string, string>> = {
   apollo: "frigate", thames: "frigate", albatross: "brig-sloop", "gun-brig": "gun-brig", lugger: "lugger",
+  // What an English officer supposes her; that she is a brig-corvette is told with her ports counted (stages.ts).
+  "brig-corvette": "brig-sloop",
 };
 /** A merchantman's word by her rig. */
 const TRADE: Readonly<Record<string, string>> = { ship: "merchantman", brig: "merchant brig", lugger: "coaster", cutter: "coaster" };

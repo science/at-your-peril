@@ -28,6 +28,7 @@ const MEASURED: Readonly<Record<string, Heights>> = {
   apollo: { eye: 5.5, masthead: 33, truck: 47 },
   thames: { eye: 5.3, masthead: 30, truck: 43 },
   albatross: { eye: 2.7, masthead: 24, truck: 35 },
+  "brig-corvette": { eye: 2.7, masthead: 24, truck: 35 }, // the brig-sloop's deck above the water, and her canvas (ESTIMATE)
   lugger: { eye: 2.4, masthead: 12, truck: 18 },
   "chasse-maree": { eye: 2.3, masthead: 9, truck: 13.5 },
 };

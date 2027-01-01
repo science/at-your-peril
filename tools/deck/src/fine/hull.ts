@@ -20,7 +20,7 @@ function deadeye(kit: Kit, at: P3, upper: boolean): void {
   for (let i = 0; i < 3; i++) { const a = Math.PI / 2 + (upper ? Math.PI : 0) + (i * 2 * Math.PI) / 3, h = new THREE.CylinderGeometry(0.0155, 0.0155, 0.1025, 12); h.rotateX(Math.PI / 2); kit.add("tar", h, at[0] + 0.045 * Math.cos(a), at[1], at[2] + 0.040 * Math.sin(a)); }
 }
 
-export interface Form { sheer(x: number): number; top: number; tumble(z: number): number; rake(x: number, z: number): number; bandLo: number; bandHi: number }
+export interface Form { sheer(x: number): number; top: number; tumble(z: number): number; rake(x: number, z: number): number; bandLo: number; bandHi: number; /** The middle of the main wale. */ wale: number }
 export interface HullMaker {
   side(shape: ShipShape, outline: readonly (readonly [number, number])[], f: Form): THREE.BufferGeometry;
   /** What the side's materials need to know: its band and its ports. */
@@ -148,7 +148,7 @@ export const hullMaker: HullMaker = {
     };
     const aft = -0.497 * L, fore = 0.497 * L, rail = (x: number) => f.top + f.sheer(x);
     // The main wale, and the mouldings above and below the band and under the rail.
-    both(0.5, aft, fore, (x) => f.bandLo - 0.62 + f.sheer(x) * 0.3, board(0.07, -0.24, 0.24, 0.03), "tar", 0.09);
+    both(0.5, aft, fore, (x) => f.wale + f.sheer(x) * 0.3, board(0.07, -0.24, 0.24, 0.03), "tar", 0.09);
     both(0.5, aft, fore, () => f.bandLo, board(0.05, -0.05, 0.05), "tar", 0.06);
     both(0.5, aft, fore, () => f.bandHi, board(0.05, -0.05, 0.05), "tar", 0.06);
     // The rail: a flat plank with eased edges on the heads of the timbers, and one across the stern.
@@ -190,7 +190,7 @@ export const hullMaker: HullMaker = {
           // The shroud comes round the upper one and up beside itself, seized in three places.
           for (const o of [0.045]) { const a = on(0.90), b = on(1.75); rod(kit, "tar", 0.019, [a[0] + o, a[1], a[2]], [b[0] + o, b[1], b[2]], 7); for (const d of [1.02, 1.34, 1.66]) { const p = on(d), q = on(d + 0.075); rod(kit, "rope", 0.043, [p[0] + o / 2, p[1], p[2]], [q[0] + o / 2, q[1], q[2]], 10); } }
           for (const side of [-0.048, 0.048]) for (const o of [-0.039, 0, 0.039]) { const a = on(0.17), b = on(0.82); rod(kit, "rope", 0.011, [a[0] + o, a[1] + side, a[2] + (o ? -0.020 : 0.040)], [b[0] + o, b[1] + side, b[2] + (o ? 0.020 : -0.040)], 6); }
-          const b = at([x, s * halfBreadthAt(outline.map((p) => [p[0], p[1]] as [number, number]), x), 0], f.bandLo - 0.5, 0.08); rod(kit, "iron", 0.022, [x, y, channel], b, 4);
+          const b = at([x, s * halfBreadthAt(outline.map((p) => [p[0], p[1]] as [number, number]), x), 0], f.wale + 0.12, 0.08); rod(kit, "iron", 0.022, [x, y, channel], b, 4);
         }
       }
     }

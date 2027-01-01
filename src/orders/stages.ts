@@ -138,7 +138,7 @@ export function rigWord(cls: ShipClass): string {
 
 /** What she is, made out with her force: her kind as the officers know it. */
 const KINDS: Readonly<Record<string, string>> = {
-  apollo: "frigate", thames: "frigate", albatross: "brig-sloop", "gun-brig": "gun-brig", lugger: "lugger", "chasse-maree": "chasse-marée", cutter: "boat",
+  apollo: "frigate", thames: "frigate", albatross: "brig-sloop", "gun-brig": "gun-brig", "brig-corvette": "brig-corvette", lugger: "lugger", "chasse-maree": "chasse-marée", cutter: "boat",
 };
 export function kindWord(cls: ShipClass): string {
   return KINDS[cls.id] ?? rigWord(cls);

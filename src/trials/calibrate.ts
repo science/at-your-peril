@@ -10,12 +10,13 @@ import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { LUGGER } from "../ship/classes/lugger.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { wettedSurface } from "../ship/hull.ts";
+import { BRIG_CORVETTE } from "../ship/classes/brig-corvette.ts";
 import { GUN_BRIG } from "../ship/classes/gun-brig.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
 import { THAMES } from "../ship/classes/thames.ts";
 import { measureSteady, type SteadyResult } from "./sea-trials.ts";
-import { ALBATROSS_TARGETS, CHASSE_MAREE_TARGETS, GUN_BRIG_TARGETS, CUTTER_TARGETS, FRIGATE_TARGETS, LUGGER_TARGETS, THAMES_TARGETS, type Target } from "./targets.ts";
+import { ALBATROSS_TARGETS, CHASSE_MAREE_TARGETS, BRIG_CORVETTE_TARGETS, GUN_BRIG_TARGETS, CUTTER_TARGETS, FRIGATE_TARGETS, LUGGER_TARGETS, THAMES_TARGETS, type Target } from "./targets.ts";
 
 interface Param {
   name: string;
@@ -168,6 +169,8 @@ export const CALIBRATIONS: Record<string, CalibrationSpec> = {
   // Her induced drag no less than the brig-sloop's: her hull is shallower. Left free it fell to its floor and she
   // outpointed the sloop in light airs.
   "gun-brig": { cls: GUN_BRIG, targets: GUN_BRIG_TARGETS, params: withFriction(SLOOP_PARAMS, GUN_BRIG).map((p) => (p.name === "hull.inducedDrag" ? hullParam("inducedDrag", ALBATROSS.hull.inducedDrag, 4) : p)), startKn: 4.5, polar: { windKn: 19, preset: "plain sail" } },
+  // Her stability alone: the rest is the brig-sloop's by her dimensions (the class file says why).
+  "brig-corvette": { cls: BRIG_CORVETTE, targets: BRIG_CORVETTE_TARGETS, params: [hullParam("gm", 0.5, 2)], startKn: 5, polar: { windKn: 19, preset: "plain sail" } },
   // Her grip held at a fine keel's (T141 part 2): fitted, it is what the fit trades first for her heel.
   lugger: { cls: LUGGER, targets: LUGGER_TARGETS, params: withFriction(LUG_PARAMS, LUGGER).filter((p) => p.name !== "hull.lateralCoeff"), startKn: 5, polar: { windKn: 13.5, preset: "plain sail" } },
   "chasse-maree": { cls: CHASSE_MAREE, targets: CHASSE_MAREE_TARGETS, params: withFriction(LUG_PARAMS, CHASSE_MAREE), startKn: 4, polar: { windKn: 13.5, preset: "plain sail" } },

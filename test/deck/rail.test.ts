@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CLEAR_DEG, eyeOverRail, railTopAt } from "../../tools/deck/src/rail.ts";
+import { hullForm, paintOf } from "../../tools/deck/src/ship3d.ts";
 import { stationAt } from "../../tools/deck/src/stations.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
@@ -18,6 +19,21 @@ describe("her rail and the captain's eye on the quarterdeck", () => {
     expect(railTopAt(h, 0.5 * L)).toBeGreaterThan(railTopAt(h, -0.4 * L) - 0.2);
     expect(railTopAt(h, 0)).toBeGreaterThan(h.rail + 0.3);
     expect(railTopAt(h, -0.42 * L)).toBeLessThan(h.rail + 0.3);
+  });
+
+  it("draws the French brig-corvette with a flatter sheer and more tumblehome, and her yellow carried down to the wale", () => {
+    const of = (id: string) => shapeOf(decked.find((c) => c.id === id)!), her = of("brig-corvette"), ours = of("albatross");
+    const rise = (h: typeof her.hull) => railTopAt(h, 0.5 * h.lwl) - h.rail;
+    expect(rise(ours.hull)).toBeCloseTo(0.35, 6);
+    expect(rise(her.hull)).toBeCloseTo(0.25, 6);
+    expect(hullForm(her.hull).tumble(her.hull.rail)).toBeCloseTo(0.91, 6);
+    expect(hullForm(ours.hull).tumble(ours.hull.rail)).toBeCloseTo(0.95, 6);
+    const a = paintOf(ours), b = paintOf(her);
+    expect(b.bandLo).toBeLessThan(a.bandLo - 0.3);
+    expect(b.bandHi).toBeCloseTo(a.bandHi, 1);
+    // The wale is black, and the yellow begins where it ends.
+    expect(b.wale + 0.24).toBeLessThanOrEqual(b.bandLo);
+    expect(b.wale - 0.24).toBeGreaterThan(0.12);
   });
 
   it("sees the horizon ahead and on the beam over every part of her rail, in every class, from either side of the quarterdeck", () => {

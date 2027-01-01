@@ -29,7 +29,7 @@ const HOUNDS = 0.87;
 /** The lower shrouds on each side of a mast: how many, and their size (inches round). Steel's for the three British classes; ESTIMATES for the rest. */
 const SHROUDS_OF: Readonly<Record<string, { legs: number; inches: number }>> = {
   apollo: { legs: 7, inches: 9 }, thames: { legs: 7, inches: 8 }, albatross: { legs: 6, inches: 7 },
-  "gun-brig": { legs: 5, inches: 6.5 }, lugger: { legs: 3, inches: 5 }, "chasse-maree": { legs: 2, inches: 4 },
+  "gun-brig": { legs: 5, inches: 6.5 }, "brig-corvette": { legs: 6, inches: 7 }, lugger: { legs: 3, inches: 5 }, "chasse-maree": { legs: 2, inches: 4 },
 };
 
 export interface Shrouds {

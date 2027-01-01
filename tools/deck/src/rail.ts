@@ -7,9 +7,9 @@
  */
 import type { ShipShape } from "../../../src/ship/shape.ts";
 
-/** The rail's sheer above its height amidships (m) at `x` forward of amidships, for a hull `L` long on the water. */
-export function sheerAt(L: number, x: number): number {
-  return 0.35 * ((2 * x) / L) ** 2;
+/** The rail's sheer above its height amidships (m) at `x` forward of amidships. */
+export function sheerAt(h: Pick<ShipShape["hull"], "lwl" | "look">, x: number): number {
+  return (h.look?.sheer ?? 0.35) * ((2 * x) / h.lwl) ** 2;
 }
 
 /** The hammocks in the nettings along the rail: from this share of her length abaft amidships to this share forward. */
@@ -24,7 +24,7 @@ export function nettingAt(L: number, x: number): boolean {
 
 /** The top of her rail at `x` (m above the water), the hammocks included where they are stowed. */
 export function railTopAt(h: ShipShape["hull"], x: number): number {
-  const top = (h.raised?.rail ?? h.rail) + sheerAt(h.lwl, x);
+  const top = (h.raised?.rail ?? h.rail) + sheerAt(h, x);
   return nettingAt(h.lwl, x) ? top + HAMMOCKS.rise + HAMMOCKS.radius : top;
 }
 
