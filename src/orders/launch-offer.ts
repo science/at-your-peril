@@ -23,7 +23,7 @@ const fourAway = (world: World): boolean => world.ships.some((v) => {
 
 export function launchChecks(world: World): Seen[] {
   const f = soldiersOf(world)?.ferried, me = ours(world), b = me.boats.boats[LAUNCH];
-  if (!world.channel || !f || !b?.vessel || b.stage === "stove" || f.launchAsked || f.launchNo || shuttleOf(f, LAUNCH) || me.quarters || outsideTheBar(world) || !ferryLeft(world) || soldiersGone(world) || !fourAway(world)) return [];
+  if (!world.channel || !f || !b?.vessel || b.stage === "stove" || f.launchAsked || f.launchNo || me.boats.keptBack?.includes(LAUNCH) || shuttleOf(f, LAUNCH) || me.quarters || outsideTheBar(world) || !ferryLeft(world) || soldiersGone(world) || !fourAway(world)) return [];
   // In the water, and about something else.
   const duty = boatOfficerOf(boatVessel(world, LAUNCH))?.duty;
   if (duty && duty !== "in-tow") return [];

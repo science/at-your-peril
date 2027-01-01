@@ -165,14 +165,22 @@ export function askBeforeSending(world: World, boat: string, order: Extract<Deck
 /** A boat comes free with no order and men on the beach yet: he asks, once, whether she is to go for them too. */
 export function comesFree(world: World, boat: string): void {
   const b = ours(world).boats;
-  if (!b.free?.includes(boat)) (b.free ??= []).push(boat);
+  if (!b.keptBack?.includes(boat) && !b.free?.includes(boat)) (b.free ??= []).push(boat);
 }
 /** Called back from the beach, a boat lies so long idle before he asks of her (s). ESTIMATE. */
 const LAIN_IDLE = 300;
 export const forgetCalled = (world: World, boat: string): void => { const c = ours(world).boats.calledBack; if (c?.[boat]) { delete c[boat]; if (!Object.keys(c).length) delete ours(world).boats.calledBack; } };
+/** Kept at the side by his order: he is asked about her no more, till he has another order for her. */
+export function keepBack(world: World, boat: string): void {
+  const b = ours(world).boats;
+  forgetCalled(world, boat);
+  if (!b.keptBack?.includes(boat)) (b.keptBack ??= []).push(boat);
+  if (b.free) b.free = b.free.filter((x) => x !== boat);
+}
 /** An order of the captain's for her: a recall from her work for the men on the beach is kept, to be asked about once (T313), and any other ends it. */
 export function noteCalled(world: World, boat: string, recall: boolean): void {
   const b = ours(world).boats, f = soldiersOf(world)?.ferried, o = boatOfficerOf(boatVessel(world, boat));
+  if (b.keptBack) { b.keptBack = b.keptBack.filter((x) => x !== boat); if (!b.keptBack.length) delete b.keptBack; }
   if (recall && (o?.landing?.how === "take-off" || f?.boat === boat || shuttleOf(f, boat) || (b.calledBack?.[boat] && !boatInPlace(world, boat)))) (b.calledBack ??= {})[boat] = { at: world.t };
   else forgetCalled(world, boat);
 }

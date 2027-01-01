@@ -58,8 +58,8 @@ import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal
 import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { fetchesMore, haveThemUp, inLaunch } from "../orders/launch-full.ts";
 import { atWork, boatMark, type BoatWant, type GivenUp, giveUp, jollyAt, restorer, seatsWords, workAt, workDoing } from "../orders/boat-errand.ts";
-import { askBeforeSending, askedOfAnother, forgetCalled, fourStay, fourUnspoken, leaveSeats, madeReady, mayAskFour, noteCalled, seatedIn, takeSeats } from "../orders/seats.ts";
-import { inHerPlace, manyBerths, peopleIn, roomFor, ropeOf, ropesOf, sideOf } from "../orders/berths.ts";
+import { askBeforeSending, askedOfAnother, fourStay, fourUnspoken, keepBack, leaveSeats, madeReady, mayAskFour, noteCalled, seatedIn, takeSeats } from "../orders/seats.ts";
+import { hasWork, inHerPlace, manyBerths, peopleIn, roomFor, ropeOf, ropesOf, sideOf } from "../orders/berths.ts";
 import { fourRefuse, friendsKnown, hasFour } from "../orders/before-light.ts";
 import { backWords, boatNow, seatedWords, whoInHer } from "../present/boat-now.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
@@ -1497,8 +1497,9 @@ function boatOrdered(world: World, said: DeckIntent): string[] {
 function boatDone(world: World, order: DeckIntent, x: { id: string; want: BoatWant }): string[] {
   if (ours(world).boats.free) ours(world).boats.free = ours(world).boats.free!.filter((b) => b !== x.id);
   const called = order.kind === "boat" && order.what === "recall";
-  if (called && order.keep && boatInPlace(world, x.id) && !officerOf(world, x.id) && !workAt(world, x.id)) { forgetCalled(world, x.id); return [`Aye aye. We'll keep the ${boatName(ours(world).cls, x.id)} alongside, sir.`]; }
-  noteCalled(world, x.id, called && !order.keep);
+  if (called && order.keep) keepBack(world, x.id);
+  if (called && order.keep && boatInPlace(world, x.id) && !officerOf(world, x.id) && !workAt(world, x.id) && !hasWork(world, x.id) && !peopleIn(world, x.id)) return [`Aye aye. We'll keep the ${boatName(ours(world).cls, x.id)} alongside, sir.`];
+  if (!(called && order.keep)) noteCalled(world, x.id, called);
   const { id, want } = x, me = ours(world), full = id === LAUNCH ? launchFull(world, want) : null;
   if ((want === "ashore" || want === "load") && me.boats.boats[id]!.stage === "stove") return [`The ${boatName(me.cls, id)}'s stove, sir: she'll not swim again today.`];
   if (full) return [full];
