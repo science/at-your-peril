@@ -21,6 +21,7 @@ import { rulingsOf } from "../orders/rulings.ts";
 import { embark } from "../orders/soldiers.ts";
 import { addVessel, createWorld, ours, seedFor, stepWorld, type World } from "../orders/world.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
+import { BRIG_CORVETTE } from "../ship/classes/brig-corvette.ts";
 import { THAMES } from "../ship/classes/thames.ts";
 import { drawFrenchCrew } from "../ship/crews.ts";
 import { forceToKnots } from "../weather/beaufort.ts";
@@ -72,7 +73,7 @@ export function picketLevel(seed = 1, o: PicketOptions = {}): World {
   const me = ours(world), course = sails(FRIENDS, close);
   const windward = norm180(wind.from - (FRIENDS + 180)) < 0 ? 1 : -1, [lies, ran, came] = [from(FRIENDS + windward * SEEN.windward, SEEN.nm), from(mine, MAKES.ours), from(course, MAKES.hers)];
   const hers = { x: ran.x - lies.x - came.x, y: ran.y - lies.y - came.y };
-  const v = addVessel(world, { id: "hermine", cls: ALBATROSS, name: "Hermine", preset: "topsails", heading: course, speedKn: 4, ...hers, weatherliness: lie(ALBATROSS) });
+  const v = addVessel(world, { id: "hermine", cls: BRIG_CORVETTE, name: "Hermine", preset: "topsails", heading: course, speedKn: 4, ...hers, weatherliness: lie(BRIG_CORVETTE) });
   const north = sails(FRIENDS + 180, lie(THAMES).closeHauledTwa + 4);
   const f = addVessel(world, { id: "frigate", cls: THAMES, name: "Cocarde", preset: "reefed topsails", heading: north, speedKn: 3, ...from(FRIGATE.bearing, FRIGATE.nm), weatherliness: lie(THAMES) });
   for (const [s, h] of [[me, mine], [v, course], [f, north]] as const) issueOrder(world, { kind: "steer", heading: h }, s);
