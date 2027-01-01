@@ -164,6 +164,12 @@ POSES = {
                "l": dict(upper=(0.34, 0.50, -0.80), fore=(-0.24, 0.97, 0.0), lie=4, wrist=8, curl=(4, 7, 5), first=(1, 5, 3), thumb=(-4, 4), on=81.5)},
     "tying": {"r": dict(upper=(0.20, 0.62, -0.76), fore=(-0.30, 0.94, 0.12), lie=48, curl=(36, 42, 24), first=(24, 32, 16), thumb=(12, 24), free=True),
               "l": dict(upper=(0.20, 0.56, -0.80), fore=(-0.34, 0.93, 0.06), lie=36, curl=(32, 38, 22), first=(20, 28, 14), thumb=(10, 20), free=True)},
+    # On her knees beside one who sits (`drop` 40, `bend` 18: `sister-cup`): her left arm behind his back with the hand laid flat on his shoulder, and in her right a cup. And asleep on the planks (`drop` 45: `sister-asleep`): her right hand still on the roll of
+    # bandage in her lap (../../blender/shots/hurt.py, `morning_watch`), the left one fallen open beside it.
+    "standing-gives": {"l": dict(upper=(0.30, 0.80, -0.48), fore=(-0.05, 0.96, 0.20), lie=86, curl=(12, 16, 10), first=(6, 12, 8), thumb=(-2, 6), free=True),
+                       "r": dict(upper=(0.30, 0.48, -0.82), fore=(-0.35, 0.24, 0.90), lie=78, curl=(38, 44, 24), first=(30, 38, 18), thumb=(12, 22), free=True)},
+    "asleep": {"r": dict(upper=(0.20, 0.14, -0.97), fore=(-0.52, 0.82, -0.20), lie=10, curl=(22, 28, 16), first=(16, 22, 12), thumb=(4, 12), on=71.5),
+               "l": dict(upper=(0.30, 0.10, -0.95), fore=(-0.34, 0.90, -0.24), lie=168, curl=(20, 26, 15), first=(12, 18, 11), thumb=(4, 10), on=66.0)},
     "standing-hail": {"r": dict(upper=(0.30, 0.34, -0.89), fore=(0.20, 0.92, 0.10), lie=150, curl=(8, 12, 8), first=(2, 6, 4), thumb=(-6, 2), free=True),
                       "l": dict(upper=(0.18, 0.02, -0.98), fore=(0.0, 0.26, -0.96), lie=80, curl=(20, 26, 15), first=(14, 20, 10), thumb=(4, 10), free=True)},
 }

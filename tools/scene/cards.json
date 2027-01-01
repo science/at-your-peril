@@ -617,7 +617,7 @@
    "title": "The boat comes back",
    "place": "nightgangway",
    "who": [],
-   "seen": "From the ship's rail, looking down: the cutter coming in to the side under oars, a lantern in the bottom of her. The seamen pull with their knees apart, for men are lying between them on the bottom boards with their heads on one another, and others sit back to back on the thwarts in blankets. Some have shut their eyes. One of the seamen has put his own jacket over the man at his feet and rows in his shirt.",
+   "seen": "From the ship's rail by night, looking down into the cutter as she comes alongside, a lantern on the boards in the bottom of her. Her people are at the last of their work with the oars, each at another thing. In her bows the bowman is on his feet and reaches out for the ship with the boat-hook. Behind him one swings his oar in high over the others' heads and looks up to keep it clear of them. The next rows in his shirt, for he has put his own jacket over the man who lies at his feet, and he leans back at the end of his stroke and looks down at him. The third holds water with his arms straight, and watches the blade. The fourth has let his oar trail, and has bent down to take a man under the arms who was slipping. The coxswain leans out to one side to see past them all, his hand on the tiller. Between their knees are the hurt: two lie on the boards, the head of the one on the other's thighs; two sit back to back on a thwart, each in a blanket, and the one has shut his eyes and the other has not; one sits in the bows with his arm in his lap and looks up at the ship. At the right is her dark side, and black water.",
    "size": "3840x2160"
   },
   "wounded-deck": {
@@ -653,7 +653,7 @@
    "who": [
     "royalists"
    ],
-   "seen": "From the bow of the boat as she comes in, low over the water: the black wall of the wood and one lantern at the foot of it. It lights the legs and the hems of a great many men, standing close, many more than it can reach, and some of them held up by others. Its light comes down the wet sand to us in a long broken line. The stem of the boat and a bowman's back are at the bottom, dark.",
+   "seen": "What Mr Lisle saw from the bow of the cutter when he had landed the four, low over the water: up the wet sand the black wall of a wood, and at the foot of it a man who stands aside with a lantern held low. Its light comes down the sand to us in a long broken line. Four people have their backs to us and go up into the wood by it: an old man with a stick, a young one with a small chest on his shoulder, a slight one with a bag, and last a woman in a linen cap, who has turned her head. On both sides of them a great many men have stood back to let them through, and no two stand alike: one has his hat off; one has an arm round another who cannot stand alone; one leans on a cut branch; one draws a boy back by the sleeve; two have one blanket between them; one is on his knees by a man who lies. Behind them the light gives out, and there are more between the trees, of whom one sees only the legs. Near us, dark, one man stands in the water to his ribs beside the boat's stem and holds her with both hands, and he has turned his face back to the wood.",
    "size": "3840x2160"
   },
   "kergoat-down": {
@@ -695,11 +695,11 @@
   },
   "sister-cup": {
    "title": "One of them drinks",
-   "place": "nightgangway",
+   "place": "surgeon",
    "who": [
     "sister-elder"
    ],
-   "seen": "Close, on the deck: the eldest sister on her knees, one arm behind a man's shoulders and a tin cup at his mouth with the other hand. She looks at the cup and not at him. He is seen from behind, a bandaged head and a hand that has closed over her wrist. The lantern beside them lights her face from below, brown and gold, and the steam of the cup.",
+   "seen": "Close, between decks by a lantern that stands on a sea chest behind them: the eldest sister is on her knees beside a man who sits on the deck with his back to us. Her left arm is about his back and holds him up, and with her right hand she has put a tin cup to his mouth. She looks at the cup and not at him. He has turned his head to it, so that we see a bandage round it, his ear and a bearded cheek, and his hand has closed over her wrist. The lantern lights her face from one side, brown and gold, and the steam of the cup, and he is dark against it with a bright edge. Behind her, in the dark at the right, one of the boatswain's mates stoops under the beams in his stockings with a big tin can held before him in both hands, and looks down at his own feet. Behind them others wait along the side: the next in the row holds out a hand already, one is tying up his foot, and one has gone to sleep.",
    "size": "2048x1152"
   },
   "sister-asleep": {
@@ -708,7 +708,7 @@
    "who": [
     "sister-young"
    ],
-   "seen": "On the deck in the first low sun off Jersey: the youngest sister asleep sitting up, her back against the slide of a gun, her mouth a little open, half a bandage rolled in her lap and her hand still on the roll. Somebody has put a seaman's jacket round her. The sun is on her cheek and on the brass of the gun's lock; beyond her, not sharp, the shapes of sleepers under a sail.",
+   "seen": "On the deck in the first low sun off Jersey: the youngest sister has gone to sleep where she sat down, on the planks with her back against the slide of a carronade and her feet in wooden shoes before her. Her head has fallen a little to one side and her mouth is a little open. In her lap is half a bandage, rolled, with one hand still on the roll and the other fallen open beside it. Somebody has put a seaman's blue jacket round her shoulders. The sun is on her cheek, on the linen and on the wood of the gun's slide. Beyond her, not sharp, men sleep under an old sail between the guns, and one sits up against the next gun with his head on his knees.",
    "size": "2048x1152"
   },
   "gorey-landing": {

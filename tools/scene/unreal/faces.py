@@ -122,6 +122,9 @@ LOOKS = {
     # The young man bent behind a gun, looking along it at us: his back bends, and his neck gives most of it back.
     # On one knee behind it (T286): his right eye along the top of the barrel, and the left one, which is off the line, shut.
     "sights": dict(head=(0, -34, -4), eyes=(0, -10), look=0, face=dict(eyeBlinkL=.92, eyeSquintInnerL=.40, eyeCheekRaiseL=.34, browDownL=.22, eyeSquintInnerR=.12, browRaiseOuterR=.12, mouthPressU=.16, mouthPressD=.16, mouthCornerPullL=.10)),
+    # She watches the cup and not the man, and her own lips part a little, as they do on anybody who feeds another (`sister-cup`). And asleep where she sat down (`sister-asleep`): everything in her face has let go, and she is not pretty in it.
+    "gives": dict(head=(4, 15, 4), eyes=(3, 15), look=0, face=dict(browRaiseIn=.14, browLateral=.10, eyeSquintInner=.16, jawOpen=.05, mouthLowerLipDepress=.05)),
+    "asleep": dict(head=(13, 17, 10), eyes=(0, 6), look=0, face=dict(eyeBlink=1.0, browRaiseIn=.04, jawOpen=.10, mouthCornerDepress=.10, mouthLowerLipDepress=.06)),
     "aims": dict(head=(0, -34, 2), eyes=(0, -10), look=0, face=dict(browDown=.24, browLateral=.10, eyeSquintInner=.30, eyeCheekRaise=.10, mouthPressU=.16, mouthPressD=.16, jawClench=.25)),
     # And at breakfast, where nothing is wrong at all: he looks right at us.
     "guileless": dict(head=(2, -2, -3), eyes=(0, 0), look=6, face=dict(browRaiseIn=.34, browRaiseOuter=.42, eyeWiden=.12, eyeCheekRaise=.40, eyeSquintInner=.04, mouthCornerPull=.74, mouthDimple=.34, jawOpen=.09, mouthUpperLipRaise=.16, noseNasolabialDeepen=.30)),

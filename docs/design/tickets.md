@@ -61,6 +61,8 @@ Good, and in the game: `wounded-back`, `kergoat-news`, `wounded-deck`, `surgeon-
 
 Both are painted again (`wounded-side.e`, `wounded-sand.f`) and wait on `.claude/day-2026-12-30/pictures/judge-t298c.html`. The rule that came of it is in T286.
 
+**The four that were cards still** (`wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`; the user met them in play, 2026-12-31): none had been painted before. Their places, people and words are written (`tools/scene/night/lists/hurt-four.json`, `python3 tools/scene/night/night.py start <run> --list ... --money 2`), the youngest sister with them, who is a new face. They wait for the card, and then for the user's judgement.
+
 ### T305. Three boats, where two were counted (the user, 2026-12-31) *Built 2026-12-31.*
 
 The user, playing mission 2: "We now have three boats but in the dialog with the pilot and master I get this 'You have settled that both boats are to be in the water before the friends show their light' which is wrong".

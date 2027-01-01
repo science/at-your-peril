@@ -81,6 +81,9 @@ PEOPLE = {
     # The eldest of the three nursing sisters, 61: small, square and brown, and not to be hurried. No hair is seen under her cap (coat/worn.py). Mademoiselle Corlay has a fifth of Grace.
     "SisterElder": dict(mix={"Grace": 0.46, "Vivian": 0.26, "Lorenzo": 0.28}, moves={"corner": (0, 0, -.15), "jowl": (.25, .05, -.25), "lid_out": (0, 0, -.22), "lid": (0, 0, -.12), "throat": (0, .20, -.20)}, body="Grace", body_cm={"Height": 155}, skin="Grace", texture=20, tone=(0.42, 0.54), hair=None, brows="Eyebrows_M_Natural", eyes="Kelvin", iris=(.50, .45, .40),
                         colour={"Melanin": 0.40, "Redness": 0.0, "Whiteness": 0.75, "Roughness": 0.60}, browed={"Melanin": 0.55, "Whiteness": 0.50}, weather=0.7, red={"nose": 0.30, "cheeks": 0.35, "ears": 0.20, "chin": 0.05, "forehead": 0.10, "under_eye": 0.20, "lips": -0.4}),
+    # The youngest of the three, 24, a novice, slight and pale, with chapped lips: her one picture has her asleep. Her hair is seen at one side under the cap, and her brows are fair.
+    "SisterYoung": dict(mix={"Celeste": 0.46, "Aera": 0.28, "Jelena": 0.26}, body="Celeste", body_cm={"Height": 158}, skin="Celeste", tone=(0.20, 0.42), hair="Hair_S_PulledBack", brows="Eyebrows_M_Natural", eyes="Bruce", iris=(.62, .60, .55), freckles=(0.25, 0.25, 0.45, 0.35),
+                        colour={"Melanin": 0.42, "Redness": 0.10, "Roughness": 0.60}, browed={"Melanin": 0.34}, weather=0.5, red={"nose": 0.35, "cheeks": 0.25, "ears": 0.25, "chin": 0.05, "forehead": 0.05, "under_eye": 0.35, "lips": -0.5}),
 }
 PEOPLE["RennieThree"] = {**PEOPLE["RennieTwo"], "mix": {"Walter": 0.36, "Mateo": 0.34, "Kelvin": 0.30}}
 PEOPLE["RennieFour"] = {**PEOPLE["RennieTwo"], "mix": {"Kelvin": 0.40, "Victor": 0.26, "Walter": 0.22, "Bruce": 0.12}}

@@ -27,7 +27,8 @@ VIEWS = {
     "wounded-sand": view((1.5, -9.3, 1.35), (1.8, 6.0, 1.05), 25),
     "wounded-back": view((0.35, -7.2, 1.62), (-0.05, 6.0, 1.05), 26),
     "beach-last": view((0.0, -34.0, 2.45), (1.9, 0.0, 1.95), 29),
-    "wounded-wood": view((0.0, -9.5, 0.95), (1.2, 30.0, 2.9), 34),
+    "wounded-wood": view((0.0, -9.5, 1.62), (1.10, 13.0, 0.10), 34),
+    "wounded-boat": view((-3.15, 4.95, 4.75), (0.95, 8.45, 0.42), 38),
     "wounded-side": view((-0.95, 1.45, 2.95), (-0.20, 5.0, 1.62), 38),
     "kergoat-down": view((-3.75, 5.05, 3.35), (0.35, 6.25, 0.75), 44),
     "wounded-deck": view((-7.5, 0.98, 3.55), (3.0, 0.42, 1.35), 44),
@@ -233,12 +234,29 @@ def _beach_last():
 
 
 def _wounded_wood():
-    """From the bow of the boat going in: legs and hems along the whole foot of the wood, by one lantern a long way off."""
-    beach(30.0, 9.0); r = random.Random(11); light((2.2, 22.0, ground(22) + 0.75), 30.0, True)
-    for k in range(34):
-        x = -13 + 27 * k / 33 + r.uniform(-0.5, 0.5); y = 25.5 + abs(r.gauss(0, 2.2)); pose = r.choice(("stands", "looks-back", gait(k), gait(k + 40), *DOES.values(), "kneels")); breton(k, pose, (x, y), face(r.uniform(-0.6, 0.6), -1), ground(y))
-    pair_with_hurdle(5.0, 19.0, -0.5, -1, (1, 3), laid=2); pick_a_back(-1.6, 20.5, 0.1, -1, 4, 3); breton(5, "walks", (-4.4, 19.0), face(0.3, -1), ground(19))
-    aboard(0.75, -5.6); seaman(1, {"arm_r": ((0.35, 0.55, -0.75), (0.10, 0.85, -0.35)), "arm_l": ((0.35, 0.55, -0.75), (0.10, 0.85, -0.35)), "leg_l": ((0.14, 1.0, 0.02), (0.02, 0.05, -1.0)), "leg_r": ((0.14, 1.0, 0.02), (0.02, 0.05, -1.0)), "bend": 26}, (0.35, -4.25), face(0.10, 1), 0.42, "hat:round", ground=False)
+    """What Mr Lisle saw from the cutter's bow when he had landed the four: one man has come down into the water to hold her, and far up the sand the rest stand back on both sides of a lantern to let the four go through into the wood."""
+    beach(19.0, 8.5); bpy.data.objects["starlight"].data.energy *= 0.45
+    def one(k, pose, x, y, dx, dy, **kw): return breton(k, pose, (x, y), face(dx, dy), ground(y), **kw)
+    # The four, from behind, going up between them: the count with his stick, his nephew with the box on his shoulder, the small priest with his bag, and she last, who has turned her head.
+    e, q = person("Armand", {**gait(2), "arm_r": ((0.25, 0.45, -0.86), (0.05, 0.55, -0.80)), "bend": 16, "nod": 10, "turn": 0}, (1.15, 13.1), face(0.05, 1), ground(13.1), wear=("coat", "hat:round"), tone={"coat": (0.060, 0.036, 0.020), "hair": (0.5, 0.48, 0.44)}, seed=1, tall=1.0); h = q("middle_01_r"); curve("stick", [tuple(h), (h.x + 0.06, h.y + 0.10, ground(13.3))], 0.014, deck.stuff("2e2419"), res=3)
+    person("Ashby", {**folk.POSES["shoulders"], "turn": -8}, (0.45, 11.9), face(0.12, 1), ground(11.9), wear=("coat", "hat:round"), tone={"coat": (0.016, 0.026, 0.018)}, seed=2, tall=1.0); box("chest", (0.52, 0.30, 0.26), (0.62, 11.9, ground(11.9) + 1.72), (0, 0, 0.3), mat=deck.stuff("7d5c38"), bev=0.01)
+    _, q = person("AbbeTwo", {**gait(5), "bend": 12, "turn": 10}, (2.15, 11.8), face(-0.10, 1), ground(11.5), wear=("coat", "hat:round"), tone={"coat": (0.020, 0.018, 0.016)}, seed=3, tall=0.95); h = q("middle_01_l"); box("bag", (0.16, 0.36, 0.26), (h.x, h.y, h.z - 0.16), mat=deck.stuff("2e2419"), bev=0.05)
+    person("Corlay", {**folk.POSES["walks"], "turn": 46, "arm_r": ((0.20, 0.35, -0.92), (-0.40, 0.55, -0.60))}, (1.85, 9.9), face(-0.05, 1), ground(9.9), wear=("gown", "hat:coif"), tone={"gown": (0.035, 0.024, 0.016)}, seed=1, tall=1.0)
+    # He who has the lantern stands aside at the right of the way and holds it low, for their feet.
+    _, q = one(3, {**folk.POSES["holds-lantern"], "turn": 22}, 2.75, 12.9, -1, -0.25); h = q("middle_01_r"); light((h.x, h.y, h.z), 24.0, True)
+    # Those who stand back, no two alike: at the left one has his hat off, one holds up another with an arm about him, one sits with his leg out, one draws a boy back by the sleeve; at the right a man leans on a cut branch, two share a blanket, one kneels by him who lies.
+    one(6, {"arm_r": ((0.20, 0.35, -0.92), (-0.55, 0.70, 0.15)), "nod": 12}, -0.62, 13.2, 1, -0.35, hat=False)
+    one(0, {**gait(1), "bend": 24, "nod": 26, "lean": -8, "turn": 0}, -1.72, 12.2, 0.8, -1, more=("bound:leg_l:0.6",)); one(4, {"arm_l": ((0.92, 0.10, 0.12), (0.90, 0.12, -0.25)), "turn": -16, "nod": 4, "lean": 5}, -2.26, 12.4, 0.8, -1)
+    one(1, {**DOES["nurses"]}, -3.35, 11.1, 0.7, -1, hat=False); one(7, {**folk.POSES["half-turned"], "arm_l": folk.HANG, "arm_r": ((0.60, 0.45, -0.60), (0.30, 0.80, -0.20))}, -3.85, 13.6, 1, -0.2); person("Lisle", {"turn": 20, "nod": -6, "lean": 4}, (-3.18, 13.9), face(0.9, -0.6), ground(13.9), wear=("jacket", "breeches", "hat:cap"), tone={"coat": BROWNS[2]}, seed=3, tall=0.84)
+    _, q = one(5, {"arm_r": ((0.35, 0.50, -0.50), (-0.05, 0.70, 0.40)), "leg_r": ((0.06, 0.25, -0.95), (0.02, -0.45, -0.90)), "lean": -7, "bend": 10}, 4.05, 12.2, -0.8, -1, hat=False, more=("bound:leg_r:0.7",)); h = q("middle_01_r"); curve("branch", [(h.x, h.y, h.z + 0.25), (h.x + 0.05, h.y - 0.05, ground(12.2))], 0.020, deck.stuff("2e2419"), res=4)
+    e, _ = one(8, {"arm_l": ((0.20, 0.45, -0.85), (-0.60, 0.60, 0.25)), "nod": 16}, 4.75, 14.0, -0.6, -1); one(9, {"arm_r": ((0.20, 0.45, -0.85), (-0.60, 0.60, 0.25)), "nod": -4, "turn": 24}, 5.26, 13.9, -0.6, -1)
+    e, _ = one(2, "lies", 6.0, 11.2, 0.4, -1, hat=False, laid="back", more=("bound:head:0",)); blanket(e, 0.7, 0.8, -0.2, ground(11.2), seed=2); one(10, {**folk.POSES["kneels"], "nod": 30}, 6.66, 11.5, -1, 0.1)
+    one(11, DOES["ties"], -5.1, 11.9, 0.5, -1); one(12, {"arm_l": ((0.30, 0.20, -0.93), (-0.70, 0.60, 0.10)), "arm_r": ((0.30, 0.20, -0.93), (-0.70, 0.60, 0.05)), "nod": 6}, -4.75, 14.7, 0.8, -1); pick_a_back(8.0, 13.9, -0.7, -1, 4, 3)
+    # Behind these the light gives out, and there are others between the stems, of whom one sees the legs.
+    for k, (x, y, w) in enumerate(((-9.9, 16.4, gait(3)), (-9.3, 16.9, {"bend": 14}), (-8.8, 16.5, "looks-back"), (-8.1, 17.6, {"turn": 22}), (-6.9, 16.3, "stands"), (-6.35, 16.5, {"lean": 9, "nod": 20, "arm_r": ((0.92, 0.10, 0.12), (0.90, 0.12, -0.25))}), (-5.6, 17.2, {"bend": 10, "turn": -20}), (-3.6, 16.2, {"turn": -30}), (-2.6, 15.3, {"arm_l": ((0.92, 0.10, 0.12), (0.90, 0.12, -0.25))}), (-2.05, 15.4, {"bend": 20, "nod": 22}), (-1.5, 16.6, gait(11)), (-0.2, 15.9, {"arm_l": ((0.30, 0.20, -0.93), (-0.55, 0.45, 0.60)), "nod": 10}), (0.35, 16.6, {"turn": 26}), (1.0, 17.5, {"lean": 5}), (2.9, 16.4, {"bend": 8, "lean": -6}), (3.35, 15.2, "half-turned"), (4.1, 16.8, {"nod": 18}), (5.9, 15.9, {"arm_r": ((0.35, 0.50, -0.50), (-0.30, 0.50, 0.70)), "nod": 16}), (6.4, 16.7, gait(8)), (7.1, 16.3, {"turn": 40, "bend": 6}), (8.9, 16.6, {"lean": 8, "bend": 12}), (9.4, 16.2, {"nod": -6, "turn": 14}), (10.3, 17.4, "looks-back"), (11.6, 16.8, {"nod": 14}))): one(k + 20, w, x, y, random.Random(k * 7).uniform(-0.7, 0.7), -1)
+    # He who holds her: in the water to his ribs beside her stem, both hands on her gunwale, and his face turned back to the wood.
+    aboard(0.50, -8.9); box("stem", (0.10, 0.16, 1.10), (0.50, -5.62, 0.36), mat=deck.stuff("7d5c38"), bev=0.01); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith("oar")]
+    breton(13, {"arm_l": ((0.30, 0.80, -0.20), (-0.10, 0.95, -0.05)), "arm_r": ((0.15, 0.85, -0.30), (-0.25, 0.92, -0.05)), "bend": 16, "turn": 62, "nod": -4, "lean": 4}, (-0.20, -4.72), face(0.75, -1), -0.80, hat=True)
 
 
 def _wounded_gunwale():
@@ -300,6 +318,51 @@ def tended():
     person("Corlay", {**folk.POSES["walks"], "arm_r": ((0.16, 0.05, -0.99), (0.04, 0.12, -0.99)), "bend": 8, "nod": 12}, (-4.35, 3.75), face(0.9, 0.2), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.050, 0.050, 0.060)}, seed=1, tall=1.07)
     wood_ = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6); group([lathe("bucket", [(0, 0), (0.105, 0), (0.135, 0.26), (0.125, 0.26), (0.10, 0.02), (0, 0.02)], mat=wood_, seg=40), curve("bail", [(-0.13, 0, 0.25), (0, 0, 0.42), (0.13, 0, 0.25)], 0.007, iron(0.2), res=4)], (-4.16, 3.60, DECK + 0.30), (0, 0, 0.6), "bucket")
     person("Corlay", {**folk.POSES["stands"], "arm_l": ((0.20, 0.40, -0.88), (-0.60, 0.60, 0.20)), "nod": 24, "turn": -26}, (-3.42, 4.05), face(-0.3, -1), DECK, wear=("gown", "hat:coif"), tone={"gown": (0.085, 0.060, 0.045)}, seed=2, tall=1.0)
+
+
+def _wounded_boat():
+    """From her rail, looking down: the cutter comes alongside with the first of them, her people at the last of their work with the oars and the hurt between their knees. Each of the seamen is at another thing, as they are when a boat comes in and the order is given to lay in the oars."""
+    week.ship(False); gun.rearm(); week.night(); starlit(); week.sea(0.10, 0.05); boat = week.boat((0.55, 8.55, 0.0), -0.16, 6.9, 0); bottom(boat, 6.9); was = set(bpy.data.objects); wood_ = deck.stuff("7d5c38"); aft = face(-1, 0)
+    for x in (1.80, 0.90, -0.90, -1.75): box("thwart", (0.20, 1.64 - 0.10 * abs(x), 0.035), (x, 0, 0.30), mat=wood_, bev=0.004)
+    def oar(a, b): a, b = Vector(a), Vector(b); d = (b - a).normalized(); curve("oar", [tuple(a), tuple(b)], 0.024, wood_, radii=[0.9, 1.0], res=3); q = box("blade", (0.13, 0.85, 0.018), tuple(b), mat=wood_, bev=0.004); q.rotation_mode = "QUATERNION"; q.rotation_quaternion = d.to_track_quat("Y", "Z")
+    # The bowman is on his feet and reaches for the ship with the boat-hook.
+    seaman(0, {"arm_l": ((0.20, 0.85, -0.10), (-0.10, 0.95, 0.20)), "arm_r": ((0.20, 0.30, -0.80), (-0.10, 0.90, 0.10)), "leg_l": ((0.10, 0.45, -0.88), (0.02, -0.10, -1.0)), "bend": 16, "turn": -14}, (2.72, 0.0), face(1, -0.9), 0.05, "hat:round"); curve("hook", [(2.45, -0.02, 1.02), (4.15, -1.65, 1.72)], 0.019, wood_, res=3)
+    # He behind him swings his oar in over their heads, and looks up to keep it clear; the next, in his shirt, lies back at the end of his stroke and looks down at the man who has his jacket; the third holds water with his arms straight and watches his blade; the fourth has let his oar trail, and has both hands under the arms of one who was slipping.
+    seaman(1, {**folk.POSES["sits"], "arm_l": ((0.25, 0.70, 0.20), (-0.10, 0.70, 0.55)), "arm_r": ((0.20, 0.70, -0.35), (-0.20, 0.85, 0.30)), "nod": -20, "turn": 24, "bend": 2}, (1.80, -0.34), aft, 0.42, "hat:cap", ground=False); oar((1.02, 0.34, 1.10), (2.95, -2.60, 1.95))
+    person("Renouf", {**folk.POSES["sits"], "arm_l": ((0.38, -0.25, -0.88), (-0.15, 0.97, 0.10)), "arm_r": ((0.38, -0.25, -0.88), (-0.15, 0.97, 0.10)), "bend": -18, "nod": 34, "leg_l": ((0.12, 1.0, 0.0), (0.02, 0.70, -0.72))}, (0.90, 0.34), aft, 0.42, wear=("shirt", "hat:cap"), tone={**JACK, "shirt": (0.42, 0.39, 0.32), "coat": (0.42, 0.39, 0.32)}, seed=2, ground=False); oar((0.50, 0.02, 0.76), (0.05, 3.15, 0.06))
+    seaman(2, {**folk.POSES["pulls"], "turn": 40, "nod": 8, "bend": 18}, (0.0, -0.36), aft, 0.42, "hat:round", ground=False); oar((-0.60, 0.05, 0.82), (-0.85, -3.05, -0.06))
+    seaman(3, {**folk.POSES["reaches-down"], "leg_l": ((0.20, 1.0, 0.02), (0.02, 0.05, -1.0)), "leg_r": ((0.20, 1.0, 0.02), (0.02, 0.30, -0.95)), "bend": 46, "nod": 4, "turn": -18}, (-0.72, 0.36), aft, 0.42, "hat:cap", ground=False); oar((-0.70, 0.86, 0.66), (-3.7, 1.75, 0.02))
+    # The coxswain leans out to see past them all, his hand on the tiller.
+    seaman(5, {**folk.POSES["sits"], "arm_l": ((0.50, -0.45, -0.70), (0.20, -0.60, -0.50)), "arm_r": ((0.30, 0.40, -0.80), (0.10, 0.80, 0.05)), "lean": 15, "turn": -16, "nod": -4}, (-2.72, 0.20), face(1, 0), 0.43, "hat:round", ground=False); curve("tiller", [(-3.35, 0.0, 0.74), (-2.75, 0.34, 0.72)], 0.018, wood_, res=3)
+    # Those between their knees. Two lie, the head of the one on the thighs of the other; one is being held up; two sit back to back on a thwart in one blanket each; one sits in the bows with his arm in his lap and looks up at the ship.
+    breton(0, {**folk.POSES["lies"], "bend": 14, "nod": 20, "turn": -20}, (1.15, -0.12), math.pi / 2, 0.06, hat=False, laid="back", more=("bound:leg_l:0.6",))
+    e, _ = breton(4, {**folk.POSES["lies"], "turn": 24, "nod": 14, "arm_r": ((0.25, 0.25, -0.95), (-0.55, 0.50, -0.30))}, (-0.22, 0.16), math.pi / 2, 0.06, hat=False, laid="back", more=("bound:head:0",)); blanket(e, 0.60, 0.05, -0.60, 0.06, (0.016, 0.022, 0.042), 3)      # the jacket of him who rows in his shirt
+    breton(5, {**DOES["sleeps"], "bend": -12, "lean": -12, "nod": 30}, (-1.16, 0.26), face(-1, 0.10), 0.06, hat=False, more=("bound:arm_r:0.5",))
+    e, _ = breton(2, {**folk.POSES["sits"], "nod": 34, "bend": 14, "arm_l": ((0.10, 0.30, -0.93), (-0.70, 0.60, 0.20)), "arm_r": ((0.10, 0.30, -0.93), (-0.70, 0.60, 0.05))}, (-1.88, -0.30), face(-1, 0), 0.42, hat=False, ground=False); blanket(e, 0.46, 0.50, 0.08, 0.30, (0.20, 0.175, 0.130), 5); e, _ = breton(7, {**folk.POSES["sits"], "nod": -14, "bend": -6, "turn": -24}, (-1.58, -0.30), face(1, 0), 0.42, ground=False); blanket(e, 0.46, 0.46, 0.10, 0.30, (0.085, 0.080, 0.080), 8)
+    breton(1, {**DOES["nurses"], "nod": -20, "turn": 26, "lean": 0}, (2.20, 0.30), face(-1, -0.5), 0.06, hat=False)
+    light((-0.72, -0.62, 0.06), 6.0); point("low", (0.45, -0.05, 1.00), 9.0, 0.10, "lantern"); point("fore", (1.95, 0.0, 1.10), 4.0, 0.10, "lantern")      # what of it is thrown back from their faces and the wet boards
+    for o in set(bpy.data.objects) - was:
+        if o.parent is None: o.parent = boat
+
+
+def morning_watch():
+    """What is about the youngest sister as she sleeps against the slide of a gun (`sister-asleep`, a film picture in deck.py; she is photographed sitting, and is let down till she sits on the planks): her skirt over her knees with her wooden shoes at the end of it, the roll of bandage in her lap, and beyond her, between the guns, those who sleep under a sail."""
+    x, y, t = -2.34, 2.96, -1.32; f, left = Vector((math.sin(t), -math.cos(t), 0)), Vector((math.cos(t), math.sin(t), 0)); at = Vector((x, y, DECK)); nu, nv, v = 60, 70, []
+    def high(s): return float(np.interp(s, (0, 0.28, 0.42, 0.54, 0.70, 0.88, 1.02), (0.196, 0.200, 0.262, 0.290, 0.225, 0.140, 0.095)))      # one sees where her knees are
+    for j in range(nv + 1):
+        s = 0.02 + 1.00 * j / nv; top, wide = high(s), float(np.interp(s, (0, 0.4, 0.8, 1.02), (0.25, 0.30, 0.34, 0.37)))
+        for i in range(nu + 1):
+            u = i / nu * 2 - 1; over = abs(u) ** 3.2; fold = 0.012 * math.sin(u * 15 + 3.0 * mnoise.noise((s * 2.5, u, 2.0))) * (0.3 + s) + 0.014 * mnoise.noise((u * 3, s * 6, 7.0)); gap = -0.030 * math.exp(-(u / 0.16) ** 2) * (1 if s < 0.8 else 0.5); v.append(tuple(at + f * (s + 0.03 * mnoise.noise((u * 4, s, 1.0))) + left * wide * u + Vector((0, 0, max(0.004, (top + gap) * (1 - over) + fold * (1 - over))))))
+    o = mesh("her skirt", v, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], cloth((0.070, 0.046, 0.030), 300.0, 0.95, 0.25, 0.7), True); q = o.modifiers.new("t", "SOLIDIFY"); q.thickness = 0.004
+    for s in (-1, 1): p = at + f * (1.06 + 0.03 * s) + left * 0.10 * s; lathe("wooden shoe", [(0, 0), (0.026, 0.004), (0.038, 0.03), (0.042, 0.08), (0.041, 0.13), (0.034, 0.18), (0.020, 0.215), (0, 0.226)], at=tuple(p + Vector((0, 0, 0.045))), rot=(-0.30, 0.42 * s, t), mat=timber((0.16, 0.105, 0.060), (0.40, 0.29, 0.18), "Z", 50.0, 0.7, wear=0.7, dirt=0.7), seg=36)
+    linen = cloth((0.58, 0.55, 0.47), 700.0, 0.95, 0.2, 0.4); p = at + f * 0.235 - left * 0.045 + Vector((0, 0, 0.232)); roll = lathe("roll", [(0, -0.055), (0.030, -0.055), (0.033, -0.050), (0.033, 0.050), (0.030, 0.055), (0, 0.055)], at=tuple(p), rot=(0, math.pi / 2, t + 0.25), mat=linen, seg=48, wobble=0.02)
+    tail = []      # the half that is not rolled up yet, down over her knee
+    for k in range(30): s = k / 29; c = p + f * (0.03 + 0.34 * s) - left * (0.10 * s + 0.02 * math.sin(s * 9)); z = high(0.24 + 0.34 * s) + 0.014 + 0.006 * math.sin(s * 17); tail += [(c.x + left.x * w, c.y + left.y * w, DECK + z) for w in (-0.045, 0.045)]
+    mesh("tail", tail, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(29)], linen, True)
+    # The sleepers: four under a piece of the old main topsail, each as he fell asleep, and one who sits up against the next gun with his head on his knees.
+    for k, (px, py, a, pose, laid) in enumerate(((-0.72, 2.55, 1.45, "lies", "back"), (-0.05, 3.05, 1.75, {**folk.POSES["lies"], "leg_l": ((0.10, 0.62, -0.78), (0.03, -0.35, -0.92)), "leg_r": ((0.10, 0.40, -0.90), (0.03, -0.50, -0.85)), "nod": 22, "bend": 12}, "left"), (0.10, 1.75, 1.30, {**folk.POSES["lies"], "arm_r": ((0.55, 0.30, 0.55), (-0.60, 0.10, 0.50)), "turn": -24}, "back"))):
+        e, _ = breton(k + 1, pose, (px, py), a, DECK, hat=False, laid=laid, more=("bound:head:0",) if k == 2 else ()); blanket(e, 0.95 + 0.1 * k, 0.95, (-0.22, -0.34, -0.10)[k], DECK, (0.33, 0.30, 0.23) if k != 1 else (0.24, 0.215, 0.165), k + 2)
+    breton(4, {**SITS, "bend": 44, "nod": 30, "turn": 12, "arm_l": ((0.10, 0.85, -0.35), (-0.75, 0.50, 0.10)), "arm_r": ((0.10, 0.85, -0.45), (-0.70, 0.55, 0.0))}, (0.72, 2.75), face(-1, -0.35), DECK)
 
 
 def _wounded_deck():

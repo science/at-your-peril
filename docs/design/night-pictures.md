@@ -270,17 +270,18 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 **`wounded-boat`.** *Story:* what the seamen row over.
 - *Camera:* from the rail, looking down, 34 degrees: `cutting-away` turned round.
 - *Light:* the lantern in the bottom of her; the oars go out of it into the dark.
-- *Hands and eyes:* the seamen look at the stroke's back; one rows in his shirt, and his jacket is over a man.
+- *Hands and eyes:* each of her people is at another thing with his oar as she comes alongside (the user's rule of 2026-12-31, T286: nobody in lockstep); one rows in his shirt, and his jacket is over a man.
 - *Made:* the boat and her crew. *New:* men lying. *Hard?* Easy.
 
-**`wounded-wood`.** *Story:* there are far more of them than they were told.
+**`wounded-wood`.** *Story:* there are far more of them than they were told. By the words it is shown over they stand back to let the four go through, and one of them is in the water and holds the boat.
 - *Camera:* in the boat's bow, 0.9 m over the water, 34 degrees.
 - *Light:* one lantern sixty metres off, and its long light on the wet sand.
 - *Hard?* Easy, for they are legs and hems. *Watch:* no white rock, no hill with a mill, nothing by which the place could be laid off.
 
 **`sister-cup`.** *Story:* one man out of all of them.
-- *Camera:* on the deck beside them, 0.7 m up, 22 degrees.
-- *Light:* the lantern, near, from below; the steam.
+- *Where:* below, and not on deck as it was first written: the line it is shown over (`hurt.ts`, `below`) has her going round between decks with a boatswain's mate behind her, in his stockings, to carry the can. He is in the picture.
+- *Camera:* on the planks before them, 0.8 m up, 38 degrees.
+- *Light:* the lantern on a sea chest beyond them, on her face and round his edge; the steam.
 - *Hands and eyes:* her arm behind his shoulders; she watches the cup. His hand has closed on her wrist.
 - *Film figure:* the eldest sister, one. He is a plain figure from behind. *New pose. Hard?* Middling: four hands, two of them touching. Cheap once she is made, so it comes first below the line.
 

@@ -16,5 +16,6 @@
  "Kergoat": {"who": "kergoat", "cut": "riding-hangs", "portrait": null},
  "KergoatShaved": {"who": "kergoat-shaved", "cut": "riding-hangs", "portrait": null},
  "Doctor": {"who": "doctor", "cut": "shirt", "portrait": null},
- "SisterElder": {"who": "sister-elder", "cut": "gown", "portrait": null}
+ "SisterElder": {"who": "sister-elder", "cut": "gown", "portrait": "face-sister-elder.b"},
+ "SisterYoung": {"who": "sister-young", "cut": "gown", "portrait": null}
 }

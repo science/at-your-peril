@@ -1,0 +1,28 @@
+{
+ "_": "The four of \"From the beach to Jersey\" (src/exercise/books/hurt.ts) that were cards still when the user met them in play, 2026-12-31, by the rules of T286 and T298. The youngest sister is a new face: she has her sheet and her portrait first. None goes into the game before the user has judged it.",
+ "pictures": {
+  "wounded-wood": {
+   "how": "scene",
+   "set": "hurt",
+   "words": "NOTHING TELLS WHERE IT IS\nThe wood is one black mass, no tree of it higher than the rest or apart from it. No rock, no house, no mill, no spire, and no other light than the one.\n\nTHE MEN ON THE SAND\nThey are seen from sixty feet, lit from one side and mostly to the knee or the waist, and no two are alike in how they stand, in their hats or in their age. They look at the four who go through, and nobody looks at us. The four are dressed as people of the country and not as the men are. The nearer man, in the water at the left, is dark against the light, with the edge of it on his cheek and his wet sleeve."
+  },
+  "wounded-boat": {
+   "how": "scene",
+   "set": "hurt",
+   "place": "alongside",
+   "words": "THE PEOPLE IN HER\nThere are six seamen and six of the hurt, each where the first picture has him, and no others. Each of the twelve does another thing, as said above, and has his own face and age. Each of the three who still work an oar holds it with both hands, and every oar is one straight piece from his hands over her side to the blade; the fourth oar trails along her far side with nobody at it. Every man's legs can be accounted for: they go down between the thwarts or along the boards, and no leg goes through a thwart. The jacket on the man who lies is dark blue, and he who rows in his shirt has braces of no kind."
+  },
+  "face-sister-young": {
+   "how": "head",
+   "man": "SisterYoung",
+   "words": "THE FACE\nShe is plain and tired, with rough, chapped lips and no colour on them, a little red at the nostrils from the cold, and shadows under her eyes. In this portrait she has no jacket about her."
+  },
+  "sister-cup": {
+   "place": "betweendecks",
+   "words": "THE OTHERS\nShe is photographed from life. She is the only woman there. The man who drinks, the one with the can and those behind are the painter's jointed dummies, dressed in haste, and he knows better than they do: their hair is long to the collar or under a wool cap, their jackets whole, thick and creased, the bandage a strip of old linen wound three times.\n\nTHE HANDS\nFour hands matter. Her left lies flat on his back from our side, the fingers together, and holds him up. Her right has the cup by its side, the thumb toward us. His right has closed over her wrist, below the cup, and hides neither. The cup's rim is at his lower lip, and tilted. Nobody's arm grows out of another's sleeve."
+  },
+  "sister-asleep": {
+   "words": "HOW SHE SITS\nHer weight is on the deck and against the gun's slide behind her; she has no chair. Her skirt and apron lie over her knees to the wooden shoes. The roll of bandage is the size of a hen's egg, with its loose half trailing over her knee.\n\nTHOSE BEYOND\nThey are the painter's dummies, and stay far off and soft: shapes under an old sail, a wool cap, a boot. Nothing in the picture is cheerful, and nobody is awake. The gun is a short black carronade upon a wooden slide, lashed for sea, with no wheels but two small iron trucks under the end of the slide."
+  }
+ }
+}

@@ -268,6 +268,9 @@ def build(state, view):
     if s & {"lift", "tended"}:              # men who are only shapes, about those who are photographed: the night the hurt were brought off (hurt.py)
         import gun, hurt
         gun.rearm((3, 4) if "lift" in s else (2, 3)); hurt.lifting() if "lift" in s else hurt.tended()
+    if "asleep" in s:
+        import gun, hurt
+        gun.rearm((2, 3, 4)); hurt.morning_watch()
     if "casks" in s: casks((2.2, -2.9))
     if "binnacle" in s: point("binnacle", (-8.45, 0.0, 1.78), 4.0, 0.03, "lantern")
     if s & {"morning"}:
