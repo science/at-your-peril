@@ -620,6 +620,13 @@
    "seen": "From the ship's rail by night, looking down into the cutter as she comes alongside, a lantern on the boards in the bottom of her. Her people are at the last of their work with the oars, each at another thing. In her bows the bowman is on his feet and reaches out for the ship with the boat-hook. Behind him one swings his oar in high over the others' heads and looks up to keep it clear of them. The next rows in his shirt, for he has put his own jacket over the man who lies at his feet, and he leans back at the end of his stroke and looks down at him. The third holds water with his arms straight, and watches the blade. The fourth has let his oar trail, and has bent down to take a man under the arms who was slipping. The coxswain leans out to one side to see past them all, his hand on the tiller. Between their knees are the hurt: two lie on the boards, the head of the one on the other's thighs; two sit back to back on a thwart, each in a blanket, and the one has shut his eyes and the other has not; one sits in the bows with his arm in his lap and looks up at the ship. At the right is her dark side, and black water.",
    "size": "3840x2160"
   },
+  "wounded-side": {
+   "title": "Up the side",
+   "place": "nightgangway",
+   "who": [],
+   "seen": "From the deck, close to the gangway: a hurt man has been hoisted in at it, sitting in a plain wooden chair with four legs, which hangs from four ropes and is clear of the deck. One hand is on the rope beside him, his head is bent, he has hair to his collar and a beard of some weeks; one leg is bound above and below the knee over a thin lath that ends above his ankle, and is held straight out, and the other hangs, the foot bare. At the left a seaman in a round hat has got down under the chair, his knees deeply bent, and lifts it with both hands under the seat, his face turned up to the man. At the right an older one in a knitted cap stands and looks him in the face, and holds out a hand, open, because there is nothing that he can do. A third, young, is on one knee before us and has the bare foot in his two hands. A lantern on the planks behind us lights the wet wood, the legs and the undersides of their arms. Nobody else is there. The two guns at the edges of the picture stand lashed for sea, and the ropes of the nearer one end at a ring in the ship's side.",
+   "size": "3840x2160"
+  },
   "wounded-deck": {
    "title": "There is nowhere to step",
    "place": "nightgangway",
@@ -749,13 +756,6 @@
   }
  },
  "planned": {
-  "wounded-side": {
-   "title": "Up the side",
-   "place": "nightgangway",
-   "who": [],
-   "seen": "From the deck, close to the gangway: a hurt man has been hoisted in at it, sitting in a plain wooden chair with four legs, which hangs from four ropes and is clear of the deck. One hand is on the rope beside him, his head is bent, he has hair to his collar and a beard of some weeks; one leg is bound above and below the knee over a thin lath that ends above his ankle, and is held straight out, and the other hangs, the foot bare. At the left a seaman in a round hat has got down under the chair, his knees deeply bent, and lifts it with both hands under the seat, his face turned up to the man. At the right an older one in a knitted cap stands and looks him in the face, and holds out a hand, open, because there is nothing that he can do. A third, young, is on one knee before us and has the bare foot in his two hands. A lantern on the planks behind us lights the wet wood, the legs and the undersides of their arms. Nobody else is there. The two guns at the edges of the picture stand lashed for sea, and the ropes of the nearer one end at a ring in the ship's side.",
-   "size": "3840x2160"
-  },
   "gorey-captain": {
    "title": "Captain d'Auvergne among them",
    "place": "gorey",

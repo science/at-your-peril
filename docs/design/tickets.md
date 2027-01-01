@@ -54,7 +54,7 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 
 - "He simply wouldn't take the course west despite repeated ordering for it": done (`questionCourse`, `headsUp` in `src/orders/officers.ts`).
 - "He won't set a course ... until 'she's up to the line' whatever that means": done (`src/orders/to-the-line.ts`).
-- "There's an insert card remaining in the conversation with Mr Lisle after the mission ends", and "in the Rennie and Doctor scene there's a title card remaining": no card is shown now. **Seven pictures are owed still.** Painted, and waiting for the user's judgement on `judge-t298b.html`: `breakfast-rennie-grave`, `wounded-gunwale`, `wounded-sand`. Not painted: `wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`.
+- "There's an insert card remaining in the conversation with Mr Lisle after the mission ends", and "in the Rennie and Doctor scene there's a title card remaining": no card is shown now. **Four pictures are owed still,** none of them painted: `wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`.
 - "On the return to Jersey the first image passes by too quickly (or it was shown erroneously)": shown in error; done, for every scene (`opening` in `tools/scene/src/lightbox/pictures.ts`).
 - "The image with the Pilot pointing out the pool in the cove is misplaced in the war council": moved to the talk before the landing. The council has the officers at the table in its place.
 
@@ -78,7 +78,7 @@ The user towed all three boats in through the channel, which is the plan that th
 - "There's a persistent marker that doesn't make sense to me [...] Masthead: jolly-boat, 172 min ago": the boat had been hoisted in, and the ship's book still had her in sight from aloft. A boat of ours that is out of the water is out of the book, and the mark now says that the lookout sees the thing and when he first saw it (`mastheadMark`).
 - "Nice the various application and subagents": the test browsers had left the group of processes that the session is held to, and had eleven cores; `test/support/browser.ts` keeps them in it.
 
-### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *The good ones in the game; four are to be made again: Mr Rennie's two at the table, `surgeon-below` and `wounded-side`.*
+### T298. The pictures of the night of the 28th judged (the user, 2026-12-31) *The good ones in the game; `breakfast-rennie-plain` is being touched up again.*
 
 Good, and in the game: `wounded-back`, `kergoat-news`, `wounded-deck`, `surgeon-below`, `gorey-landing`, `breakfast-rennie-plain`. Good, and to be given a place: `doctor-sisters`, `breakfast-kergoat-plain`. Good as portraits: the doctor, the eldest sister. The user's words on the rest:
 
@@ -107,7 +107,11 @@ Both were painted again (`wounded-side.e`, `wounded-sand.f`). The rule that came
 - `surgeon-below`: "Rennie's face is clear while the rest of the image is oil-paint dappled. Otherwise fine"
 - `wounded-side`: "The chair has three legs and the sailor on the left is pushing not lifting."
 
-All four are painted again and wait on `.claude/day-2026-12-30/pictures/judge-t298d.html`, not in the game: `breakfast-rennie-plain.d`, `breakfast-rennie-grave.f` and `surgeon-below.e` by painting his head alone, and `wounded-side.j` from a new arrangement (`_wounded_side` in `tools/scene/blender/shots/hurt.py`), photographed small on the processor.
+All four were painted again: `breakfast-rennie-plain.d`, `breakfast-rennie-grave.f` and `surgeon-below.e` by painting his head alone, and `wounded-side.j` from a new arrangement (`_wounded_side` in `tools/scene/blender/shots/hurt.py`), photographed small on the processor.
+
+**Judged the same evening (`judge-t298d.html`, those four).** Good, and in the game: `breakfast-rennie-grave.f`, `surgeon-below.e` and `wounded-side.j`. The last had no place, and is shown now on her deck by night, where one sentence tells how the hurt were got in (`books/hurt.ts`, `deck`). Again:
+
+- `breakfast-rennie-plain.d`: "To wrecked - try half way between this and the healthy image. I think the main thing to fix is the red, sagging bags under the eyes - just reduce them by maybe half. His mouth, cheeks, eye expression are all good."
 
 **The four that were cards still** (`wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`; the user met them in play, 2026-12-31): none had been painted before. Their places, people and words are written (`tools/scene/night/lists/hurt-four.json`, `python3 tools/scene/night/night.py start <run> --list ... --money 2`), the youngest sister with them, who is a new face. They wait for the card, and then for the user's judgement.
 

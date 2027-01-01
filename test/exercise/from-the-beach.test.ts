@@ -86,6 +86,15 @@ describe("M. de Kergoat goes back to his men, and they help to weigh her (T298)"
   });
 });
 
+describe("the hurt were got in at the gangway in a chair (T298)", () => {
+  const chair = (c: Career) => frameOf(beginIn(BOOKS["hurt"]!, c)).lines.filter((l) => l.shows?.includes("wounded-side"));
+  it("is told once, by night, wherever there were any, and before M. de Kergoat is spoken of", () => {
+    for (const k of ["few", "hurt", "some", "all"] as const) { const l = chair(over(...NIGHTS[k])); expect(l, k).toHaveLength(1); expect(l[0]!.words, k).toMatch(/could not climb.*chair.*tackle/); }
+    const { told } = scene(over(143, 120)); expect(told.indexOf("slung from a tackle")).toBeLessThan(told.indexOf("M. de Kergoat is somewhere among them"));
+  });
+  it("and not by day, nor when there were none", () => { for (const c of [over(143, 120, { seen: true }), over(...NIGHTS.none)]) expect(chair(c)).toEqual([]); });
+});
+
 describe("those who were left on the beach (T298)", () => {
   /** What is told with the picture of them, wherever in the book it comes. */
   const left = (c: Career): string[] => { let p = beginIn(BOOKS["hurt"]!, c); const out: string[] = []; for (let i = 0; i < 20; i++) { const f = frameOf(p); out.push(...f.lines.filter((l) => l.shows?.includes("beach-last")).map((l) => l.words)); if (p.end) break; p = say(p, 1); } return out; };
