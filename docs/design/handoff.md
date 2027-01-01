@@ -16,6 +16,15 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## The captain's course, and the sail set in the pool (T310, 2026-12-31)
+
+- **A course inside the wind** is questioned once, and steered when it is ordered again within five minutes (`orderedAgain`, `Officers.notLain`), or at once with the sail off her and way on (`headsUp`, `insideTheWind`; all in `src/orders/officers.ts`). "Bring her head to west" with way on her is a course, and not a turn by the sweeps (`session.ts`).
+- **Sail ordered in the pool** (`src/orders/to-the-line.ts`): the master asks to pull her up to the line only from more than 10 m to leeward of it. Measured: from there and to windward she goes clear in every wind tried. A course ordered while he is at it is steered (`goesAsSheLies`).
+- **Her head turned out** is asked about only as she is to weigh (`turn-first.ts`). While she lies loading the boats he leaves it alone.
+- **A boat hoisted in leaves the lookout's book** (the end of `keepKnown`, `known.ts`): she stood on the ribbon as "Masthead: jolly-boat, 172 min ago". **The hoy is no ship of `world.ships` but an object with a motion of her own:** the first form of this threw her out of the book, and 74 tests of 20 files failed on staging. The guard had not met it. Whoever goes through "every vessel" must go through both lists, as `targets` there does.
+- **Each scene opens on its own first picture** (`opening`, `opensOn` in `tools/scene/src/lightbox/`), and a stand-in card is never shown in play (`isCard`, by its size; `?cards` shows them).
+- **A browser test that turns the pages of a scene** has to click the picture (`#room`), since nothing goes on by itself now: `e2e-week-hours.test.ts` waited for ever. Staging runs no browser tests, so a change to how a scene is turned means running every one that plays a scene: `grep -l "#begin" test/deck/*.ts`.
+
 ## The user's play of mission 2, first notes (T303 to T306, 2026-12-31)
 
 - **How the ship is commanded** (`src/exercise/guidance.ts`) lies on a sheet of its own as the first lesson begins (`Lesson.paper`; a `Reading` with `shut`, the words of its button). No prompt in play names Jev or a key. Left: a setup phase for keys (T303).
