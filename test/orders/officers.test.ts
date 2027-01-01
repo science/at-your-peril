@@ -4,6 +4,8 @@ import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { knots } from "../../src/core/units.ts";
 import { answerInquiry, GRACE, REASK, speakFreely, type Finding, type FindingKind } from "../../src/orders/officers.ts";
 import { DT, type World, ours } from "../../src/orders/world.ts";
+import { isSet } from "../../src/ship/ship.ts";
+import { inquiryWords } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
 const finding = (w: World, kind: FindingKind): Finding | undefined => w.officers.findings.find((f) => f.kind === kind);
@@ -101,6 +103,22 @@ describe("officers who notice: findings and their clocks", () => {
     const f = finding(w, "could-carry-more");
     expect(f).toMatchObject({ role: "master", nature: "opportunity", proposal: { kind: "make-sail", preset: "all sail" } });
     expect(GRACE.opportunity).toBe(300);
+  });
+
+  it("filled away from lying hove to with her courses left in their gear, the master asks to set them again, once for the order (the player's fifty minutes under eight sails, 2027-01-01)", () => {
+    const w = frigateAtSea({ preset: "all plain sail", heading: 90, windFrom: 0, windKn: 11, speedKn: 5 });
+    issueOrder(w, { kind: "heave-to" });
+    sail(w, 600);
+    expect(finding(w, "could-carry-more")).toBeUndefined();
+    issueOrder(w, { kind: "steer", heading: 90 });
+    sail(w, 120);
+    expect(isSet(ours(w).ship.sails["main-course"]!)).toBe(false);
+    const f = finding(w, "could-carry-more")!;
+    expect(f).toMatchObject({ role: "master", facts: { hauled: "yes" }, proposal: { kind: "make-sail", preset: "all plain sail" } });
+    expect(inquiryWords({ kind: f.kind, role: f.role, facts: f.facts } as never, w)).toMatch(/Her courses have hung in their gear since she was hove to, sir, and she'd bear them\. Shall I set them again\?/);
+    issueOrder(w, f.proposal!);
+    sail(w, 300);
+    expect(isSet(ours(w).ship.sails["main-course"]!)).toBe(true);
   });
 
   it("a sail plan the captain ordered under the same conditions is his choice, until the course or wind changes", () => {

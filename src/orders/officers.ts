@@ -45,7 +45,7 @@ import { GLASS, inSight, legible } from "./signals.ts";
 import { leavingBoat, looksForHer, type BoatLeft } from "./leaving-boat.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
-import { isSet, presetArea, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
+import { hauledFrom, isSet, presetArea, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { abackStress } from "../sailing/rig-loads.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
@@ -1790,6 +1790,14 @@ function checks(world: World, twa: number): Seen[] {
     if (now && j.preset !== current && rec.area > now.area && rec.speedKn - now.speedKn >= MORE_SAIL_GAIN) {
       out.push(noticed("sail-for-stream", { due: world.t, matter: "more sail against the stream", facts: { ...facts, set: current!, proposed: j.preset, gainKn: (rec.speedKn - now.speedKn).toFixed(1), ...(stemming.stems(rec.speedKn * Math.min(1, toKnots(world.wind.meanSpeed) / j.designKn)) ? { stems: "yes" } : {}) }, proposal: proposal(j.preset) }));
     }
+  }
+
+  // Filled away from lying hove to by an order that named no sail, her courses hang in their gear as he hauled them up for it, and she goes the slower for as long as nobody speaks of them (a player beat to the pilot's
+  // entry under eight sails for fifty minutes, 2027-01-01). She has the rest of a plan set, and will bear it whole: he asks to set them, once for each order.
+  const without = !current && ours(world).crew.manoeuvre?.kind !== "heave-to" ? hauledFrom(ship, cls) : null;
+  if (without && !underSweeps(ours(world)) && ours(world).lights !== "darkened" && !standingInUnsure(world)) {
+    const j = judge(), whole = j.plans.find((p) => p.preset === without), rec = j.plans.find((p) => p.preset === j.preset)!, seen = o.ordersSeen;
+    if (whole && rec.area >= whole.area) out.push(noticed("could-carry-more", { matter: `courses|orders ${seen?.id ?? 0}`, notBefore: (seen?.at ?? -Infinity) + GRACE.opportunity, facts: { ...facts, proposed: without, hauled: "yes" }, proposal: proposal(without) }));
   }
 
   // Darkened, standing in to be unseen (21's play of the pickup night), the master does not press for more sail.

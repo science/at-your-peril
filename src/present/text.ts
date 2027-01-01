@@ -1728,6 +1728,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "sail-for-stream":
       return `She'll make little against this stream under ${f.set}, sir. She'd bear ${proposed} in this wind, and go ${gainWords(Number(f.gainKn))} faster by it${f.stems ? "" : ": not enough to stem it, but she'd lose the less till it turns"}. Shall I make sail?`;
     case "could-carry-more":
+      if (f.hauled) return "Her courses have hung in their gear since she was hove to, sir, and she'd bear them. Shall I set them again?";
       return studdingIn(world, proposed) && !studdingSetNow(world)
         ? `She'd carry her studding sails, sir, ${WIND_WITH[pos]}: ${gainWords(Number(f.gainKn))} more, I make it. Shall I set them?`
         : `She'll bear more sail than this, sir, ${WIND_WITH[pos]}: ${gainWords(Number(f.gainKn))} more under ${proposed}, I make it. Shall I make sail?`;
@@ -2067,6 +2068,7 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
     case "will-miss-stays": return "Shall I wear her instead?";
     case "cannot-lie": return `Shall I keep her full and by on the ${q.facts.tack} tack?`;
     case "could-carry-more":
+      if (q.facts.hauled) return "Shall I set the courses again?";
       return studdingIn(world, proposed) && !studdingSetNow(world) ? "Shall I set the studding sails?" : `Shall I make sail: ${proposed}?`;
     case "pressed-hard":
       return studdingSetNow(world) && !studdingIn(world, proposed) ? "Shall I take in the studding sails?" : `Shall I shorten sail to ${proposed}?`;

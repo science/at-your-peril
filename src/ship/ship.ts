@@ -72,6 +72,15 @@ export function presetPlan(cls: ShipClass, preset: string): PresetPlan {
   return kept[preset] = Object.freeze(plan);
 }
 
+/** The plan she has set but for her courses, which hang in their gear; null with any course set, or none of her plans without them. */
+export function hauledFrom(ship: ShipState, cls: ShipClass): string | null {
+  const courses = cls.sails.filter((s) => s.id.endsWith("-course")).map((s) => s.id);
+  if (!courses.length || courses.some((id) => isSet(ship.sails[id]!) || ship.sails[id]!.lost || ship.sails[id]!.split)) return null;
+  const sails = { ...ship.sails };
+  for (const id of courses) sails[id] = { ...sails[id]!, stage: "set" };
+  return presetSet({ ...ship, sails }, cls);
+}
+
 /** The sail plan she has set now, if it is one of the class's presets (lost sails aside); else null. */
 export function presetSet(ship: ShipState, cls: ShipClass): string | null {
   for (const name of presetNames(cls)) {
