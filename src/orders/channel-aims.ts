@@ -230,7 +230,9 @@ export function channelStep(world: World): LevelStep | null {
     if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `${staysOn(world)}${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}.${inMorning(world) ? "" : world.channel?.night?.readied ? " The first lieutenant has it in hand to heave her off then." : " The first lieutenant will see to her for it at your word."}` };
     // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
     const weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh), leaves = atIt && (f!.outside || weighing);
-    if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && atFerry(f)) && me.crew.moored && !shut && !leaves) {
+    // Not one of them could be there and back before the bar shuts: the ship is to be got out, and he is pressed for no answer about boats (an independent player's nights, 2027-01-01).
+    const none = !!bar && !shut && !atFerry(f) && Math.min(...(tripsFor(world)?.boats.map((b) => b.takes) ?? [])) > bar.until - world.t;
+    if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && atFerry(f)) && me.crew.moored && !shut && !leaves && !none) {
       // The launch sent in while the cutter had the four, and the other two back or never sent: he asks for them as he would have, had she not been at it.
       const alone = !f!.boat && !f!.held && !onErrand(world, "take-off") && shuttles(f).join() === LAUNCH, idle = alone ? (tripsFor(world)?.boats ?? []).filter((b) => b.id !== LAUNCH && (b.trips ?? 1) > 0) : [];
       if (idle.length > 1) return withTide(world, {

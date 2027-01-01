@@ -95,6 +95,12 @@ describe("nobody is left without a word", () => {
     }
   });
 
+  it("next, over the bar and not clear of the sands, with the jolly boat on her way back: there is something to wait for", () => {
+    const s = there({ along: OUT - 60, men: false, anchored: false, t: at(19, 0) }), w = s.clock.world; boatGone(w, "leading", OUT + 60); w.channel!.guide!.stage = "coming";
+    ours(w).ship.u = 2.8;
+    for (let i = 0; i < 3 && w.channel!.guide!.stage === "coming"; i++) expect(say(s, "next")).not.toMatch(/nothing here to wait for/);
+  });
+
   it("and over the bar, with the jolly boat still to be picked up, he is asked first", () => {
     const s = there({ along: OUT - 100, men: false, anchored: false, t: at(19, 5) }); boatGone(s.clock.world, "leading", OUT);
     const said = say(s, "stand out to sea");

@@ -288,6 +288,15 @@ export function tooLateForFour(world: World, boatId: string, count: number, gett
   const party = soldiersOf(world);
   return !!world.channel && !!party && world.t + getting + inThere(world, party, ours(world).ship) + PILOTS_FLAT.wide / PULL_RECKONED + count * PER_HEAD.passengers + SHOVES_OFF > flatDries(world, boatId);
 }
+/**
+ * The latest that a boat may shove off with them (game time): for there to be water for her at the beach; and with the ship inside the bar and the bar open, for her to be back before the ship must be weighed
+ * (`bar`), where that is the sooner.
+ */
+export function lastForFour(world: World, count: number, boatId: string): { by: number; bar?: true } {
+  const party = soldiersOf(world)!, pull = inThere(world, party, ours(world).ship), out = count * PER_HEAD.passengers + SHOVES_OFF, bar = outsideTheBar(world) ? null : barWater(world);
+  const water = flatDries(world, boatId) - pull - PILOTS_FLAT.wide / PULL_RECKONED - out, weighs = bar && world.t >= bar.from ? bar.until - GETTING_OUT - 2 * pull - out : Infinity;
+  return weighs < water && weighs > world.t ? { by: weighs, bar: true } : { by: water };
+}
 /** Whether she can be in over it, put out those whom she is taking back, and be off it again with water under her (kergoat-leave.ts). */
 export const flatServesBack = (world: World, boatId: string, load: number, hurt?: number): boolean => world.t + (2 * PILOTS_FLAT.wide) / PULL_RECKONED + intoHer(load, hurt) + SHOVES_OFF <= flatDries(world, boatId);
 /** At the edge of it: whether she can be in, take her men and be off it again with water under her. */
@@ -524,7 +533,7 @@ function stepShuttle(world: World, p: ShoreParty, id: string): Said[] {
   if (wood) { endShuttle(f, id); delete f.boat; if (then && then !== "home") toPilot(world, then); return [told({ ...data, wood, ...ebbs(world, p, id), how: "wood" })]; }
   if (data.left === 0 && !soldiersGone(world)) { endShuttle(f, id); allAboard(p); if (then && then !== "home") toPilot(world, then); return [told({ ...data, how: "all" })]; }
   const late = then && !tooShoalFor(world, p, id) ? null : heldFor(world, p, id);
-  if (then) { endShuttle(f, id); if (then !== "home") toPilot(world, then); return load || late?.mud ? [told({ ...data, ...late, how: late?.mud ? "mud" : "stopped" }), ...seen] : []; }
+  if (then) { endShuttle(f, id); if (then !== "home") toPilot(world, then); return load || late?.mud ? [told({ ...data, ...late, how: late?.mud ? "mud" : "stopped" }), ...seen] : then !== "home" ? [told({ ...data, how: "light", want: then })] : []; }
   if (late || onBeach(world) === 0) { endShuttle(f, id); return [told({ ...data, ...late, how: late?.mud ? "mud" : late?.first ? "late" : "stopped" }), ...seen]; }
   b.stage = "in";
   return [told({ ...data, how: "again", ...goesWithHer(f), ...backAsWeGo(world, p, id) }), ...seen];
@@ -722,4 +731,4 @@ function cannotComeUp(world: World, f: Ferried, id: string): Said[] {
 /** The ship stands toward it. */
 const headedFor = (s: { x: number; y: number; heading: number }, p: Pt): boolean => Math.abs(norm180(bearingTo(s, p) - s.heading)) < 90;
 
-const told = (data: Record<string, unknown>): Said => ({ type: "FerryCount", significance: data.how === "again" ? 1 : 2, data });
+const told = (data: Record<string, unknown>): Said => ({ type: "FerryCount", significance: data.how === "again" || data.how === "light" ? 1 : 2, data });

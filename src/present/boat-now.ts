@@ -10,7 +10,7 @@ import { aboard, boatWorkInHand, waitsFor } from "../crew/boats.ts";
 import { nextFor, workDoing } from "../orders/boat-errand.ts";
 import { inHerPlace, ropeOf } from "../orders/berths.ts";
 import { boatOfficerOf, mayHaulUp, placeFor, whereSeen } from "../orders/boat-officer.ts";
-import { boatName, boatOfficerName, boatVessel, landingErrand } from "../orders/boats.ts";
+import { boatName, boatOfficerName, boatVessel, landingErrand, onDrySand } from "../orders/boats.ts";
 import { shuttleOf, soldiersOf } from "../orders/ferry.ts";
 import { LAUNCH } from "../orders/boat-at-work.ts";
 import { inLaunch } from "../orders/launch-full.ts";
@@ -59,10 +59,12 @@ export function boatNow(world: World, id: string): string | null {
     if (o?.duty === "making-sail" || o?.landing) return `The ${name}'s alongside to ${side}, sir, and going away now.`;
     const f = soldiersOf(world)?.ferried;
     if (f?.sides?.[id]?.load) return `The ${name}'s alongside to ${side}, sir, and the soldiers in her are ${nobodyUp(f) ? "sitting where they are" : "climbing the side"}${next}.`;
+    if (onDrySand(world, id)) return `The ${name}'s on the sand to ${side}, sir, with her crew in her${next}.`;
     return `The ${name}'s alongside to ${side}, sir, and manned${next || ", with no orders"}. There's nobody in her but her crew.`;
   }
   if (o?.duty === "in-tow") {
     if (o.towedBy !== me.id) return null;
+    if (onDrySand(world, id)) return `The ${name}'s on the sand astern of us, sir, with nobody in her${next}.`;
     return `The ${name}'s in tow astern of us, sir${o.send ? `, to be hauled up alongside ${mayHaulUp(me) ? placeFor(world, id) ? "now" : `as soon as the ${boatName(me.cls, inHerPlace(world, id) ?? id)}'s away from the side` : "when the way's off the ship"}` : inLaunch(world) && id === LAUNCH ? `, with ${numberWords(inLaunch(world))} of the soldiers in her` : ""}${next}.`;
   }
   const errand = landingErrand(world, id);

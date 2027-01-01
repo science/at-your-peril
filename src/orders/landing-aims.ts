@@ -13,7 +13,8 @@ import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, fourBoat } from "./boats.ts";
 import { barLeft, channelStage } from "./channel.ts";
-import { shuttles, soldiersOf, tooLateForFour } from "./ferry.ts";
+import { lastForFour, shuttleOf, shuttles, soldiersOf, tooLateForFour } from "./ferry.ts";
+import { numberWords } from "../core/words.ts";
 import { fourRefused, seatedIn } from "./seats.ts";
 import { counselUnanswered, mayComeAgain, oneNight } from "./surf-counsel.ts";
 import { answerReminder, friendsGone, lastSeenLantern } from "./lanterns.ts";
@@ -125,9 +126,36 @@ function channelStep(world: World, id: string, boat: string): LevelStep | null {
   const aim = `Send the passengers in to the cove in the ${boat}.`, asked = world.officers.inquiry?.kind === "four-next";
   if (b.seatAfter || (sits && sits.going)) return { aim };
   if (sits) return { aim, remind: `The passengers are in the ${boat}, sir: are they to go in? (land the passengers at the cove)`, task: true, ...(satBefore(world) ? { atOnce: true as const, same: "seated" } : {}) };
+  const last = lastWord(world, four.count, away);
+  if (last) return last;
   const no = fourRefused(world, id);
   if (away) return { aim: `Send the passengers in to the cove with the ${boat}'s next trip.`, ...(asked || no === "any" ? {} : { remind: `The passengers are aboard yet, sir: are they to go in with the ${boat} on her next trip? (land the passengers at the cove)` }) };
   return asked || no ? { aim } : null;
+}
+
+/** So long before it is too late to send the four (s), he warns of it. ESTIMATE: the boat manned and the four down into her, and the captain given a few minutes to think. */
+const WARNS = 900;
+/** What the warning is known by. */
+const LAST_WORD = "four-last";
+/**
+ * The four aboard yet, whatever the captain has answered of them, and time for one trip to land them and not much more: one plain warning, and no second (docs/player/landing.md promises it; after one "no" nobody spoke
+ * of them for an hour and three quarters, and then it was to say that there was no landing them: an independent player's nights, 2027-01-01).
+ */
+function lastWord(world: World, count: number, away: boolean): LevelStep | null {
+  const me = ours(world), f = soldiersOf(world)?.ferried, lo = world.levelOrders;
+  // The boat that he has settled for it; or, that one being away, another that lies here with nothing to do.
+  const first = fourBoat(world), idle = (x: string) => { const v = boatVessel(world, x), o = boatOfficerOf(v); return !!v && (!o || o.duty === "in-tow") && !shuttleOf(f, x) && f?.boat !== x; };
+  const id = away ? Object.keys(me.boats.boats).find((x) => x !== first && idle(x)) ?? first : first, boat = boatName(me.cls, id), { by, bar } = lastForFour(world, count, id);
+  // Told once, it stands till he has answered, or it is too late; and after a no nothing more is said.
+  if (!(lo?.same === LAST_WORD && lo.reminded) && (world.t < by - WARNS || world.t > by)) return null;
+  const aim = `Send the passengers in to the cove in the ${boat}, or there is no landing them tonight.`;
+  const mins = Math.max(1, Math.round((by - world.t) / 60)), within = mins === 1 ? "a minute" : mins === 15 ? "a quarter of an hour" : `${numberWords(mins)} minutes`;
+  const why = bar ? "she'd not be back in time for us to get out over the bar" : "there'll not be the water left on that beach to land them";
+  const order = !boatVessel(world, id) ? `hoist out the ${boat}` : id === first ? "land the passengers at the cove" : `send the passengers in the ${boat}`;
+  return {
+    aim, same: LAST_WORD, atOnce: true, once: true, task: true,
+    remind: `The four are aboard yet, sir, and there's time to land them but no time to lose: if the boat's not away with them in ${within}, ${why}. We've no other night for it. Are they to go in with the ${boat}${away && id === first ? " as soon as she's back" : ""}? (${order})`,
+  };
 }
 
 export function landingStep(world: World): LevelStep | null {

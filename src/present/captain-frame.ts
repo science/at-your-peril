@@ -336,7 +336,10 @@ const RAYS = 16;
 const darkShapes = (world: World): Pick<PovFrame, "landShapes"> => { const shapes = landShapes(world); return shapes ? { landShapes: shapes } : {}; };
 
 export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
-  const env = envOf(world), ship = me.ship;
+  const env = envOf(world), ship = me.ship, sight = sightOf(world, me), night = nightOf(world, me);
+  // The jolly boat's light in sight, that is where she is; and one of our boats that is out of the water is nowhere on it: no mark of where she was "last seen 489 min ago" (the user's play, and an independent player's, 2027-01-01).
+  const lit = new Set((night.lights ?? []).map((l) => l.id)), inboard = (id: string) => me === ours(world) && !!me.boats?.boats[id] && !world.ships.some((v) => v.id === id);
+  sight.ghosts = sight.ghosts.filter((g) => !lit.has(g.id) && !inboard(g.id));
   const app = apparentWind(ship, env.wind, streamAt(world, ship)); // the wind felt on deck, as she moves over the ground
   return tidy({
     v: POV_VERSION,
@@ -345,10 +348,10 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     wind: { from: env.wind.dir, speed: env.wind.speed, force: perceive(world).wind.force, apparentAngle: app.awa, apparentSpeed: app.aws, kn: Math.round(toKnots(world.wind.meanSpeed)), close: closestToWind(me.crew.weatherliness.closeHauledTwa, env) },
     sea: { waveHeight: world.sea.waveHeight, period: wavePeriod(world.sea.waveHeight), from: world.wind.meanDir },
     seeTo: Array.from({ length: RAYS }, (_, i) => seeTo(world, me, (i * 360) / RAYS)),
-    ...sightOf(world, me),
+    ...sight,
     told: perceive(world),
     captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null, ...(stationOf(world).moving ? { arrives: stationOf(world).moving!.arrives } : {}), ...(world.wounded ? { wounded: true as const } : {}) },
-    ...nightOf(world, me),
+    ...night,
     ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
     ...(world.channel ? { landmarks: landmarksSeen(world)!, ...darkShapes(world) } : {}),
     ...(world.coast && soundingLines(world).length ? { soundings: soundingLines(world) } : {}),

@@ -171,6 +171,7 @@ the booms were shot through. A boat in tow is ready to send in a minute or two.
   astern at once. `status` says "The cutter is in tow astern of us". `tow the cutter behind us` and
   `put the cutter in the water and tow it behind us` are the same order: our own boat can be towed
   no other way, so the first lieutenant does not ask whether you mean to take a ship in tow.
+- **Done with her work,** the jolly boat or the launch lies alongside at anchor, manned, till you have an order for her. Under way the jolly boat is hoisted in to her davits and the launch is veered astern, and you are told of it.
 - **Room alongside.** At anchor there is room for two boats on each side, and nobody is veered for anybody. Under way or hove to there is one place under the lee. When a second boat comes in, the one
   lying there is veered astern to make room for her: "The cutter's veered astern, sir, to let the
   launch in alongside: she tows on her painter." `recall the cutter` has her alongside again.

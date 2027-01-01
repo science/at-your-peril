@@ -65,7 +65,9 @@ export function taskAnswer(world: World, told = false): string | null {
   if (fast) return `${fast} (${floatsAt(world, ours(world)) === null ? "carry out the kedge" : "wait until she floats; or carry out the kedge"})${step?.task && step.remind ? ` ${step.remind}` : ""}`;
   const ashore = !!world.channel && !!step && !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore"); // the landing done, it is no longer said that they are to land them
   const lost = oneNight(world) && friendsGone(world); // nor when they can no longer be landed at all
-  const whole = aims?.length && !(told && step) && !ashore && !(lost && step) ? `We're to ${aims.map(low).join(", and to ")}, sir.` : "";
+  // In the pool, or in the channel with the light gone, she is not to be taken in by the marks any more (an independent player's nights, 2027-01-01).
+  const at = channelStage(world), isIn = at === "pool" || (!!at && at !== "offing" && !marksSeen(world)), toDo = aims?.filter((x) => !(isIn && /pilot's marks/.test(x)));
+  const whole = toDo?.length && !(told && step) && !ashore && !(lost && step) ? `We're to ${toDo.map(low).join(", and to ")}, sir.` : "";
   // The next step is an order he can give: that and no more.
   if (step?.remind && (/^Done:/.test(step.aim) || (world.lanterns?.[0]?.watch?.reported !== undefined && /\)$/.test(step.remind)))) return step.remind;
   if (step && /^Done:/.test(step.aim)) return asDuty(step.aim);
@@ -257,6 +259,7 @@ export function ferryWords(d: Record<string, unknown>): string {
     const n = Number(d.aboard), sound = n - (hurt?.aboard ?? 0), sum = hurt?.aboard ? `${countWords(hurt.aboard)} hurt brought off, and ${countWords(sound)} sound` : `${countWords(n)} brought off`;
     return `The ${boat} is up with us, sir, with ${countWords(load)} of ${hurt ? "the sound men" : "them"} in her. I've dropped her astern with ${load === 1 ? "him" : "them"} and her crew in her, and she'll tow so to Jersey. That's ${sum}${d.all ? ", and nobody left on the beach" : d.coming ? `, with ${countWords(left)} to come in the boats yet` : ""}.${d.comes ? " M. de Kergoat is come up the side from her." : ""}`;
   }
+  if (d.how === "light") return `The ${boat} turned back before she was in to the beach, sir, and brought nobody. She's away ${d.want === "lead" ? "ahead of us" : "to the bar"} with the lantern.`;
   if (d.how === "home") return `The ${boat}'s back, sir, with nobody in her but her crew.`;
   if (d.how === "all") return `That's the last of them, sir: ${countWords(Number(d.aboard))} aboard${ours}, and nobody left on the beach.${hurt ? " M. de Kergoat came up the side after them." : ""}`;
   const count = load && hurt ? hurtCount(d, hurt) : load ? `${upper(countWords(load))} of them up the side, sir, and ${countWords(left)} ${d.coming ? "to come in the boats" : "on the beach"} yet.` : `She has brought nobody, sir, and there are ${countWords(left)} to come yet.`;

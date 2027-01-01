@@ -101,6 +101,8 @@ export interface LevelStep {
   atOnce?: true;
   /** The night's one task, or part of it: at "next" he asks for it each time, till he has a yes or a no (the rehearsal of mission 2, 2026-12-29). */
   task?: true;
+  /** A warning: given of himself once, and not again though it goes unanswered. */
+  once?: true;
 }
 
 /** Each level's step function, by its id: one line each. */
@@ -228,8 +230,10 @@ export function stepForNext(world: World): string | null {
   if (!step?.task || !words.endsWith(")") || (open && open.at > (world.levelOrders!.remindedAt ?? -Infinity)) || refused(world, step)) return null;
   noteCaptain(world);
   propose(world, step);
-  return `I must have ${words.includes("?") ? "a yes or a no" : "an answer"} to this, sir. ${words.replace(/, sir(?=[,:.])/, "")}`;
+  return mustAnswer(words);
 }
+/** What he has asked already, asked again of a captain who would run on past it. */
+export const mustAnswer = (words: string): string => `I must have ${words.includes("?") ? "a yes or a no" : "an answer"} to this, sir. ${words.replace(/, sir(?=[,:.])/, "")}`;
 
 /** What a no refuses: the step, by its aim, without what the clock alone changes in it. */
 const keyOf = (step: LevelStep): string => `${step.same ?? step.aim}${step.late ? "|late" : ""}`;
@@ -332,7 +336,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
     if (/^Lie off/.test(step.aim)) lo.toward = true;
     return [];
   }
-  if (refused(world, step)) return [];
+  if (refused(world, step) || (step.once && lo.reminded)) return [];
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
   // The same step again: twice as long each time, to two hours (T218: twenty-two times in one night).
   if (world.t - since < Math.min(REMIND_MOST, (lo.toward && !step.late && !step.atOnce ? REMIND_AFTER_STEERED : REMIND_AFTER) * Maths.pow(2, lo.reminded ?? 0))) return [];

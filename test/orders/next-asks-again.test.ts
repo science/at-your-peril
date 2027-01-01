@@ -51,12 +51,20 @@ describe("next, with the night's one task before him", () => {
     expect(s.clock.world.t).toBe(t);
   });
 
+  // The anchor was coming up and the bar was to shut in four minutes: "I must have a yes or a no to this, sir ... every trip is about twenty-five minutes" (an independent player's nights, 2027-01-01).
+  it("the soldiers on the beach and the bar shutting before a boat could be back: he presses for no answer about the boats", () => {
+    const s = inPool(at(19, 8), true);
+    for (let i = 0; i < 2; i++) expect(say(s, "next")).not.toMatch(/Shall we send|send the boats|for the soldiers\)/);
+  });
+
   it("a no ends it: next runs on, and he does not remind him of it again", () => {
     const s = inPool(), t = s.clock.world.t; say(s, "next");
     expect(say(s, "no")).toMatch(/Very good, sir/);
     expect(say(s, "next")).not.toMatch(/hoist out the cutter/); expect(s.clock.world.t).toBeGreaterThan(t);
     const u = inPool(); say(u, "next"); say(u, "no");
-    for (let i = 0; i < 6; i++) expect(reminded(u, REMIND_AFTER)).toBe(0);
+    // But for the one warning, while there is time for one trip with them (test/orders/four-warned.test.ts).
+    const more: string[] = []; for (let i = 0; i < 6; i++) { u.clock.world.t += REMIND_AFTER; more.push(...stepLevelOrders(u.clock.world).map((e) => String(e.data!.words))); }
+    expect(more).toHaveLength(1); expect(more[0]).toMatch(/there's time to land them but no time to lose/);
   });
 
   /** Refused the hoisting out, and then the cutter hoisted out by his own order: she lies alongside, manned. */

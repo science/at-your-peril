@@ -90,7 +90,7 @@ import { beatAnswer } from "../present/beat-words.ts";
 import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
-import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, refuseProposed, saidOrders, stepForNext, tellStep, toldStep } from "../orders/level-orders.ts";
+import { levelAim, levelStep, makingFor, mustAnswer, noteCaptain, orderedPlace, proposedOrders, refuseProposed, saidOrders, stepForNext, tellStep, toldStep } from "../orders/level-orders.ts";
 import { marksSeen, channelStage, tooEarly, guideAway, chartOnDeck } from "../orders/channel.ts";
 import { answeredOutside, goesIn } from "../orders/channel-lie-outside.ts";
 import { ENTRY } from "../orders/channel-entry.ts";
@@ -2387,6 +2387,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // He is not left standing at the gangway for a word (kergoat-leave.ts): "next" never runs past him.
     if (rest[0] === undefined && put?.kind === "leave-aboard") return [STILL_ASKS];
     if (rest[0] === undefined && world.channel && put?.at === world.t && s.nextPut !== inquiryKey(put)) { s.nextPut = inquiryKey(put); return [spoken(put.role, inquiryWords(put, world))]; }
+    // A boat lying idle with men on the beach waits for his word, and the tide for neither: the second "next" ran on fifty-six minutes with her alongside (an independent player's nights, 2027-01-01).
+    if (rest[0] === undefined && put?.kind === "boat-idle") return [spoken(put.role, mustAnswer(inquiryWords(put, world)))];
     const step = rest[0] === undefined ? stepForNext(world) : null;
     if (step) return [spoken("first-lieutenant", step)];
     // Among the French fleet by night he waits for what is seen, not for a course to be steadied on or a sail set (the-false-lights.md).
@@ -2417,6 +2419,11 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
       if (ours(world).ship.u <= PICKS_UP) return compress(s, NEXT_LIMIT, true, undefined, () => !guideAway(world));
       const step = tellStep(world) ?? levelStep(world)?.remind;
       if (step) return [spoken("first-lieutenant", step)];
+      // Not well clear of the sands yet, where she lies to for her: on till there is a word to say of it ("there's nothing here to wait for", said twice with the boat on her way back; an independent player's nights, 2027-01-01).
+      const ran = compress(s, NEXT_LIMIT, true, undefined, () => !guideAway(world) || !!levelStep(world)?.remind);
+      const then = guideAway(world) && !s.clock.interrupt && !s.dayEnded ? tellStep(world) : null;
+      if (then) ran.splice(-1, 0, spoken("first-lieutenant", then));
+      return ran;
     }
     // He has said no to that: he is asked whether to run on, and not that again.
     if (nightDone(world) && !inChannel && !world.levelOrders?.refused?.includes(OUT_OF_IT)) {

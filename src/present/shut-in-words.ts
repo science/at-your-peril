@@ -26,7 +26,7 @@ function yardsAbout(n: number): string {
 
 /** The first lieutenant, told to see to her: what he will do. */
 export function readyWords(means: readonly Means[], sand: boolean): string {
-  if (!sand) return "Aye aye, sir. I'll have the guns lashed, and the boats laid out clear of her, and she'll sit down as easy as she can.";
+  if (!sand) return "Aye aye, sir. I'll have the guns lashed, and she'll sit down as easy as she can.";
   if (!means.length) return "Aye aye, sir. There's water enough coming to lift her as she is. I'll have the guns lashed before the ebb leaves her.";
   const said = [means.includes("water") ? "start her water now" : "", means.includes("bowers") ? "have both bowers carried out over the sand at low water" : "", means.includes("dig") ? "set the rest of the people to dig her out" : ""].filter(Boolean);
   return `Aye aye, sir. I'll ${said.length > 1 ? `${said.slice(0, -1).join(", ")}, and ${said.at(-1)}` : said[0]}, and we'll heave on her with the flood.`;

@@ -15,7 +15,7 @@ import { boatInPlace, boatName, boatOfficerName, boatVessel, tacklesBusy } from 
 import { lyingFast } from "./anchor-watch.ts";
 import { weighingNow } from "./anchors.ts";
 import type { DeckIntent } from "./directive.ts";
-import { carriesOff, onBeach, shuttleOf, soldiersGone, soldiersOf, tooLateFor, tooShoalFor } from "./ferry.ts";
+import { carriesOff, LAUNCH, onBeach, shuttleOf, soldiersGone, soldiersOf, tooLateFor, tooShoalFor } from "./ferry.ts";
 import { noticed, ofKind } from "./findings.ts";
 import { onErrand, partyOf, PER_HEAD, type ShoreParty } from "./landing.ts";
 import { friendsKnown, hasFour } from "./before-light.ts";
@@ -193,16 +193,27 @@ const nothingToDo = (world: World, id: string): boolean => {
 export function stepCalled(world: World): void {
   for (const [id, c] of Object.entries(ours(world).boats.calledBack ?? {})) if (nothingToDo(world, id)) c.idle ??= world.t; else delete c.idle;
 }
+/** After each step in the pilot's channel: since when each boat has lain manned at the side with nothing to do and men on the beach (the launch lay so for an hour, and was never spoken of: an independent player's nights, 2027-01-01). */
+export function stepLain(world: World): void {
+  const b = ours(world).boats, p = soldiersOf(world), wanted = !!p?.place && p.where === "ashore" && onBeach(world) > 0;
+  for (const id of Object.keys(b.boats)) {
+    if (wanted && boatInPlace(world, id) && nothingToDo(world, id)) (b.lain ??= {})[id] ??= world.t;
+    else if (b.lain?.[id] !== undefined) delete b.lain[id];
+  }
+  if (b.lain && !Object.keys(b.lain).length) delete b.lain;
+}
 export function idleChecks(world: World): Seen[] {
   const me = ours(world), b = me.boats, p = soldiersOf(world);
   if (!p?.place || p.where !== "ashore" || me.quarters || p.ferried!.held || p.ferried!.left || onBeach(world) <= 0 || soldiersGone(world)) return [];
   const serves = (x: string) => !tooShoalFor(world, p, x) && !tooLateFor(world, p, x);
   const ask = (id: string, matter: string, facts: Record<string, string> = {}): Seen[] => [noticed("boat-idle", { due: world.t, matter, facts: { name: boatName(me.cls, id), count: String(carriesOff(world, id)), ...facts }, proposal: { kind: "send-early", order: { kind: "take-off", boat: id, named: true, party: "soldiers" } } })];
+  const lies = Object.keys(b.lain ?? {}).find((x) => world.t - b.lain![x]! >= LAIN_IDLE && !b.keptBack?.includes(x) && !b.calledBack?.[x] && !(x === LAUNCH && p.ferried!.launchNo) && serves(x));
   const id = b.free?.find((x) => !!boatInPlace(world, x) && !boatOfficerOf(boatVessel(world, x)) && !hasWork(world, x) && !peopleIn(world, x) && b.work?.boat !== x && serves(x));
   if (id) return ask(id, `the ${boatName(me.cls, id)} with nothing to do`);
   // One question at a time, and none while she weighs or is under way: the boats are wanted aboard then.
   const open = world.officers.inquiry;
   if ((open && open.kind !== "boat-idle") || (world.channel && (!lyingFast(me) || weighingNow(me)))) return [];
+  if (lies) return ask(lies, `the ${boatName(me.cls, lies)} with nothing to do`);
   const back = Object.entries(b.calledBack ?? {}).find(([x, c]) => c.idle !== undefined && world.t - c.idle >= LAIN_IDLE && serves(x));
   return back ? ask(back[0], `the ${boatName(me.cls, back[0])} called back, ${back[1].at}`, { back: aboard(b.boats[back[0]]) ? "aboard" : boatInPlace(world, back[0]) ? "alongside" : "astern" }) : [];
 }

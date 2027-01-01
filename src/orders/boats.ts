@@ -13,6 +13,7 @@
  *   hoisting in, the vessel is gone.
  */
 import * as Maths from "../core/maths.ts";
+import { depthAt } from "../coast/coast.ts";
 import { eraseOf } from "./chart.ts";
 import { rangeTo } from "../core/relative.ts";
 import { berthFor, castOff, inHerPlace, leeOf, makeFast, manyBerths, oneBerth, peopleIn, roomFor, ropeOf, ropesOf, sideOf } from "./berths.ts";
@@ -118,6 +119,14 @@ export function shoreBoat(world: World): string {
   const cls = ours(world).cls, heavy = (id: string) => !!cls.boats?.find((b) => b.id === id)?.heavy;
   const rank = (b: { id: string; afloat: boolean }) => (b.afloat ? 0 : 1) + (heavy(b.id) ? 2 : 0);
   return sound.sort((a, b) => rank(a) - rank(b))[0]?.id ?? FIRST_CUTTER;
+}
+
+/** So little water (m) that a boat lies on the ground in it. */
+const SITS_IN = 0.3;
+/** The water gone from under a boat beside the ship, who is on the sand herself: she is afloat nowhere, and in tow of nobody (an independent player's nights, 2027-01-01). */
+export function onDrySand(world: World, id: string): boolean {
+  const v = boatVessel(world, id);
+  return !!v && !!ours(world).ship.aground && depthAt(world, v.ship) < SITS_IN;
 }
 
 /** The boat that the four are in, or are to go in; with no boat settled for them, the boat for the night's work. Whatever speaks of their boat reads it here (played on the page, 2027-01-01: they sat in the jolly boat, and he was told of the cutter). */
@@ -863,7 +872,7 @@ function boatIs(world: World, id: string, busy: boolean): string | null {
   const bo = boatOfficerOf(boatVessel(world, id)), duty = bo?.duty;
   if (duty === "at-work") return null; // at her work: `workDoing` says it (boat-errand.ts)
   // Hauled up from tow to be sent (T36): along the side, then manned.
-  const rope = ropeOf(me, id), lies = `lies alongside ${sideOf(world, id)}`;
+  const rope = ropeOf(me, id), dry = onDrySand(world, id), lies = dry ? `is on the sand ${sideOf(world, id)}` : `lies alongside ${sideOf(world, id)}`;
   if (rope?.to && bo?.hauled) return `The ${name} is being hauled up alongside from astern, to be manned`;
   if (rope && bo?.hauled) return `The ${name} ${lies}, her people going down into her`;
   if (rope?.to) return `The ${name} has our line, and is hauling alongside`;
@@ -882,6 +891,7 @@ function boatIs(world: World, id: string, busy: boolean): string | null {
   if (duty === "in-tow") {
     const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
     if (by === me && bo?.send) return `The ${name} is in tow astern of us, to be hauled up ${mayHaulUp(me) ? roomFor(world, id) ? "now" : `when the ${boatName(me.cls, inHerPlace(world, id) ?? id)}'s away from the side` : "when the way is off the ship"}`;
+    if (by === me && dry) return `The ${name} is on the sand astern of us`;
     return by === me ? `The ${name} is in tow astern of us` : inOthersTowWords(name, by?.ship.name);
   }
   // What we signalled or hailed her to do (T38), and our signal to her if it flies unanswered.

@@ -151,6 +151,8 @@ export interface BoatsState {
   keptBack?: string[];
   /** Boats that the captain has called back from their work on the beach (T313): when he did, and since when each has lain idle. Any other order of her ends it (orders/seats.ts). */
   calledBack?: Record<string, { at: number; idle?: number }>;
+  /** Since when each boat has lain alongside, manned, with no orders and men on the beach (orders/seats.ts). */
+  lain?: Record<string, number>;
   /** What the jolly boat is to do when she is home from the work she was at, or when the boat with the passengers is away (orders/boat-errand.ts). */
   later?: Later;
   /** The same of another boat at such work (T289): read both by `laterOf`. */

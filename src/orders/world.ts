@@ -96,7 +96,7 @@ import { markSearched } from "./light-search.ts";
 import type { PilotAboard } from "./pilot-aboard.ts";
 import { headingFor, layByReckoning, watchTheSet, type SetWatch } from "./tide-set.ts";
 import { stepFerry } from "./ferry.ts";
-import { stepCalled, stepSeats } from "./seats.ts";
+import { stepCalled, stepLain, stepSeats } from "./seats.ts";
 import { stepLater, workOver } from "./boat-errand.ts";
 import { heldAtSide, holdAtWork } from "./boat-at-work.ts";
 import { watchLandings, teachNext, watchService, type Landing, type Service, type ShoreParty } from "./landing.ts";
@@ -881,6 +881,7 @@ export function stepWorld(world: World): GameEvent[] {
   if (world.landingsDue?.length) hailed.push(...watchLandings(world)); // a boat back from the beach, alongside
   if (world.shoreParties) hailed.push(...stepFerry(world)); // men brought off a beach by loads
   if (ours(world).boats.calledBack) stepCalled(world);
+  if (world.channel) stepLain(world);
   if (ours(world).boats.seats || ours(world).boats.seatAfter) hailed.push(...stepSeats(world)); // people for the shore getting down into a boat, or up out of her
   if (ours(world).boats.later) stepLater(world);
   workOver(world);

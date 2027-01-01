@@ -25,6 +25,8 @@ One cause stood behind most of it. There was one place at the ship's side, the b
 - A boat told to go for the soldiers goes to and fro until they are all aboard, the tide shuts, or the captain says otherwise. Found in tow with that order standing, she is hauled up and goes.
 - The jolly boat and the launch keep the order too while they land the four, and go on with it from the ship.
 - **A boat that comes free with nothing ordered, and men on the beach:** the first lieutenant asks once, of her, whether she is to go for them (`boat-idle`).
+- **A boat done with her work at anchor** stays alongside, manned (`workOver`). The launch had been veered astern and the jolly boat hoisted in, with no order and no word of it (2027-01-01).
+- **A boat that lies alongside, manned, with no orders** for five minutes while men wait on the beach is spoken of once in the night (`stepLain`).
 - **A boat that the captain called back from the beach himself** (T313; the user, 2026-12-31: "Yes, he asks once"): when she has lain idle five minutes, with men on the beach and water for a trip, he asks once whether to send her in again (`BoatsState.calledBack`, `idleChecks` in `seats.ts`). One question for each recall. Any other order of her ends it, and so does "keep her alongside", which is understood for this.
 - `beginToComeUp` (`ferry.ts`) is where men begin to come up out of a boat, whichever she is.
 - **While M. de Kergoat waits for the captain's leave** (T307) the men in every boat alongside sit where they are. Refused, every boat with men in her takes them back to the beach, and the order to go for them is ended for all the boats (`answerLeave`, `takeThemBack` in `kergoat-leave.ts`). `test/orders/leave-three-boats.test.ts` plays it with all three boats at the side.
