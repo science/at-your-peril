@@ -95,8 +95,8 @@ export const BRIG_CORVETTE: ShipClass = {
   },
   // The brig-sloop's rudder by her length: force by area and lever as the cube, damping as the fourth power.
   rudder: {
-    maxAngle: ALBATROSS.rudder.maxAngle, rate: ALBATROSS.rudder.rate, coeff: Math.round(ALBATROSS.rudder.coeff * ALONG ** 3),
-    yawDamping: Math.round(ALBATROSS.rudder.yawDamping * ALONG ** 4), yawDampingQuad: Math.round(ALBATROSS.rudder.yawDampingQuad * ALONG ** 4),
+    maxAngle: ALBATROSS.rudder.maxAngle, rate: ALBATROSS.rudder.rate, coeff: Math.round(ALBATROSS.rudder.coeff * Maths.pow(ALONG, 3)),
+    yawDamping: Math.round(ALBATROSS.rudder.yawDamping * Maths.pow(ALONG, 4)), yawDampingQuad: Math.round(ALBATROSS.rudder.yawDampingQuad * Maths.pow(ALONG, 4)),
   },
   rig: { ...ALBATROSS.rig, windageArea: to(1, ALBATROSS.rig.windageArea * ALONG) },
   fullAndBy: ALBATROSS.fullAndBy,
