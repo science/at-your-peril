@@ -8,6 +8,7 @@ what,pic,tag,geo=sys.argv[1:5]; wh,x,y=geo.split("+"); w,h=map(int,wh.split("x")
 def fresh(p):
     assert not os.path.exists(p),p+" is there already"; return p
 if what=="cut":
+    assert abs(w/h-1.5)<0.02,f"{wh} is not three by two, as the paint gives it back: laid back, a man would come out thin or fat"
     subprocess.run(["convert",R+pic+".png","-crop",geo,"+repage","-resize","1536x1024!","-define","png:color-type=2",fresh(R+part+"-before.png")],check=True)
     json.dump({"out":"raw/jersey/painted","quality":"high","size":"1536x1024","pictures":{part:{"prompt":open(sys.argv[5]).read(),"from":[f"raw/jersey/painted/{part}-before.png"]}}},open(S+tag+".json","w"))
 else:

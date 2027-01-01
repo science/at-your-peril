@@ -285,6 +285,7 @@ for v in vs:
     along = (v - a).dot((b - a).normalized())
     w = ease(-5.5, 6.5, along) if abs(v.x) > 11 else 0
     if arms and (v.z < 92 and (v - arms[s].c).length > 26): w = 0       # his hips are no part of his arms
+    if arms and w and v.z < 112 and min((v - p_.lerp(q_, max(0, min(1, (v - p_).dot(q_ - p_) / (q_ - p_).length_squared)))).length for p_, q_ in ((arms[s].a, arms[s].b), (arms[s].b, arms[s].c + (arms[s].c - arms[s].b).normalized() * 20))) > 11: w = 0      # nor is a small woman's waist, which is as high
     is_hand = False
     if w:
         c = J["hand_" + ("l" if s > 0 else "r")]
