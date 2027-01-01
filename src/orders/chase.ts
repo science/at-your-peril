@@ -140,17 +140,57 @@ function rakeLeg(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): Extract<R
   return { kind: "reach", point: { x: at.x - f.u.x * along + f.p.x * side, y: at.y - f.u.y * along + f.p.y * side }, arrival: 0 };
 }
 
-/** A place so far off (m) on the course she makes now, or as near it as she can lie on this tack. */
-function ahead(world: World, v: Vessel, far: number): Pt {
-  const wind = world.wind.meanDir + world.wind.veer, off = norm180(v.ship.heading - wind), least = v.crew.weatherliness.madeGoodTwa + 1;
-  const h = ((Math.abs(off) >= least ? v.ship.heading : wind + (off < 0 ? -least : least)) * Math.PI) / 180;
+/** A place so far off (m) on a course (the one she makes now), or as near it as she can lie on that tack. */
+function ahead(world: World, v: Vessel, far: number, course = v.ship.heading): Pt {
+  const wind = world.wind.meanDir + world.wind.veer, off = norm180(course - wind), least = v.crew.weatherliness.madeGoodTwa + 1;
+  const h = ((Math.abs(off) >= least ? course : wind + (off < 0 ? -least : least)) * Math.PI) / 180;
   return { x: v.ship.x + far * Maths.sin(h), y: v.ship.y + far * Maths.cos(h) };
+}
+
+/** She turns about so fast under her helm (deg/s), near enough for choosing when to begin. ESTIMATE. */
+const TURNS = 1.7;
+/** He edges in on her by so much from her own course at the most (deg), this far out from her track and more (m); and not at all with this little between them (m). */
+const EDGE = 50, EDGE_FROM = 2.5 * CABLE, EDGE_TO = 0.6 * CABLE;
+/** He is not up with her till he is on her course, or within this of it (deg): else she is by while he says so. */
+const ON_COURSE = 30;
+/** Once on her course he keeps it till he is this far round toward her stern (deg from her head): to point at her from just abaft her beam is to drop astern of her. */
+const LET_GO = 130;
+/** Slower than this (m/s) she has no course to speak of, and is steered for where she is. */
+const STIRS = 1.5;
+
+/** How far he turns from one course to another (deg, + to starboard), bearing away round before the wind and never through it: a tack would lay him stopped in her road. */
+function offTheWind(world: World, from: number, to: number): number {
+  const turn = norm180(to - from), wind = norm180(world.wind.meanDir + world.wind.veer - from);
+  return turn !== 0 && Math.sign(wind) === Math.sign(turn) && Math.abs(wind) < Math.abs(turn) ? turn - 360 * Math.sign(turn) : turn;
+}
+/** Turning further than this (deg), he steers for a course so far round at a time, so that he goes round by the side he means to. */
+const LEADS = 120;
+
+/**
+ * The course by which he meets her on her own (docs/design/level-3-the-fight.md): she coming up from astern of where he will be, he turns onto her course before they meet, edging in
+ * as she comes abreast. Steering for the meeting place to the last, he met a ship running at him on the opposite course: one broadside, and she was by, with as good a ship as his.
+ * Null while there is time yet, when he is abaft her beam and has her to catch, and when she hardly moves.
+ */
+function ontoHerCourse(world: World, v: Vessel, q: Quarry, at: Pt): number | null {
+  const speed = Maths.hypot(q.east, q.north), me = v.ship, range = rangeTo(me, at);
+  if (!q.figured || q.lost !== undefined || speed < STIRS) return null;
+  const hers = (Maths.atan2(q.east, q.north) * 180) / Math.PI, from = norm180(bearingTo(at, me) - hers);
+  if (Math.abs(from) >= (v.order?.onto ? LET_GO : 90)) { if (v.order) delete v.order.onto; return null; }
+  const h = (me.heading * Math.PI) / 180, b = (bearingTo(me, at) * Math.PI) / 180, turn = Math.abs(offTheWind(world, me.heading, hers));
+  const closing = (me.u * Maths.sin(h) - q.east) * Maths.sin(b) + (me.u * Maths.cos(h) - q.north) * Maths.cos(b);
+  if (!v.order?.onto && range > Math.max(CLOSE_IN, (closing * turn) / TURNS + UP_WITH)) return null;
+  if (v.order) v.order.onto = true;
+  const wide = range * Math.abs(Maths.sin((from * Math.PI) / 180)), edge = EDGE * Math.max(0, Math.min(1, (wide - EDGE_TO) / (EDGE_FROM - EDGE_TO)));
+  const course = hers - Math.sign(from) * edge, round = offTheWind(world, me.heading, course);
+  return Math.abs(round) > LEADS ? me.heading + Math.sign(round) * LEADS : course;
 }
 
 /** The leg he sails now, for the chase in hand: her place (pursuit, or close in), or where they meet. */
 export function chaseLeg(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): Extract<RouteLeg, { kind: "reach" }> {
   if (spec.how === "rake") return rakeLeg(world, v, spec, q);
   const at = reckoned(q, world.t);
+  const course = spec.how === "intercept" ? ontoHerCourse(world, v, q, at) : null;
+  if (course !== null && (rangeTo(v.ship, at) > UP_WITH || Math.abs(norm180(v.ship.heading - course)) > ON_COURSE)) return { kind: "reach", point: ahead(world, v, NAUTICAL_MILE, course), arrival: 0 };
   if (spec.how === "intercept" && rangeTo(v.ship, at) > CLOSE_IN) {
     // Her course not yet made out, and she to windward: he holds the tack he is on till it is, and does not go about for where she lies.
     if (!q.figured && !liesTo(world, v, bearingTo(v.ship, at))) return { kind: "reach", point: ahead(world, v, rangeTo(v.ship, at)), arrival: 0 };

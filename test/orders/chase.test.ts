@@ -2,6 +2,7 @@
  * Making for a ship under way, and intercepting her (docs/design/make-for-and-intercept.md).
  */
 import { describe, expect, it } from "vitest";
+import { norm180 } from "../../src/core/angles.ts";
 import { bearingTo, rangeTo } from "../../src/core/relative.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../../src/core/units.ts";
 import { chaseLeg, meetingPoint } from "../../src/orders/chase.ts";
@@ -147,5 +148,19 @@ describe("making for a ship, and intercepting her: sailed", () => {
     // And one that runs straight away from us is followed.
     const away = { x: me.x, y: me.y - 3000, east: 0, north: -8, figured: true };
     expect(rangeTo(chaseLeg(w, v, spec, away).point, away)).toBeLessThan(300);
+  });
+  it("one that reaches down upon us to run by is met upon her own course, and not crossed on the opposite one", () => {
+    // On our weather bow, we close-hauled toward her. Crossed, she was by in half a minute, and in a quarter of an hour 27 cables off; or he tacked in her road, and lay stopped while she went by.
+    for (const wide of [-300, 0]) {
+      const { w, her } = quarry({ south: -1700 - wide, east: 2000 - wide, course: 230, preset: "all plain sail", speedKn: 9 }), v = ours(w), me = v.ship;
+      issueOrder(w, { kind: "steer", heading: 70 }); sail(w, 20); issueOrder(w, { kind: "chase", target: "chase", name: "Chase", how: "intercept" });
+      let least = Infinity, across = 0, tacked = false;
+      for (let t = 0; t < 600 && v.order?.status === "active"; t++) {
+        sail(w, 1); tacked ||= v.crew.manoeuvre?.kind === "tack";
+        const r = rangeTo(me, her.ship); if (r < least) { least = r; across = Math.abs(norm180(me.heading - her.ship.heading)); }
+      }
+      // He edges in upon her by fifty degrees at the most, and ten minutes after he began he is beside her still.
+      expect(tacked).toBe(false); expect(least).toBeLessThan(2.2 * CABLE); expect(across).toBeLessThan(50); expect(rangeTo(me, her.ship)).toBeLessThan(3 * CABLE);
+    }
   });
 });
