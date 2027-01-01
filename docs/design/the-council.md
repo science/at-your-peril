@@ -251,7 +251,7 @@ For whoever makes the portraits. No two of them may be mistaken for each other b
 - *How he sits:* leaning over the table, nearer to us than anybody. *How he listens:* with his mouth a little open, waiting to speak.
 - *His alone:* fair hair; youth; the black stock; leaning in.
 
-**Mr Rennie, the surgeon.** Twenty-eight, two years in the Navy, and good at his work (the user, 2026-12-31, T298). The painting `mem-surgeon` still shows him old, and is to be mended when his new portrait is approved.
+**Mr Rennie, the surgeon.** Twenty-eight, two years in the Navy, and good at his work (the user, 2026-12-31, T298). His portrait is `face-rennie.b`.
 
 - *Age and build:* twenty-eight; tall, narrow and dry.
 - *Face:* long, bony and pale, a little freckled, sandy lashes. *Hair:* sandy with some red in it, thick, to the collar. *Weathering:* none; he lives below.
