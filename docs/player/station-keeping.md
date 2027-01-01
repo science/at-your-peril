@@ -353,6 +353,14 @@ He closes her as usual once she is within a cable and a half of the distance he 
 longer coming on. This is for your own close only: station keeping, and the other ships' masters,
 go on as before.
 
+**An enemy coming up fast astern, on our own course,** is let come whichever side the wind is. This
+holds when you order her closed, kept on our beam, or laid aboard. If she will be up with us within
+twenty minutes, he takes her course, eases sail to go a little slower than she does, and keeps to
+the side of her track we are on: "She's coming up astern of us, sir. I'll take her course, at six
+knots, and let her come up on our larboard side." When she is nearly abreast, or turns off, he goes
+on with what you ordered. He does not turn back to meet her, which would show her our bows and send
+the two ships past each other at the speed of both.
+
 ## Working against a ship
 
 Four orders for the master in action (the-masters-close-orders.md):

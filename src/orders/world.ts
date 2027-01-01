@@ -28,6 +28,7 @@ import { boardingQuarry, holdPrize, stepBoardPrize, type PrizeBoarding } from ".
 import { stepRepairs, type RepairResult, type RepairWork } from "./repairs.ts";
 import { beatRetreat, engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { doneFighting } from "./strike.ts";
+import { letHerUp } from "./let-her-up.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
 import { ceaseFiring, gunnerySeen, stepFiring, type Shot } from "./firing.ts";
 import { stepYaw, type YawTask } from "./yaw.ts";
@@ -816,7 +817,7 @@ export function stepWorld(world: World): GameEvent[] {
   const hands = conOf(world, me); // who has the helm and the sails as the step begins
   followQuarry(world, me, env);
   const chased = [...followChase(world, me), ...watchLosing(world), ...followRefit(world, me)];
-  const kept = followStation(world, me);
+  const kept = [...followStation(world, me), ...letHerUp(world, me)]; // (an enemy coming up from astern let come, before the work on her goes on)
   followCourse(world, me);
   const gave = giveWay(world, me); // a boat of ours in his way that cannot keep clear (T41)
   keepWatch(world, me);

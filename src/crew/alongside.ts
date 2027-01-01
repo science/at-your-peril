@@ -27,12 +27,15 @@ import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import { closestToWind, setHelmOrder } from "./helmsman.ts";
 import type { CrewState } from "./master.ts";
+import type { HerUp } from "./her-up.ts";
 import { startBoxOff } from "./manoeuvres.ts";
 import { navigateTo } from "./pilot.ts";
 import { createKeeper, keepSpeed, nearlyUp, READY, release, sailForChase, type KeepLimits, type SpeedKeeper, type SpillStep } from "./speed-keeper.ts";
 
 export interface AlongsideTask {
   kind: "alongside";
+  /** She is coming up from astern of us, and he lets her come (her-up.ts). */
+  herUp?: HerUp;
   /** The vessel's id: the world refreshes her place each step. */
   vessel: string;
   /** The vessel as she is now: position, heading, speed through the water (m/s), half her beam (m). */

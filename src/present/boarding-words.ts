@@ -3,6 +3,8 @@
  * it in brackets; what the captain is told when he asks how they do; and the end of it (`boardingReport`), by the narrator (docs/references/narrator-style-guide.md).
  * The deck speaks by docs/references/period-language.md. What is guessed is said as a guess: no number of the model's is told.
  */
+import { norm180 } from "../core/angles.ts";
+import { bearingTo } from "../core/relative.ts";
 import { numberWords } from "../core/words.ts";
 import { across, partyBy, sideIn, type Place } from "../orders/deck-fight.ts";
 import {
@@ -270,19 +272,20 @@ export function gunsAdvice(world: World): string | null {
   if (!b?.open || b.ended || b.guns === undefined) return null;
   const me = ours(world), v = world.ships.find((x) => x.id === b.enemy)!, coming = captainOf(v)?.boarding, st = me.guns, task = me.crew.task?.kind;
   if (coming) return `She means to board us, sir. I'd have grape in the guns for her as she comes, and men told off to meet them. (${["load with grape", ...(b.open.repel ? [] : ["repel boarders"]), "haul off"].join("; or ")})`;
+  const beam = norm180(bearingTo(me.ship, v.ship) - me.ship.heading) < 0 ? "larboard" : "starboard"; // the side she is on, where the guns are
   const m = captainOf(v)?.mind, s = me.soldiers, range = Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y);
   if (s && fitSoldiers(me) >= 6) {
     if ((s.going?.to ?? s.at) === "rail" && range > MUSKET_REACH * 1.5) return `I'd have the soldiers out of sight, sir. ${range <= MEN_SEEN_RANGE ? "He can count them from there, and he'll not let us near him." : "They do no good at the rail at this distance."} (soldiers lie down; or soldiers below)`;
     if (task === "alongside" && (s.going?.to ?? s.at) === "below") return "The master is laying us aboard of her, sir. I'd have the soldiers up now, and lying down, so that she's not to know of them till they're over her rail. (soldiers on deck; or load with grape)";
   }
   if (task === "alongside" && m?.stands) return `She can't get from us, sir, and they're waiting at her rail with pikes. I'd give them grape as we touch, and send nobody till it's gone home. (${["load with grape", ...(b.band.first ? [] : ["stand by to board"])].join("; or ")})`;
-  if (task === "alongside" && m?.fears) return "She keeps away from us, sir, and while she has her sails she can go on doing it. I'd cut up her rigging first, and board her when she can't run. (aim at her rigging; or keep her on our starboard beam, half a cable off)";
+  if (task === "alongside" && m?.fears) return `She keeps away from us, sir, and while she has her sails she can go on doing it. I'd cut up her rigging first, and board her when she can't run. (aim at her rigging; or keep her on our ${beam} beam, half a cable off)`;
   if (task === "alongside") return `The master is laying us aboard of her, sir. I'd have grape in the guns, and the boarders told off. (${["load with grape", ...(b.band.first ? [] : ["stand by to board"])].join("; or ")})`;
   if (chance(world)) return "I think she's had enough of it to be boarded, sir. I'd do it now, before they get their breath. (board her on the quarter; or stand by to board)";
   if (worsted(world)) return "We've had the worst of it, sir. I'd get out of her shot for a while and put things to rights, or close her and have done with it. (haul off and refit; or board her on the quarter)";
-  const orders = [...(st?.fire === "as-they-bear" ? [] : ["fire as they bear"]), ...(me.crew.station ? [] : ["keep her on our starboard beam, a cable off"])];
+  const orders = [...(st?.fire === "as-they-bear" ? [] : ["fire as they bear"]), ...(me.crew.station ? [] : [`keep her on our ${beam} beam, a cable off`])];
   if (orders.length) return `I'd fight her with the guns first, sir, at a cable or less, with our broadside to her. When a good many of them are down we might board. (${orders.join("; or ")})`;
-  return "I'd keep at her with the guns, sir, and nearer, if the master can do it. When a good many of them are down we might board. (keep her on our starboard beam, half a cable off)";
+  return `I'd keep at her with the guns, sir, and nearer, if the master can do it. When a good many of them are down we might board. (keep her on our ${beam} beam, half a cable off)`;
 }
 /** What the first lieutenant says of the soldiers when he is asked (soldiers.ts). */
 export function soldiersWords(world: World): string {

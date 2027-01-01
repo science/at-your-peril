@@ -24,6 +24,7 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { steerCourse } from "./alongside.ts";
 import type { CrewEvent } from "./events.ts";
+import type { HerUp } from "./her-up.ts";
 import { goAbout, heaveToCarry } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
 import { createKeeper, keepSpeed, nearlyUp, release, type KeepLimits, type SpeedKeeper } from "./speed-keeper.ts";
@@ -93,6 +94,8 @@ export const BOAT_STEERAGE_KN = 3;
 export interface StationTarget { id: string; x: number; y: number; heading: number; east: number; north: number; halfBeam: number; lyingTo?: boolean; boat?: true }
 
 export interface StationTask extends StationOrder {
+  /** She is coming up from astern of us, and he lets her come (her-up.ts). */
+  herUp?: HerUp;
   /** Lost to sight (in fog), and said so: he keeps station on where she would be by her last course and speed. */
   lostTold?: boolean;
   target: StationTarget;

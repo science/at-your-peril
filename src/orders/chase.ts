@@ -159,12 +159,12 @@ const LET_GO = 130;
 const STIRS = 1.5;
 
 /** How far he turns from one course to another (deg, + to starboard), bearing away round before the wind and never through it: a tack would lay him stopped in her road. */
-function offTheWind(world: World, from: number, to: number): number {
+export function offTheWind(world: World, from: number, to: number): number {
   const turn = norm180(to - from), wind = norm180(world.wind.meanDir + world.wind.veer - from);
   return turn !== 0 && Math.sign(wind) === Math.sign(turn) && Math.abs(wind) < Math.abs(turn) ? turn - 360 * Math.sign(turn) : turn;
 }
 /** Turning further than this (deg), he steers for a course so far round at a time, so that he goes round by the side he means to. */
-const LEADS = 120;
+export const LEADS = 120;
 
 /** To go about and gather way again takes so long (s). She nearer than that in time, he does not begin it: it would lay him stopped as she went by. ESTIMATE. */
 const ABOUT = 240;

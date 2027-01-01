@@ -500,6 +500,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "DroppedAway": return d.often ? `I can't keep our station on ${vesselName(world, d.vessel)} lying to, sir: we drop away from her, and I must fill and stand back to her every quarter of an hour.`
       : d.again ? `I'm standing back to our station on ${vesselName(world, d.vessel)}, sir.`
       : `We've dropped away from ${vesselName(world, d.vessel)}, sir: I'll fill and stand back to our station.`;
+    case "LetsHerUp": return `She's coming up astern of us, sir. I'll take her course, at ${numberWord(Number(d.kn))} knots, and let her come up on our ${d.side} side.`;
     case "HeavesToBy": return `I'll heave her to, sir, and let ${vesselName(world, d.vessel)} draw ahead.`;
     case "AlongsidePhase": {
       const side = String(d.side);
