@@ -279,7 +279,12 @@ const ANSWERED_IN = 300;
  */
 export function proposedOrders(world: World): { order: string; then: string[] } | null {
   const p = world.levelOrders?.proposed;
-  if (!p || world.t - p.t > ANSWERED_IN) return null;
+  return p && world.t - p.t <= ANSWERED_IN ? stillProposed(world) : null;
+}
+/** The same however long ago: it lies before the captain until it is done, and may be told no for as long (session.ts, `alertsOf`). */
+export function stillProposed(world: World): { order: string; then: string[] } | null {
+  const p = world.levelOrders?.proposed;
+  if (!p) return null;
   const all = (/\(([^()]*)\)$/.exec(p.words)?.[1] ?? "").split("; ").filter(Boolean).map((x) => x.replace(/^then /, ""));
   if (p.yes) return { order: p.yes, then: [] };
   const [order, ...rest] = all;

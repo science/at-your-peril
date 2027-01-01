@@ -34,7 +34,8 @@ log, so it is open exactly as long as the game holds it open. There are four kin
   the order after it in brackets ("One light calls her off. (show one light)"). While the clock stands where he said it, his words are an
   alert, without the brackets and with a button for each order; it is not urgent, and the call for orders stands beside it. "(a; or b)" is a button
   for each; "(a; b)" is one order and then the other, and one button. Only words that the game would take as they stand make a button
-  (`src/cli/laid.ts`), so a new line needs nothing but its brackets. When a night's work is over, "stand out to sea" and "quit" are laid there too.
+  (`src/cli/laid.ts`), so a new line needs nothing but its brackets. What the first lieutenant asks there as a question has a "no" beside its
+  order, for as long as it lies there (2027-01-01). When a night's work is over, "stand out to sea" and "quit" are laid there too.
 
 Each alert has the time it was raised (the question's or the matter's first telling, the stop's time), who raised it,
 its words, and its answers, if it has any.

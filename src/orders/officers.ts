@@ -277,6 +277,8 @@ function keepMemory(o: Officers, t: number): void {
 }
 
 export interface Officers {
+  /** The enemies whose fire the captain would not beat to quarters for, and whether she was on the ground when he last said so (lieutenant.ts). */
+  noQuarters?: { by: string[]; aground: boolean };
   /** Where she lay when the boat now away on an errand went in (leaving-boat.ts). */
   boatLeft?: BoatLeft;
   /** Standing in unsure of her place (T206, pilotage.ts): his doubt when he last asked to sound his way in (m), and how often it has grown since. */
@@ -712,6 +714,7 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
   if (world.judging) world.judging.refused = { kind: q.kind, at: world.t };
   // Told no to making for the place, he leaves her to the captain, and the first lieutenant's reminder of it comes by the hour.
   if (q.kind === "stand-in-offered" && world.levelOrders) world.levelOrders.toward = true;
+  if (q.kind === "to-quarters" && q.facts.by) o.noQuarters = { by: [...(o.noQuarters?.by ?? []), q.facts.by], aground: !!ours(world).ship.aground };
   // He is answered on it as it stands now: the shoal nearer than when he spoke, he asked again in the same second as the no (a newcomer's play, 2026-12-30).
   if (r) r.level = Math.max(r.level, o.findings.find((f) => matterOf(f) === q.matter)?.level ?? 0);
   if (r && kind === "noted") r.noted = true;

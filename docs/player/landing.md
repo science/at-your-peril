@@ -535,7 +535,7 @@ so ask how the marks stand at once, and go on asking.
 **If the light goes while you are in the channel,** the marks go with it. The pilot then says once how far on the pool was and how the marks stood when he last had them, and gives you the line by the compass.
 He can tell you no more than that: neither where she is now, nor which side of the line. The leadsman can help: the deeper water is the channel.
 
-**What to ask at anchor in the pool.** "When must we weigh?" has the pilot give the hour to be under way, to be out before the bar shuts. "How many trips can we make?" is the first lieutenant's to answer. "Can the boats meet us outside?" and "can we anchor outside the sands?" are questions: you are told what comes of it and the order for it, and nothing is done. The boats have water on the bar for an hour after it has shut on the ship, but none at the beach after about half past seven, and it is the beach that decides what they can still fetch.
+**What to ask at anchor in the pool.** "When must we weigh?" has the pilot give the hour to be under way, to be out before the bar shuts. "How many trips can we make?" is the first lieutenant's to answer. "Can the boats meet us outside?" and "can we anchor outside the sands?" are questions, and so are "could the launch meet us outside?" and "shall we have the boats meet us outside?": you are told what comes of it and the order for it, and nothing is done. The boats have water on the bar for an hour after it has shut on the ship, but none at the beach after about half past seven, and it is the beach that decides what they can still fetch.
 
 "Signal the cutter and the jolly boat to meet us in open water" (or "have the boats meet us outside") is the order for it, whether they are alongside or away. A boat alongside is told. One that is away in the dark is shown two lanterns over the stern, hooded to seaward, which her officer knows for the word that the ship is going out; they stay up for the boats to find you by. By daylight a boat that is away is told as she comes alongside.
 
@@ -652,6 +652,9 @@ is no bringing her back. "What would you advise?" says which way she wants to go
 
 Or do without her, and go out by compass, north by west. It saves nothing but the wait, and nobody is
 feeling the way.
+
+**When you are over the bar** the pilot says so, once. Keep the lead going on the way out and he has it from that: five fathoms or more, past where the bar should be.
+With no cast to go by he has only the log, and says it later, when there can be no doubt of it.
 
 **If she touches.** The sand is soft and does her no harm. What comes next depends on the bank and the tide, and the
 pilot says which it is.

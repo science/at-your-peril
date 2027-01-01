@@ -228,9 +228,10 @@ export function casualtiesOf(v: Vessel): Rulings & { killed: number; wounded: nu
   return r as Rulings & { killed: number; wounded: number };
 }
 
-/** The first lieutenant's rough word on men down in one broadside, or null for a man or two. */
-export function roughWords(men: number): string | null {
+/** The first lieutenant's rough word on men down in one broadside, or null for a man or two; `manned`, with the people at their guns. */
+export function roughWords(men: number, manned = true): string | null {
   if (men < ROUGH_MEN) return null;
+  if (!manned) return men < MANY_MEN ? "Several men down, sir: the wounded are being carried below." : "A good many men down, sir! The wounded are being carried below.";
   return men < MANY_MEN ? "Several men down at the guns, sir: the wounded are being carried below."
     : "A good many men down, sir! The guns are short-handed: I'm making up the crews from the others.";
 }

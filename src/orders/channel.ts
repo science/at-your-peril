@@ -97,6 +97,8 @@ export interface Channel {
   shown?: true;
   /** The line in has been ruled by the master (channel-entry.ts); a captain at the page rules it for himself, and the page knows it. */
   lineRuled?: true;
+  /** She has been inside the bar (overTheBar). */
+  been?: true;
   /** What the pilot has made of the sand she is on (channel-sand.ts). */
   sand?: SandVerdict;
   /** Shut in over low water: the night of it (shut-in.ts). */
@@ -803,6 +805,21 @@ function byWind(world: World, steer: number): { by?: string } {
 /** She is held by an anchor on the ground: one that she rides to, or one laid out to haul on. */
 export const ridesToAny = (v: Vessel): boolean => !!v.crew.moored || (v.anchors ?? []).some((a) => a.where === "down");
 
+/** So much water by the lead on the way out (fathoms), got so lately (s), is outside the bar: there is less all the way from the pool. By the casts of six nights (2027-01-01). ESTIMATES. */
+const DEEP_OUT = 5, FRESH_CAST = 90;
+/**
+ * She is over the bar on her way out, and clear of it: by the lead, which has deepened, with the log to say that it is not some hole inside; or with no cast to be had, by the log alone, and
+ * then not before she is so far out that the log may be wrong by two cables. He told of the bar on the way in, and nobody told of it on the way out (a night's play, 2027-01-01).
+ */
+function overTheBar(world: World): { by: "lead" | "log"; fathoms?: number } | null {
+  const c = world.channel!, me = ours(world);
+  if (channelStage(world) !== "offing" && !me.ship.aground) c.been = true;
+  if (!c.been || ridesToAny(me) || me.ship.aground || me.ship.u < WAY_OFF || Math.abs(norm180(me.ship.heading - c.line)) < 90) return null;
+  const at = byTheLine(reckonedOf(world)).along, cast = me.sounded && world.t - me.sounded.t <= FRESH_CAST ? me.sounded : undefined;
+  if (cast) return at <= BAR_FROM && (cast.fathoms ?? Infinity) >= DEEP_OUT ? { by: "lead", ...(cast.fathoms !== null ? { fathoms: cast.fathoms } : {}) } : null;
+  return at <= WELL_OUT ? { by: "log" } : null;
+}
+
 /** What he would say of the line and the bar now. */
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
@@ -872,6 +889,8 @@ export function channelChecks(world: World): Seen[] {
     const { m, want } = toThePool(s) as { m: string; want: string };
     out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: { m, want } }));
   }
+  const over = overTheBar(world);
+  if (over) out.push(noticed("on-the-bar", { grace: 0, matter: "out", proposal: null, facts: { out: over.by, ...(over.fathoms !== undefined ? { fathoms: String(over.fathoms) } : {}) } }));
   if (bar && !rides && standsOnEarly(world, bar)) out.push(noticed("bar-water", { grace: 0, matter: "early", proposal: null, facts: { early: String(Math.round(bar.from)) } }));
   if (bar && stage === "offing" && s && s.on >= APPROACH && s.on < MOUTH && Math.abs(s.open) <= TOO_WIDE && world.t < bar.from && ours(world).ship.u > 0.5
     // Not of one who will come to the bar with the water: he had called her in for that himself, and twelve minutes after had her stand off again (T267).

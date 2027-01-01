@@ -94,7 +94,10 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
       // In the dark, by the log.
       if (f.there && f.log) return `By the log we should be in the pool, Captain. ${f.way ? "Get the sail off her (take in all sail), and let go (let go the anchor)." : f.told ? "Let go the anchor now. (let go the anchor)" : "Shall we let go the anchor?"}`;
       return `By the log the pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach. (take in all sail)`;
-    case "on-the-bar": return `You're coming over the bar, Captain, and it's the least water you'll have. The pool's ${rangeWords(Number(f.m) / 1852)} on yet, where the spire's ${f.want} degrees from the mill.`;
+    case "on-the-bar":
+      if (f.out === "log") return "By the log you're over the bar, Captain, and well clear of it, though I've no cast of the lead to prove it by.";
+      if (f.out) return `You're over the bar, Captain, and clear of it: ${f.fathoms ? `the lead gives ${fathomWords(Number(f.fathoms)).toLowerCase()}` : "the lead finds no bottom"}. It deepens all the way from here.`;
+      return `You're coming over the bar, Captain, and it's the least water you'll have. The pool's ${rangeWords(Number(f.m) / 1852)} on yet, where the spire's ${f.want} degrees from the mill.`;
     case "short-of-pool": return `${f.bar ? "This is the bar, Captain, and not the pool. It's the least water in the channel, and there's no room to turn her" : "We're short of the pool, Captain. There's near as much water here, but there's no room: at anchor she'd lie with her stern to the bank, and you'd have hard work to turn her head out again. The pool is wide enough to turn her in, and the boats have less far to pull"}. The pool's ${rangeWords(Number(f.m) / 1852)} on. The spire's ${f.now} degrees from the mill, and it's ${f.want} you want. Will you let go the anchor all the same? (yes; or no, to stand on)`;
     case "on-the-sand": return onSandWords(f);
     case "bar-water":

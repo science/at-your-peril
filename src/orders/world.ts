@@ -546,6 +546,8 @@ export interface Vessel {
   leadLook?: { t: number; least: number };
   /** When her keel came clear of the ground, while her floating is not yet told (ground.ts, FLOAT_TOLD). */
   clearSince?: number;
+  /** And the captain has heard of it since, in an answer or another's question (session.ts): she is not told afloat a second time. */
+  floatSaid?: true;
   /** When she first bilged on rock (game time, s): once is all there is of it, though she lifts and comes down again (ground.ts). */
   bilged?: number;
   /** The longest that she has lain on the ground (game time, s): from when, and till when she came clear of it (ground.ts). */

@@ -272,7 +272,7 @@ the hands stand and work.
   in full, with a button to lay them on paper; **Captain**, what you have ordered and the answers to it; **Officers and crew**, everything said by anyone aboard;
   **Ship**, the rest (the ship's state, the clock, the briefing); **Alerts** (⚑ when narrow), in
   place of the words, what is open and wants you: the question put to you, a danger raised and still
-  standing, what an officer has just told you may be done (a button for each order he gave in brackets),
+  standing, what an officer has just told you may be done (a button for each order he gave in brackets, and a "no" beside what the first lieutenant asks you),
   or the call for orders when the clock has stopped, each with its time, who raised it,
   the urgent first and marked ⚑, and a button for each answer, sent as if typed. The plan of a raid has a button for each thing in it that you may change, and the box grows to show them all. Its tab counts
   them: "Alerts (2)". Its ground is thin, so the sea

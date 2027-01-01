@@ -112,7 +112,9 @@ begins with the post alone.
   ground toward the mark, and whether she will finish inside the time allowed. With a vessel to
   board and the ship not at quarters, whether to beat to quarters; at quarters with nothing left
   to engage and no enemy sail in sight (a French vessel that has not struck), whether to beat
-  the retreat (see [In action](#in-action-at-quarters)). Given an order
+  the retreat (see [In action](#in-action-at-quarters)). Fired into and not at quarters, whether to
+  beat to quarters: told no, he does not ask it again of that enemy, but he does of another, and once more
+  if you were aground when you said it and she has come afloat. Given an order
   to fire with no gun run out, whether to run them out (see [Gunnery](gunnery.md#firing)). Given
   an order to hoist a boat in with more than a knot and a half of way on the ship, whether to
   wait until the way is off her (see [The ship's boats](boats.md#heave-to-first)). With the

@@ -20,6 +20,7 @@ import type { Telemetry } from "../sailing/step.ts";
 import { rocky, type Bottom } from "../coast/coast.ts";
 import { RHO_SEA } from "../core/units.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
+import { isSet } from "../ship/ship.ts";
 import { pullSum } from "./pulls.ts";
 import { draughtOf, dugUnder } from "./lighten.ts";
 import { bankSide } from "./on-the-ground.ts";
@@ -111,11 +112,14 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
     if (ship.aground) {
       const from = ship.aground.since;
       if (!v.layAground || world.t - from > v.layAground.to - v.layAground.from) v.layAground = { from, to: world.t };
-      delete ship.aground; v.clearSince = world.t; if (v.bumped) v.bumped.lifted = world.t; byTheStream(ship, stream, -1);
+      delete ship.aground; v.clearSince = world.t; delete v.floatSaid; if (v.bumped) v.bumped.lifted = world.t; byTheStream(ship, stream, -1);
     }
     if (v.clearSince === undefined || world.t - v.clearSince < floatTold(world, v) || worksYet(world, v)) return [];
     delete v.clearSince;
-    return [{ t: world.t, type: "Floated", significance: 2, data: {} }];
+    // Told of it already, by whoever spoke first, he is not told again; and where the tide had no more to give her and she came off under sail, it is the sails that did it (a night's play, 2027-01-01).
+    const said = v.floatSaid; delete v.floatSaid;
+    const sails = world.channel?.sand?.says === "stays" && v === world.ships[0] && v.cls.sails.some((s) => isSet(ship.sails[s.id]!)) && !v.anchors?.some((a) => a.where === "down");
+    return [{ t: world.t, type: "Floated", significance: said ? 0 : 2, data: { ...(said ? { said } : {}), ...(sails ? { sails } : {}) } }];
   }
   const events: GameEvent[] = [];
   if (!ship.aground) byTheStream(ship, stream, 1);

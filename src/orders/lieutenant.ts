@@ -236,12 +236,15 @@ function quartersChecks(world: World): Seen[] {
     // Struck by an enemy's shot, not at quarters (playtest 2026-12-11: twelve killed, and he never asked). Asked at
     // once, once for the spell: the matter is the first shot of it, and a spell ends with two minutes unhit.
     const me = ours(world), log = me.rulings?.log ?? [];
-    const recent = log.filter((r) => r.by !== me.id && r.t >= world.t - UNDER_FIRE);
+    // Told no, he does not ask again of the same enemy at every lull in her fire, but of another, or once she floats (a night's play, 2027-01-01: seven times in an hour on the sand).
+    const no = world.officers.noQuarters, afloat = !me.ship.aground && me.clearSince === undefined;
+    if (no?.aground && afloat) delete world.officers.noQuarters;
+    const refused = world.officers.noQuarters?.by ?? [], recent = log.filter((r) => r.by !== me.id && r.t >= world.t - UNDER_FIRE && !refused.includes(r.by));
     if (recent.length) {
       let first = recent[0]!.t;
       for (let i = log.length - 1; i >= 0; i--) { const r = log[i]!; if (r.by === me.id || r.t > first) continue; if (first - r.t > UNDER_FIRE) break; first = r.t; }
-      const by = world.ships.find((v) => v.id === recent[recent.length - 1]!.by);
-      return [noticed("to-quarters", { grace: 0, facts: { fire: "yes", name: by?.ship.name ?? "the enemy" }, matter: `fire ${first}`, proposal: { kind: "quarters", beat: "to" } })];
+      const id = recent[recent.length - 1]!.by, by = world.ships.find((v) => v.id === id);
+      return [noticed("to-quarters", { grace: 0, facts: { fire: "yes", by: id, name: by?.ship.name ?? "the enemy" }, matter: `fire ${first}`, proposal: { kind: "quarters", beat: "to" } })];
     }
     // A vessel to board, or a mark for the great guns (gunnery.md, D6).
     const id = ex?.kind === "board" && !ex.progress.taken ? ex.boarding.vessel : ex?.kind === "mark" && !ex.progress.finished ? ex.mark.target : null;
@@ -249,6 +252,7 @@ function quartersChecks(world: World): Seen[] {
     const o = world.objects.find((x) => x.id === id);
     return [noticed("to-quarters", { grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } })];
   }
+  delete world.officers.noQuarters;
   const rakes = clearedForAction(world) ? rakesComing(world) : [];
   const fight = clearedForAction(world) ? [...rakes, ...rakes.map((r) => rakeOfficer(world, r)), heelAgainstGuns(world), beyondGoodWork(world)].filter((x): x is Seen => x !== null) : [];
   const fighting = fightingSail(world);

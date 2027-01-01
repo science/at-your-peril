@@ -124,7 +124,7 @@ describe("real damage: the killed and the wounded (step 3)", () => {
     expect(roughWords(2)).toBeNull();
     expect(roughWords(4)).toBe("Several men down at the guns, sir: the wounded are being carried below.");
     expect(roughWords(9)).toBe("A good many men down, sir! The guns are short-handed: I'm making up the crews from the others.");
-    const w = createFirstCommand(1);
+    const w = createFirstCommand(1); ours(w).quarters = { since: w.t, readyAt: w.t };
     noteFindings(w, ours(w), [ruling({ men: 4 })]);
     expect(tellOver(w, SEEN_S + 1)).toEqual(["First lieutenant: Several men down at the guns, sir: the wounded are being carried below."]);
   });
@@ -172,7 +172,7 @@ describe("real damage: the killed and the wounded (step 3)", () => {
   });
 
   it("men down in two broadsides told together are said once, by the whole", () => {
-    const w = createFirstCommand(1);
+    const w = createFirstCommand(1); ours(w).quarters = { since: w.t, readyAt: w.t };
     noteFindings(w, ours(w), [ruling({ men: 4 })]);
     w.t += 3; // a second broadside within the gathering of the first lieutenant's report
     noteFindings(w, ours(w), [ruling({ men: 5 })]);

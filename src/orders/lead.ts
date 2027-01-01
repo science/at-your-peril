@@ -196,8 +196,8 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   // swung between "the dip eight" and "a quarter less eight", and each crossing of the line was called (the raid by night).
   const last = lead.called;
   // Aground the tide is all that changes it, and he does not call the same thing again for the time that has gone: "No water, sir!" was
-  // called every half hour through a night on the sand (T284). Water where there was none is a change.
-  const dried = !!last && (last.fathoms === 0) !== (fathoms === 0);
+  // called every half hour through a night on the sand (T284). Water where there was none is a change: a fathom of it, and not the wash of the sea over the bank, which had him calling for half an hour more.
+  const dried = !!last && (last.fathoms === 0 ? fathoms === null || fathoms >= 1 : fathoms === 0);
   const same = !!last && withinAFathom(last.fathoms, fathoms) && !newBottom && (v.ship.aground ? !dried : world.t - last.t < STILL_CALL_S);
   // No bottom again he calls only after half an hour: once bottom is found and lost, he calls it afresh (the landing at
   // the chart, found in play; every five minutes was still a dozen calls an hour, ce's play of 2026-12-18).

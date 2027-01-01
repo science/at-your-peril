@@ -19,6 +19,10 @@ it("a ship that lay on the sand while they waited is told of on the last page, a
   ours(w).layAground = { from: 10 * 3600 + 540, to: 20 * 3600 };
   const told = nightOutWords(w); expect(told.join(" ")).toMatch(sand); expect(told.at(-1)).toMatch(/log/); expect(told.at(-1)).not.toMatch(/sand/);
   four.where = "ship"; w.service!.ended = "refused"; expect(nightLostWords(w).join(" ")).toMatch(sand);
+  // Those who waited are those who were left, and nobody else (a night's play, 2027-01-01: all but ten were aboard).
+  four.where = "ashore"; const p = soldiersOf(w)!; ours(w).layAground = { from: 10 * 3600 + 540, to: 20 * 3600 }; const waited = (n: number) => { p.ferried!.aboard = n; return nightOutWords(w).join(" "); };
+  expect(waited(p.count - 10)).toMatch(/, while ten of the men whom you had come for waited upon the beach\./); expect(waited(p.count - 10)).not.toMatch(/while the men whom/); expect(waited(p.count - 1)).toMatch(/, while one of the men whom/);
+  four.where = "ship";
   // A touch, and off again, is no part of it.
   ours(w).layAground = { from: 10 * 3600, to: 10 * 3600 + 300 }; expect(nightLostWords(w).join(" ")).not.toMatch(/sand from/);
 });
@@ -33,7 +37,10 @@ it("the hurt are told of on the last page: those between decks, and those who ar
   const w = pilotsLevel(1), p = soldiersOf(w)!, f = p.ferried!; w.shoreParties!.find((x) => x.kind === "passengers")!.where = "ashore";
   p.count = 180; f.hurt = 120; delete f.unknown; f.leader = "ashore";
   const at = (n: number) => { f.aboard = n; f.hurtAboard = Math.min(120, n); p.where = n === 180 ? "ship" : "ashore"; return nightOutWords(w).join(" "); };
-  expect(at(91)).toMatch(/Ninety-one of the hundred and eighty are aboard, all of them hurt or sick.*step over.*the three sisters/); expect(at(91)).toMatch(/names of the eighty-nine who are still ashore, twenty-nine of them hurt/);
+  // He goes back to his men in the next boat, and nobody has brought him off again: he can have given the captain nobody's name (a night's play, 2027-01-01).
+  expect(at(91)).toMatch(/Ninety-one of the hundred and eighty are aboard, all of them hurt or sick.*step over.*the three sisters/); expect(at(91)).toMatch(/eighty-nine are still ashore, twenty-nine of them hurt/); expect(at(91)).not.toMatch(/Kergoat has been round|names of/);
+  f.leader = "aboard";
+  expect(at(91)).toMatch(/M\. de Kergoat has been round.*names of the eighty-nine who are still ashore, twenty-nine of them hurt/);
   expect(at(123)).toMatch(/hundred and twenty who are hurt or sick.*the three sound men/); expect(at(123)).toMatch(/names of the fifty-seven who are still ashore, all of them sound/);
   expect(at(180)).toMatch(/the sixty sound men.*M\. de Kergoat.*takes a lantern/); expect(at(180)).not.toMatch(/still ashore/);
 });

@@ -94,6 +94,7 @@ import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrde
 import { marksSeen, channelStage, tooEarly, guideAway, chartOnDeck } from "../orders/channel.ts";
 import { answeredOutside, goesIn } from "../orders/channel-lie-outside.ts";
 import { ENTRY } from "../orders/channel-entry.ts";
+import { stillProposed } from "../orders/level-orders.ts";
 import { ordersText } from "../present/written-orders.ts";
 import { entryUnlaid } from "../orders/channel-entry.ts";
 import { channelAdvice, leftBehind, standOutAnswer } from "../present/channel-words.ts";
@@ -121,7 +122,7 @@ import type { Alert } from "../present/alerts.ts";
 export type { Alert } from "../present/alerts.ts";
 import { NO_PILOT, pilotNowWords, pilotTideWords } from "../present/pilot-words.ts";
 import { pilotNow } from "../orders/pilot-counsel.ts";
-import { answerTo, castOf, firstLieutenantOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
+import { answerTo, castOf, firstLieutenantOf, launchIs, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
 import { soundingLines } from "../present/soundings.ts";
 import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
@@ -481,8 +482,12 @@ const ending = (s: Session, title: string, lines: string[], buttons = [s.inCaree
 /** What came of the night that he could not know on board, and how the landing or the pickup was left, for its last page, whichever way he left it. */
 const lastOfNight = (world: World): string[] => [...cliffLast(world), ...landingOutWords(world), ...nightLostWords(world), ...pickupOutWords(world)].flatMap((x) => [x, ""]);
 
+/** Somebody has told him that she is afloat, before she is told so of herself (ground.ts). */
+const AFLOAT_SAID = /\bShe's afloat\b/;
 /** The lines as the captain has them, with the readings found among them. `out` has a line for each of `raw`. */
-function handedOut(s: Session, raw: readonly string[], out: string[]): string[] {
+function handedOut(s: Session, raw: readonly string[], lines: string[]): string[] {
+  const out = lines.map(launchIs), me = ours(s.clock.world);
+  if (me.clearSince !== undefined && raw.some((l) => AFLOAT_SAID.test(l))) me.floatSaid = true;
   s.readings = s.marked.flatMap((r) => { const i = placeIn(raw, r.lines); return i === null ? [] : [{ ...r, lines: out.slice(i, i + r.lines.length) }]; });
   adviceIn(s, raw);
   if (raw.length) { const t = s.clock.world.t; s.laid = laidAfter(s.laid, raw, t, shipsTime(t).slice(0, 5), (order) => placed(s, order)); }
@@ -764,7 +769,10 @@ const runOnAsked = (s: Session): boolean => {
 
 /** What the first lieutenant has proposed, if it was the last thing put to the captain, and so has his plain yes, though another officer's question is open. */
 const stepHasTheYes = (s: Session): ReturnType<typeof proposedOrders> =>
-  !runOnAsked(s) && !s.confirming && (s.lastAsked?.t ?? -Infinity) <= (s.clock.world.levelOrders?.proposed?.t ?? -Infinity) ? proposedOrders(s.clock.world) : null;
+  lastPut(s) ? proposedOrders(s.clock.world) : null;
+const lastPut = (s: Session): boolean => !runOnAsked(s) && !s.confirming && (s.lastAsked?.t ?? -Infinity) <= (s.clock.world.levelOrders?.proposed?.t ?? -Infinity);
+/** And so long as it lies before him with nobody's question open, his plain no: a yes is heard for five minutes, but what may be refused on the page is refused. */
+const stepHasTheNo = (s: Session): ReturnType<typeof proposedOrders> => stepHasTheYes(s) ?? (lastPut(s) && !s.clock.world.officers.inquiry ? stillProposed(s.clock.world) : null);
 
 /** A yes or a no said to the officer whose question is open, by his name ("yes, Mr Penhallow"; "Renouf, no"): his, whoever has spoken since. Null if it is neither. */
 function saidByName(world: World, text: string): ReplyKind | null {
@@ -826,7 +834,10 @@ export function alertsOf(s: Session): Alert[] {
     for (let i = out.length - 1; i >= 0; i--) if (same(out[i]!)) out.splice(i, 1);
     out.push({ kind: "danger", t: m.at, who: ROLE_NAMES[f.role], text, answers, urgent: true });
   }
-  return [...out, ...question].map((a) => ({ ...a, who: standInAlert(world, a.who) }));
+  // What the first lieutenant asks with its order beside it may be told no, and is not put again: with the one button, there was no way to refuse it but to leave it there (a night's play, 2027-01-01).
+  const asked = s.dayEnded || !stepHasTheNo(s) ? null : ordersPut(world.levelOrders!.proposed!.words, (order) => placed(s, order)).answers.join();
+  const refusable = (a: Alert) => a.kind === "choice" && asked !== null && a.who === ROLE_NAMES["first-lieutenant"] && a.text.endsWith("?") && a.answers.join() === asked && !a.answers.includes("no");
+  return [...out, ...question].map((a) => ({ ...a, text: launchIs(a.text), ...(refusable(a) ? { answers: [...a.answers, "no"] } : {}), who: standInAlert(world, a.who) }));
 }
 
 /**
@@ -1312,7 +1323,9 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       world.levelOrders!.proposed = { words, t: world.t };
       return [...said, spoken("first-lieutenant", `And then, sir? ${words}`)];
     }
-    if (proposal && toIt === "no") {
+    if (toIt === "no" || (!proposal && given === undefined && !asked && !answered && !named && world.levelOrders?.proposed && stepHasTheNo(s) && replyOffline(text) === "no")) {
+      const no = ordersPut(world.levelOrders!.proposed!.words, (order) => placed(s, order)).answers.join();
+      s.laid = s.laid.filter((l) => l.answers.join() !== no); // refused, it lies there no longer
       refuseProposed(world);
       const entry: CommandEntry = { t: world.t, line: text };
       s.history.push(entry);

@@ -39,6 +39,12 @@ export type Cast = Partial<Record<Speaker, { name: string; short: string }>>;
 /** The first lieutenant as he is spoken of in what is told: by his name, whoever has the post in this career. */
 export const firstLieutenantOf = (world: { people?: readonly { role: string; short: string }[] | undefined }): string => world.people?.find((p) => p.role === "first-lieutenant")?.short ?? "the first lieutenant";
 
+/** What follows "the launch's" when it is "the launch is", or "has"; anything else after it is hers. */
+const LAUNCH_IS = "a|aboard|afloat|aground|alongside|ashore|astern|at|away|back|beached|being|by|clear|close|come|coming|done|down|fast|free|full|getting|going|gone|half|hauled|heavy|holding|hoisted|in|just|loading|loaded|lost|lying|made|making|manned|near|no|not|off|on|only|out|pulling|ready|still|stove|taking|the|there|to|too|under|up|waiting|with|your";
+const LAUNCH_HAS = "been|brought|got|had|landed|left|taken";
+/** "The launch is in the water": said as "the launch's" it reads as something of hers (a night's play, 2027-01-01). The other boats' names take it well enough. */
+export const launchIs = (line: string): string => (line.includes("aunch's ") ? line.replace(new RegExp(`\\b([Ll]aunch)'s (?=(?:${LAUNCH_IS})\\b)`, "g"), "$1 is ").replace(new RegExp(`\\b([Ll]aunch)'s (?=(?:${LAUNCH_HAS})\\b)`, "g"), "$1 has ") : line);
+
 /** Who of a ship's people the level names (the career's, exercise/career.ts): those with a post that speaks. */
 export function castOf(people: readonly { role: string; name: string; short: string }[]): Cast {
   const cast: Cast = {};

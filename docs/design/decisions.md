@@ -3,6 +3,12 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2027-01-01: what the officers say on the landing night (the worker's choices, open to the user)
+
+- **A no to the drum holds for that enemy.** A lull in her fire is nothing new; another enemy is, and so is her coming afloat after it was refused on the sand.
+- **The pilot says that she'll not come off "by anything that I know",** and no longer "whatever you do": his reckoning of the tide was sound, and five minutes of topsails had her off.
+- **Left ashore, M. de Kergoat is said to be ashore.** Who tells the captain the number of those left is then the first lieutenant.
+
 ## 2026-12-31: the chart book (T314; the worker's choices, open to the user)
 
 - **The coast is EMODnet's** (CC BY 4.0), already the bay's source and credited. GSHHG was left out because its licence, the LGPL, does not say plainly what it asks of a drawing. OpenStreetMap was ruled out before.

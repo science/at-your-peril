@@ -78,6 +78,20 @@ describe("told in plain words", () => {
   });
 });
 
+/** A night play, 2027-01-01: with the four ashore these were carried out, and the guide gives the first as a question by which nothing is done. */
+describe("asked whether they can, with the four ashore", () => {
+  it.each(["can the boats meet us outside?", "can the launch meet us outside?", "could the cutter and the launch meet us outside the bar?", "shall the boats meet us outside?", "should the boats meet us outside the sands?", "could we meet the boats outside?",
+    "can we pick the boats up outside the bar?", "shall we have the boats meet us outside?", "may the jolly boat join us outside?", "would the boats be able to find us outside?", "can the boats fetch one more load and meet us outside?", "is it possible for the boats to meet us outside?",
+    "can they follow us out?", "could we go out and have the boats meet us outside?"])("%s is a question, and nothing is done", (line) => {
+    const { s } = away(), w = s.clock.world;
+    expect(say(s, line)).toMatch(/They can, sir.*\(have the boats meet us outside\)/s);
+    expect(soldiersOf(w)!.ferried!.outside).toBeFalsy(); expect(sternLanterns(w)).toBe(false);
+  });
+  it.each(["can you have the boats meet us outside?", "will you tell the boats to meet us outside?", "the boats can meet us outside", "have the launch meet us outside"])("%s is the order", (line) => {
+    const { s } = away(); say(s, line); expect(soldiersOf(s.clock.world)!.ferried!.outside).toBe(true);
+  });
+});
+
 describe("the boats told to come out to her", () => {
   it("nobody has put it to him; told, they say what it risks, and the tide is not argued", () => {
     const { s, played } = held();

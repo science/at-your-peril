@@ -19,8 +19,8 @@ export function onSandWords(f: Facts): string {
   if (!f.at && f.heave) return "She's swung her stern on to the bank, Captain, and the tide's past making. She's only just on: heave in on the cable this minute, and she may come off to her anchor. In ten minutes it won't serve. (heave in to a short stay)";
   if (!f.at && f.was && !f.morning) return `${f.was === "near" ? "She hasn't lifted, Captain, and she'll not do it now" : "I was out in it, Captain. She's gone too high up the sand, and this tide won't lift her"}: she's here till the morning. She'll take no harm in it: it's soft.`;
   if (!f.at && f.was) return `${f.was === "near" ? "She hasn't lifted, Captain, and she'll not do it now" : "I was out in it, Captain. She's gone too high up the sand, and this tide won't lift her either"}. And there's no other tide for her, with the whole of that shore awake.`;
-  if (!f.at && f.morning) return "She'll not come off this tide either, Captain, whatever you do: there's not the rise left to lift her. And there's no other tide for her, with the whole of that shore awake.";
-  if (!f.at) return "She's on for the night, Captain. There's not the rise left to lift her, and she'll not come off this tide whatever you do. She'll take no harm in it: it's soft.";
+  if (!f.at && f.morning) return "She'll not come off this tide either, Captain, by anything that I know: there's not the rise left to lift her. And there's no other tide for her, with the whole of that shore awake.";
+  if (!f.at) return "She's on for the night, Captain. There's not the rise left to lift her, and she'll not come off this tide by anything that I know. She'll take no harm in it: it's soft.";
   const lifts = `The tide's making, Captain, and she'll lift at about ${hour(Number(f.at))}.`;
   if (f.moored) return `${lifts} She'll swing to her anchor when she does.`;
   return f.lee ? `${lifts} But the wind holds her on this side, and she'll only go higher as it rises. I'd have an anchor out to the ${f.toward}ward before then, and heave on it as she lifts.`

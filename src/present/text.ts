@@ -640,7 +640,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.again) return `She's touched again, sir, ${where}.`;
       return rocky(d.bottom as Bottom) ? `She's struck, sir! On rock, ${where}!` : `She's taken the ground, sir, ${where}${on}${d.side ? `: the bank's to ${d.side}, and the deeper water to ${d.side === "starboard" ? "larboard" : "starboard"}` : ""}.`;
     }
-    case "Floated": return "She floats, sir.";
+    case "Floated": return d.said ? null : d.sails ? "She's off, sir, and it was her sails that did it, and not the tide: that had no more to give her." : "She floats, sir.";
     case "WaterStarted": return `The water's started and pumped over the side, sir: some ${numberWords(d.tons as number)} tons of it.`;
     case "ReckonedByLead": {
       const dx = d.dx as number, dy = d.dy as number;
@@ -778,7 +778,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BroadsideBears": return `${cap(String(d.side))} guns bear, sir!`;
     case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported
     case "Ruled": return rulingWords(d, world);
-    case "DamageReported": return damageWords(d, ours(world).cls);
+    case "DamageReported": return damageWords(d, ours(world).cls, !!ours(world).quarters);
     case "SeenOfHer": return seenWords(d);
     case "HerLooks": return looksWords(d);
     case "OpenedFire": return `${capital(String(d.name))} has opened fire on us, sir!`;
@@ -2471,7 +2471,7 @@ function silentWords(f: { crews: string[]; free: { pumps: number; other: number 
 }
 
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */
-function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null {
+function damageWords(d: Record<string, unknown>, cls: ShipClass, manned: boolean): string | null {
   const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number; unreachable?: boolean; shots?: number; hits?: number }[]) ?? [];
   const parts: string[] = [];
   const well = items.find((f) => f.what === "well") as { before?: number; feet?: number } | undefined;
@@ -2502,7 +2502,7 @@ function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null 
     }
   }
   const men = items.filter((f) => f.what === "men").reduce((n, f) => n + (f.men ?? 0), 0);
-  const rough = men ? roughWords(men) : null;
+  const rough = men ? roughWords(men, manned) : null;
   if (rough) parts.unshift(rough);
   if (holed) parts.push(holed === 1 ? "Our canvas is holed, sir." : `Our canvas is holed in ${countWords(holed)} places, sir.`);
   const leaks = items.filter((f) => f.what === "leak" && !f.unreachable).length, cannot = items.filter((f) => f.what === "leak" && f.unreachable).length;

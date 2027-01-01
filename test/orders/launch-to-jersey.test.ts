@@ -41,7 +41,7 @@ describe("the last load in the launch, the ship outside the bar", () => {
   });
   it("with time for another trip she is emptied, and goes in again", () => {
     const { s, w, f } = outside({ t: at(18, 10), aboard: 126 }), said = until(s, () => f.aboard > 126, 25);
-    expect(onBeach(w)).toBeGreaterThan(0); expect(said).toMatch(/up the side.*The launch's away again/s); expect(f.towed).toBeUndefined();
+    expect(onBeach(w)).toBeGreaterThan(0); expect(said).toMatch(/up the side.*The launch is away again/s); expect(f.towed).toBeUndefined();
   });
   it("ordered to be hoisted in, she is hauled up, they are had out of her, and then she comes in", () => {
     const { s, w, f } = outside({ t: at(19, 25), aboard: 126 }); until(s, () => f.aboard > 126, 25); say(s, "wait 2");

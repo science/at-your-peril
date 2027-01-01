@@ -61,7 +61,9 @@ export function pressChecks(world: World, v: Vessel): Seen[] {
     const proposal: OrderSpec = { kind: "make-sail", preset };
     return [noticed("press-off", { grace: LOOKS, matter: `${matter}|${Math.round(a.since)}`, facts: { ...facts, proposed: preset }, proposal })];
   };
-  if (wind === "on" && set.length) return offer("on", "bare poles", { on: "yes" });
+  // Ordered off her already, and the hands at it, there is nothing to ask (a night's play, 2027-01-01).
+  const ordered = v.crew.sails.plan, comingOff = !!ordered && v.cls.sails.every((s) => ordered[s.id]?.stage !== "set");
+  if (wind === "on" && set.length) return comingOff ? [] : offer("on", "bare poles", { on: "yes" });
   if (wind !== "off") return [];
   const kn = toKnots(world.wind.meanSpeed), awa = Math.abs(norm180(world.wind.meanDir - v.ship.heading));
   if (awa < DRAWS.from || awa > DRAWS.to || kn > TOPSAILS) return [];

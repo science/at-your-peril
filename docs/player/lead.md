@@ -33,7 +33,8 @@ With no way on her (at anchor, aground, hove to, or lying still), or under way i
 more, he goes on casting, and the master keeps every cast, but he sings out only when the water has
 changed by a mark or a deep, when the arming brings up a new bottom, or every five minutes. Inside
 ten fathoms under way he sings out every cast. "No bottom" he calls once, and again only
-after he has found bottom and lost it, or after half an hour.
+after he has found bottom and lost it, or after half an hour. Aground with no water at her side he says so once, and sings out
+again when there is a fathom.
 
 ## The arming
 
