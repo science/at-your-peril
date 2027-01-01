@@ -28,7 +28,7 @@ import { orderSweeps, sweepsOut, underSweeps } from "../orders/sweeps.ts";
 import { moveBySweeps } from "../orders/sweeps-moves.ts";
 import { resolveCourse } from "../orders/compile.ts";
 import { movedAnswer, rowedAnswer } from "../present/sweeps-words.ts";
-import type { OrderSpec } from "../orders/types.ts";
+import type { GameEvent, OrderSpec } from "../orders/types.ts";
 import { asksToBring, farUp, pullToTheLine, whyNotPulled, type NotPulled } from "../orders/to-the-line.ts";
 import { orderedPlace, saidOrders } from "../orders/level-orders.ts";
 import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
@@ -62,6 +62,8 @@ import { atWork, boatMark, type BoatWant, type GivenUp, giveUp, jollyAt, restore
 import { askBeforeSending, askedOfAnother, fourStay, fourUnspoken, keepBack, leaveSeats, madeReady, mayAskFour, noteCalled, seatedIn, takeSeats } from "../orders/seats.ts";
 import { hasWork, inHerPlace, manyBerths, peopleIn, roomFor, ropeOf, ropesOf, sideOf } from "../orders/berths.ts";
 import { fourRefuse, friendsKnown, hasFour } from "../orders/before-light.ts";
+import { crewOut, grounded, keepTillAfloat, sitInHer } from "../orders/dry-boat.ts";
+import { satInWords, tillAfloatWords } from "../present/dry-boat-words.ts";
 import { backWords, boatNow, seatedWords, whoInHer } from "../present/boat-now.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
 import { askRockLight } from "../orders/rock-light.ts";
@@ -1297,6 +1299,9 @@ export function carryOutDeck(world: World, order: DeckIntent): string[] {
   return order.kind === "colours" ? [...said, ...fireOnceHoisted(world)] : said;
 }
 
+/** What was ordered of boats on the dry sand, and waited for the water (dry-boat.ts): done now, and told as an order of his that is being carried out. */
+export const doneAfloat = (world: World, e: GameEvent): string[] => (e.data!.go as { order: DeckIntent }[]).flatMap((x) => carryOutDeck(world, x.order).map((l) => l.replace(/, aye aye, sir/, ", sir")));
+
 /**
  * Our own colours hoisted by order with the first lieutenant's question open whether to hoist them before firing (the
  * deck worker's replay, 2026-12-18: it stood after they flew): the question is answered so, and the fire given as the
@@ -1511,6 +1516,15 @@ function boatDone(world: World, order: DeckIntent, x: { id: string; want: BoatWa
   const { id, want } = x, me = ours(world), full = id === LAUNCH ? launchFull(world, want) : null;
   if ((want === "ashore" || want === "load") && me.boats.boats[id]!.stage === "stove") return [`The ${boatName(me.cls, id)}'s stove, sir: she'll not swim again today.`];
   if (full) return [full];
+  // On the dry sand beside the ship (dry-boat.ts): manned there at his word; and whatever wants water under her is kept till she floats.
+  const o = officerOf(world, id), sits = grounded(world, id), lies = !!boatInPlace(world, id) && !o;
+  if (sits && lies && (want === "man" || want === "bring" || want === "load")) {
+    const were = crewOut(world, id), gives = givenUpWords(want === "load" ? [] : giveUp(world, id, want));
+    if (want !== "bring") sitInHer(world, id);
+    if (want === "bring") return [`${boatNow(world, id)!}${were ? " They'll man her again when there's water under her." : ""}${gives}`];
+    if (want === "man") return [`${satInWords(world, id, were)}${gives}`];
+  }
+  const waits = (sits || crewOut(world, id)) && (o?.duty === "in-tow" && o.towedBy === me.id ? true : (lies || !boatVessel(world, id)) && (want === "ashore" || want === "bar" || want === "away" || (want === "tow" && lies)));
   // Kept while she is sent with nobody to land: "send her in again" is the same again. The passengers spoken of, she is theirs.
   if (order.kind === "take-off" && order.without && !byHerself(world, id)) me.boats.alone = id;
   else if (order.kind === "land" || (order.kind === "embark" && !order.crew && !order.out)) delete me.boats.alone;
@@ -1528,6 +1542,13 @@ function boatDone(world: World, order: DeckIntent, x: { id: string; want: BoatWa
   const lowering = aboard(me.boats.boats[id]) && (up.includes("soldiers") || up.includes("bar"));
   if (lowering && want === "hoist" && me.boats.work?.boat !== id) return [`The ${boatName(me.cls, id)} stays ${me.boats.boats[id]!.stowage === "booms" ? "on the booms" : "at her davits"}, aye aye, sir.${givenUpWords(up)}`];
   const before = boatMark(world, id), answer = deckOrder(world, lowering && want === "bring" ? { kind: "hoist", way: "out", boat: id } : order);
+  if (waits && boatMark(world, id) !== before) {
+    restore();
+    const left = givenUpWords(giveUp(world, id, want));
+    keepTillAfloat(world, id, want, order);
+    (me.boats.ordered ??= {})[id] = world.t;
+    return [`${tillAfloatWords(world, id, want)}${left}`];
+  }
   // She has nobody to put aboard, if she has not been in for them yet.
   if (want === "bar" && !soldiersOf(world)?.ferried?.jolly?.load) answer[0] = answer[0]!.replace("as soon as she has put her soldiers aboard", "as soon as she's back");
   const there = want === "man" || want === "bring" ? !!boatVessel(world, id) || me.boats.work?.kind === "hoist-out" : want === "tow" && officerOf(world, id)?.duty === "in-tow";

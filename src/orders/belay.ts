@@ -32,7 +32,7 @@ import { mooring } from "./moor.ts";
 import { turningToWeigh } from "./turn-first.ts";
 import { belayBoatWork, landAfterOf, laterOf, toHoistIn, toVeer, waiting, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
-import { boatName, boatParty, boatVessel, forgetErrand } from "./boats.ts";
+import { boatName, boatParty, boatVessel, forgetErrand, onDrySand } from "./boats.ts";
 import { giveUp, workAt } from "./boat-errand.ts";
 import { officerOf } from "./boat-officer.ts";
 import { shuttleOf, soldiersOf } from "./ferry.ts";
@@ -193,7 +193,8 @@ export function boatsInHand(world: World, named?: string): BoatInHand[] {
 /** What is to be done with a boat, as the thing to belay; null for one with nothing to stop. The jolly boat or the launch away at her work is called off it only by her name. */
 function errandLabel(world: World, id: string, named: boolean): string | null {
   const v = ours(world), b = v.boats, the = `the ${boatName(v.cls, id)}`, rope = ropeOf(v, id), o = officerOf(world, id), l = landAfterOf(b, id);
-  const party = (x: string) => partyOf(world, x)?.name ?? "the party";
+  const party = (x: string) => partyOf(world, x)?.name ?? "the party", dry = b.whenAfloat?.[id]?.want;
+  if (dry) return dry === "bar" ? `sending ${the} to the bar` : dry === "tow" ? `veering ${the} astern` : dry === "ashore" || dry === "away" ? `sending ${the} away` : `hauling up ${the}`;
   if ((b.work?.kind === "hoist-in" && b.work.boat === id) || toHoistIn(b).includes(id)) return `hoisting in ${the}`;
   if (toVeer(b).includes(id)) return `veering ${the} astern`;
   if (l) return `${l.how === "land" ? "landing" : "taking off"} ${party(l.party)}${l.light ? " when their light shows" : ""}`;
@@ -232,6 +233,7 @@ const BOAT_AFTER: Record<BoatBelayed, string | undefined> = {
 function errandStopped(world: World, id: string): string {
   const v = ours(world), the = `the ${boatName(v.cls, id)}`, sat = seatedIn(world, id), up = giveUp(world, id, "nothing"), sits = seatedIn(world, id);
   if (laterOf(v.boats, id)) return "She'll come back alongside.";
+  if (onDrySand(world, id)) return "She'll lie on the sand as she is.";
   if (up.includes("back")) return "She's clear of the water, sir: we'll put her back into it, and she'll lie alongside, manned.";
   if (officerOf(world, id)?.duty === "in-tow") return "She'll tow astern as she is.";
   if (boatVessel(world, id) && !ropeOf(v, id)) return "She goes on with what she's at.";

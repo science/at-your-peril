@@ -16,6 +16,16 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## A boat left dry beside the ship, and shot coming (2027-01-01)
+
+From an independent player's night: the cutter's crew sat in her on dry sand beside the grounded ship from a quarter past seven, and lost one killed and seven wounded to the field-piece. `src/orders/dry-boat.ts`, words in `src/present/dry-boat-words.ts`, test `test/orders/crew-out.test.ts`.
+
+- **What was found:** the field-piece never aims at a boat, on the beach or beside the ship (`enemyOfWar`, `battery-commander.ts`). Its balls are laid on the ship, and strike a boat that lies in their way. A ball through a boat on her painter with nobody in her "hurt men" too.
+- **Her people come up the side** half a minute after the first shot, by her officer's own decision, told once (`BoatCrewUp`). They are then in the ship's own count, at their stations if she is at quarters. `BoatsState.crewOut` has them; `nobodyIn` says that a boat is empty, and `rule` counts nobody hurt in one. Two minutes after there is water under her they are in her again (`BoatAfloat`). Manned by the captain's word while she is dry, they stay (`sitsByWord`).
+- **No boat crosses dry sand from the ship's side:** the jolly boat used to pull down to the bar over it. An order to send a boat away, veer her or haul her up is kept in `BoatsState.whenAfloat` and carried out on `BoatAfloat` by the session (`doneAfloat`, `deck.ts`). Any later order of her takes its place, and a belay drops it. The order is tried first, so that one which would be refused anyway is refused at once (`restorer`, which now also takes off a rope that was not there and a guide that was not sent).
+- **"She was hulled seven times"** no longer counts balls that struck a boat (`Battery.hits`).
+- **Not done:** a boat already away on the sands when they dry (the jolly boat lying at the bar) still comes home over them when she is called.
+
 ## "She's in irons, sir", at five knots (2027-01-01)
 
 Seen in a picture of the boarders' fight (seed 3, cut clear at 10:33): the master offered to box her off while she stood sixty degrees off the wind at five knots. The offer had not outlived the irons; it was wrong when he made it, for she had been steady on her course the whole minute before.

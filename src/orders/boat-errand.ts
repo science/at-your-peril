@@ -12,7 +12,8 @@ import { numberWords } from "../core/words.ts";
 import { boatWorkInHand, dropHoistIn, dropLandAfter, dropToVeer, landAfterOf, laterOf, setHoistIn, setLater, strikeOff, toHoistIn, toVeer, turnHoistIn, waitsFor } from "../crew/boats.ts";
 import { boatOfficerOf, holdInTowOnly, officerOf } from "./boat-officer.ts";
 import { boatVessel, leftAfloat } from "./boats.ts";
-import { inPlace, makeFast, manyBerths, ropeOf, ropesOf } from "./berths.ts";
+import { dropTillAfloat } from "./dry-boat.ts";
+import { castOff, inPlace, makeFast, manyBerths, ropeOf, ropesOf } from "./berths.ts";
 import { afloatAtWork, AT_WORK, homeFromWork, LAUNCH } from "./boat-at-work.ts";
 import { byHerself, endFerry, endShuttle, ferryLeft, fourEmbark, JOLLY, sendShuttle, shuttleOf, soldiersGone, soldiersOf, wantedForAnchor } from "./ferry.ts";
 import { dropAim } from "./kept.ts";
@@ -53,19 +54,23 @@ export function boatMark(world: World, id: string): string {
   return JSON.stringify([kept(world, id), !!v, o?.duty, o?.prize, o?.landing, o?.signalled, o?.recalled, rope?.vessel, rope?.to, ours(world).hoists?.length]);
 }
 
+/** What an order kept till she floats comes to, when it is given up. */
+const TILL_AFLOAT: Partial<Record<BoatWant, GivenUp>> = { ashore: "ashore", bar: "bar", tow: "tow", hoist: "hoist", man: "haul", bring: "haul", load: "haul" };
+
 /** As they were before `giveUp`: the order that was to take their place could not be carried out. */
 export function restorer(world: World, id: string): () => void {
   const was = kept(world, id), hers = boatVessel(world, id), officer = hers?.officer ?? null, ropes = structuredClone(ropesOf(ours(world)));
   return () => {
     // Put in the water again for it, being on her way down to the bar or the beach: she was no vessel of the world's, and is none.
     if (!hers && boatVessel(world, id)) removeVessel(world, id);
+    for (const r of ropesOf(ours(world))) if (!ropes.some((x) => x.vessel === r.vessel)) castOff(ours(world), r.vessel); // or was hauled up to it
     for (const r of ropes) if (boatVessel(world, r.vessel)) makeFast(ours(world), r); // she lay on the boat rope, and was taken off it to be manned
     const b = ours(world).boats as unknown as Record<string, unknown>;
     for (const k of Object.keys(b)) if (!(k in was.boats)) delete b[k];
     Object.assign(b, was.boats);
     const p = soldiersOf(world), v = boatVessel(world, id);
     if (p && was.ferried) p.ferried = was.ferried;
-    if (world.channel && was.guide) world.channel.guide = was.guide as NonNullable<typeof world.channel.guide>;
+    if (world.channel) { if (was.guide) world.channel.guide = was.guide as NonNullable<typeof world.channel.guide>; else delete world.channel.guide; }
     if (was.aims) world.kept = was.aims; else delete world.kept;
     if (v) {
       v.officer = officer;
@@ -81,6 +86,8 @@ export function restorer(world: World, id: string): () => void {
 export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
   const me = ours(world), b = me.boats, out: GivenUp[] = [], o = officerOf(world, id);
   const goesIn = want === "man" || want === "load" || want === "ashore"; // what she was to go in to the beach for stands
+  const dry = dropTillAfloat(world, id), left = dry && dry !== want ? TILL_AFLOAT[dry] : undefined; // kept for her till there was water under her (dry-boat.ts)
+  if (left) out.push(left);
   if (want !== "hoist") {
     const turned = turnHoistIn(b, id);
     if (turned) out.push(turned === "back" ? "back" : "unhooked");
@@ -208,11 +215,14 @@ export const jollyDoing = (world: World): string | null => workDoing(world, JOLL
 /** ", four minutes yet"; nothing where it is not known. */
 const minutesTo = (s?: number): string => { const n = s === undefined ? 0 : Math.max(1, Math.round(s / 60)); return n ? `, ${n === 1 ? "a minute" : `${numberWords(n)} minutes`} yet` : ""; };
 
+const NEXT_AFLOAT: Partial<Record<BoatWant, string>> = { bar: "to go down to the bar with the lantern", ashore: "to go in", tow: "to be veered astern", hoist: "to be hoisted in", man: "to be hauled up and manned", bring: "to be hauled up and manned", load: "to be hauled up and manned" };
 /** What is to be done with a boat after what she is at now, as the captain last ordered (", to be hoisted in when she's alongside"); "" for nothing. */
 export function nextFor(world: World, id: string): string {
   const me = ours(world), b = me.boats, there = inPlace(me, id), l = landAfterOf(b, id);
   const party = (x: string) => partyOf(world, x)?.name ?? "the party";
   const when = b.seats?.boat === id ? `when ${party(b.seats.party)} are out of her` : there ? "as soon as the hands are free" : "when she's alongside";
+  const dry = b.whenAfloat?.[id]?.want as BoatWant | undefined;
+  if (dry) return `, ${NEXT_AFLOAT[dry] ?? "to go"} when there's water under her`;
   if (toHoistIn(b).includes(id)) return `, to be hoisted in ${when}`;
   if (toVeer(b).includes(id)) return `, to be veered astern ${when}`;
   if (l) {

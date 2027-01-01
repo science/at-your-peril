@@ -17,6 +17,7 @@ import { inLaunch } from "../orders/launch-full.ts";
 import { friendsKnown } from "../orders/before-light.ts";
 import { seatedIn, type Seated } from "../orders/seats.ts";
 import { ours, type World } from "../orders/world.ts";
+import { whoSits } from "./dry-boat-words.ts";
 import { minutesWords } from "./view.ts";
 
 const some = (s: Seated) => `The ${numberWords(s.party.count)}`;
@@ -59,7 +60,7 @@ export function boatNow(world: World, id: string): string | null {
     if (o?.duty === "making-sail" || o?.landing) return `The ${name}'s alongside to ${side}, sir, and going away now.`;
     const f = soldiersOf(world)?.ferried;
     if (f?.sides?.[id]?.load) return `The ${name}'s alongside to ${side}, sir, and the soldiers in her are ${nobodyUp(f) ? "sitting where they are" : "climbing the side"}${next}.`;
-    if (onDrySand(world, id)) return `The ${name}'s on the sand to ${side}, sir, with her crew in her${next}.`;
+    if (onDrySand(world, id)) return `The ${name}'s on the sand to ${side}, sir, ${whoSits(world, id)}${next}.`;
     return `The ${name}'s alongside to ${side}, sir, and manned${next || ", with no orders"}. There's nobody in her but her crew.`;
   }
   if (o?.duty === "in-tow") {

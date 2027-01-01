@@ -3,6 +3,12 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2027-01-01: a boat dry on the sand with shot coming (the worker's choices, open to the user)
+
+- **Her people go up the ship's side,** and do not lie down on the sand under it. She is beside her own ship, where they have stations, and a surgeon. What befalls them after is what befalls the ship.
+- **They go down again with the water,** though the gun is still firing: a boat afloat alongside is wanted for the way out. The captain may veer her astern, with nobody in her.
+- **His word holds.** Ordered down into her while she is dry, they go, and stay.
+
 ## 2027-01-01: what the officers say on the landing night (the worker's choices, open to the user)
 
 - **A no to the drum holds for that enemy.** A lull in her fire is nothing new; another enemy is, and so is her coming afloat after it was refused on the sand.

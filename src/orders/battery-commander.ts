@@ -75,7 +75,7 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
   const t = world.t, out: GameEvent[] = [];
   // His gun captains correct their laying from where their last shot fell.
   watchBatteryFalls(world, b, diceOf(world, b), !b.field || lightNow(world) >= DAYLIGHT_LUX);
-  b.hits = (b.hits ?? 0) + struck.filter((e) => e.type === "ShotStruck" && e.data?.by === b.id && e.data.part === "hull").length;
+  b.hits = (b.hits ?? 0) + struck.filter((e) => e.type === "ShotStruck" && e.data?.by === b.id && e.data.part === "hull" && !world.ships.find((v) => v.id === e.data!.target)?.cls.boat).length; // a boat beside her is not her
   if (!b.alarm) {
     // Struck, or shot laid on him falling anywhere (the cliff below, the sea before him).
     const hit = struck.find((e) => (e.type === "BatteryStruck" && e.data?.target === b.id) || (e.type === "ShotFell" && e.data?.target === b.id));

@@ -157,6 +157,9 @@ If she is already swinging in the tackles she is put back into the water first.
 - `what's the status of the cutter?`, `how is the cutter getting on?`, `where is the cutter?` or `why is the cutter still here?` asks what she is doing now: who are getting into her, how many are in her, when she
   shoves off, and what she is to do next. `status` says the same.
 
+**On dry sand.** With the ship aground and the tide gone from under the boats, no boat can be sent away, veered astern or hauled up. The first lieutenant says when there will be water for her, and your order is carried out then, unless you
+`belay` it or order something else of her. A boat at the ship's side can still be hoisted in.
+
 ## Towed astern
 
 Before an action boats were hoisted out and towed astern, out of the way of shot: those left on

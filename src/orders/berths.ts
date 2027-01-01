@@ -83,7 +83,7 @@ export function mayBeMoved(world: World, id: string): boolean {
 /** Work waits for her: people to go down into her, an errand to go on when she is ready, or the hands to hoist her in or veer her astern. */
 export function hasWork(world: World, id: string): boolean {
   const b = ours(world).boats, f = soldiersOf(world)?.ferried;
-  return !!landAfterOf(b, id) || !!laterOf(b, id) || b.seatAfter?.boat === id || toHoistIn(b).includes(id) || toVeer(b).includes(id) || f?.boat === id;
+  return !!b.whenAfloat?.[id] || !!landAfterOf(b, id) || !!laterOf(b, id) || b.seatAfter?.boat === id || toHoistIn(b).includes(id) || toVeer(b).includes(id) || f?.boat === id;
 }
 /** The boat to be veered astern for one that comes in, when there is no place free: one with nothing in hand, and with no work waiting for her if there is such a one. */
 export function givesWay(world: World, comer: string): string | null {

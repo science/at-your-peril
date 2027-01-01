@@ -37,6 +37,7 @@ import { stepShot, type Gunnery } from "./shot.ts";
 import { hoistWaiting, holdBoat, landWhenAlongside, stepBoatWork, type BoatRope } from "./boats.ts";
 import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { boatsLosses, eachOneJob } from "./one-job.ts";
+import { stepDryBoats } from "./dry-boat.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
 import { followChase, watchLosing } from "./chase.ts";
@@ -1020,6 +1021,7 @@ export function stepWorld(world: World): GameEvent[] {
   const ruled = stepRulings(world, shot);
   events.push(...ruled.ours);
   for (const [id, list] of ruled.aboard) aboard.get(id)?.push(...list);
+  if (!world.forecast && world.coast) events.push(...stepDryBoats(world)); // boats dry on the sand beside her, with shot coming or orders waiting
   events.push(...boatsLosses(world)); // those struck in our boats are the ship's loss (T300)
   if (world.boarding) events.push(...stepMusketry(world, DT)); // the marines' muskets (musketry.ts)
   // Each ship's people at quarters: worn by their losses, broken at a shock (--nerve; the-ships-company-plan.md, K2).

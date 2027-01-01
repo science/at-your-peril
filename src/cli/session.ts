@@ -114,7 +114,7 @@ import { tripsFor } from "../orders/trips.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, takeOver, takesOver, type BelayAsk } from "./belay.ts";
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
-import { boatAsked, boatsAnswer, herBoatOfferLines } from "./deck.ts";
+import { boatAsked, boatsAnswer, doneAfloat, herBoatOfferLines } from "./deck.ts";
 import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -523,6 +523,7 @@ function onEvent(s: Session, e: GameEvent): void {
     // What M. de Kergoat has to tell is laid before him, with the picture of him at the head of it (docs/design/night-pictures.md).
     s.pending.push(...(e.type === "FerryStory" && e.data?.what === "kergoat" ? kergoatPaper(s, line) : [line]));
   }
+  if (e.type === "BoatAfloat") s.pending.push(...doneAfloat(s.clock.world, e).map((l) => `[${shipsTime(e.t).slice(0, 5)}] ${l}`));
   // A ship boarded, however it came out (boarding.ts).
   if (e.type === "DeckFight" && e.data?.what === "ended" && !s.clock.world.picket) {
     s.pending.push("", ...ending(s, "It is over", boardingReport(s.clock.world)), "", "(The level is over. Quit to leave it.)");

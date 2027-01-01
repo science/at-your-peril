@@ -18,6 +18,7 @@ import { eraseOf } from "./chart.ts";
 import { rangeTo } from "../core/relative.ts";
 import { berthFor, castOff, inHerPlace, leeOf, makeFast, manyBerths, oneBerth, peopleIn, roomFor, ropeOf, ropesOf, sideOf } from "./berths.ts";
 import { boatOfficerOf, clearRope, mayHaulUp, officerOf, placeFor, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
+import { crewOut } from "./dry-boat.ts";
 import { atWork, nextFor, seatsWords, workDoing } from "./boat-errand.ts";
 import { seatedIn } from "./seats.ts";
 import { afloatAtWork, pulledAtWork } from "./boat-at-work.ts";
@@ -122,7 +123,7 @@ export function shoreBoat(world: World): string {
 }
 
 /** So little water (m) that a boat lies on the ground in it. */
-const SITS_IN = 0.3;
+export const SITS_IN = 0.3;
 /** The water gone from under a boat beside the ship, who is on the sand herself: she is afloat nowhere, and in tow of nobody (an independent player's nights, 2027-01-01). */
 export function onDrySand(world: World, id: string): boolean {
   const v = boatVessel(world, id);
@@ -879,7 +880,7 @@ function boatIs(world: World, id: string, busy: boolean): string | null {
   // The party going down into her for the beach (T218): she is not away yet, whatever the first lieutenant has ordered.
   if (rope && bo?.landing?.how === "land") return `The ${name} ${lies}, ${partyOf(world, bo.landing.party)?.name ?? "the party"} going down into her${inHer(world, id)}`;
   if (me.boats.seats?.boat === id) return `The ${name} ${lies}, ${seatsWords(world, id)}`;
-  if (rope) return `The ${name} ${lies}, ${duty === "making-sail" ? "making sail" : "manned"}`;
+  if (rope) return `The ${name} ${lies}, ${duty === "making-sail" ? "making sail" : crewOut(world, id) ? "with nobody in her" : "manned"}`;
   // In a heavy sea (T44): what her officer chose, and his signal of distress.
   const distress = bo?.distress !== undefined ? ", flying a signal of distress" : "";
   // Lost, as the ship was told; away on a landing, as far as the ship knows, and overdue once missed (NB15).

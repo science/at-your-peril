@@ -686,6 +686,8 @@ From two to about half past three in the morning a field-piece comes down on to 
   are above water only until the tide comes back.
 - **Get out of its reach.** From the pool she floats at about twenty past three, and there is water for her on the bar from about four until twenty-five to eight. The first lieutenant asks to weigh as soon as she would be in time for it. Before that, have her head
   turned with the sweeps when the master offers it. The boats' lights mark the way out, as they do in the evening. From one of the banks she comes off later, about five.
+- **The boats.** The French fire at the ship and not at boats, but a ball laid on her may go through one that lies beside her. If a boat is dry on the sand with her crew in her when the gun opens, her officer has them up
+  the side and aboard, and you are told of it. They go down into her again when there is water under her. `Man the cutter` sends them down before that, and then they stay in her.
 - **The people.** `Beat to quarters` when you are asked, or have the hatches kept and the pumps manned as in any action. The carpenter plugs what he can come at.
 
 - **Be out over the bar before day,** which breaks at about five minutes to seven. A ship that is still inside then, on the sand or afloat, is seen by the whole of that shore. If you get her out after it, every battery in the bay has

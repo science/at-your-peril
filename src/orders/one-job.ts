@@ -9,6 +9,7 @@ import { heldAtSide } from "./boat-at-work.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { boatInPlace, boatName, boatParty, boatVessel, prizeMenOf } from "./boats.ts";
 import { casualtiesOf, loseFrom } from "./damage.ts";
+import { crewOut } from "./dry-boat.ts";
 import { drawInOrder, drawParty, gunsLeftWords, partyOf, releaseParty, type Filled } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { menOut } from "./rulings.ts";
@@ -21,7 +22,7 @@ function boatsPeople(world: World): void {
   const me = ours(world);
   for (const b of me.cls.boats ?? []) {
     const v = boatVessel(world, b.id), o = boatOfficerOf(v), id = boatParty(b.id), party = partyOf(me, id);
-    const empty = !v || (o?.duty === "in-tow" && o.towedBy === me.id && !o.send);
+    const empty = !v || crewOut(world, b.id) || (o?.duty === "in-tow" && o.towedBy === me.id && !o.send);
     if (party?.missed && empty) { releaseParty(me, id); continue; }
     if (party || empty || !o) continue;
     // Those of her crew put into prizes are counted there (manPrize, boats.ts).

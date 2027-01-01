@@ -21,6 +21,7 @@ import { sweepStruck } from "./sweeps.ts";
 import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { strikesWhy } from "./strike.ts";
 import { roomToWork, shotAmongSoldiers } from "./soldiers.ts";
+import { nobodyIn } from "./dry-boat.ts";
 import { atHome, GUN_CREWS, idlersLeft, MADE_UP, makeUpGuns, menAt, menAway, partyOf, setGunCrewsDraft, strikeMan, SURPLUS_SHARE, surplusLeft, TRIMMERS_TO_GUNS } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { rigWorkSeconds, type RigWork } from "./rig-work.ts";
@@ -494,7 +495,7 @@ type Struck = { by: string; gun: string; target: string; shot: ShotKind; notiona
 
 /** Rule one strike on a ship. */
 export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
-  const rng = umpire(world, v), r = rulingsOf(v), cls = v.cls;
+  const rng = umpire(world, v), r = rulingsOf(v), cls = v.cls, empty = !!cls.boat && nobodyIn(world, v); // a boat with nobody in her (dry-boat.ts)
   if (!s.notional) r.real = true;
   // The gun that fired it, a ship's or a battery's (batteries.md, model 2); an unknown gun as an 18-pounder.
   const gunLb = gunOf(world, s.by, s.gun)?.shotLb ?? 18;
@@ -527,7 +528,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const sw = sweepOf(cls, s);
     const ruling: Ruling = { ...base, raking: raking || face === "stern", sweep: { from: { ...sw.from }, to: { ...sw.to } } };
     if (ruling.raking) ruling.rakedFrom = face === "bow" ? "ahead" : "astern";
-    ruling.men = putOut(rng, v, r, groupsNear(cls, sw.deck, sw.u0, sw.u1), poisson(rng, meanMen(cls, s, s.shot, pellets)));
+    ruling.men = empty ? 0 : putOut(rng, v, r, groupsNear(cls, sw.deck, sw.u0, sw.u1), poisson(rng, meanMen(cls, s, s.shot, pellets)));
     if (v.soldiers) shotAmongSoldiers(world, v, sw.deck === "low" ? "low" : "open", meanMen(cls, s, s.shot, pellets));
     if (world.nerve && ruling.men) ruling.swept = { deck: sw.deck, u0: sw.u0, u1: sw.u1 };
     if (!multi) {
@@ -564,7 +565,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
   if (s.part === "deck") {
     if (!multi) return null;
     const u = Number(s.u), open: Deck = (cls.armament ?? []).some((g) => g.deck === "quarterdeck" || g.deck === "forecastle") ? "spar" : "upper";
-    const ruling: Ruling = { ...base, kind: "deck", men: putOut(rng, v, r, groupsNear(cls, open, u - OVER_RAIL_SPAN, u + OVER_RAIL_SPAN), poisson(rng, SPLINTERS.ball * pellets)) };
+    const ruling: Ruling = { ...base, kind: "deck", men: empty ? 0 : putOut(rng, v, r, groupsNear(cls, open, u - OVER_RAIL_SPAN, u + OVER_RAIL_SPAN), poisson(rng, SPLINTERS.ball * pellets)) };
     if (v.soldiers) shotAmongSoldiers(world, v, "open", SPLINTERS.ball * pellets);
     if (world.nerve && ruling.men) ruling.swept = { deck: open, u0: u - OVER_RAIL_SPAN, u1: u + OVER_RAIL_SPAN };
     r.log.push(ruling);
@@ -577,7 +578,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     if (!r.touched.sails.includes(id)) r.touched.sails.push(id);
     const hole = HOLE_M2[s.shot] * Maths.pow(gunLb / HOLE_GUN_LB, 2 / 3) * roundShare(s.shot, gunLb, pellets);
     st.holes = Math.min(1, (st.holes ?? 0) + hole / planSailArea(spec, { set: true, reef: 0 }));
-    const ruling: Ruling = { ...base, kind: "sail", sail: id, men: topmenOut(rng, v, r, s, gunLb, pellets) };
+    const ruling: Ruling = { ...base, kind: "sail", sail: id, men: empty ? 0 : topmenOut(rng, v, r, s, gunLb, pellets) };
     if (st.holes >= RAGS && !st.split) { st.split = true; st.letFly = true; ruling.away = true; }
     r.log.push(ruling);
     return ruling;
@@ -585,7 +586,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
   if (s.part === "rigging") {
     // Through a mast's shrouds and stays (raking-fire.md, R4): a brace or sheet of its sails cut, or one of its stays.
     const mast = String(s.mast) as MastId, work = SHOT_WORK[s.shot];
-    const ruling: Ruling = { ...base, kind: "rigging", mast, men: topmenOut(rng, v, r, s, gunLb, pellets) };
+    const ruling: Ruling = { ...base, kind: "rigging", mast, men: empty ? 0 : topmenOut(rng, v, r, s, gunLb, pellets) };
     if (rng.chance(1 - Maths.pow(1 - work.cut, roundShare(s.shot, gunLb, pellets)), "umpire.cut")) {
       if (rng.chance(STAY_SHARE, "umpire.stay")) {
         r.stays ??= [];
@@ -604,7 +605,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const sec = typeof s.section === "string" ? s.section : sectionAt(cls, String(s.mast), Number(s.z));
     if (!sec || v.ship.sectionsLost[sec]) return null;
     const bite = woundBy(cls, sec, s.shot, gunLb, pellets);
-    const ruling: Ruling = { ...base, kind: "mast", mast: String(s.mast), men: topmenOut(rng, v, r, s, gunLb, pellets), ...struckBy(v, sec, bite), ...(multi ? { small: true as const } : {}) };
+    const ruling: Ruling = { ...base, kind: "mast", mast: String(s.mast), men: empty ? 0 : topmenOut(rng, v, r, s, gunLb, pellets), ...struckBy(v, sec, bite), ...(multi ? { small: true as const } : {}) };
     if (woundSection(world, v, r, sec, bite)) ruling.away = true;
     r.log.push(ruling);
     return ruling;
