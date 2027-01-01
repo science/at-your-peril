@@ -45,6 +45,8 @@ import { bookAtClose } from "../orders/anchor-loss.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { captainDown } from "../orders/wounded.ts";
 
+/** Where the day is fought: off the Breton coast, some thirteen miles north of Roscoff (the-chart-book.md, B7). */
+export const FIRST_COMMAND_AT = { lat: 48.95, lon: -4.1 };
 /** Light airs from the southward (force 2), freshening to a light breeze (force 3) over the morning. */
 export const FIRST_COMMAND_WIND = { from: 200, kn: 6 };
 const RISES_TO_KN = 9;
@@ -90,7 +92,7 @@ export function createFirstCommand(seed = 1, o: { armament?: SloopArmament } = {
   const wind = FIRST_COMMAND_WIND;
   const cls = o.armament === "24s" ? withTwentyFours(ALBATROSS) : ALBATROSS;
   const world = createWorld({
-    cls, name: "Pelican", preset: "all plain sail", heading: 0, speedKn: 2.5, wind, seed, waveHeight: OLD_SEA,
+    cls, name: "Pelican", preset: "all plain sail", heading: 0, speedKn: 2.5, wind, seed, waveHeight: OLD_SEA, origin: FIRST_COMMAND_AT,
     weatherliness: estimateWeatherliness(cls, "plain sail", wind.kn),
   });
   issueOrder(world, { kind: "steer", heading: 0 });

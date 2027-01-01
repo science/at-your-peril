@@ -33,6 +33,7 @@ import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySiz
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { Book } from "./book.ts";
+import type { Passage } from "./passage.ts";
 import type { BookFrame } from "../../../src/learn/types.ts";
 import { byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import { createShow, didWords, ourSignalAt, slateOf } from "./night-signals.ts";
@@ -400,10 +401,11 @@ function connect(): void {
     else if (msg.type === "alerts") { alerts = msg.alerts as Alert[]; showAlerts(); }
     else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); openAtChart(); layOrders(); }
     else if (msg.type === "legs") chartPage.setLegs(msg.legs as RuledLeg[]);
+    else if (msg.type === "passages") chartPage.passages.take(msg.passages as Passage[]);
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
     else if (msg.type === "go") follow(msg.to as string, msg.read as Reading | undefined);
-    else if (msg.type === "hello") { setAshore(!!msg.ashore); scenario = msg.scenario as string | undefined; sheet.clear(); ordersDue = !!msg.fresh; clearWorld(); if (msg.fresh) { look.yaw = 0; if (!look.glass) look.pitch = -2; } briefed = inCabin = false; chartPage.setCoast(null); chartPage.setLegs([]); landView.set(null); chartedCoast = null; chartedKey = ""; hiddenMarks = new HiddenMarks(); landSeen = null; }
+    else if (msg.type === "hello") { setAshore(!!msg.ashore); scenario = msg.scenario as string | undefined; sheet.clear(); ordersDue = !!msg.fresh; clearWorld(); if (msg.fresh) { look.yaw = 0; if (!look.glass) look.pitch = -2; } briefed = inCabin = false; chartPage.setCoast(null); chartPage.setLegs([]); chartPage.close(); chartPage.passages.take([]); landView.set(null); chartedCoast = null; chartedKey = ""; hiddenMarks = new HiddenMarks(); landSeen = null; }
   };
 }
 
@@ -1954,6 +1956,14 @@ function wireInput(): void {
       setWordsFilter(WORDS_FILTERS[(i + 1) % WORDS_FILTERS.length]!.id);
       return;
     }
+    // At the chart, Page Up and Page Down turn the chart book and Alt+I opens its index (the-chart-book.md).
+    if (chartPage.bound && document.body.classList.contains("at-chart")) {
+      // A passage in hand, while the order line is empty: ended, its last place taken back, or let go.
+      const hand = chartPage.passages.laying && !typing && { Enter: () => chartPage.passages.done(), Backspace: () => chartPage.passages.takeBack(), Escape: () => chartPage.passages.letGo() }[e.key];
+      if (hand) { e.preventDefault(); hand(); return; }
+      if (e.key === "PageUp" || e.key === "PageDown") { e.preventDefault(); chartPage.turn(e.key === "PageDown" ? 1 : -1); return; }
+      if (e.altKey && e.code === "KeyI") { e.preventDefault(); chartPage.open(chartPage.page === "index" ? "close" : "index"); return; }
+    }
     // Crossing the deck: Alt with W, A, S, D; the number pad's 8, 4, 5, 6 with the order line empty;
     // Page Up and Page Down in turn (stations.ts). Not while he is below.
     const to = e.key === "PageUp" || e.key === "PageDown"
@@ -2219,6 +2229,7 @@ const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders")
     else send("resume");
   },
   named: () => $<HTMLInputElement>("cmd-input").focus(),
+  passages: (list) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "passages", passages: list })); },
   ruled: (legs) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "legs", legs })); },
 });
 
@@ -2356,6 +2367,10 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   /** Whether the moon is drawn now, and the sails' glow (night.ts). */
   get night() { return { moon: moonUp, glow: glowNow }; },
   get chartDraws() { return chartPage.draws; },
+  /** The page of the chart book that lies open. */
+  get chartBook() { return chartPage.bound ? chartPage.page : null; },
+  /** His passages, each with its miles and hours as the list has them. */
+  chartPassages: () => chartPage.passages.list.map((p) => { const l = chartPage.passages.laid(p); return { name: p.name, of: p.of, miles: l?.sailed ?? null, hours: l?.hours ?? null, about: l?.about ?? null }; }),
   chartTool: (t: ChartTool) => chartPage.setTool(t),
   chartScreen: (id: string) => chartPage.screenOf(id),
   chartAt: (at: { lat: number; lon: number }) => chartPage.screenAt(at),

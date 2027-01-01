@@ -63,6 +63,7 @@ Type help <topic> for any of these:
   pilot      Jean Renouf of Jersey, if you asked for him: what he knows, and what he tells you
   lessons    learning the ropes a few minutes at a time, with a book that says what is best done now
   waypoints  places you mark on the chart, which the master calls as she comes to them
+  chart-book the wider charts behind the close one, and passages laid off and compared
   marks      the bearing of a mark, the angle between two by the sextant, and two marks kept in line
   waiting    wait for the tide, the bar, the moon, the boats or the surf; how long, how many trips
   service    the landing and the pickup in plain words: what to ask, and what to say
@@ -1924,6 +1925,32 @@ The master tells you as she passes one, within three cables, and the clock stops
 she has been six cables from it. He goes by his reckoning, and is as far out as that is. At one
 left by the chart's Tacks tool, where she must go about, he asks: "We're at your mark to go about,
 sir. Shall we?" Say yes, and she tacks.
+More: docs/player/chart.md
+```
+
+## help chart-book: The chart book and passages
+
+Also found by: book of charts, wide charts, passage, passages, index. The guide's page: [The chart book and passages](chart.md).
+
+```text
+THE CHART BOOK
+
+On the deck page, behind the chart you have below, there are wider ones: Jersey to Bréhat, the
+Lizard to the Start, Ushant to the Start, and the whole Channel to Portsmouth. The close chart is
+always the page that opens. The trials and the lessons have no book.
+  Page Down, Page Up   turn the pages (or the arrows under the tools)
+  Alt+I                the index, with a picture of each sheet: click one
+Your lines, your waypoints and the pencil are on every sheet, and every tool works on every sheet.
+
+Passage, among the tools, lays off a way from place to place. Click where it begins, then each place
+it goes by; Enter ends it. Backspace takes back the last place, and Esc lets it go. A leg that she
+cannot lie is laid in boards, over land or sea; Shift lays them the other way round. It goes into a
+list with its miles and its hours. Tick two or three to see them side by side. Nobody says which to
+take.
+
+The hours go by the master's table of her, in the wind on your chart, and not by her speed this
+minute. Set and drift are shown and not counted. Hurt aloft, she is reckoned slower. A passage can
+be laid off for another vessel too, by what your officers take her for, and they may be wrong.
 More: docs/player/chart.md
 ```
 

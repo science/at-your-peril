@@ -23,10 +23,11 @@ import { directionsFor, readDirections, sourceWords } from "../coast/directions.
 import { chartOf, type PencilBy } from "../orders/chart.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { beatOf, setKnown, type ChartBeat, type ChartSet } from "./beat-frame.ts";
+import { sailingFrame, type SailingFrame } from "./sailing-frame.ts";
 import type { PeriodChart } from "../coast/period-chart.ts";
 import { writtenOrders, type WrittenOrders } from "./written-orders.ts";
 import { orderBookNow, type PartState } from "../orders/order-book.ts";
-import { ours, type World } from "../orders/world.ts";
+import { DEFAULT_ORIGIN, ours, type World } from "../orders/world.ts";
 import { levelAim, orderedPlace } from "../orders/level-orders.ts";
 import { ENTRY, POOL, POOL_ANGLE } from "../orders/channel-entry.ts";
 import { halfPointWords } from "../core/angles.ts";
@@ -97,6 +98,10 @@ export interface ChartFrame {
   anchors?: ChartAnchor[];
   /** Among the French fleet by night (the-false-lights.md): who could be taken in, and from where, for the first lieutenant's shading. In that level alone. */
   night?: NightChart;
+  /** There is a book of wider charts about this one (the-chart-book.md): the level lies at a place of its own on the earth. Left out in the trials and the lessons. */
+  book?: true;
+  /** What a passage laid off in it goes by (sailing-frame.ts): each vessel's sailing, in the wind as he has it. */
+  sailing?: SailingFrame;
   /** The sailing directions for this coast, from the book in the cabin (T104): none where it says nothing of the coast. */
   directions?: { title: string; source: string; text: string[] }[];
 }
@@ -204,10 +209,14 @@ export function chartFrame(world: World): ChartFrame {
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
     ...(world.wounded ? {} : { ...beatKnown(world), ...setOf(world) }),
     ...withAnchors(world),
+    ...(hasPlace(world) ? { book: true as const, ...sailingOf(world) } : {}),
     ...withDirections(world),
     ...(world.nightFleet && !world.nightFleet.ended ? { night: nightChart(world)! } : {}),
   };
 }
+
+/** A level laid somewhere on the earth, and not at the place the trials and the lessons are given for want of any. */
+const hasPlace = (world: World): boolean => world.origin.lat !== DEFAULT_ORIGIN.lat || world.origin.lon !== DEFAULT_ORIGIN.lon;
 
 /** What the pilot has written beside each of his crosses. */
 function pilotsNote(id: string): { note?: string } {
@@ -221,6 +230,7 @@ function planOf(world: World): Pick<ChartFrame, "plan" | "toMark"> {
   return { ...(toMark.length ? { toMark } : {}), ...(plan ? { plan } : {}) };
 }
 
+function sailingOf(world: World): Pick<ChartFrame, "sailing"> { const sailing = sailingFrame(world); return sailing ? { sailing } : {}; }
 function setOf(world: World): Pick<ChartFrame, "set"> { const set = setKnown(world); return set ? { set } : {}; }
 function beatKnown(world: World): Pick<ChartFrame, "beat"> { const beat = beatOf(world); return beat ? { beat } : {}; }
 

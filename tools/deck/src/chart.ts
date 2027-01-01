@@ -5,6 +5,9 @@
  *
  * The sheet is small (a few miles), so it is drawn as a plane: a minute of latitude is a mile, a
  * minute of longitude a mile times the cosine of the sheet's middle latitude, north up.
+ *
+ * A wide sheet of the chart book (the-chart-book.md) is too large for that and is on Mercator's projection (`mercator`): a straight line on it is a
+ * steady course, its miles are longer toward the north, and what is measured on it is worked out on the globe (`offset`).
  */
 import { spread } from "../../../src/core/regions.ts";
 import { compassName, halfPointName } from "../../../src/core/angles.ts";
@@ -13,7 +16,9 @@ import type { ChartSheet } from "../../../src/present/chart-frame.ts";
 
 export interface LatLon { lat: number; lon: number }
 /** The tools above the chart. */
-export type ChartTool = "move" | "rule" | "rule-ship" | "protractor" | "tacks" | "eraser" | "fix" | "mark" | "station";
+export type ChartTool = "move" | "rule" | "rule-ship" | "protractor" | "tacks" | "eraser" | "fix" | "mark" | "station" | "passage";
+/** A sheet as the page draws it: the close chart's, or a wide one on Mercator's projection. */
+export type PageSheet = ChartSheet & { mercator?: true };
 /** Miles east and north of the sheet's middle. */
 export interface En { e: number; n: number }
 /** What the canvas shows: the point at its middle (miles from the sheet's middle) and its scale. */
@@ -39,35 +44,67 @@ export function rosePanel(c: { heading?: number; log?: { kn: number; drift?: tru
  * tool and does no tool's work; the left does the tool's (erase, fix, either rule, or the rule with shift), and pans under
  * Move. A right press let go where it was pressed is a click (`isClick`): it rubs out the line lit under it (T228).
  */
-export function pressAction(button: number, tool: ChartTool, shift: boolean): "pan" | "erase" | "fix" | "rule" | "rule-ship" | "angle" | "mark" | "tacks" | "station" | "none" {
+export function pressAction(button: number, tool: ChartTool, shift: boolean): "pan" | "erase" | "fix" | "rule" | "rule-ship" | "angle" | "mark" | "tacks" | "station" | "passage" | "none" {
   if (button === 1 || button === 2) return "pan";
   if (button !== 0) return "none";
   if (tool === "eraser") return "erase";
   if (tool === "fix") return "fix";
   if (tool === "mark") return "mark";
   if (tool === "tacks") return "tacks";
+  if (tool === "passage") return "passage";
   if (tool === "protractor" && !shift) return "angle";
   if (tool === "station" && !shift) return "station";
   if (tool === "rule-ship" && !shift) return "rule-ship";
   return tool === "rule" || shift ? "rule" : "pan";
 }
 
-export function local(sheet: ChartSheet, p: LatLon): En {
+/** How far up Mercator's paper a latitude lies, in minutes of longitude: the meridional parts. And the latitude at so many. */
+const parts = (lat: number): number => (Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)) / RAD) * 60;
+const latOf = (m: number): number => (2 * Math.atan(Math.exp((m / 60) * RAD)) - Math.PI / 2) / RAD;
+
+export function local(sheet: PageSheet, p: LatLon): En {
   const m = MID(sheet);
+  if (sheet.mercator) { const k = Math.cos(m.lat * RAD); return { e: (p.lon - m.lon) * 60 * k, n: (parts(p.lat) - parts(m.lat)) * k }; }
   return { e: (p.lon - m.lon) * 60 * Math.cos(m.lat * RAD), n: (p.lat - m.lat) * 60 };
 }
 
 /** The latitude and longitude of a point given in miles from the sheet's middle: `local` undone. */
-export function fromLocal(sheet: ChartSheet, p: En): LatLon {
+export function fromLocal(sheet: PageSheet, p: En): LatLon {
   const m = MID(sheet);
+  if (sheet.mercator) { const k = Math.cos(m.lat * RAD); return { lat: latOf(parts(m.lat) + p.n / k), lon: m.lon + p.e / (60 * k) }; }
   return { lat: m.lat + p.n / 60, lon: m.lon + p.e / (60 * Math.cos(m.lat * RAD)) };
 }
 
+/** Miles made good in latitude to each of the meridional parts crossed: how many miles there are in a minute of longitude on the way from one latitude to the other. */
+const perMinute = (from: number, to: number): number => { const d = parts(to) - parts(from); return Math.abs(d) < 1e-6 ? Math.cos(((from + to) / 2) * RAD) : ((to - from) * 60) / d; };
+
+/** How far one place lies east and north of another (miles), by a steady course: on a wide sheet, by Mercator's sailing. */
+export function offset(sheet: PageSheet, a: LatLon, b: LatLon): En {
+  if (sheet.mercator) return { e: (b.lon - a.lon) * 60 * perMinute(a.lat, b.lat), n: (b.lat - a.lat) * 60 };
+  const p = local(sheet, a), q = local(sheet, b);
+  return { e: q.e - p.e, n: q.n - p.n };
+}
+
+/** The place so many miles east and north of another: `offset` undone. */
+export function advance(sheet: PageSheet, a: LatLon, d: En): LatLon {
+  if (sheet.mercator) { const lat = a.lat + d.n / 60; return { lat, lon: a.lon + d.e / (60 * perMinute(a.lat, lat)) }; }
+  const p = local(sheet, a);
+  return fromLocal(sheet, { e: p.e + d.e, n: p.n + d.n });
+}
+
+/** The course and distance from one place to another. */
+export const sailing = (sheet: PageSheet, a: LatLon, b: LatLon): Leg => legOf({ e: 0, n: 0 }, offset(sheet, a, b));
+
 /**
  * The whole sheet on a canvas `w` by `h`, a margin of `pad` pixels round it, and besides that
- * `left` pixels kept clear at the left for the orders panel. With a panel there it lies against it: the room over is at the right, under the officers' words.
+ * `left` pixels kept clear at the left for the orders panel. With a panel there it lies against it: the room over is at the right, under the officers' words. A wide sheet is kept clear of the rose too (`right`).
  */
-export function fit(sheet: ChartSheet, w: number, h: number, pad = 24, left = 0): ChartView {
+export function fit(sheet: PageSheet, w: number, h: number, pad = 24, left = 0, right = 0): ChartView {
+  if (sheet.mercator) {
+    // The middle latitude is not half-way up the paper.
+    const ne = local(sheet, { lat: sheet.north, lon: sheet.east }), sw = local(sheet, { lat: sheet.south, lon: sheet.west }), ppm = Math.min((w - left - right - 2 * pad) / (ne.e - sw.e), (h - 2 * pad) / (ne.n - sw.n));
+    return { e: left ? (w / 2 - left - pad) / ppm - ne.e : 0, n: (ne.n + sw.n) / 2, pxPerMile: ppm };
+  }
   const a = local(sheet, { lat: sheet.north, lon: sheet.east });
   const pxPerMile = Math.min((w - left - 2 * pad) / (2 * a.e), (h - 2 * pad) / (2 * a.n));
   return { e: left ? (w / 2 - left - pad) / pxPerMile - a.e : 0, n: 0, pxPerMile };
@@ -101,9 +138,9 @@ export function fromScreen(v: ChartView, w: number, h: number, p: { px: number; 
 const MIN_PPM = 5, MAX_PPM = 20000;
 
 /** Zoom by `factor`, keeping the point under the pointer (`px`, `py`) where it is. */
-export function zoomAt(v: ChartView, w: number, h: number, factor: number, px: number, py: number): ChartView {
+export function zoomAt(v: ChartView, w: number, h: number, factor: number, px: number, py: number, least = MIN_PPM): ChartView {
   const under = fromScreen(v, w, h, { px, py });
-  const pxPerMile = Math.min(MAX_PPM, Math.max(MIN_PPM, v.pxPerMile * factor));
+  const pxPerMile = Math.min(MAX_PPM, Math.max(least, v.pxPerMile * factor));
   return { pxPerMile, e: under.e - (px - w / 2) / pxPerMile, n: under.n + (py - h / 2) / pxPerMile };
 }
 

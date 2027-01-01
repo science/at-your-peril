@@ -35,6 +35,7 @@
       <button data-tool="station" title="Click one mark and then another: the angle between them, wherever you bring the point. Set an angle, and the point keeps to the places that have it, and goes to where one of your lines meets it. Click to mark the place">Station pointer</button>
       <label id="station-angle" hidden>Set to <input type="number" min="1" max="179" step="0.5" placeholder="any" aria-label="The angle between the two marks, in degrees">°</label>
       <button data-tool="tacks" title="To a place she cannot lie: where to go about, from her place to the pointer (or drag from any point). Shift: the other way round. Click to pencil it">Tacks</button>
+      <button data-tool="passage" hidden title="A passage from place to place, on any sheet, with its miles and its hours in the wind there is: click where it begins and each place it goes by; Enter ends it. Shift: the boards the other way round">Passage</button>
       <button data-tool="eraser" title="Click a pencil mark to rub it out (or click it with the right button, whatever the tool)">Eraser</button>
       <button data-tool="fix" title="Click where she is: her position goes in the order line, for the master">Fix</button>
       <button data-tool="mark" title="Click to mark a place of your own, and give it a name; near a crossing of two lines it goes to the crossing. The master tells you when she is there. Click one to name it again">Waypoint</button>
@@ -50,6 +51,10 @@
         <option value="legs">my own legs</option>
       </select>
     </div>
+    <div id="chart-book" hidden><button type="button" data-turn="-1" title="The page before (Page Up)">‹</button><button type="button" data-turn="0" title="The book's index (Alt+I)">Index</button><button type="button" data-turn="1" title="The next page (Page Down)">›</button><span></span></div>
+    <div id="chart-index" hidden></div>
+    <div id="chart-passages" hidden></div>
+    <div id="chart-compare" hidden></div>
     <div id="chart-readout" hidden></div>
     <form id="chart-name" hidden autocomplete="off"><label>Name <input maxlength="32" spellcheck="false" aria-label="The waypoint's name"></label><span></span></form>
     <div id="below-words"></div>
@@ -73,6 +78,7 @@
       <li>Rest your eye on one bearing a moment and the people in your way step aside (the guns' crews stay at their guns).</li>
       <li><i>go below</i> and <i>go on deck</i>, typed: down to the chart table in your cabin, where you see nothing of the sea, and back up.</li>
       <li>At the chart: <b>drag</b> to move the sheet (with the <b>right button</b>, whatever the tool), the <b>wheel</b> to zoom. What is under the pointer is lit; a <b>right click</b> rubs out what is in pencil (her own plotted places only the <b>Eraser</b> takes, at a second click), and <b>Ctrl+Z</b> rules again the last of your own lines rubbed out. <i>erase older than 30 minutes</i>, <i>erase all</i>, typed, rub out the pencil.</li>
+      <li><b>The chart book</b>, at the chart: <b>Page Down</b> and <b>Page Up</b> turn to the wider charts and back, <b>Alt+I</b> opens the index, and so do the buttons under the tools. Every tool works on every sheet. <b>Passage</b>: click where it begins and each place it goes by; <b>Enter</b> ends it, <b>Backspace</b> takes back the last place, <b>Esc</b> lets it go, and <b>Shift</b> lays the boards the other way round. Tick two or three in the list to see them side by side.</li>
       <li><b>F1</b> or <b>Esc</b>: this card.</li>
       <li>Every order is typed in the order line, in plain words: <i>steer for the nearest sail</i>, <i>what do I do now?</i></li>
       <li><b>The clock</b> is typed too: <i>x20</i> hurries it (any number to <i>x100</i>), <i>x1</i> brings it back, <i>next</i> runs on until something happens, <i>wait 10</i> runs ten minutes, and <i>pause</i> stops it.</li>

@@ -10,7 +10,7 @@ import { runTo } from "../time/controller.ts";
 import { giveAgain, type CommandEntry } from "./record.ts";
 import { SAVES_DIR } from "./saves.ts";
 import { execute, tick, type Session } from "./session.ts";
-import type { RuledLeg } from "./viz-server.ts";
+import type { KeptPassage, RuledLeg } from "./viz-server.ts";
 import { writeWhole } from "./write-whole.ts";
 
 /** How the level was begun: what `begin` in main.ts was asked for, and the seed it drew. */
@@ -26,6 +26,8 @@ export interface KeptDay extends DayBegun {
   t: number;
   /** His own lines on the chart, which are no part of the game (viz-server.ts): none, if he has ruled none. */
   legs?: RuledLeg[];
+  /** And his passages. */
+  passages?: KeptPassage[];
 }
 
 const SAVED = [".json", ".levels.json", ".career.json"] as const;
@@ -45,17 +47,18 @@ export function dropDay(save: string, dir = SAVES_DIR): void { rmSync(dayFile(sa
 const EVERY_S = 10;
 
 /** Begun before the level is, so that it has the saves as they were: then told of the game many times a minute, and at its end. */
-export function dayKeeper(save: string, begun: DayBegun, build: string | null, dir = SAVES_DIR): { keep(s: Session, legs?: readonly RuledLeg[]): void; done(): void } {
+export function dayKeeper(save: string, begun: DayBegun, build: string | null, dir = SAVES_DIR): { keep(s: Session, legs?: readonly RuledLeg[], passages?: readonly KeptPassage[]): void; done(): void } {
   const saves = savesNow(save, dir);
   const none: readonly RuledLeg[] = []; // one list, so that no lines twice over is no change
-  let orders = -1, t = -Infinity, lines = none;
+  const unlaid: readonly KeptPassage[] = [];
+  let orders = -1, t = -Infinity, lines = none, laid = unlaid;
   return {
-    keep(s, legs = none) {
+    keep(s, legs = none, passages = unlaid) {
       const now = s.clock.world.t;
-      if (s.history.length === orders && Math.abs(now - t) < EVERY_S && legs === lines) return;
-      orders = s.history.length; t = now; lines = legs;
+      if (s.history.length === orders && Math.abs(now - t) < EVERY_S && legs === lines && passages === laid) return;
+      orders = s.history.length; t = now; lines = legs; laid = passages;
       mkdirSync(dir, { recursive: true });
-      writeWhole(dayFile(save, dir), JSON.stringify({ v: 1, build, ...begun, saves, entries: s.history, t, ...(legs.length ? { legs: [...legs] } : {}) } satisfies KeptDay) + "\n");
+      writeWhole(dayFile(save, dir), JSON.stringify({ v: 1, build, ...begun, saves, entries: s.history, t, ...(legs.length ? { legs: [...legs] } : {}), ...(passages.length ? { passages: [...passages] } : {}) } satisfies KeptDay) + "\n");
     },
     done: () => dropDay(save, dir),
   };

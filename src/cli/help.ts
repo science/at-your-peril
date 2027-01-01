@@ -1846,6 +1846,31 @@ ${more("chart.md")}`,
     examples: { orders: ["mark a waypoint here", "mark a waypoint at 48\u00b039.2'N 2\u00b028.4'W called the gap"] },
   },
   {
+    id: "chart-book", title: "The chart book and passages", aliases: ["book of charts", "wide charts", "passage", "passages", "index"],
+    summary: "the wider charts behind the close one, and passages laid off and compared",
+    guide: "chart.md",
+    body: `THE CHART BOOK
+
+On the deck page, behind the chart you have below, there are wider ones: Jersey to Br\u00e9hat, the
+Lizard to the Start, Ushant to the Start, and the whole Channel to Portsmouth. The close chart is
+always the page that opens. The trials and the lessons have no book.
+  Page Down, Page Up   turn the pages (or the arrows under the tools)
+  Alt+I                the index, with a picture of each sheet: click one
+Your lines, your waypoints and the pencil are on every sheet, and every tool works on every sheet.
+
+Passage, among the tools, lays off a way from place to place. Click where it begins, then each place
+it goes by; Enter ends it. Backspace takes back the last place, and Esc lets it go. A leg that she
+cannot lie is laid in boards, over land or sea; Shift lays them the other way round. It goes into a
+list with its miles and its hours. Tick two or three to see them side by side. Nobody says which to
+take.
+
+The hours go by the master's table of her, in the wind on your chart, and not by her speed this
+minute. Set and drift are shown and not counted. Hurt aloft, she is reckoned slower. A passage can
+be laid off for another vessel too, by what your officers take her for, and they may be wrong.
+${more("chart.md")}`,
+    examples: { orders: [] },
+  },
+  {
     id: "marks", title: "Steering by marks on the land", aliases: ["mark", "bearing", "bearings", "sextant", "angle", "leading marks", "channel"],
     summary: "the bearing of a mark, the angle between two by the sextant, and two marks kept in line",
     guide: "landing.md",

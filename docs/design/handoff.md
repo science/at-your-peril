@@ -31,6 +31,18 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - **The open-sea fight (`world.handToHand`) is begun when she is within a mile,** and deleted when it is settled. Begun at the start of the level it ended of itself as "parted", the two being more than four miles apart.
 - **A prize master cast off from a lashed prize did not sail her:** his signalled orders had been given while she lay fast and were never carried out. `board-prize.ts` now has him give them again.
 - `npx tsx scripts/picket.ts --do meet|wait|late|let|board --wind 0 --kn 14 --fight --soldiers 50 --trace` measures it. If its captain is wounded the script's order for the boat is not carried out, and the prize is not taken.
+## The chart book (T314, 2026-12-31)
+
+`the-chart-book.md`. An index, the close chart as it was, four wide sheets, and passages with their hours. The page's alone, but for what it is sent.
+
+- **The sheets** are listed in `tools/deck/src/wide-sheets.ts` (edges, title, names, how finely drawn). `npx tsx scripts/coast/sheets.ts` makes their coasts, `wide-coasts.ts`, from one EMODnet file (`fetch.ts --only channel`, 5 MB, not committed). Another sheet is an entry there and a run of the script.
+- **Two projections in one page** (`tools/deck/src/chart.ts`): a `PageSheet` marked `mercator` is drawn and measured by Mercator, and any other on the flat plane as before. Measure with `sailing`, `offset` and `advance`, never with `local` and `fromLocal`, which give places on the paper.
+- **The page that lies open** is `ChartPage.page`. Everything in `chart-view.ts` takes its sheet from `this.sheet`, and not from `chart.sheet`, which is the close one. The close chart's printed error (`graticule`) is the whole book's, so a position read off a wide sheet is plotted right.
+- **Which levels have it** (`ChartFrame.book`): those whose world was given an origin of its own. A trial or a lesson stands at `DEFAULT_ORIGIN` and has none. A new level in a real place has the book for nothing.
+- **Hours:** `src/present/sailing-frame.ts` sends each vessel's speeds round the compass in the wind as the captain has it, and `tools/deck/src/passage.ts` lays off the legs. A new class wants a line in `SAILS_AS` and, if it is a new kind, in `LIES`: `estimateWeatherliness` takes two seconds and is not to be called in play.
+- **Another vessel** goes by what the officers take her for, never by what she is. A vessel he has only been told of is put in `World.toldOf` by the level (`{ id, name, kind, by }`). Nothing sets it yet: level 3's lugger at Gorey and the corvette are for it.
+- **Kept** with the day, as his ruled lines are (`passages` in `viz-server.ts` and `kept-day.ts`).
+- **Browser test:** `./scripts/test.sh deck e2e-chart-book`.
 
 ## The captain's course, and the sail set in the pool (T310, 2026-12-31)
 

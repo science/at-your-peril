@@ -33,6 +33,7 @@
  *                                                  or the deck again; `read`, what is to be read before he goes on
  *   legs    { legs }                               the lines he has ruled on the chart at the page (kept below), after the chart: on connect, on a new day or
  *                                                  level, and when another page has ruled one
+ *   passages { passages }                       the passages he has laid off there, kept and sent as his lines are
  * From the deck page: command { line }, as from the god view; and legs { legs }, his lines as they are now. They are his scratch work and no part of the
  * world (the-chart-table.md, decision 7): kept here for as long as the game is, so that a page loaded again has them.
  */
@@ -68,6 +69,17 @@ import { SHIP_CLASSES } from "../ship/classes/index.ts";
 /** A line he has ruled at the chart: its number, and its ends. At most so many are kept. */
 export interface RuledLeg { id: string; a: LatLon; b: LatLon }
 const LEGS_MOST = 400;
+/** A passage he has laid off (the-chart-book.md, 4): its name, whose it is, where it goes, and on which legs the other way round. The page reckons its hours. */
+export interface KeptPassage { id: string; name: string; craft: string; of: string; points: LatLon[]; other: boolean[] }
+const PASSAGES_MOST = 40;
+const isPlace = (p: unknown): p is LatLon => !!p && Number.isFinite((p as LatLon).lat) && Number.isFinite((p as LatLon).lon);
+/** What a page has sent as his passages, or null when it is no such thing. */
+function passagesIn(x: unknown): KeptPassage[] | null {
+  const words = (w: unknown, most: number): w is string => typeof w === "string" && w.length > 0 && w.length <= most;
+  const one = (p: Partial<KeptPassage> | null): p is KeptPassage => !!p && words(p.id, 8) && /^\d+$/.test(p.id) && words(p.name, 60) && words(p.craft, 80) && words(p.of, 80)
+    && Array.isArray(p.points) && p.points.length > 1 && p.points.length <= 60 && p.points.every(isPlace) && Array.isArray(p.other) && p.other.length < 60 && p.other.every((o) => typeof o === "boolean");
+  return Array.isArray(x) && x.length <= PASSAGES_MOST && x.every(one) ? x.map((p) => ({ id: p.id, name: p.name, craft: p.craft, of: p.of, points: p.points.map(({ lat, lon }) => ({ lat, lon })), other: [...p.other] })) : null;
+}
 /** What a page has sent as his lines, or null when it is no such thing. */
 function legsIn(x: unknown): RuledLeg[] | null {
   const at = (p: unknown): p is LatLon => !!p && Number.isFinite((p as LatLon).lat) && Number.isFinite((p as LatLon).lon);
@@ -95,6 +107,9 @@ export interface VizServer {
   place(to: string, read?: Reading): void;
   /** His own lines on the chart of the world being shown, the same list until he changes one: for a day at sea to be kept with (kept-day.ts). */
   ruled(): readonly RuledLeg[];
+  /** His passages as they stand now, and those kept from before. */
+  passages(): readonly KeptPassage[];
+  layPassages(list: readonly KeptPassage[]): void;
   /** Those kept with a day that is taken up again, given to the pages; what is no list of lines is passed over. */
   rule(lines: unknown): void;
   close(): Promise<void>;
@@ -165,11 +180,11 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
   let dirty = true;
   let ghostSeconds = 0, ghostT = -1, ghostAt = 0;
   /** His own lines on the chart of the world being shown. */
-  let legs: RuledLeg[] = [];
+  let legs: RuledLeg[] = [], passages: KeptPassage[] = [];
   // The world being shown. "Tomorrow" in working up puts a new world in the session: the page is
   // greeted again, and the kept history starts afresh with the new day.
   let shown = first?.clock.world as Session["clock"]["world"], greet = false;
-  const newWorld = (world: typeof shown) => { shown = world; kept.length = 0; pending = []; legs = []; greet = true; dirty = true; };
+  const newWorld = (world: typeof shown) => { shown = world; kept.length = 0; pending = []; legs = []; passages = []; greet = true; dirty = true; };
 
   const watch = (world: typeof shown, events: Parameters<Session["observers"][number]>[1]) => {
     if (world !== shown) newWorld(world);
@@ -320,14 +335,21 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       const chart = chartMessage(), text = JSON.stringify(chart.chart);
       if (text !== chartSent) { chartSent = text; toAll(pov, chart); } else send(ws, chart);
       send(ws, { type: "legs", legs });
+      if (passages.length) send(ws, { type: "passages", passages });
     }
     if (said.length) send(ws, backlog());
     if (!ashore) send(ws, alertsMessage());
     send(ws, bookMessage());
     ws.on("message", (data) => {
-      let msg: { type?: string; line?: string; legs?: unknown };
+      let msg: { type?: string; line?: string; legs?: unknown; passages?: unknown };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
       if (msg.type === "command" && typeof msg.line === "string") command(msg.line);
+      else if (!ashore && msg.type === "passages") {
+        const laid = passagesIn(msg.passages);
+        if (!laid) return;
+        passages = laid;
+        for (const other of pov.clients) if (other !== ws) send(other, { type: "passages", passages });
+      }
       else if (!ashore && msg.type === "legs") {
         const ruled = legsIn(msg.legs);
         if (!ruled) return;
@@ -383,6 +405,7 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       if (coast) toAll(pov, coast);
       if (land) toAll(pov, land);
       toAll(pov, { type: "legs", legs });
+      if (passages.length) toAll(pov, { type: "passages", passages });
       chartSent = "";
       pending = [];
     }
@@ -419,6 +442,8 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       if (!same) toAll(pov, goMessage());
     },
     ruled: () => legs,
+    passages: () => passages,
+    layPassages: (list) => { const was = passagesIn(list); if (was) { passages = was; toAll(pov, { type: "passages", passages }); } },
     rule: (lines) => { const was = legsIn(lines); if (was) { legs = was; toAll(pov, { type: "legs", legs }); } },
     use: (next) => {
       if (next === session && !ashore) return;

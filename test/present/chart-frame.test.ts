@@ -211,3 +211,15 @@ describe("the captain's own soundings on the chart (T103)", () => {
     expect(chartFrame(w).casts).toHaveLength(1);
   });
 });
+
+describe("the book of charts about it (the-chart-book.md)", () => {
+  it("is there where the level lies at a place on the earth, and not in a trial or on the open water of no place", () => {
+    expect(chartFrame(raidLevel(1)).book).toBe(true);
+    // The first command is fought off the Breton coast, as its pages say, and not south of Plymouth where the trials are.
+    const first = chartFrame(SCENARIOS["first-command"]!.create(1)), off = first.sheet!;
+    expect(first.book).toBe(true);
+    expect(off.south).toBeGreaterThan(48.7); expect(off.north).toBeLessThan(49.3);
+    expect(chartFrame(createTrial("out-and-back", 1, { par: false })).book).toBeUndefined();
+    expect(chartFrame(thickWeather(1)).book).toBeUndefined();
+  });
+});

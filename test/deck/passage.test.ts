@@ -1,0 +1,63 @@
+/** Passages laid off on the chart (docs/design/the-chart-book.md, 4): against the hours worked out for mission 3 (docs/design/mission-3-plan.md), and their words. */
+import { describe, expect, it } from "vitest";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { craftOf, type Craft } from "../../src/present/sailing-frame.ts";
+import { hoursWords, layOff, legWords, speedAt } from "../../tools/deck/src/passage.ts";
+
+const FIGHT = { lat: 48.45, lon: -6 }, PLYMOUTH = { lat: 50.33, lon: -4.15 }, FALMOUTH = { lat: 50.12, lon: -5.03 }, HELIER = { lat: 49.16, lon: -2.14 }, PORTSMOUTH = { lat: 50.68, lon: -1.1 };
+const world = createFirstCommand(1), pelican = craftOf(world, { kn: 16 })[0]!;
+world.toldOf = [{ id: "lugger", name: "the lugger", kind: "lugger", by: "him" }];
+const lugger = craftOf(world, { kn: 16 }).find((c) => c.id === "lugger")!;
+const hours = (c: Craft, from: number, ...points: { lat: number; lon: number }[]) => layOff({ points, other: [] }, c, { from }).hours;
+
+describe("the hours of mission 3's passages, in sixteen knots", () => {
+  it.each([
+    ["the fight to Plymouth, wind north", 0, FIGHT, PLYMOUTH, 54], ["to Falmouth", 0, FIGHT, FALMOUTH, 49], ["to St. Helier", 0, FIGHT, HELIER, 25], ["St. Helier to Plymouth", 0, HELIER, PLYMOUTH, 34], ["to Portsmouth", 0, HELIER, PORTSMOUTH, 44],
+    ["the fight to Falmouth, wind east", 90, FIGHT, FALMOUTH, 19], ["to Jersey, wind east", 90, FIGHT, HELIER, 75],
+  ] as const)("the sloop, %s", (_, from, a, b, plan) => { const h = hours(pelican, from, a, b); expect(h).toBeGreaterThan(plan * 0.85); expect(h).toBeLessThan(plan * 1.1); });
+  it("the lugger from St. Helier, by what he is told of her", () => {
+    expect(Math.abs(hours(lugger, 0, HELIER, PLYMOUTH) - 26)).toBeLessThan(3.5);
+    expect(Math.abs(hours(lugger, 0, HELIER, PORTSMOUTH) - 33)).toBeLessThan(4);
+  });
+});
+
+describe("a leg she cannot lie", () => {
+  const c: Craft = { id: "ship", name: "X", lies: 67.5, made: 70, speeds: [[67.5, 6], [90, 8], [180, 7]] };
+  const a = { lat: 49, lon: -4 }, b = { lat: 49.15, lon: -4 }, east = { lat: 49.15, lon: -3.94 };
+  it("is two boards, the longer first, that meet; and the other way round when he asks", () => {
+    const one = layOff({ points: [a, east], other: [false] }, c, { from: 0 }).legs[0]!, two = layOff({ points: [a, east], other: [true] }, c, { from: 0 }).legs[0]!;
+    expect(one.boards.map((x) => x.tack)).toEqual(["larboard", "starboard"]);
+    expect(one.boards[0]!.miles).toBeGreaterThan(one.boards[1]!.miles);
+    expect(one.boards[0]!.to).toEqual(one.boards[1]!.from);
+    expect(two.boards.map((x) => x.tack)).toEqual(["starboard", "larboard"]);
+    expect(two.hours).toBeCloseTo(one.hours, 6);
+  });
+  it("is longer by the boards than on the chart, and counts a tack", () => {
+    const l = layOff({ points: [a, b], other: [] }, c, { from: 0 });
+    expect(l.miles).toBeCloseTo(9, 1);
+    expect(l.sailed).toBeCloseTo(9 / Math.cos((70 * Math.PI) / 180), 1);
+    expect(l.about).toBe(1);
+  });
+  it("a long one is beaten up in many boards, none over thirty miles, so that she keeps by the line; the hours are the same", () => {
+    const far = layOff({ points: [a, { lat: 50.5, lon: -4 }], other: [] }, c, { from: 0 }).legs[0]!;
+    expect(far.boards.length).toBe(10);
+    for (const x of far.boards) expect(x.miles).toBeLessThan(30);
+    far.boards.slice(1).forEach((x, i) => { expect(x.from).toEqual(far.boards[i]!.to); expect(x.tack).not.toBe(far.boards[i]!.tack); });
+    expect(far.boards.at(-1)!.to).toEqual({ lat: 50.5, lon: -4 });
+    expect(far.hours).toBeCloseTo(90 / Math.cos((70 * Math.PI) / 180) / 6, 1);
+    expect(legWords(far)).toEqual(["N, 90 miles, which she cannot lie, in 10 boards:", "starboard tack, WNW, 132 miles, 22 hours", "larboard tack, ENE, 132 miles, 22 hours"]);
+  });
+  it("a place clicked twice over is no leg", () => { expect(layOff({ points: [a, b, b], other: [] }, c, { from: 180 }).legs).toHaveLength(1); });
+  it("one she can lie is sailed straight, at her speed on that point", () => {
+    const l = layOff({ points: [a, b], other: [] }, c, { from: 180 });
+    expect(l.hours).toBeCloseTo(9 / 7, 1);
+    expect(l.about).toBe(0);
+    expect(legWords(l.legs[0]!)).toEqual(["N, 9 miles, 1½ hours"]);
+  });
+  it("her speed between two figures is between them", () => { expect(speedAt(c, 78.75)).toBeCloseTo(7, 6); });
+});
+
+it("hours are said as he would read them", () => {
+  expect([0.5, 1, 6.4, 23, 24, 33.2, 49].map(hoursWords)).toEqual(["30 minutes", "1 hour", "6½ hours", "23 hours", "1 day", "1 day 9 hours", "2 days 1 hour"]);
+  expect(hoursWords(Infinity)).toBe("no wind to sail by");
+});

@@ -86,3 +86,10 @@ it("a day that cannot be read is no day", () => {
   for (const bad of ["{", "null", "[]", '{"v":2}']) { writeFileSync(join(dir, "hale.day.json"), bad); expect(keptDay("hale", dir)).toBeNull(); }
   expect(existsSync(join(dir, "hale.day.json"))).toBe(true);
 });
+
+it("his passages are kept with the day as his lines are (the-chart-book.md)", () => {
+  const dir = folder(), day = dayKeeper("hale", begun("demo"), null, dir), { session: s } = start("demo", dir);
+  const laid = [{ id: "1", name: "To Plymouth", craft: "ship", of: "Pelican", points: [{ lat: 49, lon: -2 }, { lat: 50, lon: -4 }], other: [false] }];
+  day.keep(s); expect(keptDay("hale", dir)!.passages).toBeUndefined();
+  day.keep(s, [], laid); expect(keptDay("hale", dir)!.passages).toEqual(laid);
+});

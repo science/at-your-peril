@@ -67,7 +67,7 @@ Everything the captain or the master has written is kept by latitude and longitu
 
 ## 4. Passages
 
-**What he does.** He takes up the tool *Passage*. He clicks where it begins, which is her own place if he clicks near it, then each point it goes by, and presses Enter or clicks the last point again. Each leg that she cannot lie is laid off at once in two boards, and Shift
+**What he does.** He takes up the tool *Passage*. He clicks where it begins, which is her own place if he clicks near it, then each point it goes by, and presses Enter or clicks the last point again. Each leg that she cannot lie is laid off at once in boards of thirty miles at most, and Shift
 goes the other way round. The passage is pencilled and goes into a list, with its miles and hours.
 
 **Where the hours come from.** The tools he has now give the time at the speed she has this minute (the user's ruling of 2026-12-28), and they still do. That won't serve for a passage: it has many points of sailing and may be for a ship lying at anchor. So a passage goes by what the
@@ -113,5 +113,17 @@ it with the rest: one small bar more on the page, and the page opens on the same
    more it stays, and you decide.
 2. **All five sheets are in the book in every level that has one,** as in a real one.
 3. **The passage's hours are by the master's knowledge of her,** and not by her speed this minute. The older tools keep to your ruling.
-4. **Boards are two to a leg.** For a longer beat he clicks a point between.
+4. **No board is longer than thirty miles,** some five or six hours. Laid in two boards alone, a long beat from Jersey to Plymouth ran ashore in Devon. Since the way lost in going about isn't counted, more boards take no longer.
 5. **Another vessel's figures may be wrong** when the officers have misjudged her.
+
+## As built (2026-12-31)
+
+B1 to B7 are built. How it differs from the plan:
+
+- **Level 1 is moved** to 48° 57' N 4° 6' W. Two fights were played at both places, one with real damage: every word said and every figure of the game was the same, but for the latitude and the longitude. One thing to know: a day of level 1 left half-way before this, in which he had marked a waypoint by its latitude and longitude, has that mark in the wrong place when it is taken up again.
+- **Level 1's close chart is still open sea.** The coast is on the sheets behind it.
+- **The levels with a book** are those laid at a place of their own: the first command, all of mission 2, and the prototypes on the French coast. The trials, the lessons and the levels put nowhere in particular have none.
+- **No level yet tells him of a vessel that he has not seen.** The place for it is made (`World.toldOf`), and tested. Level 3 is to fill it.
+- **A kind the game has no class for** goes by the nearest it has: a ship-sloop and a corvette by our brig-sloop, a merchant brig by the gun-brig. For a two-decker the officers give no figures, and she is not in the box.
+- **The hurt ship's figures** go by the canvas lost: her speed by the square root of what is left. It is an estimate, and no ship has been sailed to check it.
+- **A passage takes no account of the land,** and neither do its boards. He sees where they go.

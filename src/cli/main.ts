@@ -302,6 +302,7 @@ async function main(argv: string[]): Promise<void> {
     viz?.place(DECK, read);
     viz?.use(session);
     if (left?.legs) viz?.rule(left.legs);
+    if (left?.passages) viz?.layPassages(left.passages);
 
     console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed, soldiersOptions(args))] : [])].join("\n"));
     viz?.log(started.lines, false, { typed: "terminal" }); // the level's opening, on the deck too; the page lays his orders before him of itself
@@ -322,7 +323,7 @@ async function main(argv: string[]): Promise<void> {
     else print([...execute(session, "status"), "", `Type help for the orders${session.inCareer ? "" : `, quit to go back to the ${args.players ? "beginning" : "levels"}`}. The clock starts with your first order (or resume).`], false, true);
     if (args.dev) print(execute(session, "dev on"), false, true);
     if (left?.journal) rmSync(left.journal, { force: true }); // all that was in it is in the new one
-    level = { session, timer: setInterval(() => { print(tick(session, TICK_MS / 1000)); day?.keep(session, viz?.ruled()); }, TICK_MS), career: started.career ?? null, day };
+    level = { session, timer: setInterval(() => { print(tick(session, TICK_MS / 1000)); day?.keep(session, viz?.ruled(), viz?.passages()); }, TICK_MS), career: started.career ?? null, day };
     return true;
   };
 

@@ -207,6 +207,36 @@ Above the chart is a small bar of tools:
 - **Rub out…:** every pencil mark older than 15 minutes, half an hour, an hour, 4 hours or a
   day; all the pencil; or only your own legs.
 
+## The chart book
+
+Behind the close chart lie wider ones, in a book. The close chart is always the page that opens. The trials and the lessons have no book, as they are laid in no real
+place.
+
+- **To turn the pages:** press **Page Down** and **Page Up**, or the arrows in the small bar under the tools. The sheets that she is on come first, the nearest view
+  before the widest.
+- **The index:** press **Alt+I**, or *Index* in the bar. It has a small picture of every sheet, with a cross where she is. Click one to open it.
+- **The sheets:** Jersey to Bréhat; the Lizard to the Start, with Falmouth and Plymouth; Ushant to the Start; and the whole Channel from Ushant to Portsmouth.
+- **Everything of yours is on every sheet:** her place and her track, the pencil, your lines and your waypoints. The level's own places and its soundings close
+  inshore show on a wide sheet once you have brought it near with the wheel.
+- **Every tool works on every sheet.** The bearings and the miles are right on the wide ones, though a mile is a little longer at the head of the sheet than at its foot. The scale
+  in the corner is for the middle. An order given from a wide sheet is a course and a distance: nobody aboard has orders for Plymouth.
+
+### Passages
+
+A passage is a way from one place to another, with its miles and its hours. Take up **Passage**.
+
+- **Whose it is:** the box in the list says. It is your own ship, or a vessel your officers can speak for: one they have judged by her look, or one you have been told of.
+- **To lay it off:** click where it begins, then each place it goes by. **Enter**, or a click on the last place again, ends it. **Backspace** takes back the last
+  place, and **Esc** lets it all go. You may turn to another sheet in the middle of it.
+- **A leg that she cannot lie** is laid off in boards, the longer first, none over thirty miles. Hold **Shift** for the other way round. They take no account of the land:
+  click a place between to keep her clear of it.
+- **The hours** go by what the master knows of her: her speed on each point of sailing, under the sail she would carry, in the wind on your chart. They are not her speed this
+  minute, as the other tools have it. When the wind on the chart changes, so do the hours. **Set and drift are shown and not counted, nor is the way lost in going about.**
+- **Hurt aloft,** she is slower by the canvas she has lost, and lies half a point farther from the wind. The list says that she is hurt. That is the master's judgement, and the roughest of his figures.
+- **Another vessel's hours** go by what your officers take her for. If they have taken her wrongly, the hours are wrong too.
+- **The list** keeps every passage, with its name, its miles and its hours. Write over a name to change it. The cross rubs one out, and Ctrl+Z brings it back.
+- **To compare:** tick two or three, and they stand side by side, leg by leg. Nobody will tell you which to take.
+
 ## Waypoints
 
 A waypoint is a place that you mark on the chart for yourself, drawn as a ring with a dot in it.

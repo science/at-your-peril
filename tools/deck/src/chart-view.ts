@@ -24,7 +24,13 @@ import type { ByAccount } from "../../../src/present/by-account.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { drawCoast, drawCross, drawTitle, CHARCOAL, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, RECKONED, SERIF, TRACK } from "./chart-paper.ts";
-import { accountWords, setWords, timeWords, type Speed, distanceWords, endWords, wordsOnLeg, type Leg, positionWords, ruleWords, type ChartTool, doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { pagesFor, turned, wideOf, type PageId } from "./chart-book.ts";
+import { drawIndex, type IndexCard } from "./chart-index.ts";
+import { drawNames, drawWide } from "./wide-names.ts";
+import { PassageDesk } from "./passage-view.ts";
+import type { Passage } from "./passage.ts";
+import { advance, offset, sailing, type PageSheet } from "./chart.ts";
+import { accountWords, setWords, timeWords, type Speed, distanceWords, endWords, wordsOnLeg, type Leg, positionWords, ruleWords, type ChartTool, doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /** How far below her cross a position's time is written (px): its baseline 14 px down, as before the times were folded. */
 const TIME_DROP = 20;
@@ -39,7 +45,7 @@ const SHEET_PAD = 68;
 const REGION_AFTER = 120;
 
 /** What the page needs from the deck page: to send a command, and to put a line in the order line. */
-export interface ChartHooks { send(line: string): void; /** The name is written, or left as it was: the keyboard is the order line's again. */ named(): void; fill(line: string): void; /** His own lines have changed: for the game to keep (viz-server.ts). */ ruled(legs: readonly RuledLeg[]): void; /** A button of the list of what he is to work out before she sails. */ plan(what: "read" | "help" | "sail"): void }
+export interface ChartHooks { send(line: string): void; /** The name is written, or left as it was: the keyboard is the order line's again. */ named(): void; fill(line: string): void; /** His own lines have changed: for the game to keep (viz-server.ts). */ ruled(legs: readonly RuledLeg[]): void; /** And his passages. */ passages(list: readonly Passage[]): void; /** A button of the list of what he is to work out before she sails. */ plan(what: "read" | "help" | "sail"): void }
 
 /** A box on the canvas (px): the words written beside a mark. */
 interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -62,6 +68,10 @@ const CROSSING_REACH = 12;
 const spoken = (name: string) => (name.length === 1 ? `waypoint ${name}` : name);
 /** The sheet's own measure is the nautical mile (m). */
 const METRES = 1852;
+/** A wide sheet is drawn no smaller than this (px to the mile), and carries the level's own places and soundings once it is brought as near as this. */
+/** What the rose and the words under it take at the right (px): a wide sheet is fitted clear of them. */
+const ROSE_WIDTH = 130;
+const WIDE_LEAST = 1.5, WIDE_NEAR = 30;
 
 export class ChartPage {
   chart: ChartFrame | null = null;
@@ -79,6 +89,49 @@ export class ChartPage {
   filled = "";
   private view: ChartView | null = null;
   private moved = false;
+  /** The page of the book that lies open (the-chart-book.md), and where each of the others was left. The close chart opens first. */
+  page: PageId = "close";
+  private views = new Map<PageId, ChartView>();
+  private get wide() { return wideOf(this.page); }
+  /** The sheet of the page that lies open; none at the index, or while the close chart is blank. */
+  private get sheet(): PageSheet | null { return this.page === "index" ? null : this.wide?.sheet ?? this.chart?.sheet ?? null; }
+  /** The level has a book: it is laid somewhere on the earth, and not on a trial's open water. */
+  get bound(): boolean { return !!this.chart?.book; }
+  private readonly bar = document.getElementById("chart-book")!;
+  private readonly index = document.getElementById("chart-index")!;
+  private indexKey = "";
+  /** The passages he has laid off (passage-view.ts). */
+  readonly passages: PassageDesk;
+
+  /** Turn to a page: the one he leaves keeps its view, and a line half ruled is let go. */
+  open(page: PageId): void {
+    if (!this.bound && page !== "close") return;
+    if (page === this.page) { this.showBook(); return; }
+    if (this.view) this.views.set(this.page, this.view); else this.views.delete(this.page);
+    this.page = page; this.view = this.views.get(page) ?? null;
+    // A passage in hand goes on from sheet to sheet; the other tools are laid down and taken up again.
+    this.closeNaming(); this.ruling = null; if (this.tool !== "passage") this.setTool(this.tool);
+    this.hover = null; this.targets = []; this.printedAt = []; this.crossAt = []; this.ownAt = null;
+    this.showBook();
+  }
+  /** The book shut: another game begins at its close chart, every page as it was printed. */
+  close(): void { this.open("close"); this.views.clear(); this.indexKey = ""; }
+  /** A page on, or back. */
+  turn(by: number): void { this.open(turned(this.page, by, this.herPlace())); }
+
+  /** The bar under the tools, and the index when it lies open. */
+  private showBook(): void {
+    this.bar.hidden = !this.bound;
+    this.tools.querySelector<HTMLElement>('[data-tool="passage"]')!.hidden = !this.bound;
+    if (!this.bound && this.tool === "passage") this.setTool("move");
+    const pages = pagesFor(this.herPlace()), k = pages.indexOf(this.page);
+    this.bar.querySelector("span")!.textContent = this.page === "index" ? "The index" : this.wide?.name ?? "The close chart";
+    for (const b of this.bar.querySelectorAll("button")) { const by = Number(b.dataset.turn); b.disabled = !!by && (k + by < 0 || k + by >= pages.length); b.classList.toggle("on", !by && this.page === "index"); }
+    this.index.hidden = this.page !== "index";
+    this.canvas.style.visibility = this.page === "index" ? "hidden" : "";
+    this.dirty = true;
+  }
+
   /** Fit the whole sheet in view again (the Fit button). */
   fitSheet(): void {
     this.view = null; this.moved = false; this.dirty = true;
@@ -122,7 +175,7 @@ export class ChartPage {
   /** The line or mark under the pointer ("pencil:3", "leg:1"), lit under every tool; null when none is within reach. */
   private hover: string | null = null;
   private ownAt: { px: number; py: number; at: LatLon; when: string } | null = null;
-  private printedAt: { px: number; py: number; name: string; at: LatLon }[] = [];
+  private printedAt: { px: number; py: number; name: string; at: LatLon; far?: true }[] = [];
   /** A crossing under the pointer where a click would put a waypoint, and nothing is yet. */
   private offered: { px: number; py: number; at: LatLon } | null = null;
   /** The waypoints there were when he marked one, till the server sends it back: then its name is asked for. */
@@ -132,7 +185,10 @@ export class ChartPage {
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly panel: HTMLElement, private readonly tools: HTMLElement,
     private readonly readoutEl: HTMLElement, private readonly nameEl: HTMLFormElement, private readonly hooks: ChartHooks) {
+    this.passages = new PassageDesk(document.getElementById("chart-passages")!, document.getElementById("chart-compare")!, (list) => this.hooks.passages(list), () => { this.dirty = true; });
     this.wireNaming();
+    this.bar.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button"); if (!b) return; if (b.dataset.turn === "0") this.open(this.page === "index" ? "close" : "index"); else this.turn(Number(b.dataset.turn)); });
+    this.index.addEventListener("click", (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>("[data-page]"); if (c) this.open(c.dataset.page as PageId); });
     // A pan in hand: where the pointer was last, how far it has strayed from the press, and what a right click there would rub out.
     let drag: { x: number; y: number; fromX: number; fromY: number; strayed: number; rubs: string | null; marks?: boolean } | null = null;
     const local = (e: PointerEvent | WheelEvent) => { const r = canvas.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top }; };
@@ -148,6 +204,7 @@ export class ChartPage {
       if (act === "mark") { e.preventDefault(); this.waypointAt(p); return; }
       if (act === "tacks") { e.preventDefault(); canvas.setPointerCapture(e.pointerId); this.pressTacks(p); return; }
       if (act === "station") { e.preventDefault(); this.pressStation(p); return; }
+      if (act === "passage") { e.preventDefault(); this.pressPassage(p, e.shiftKey); return; }
       if (act === "angle") { e.preventDefault(); canvas.setPointerCapture(e.pointerId); this.layProtractor(p); return; }
       if (e.button !== 0 || act === "rule-ship") e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
@@ -199,12 +256,12 @@ export class ChartPage {
     };
     canvas.addEventListener("pointerup", (e) => done(e, true));
     canvas.addEventListener("pointercancel", (e) => done(e, false));
-    canvas.addEventListener("pointerleave", () => { if (this.busy) return; this.pointer = null; this.light(); if (this.offered || this.tool === "rule-ship" || this.tool === "protractor" || this.tool === "tacks" || this.tool === "station") { this.readoutEl.hidden = true; this.offered = null; this.dirty = true; } });
+    canvas.addEventListener("pointerleave", () => { if (this.busy) return; this.pointer = null; this.light(); if (this.offered || this.tool === "rule-ship" || this.tool === "protractor" || this.tool === "tacks" || this.tool === "station" || this.tool === "passage") { this.readoutEl.hidden = true; this.offered = null; this.dirty = true; } });
     canvas.addEventListener("wheel", (e) => {
       if (!this.view) return;
       e.preventDefault();
       const r = canvas.getBoundingClientRect();
-      this.view = zoomAt(this.view, r.width, r.height, Math.pow(1.15, -e.deltaY / 100), e.clientX - r.left, e.clientY - r.top);
+      this.view = zoomAt(this.view, r.width, r.height, Math.pow(1.15, -e.deltaY / 100), e.clientX - r.left, e.clientY - r.top, this.wide ? WIDE_LEAST : undefined);
       this.moved = true; this.dirty = true;
     }, { passive: false });
     tools.addEventListener("click", (e) => {
@@ -225,7 +282,7 @@ export class ChartPage {
   }
 
   setTool(t: ChartTool): void {
-    this.tool = t;
+    this.tool = t; this.passages.use(t === "passage");
     this.angle = null; this.measuring = false; this.asked = null; this.beatFrom = null; this.pressedAt = null;
     this.arms = []; this.stood = null;
     const set = this.tools.querySelector<HTMLElement>("#station-angle");
@@ -233,7 +290,7 @@ export class ChartPage {
     this.readoutEl.hidden = true; this.offered = null;
     this.dirty = true;
     for (const b of this.tools.querySelectorAll("button")) b.classList.toggle("on", b.dataset.tool === t);
-    this.canvas.style.cursor = t === "rule" || t === "rule-ship" || t === "fix" || t === "mark" || t === "protractor" || t === "tacks" || t === "station" ? "crosshair" : t === "eraser" ? "cell" : "grab";
+    this.canvas.style.cursor = t === "rule" || t === "rule-ship" || t === "fix" || t === "mark" || t === "protractor" || t === "tacks" || t === "station" || t === "passage" ? "crosshair" : t === "eraser" ? "cell" : "grab";
   }
 
   /** Where a pencil mark or printed mark was last drawn (the browser test). */
@@ -354,12 +411,12 @@ export class ChartPage {
 
   /** The boards as they stand: from her place, or from where the button went down, to the pointer. */
   private boards(): { from: LatLon; to: LatLon; out: Boards; way: Board[] | undefined } | null {
-    const p = this.pointer, beat = this.chart?.beat, sheet = this.chart?.sheet;
+    const p = this.pointer, beat = this.chart?.beat, sheet = this.sheet;
     if (!p || !beat || !sheet) return null;
     const dragged = this.pressedAt && Math.hypot(p.px - this.pressedAt.px, p.py - this.pressedAt.py) >= 12;
     const from = (this.pressedAt && !dragged ? null : this.beatFrom) ?? this.ownAt?.at, to = this.placeAt(p);
     if (!from || !to) return null;
-    const a = local(sheet, from), b = local(sheet, to), d = { x: (b.e - a.e) * METRES, y: (b.n - a.n) * METRES };
+    const o = offset(sheet, from, to), d = { x: o.e * METRES, y: o.n * METRES };
     if (Math.hypot(d.x, d.y) < 40) return null;
     const out = beatTo(layBy(beat, this.speed()), d);
     return { from, to, out, way: out.ways[this.otherWay ? 1 : 0] };
@@ -369,10 +426,10 @@ export class ChartPage {
   private layTacks(dragged: boolean): void {
     const own = !dragged;
     if (own) this.beatFrom = null;
-    const b = this.boards(), sheet = this.chart?.sheet;
+    const b = this.boards(), sheet = this.sheet;
     this.beatFrom = null;
     if (!b || !sheet || (!b.way && !b.out.lies)) return;
-    const o = local(sheet, b.from), put = (m: { x: number; y: number }) => fromLocal(sheet, { e: o.e + m.x / METRES, n: o.n + m.y / METRES });
+    const put = (m: { x: number; y: number }) => advance(sheet, b.from, { e: m.x / METRES, n: m.y / METRES });
     const turn = b.way ? put(b.way[0]!.to) : null;
     for (const [x, y] of turn ? [[b.from, turn], [turn, b.to]] as const : [[b.from, b.to]] as const) this.rule(x, y);
     // Where to go about is a waypoint, and the master calls it when she is there.
@@ -384,7 +441,7 @@ export class ChartPage {
   tacksShown(): Board[] { return this.tool === "tacks" ? this.boards()?.way ?? [] : []; }
 
   /** The Tacks tool: the wedge she cannot make good, and the two boards to the pointer with where to go about, the other way round faint. */
-  private drawTacks(g: CanvasRenderingContext2D, sheet: NonNullable<ChartFrame["sheet"]>, at: (p: LatLon) => { px: number; py: number }): void {
+  private drawTacks(g: CanvasRenderingContext2D, sheet: PageSheet, at: (p: LatLon) => { px: number; py: number }): void {
     if (this.tool !== "tacks") return;
     const beat = this.chart?.beat, p = this.pointer;
     if (!p) { this.readoutEl.hidden = true; return; }
@@ -397,7 +454,7 @@ export class ChartPage {
     g.beginPath(); g.moveTo(start.px, start.py); g.arc(start.px, start.py, r, rad(edge("starboard")), rad(edge("larboard"))); g.closePath(); g.fill(); g.stroke();
     drawWindArrow(g, start, beat.wind, r);
     if (b) {
-      const o = local(sheet, b.from), put = (m: { x: number; y: number }) => at(fromLocal(sheet, { e: o.e + m.x / METRES, n: o.n + m.y / METRES })), end = at(b.to);
+      const put = (m: { x: number; y: number }) => at(advance(sheet, b.from, { e: m.x / METRES, n: m.y / METRES })), end = at(b.to);
       for (const w of [...b.out.ways].sort((x) => (x === b.way ? 1 : -1))) {
         const turn = put(w[0]!.to), mine = w === b.way;
         g.strokeStyle = HOVER; g.globalAlpha = mine ? 1 : 0.35; g.lineWidth = mine ? 2.5 : 1.5; g.setLineDash(mine ? [] : [6, 5]);
@@ -409,6 +466,24 @@ export class ChartPage {
       this.showReadout(p, beatWords(beat, b.out, this.otherWay ? 1 : 0, { speed: this.speed(), set: this.chart?.set, miles: this.legOf(b.from, b.to).miles, ...(b.from === this.ownAt?.at ? { placed: this.ownAt.when } : {}) }).join("\n"));
     } else this.readoutEl.hidden = true;
     g.restore();
+  }
+
+  /** The Passage tool's click: where it begins, each place it goes by, and the last again to end it. */
+  private pressPassage(p: { px: number; py: number }, other: boolean): void {
+    const at = this.placeAt(p), last = this.passages.last && this.screenAt(this.passages.last), named = this.printedAt[hit(this.printedAt, p, 12)];
+    if (at) this.passages.click(at, other, !!last && Math.hypot(last.px - p.px, last.py - p.py) < 8, named?.name ?? null);
+  }
+
+  /** The passages on the sheet, and the one in hand with its words by the pointer. */
+  private drawPassages(g: CanvasRenderingContext2D, at: (p: LatLon) => { px: number; py: number }): void {
+    const p = this.tool === "passage" ? this.pointer : null, to = p && !this.busy ? this.placeAt(p) : null;
+    const sheet = this.sheet!, sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
+    g.save(); g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip(); // a passage may run off the sheet
+    this.passages.draw(g, at, (a, b, id) => pencilLine(g, a, b, id), to, this.otherWay);
+    g.restore();
+    if (this.tool !== "passage") return;
+    const words = p ? this.passages.readout(to, this.otherWay) : "";
+    if (words) this.showReadout(p!, words); else this.readoutEl.hidden = true;
   }
 
   /** The station pointer's click: on a mark, an arm laid on it, the first and then the second; with both laid, the place where its point stands is marked. */
@@ -425,7 +500,7 @@ export class ChartPage {
   stationShown(): { deg: number; on: boolean } | null { return this.tool === "station" ? this.stood : null; }
 
   /** The station pointer: its two arms from the marks to its point, and the angle between them. */
-  private drawStation(g: CanvasRenderingContext2D, sheet: NonNullable<ChartFrame["sheet"]>, at: (p: LatLon) => { px: number; py: number }): void {
+  private drawStation(g: CanvasRenderingContext2D, sheet: PageSheet, at: (p: LatLon) => { px: number; py: number }): void {
     this.stood = null;
     if (this.tool !== "station") return;
     const p = this.pointer, [first, second] = this.arms.map((m) => ({ ...m, ...at(m.at) })), c = this.canvas;
@@ -474,12 +549,12 @@ export class ChartPage {
 
   /** Where on the sheet a place given by latitude and longitude lies on the canvas (the browser test). */
   screenAt(at: LatLon): { px: number; py: number } | null {
-    const sheet = this.chart?.sheet, c = this.canvas;
+    const sheet = this.sheet, c = this.canvas;
     return sheet && this.view ? toScreen(this.view, c.clientWidth, c.clientHeight, local(sheet, at)) : null;
   }
 
   private sheetPoint(p: { px: number; py: number }): LatLon | null {
-    const sheet = this.chart?.sheet, c = this.canvas;
+    const sheet = this.sheet, c = this.canvas;
     if (!sheet || !this.view) return null;
     return fromLocal(sheet, fromScreen(this.view, c.clientWidth, c.clientHeight, p));
   }
@@ -509,7 +584,7 @@ export class ChartPage {
     const own = this.ownAt, p = this.pointer;
     if (!own || !p) return null;
     const mark = this.printedAt[hit(this.printedAt, p, 12)], b = mark?.at ?? this.crossAt[hit(this.crossAt, p, 12)]?.at ?? this.sheetPoint(p);
-    return b && { a: own.at, b, when: own.when, toMark: mark?.name ?? null };
+    return b && { a: own.at, b, when: own.when, toMark: mark && !mark.far ? mark.name : null };
   }
 
   /** The leg from the ship pencilled where the button was let go: laid off from her place as it is pencilled now, and it stays there. */
@@ -538,12 +613,12 @@ export class ChartPage {
   }
 
   private moveRule(p: { px: number; py: number }): void {
-    const r = this.ruling!, mark = this.printedAt[hit(this.printedAt, p, 12)], sheet = this.chart?.sheet, from = r.fromMark ? this.screenAt(r.a) : null;
+    const r = this.ruling!, mark = this.printedAt[hit(this.printedAt, p, 12)], sheet = this.sheet, from = r.fromMark ? this.screenAt(r.a) : null;
     // Laid from one mark close by another, the rule lies against both.
     const over = !mark && from && sheet ? layOver(from, p, this.printedAt.filter((m) => m.name !== r.fromMark)) : null;
     const b = mark?.at ?? (over && fromLocal(sheet!, fromScreen(this.view!, this.canvas.clientWidth, this.canvas.clientHeight, over))) ?? this.crossAt[hit(this.crossAt, p, 12)]?.at ?? this.sheetPoint(p);
     if (!b) return;
-    r.b = b; r.toMark = mark?.name ?? null;
+    r.b = b; r.toMark = mark && !mark.far ? mark.name : null;
     if (over) r.over = over.name; else delete r.over;
     this.showReadout(p, [...ruleWords(this.legOf(r.a, r.b), r.fromMark), ...(over ? [`Laid over ${over.name}`] : []), ...(r.fromOwn ? this.timeLines(this.legOf(r.a, r.b).miles) : [])].join("\n"));
     this.dirty = true;
@@ -562,8 +637,7 @@ export class ChartPage {
   }
 
   private legOf(a: LatLon, b: LatLon) {
-    const sheet = this.chart!.sheet!;
-    return legOf(local(sheet, a), local(sheet, b));
+    return sailing(this.sheet!, a, b);
   }
 
   /** The eraser, on what is lit: the mark, any line drawn from it, or its words (the user's UAT, 2026-12-18). */
@@ -599,7 +673,7 @@ export class ChartPage {
   /** Ctrl+Z: the last of his own legs rubbed out, ruled again; false when there is none. */
   bringBack(): boolean {
     const leg = this.rubbed.pop();
-    if (!leg) return false;
+    if (!leg) return this.passages.bringBack();
     this.legs.push(leg); this.keepLegs();
     return true;
   }
@@ -614,15 +688,19 @@ export class ChartPage {
     const key = JSON.stringify(chart.sheet);
     if (key !== this.sheetKey) {
       this.sheetKey = key;
-      if (this.view && was && chart.sheet) this.view = carryView(was, chart.sheet, this.view);
-      else this.view = null;
+      // The close chart grows, whether it lies open or another page does.
+      const open = this.page === "close", view = open ? this.view : this.views.get("close"), now = view && was && chart.sheet ? carryView(was, chart.sheet, view) : null;
+      if (open) this.view = now; else if (now) this.views.set("close", now); else this.views.delete("close");
     }
+    if (!this.bound && this.page !== "close") this.open("close");
+    if (this.bar.hidden === this.bound) this.showBook();
     // The panel is made again only when what it says has changed, and then with the set he was reading open at the same place.
     // The waypoint he has just marked is come back from the server: its name is asked for, unless he marks where to go about.
     const fresh = this.marking && chart.waypoints?.find((w) => !this.marking!.has(w.id) && !w.tack);
     if (fresh) { this.marking = null; this.askName(fresh); }
     if (this.naming && !chart.waypoints?.some((w) => w.id === this.naming!.id)) this.closeNaming();
     this.showPanel();
+    this.passages.set(chart.sailing, chart.set);
     this.dirty = true;
   }
 
@@ -666,7 +744,7 @@ export class ChartPage {
 
   /** The sheet moved, if need be, till her latest pencilled place is clear of the tools, the panel and the page's edges. */
   private showHer(w: number, h: number): void {
-    const sheet = this.chart?.sheet, own = this.herPlace();
+    const sheet = this.sheet, own = this.herPlace();
     if (sheet && own && this.view) this.view = withPlace(this.view, w, h, local(sheet, own), { left: ORDERS_WIDTH + 40, top: 110, right: 40, bottom: 90 });
   }
 
@@ -713,40 +791,48 @@ export class ChartPage {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = PAPER;
     g.fillRect(0, 0, w, h);
-    const chart = this.chart, sheet = chart?.sheet;
+    const chart = this.chart, sheet = this.sheet, wide = this.wide;
+    if (this.page === "index") { this.layIndex(); return; }
     if (!chart || !sheet) {
       g.fillStyle = INK; g.font = `italic 18px ${SERIF}`; g.textAlign = "center";
       g.fillText("The chart is blank.", w / 2, h / 2);
       return;
     }
-    const v = (this.view ??= fit(sheet, w, h, SHEET_PAD, ORDERS_WIDTH));
+    const v = (this.view ??= fit(sheet, w, h, SHEET_PAD, ORDERS_WIDTH, wide ? ROSE_WIDTH : 0));
     const at = (p: LatLon) => toScreen(v, w, h, local(sheet, p));
-    drawGrid(g, sheet, v, h, at, this.coast?.graticule ?? { dLat: 0, dLon: 0 });
+    drawGrid(g, sheet, wide ? { ...v, pxPerMile: v.pxPerMile * 0.66 } : v, h, at, this.coast?.graticule ?? { dLat: 0, dLon: 0 });
+    // On a wide sheet the places of the level would lie in a heap: they are on it once it is brought near.
+    const near1 = !wide || v.pxPerMile >= WIDE_NEAR, places = near1 ? chart.printed : chart.printed.filter((m) => m.kind === "marked");
     // What is drawn on the sheet stays within its neat line.
     const sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
     g.save();
     g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip();
-    if (this.coast) { drawCoast(g, this.coast, at, chart.notes ?? []); drawTitle(g, this.coast, at); }
-    drawNotes(g, chart.notes ?? [], at);
-    drawPilot(g, chart.pilot ?? [], at);
-    drawCourse(g, chart, at);
-    if (chart.night) drawNightChart(g, chart, chart.night, at, sheet, v.pxPerMile);
+    if (wide) drawWide(g, wide, at);
+    else if (this.coast) { drawCoast(g, this.coast, at, chart.notes ?? []); drawTitle(g, this.coast, at); }
+    if (near1) {
+      drawNotes(g, chart.notes ?? [], at);
+      drawPilot(g, chart.pilot ?? [], at);
+      drawCourse(g, chart, at);
+    }
+    if (chart.night && !wide) drawNightChart(g, chart, chart.night, at, sheet, v.pxPerMile);
     const names: LabelBox[] = [];
     // Every printed dot first, so that no name is written over another place's dot.
-    names.push(...chart.printed.map((m) => dotBox(at(m))));
-    const along = this.legs.flatMap((l) => alongLine(at(l.a), at(l.b))), points = coursePoints(chart).map(at), course = points.slice(1).flatMap((p, i) => alongLine(points[i]!, p));
-    for (const m of chart.printed) names.push(drawPrinted(g, m, at(m), [...names, ...(m.kind === "marked" ? along : course)]));
+    names.push(...places.map((m) => dotBox(at(m))));
+    const ports = wide ? drawNames(g, wide, at, names) : [];
+    const along = this.legs.flatMap((l) => alongLine(at(l.a), at(l.b))), points = coursePoints(chart).map(at), course = !near1 ? [] : points.slice(1).flatMap((p, i) => alongLine(points[i]!, p));
+    for (const m of places) names.push(drawPrinted(g, m, at(m), [...names, ...(m.kind === "marked" ? along : course)]));
     // His own waypoints, their names clear of the lines that meet at them and of the words along those.
     const waypoints = chart.waypoints ?? [], waypointBoxes = new Map<string, LabelBox>();
     names.push(...waypoints.map((m) => dotBox(at(m), 8)));
     for (const m of waypoints) { const box = drawPrinted(g, { ...m, name: m.tack ? `${m.name}: go about` : m.name, kind: "marked" }, at(m), [...names.filter((b) => !within(b, at(m))), ...along]); names.push(box); waypointBoxes.set(m.id, box); }
-    drawCasts(g, chart.casts ?? [], at);
-    drawAnchors(g, chart.anchors ?? [], at, v.pxPerMile);
+    if (near1) { drawCasts(g, chart.casts ?? [], at); drawAnchors(g, chart.anchors ?? [], at, v.pxPerMile); }
     const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now, names, this.account && { ...this.account, when: clock(this.now) });
     // Her latest pencilled place, and the rule held to it: laid out afresh each time, so it moves with her as she is plotted on.
     const own = this.herPlace();
     this.ownAt = own ? { ...at(own), at: { lat: own.lat, lon: own.lon }, when: own.when } : null;
-    this.printedAt = [...chart.printed, ...waypoints].map((m) => ({ ...at(m), name: spoken(m.name), at: { lat: m.lat, lon: m.lon } }));
+    this.printedAt = [...places, ...waypoints].map((m) => ({ ...at(m), name: spoken(m.name), at: { lat: m.lat, lon: m.lon } }));
+    // The sheet's own ports and headlands the tools go to as well; no order names them, since the level knows nothing of them.
+    for (const m of ports) this.printedAt.push({ ...at(m), name: m.name, at: { lat: m.lat, lon: m.lon }, far: true });
     const held = this.tool === "rule-ship" && this.pointer && !this.ruling && (!this.busy || this.laying) ? this.fromShip() : null;
     if (held) this.showReadout(this.pointer!, [`${readout(this.legOf(held.a, held.b))}, from her place at ${held.when}`, ...this.timeLines(this.legOf(held.a, held.b).miles)].join("\n"));
     else if (this.tool === "rule-ship" && this.pointer && !own) this.showReadout(this.pointer, "Her place is not pencilled on the chart.");
@@ -754,7 +840,7 @@ export class ChartPage {
     const ruling = this.ruling ?? held;
     for (const l of [...this.legs, ...(ruling ? [{ id: "ruling", ...ruling }] : [])]) names.push(...drawLeg(g, at(l.a), at(l.b), this.legOf(l.a, l.b), `leg:${l.id}`, names));
     this.crossAt = this.lineCrossings(sheet, drawn, at);
-    const near = this.pointer && (this.tool === "tacks" || this.tool === "rule-ship" || this.ruling) ? this.crossAt[hit(this.crossAt, this.pointer, 12)] : undefined;
+    const near = this.pointer && (this.tool === "tacks" || this.tool === "rule-ship" || this.tool === "passage" || this.ruling) ? this.crossAt[hit(this.crossAt, this.pointer, 12)] : undefined;
     if (near) { g.save(); g.strokeStyle = HOVER; g.lineWidth = 2; g.beginPath(); g.arc(near.px, near.py, 9, 0, 2 * Math.PI); g.stroke(); g.restore(); }
     this.offerCrossing(g);
     this.placeNaming();
@@ -764,17 +850,18 @@ export class ChartPage {
     drawRoseHead(g, w - 80, 150, 48, chart.heading);
     drawRosePanel(g, rosePanel(chart), w - 12, 150 + 48 + 18);
     drawScale(g, v.pxPerMile, 20, h - 74);
-    if (chart.night) drawNightWords(g, chart, chart.night, sheet, h);
+    if (chart.night && !wide) drawNightWords(g, chart, chart.night, sheet, h);
     // Where things were drawn, for the pointer.
     this.targets = [
       ...chart.pencil.map((m): Target => ({ kind: "pencil", id: m.id, ...at(m.kind === "bearing" ? m.from : m), ...drawn.get(m.id) })),
       ...this.legs.map((l): Target => { const a = at(l.a), b = at(l.b); return { kind: "leg", id: l.id, px: (a.px + b.px) / 2, py: (a.py + b.py) / 2, segs: [[a.px, a.py, b.px, b.py]] }; }),
       ...waypoints.map((m): Target => ({ kind: "waypoint", id: spoken(m.name), ...at(m), box: waypointBoxes.get(m.id)! })),
-      ...chart.printed.filter((m) => m.kind === "marked").map((m): Target => ({ kind: "waypoint", id: m.name, ...at(m) })),
+      ...places.filter((m) => m.kind === "marked").map((m): Target => ({ kind: "waypoint", id: m.name, ...at(m) })),
     ];
     this.drawProtractor(g);
     this.drawTacks(g, sheet, at);
     this.drawStation(g, sheet, at);
+    this.drawPassages(g, at);
     // The sheet may have moved under the pointer, or a mark gone: what is under it now.
     this.light(); this.dirty = false;
     // The item under the pointer, drawn over in blue chalk: its lines, a ring at its point, and its words.
@@ -782,8 +869,18 @@ export class ChartPage {
     if (lit) drawHover(g, lit);
   }
 
+  /** The index: a small picture of each page, its name, what it covers, and whether she is on it. Made again when it says something else. */
+  private layIndex(): void {
+    const here = this.herPlace(), sheet = this.chart?.sheet ?? null;
+    const cards: IndexCard[] = pagesFor(here).filter((p) => p !== "index").map((id) => { const w = wideOf(id); return w ? { id, name: w.name, covers: w.covers, sheet: w.sheet, coast: w.coast } : { id, name: "The close chart", covers: "The water about her, with all that is pencilled", sheet, coast: this.coast }; });
+    const key = JSON.stringify([cards.map((c) => c.id), sheet, here && [here.lat.toFixed(2), here.lon.toFixed(2)], !!this.coast]);
+    if (key === this.indexKey) return;
+    this.indexKey = key;
+    drawIndex(this.index, cards, here);
+  }
+
   /** Where his own lines and the bearings pencilled cross one another. */
-  private lineCrossings(sheet: NonNullable<ChartFrame["sheet"]>, drawn: Drawn, at: (p: LatLon) => { px: number; py: number }): { px: number; py: number; at: LatLon }[] {
+  private lineCrossings(sheet: PageSheet, drawn: Drawn, at: (p: LatLon) => { px: number; py: number }): { px: number; py: number; at: LatLon }[] {
     const c = this.canvas, segs: Seg[] = this.lineSegs = this.legs.map((l) => { const a = at(l.a), b = at(l.b); return [a.px, a.py, b.px, b.py] as const; });
     for (const m of this.chart?.pencil ?? []) if (m.kind === "bearing") segs.push(...(drawn.get(m.id)?.segs ?? []));
     return crossings(segs).map((p) => ({ ...p, at: fromLocal(sheet, fromScreen(this.view!, c.clientWidth, c.clientHeight, p)) }));

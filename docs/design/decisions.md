@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-31: the chart book (T314; the worker's choices, open to the user)
+
+- **The coast is EMODnet's** (CC BY 4.0), already the bay's source and credited. GSHHG was left out because its licence, the LGPL, does not say plainly what it asks of a drawing. OpenStreetMap was ruled out before.
+- **Wide sheets are on Mercator's projection, and measured on the globe.** The game's flat sea is 4.4 miles out between the fight off Ushant and Portsmouth. A level at a new landfall has its own origin.
+- **A passage's hours go by the master's table of her,** not by her speed this minute. The older tools keep to the user's ruling of 2026-12-28.
+- **Another vessel's hours go by what the officers take her for,** and the chart does not say when they are wrong.
+- **Set and drift are shown and not counted,** as in the other tools. No passage is called the better one.
+
 ## 2026-12-31: the captain's notes of his council (T309; the worker's choices, open to the user)
 
 - **A note says what was said, and by whom.** It gives no advice of its own, and no order of merit.

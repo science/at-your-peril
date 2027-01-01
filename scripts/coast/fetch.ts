@@ -5,8 +5,8 @@
  *
  *   npx tsx scripts/coast/fetch.ts [--force] [--only name,...]
  *
- * A file already present is kept unless --force. The names: emodnet, ign, coastline, ndf, substrate,
- * tide, litto3d. Litto3D's blocks are large (about 5 GB for the five round Erquy) and come as 7z
+ * A file already present is kept unless --force. The names: emodnet, channel (the chart book's wide sheets,
+ * scripts/coast/sheets.ts), ign, coastline, ndf, substrate, tide, litto3d. Litto3D's blocks are large (about 5 GB for the five round Erquy) and come as 7z
  * archives: unpacking their 5 m grids needs the 7-Zip program (`7z`) on the PATH.
  */
 import { spawnSync } from "node:child_process";
@@ -94,6 +94,9 @@ const SOURCES: Record<string, (force: boolean) => Promise<void>> = {
     const q = encodeURIComponent(`elevation${sel},elevation_max${sel}`).replace(/%2C/g, ",");
     return save("emodnet-dtm-2024.csv", `https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.csv?${q}`, force);
   },
+  /** The Channel from Ushant to Portsmouth, every fourth cell of the same grid, for the chart book (scripts/coast/sheets.ts): DODS, its figures in binary. */
+  channel: (force) => save("channel-dtm-2024.dods",
+    `https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.dods?${encodeURIComponent("elevation[(47.85):4:(51.05)][(-7.05):4:(-0.65)]")}`, force),
   /** IGN's land heights (m above IGN69) as raw little-endian float32 grids, tile by tile. */
   ign: async (force) => {
     const { rows, cols, width, height } = IGN_TILES;

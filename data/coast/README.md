@@ -32,7 +32,7 @@ package `7zip` or `p7zip-full`) are enough.
    ```
 
    It writes into `data/coast/raw/` and keeps any file already there; `--force` fetches again, and
-   `--only emodnet,tide` fetches only the sources named (`emodnet`, `ign`, `coastline`, `ndf`,
+   `--only emodnet,tide` fetches only the sources named (`emodnet`, `channel`, `ign`, `coastline`, `ndf`,
    `substrate`, `tide`, `litto3d`). Litto3D's blocks are checked against SHOM's checksums, and only
    their 5 m grids are unpacked (into `raw/litto3d/5m/`). Without them the build uses EMODnet's
    coarser depths round Erquy too.
@@ -51,6 +51,10 @@ package `7zip` or `p7zip-full`) are enough.
    ```
 
 4. **Check it:** `./scripts/test.sh check test/coast/saint-brieuc.test.ts`.
+
+The chart book's wide sheets (`docs/design/the-chart-book.md`) are made from one file alone, 5 MB:
+`npx tsx scripts/coast/fetch.ts --only channel`, then `npx tsx scripts/coast/sheets.ts`. It writes
+`tools/deck/src/wide-coasts.ts`. Check it with `./scripts/test.sh check test/deck/chart-book.test.ts`.
 
 The same raw files give the same bytes. The sources themselves are revised from time to time, so a
 fetch months later may change a few cells; the tests check places that should not move (Cap
