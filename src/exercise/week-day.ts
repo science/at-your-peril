@@ -388,7 +388,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       // How awake the place was, before she woke it. From well out she is seldom noticed, and nobody can be counted. What was found besides is told after this (week-look.ts).
       const near = choice.from === "near", saw = turnedOut(roused(week, d.id)), noticed = !near && rng.chance(NOTICED, "week: she is noticed, well out"); outcome = "looked"; done = near ? { saw } : noticed ? { noticed } : {};
       if (near || noticed) { raise(att, d.id, "seen-by-day"); alarmAlong(att); }
-      said = near ? `We stood in off ${d.name} ${there.at}, sir, to within half a mile of the beach, and ${saw === 0 ? "saw no soldiers, though" : `${GUARDS[saw]} turned out on the shore to look at us, and`} the smoke went up on ${post}.`
+      said = near ? `We stood in off ${d.name} ${there.at}, sir, to within half a mile of the beach, and ${saw === 0 ? "saw no soldiers" : `${GUARDS[saw]} turned out on the shore to look at us`}; but they saw us as well as we saw them, and the smoke went up on ${post}.`
         : `We lay well out off ${d.name} ${there.at}, sir, with the glasses on the shore for half an hour, ${noticed ? `but somebody there has good eyes, and the smoke went up on ${post} before we had done` : "and nobody came out to look at us"}.`;
     } else if (choice.kind === "look") {
       const says = rng.chance(FISHERMAN, "week: a fisherman questioned") ? fishermansWord(week) : null;
