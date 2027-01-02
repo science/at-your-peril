@@ -77,6 +77,8 @@ describe("a line that is not to be made out is left", () => {
     "have the guns loaded?", "have the guns been loaded?", // a question, and not the order to load them
     "get the colours struck", "get the colours brought in", "I want the flag lowered", // whose? And ours would be a surrender
     "get her secured", "I want them loaded", "the hoy is to take in the jib",
+    "stop the repairs and put men on the guns", // and not to stop her, and then to repair
+    "no colours", "this tack", "that leaves", "with this match", "bring to sail", // half a thing said
     "take that in", "fire on that ship", "tell the hoy to fire on us", "ask the pilot to steer", "have the men wait", "the hoy is to run", "it is to stay",
     "hold on till I say", "get some guns", "I want the hoy", "we must tack", "have the anchor let go when we are in six fathoms",
   ])("%s", (line) => expect(read(line)).toBeNull());

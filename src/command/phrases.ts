@@ -99,7 +99,7 @@ export const PHRASES: readonly Turn[] = [
   [/^(?:get|take|strip) all(?: (?:our|her))? (?:sails?|canvas) (?:off|off her|in|down)$/, "take in all sail"],
   [/^reef topsails (?:right down|down|close)$/, "close reef the topsails"],
   [/^(?:get|put|have) (?:her|ship|us)(?: (?:in|in to|under|down to))+ (?:her |our )?fighting (?:rig|sail|canvas|trim)$|^strip (?:her|ship)(?: down)? (?:to|for) (?:her )?fighting (?:sail|canvas|rig)$/, "make fighting sail"],
-  [new RegExp(`^(?:(?:i want|i'd like|i'll have|get|put|bring|strip|have|give|let's have|shorten|reduce|take|down) )?(?:(?:her|us|ship|sail) )?(?:(?:just|only|down|under|to|in|in to|with|nothing but) )*${PLAN}(?: (?:on her|on|only|alone|and no more|and nothing else|and nothing more))*$`), "set $1"],
+  [new RegExp(`^(?!(?:topgallants|royals|studding sails)$|with |in )(?:(?:i want|i'd like|i'll have|get|put|bring|strip|have|give|let's have|shorten|reduce|take|down) )?(?:(?:her|us|ship|sail) )?(?:(?:just|only|down|under|to|in|in to|with|nothing but) )*${PLAN}(?: (?:on her|on|only|alone|and no more|and nothing else|and nothing more))*$`), "set $1"],
   [/^(?:(?:tuck|put|take|have|let's have) )?(?:a|1|another) reef in (.+)$/, "reef $1"],
   [/^(?:(?:get|put|let's have|have|give her|give me|give us|set|make|we want|i want|crowd) )?(?:(?:some|a bit|a little|a lot|any) )?more (?:sail|canvas)(?: (?:on|on her|up|set))*$/, "make more sail"],
   [/^(?:get|take|have)(?: (?:some|a bit of|a little|some of))? (?:sail|canvas)(?: (?:off|off her|in|down))+$|^less (?:sail|canvas)$/, "take in sail"],
@@ -109,7 +109,7 @@ export const PHRASES: readonly Turn[] = [
   // Speed.
   [new RegExp(`^(?:(?:get|bring|let|have|keep|hold|slow|ease|take|i want)(?: (?:her|us|ship))?|slow|speed up|reduce (?:our |her )?speed|increase (?:our |her )?speed|drop(?: our| her)? speed|i want|i'd like|let's (?:do|make|have))?(?: ?(?:down|up|run|running|go|going|do|doing|make|making|at|to|by|her))* ?${KN}(?: (?:and no more|only|no more|exactly))?$`), "make $1 knots"],
   // To a thing, and with another ship.
-  [new RegExp(`^(?:make|get|head|stand|bear|go|sail|take|bring)(?: (?:us|her|ship|our way|in|up|over|down|across|on))* (?:towards?|to) ${SHIP}$|^(?:head|stand|bear|sail)(?: (?:us|her|ship|in|up|over|down|across|on))* for ${SHIP}$`), "make for $1$2"],
+  [new RegExp(`^(?:make|get|head|stand|bear|go|sail|take|bring(?! to\\b))(?: (?:us|her|ship|our way|in|up|over|down|across|on))* (?:towards?|to) ${SHIP}$|^(?:head|stand|bear|sail)(?: (?:us|her|ship|in|up|over|down|across|on))* for ${SHIP}$`), "make for $1$2"],
   [new RegExp(`^(?:shape|steer|make|take) a course (?:for|to|towards?) ${SHIP}$|^bear down (?:on|upon|towards?) ${SHIP}$`), "make for $1$2"],
   [new RegExp(`^(?:trail|tag along behind|tag along after|fall in (?:astern of|behind)|drop in behind|get in behind|tuck in behind|sail behind|go along behind) ${SHIP}$`), "follow $1"],
   [new RegExp(`^(?:fall in|drop in|sit|lie|stay|keep|sail) (\\S+ (?:cables?|miles?|yards?)) (astern of|behind|ahead of|off) ${SHIP}$`), "keep station $1 $2 $3"],
@@ -186,7 +186,7 @@ export const PHRASES: readonly Turn[] = [
   [/^(?:up with|run up|raise|put up|fly|show)(?: (?:our|our own|british|english|red|king's))+ (?:flag|ensign|colours|colors)$/, "hoist our colours"],
   [/^(?:up with|run up|raise|put up|fly|show(?: them| her)?)(?: a)? (french|spanish|dutch|american) (?:flag|ensign|colours|colors)$/, "hoist $1 colours"],
   [/^(?:get|take|bring|haul|pull)(?: that)? (french|spanish|dutch|american) (?:flag|ensign|colours|colors) (?:down|in)(?: from aloft)?$/, "haul down the $1 colours"],
-  [/^fly no (?:flag|colours|colors|ensign)(?: at all)?$|^no (?:flag|colours|colors)(?: at all)?$/, "show no colours"],
+  [/^fly no (?:flag|colours|colors|ensign)(?: at all)?$/, "show no colours"],
   [/^(?:acknowledge|reply to|respond to|return) (?:her|their|that|his) signal$/, "answer her signal"],
   [/^(?:light|relight|burn)(?: (?:our|all))* (?:lights|lanterns|lamps)(?: again)?$/, "show lights"],
   [/^(?:get|call|bring) (?:everyone|everybody|all hands|them|them all|men|people) back(?: (?:up|on|up on|to|up to))* (?:top|deck)$/, "up the people"],
@@ -230,7 +230,7 @@ export const PHRASES: readonly Turn[] = [
   [/^row (?:her|us|ship)(?: (?:up|ahead|forward|on))*(?: about)? (.+ (?:cables?|yards?))$/, "sweep her ahead $1"],
   // The land, and waiting.
   [new RegExp(`^(?:edge|ease|take|bring|get|stand)(?: (?:her|us|ship))?(?: (?:in|closer|nearer))+ ?(?:to|towards?|in to)? (?:that |this )?${SHORE}(?: a (?:bit|little))?$|^i want to be (?:nearer|closer)(?: (?:to|in to))? (?:that )?${SHORE}(?: than this)?$`), "take us closer to the land"],
-  [new RegExp(`^(?:get|put|i want|keep) (?:some |more |a bit of )?(?:sea room|room|distance|space|water) between us and (?:that |this )?${SHORE}$|^(?:get|take) (?:us|her|ship) out of(?: this| the)? bay$`), "stand out to sea"],
+  [new RegExp(`^(?:get|put|i want|keep) (?:some |more |a bit of )?(?:sea room|room|distance|space|water) between us and (?:that |this )?${SHORE}$|^(?:get|take) (?:us|her|ship) out of(?: this| the)? bay$|^(?:sail|steer|head|stand|turn|bear)(?: (?:us|her|ship))? away from (?:that |this )?${SHORE}$`), "stand out to sea"],
   [/^(?:we'll |we will |we )?(?:bide|sit tight|sit|hang about|hold on|hold her|hold|stay)(?: (?:out|here|where we are))* (?:till|until) (.+)$/, "wait until $1"],
   [/^(?:give me a (?:shout|call)|call me|sing out|shout|call out|hail me) (?:when|once|as soon as|as|moment) (.+)$/, "tell me when $1"],
   [/^(?:patch|patch up|sew up|mend|repair)(?: (?:our|torn|split|holed|damaged))* (?:canvas|sails?)$/, "mend the sails"],
@@ -318,7 +318,7 @@ export function phrased(said: string, question: boolean): string[] {
   }
   out.push(...turned(said));
   // "Fother that leak", "get that foremast fished": the thing he points at.
-  const bare = said.replace(/\b(?:that|those|these|this) (?!(?:in|out|off|up|down|on|away|over|back|to|at|is|and|then|for|from|with|one|1)\b)(?=[a-z])/g, "").replace(/ off beach and (?:aboard|on board)$/, " off beach");
+  const bare = said.replace(/(?<=^(?!with\b).*\w )(?:that|those|these|this) (?!(?:in|out|off|up|down|on|away|over|back|to|at|is|and|then|for|from|with|one|1)\b)(?=[a-z])/g, "").replace(/ off beach and (?:aboard|on board)$/, " off beach");
   if (bare !== said && !/^(?:speak|hail)\b/.test(said)) out.push(bare, ...turned(bare));
   const why = PURPOSE.exec(said);
   if (why) out.push(why[1]!, ...turned(why[1]!));

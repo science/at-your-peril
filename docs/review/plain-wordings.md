@@ -8,7 +8,7 @@ Each line was given to the lexicon alone, before and after, with a slip of the p
 
 - **Lines typed in play** (57 games, 2,021 orders and questions): 95 unread before, **73 after** (61 different ones). The count of 218 in `docs/design/sharing-the-game.md` is from before the habits of 30 December were taught, and was made at the start of each level, when few ships have a name.
 - **Lines written for Jev and the model** in the fixture, which are other people's ways of saying the orders (945): 84 read before, **446 after**. This is the better guide to a stranger. None is read wrongly.
-- **Every line in quotation marks** in the documents, the tests and the code (35,303, most of them no orders): those whose reading changed were read by eye. So were some 2,900 made-up ones, such as "get the colours brought in".
+- **Every line in quotation marks** in the documents, the tests and the code (35,303, most of them no orders): the 205 whose reading changed were read by eye, with the changes among some 2,900 made-up ones. About fifteen were wrong or doubtful and were taken out again ("get the colours brought in", "this tack", "no colours").
 
 ## What was taught
 
@@ -22,7 +22,7 @@ In `src/command/phrases.ts`, tried last of all, when everything else has failed:
 - **A course and the sail for it:** "make towards the brig under topsails".
 - **Other verbs for the same order,** some two hundred rows: "put her on 330", "give me more sail", "are we hit?".
 
-One misreading was found and mended: "run two miles north and heave to" was two miles on the old course, and then north.
+One old misreading was found and mended: "run two miles north and heave to" was two miles on the old course, and then north.
 
 ## The answer when he is not understood
 

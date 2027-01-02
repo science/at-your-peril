@@ -307,6 +307,8 @@ function ordersInRow(words: string[], ctx: ParseContext, depth = 0): string[] | 
     const head = words.slice(0, i).join(" ");
     // "Run two miles north": the course of the run, and no second order after it.
     if (/(?:miles?|cables?)$/.test(head) && /^(?:due )?(?:north|south|east|west|[nsew]{1,3}$)/.test(words[i]!)) continue;
+    // "Stop the repairs": what is to be stopped, and no order to stop her.
+    if (head === "stop") continue;
     if (parseClause(head, ctx).status !== "exact") continue;
     const tail = ordersInRow(words.slice(i), ctx, depth + 1);
     if (tail) return [head, ...tail];
