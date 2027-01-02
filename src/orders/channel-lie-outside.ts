@@ -20,7 +20,9 @@ import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind } from "./findings.ts";
 import { draughtOf } from "./lighten.ts";
 import { orderedPlace, type LevelStep } from "./level-orders.ts";
+import { LANTERN_RANGE } from "./clarity.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
+import { offThem } from "./night-signal.ts";
 import { issueOrder } from "./orders.ts";
 import { counselUnanswered } from "./surf-counsel.ts";
 import { backWithFour } from "./trips.ts";
@@ -88,6 +90,8 @@ export function answeredOutside(world: World, asked: { kind: string; facts: Reco
   if (asked.kind === "bar-water" && asked.facts.weigh) liesOut(world);
 }
 
+/** From an anchor too far off: the order for the berth outside the sands. */
+export const NEARER = "weigh anchor, then anchor outside the sands";
 /** What the tide allows a ship outside, and why the cutter and the jolly boat are both wanted for it. */
 export const ONE_TRIP = "There'll be water for this trip, and for no other, so we'll want the cutter and the jolly boat now: the four in the cutter, and the jolly boat in with her. The soldiers' officer has a load waiting with the friends, and they'll come back in the boats, about twenty of them.";
 /** The orders for it. */
@@ -118,12 +122,15 @@ export function lyingOutside(world: World): LevelStep | null {
   const light = world.lanterns?.[0], due = !!light && world.t >= light.from, late = !!light && world.t >= light.from + A_FEW_MINUTES;
   // With the marks in sight, and nothing said of lying here, she may go in yet; and whether to wait for another night is the landing's own matter (landing-aims.ts).
   if ((!lies && marksSeen(world)) || world.service?.tellTomorrow || counselUnanswered(world)) return null;
+  // Anchored miles off, he would wait there all night for a light that cannot be seen, and that the boats cannot go to (played 2027-01-02).
+  if (tooFarOut(world)) return me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh) ? { aim: "Weigh, and anchor her off the entry, outside the sands." }
+    : { aim: "She lies too far off for the boats, and to see the friends' light: weigh, and anchor her off the entry, outside the sands.", remind: `We're too far off here for the boats, sir, and to see their light. Shall we weigh, and anchor her off the entry? (${NEARER})`, yes: NEARER, task: true };
   const sits = sitsDownAt(world), dries = sits !== null ? ` She lies on ground that dries, and will sit down there at ${aboutTimeWords(sits)}.` : "", when = light && !due ? `, from ${aboutTimeWords(light.from)}` : "";
   const watch = `atch for the friends' light${when}: the boats go in from here.${dries}`;
   // He is not to be sent any closer in to look for it, as the landing's own reminder has it: there are the sands.
   // Once it is dark he asks for it himself, as he would of any ship (officers.ts).
   if (me.lights !== "darkened" && world.sky?.dark) return { aim: `Darken ship, and w${watch}`, same: "darken outside" };
-  return me.lights === "darkened" ? { aim: `W${watch}`, same: "watch outside", ...(late ? { remind: "No light yet from the shore, sir, and it's to be seen from here when they show it. There's nothing to do but wait. (wait for the light)" } : {}) }
+  return me.lights === "darkened" ? { aim: `W${watch}`, same: "watch outside", ...(late ? { remind: "No light yet from the shore, sir. By the master's reckoning we should see it from here when they show it. There's nothing to do but wait. (wait for the light)" } : {}) }
     : { aim: `Darken ship, and w${watch}`, same: "darken outside", remind: "They'll show us their light when it's dark, sir, and the boats go in from here. Shall we darken ship, so that nobody else sees us? (darken ship)" };
 }
 
@@ -159,13 +166,15 @@ export function nearEnough(world: World): boolean {
   return Maths.hypot(to.x - at.x, to.y - at.y) < RUNS_ON;
 }
 
-export type LiesOut = { how: "none" | "inside" | "aground" | "there" } | { how: "dries"; at: number } | { how: "here" | "bound"; fathoms: number };
+export type LiesOut = { how: "none" | "inside" | "aground" | "there" | "far" } | { how: "dries"; at: number } | { how: "here" | "bound"; fathoms: number };
 
 /** Farther than this from the entry (m), she is too far off for the boats to do anything from. ESTIMATE: an hour's pull. */
 const BOATS_REACH = 3 * NAUTICAL_MILE;
 /** How far off the entry he reckons her (m). */
 export const offTheEntry = (world: World): number => { const at = reckonedOf(world); return Maths.hypot(PILOTS_ENTRY.x - at.x, PILOTS_ENTRY.y - at.y); };
 export const tooFarForBoats = (world: World): boolean => offTheEntry(world) > BOATS_REACH;
+/** At anchor there she serves for nothing tonight: too far off for the boats, or for their friends' lantern to be seen. */
+const tooFarOut = (world: World): boolean => tooFarForBoats(world) || offThem(world) > LANTERN_RANGE;
 
 /** "Anchor outside the sands": the master takes her to the entry, if she is not off it, and brings her up where she floats at low water. In the dark she is taken no nearer than she is. */
 export function lieOutside(world: World): LiesOut {
@@ -174,6 +183,7 @@ export function lieOutside(world: World): LiesOut {
   if (v.ship.aground) return { how: "aground" };
   if (!outsideTheBar(world)) return { how: "inside" };
   liesOut(world);
+  if (v.crew.moored && tooFarOut(world)) return { how: "far" };
   if (v.crew.moored) { const at = sitsDownAt(world); return at === null ? { how: "there" } : { how: "dries", at }; }
   if (v.comingTo) return { how: "there" };
   if (entryUnlaid(world)) layOffEntry(world);
@@ -189,7 +199,7 @@ export function lieOutside(world: World): LiesOut {
 /** She lies outside by his own order, and might be taken in yet: the first lieutenant asks, once, whether he means to do it from there. */
 export function outsideChecks(world: World): Seen[] {
   const c = world.channel, v = ours(world);
-  if (!c || c.outside || !v.crew.moored || v.comingTo || !outsideTheBar(world) || landed(world)) return [];
+  if (!c || c.outside || !v.crew.moored || v.comingTo || !outsideTheBar(world) || landed(world) || tooFarOut(world)) return [];
   const bar = barWater(world), light = marksUntil(world);
   if (!bar || !marksSeen(world) || bar.from > light || world.t > Math.min(light, bar.until) - TO_GO_IN) return [];
   return [noticed("lie-outside", { grace: 0, matter: "outside", facts: {}, proposal: { kind: "anchor", deck: { kind: "anchor", what: "come-to", outside: true } } })];

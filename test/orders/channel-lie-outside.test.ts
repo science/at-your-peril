@@ -132,3 +132,22 @@ it("standing down to the berth that he has chosen outside the sands, the master 
   for (let i = 0; i < 3 * 7200 && !me.crew.moored; i++) for (const e of stepWorld(w)) if (e.data?.kind) told.push(String(e.data.kind));
   expect(me.crew.moored).toBeTruthy(); expect(told).not.toContain("lee-shore");
 });
+
+describe("anchored outside, and miles too far off for the boats (played 2027-01-02: told twice that their light was to be seen from there, he waited for it till the water had gone)", () => {
+  const NEARER = "weigh anchor, then anchor outside the sands";
+  const far = () => { const w = put(-10500, at(15, 40)), s = session(w); say(s, "let go the anchor"); const said = till(s, () => false, 3); return { w, s, said }; };
+  it("he does not ask whether the boats shall do it from there", () => { const { w, said } = far(); expect(said).not.toMatch(/take the four in from here/); expect(w.officers.inquiry?.kind).not.toBe("lie-outside"); });
+  it("told that she is to lie there, they say that it is too far, and the order that serves", () => {
+    const { s, w } = far(), answer = say(s, "anchor outside the sands");
+    expect(answer).toMatch(/too far/); expect(answer).toContain(NEARER); expect(answer).not.toMatch(/The boats will do it from there/);
+    expect(levelStep(w)!.aim).toMatch(/too far off/); expect(levelStep(w)!.remind).toContain(NEARER);
+    w.t = at(17, 50); ours(w).lights = "darkened";
+    expect(levelStep(w)!.remind).not.toMatch(/to be seen from here/);
+  });
+  it("in reach for the boats, but where a lantern ashore cannot be seen, it is the same", () => { const w = put(-6000, at(15, 40)), s = session(w); say(s, "let go the anchor"); till(s, () => false, 3); expect(say(s, "anchor outside the sands")).toContain(NEARER); });
+  it("off the entry, that the light can be seen is given as the master's reckoning, who may have her wrong", () => {
+    const w = put(-2350, at(15, 40)), s = session(w); say(s, "anchor outside the sands"); till(s, (x) => !!ours(x).crew.moored);
+    w.t = at(17, 50); ours(w).lights = "darkened"; expect(levelStep(w)!.remind).toMatch(/No light yet.*By the master's reckoning/);
+  });
+  it("weighing for it by his order, he is not asked again", () => { const { s, w } = far(); say(s, "anchor outside the sands"); say(s, NEARER); expect(levelStep(w)?.remind ?? "").not.toContain(NEARER); });
+});

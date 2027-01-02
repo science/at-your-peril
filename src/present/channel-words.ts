@@ -16,7 +16,7 @@ import { beatAnswer } from "./beat-words.ts";
 import { barWithin, planHelp } from "./entry-words.ts";
 import type { RockAnswer } from "../orders/rock-light.ts";
 import { lightsLie, outCourse, wayOpens, yardsOff, type GuideAnswer, type LightsLie } from "../orders/channel-lead.ts";
-import { tooFarForBoats, type LiesOut } from "../orders/channel-lie-outside.ts";
+import { NEARER, tooFarForBoats, type LiesOut } from "../orders/channel-lie-outside.ts";
 import type { Meets } from "../orders/channel-meet.ts";
 import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts";
 import { aimAbout } from "../orders/kept.ts";
@@ -219,6 +219,7 @@ export function lieOutsideWords(world: World, r: LiesOut, told: boolean): { mast
     case "aground": return { master: "She's fast on the sand, sir: she must be got off before she'll lie anywhere. (what would you advise?)" };
     case "inside": return { master: `We're inside the sands now, sir: she'd have to go out over the bar first.${toDo(outOrders(world, sweepsServe(world)))}` };
     case "there": return { master: "Aye aye, sir. She lies outside the sands now, and shall stay there.", ...more };
+    case "far": return { master: `She's outside them now, sir, but too far off for the boats, and to see their friends' light. I'd weigh, and anchor her off the entry: from there they can land the four, and bring off one load of the soldiers. (${NEARER})` };
     case "dries": return { master: `Aye aye, sir. But she'll sit down where she lies now, at ${aboutTimeWords(r.at)}: I'd shift her farther out. (weigh anchor; then anchor outside the sands)`, ...more };
     case "here": return { master: `Aye aye, sir. I'll bring her to an anchor here, outside the sands, in ${numberWords(r.fathoms)} fathoms or thereabouts.`, ...more };
     case "bound": return { master: `Aye aye, sir. I'll take her down ${tooFarForBoats(world) ? "toward" : "to"} the entry, and anchor her outside the sands in ${numberWords(r.fathoms)} fathoms or thereabouts, where she'll float at low water.`, ...more };

@@ -21,13 +21,16 @@ it once after the rebase, because where both sides changed the same lines both v
 - **A constant made at the top of a module from another module's** stops any program that comes into the ring of imports by another door: `interpret.ts` could not be loaded by itself. Vitest hides it, and gives `undefined`. `captain-aloft.ts` re-exports `REACH` as `GUNSHOT` now; `test/command/loads-alone.test.ts` loads the parser alone.
 - **A boat sent to the bar** with no more said is the jolly boat with her light (`guide-words.ts`, `SENT_THERE`); `boat` in the intent is the one that he named, for the answer alone.
 - **Level 3, with the frigate's guns on us:** whatever says what to do about a struck vessel asks `frigateUpon` first (`picket-aims.ts`, `picket-words.ts`, `MerchantStruck` in `text.ts`), or it will tell him to send a boat under them.
+- **A close-hauled course on the other tack, ordered as a puff headed her** (`orderHelmRound`, `HEADED`, `src/crew/master.ts`): he took it for a course that she could not lie and left it to the helm, which luffed her up until she was in irons ("stand out to sea", the cable slipped). Within twelve degrees of close-hauled, and with way on her, he now goes about for it. The golden runs are unchanged, and so is every fight's end in level 3 at twenty seeds.
+- **Anchored outside the pilot's sands, and miles off** (`channel-lie-outside.ts`): he was asked whether the boats should do it from there, told twice that the friends' light was to be seen from there, and lost the only night waiting. `tooFarOut` (the boats' reach, or the lantern's) now has them say that it is too far, with the order that serves. That the light can be seen from a berth is given as the master's reckoning.
+- **Level 3, our ship across her stern:** looked into, and left. Under "keep her on our beam", "close her" and "lay her aboard" the master never steers for her stern: it comes under our guns when she turns inside him (ten seeds each; laying her aboard, half a second in all with the helm held there). When the captain is struck down, Mr Ashby fights her by his own judgement (`stepWounded`), and drops every order but "lay her aboard": then she is swung across her stern. Whether "lie off" should stand too is a question for the user.
+
 ## A raid's party is missed from the ship (T302, 2027-01-02)
 
 - **`src/orders/raid-hands.ts`:** `stepRaidHands` (after `stepRaid`) draws the party `raid` from the quarter bill while it is away, at quarters or not, with those who stay with the boats, and counts its losses out of her when the raid is over. The raid boat's own crew are among them: `boatsPeople` (`one-job.ts`) leaves her alone.
 - **The raid's losses are in `rulings.killed` and `wounded` from then on.** Anything that adds the ship's losses to the raid's must take `shipLosses(world)` for the ship's, or count them twice (`Raid.reckoned`).
 - **What it leaves her guns:** `gunsLeftBy`, said at the council (`Council.handsTold`, `handsWords`), once for each answer (`RaidGround.handsSaid`).
 - **Figures:** `batteries.md`. The raids by the usual plans are the same to the man; a ship that fires while forty are away fires less than half as fast. `scripts/raid-guns.ts --fight` measures it.
-- **A close-hauled course on the other tack, ordered as a puff headed her** (`orderHelmRound`, `HEADED`, `src/crew/master.ts`): he took it for a course that she could not lie and left it to the helm, which luffed her up until she was in irons ("stand out to sea", the cable slipped). Within twelve degrees of close-hauled, and with way on her, he now goes about for it. The golden runs are unchanged, and so is every fight's end in level 3 at twenty seeds.
 
 ## Plain wordings read with no key (T322, 2027-01-01)
 
@@ -1040,7 +1043,7 @@ From `docs/review/mission-2-the-week-played.md`.
 - **`hoveByOrder` is joined by `layToAt`** (`officers.ts`): the master's offer to anchor waits for `LAIN_TO`, five minutes hove to (`anchor-watch.ts`, ESTIMATE). A test that waits for it must wait longer than it did.
 - **`World.leadTurned`** (`shoal-stop.ts`): where the lead turned him from a place, and how many times within three miles. `turnedHere` is read by `noCloser` (`raid-aims.ts`): after the second time nobody advises "make for the cove", and the first lieutenant sends the boat from where she is.
 - **Hove to, `CaptainView.pointOfSail` is "hove to on the starboard tack"**; `activity` says "hove to" still, and `besides` (`src/present/lying-to.ts`) leaves it out where both are shown.
-- **Found, and not mended:** `test/deck/e2e-called.test.ts` ("the day fought out") was red on `main` before this. The fight goes another way than the test waits for: the Sentinelle runs ashore. After she is aground and left, the first lieutenant still offers to close her.
+- **Found, and not mended:** `test/deck/e2e-called.test.ts` ("the day fought out") was red on `main` before this. The fight goes another way than the test waits for: the Sentinelle runs ashore. After she is aground and left, the first lieutenant still offers to close her (mended since: `beyondGoodWork`, T276).
 
 ## "Hove to, sir" only when she is (2026-12-28)
 
@@ -1560,7 +1563,7 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   being uncharted in this fixture, was a mile and more out and she never found a berth); `patrolAtAnchor(seed, berth)` is the first form, for tests. `drawPatrolNight`: the season's wind by the week's rule with the onshore nights kept, and
   the sky; `World.overcast` cuts the starlight wherever light is read (`clarity.ts`, the captain's frame, the god view's), and only this level sets it.
   `patrol-counsel.ts`: what each berth costs, told at the start, and what is left to do after an alarm, said only from what the deck can know. `patrol-shore.ts`: the watch-house (event `shore-alarm`), the alarm dying down after 90 minutes, the friends' second hour at two.
-  **Found:** a lantern shown to the boat from the outer berth is seen by the lugger first, for she is between (the watch now says so). The boat's pickup is what undoes drawing her off. Slipping leaves her under bare poles, and "stand out to sea" sets no sail.
+  **Found:** a lantern shown to the boat from the outer berth is seen by the lugger first, for she is between (the watch now says so). The boat's pickup is what undoes drawing her off. Slipping leaves her under bare poles, and "stand out to sea" sets no sail (it gets her under way since).
   Of 24 nights "nothing, further out" lands unseen on 16, the inner on 4 (22 when the level put her there).
   Tests: `test/orders/night-sight.test.ts`, `patrol.test.ts`, `test/cli/patrol-demo.test.ts`.
   After a second newcomer (same day): the boat taken unseen is not told, the drift off her meeting place is (`boatsHome`, `shiftWarning` in `patrol-watch.ts`), advice with the boat away (`boatAwayAdvice`), `stand out to sea` ends a night that is over with no land near (`compile.ts`). Found: `coveAdvice` had been written for the hours before the light, and answered in every hour after it.
@@ -2216,7 +2219,7 @@ An agent's play of the career from the inn to Sir Edmund's letter, by the pool; 
 - **`Session.inCareer`,** set by `startLevel` for a level come to in a career (a replay knows it by the people in its header): for words about beginning again. `BEING_BUILT` (`scenarios.ts`) is taken out of a level's opening there.
 - **The last night they come** is asked of `mayComeAgain` (`surf-counsel.ts`) in `answerReminder`.
 - Tests: `test/cli/channel-career-words.test.ts`, and others beside the files they are about.
-- **Found, not mended:** on the 30th the master still steers her in from the entry, though she cannot go; at anchor short of the pool `next` never asks for the four to be sent in; `tripTakes` reckons a boat's trip to the beach, while the boats pull only to the water's edge, which comes out to them as the tide falls.
+- **Found, not mended:** on the 30th the master still steers her in from the entry, though she cannot go; at anchor short of the pool `next` never asks for the four to be sent in (both mended since); `tripTakes` reckons a boat's trip to the beach, while the boats pull only to the water's edge, which comes out to them as the tide falls.
 
 ### The coast's pilotage, the calm, the parser and the slowest tests made quicker (2026-12-25)
 
