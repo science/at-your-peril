@@ -52,6 +52,8 @@ export default defineConfig({
     // Five minutes a test: a guard against a hang rather than a measure (the longest take over a
     // minute on a loaded machine).
     testTimeout: 300_000,
+    // No test starts the whole run in the background (scripts/whole.ts), whatever it runs and however it fails.
+    env: { AYP_WHOLE: "off" },
     setupFiles: ["test/support/yield.ts", "test/support/heap-probe.ts", ...(process.env.REACH_LOG ? ["test/support/reach-probe.ts"] : [])],
   },
 });
