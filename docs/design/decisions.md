@@ -12,6 +12,11 @@ settled questions.
 - **The captain struck down: the first lieutenant fights her by his own judgement,** whether the captain had ordered him to lie off or to close. It stays as it was. An order to lay her aboard already given still stands.
 - **The council's sketches go in** ("All good, put them in"), on a scrap drawn after a torn sheet that the user gave. That sheet is a stock photograph and stays out of the repository.
 - **Pages are designed for 1920 by 1080 and larger,** "for now". A page whose picture has no room there is made two: the picture with its first paragraph, and then the rest.
+## 2027-01-02: in level 3 her captain may board us (the user, having seen the figures)
+
+- **"Yes, put it in."** The French captain's own order to lay us aboard is no longer taken from him by the rule for a beaten sloop (`stepPress`, `press.ts`). It was a fault, and not a choice. The fight joined to mission 1 goes by the same line.
+- **What the user saw.** He is fast to us in 8 fights of 128, and carried us in none. No plan's cost moves by more than chance would move it (`level-3-the-fight.md`, "When her captain's own order to board stands").
+- **Left till the user has played it:** he sets only plain sail when he means to board.
 
 ## 2027-01-01: the two corrections to the gunnery go in (the user, having seen the figures)
 

@@ -5,11 +5,13 @@ import { norm180 } from "../../src/core/angles.ts";
 import { bearingTo, rangeTo } from "../../src/core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { captainOf } from "../../src/orders/captain.ts";
+import { seenAt } from "../../src/orders/boarding-mind.ts";
 import { forceWords } from "../../src/orders/force.ts";
 import { lightNow } from "../../src/orders/clarity.ts";
 import { knownOf } from "../../src/orders/known.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { hoistsFlying, hoistsOf } from "../../src/orders/signals.ts";
+import { billFor } from "../../src/crew/quarter-bill.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { setGunTarget } from "../../src/orders/firing.ts";
@@ -51,6 +53,29 @@ describe("her guns, once she is ours", () => {
     run(w, 300); expect(v.guns!.lastFired).toBeLessThan(t); expect(v.quarters).toBeNull();
     // Nor is she spoken of by the flag that was last read over her.
     expect(forceWords(w, ours(w), v)).toMatch(/, our colours over hers\./); expect(forceWords(w, ours(w), v)).not.toMatch(/French/);
+  });
+});
+
+describe("her captain, when he would sooner have us by boarding", () => {
+  // The escorts' rule for a beaten sloop (press.ts) took the order from him the step after he gave it, and no French captain of a level with a convoy could come aboard of us (2027-01-02).
+  const shotAbout = () => {
+    const w = level({ bearing: 90, nm: 0.06 }), v = w.ships[1]!, c = captainOf(v)!;
+    for (const x of [ours(w), v]) { beatToQuarters(w, x); x.quarters!.readyAt = w.t; }
+    c.temperament = "eager"; run(w, 300, () => seenAt(w, v, ours(w)) !== null); run(w, 11); c.mind!.eye = 1;
+    Object.assign(v.ship, { x: ours(w).ship.x + 150, y: ours(w).ship.y });
+    // Who fell before he first looked he does not know.
+    const r = rulingsOf(ours(w)); for (const g of billFor(ours(w).cls).groups.slice(0, 4)) r.out[g.id] = Math.floor(g.men / 2);
+    return { w, v, c };
+  };
+  it("it is his own judgement, and his order stands till he thinks better of it", () => {
+    const { w, v, c } = shotAbout(), es = run(w, 120, () => c.mind!.comes !== undefined);
+    expect(es.some((e) => e.data?.what === "means-to-board")).toBe(true);
+    let without = 0; run(w, 60, () => { if (c.mind!.comes !== undefined && !c.boarding) without++; return !captainOf(v); });
+    expect(without).toBe(0); expect(v.crew.task?.kind).toBe("alongside");
+  });
+  it("an order to board that is not his own is still taken from him while we are not beaten", () => {
+    const { w, c } = shotAbout(); delete c.mind; c.boarding = true; run(w, 11);
+    expect(c.boarding).toBeUndefined();
   });
 });
 

@@ -1512,6 +1512,7 @@ Fight her with the guns first, and board her when Mr Ashby says she is ready for
   fire as they bear         and "load with grape" inside a cable and a half
   board her on the quarter  when he thinks we could board her now. Ask him at any time
 Run straight in, while she is whole, and you may have her too, for about half as many men again.
+She may come to board you instead. Mr Ashby says so: "load with grape", and "repel boarders".
 More of boarding: help hand-to-hand.
 She is making signals, and the longer you are about it the likelier that somebody comes.
 When she strikes she is not yours till you have people in her. If the ships are fast together they

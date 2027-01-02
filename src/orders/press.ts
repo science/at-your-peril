@@ -87,7 +87,8 @@ export function stepPress(w: World): GameEvent[] {
   const boarder = beaten ? able.sort((a, b) => rangeTo(us.ship, a.ship) - rangeTo(us.ship, b.ship))[0] : undefined;
   for (const cv of c.vessels) {
     const ship = w.ships.find((x) => x.id === cv.id), captain = captainOf(ship);
-    if (captain && ship !== boarder) { delete captain.boarding; delete cv.mustered; }
+    // What he has made up his own mind to in an open-sea fight is his to give up, and not this rule's (laying-on.ts): it is for a sloop that is beaten.
+    if (captain && ship !== boarder && !(w.handToHand?.open && w.handToHand.enemy === cv.id && captain.mind?.comes !== undefined)) { delete captain.boarding; delete cv.mustered; }
   }
   if (boarder) {
     const cap = captainOf(boarder)!;

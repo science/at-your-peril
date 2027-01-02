@@ -127,6 +127,15 @@ Her captain was made by the same rule in both, and our fifty soldiers were place
 
 So the order of the three stands. All of them cost more than they did. **Straight in now costs about half as many men again, and no longer twice as many,** and it is no quicker.
 
+**When her captain's own order to board stands** (2027-01-02, by the user's word; `docs/review/level-3-her-captain-boards.md`). He had always judged for himself whether to board us, and the rule for a beaten sloop took the order from him at its next step. So in this level he never came. Now it is his to give up. Thirty-two mornings in which she was brought to action were fought four ways, before and after. The averages:
+
+- **Lying off with the guns:** won 30, then 31. Our killed and wounded 29, then 28. The *Pelican* taken in 5, then 5.
+- **Guns first, and in when Mr Ashby says:** won 32, then 30. 29 men, then 33. The *Pelican* taken in 6, then 9.
+- **Straight in:** won 31, then 31. 44 men, then 44. The *Pelican* taken in 8, then 9.
+- **No more orders once he has opened fire:** won 13, then 14. 41 men, then 40. The *Pelican* taken in 7, then 6.
+
+He means to board in 50 fights of the 128, and is fast to us in 8. He carried us in none. No plan moved by more than chance would move it. Straight in is still the dear way. Guns first and then in, which waits where he can reach us, was as good as lying off and may now be a little dearer: 5 men more, give or take 4. **Left as it is, till the user has played it:** he sets only plain sail when he means to board, and so seldom comes up with a ship that runs on.
+
 **A doubt under all of it,** looked into the same day, and since mended: `docs/review/shot-through-the-side.md`. Most 32-pound carronade balls fired within a cable stick in our side in the game, where most 8-pound balls go through. That was put down here to the thickness of our side. It is mostly something else: three in four of those that stuck had skipped off the water first, and the game takes four tenths of a ball's speed at each skip. Of the balls that came straight, four in five went through. The side is too thick as well, and a ball strikes as many men whatever its weight, for which there is no source. The review has what the record gives. Both plans were fought again there with all three changed: running in cost 42 men and lying off 24, so the order stands.
 
 **Sailing off with her.** After the twenty fights lying off, the script's captain got clear with the prize in 13; after the twenty running in, in 9. The *Pelican* was herself taken in 3 and in 8, every time with the frigate come up by then. Once the frigate took the prize back. What a player would do may be better or worse.
