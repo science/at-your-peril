@@ -188,6 +188,7 @@ say it, and you will be told once what we call it.) "Come down" brings you back 
 
 - **From the deck** you see what the land lets you. Off Bréhat the island hides the road, and a vessel there is two masts over the land.
 - **Go aloft.** The lookout says what he can see, by its shape: the battery, some men on the shore, masts in the road. What they are is for your own glass.
+- **What the land hides, you are not told.** With only her masts showing, the glass gives you her masts and how she may be rigged, and nothing of her hull or her guns. She may open from behind the land as the ship drifts, and the lookout says so. Off Bréhat the rising tide is the time to look.
 - **Hold the glass upon a thing** until it is made out, or say `study the battery`, `study masts`. It is named from then on. Asked for a second time, or with Alt+B on the page, its bearing is measured.
 - **Come down** when you have seen enough. The first lieutenant asks whether he shall make sail. At your yes the look is over, and its last page is what you made out, and what you saw and did not put the glass to.
 - **The tide sets her along** while you are up there. The pilot hails you if it is setting her on a shoal; "fill and stand off", or yes to him. A thing may open from behind the land as she goes, and another be shut in.
