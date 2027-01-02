@@ -39,7 +39,7 @@ describe("the journal", () => {
       ["flibber the jib", "not-understood", null],
       ["status", "command", null],
     ]);
-    expect(rows[1]!.out).toEqual(["Officer of the watch: I don't understand, sir. (help lists the orders)"]);
+    expect(rows[1]!.out).toEqual(["Officer of the watch: I don't understand, sir. (help sails has the words for it; help lists everything.)"]);
     expect(rows[0]).toMatchObject({ scenario: "test", seed: 1, t: 0, wall: "2026-12-04T09:00:05.000Z" });
   });
 
