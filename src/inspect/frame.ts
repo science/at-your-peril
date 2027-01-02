@@ -49,6 +49,7 @@ import { toDeg } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { distanceWords } from "../core/distance.ts";
+import { fleetKnown, fleetShips, type FleetKnown, type FleetShip } from "../orders/picket-fleet.ts";
 import { herBoatsSeen, type HerBoatSeen } from "../orders/her-boat.ts";
 import { desiredHeading, type HelmOrder } from "../crew/helmsman.ts";
 import { workInHand } from "../crew/sail-handling.ts";
@@ -135,6 +136,8 @@ export interface Frame {
   ships: ShipFrame[];
   /** A struck vessel's own boat hailed for, coming across and back (T168): not a vessel of the world, so not in `ships`. */
   herBoats?: HerBoatSeen[];
+  /** A fleet that no engine sails (picket-fleet.ts, T324): each ship of it, and the most that the captain has been told of it. */
+  fleet?: { ships: FleetShip[]; known: FleetKnown | null };
   /** Buoys, mark boats and other things in the sea (added 2026-12-03; absent in older recordings). */
   objects: ObjectFrame[];
   /** The sea trial being sailed, resolved to positions (added 2026-12-03; null outside a trial, absent in older recordings). */
@@ -984,6 +987,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     chart: { origin: { ...world.origin } },
     ships: world.ships.map((v) => { const k = world.ships[0]!.known?.list[v.id], tag = k ? tagShown(k) : null; const f = shipFrame(world, v); return tag ? { ...f, tag } : f; }),
     ...(herBoatsSeen(world).length ? { herBoats: herBoatsSeen(world) } : {}),
+    ...(world.picket?.fleet ? { fleet: { ships: fleetShips(world), known: fleetKnown(world) } } : {}),
     objects: world.objects.map((o) => ({
       id: o.id, name: o.name, kind: o.kind, pose: { x: o.x, y: o.y, heading: o.heading },
       footprint: { ...o.footprint }, height: o.height, touching: !!world.contacts.touching[o.id],

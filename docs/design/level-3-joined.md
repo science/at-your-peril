@@ -4,7 +4,7 @@
 
 ## What the player does
 
-1. **The morning,** from five past seven, as `picket` has it. New in it: the fleet is hailed from the masthead while he fights.
+1. **The morning,** from five past seven, as `picket` has it.
 2. **The day is over,** on paper, as before. Under it there is now a button, *Go on*, where there is a road to go on by.
 3. **Mr Hext's slate,** one page: seven of the line, steering west.
 4. **The chart book,** an hour after the fight ended and where it ended, with the ship as the fight left her. From here it is the road home, to the letters and the newspaper.
@@ -16,14 +16,9 @@
 - **By goes on too, if the fleet had been hailed.** He had fought her, she got clear, and he had seen seven of the line. To end there would tell him in a newspaper what he already knew. Let by without a fight, he has seen nobody, and it ends as it did.
 - **Taken** ends as it did.
 
-## The fleet hailed in the fight
+## The fleet
 
-The user, on 2026-12-31: "the first of the fleet is hailed from the masthead in the fight". As the fight was first built only the frigate was ever seen, while every letter on the road home rests on ships of the line having been counted.
-
-- **A quarter of an hour after she is first brought to action,** if the frigate has her signal by then, the lookout hails more sail to the southward.
-- **Ten minutes later** Mr Hext, at the masthead with a glass, calls that they are ships of the line, three masts and two decks, that he can count seven, and that they are standing to the westward. The master says what that is in time: they are far to leeward, and would be most of the day beating up. He advises nothing.
-- **Why those times.** Of twenty fights half were settled within thirty-five minutes at the guns, and within twenty-seven by boarding. After any of them some twenty-five minutes more go by before the day is over with the prize. So a captain who goes on has nearly always heard both while he was on deck. If not, the hail is on the page of the slate.
-- **It is words alone.** No ship is added, no dice are drawn and nothing moves (a test holds it). They are not drawn on the page, and a question to the masthead does not find them.
+Until 2027-01-02 it was hailed by the clock, a quarter of an hour into the fight. It is a place now, and has to be run down to (`level-3-the-fight.md`, "The fleet, and running down to it"). From where most fights are fought nothing of it is seen.
 
 ## What one half hands to the other
 

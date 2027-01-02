@@ -6,6 +6,7 @@ import { bearingTo, rangeTo } from "../../src/core/relative.ts";
 import { KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { fleetKnown, fleetShips, makesOut } from "../../src/orders/picket-fleet.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { picketReport, picketWords } from "../../src/present/picket-words.ts";
 
@@ -75,5 +76,12 @@ describe("too near it", () => {
     const w = level(3.6); run(w, 300); const near = at(w, 2.8); expect(near.filter((e) => e.data!.what === "fleet-near")).toHaveLength(1); expect(picketWords(near.find((e) => e.data!.what === "fleet-near")!.data!, w)).toMatch(/three miles/); expect(w.picket!.watch!.over).toBeUndefined();
     expect(at(w, 2.5).filter((e) => e.data!.what === "fleet-near")).toHaveLength(0);
     at(w, 1); expect(w.picket!.watch!.over).toMatchObject({ how: "taken", fleet: true }); expect(picketReport(w)[0]).toMatch(/seventy-four/);
+  });
+});
+
+describe("the god view", () => {
+  it("has every ship of it where it is, and what the captain has been told", () => {
+    const w = level(12), f = snapshot(w).fleet!; expect(f.ships.map((s) => s.id)).toEqual(fleetShips(w).map((s) => s.id)); expect(f.known).toBeNull(); expect(snapshot(level(12, 0)).ships).toHaveLength(3);
+    w.picket!.fleet!.told.ships = 1; expect(snapshot(w).fleet!.known).toBe("ships");
   });
 });

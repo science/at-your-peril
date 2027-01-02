@@ -267,6 +267,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.night !== false) drawLanterns(s, c, frame);
   if (L.night !== false && frame.nightSignals) drawNightSignals(s, c, frame.nightSignals);
   drawHerBoats(s, c, frame);
+  if (frame.fleet) drawFleet(s, c, frame.fleet);
   if (L.batteries !== false) drawBatteries(s, c, frame);
   if (L.course) drawPlaces(s, c, d.places ?? []);
   if (L.night !== false) for (const v of frame.ships) if (v.lit) { const p = worldToScreen(c, v.pose); s.overlay.circle(p.x, p.y, 3).fill(0xffd36a); }
@@ -481,6 +482,15 @@ function drawHerBoats(s: Scene, c: Camera, frame: Frame): void {
       .lineTo(p.x - fx * len * 0.6 - sx * half, p.y - fy * len * 0.6 - sy * half).closePath().fill(COLORS.hullEdge);
     label(s, herBoatText(b), p.x + 10, p.y - 6, COLORS.hullEdge, 10);
   }
+}
+
+/** A fleet that no engine sails (T324): each ship of it along her heading, and over the leader what the captain has been told. */
+function drawFleet(s: Scene, c: Camera, f: NonNullable<Frame["fleet"]>): void {
+  f.ships.forEach((x, i) => {
+    const h = (x.heading * Math.PI) / 180, long = Math.max(5 / c.scale, x.line ? 27 : 19), on = (k: number) => worldToScreen(c, { x: x.x + k * long * Math.sin(h), y: x.y + k * long * Math.cos(h) }), a = on(1), b = on(-1);
+    s.overlay.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: x.line ? 4 : 2, color: COLORS.hullEdge });
+    if (!i) label(s, `her fleet (${f.known === null ? "not seen" : f.known === "sails" ? "told: sails" : f.known === "ships" ? "told: large ships" : "told: of the line, counted"})`, a.x + 10, a.y - 8, COLORS.hullEdge, 11);
+  });
 }
 
 /** The false lights: each ship's signal of the last minute as one mark and its words, fading as it ages; and our casks. */
