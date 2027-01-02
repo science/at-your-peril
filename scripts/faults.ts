@@ -64,10 +64,12 @@ const first = (summary: string) => { const s = summary.split(/(?<=[.:;])\s/)[0]!
 export const patience = (began: number, now: number): number => Math.max(0, Math.round((began + PATIENCE - now) / 1000));
 /**
  * What to say when no whole run has ended for over a day: main then moves on the quick tests alone, and nobody would know. `landed`:
- * when the first landing that the last run did not have reached main; with none there is nothing to run.
+ * when the first landing that the last run did not have reached main; with none there is nothing to run. Or the last was red and named
+ * no test file (the types, a crash), which makes no fault to be mended.
  */
 export function late(events: readonly Event[], landed: number | undefined, now: number): string | null {
   const last = runsOf(events).filter((r) => !r.part).at(-1), from = last ? landed && Math.max(last.time, landed) : events[0]?.time;
+  if (last && !last.ok && !last.failing.length) return `The last whole run, at ${last.commit.slice(0, 9)}, was red and named no test file: read why in ${last.log}`;
   return !from || now - from <= DAY ? null : `No whole run has ended for ${ago(now - (last?.time ?? from))}, and faults in the slow tests are not being found: ./scripts/test.sh whole --status says where it stands.`;
 }
 

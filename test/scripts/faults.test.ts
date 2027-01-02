@@ -70,6 +70,11 @@ describe("when whole runs stop ending", () => {
     expect(late([{ kind: "began", commit: "c", time: T0 }, { kind: "stopped", commit: "c", time: T0 + H }], undefined, T0 + 26 * H)).toMatch(LATE);
     expect(late([], undefined, T0)).toBeNull();
   });
+  it("says so when the last was red and named no test file, which makes no fault that anyone would mend", () => {
+    const red: Event = { kind: "run", commit: "c1234567890", began: T0, time: T0, ok: false, failing: [], log: "/the/log" };
+    expect(late([red], undefined, T0 + H)).toMatch(/c12345678 was red and named no test file.*\/the\/log/);
+    expect(late([red, old], undefined, T0 + H)).toBeNull();
+  });
   it("gives way for four hours in all, and then for no longer", () => {
     expect(patience(T0, T0 + H)).toBe(3 * 3600);
     expect(patience(T0, T0 + 5 * H)).toBe(0);
