@@ -39,6 +39,9 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
       if (line && (line !== last || Date.now() - since > 12000)) {
         last = line; since = Date.now();
         if (pictures) await shot(`${pictures}-${String(++n).padStart(2, "0")}`);
+        // The words to be pressed are in sight, however long the slate above them; but on a first page, which has the whole story on it, he reads down to them (T315).
+        const below = await page.evaluate(() => { const b = document.querySelector("#book .line"), p = document.querySelector("#book .page"); return b && p && !p.querySelector(".opening") ? b.getBoundingClientRect().bottom - p.getBoundingClientRect().bottom : 0; });
+        expect(below, `"${line}" is in sight in the book`).toBeLessThanOrEqual(1);
         await page.click("#book .line");
         if (line.startsWith("Take up")) { await onTheRule(pictures); return false; }
         expect(await page.evaluate(() => (document.querySelector("#cmd-input") as HTMLInputElement).value)).toBe(line);

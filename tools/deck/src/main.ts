@@ -484,7 +484,7 @@ function placeBook(f: PovFrame): void {
   el.classList.toggle("at-chart", below);
   // Not from under his hand: the slate grows and shrinks as she sails, and the button he was about to press went with it.
   if (!below && el.style.top && performance.now() < bookHeldTo) return;
-  if (el.style.top !== top) { el.style.top = top; el.style.setProperty("--book-top", top || "50vh"); }
+  if (el.style.top !== top) { el.style.top = top; el.style.setProperty("--book-top", top || "50vh"); book.fit(); }
 }
 /** The level has just begun, and his orders are still to be laid before him (P1). */
 let ordersDue = false;

@@ -51,6 +51,20 @@ export class Book {
     tab.append(el("b", "By the book"), el("span", this.open ? f.title : f.todo));
     tab.onclick = () => { this.turn(); this.ways.back(); };
     this.box.replaceChildren(tab, ...(this.open ? [this.page(f)] : []));
+    this.fit();
+  }
+  /**
+   * In a fight the slate is long and leaves the book little room, and the words to be pressed were below the edge of it (T315). Short of room it leaves out the aims that
+   * are not in hand, and then the one that is. If there is still more than it can show, its lower edge is shaded.
+   */
+  fit(): void {
+    const page = this.box.querySelector<HTMLElement>(".page"), classes = this.box.classList;
+    classes.remove("short", "shorter", "runs-on");
+    if (!page) return;
+    const over = () => page.scrollHeight > page.clientHeight + 1, hidden = () => { const b = page.querySelector(".line"); return !!b && b.getBoundingClientRect().bottom > page.getBoundingClientRect().bottom; };
+    if (over()) classes.add("short");
+    if (hidden()) classes.add("shorter");
+    classes.toggle("runs-on", over());
   }
 
   private page(f: BookFrame): HTMLElement {

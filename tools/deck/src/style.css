@@ -302,6 +302,8 @@ body.ashore > :not(#paper, #log, #cmd, #keys) { display: none; }
 #book li::before { content: "○"; position: absolute; left: 1px; }
 #book li.now { color: var(--ink); } #book li.now::before { content: "☞"; left: -1px; }
 #book li.done { color: #7b705a; } #book li.done::before { content: "✓"; color: #3f5c36; }
+#book.short li:not(.now), #book.shorter ul { display: none; }
+#book.runs-on .page { box-shadow: inset 0 -16px 12px -10px rgba(90, 66, 24, 0.5); }
 #book .amiss { padding-left: 9px; border-left: 2px solid #a03a26; color: #7a2817; }
 #book .how, #book .more { font-size: 13px; color: #5a4f3a; } #book .more { font-style: italic; }
 #book .page button { font: inherit; font-size: 13px; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; padding: 2px 9px; cursor: pointer; }

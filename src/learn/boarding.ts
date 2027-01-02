@@ -160,12 +160,15 @@ function aboard(e: Eye): Page {
   // He has been struck down, and is below: the first lieutenant fights her, and does what he would have advised.
   if (e.w.wounded) return watch(e, "You are hurt, and have been carried down to the surgeon. Mr Ashby has the ship, and goes on with it as he would have advised you.");
   if (overThere(b.fight)) {
+    const atTheLines = e.w.holds?.work.some((x) => x.by === me(e.w).id && x.what !== "cut");
+    if (c === "lash" && atTheLines) return watch(e, "Your people are across. The boatswain's mates have lines over to her again and are making them fast, for if the ships part now your people are left in her.");
     if (c === "lash" || (c === "back-up" && bandState(b, "second") !== "coming")) return page(WHY[c]!, his, "To call them off instead, say “recall the boarders”: they come back with their hurt if they are not hard pressed. “How does Mr Lisle do?” will tell you how it goes over there.");
     return watch(e, "Your people are on her deck, and you can do nothing for them but see that the ships stay fast. Ask “how does Mr Lisle do?” if you want news of them. They will have her, or come back.", "If they are driven back, give her more grape and send them again. “Recall the boarders” brings them away in order.");
   }
   if (c === "apart") return watch(e, "The lines have gone, and there is water between you. The master will see what he can do.");
   const goes = b.fight.parties.find((p) => p.side === "ours" && p.crossing && !p.gone);
   if (goes) return watch(e, `They are going over her rail${goes.leader?.up ? `, ${goes.leader.name} first` : ""}.`);
+  if (first === "over") return watch(e, "They have gone up to her rail with their cutlasses, and will be over it as soon as there is somewhere to cross.");
   if (c === "go" && first !== "stations" && first !== "coming") return page("She is held, and her rail is thin. Send them over.", "boarders away", "The hooks and the lashings will not last for ever in this swell, and she gets no weaker while you wait.");
   if (first === "stations") return page("She is fast: the two ships are hooked together, and go where the wind takes the pair of them. Neither of you can leave until somebody cuts the lines. Have the boarders up from the guns.", "stand by to board");
   if (first === "coming") return watch(e, "She is fast: the two ships are hooked together, and neither can leave until somebody cuts the lines. The boarders are coming up from the guns.");
@@ -181,7 +184,7 @@ function aboard(e: Eye): Page {
 export const BOARDING: Lesson = {
   id: "boarding", seek: BRIG, title: "Boarding her", about: "An enemy beaten half down, and how to take the rest of her.",
   opening: [
-    "The Fauvette, a privateer brig of Saint-Malo, took two colliers off the Start on Tuesday, and at daybreak you came upon her in the haze and alone. You have been half an hour at it since, a hundred yards apart. Both her topmasts are over the side, and a shot has carried away her wheel, and the man who was at it.",
+    "The Fauvette, a privateer brig of Saint-Malo, took two colliers off the Start on Tuesday. You came upon her at daybreak, and have been half an hour at it since, a hundred yards apart. Both her topmasts are over the side, and a shot has carried away her wheel, and the man who was at it.",
     "You have two killed and four hurt. The dockyard fitted your carronades in February and was paid for it, and seven of the nine guns on this side have torn their bolts out of the ship with their own firing and are lying about the deck. Two guns will be all day in beating her. You have a hundred and ten men, though, and a boatswain who knows how to throw a grapnel.",
   ],
   create: boardingSea,

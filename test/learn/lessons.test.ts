@@ -259,6 +259,21 @@ describe("boarding her: a privateer half beaten, in the mechanics of every open 
     expect(all).not.toMatch(/The level is over|Quit to leave/);
     expect(s.readings.at(-1)!.buttons!.map((b) => b.line)).toEqual(["take command", "sail on", "another lesson"]);
   });
+  it("it does not ask twice for what is being done: the boarders sent, or the lines that are to hold her", () => {
+    for (const seed of [1, 2, 4]) {
+      const s = lesson("boarding", seed), w = s.clock.world, twice: string[] = [];
+      for (let i = 0; i < 400 && !s.learn!.over; i++) {
+        const p = page(s), line = p.line;
+        if (line) {
+          execute(s, line);
+          const b = fight(s), again = page(s).line, busy = w.holds?.work.some((x) => x.by === ours(w).id && x.what !== "cut");
+          if (again === line && (line === "boarders away" ? b.guns === undefined && bandState(b, "first") === "over" : line === "keep her fast" && busy)) twice.push(`${Math.round(w.t)} s: ${line}`);
+        }
+        for (let k = 0; k < 4 && !s.clock.paused; k++) tick(s, 1);
+      }
+      expect(twice, `seed ${seed}`).toEqual([]);
+    }
+  });
   it("she strikes to the guns before he has touched her: he is told that it was not needed, and may do it again", () => {
     const s = lesson("boarding", 1), her = s.clock.world.ships.find((v) => v.id === "fauvette")!;
     her.rulings!.told = [{ t: 0, items: [{ what: "men", by: "first-lieutenant", after: 0, men: 90 }] }];
