@@ -22,7 +22,7 @@
  * Every mark is the ship's belief: positions by the master's reckoning, never the truth.
  */
 import * as Maths from "../core/maths.ts";
-import { onDeck } from "./cabin.ts";
+import { seesOut, upTheShrouds } from "./cabin.ts";
 import { CABLE } from "../core/units.ts";
 import { doubtOf, fixHer, GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -183,7 +183,7 @@ export function keepChart(world: World, events: GameEvent[], dt: number): void {
     const me = ours(world), at = reckonedOf(world), was = { x: at.x - Number(e.data.dx), y: at.y - Number(e.data.dy) };
     add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "lead", kind: "position", x: at.x, y: at.y, fixed: e.type === "ReckonedByLead" && !e.data.nearest, ...movedFrom(was, at), ...doubted(world) });
   }
-  if (onDeck(world)) return;
+  if (seesOut(world) || upTheShrouds(world) > 0) return;
   const book = ours(world).known?.list ?? {};
   for (const e of events) {
     if (!SENT_BELOW.has(e.type)) continue;

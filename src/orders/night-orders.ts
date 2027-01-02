@@ -12,7 +12,7 @@
 import { beaufortForce } from "../weather/beaufort.ts";
 import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
-import { onDeck, stationOf } from "./cabin.ts";
+import { seesOut, stationOf } from "./cabin.ts";
 import type { GameEvent } from "./types.ts";
 import type { World } from "./world.ts";
 
@@ -45,7 +45,7 @@ export function nightOrdersOf(world: World): NightOrders {
  */
 export function callTheCaptain(world: World, events: GameEvent[]): GameEvent[] {
   const c = stationOf(world);
-  if (onDeck(world) || (c.moving && c.moving.to === "deck")) return [];
+  if (seesOut(world) || (c.moving && c.moving.to !== "below")) return [];
   const orders = nightOrdersOf(world);
   // When he left the deck: the cabin keeps the wind and the log as they were then.
   const went = c.wind?.t ?? c.log?.t ?? 0;

@@ -5,7 +5,7 @@
  * Drawing only: pure, as `dwellStep` is for the crew.
  */
 import { describe, expect, it } from "vitest";
-import { BACK_S, FADED, GLASS_SAILS, REST_S, fadeStep, seeThroughHole, wantsFade } from "../../tools/deck/src/sail-fade.ts";
+import { ALOFT_SAILS, BACK_S, FADED, GLASS_SAILS, REST_S, fadeStep, seeThroughHole, wantsFade } from "../../tools/deck/src/sail-fade.ts";
 
 describe("our sails seen through", () => {
   it("wants the fade only when the gaze has rested a second on sails, looking at the sea or the horizon", () => {
@@ -42,5 +42,14 @@ describe("our sails seen through", () => {
     // Nine degrees either side of the gaze, on a 60-degree picture 800 high.
     expect(full.r).toBeCloseTo((Math.tan((9 * Math.PI) / 180) / Math.tan((30 * Math.PI) / 180)) * 400, 3);
     expect(seeThroughHole({ glass: false, amount: 0.5, fov: 60, width: 1000, height: 800, dpr: 1 })!.opacity).toBeCloseTo(0.7);
+  });
+
+  it("at the crosstrees thins every sail of ours in the picture, whatever his gaze does, and more in the glass (T312)", () => {
+    const p = { glass: false, amount: 0, fov: 50, width: 1000, height: 600, dpr: 1 };
+    const h = seeThroughHole({ ...p, aloft: 1 })!;
+    expect(h.r).toBeGreaterThan(Math.hypot(500, 300) * 1.09);
+    expect(h.opacity).toBeCloseTo(ALOFT_SAILS, 9);
+    expect(seeThroughHole({ ...p, aloft: 0.5 })!.opacity).toBeCloseTo(1 - 0.5 * (1 - ALOFT_SAILS), 9);
+    expect(seeThroughHole({ ...p, glass: true, aloft: 1 })!.opacity).toBeLessThan(GLASS_SAILS);
   });
 });

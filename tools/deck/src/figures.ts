@@ -89,6 +89,8 @@ export interface CrewState {
   /** How long his gaze has rested there (s). */
   held: number;
   onDeck: boolean;
+  /** A man whose place the captain has taken, and who is not drawn in front of his eye: the lookout at the main crosstrees (T312). */
+  beside?: string;
   /** Men brought off a beach and aboard now (T252). Absent: none. */
   brought?: number;
   /** The guns whose crews are at work on them now, by id (T142): they stand to them. Absent: none. */
@@ -196,6 +198,7 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
           i++;
           continue;
         }
+        batch!.setVisibleAt(m.at, m.post.id !== s.beside);
         const { z, turned, moving } = stepMan(shape, m, s);
         const bob = moving ? 0.04 * Math.abs(Math.sin(s.time * 7 + i)) : 0;
         euler.set(0.025 * Math.sin(s.time * 0.6 + i * 1.7), -turned, 0.02 * Math.sin(s.time * 0.45 + i), "YXZ");

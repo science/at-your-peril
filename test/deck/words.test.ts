@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertParts, clockLine, compassPoint, ladderOrder, ladderRefusal, ladderWords, markName, mastheadMark, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
+import { alertParts, clockLine, compassPoint, aloftOrder, inShrouds, ladderOrder, ladderRefusal, ladderWords, markName, mastheadMark, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { alertLine, byUrgency, type Alert } from "../../src/present/alerts.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
@@ -137,6 +137,20 @@ describe("F6, the ladder (the user, 2026-12-17)", () => {
     expect(ladderWords({ at: "deck", to: "below", arrives: 100 }, 100.2)).toBe("Walking from the deck to your cabin... 0");
     expect(ladderWords({ at: "deck", to: null }, 100)).toBeNull();
     expect(ladderWords(undefined, 100)).toBeNull();
+  });
+
+  it("counts his climb to the crosstrees and down, and F7 takes him the other way (T312)", () => {
+    expect(ladderWords({ at: "deck", to: "aloft", arrives: 220, up: 0.1 }, 100)).toBe("Climbing the shrouds to the crosstrees... 120");
+    expect(ladderWords({ at: "aloft", to: "deck", arrives: 220, up: 0.9 }, 100)).toBe("Coming down from aloft... 120");
+    expect([undefined, { at: "deck", to: null }, { at: "deck", to: "aloft" }, { at: "aloft", to: null }, { at: "aloft", to: "deck" }].map((c) => aloftOrder(c as never))).toEqual(["go aloft", "go aloft", "come down from aloft", "come down from aloft", "go aloft"]);
+    expect(ladderOrder({ at: "aloft", to: null })).toBe("go on deck");
+    expect(ladderRefusal(["(The clock is stopped, and the climb takes time: resume first, then go aloft.)"])).toMatch(/^The clock/);
+  });
+
+  it("has him in the shrouds, and not on the ladder, only when he is above the deck or going up from it", () => {
+    const at = (c: object) => inShrouds(c as never);
+    expect([at({ at: "deck", to: "aloft" }), at({ at: "aloft", to: "deck", up: 0.4 }), at({ at: "aloft", to: "below", up: 0.4 })]).toEqual([true, true, true]);
+    expect([at({ at: "aloft", to: null, up: 1 }), at({ at: "below", to: "aloft" }), at({ at: "aloft", to: "below" }), at({ at: "deck", to: "below" }), at({ at: "deck", to: null })]).toEqual([false, false, false, false, false]);
   });
 });
 

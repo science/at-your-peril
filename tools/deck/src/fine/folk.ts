@@ -204,6 +204,7 @@ export class Folk implements Crew {
     for (const m of this.men) {
       // A lookout whose mast is shot away is not up there.
       if (this.lost.length && !stands(this.shape, this.lost, [m.post.x, m.post.y, m.post.z])) continue;
+      if (m.post.id === s.beside) continue;
       const seat = this.seated?.[m.row]; if (seat) { m.x = seat.x; m.y = seat.y; }
       const { z, turned, moving, working } = seat ? { z: seat.z, turned: (seat.facing * Math.PI) / 180, moving: seat.stands === "walks", working: false } : stepMan(this.shape, m, s), gone = Math.hypot(m.x - m.was.x, m.y - m.was.y); m.was.x = m.x; m.was.y = m.y;
       // He turns as a man does, and not in an instant; his paces go with the ground he covers.

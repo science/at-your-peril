@@ -2,6 +2,7 @@
  * What the parser may refer to: the sail plans the ship's class has, and the marks the captain
  * can see. Built from the captain's perceived situation, never from the truth.
  */
+import { stationOf, upTheShrouds } from "../orders/cabin.ts";
 import { refusedAll } from "../orders/kergoat-leave.ts";
 import * as Maths from "../core/maths.ts";
 import { manyBerths } from "../orders/berths.ts";
@@ -72,6 +73,8 @@ export interface ParseContext {
   lieOff?: "larboard" | "starboard";
   /** In the pilot's channel with the passengers landed: her way is out, and "follow the jolly boat" is no order to stand in. */
   outward?: true;
+  /** The captain is at the crosstrees, or on his way: "come down" is his own coming down (T312). */
+  aloft?: true;
   /** Moved by her sweeps alone (T271): "turn her around" and "stop her" are orders to the men at them. */
   rowed?: true;
   presets: string[];
@@ -214,6 +217,7 @@ export function contextFor(world: World): ParseContext {
   if (world.channel && (!guide || guide.stage === "alongside") && Object.values(world.officers.memory).some((r) => r.kind === "jolly-offered")) ctx.guideRefused = true;
   if (world.service?.water) ctx.boatChannel = true;
   if (underSweeps(ours(world))) ctx.rowed = true;
+  if (stationOf(world).at === "aloft" || upTheShrouds(world) > 0) ctx.aloft = true;
   if (world.raidDue || (world.raid && world.raid.stage !== "over")) ctx.raid = "ashore";
   else if (mayLeaveRaid(world)) ctx.raid = "ahead";
   if (world.cliff || world.patrol) ctx.boatLights = true;

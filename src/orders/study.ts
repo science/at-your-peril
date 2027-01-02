@@ -16,7 +16,7 @@ import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
-import { onDeck } from "./cabin.ts";
+import { postOf, seesOut } from "./cabin.ts";
 import { clarity, vesselTarget } from "./clarity.ts";
 import { isOurBoat } from "./boats.ts";
 import { DETAIL_RANGE, herHarm, type HarmSeen } from "./seen.ts";
@@ -104,11 +104,11 @@ function inAction(her: Vessel): boolean {
  */
 export function studyHer(world: World, id: string, opts: { steady?: boolean; harm?: boolean } = {}): StudyResult {
   const us = ours(world);
-  if (!onDeck(world)) return { ok: false, why: "below" };
+  if (!seesOut(world)) return { ok: false, why: "below" };
   const k = us.known?.list[id], her = world.ships.find((v) => v.id === id);
   if (!k || !her || k.kind !== "vessel") return { ok: false, why: "unknown" };
   if (isOurBoat(world, id) || her.cls.boat) return { ok: false, why: "own-boat" };
-  const c = clarity(world, us, "deck", vesselTarget(her));
+  const post = postOf(world), c = clarity(world, us, post, vesselTarget(her));
   if (c <= 0) return { ok: false, why: "not-in-sight" };
   const d = Maths.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), miles = d / NAUTICAL_MILE;
   let s = k.studied;
@@ -119,7 +119,7 @@ export function studyHer(world: World, id: string, opts: { steady?: boolean; har
     const speedKn = Math.max(0, way.speedKn + world.rng.normal() * (SPEED_SD.base + SPEED_SD.perMile * miles) * widen);
     s = k.studied = { t: world.t, course, speedKn, sails: d <= SAILS_RANGE ? sailWords(her) : null, base: baseOf(world, her) };
     // His own supposition of a strange sail, drawn on her dice as his officers' are (T133).
-    if (!k.named && k.made?.rig !== undefined && k.made.force === undefined && canMakeOut(world, us, "deck", her, "character")) {
+    if (!k.named && k.made?.rig !== undefined && k.made.force === undefined && canMakeOut(world, us, post, her, "character")) {
       s.looks = studyLooks(judgeHer(world, us, her));
     }
   }

@@ -49,7 +49,7 @@ import { soldiersOf } from "../orders/ferry.ts";
 import { HER_BOAT_OARS, herBoatsSeen } from "../orders/her-boat.ts";
 import { byEye } from "../core/distance.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
-import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, lightNow, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
+import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, lightNow, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Post, type Target } from "../orders/clarity.ts";
 import { carronadeIn } from "../orders/boat-guns.ts";
 import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
 import { numberWords } from "./brief.ts";
@@ -82,7 +82,7 @@ import { LOST, veil } from "../weather/visibility.ts";
 import type { ObjectKind } from "../objects/objects.ts";
 import type { SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { perceive, type CaptainView } from "./view.ts";
-import { stationOf, type Where } from "../orders/cabin.ts";
+import { postOf, stationOf, upTheShrouds, type Where } from "../orders/cabin.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
 import type { Study } from "../orders/study.ts";
 import { harmWords } from "./text.ts";
@@ -138,8 +138,8 @@ export interface PovFrame {
   boatGuns?: { t: number; gun: "carronade" | "swivel" | "signal"; dx: number; dy: number; heading: number; flash: boolean }[];
   /** What the captain is told: the text game's view of the same beliefs. */
   told: CaptainView;
-  /** Where he is (the-chart-table.md, model 1): on deck or below, and where he is going if he is on the ladder. */
-  captain: { at: Where; to: Where | null; /** On the ladder: the game time he gets there (T152). */ arrives?: number; wounded?: true };
+  /** Where he is (the-chart-table.md, model 1): on deck, below or aloft, and where he is going if he is on the ladder. */
+  captain: { at: Where; to: Where | null; /** On the ladder: the game time he gets there (T152). */ arrives?: number; /** How far up the shrouds, 1 at the crosstrees (T312); absent on deck and below. */ up?: number; wounded?: true };
   /**
    * The sky as the deck sees it (night-and-boats.md, model 10): its light (lux), the sun's and the moon's places
    * (deg true, deg above the horizon) and how much of the moon is lit. Only in a level on a real date.
@@ -351,7 +351,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     seeTo: Array.from({ length: RAYS }, (_, i) => seeTo(world, me, (i * 360) / RAYS)),
     ...sight,
     told: perceive(world),
-    captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null, ...(stationOf(world).moving ? { arrives: stationOf(world).moving!.arrives } : {}), ...(world.wounded ? { wounded: true as const } : {}) },
+    captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null, ...(stationOf(world).moving ? { arrives: stationOf(world).moving!.arrives } : {}), ...(upTheShrouds(world) > 0 ? { up: upTheShrouds(world) } : {}), ...(world.wounded ? { wounded: true as const } : {}) },
     ...night,
     ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
     ...(world.channel ? { landmarks: landmarksSeen(world)!, ...darkShapes(world) } : {}),
@@ -389,7 +389,7 @@ function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights" | "l
   if (world.epoch === undefined) return {};
   const ms = momentOf(world), s = skyLight(world.origin, ms, world.overcast), sun = skyPlace("sun", ms, world.origin);
   const sky = { lux: s.lux, sun: { bearing: sun.bearing, altitude: s.sun }, moon: { bearing: s.moon.bearing, altitude: s.moon.altitude, lit: s.moon.fraction } };
-  const at = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") };
+  const at = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, postFor(world, me)) };
   const lights: NonNullable<PovFrame["lights"]> = [];
   const look = (kind: "ship" | "lantern", x: number, y: number, height: number, known: { id: string; name: string } | null, range?: number | null, carries = LANTERN_RANGE) => {
     const c = lightClarity(world, at, { x, y, range: carries, height });
@@ -508,21 +508,24 @@ function blankFired(world: World, me: Vessel, seen: (x: number, y: number, z: nu
   return [{ t, gun: "signal", dx: x - me.ship.x, dy: y - me.ship.y, heading: norm360(h + 90 * lee), flash: seen(x, y, 3) }];
 }
 
+/** Where the eye of this frame is: our captain's at the crosstrees when he is up there (the-captain-aloft.md), and any other's on deck. */
+const postFor = (world: World, me: Vessel): Post => (me === ours(world) ? postOf(world) : "deck");
+
 /** What the ship sees and knows, as the deck view needs it. */
 function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported" | "ghosts" | "shot" | "falls" | "boatGuns"> {
   const things: SeenThing[] = [], reported: PovFrame["reported"] = [], ghosts: Ghost[] = [];
-  const at = me.ship;
+  const at = me.ship, post = postFor(world, me);
   for (const o of world.objects) {
     if (o.motion?.state === "lashed") continue;
-    const target = objectTarget(o), s = seeing(world, me, "deck", target);
+    const target = objectTarget(o), s = seeing(world, me, post, target);
     if (s.clarity <= 0) continue;
-    things.push({ id: o.id, kind: o.motion ? "vessel" : "mark", name: o.name, shape: o.kind satisfies ObjectKind, dx: o.x - at.x, dy: o.y - at.y, heading: o.heading, height: o.height, clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, o.id) });
+    things.push({ id: o.id, kind: o.motion ? "vessel" : "mark", name: o.name, shape: o.kind satisfies ObjectKind, dx: o.x - at.x, dy: o.y - at.y, heading: o.heading, height: o.height, clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, o.id, post) });
   }
   for (const v of world.ships) {
     if (v === me) continue;
     // Our boat on her boat rope (T122): marked where she lies and on which side, seen or not over the rail.
     const rope = ropeOf(me, v.id) ?? (heldAtSide(v) ? boatOfficerOf(v)!.work!.side! : null);
-    const target = vesselTarget(v), s0 = seeing(world, me, "deck", target);
+    const target = vesselTarget(v), s0 = seeing(world, me, post, target);
     const o = boatOfficerOf(v), towed = o?.duty === "in-tow" && o.towedBy === me.id;
     const s = (rope || towed) && s0.clarity <= 0 ? { ...s0, clarity: 1, air: Math.max(s0.air, 1), hidden: 0 } : s0;
     if (s.clarity <= 0) continue;
@@ -534,7 +537,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
       // A stranger whose light alone shows in the dark is "a light" (the user's UAT, 2026-12-17): nothing says she is a sail.
       id: v.id, kind: "vessel", name: named ? (k ? nameOf(world, k) : v.cls.boat ? `the ${v.ship.name}` : v.ship.name) : s.hull <= 0 && s.light > 0 && !knownByLights(world, v.id) ? "a light" : k ? nameOf(world, k) : "a strange sail",
       shape: rig ? v.shape ?? v.cls.id : "sail", dx: v.ship.x - at.x, dy: v.ship.y - at.y, heading: v.ship.heading, height: target.height,
-      clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, v.id),
+      clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, v.id, post),
       ...tagged(k),
     };
     const struck = struckLabel(world, v, me);
@@ -544,7 +547,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
       base.boat = { ...boatGoing(world, v), ...(rig && who ? { aboard: count, who, ...(getting ? { getting } : {}) } : {}), ...(o?.work?.sand || o?.landing?.stage === "beached" ? { held: true as const } : {}), ...(rig ? gunsIn(world, v.id) : {}), ...(crewOut(world, v.id) ? { empty: true as const } : {}) };
     }
     // Her colours: as last read of a strange sail; of one known by name, when they can be read now.
-    const flown = named ? (colours(v) !== null && canMakeOut(world, me, "deck", v, "colours") ? colours(v) : null) : (k?.made?.colours?.nation ?? null);
+    const flown = named ? (colours(v) !== null && canMakeOut(world, me, post, v, "colours") ? colours(v) : null) : (k?.made?.colours?.nation ?? null);
     if (flown) base.colours = flown;
     if (rig) {
       base.heel = v.ship.heel;
@@ -565,7 +568,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
   }
   // A struck vessel's own boat coming across (T168): seen as a small thing on the water is, under oars.
   for (const b of herBoatsSeen(world)) {
-    const s = seeing(world, me, "deck", { id: "", x: b.x, y: b.y, height: 1 });
+    const s = seeing(world, me, post, { id: "", x: b.x, y: b.y, height: 1 });
     if (s.clarity <= 0) continue;
     things.push({
       id: b.id, kind: "vessel", name: b.name, shape: "cutter", dx: b.x - at.x, dy: b.y - at.y, heading: b.heading, height: 1,
@@ -581,7 +584,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     // A mark out of sight is still where the ship knows it, whatever hid it: fog, the dark, the distance or her own sails.
     ghosts.push(ghostOf(world, me, k));
   }
-  const seenPoint = (x: number, y: number, z: number) => clarity(world, me, "deck", { id: "", x, y, height: Math.max(1, z) }) > 0;
+  const seenPoint = (x: number, y: number, z: number) => clarity(world, me, post, { id: "", x, y, height: Math.max(1, z) }) > 0;
   const shot = (world.gunnery?.flights ?? []).filter((f) => seenPoint(f.flight.x, f.flight.y, f.flight.z)).map((f) => ({ dx: f.flight.x - at.x, dy: f.flight.y - at.y, z: f.flight.z }));
   const falls = (world.gunnery?.effects ?? []).filter((e) => seenPoint(e.x, e.y, 3)).map((e) => ({
     dx: e.x - at.x, dy: e.y - at.y, age: world.t - e.t, kind: e.kind,

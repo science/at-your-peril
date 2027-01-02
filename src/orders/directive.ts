@@ -312,6 +312,8 @@ export type DeckIntent =
   | { kind: "another-night" }
   /** An officer sent aloft with a glass, or called down (T133, aloft.ts). */
   | { kind: "glass-aloft"; down?: true }
+  /** The captain himself to the crosstrees, or down from them (T312, captain-aloft.ts). */
+  | { kind: "go-aloft"; down?: true }
   | { kind: "take-off"; boat: string; named?: true; party?: string; place?: string; /** With her crew alone: the four stay in the ship, or are had up out of her first (before-light.ts). */ without?: true; /** With the four, who are landed first: the captain's yes to it (seats.ts). */ four?: true }
   /**
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
@@ -366,7 +368,7 @@ const DECK_SET: Record<DeckKind, true> = {
   "man-guns": true, sweeps: true, yaw: true,
   "show-light": true, embark: true, "boat-gun": true, "deck-fight": true, "night-signal": true, "draw-off": true, "turn-away": true, "sound-first": true, "take-his-men": true, word: true, "meet-outside": true, "rock-light": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
-  "glass-aloft": true, "wet-sails": true,
+  "glass-aloft": true, "go-aloft": true, "wet-sails": true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

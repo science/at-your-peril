@@ -6,6 +6,7 @@
  * The frame is a contract. Viewers and recordings depend on it, not on World, so it is versioned
  * and only grows by adding fields.
  */
+import type { Where } from "../orders/cabin.ts";
 import { inPlace, ropeOf } from "../orders/berths.ts";
 import * as Maths from "../core/maths.ts";
 import { partiesDoing } from "../orders/boarding.ts";
@@ -353,7 +354,7 @@ export interface OfficersFrame {
   /** At quarters: when the drum beat, when she is cleared for action, and whether she is; null when not (added 2026-12-06, docs/design/quarters.md). */
   quarters?: { since: number; readyAt: number; cleared: boolean } | null;
   /** Where our captain is, once he has moved (the-chart-table.md, model 1): on deck or below, and where to on the ladder. */
-  captain?: { at: "deck" | "below"; to: "deck" | "below" | null };
+  captain?: { at: Where; to: Where | null };
 }
 
 export interface ObjectFrame {

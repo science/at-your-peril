@@ -103,7 +103,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "withdraw": return true;
     case "discretion": return true;
     case "make-port": case "another-night": return true;
-    case "glass-aloft": return i.down === undefined || i.down === true;
+    case "glass-aloft": case "go-aloft": return i.down === undefined || i.down === true;
     case "disguise": return ["wave", "below", "hail-french", "slack", "up", "end"].includes(i.how);
     case "rally": return (i.how === "hatches" || i.how === "cheer" || i.how === "colours" || i.how === "officer") && (i.how !== "officer" || typeof i.to === "string");
     case "departure": return i.by === null || departureValid(i.by, mark);

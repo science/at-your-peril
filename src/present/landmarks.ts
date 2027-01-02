@@ -8,6 +8,7 @@
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import type { Landmark } from "../coast/pilots-bay.ts";
 import { marksSeen } from "../orders/channel.ts";
+import { postOf } from "../orders/cabin.ts";
 import { seeing } from "../orders/clarity.ts";
 import { rockGlimpse } from "../orders/rock-glimpse.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -53,7 +54,7 @@ function standing(world: World, marks: readonly Landmark[], dark = true): Landma
   const me = ours(world);
   return marks.flatMap((m): LandmarkSeen[] => {
     const tide = tideHeight(world, world.t, m), foot = Math.max(0, -depthAt(world, m)), top = Math.max(foot + 5, m.top - tide);
-    const s = seeing(world, me, "deck", { id: m.id, x: m.x, y: m.y, height: top }, dark);
+    const s = seeing(world, me, postOf(world), { id: m.id, x: m.x, y: m.y, height: top }, dark);
     if (s.air <= 0) return [];
     return [{ id: m.id, name: m.name, kind: m.kind, dx: tenth(m.x - me.ship.x), dy: tenth(m.y - me.ship.y), foot: tenth(foot), top: tenth(top), air: hundredth(s.air) }];
   });

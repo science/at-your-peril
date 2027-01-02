@@ -38,7 +38,7 @@ import type { BookFrame } from "../../../src/learn/types.ts";
 import { byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import { createShow, didWords, ourSignalAt, slateOf } from "./night-signals.ts";
 import { glow, NightShow } from "./night3d.ts";
-import { alertParts, compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderRefusal, ladderWords, markName, mastheadMark, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
+import { alertParts, compassPoint, slateLines, clockLine, shownIn, gunsOut, aloftOrder, inShrouds, ladderOrder, ladderRefusal, ladderWords, markName, mastheadMark, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ByAccount } from "../../../src/present/by-account.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
@@ -50,7 +50,7 @@ import { ground } from "./fine/ground.ts";
 import { meshGround } from "./woods.ts";
 import { WoodsView } from "./woods3d.ts";
 import { ChartPage, type RuledLeg } from "./chart-view.ts";
-import { STATIONS, goWords, nextStation, shroudsStep, stationAt, stationForKey, weatherSide } from "./stations.ts";
+import { STATIONS, aloftAt, aloftSide, goWords, nextStation, shroudsStep, stationAt, stationForKey, weatherSide } from "./stations.ts";
 import { blockersOf, firstShown, hiddenBehind, inTheWay, stopped, type Blockers } from "./blocked.ts";
 import { HiddenMarks, hidWords, sailWord } from "./hidden.ts";
 import { landAway, landBySight, type LandBySight } from "./ashore.ts";
@@ -174,7 +174,7 @@ let chartedDoubt: number | undefined, chartedFar: number | null = null;
 /** For the browser test's comparison: the picture without it. */
 let chartedOff = false;
 function drawCharted(f: PovFrame, dark: number): void {
-  const opacity = chartedOpacity(dark), below = !!f.captain && (f.captain.at === "below" || f.captain.to !== null);
+  const opacity = chartedOpacity(dark), below = offDeck(f.captain);
   // None in the pilot's channel: she is taken in by the marks on the land, over ground the chart has wrong (the user's UAT, 2026-12-27).
   chartedShown = !!chartedCoast && !!f.reckoned && !f.landmarks && opacity > 0 && !below;
   // The master's doubt (ce's field, `reckoned.doubt`, metres, his "within so much"): optional, so read loosely.
@@ -338,7 +338,19 @@ function stepAside(shape: ShipShape, station: THREE.Vector3, dt: number, serving
   const a = look.yaw * RAD, room = roomAt(shape, station.x) + 0.05;
   station.x -= Math.sin(a) * aside; station.z = Math.max(-room, Math.min(room, station.z + Math.cos(a) * aside));
 }
+/** Below, or on the ladder there: nothing of the sea before him. In the shrouds and at the crosstrees it is. */
+function offDeck(c: PovFrame["captain"] | undefined): boolean { return !!c && (c.at === "below" ? !inShrouds(c) : c.to !== null && !inShrouds(c)); }
+/** How far up he is drawn, brought smoothly to where the game has him, and the side of the mast he is on: the weather side as he goes up (T312). */
+let upShown = 0, aloftOn: 1 | -1 | null = null;
+function stepAloft(f: PovFrame, dt: number): void {
+  const up = f.captain?.up ?? 0;
+  aloftOn = up > 0 || upShown > 0 ? aloftOn ?? (f.wind.apparentAngle >= 0 ? 1 : -1) : null;
+  upShown = up === 0 && upShown < 0.04 ? 0 : upShown + (up - upShown) * Math.min(1, 4 * dt);
+  // He wants both hands for the shrouds.
+  if (look.glass && inShrouds(f.captain)) { lowerSextant(); Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
+}
 function stationPoint(shape: ShipShape, frame: PovFrame): THREE.Vector3 {
+  if (upShown > 0) { const p = aloftAt(shape, aloftOn ?? 1, upShown, frame.own.masthead); return new THREE.Vector3(p.x, p.z, p.y); }
   // Body axes to the ship's local: x forward, y up, z starboard (ship3d.ts).
   const p = stationAt(shape, look.station, frame.own.eye, shroudSide ?? (frame.wind.apparentAngle >= 0 ? 1 : -1));
   return new THREE.Vector3(p.x, p.z, p.y);
@@ -736,7 +748,8 @@ function drawFrame(f: PovFrame, wall: number): void {
     if (up.words) addWords([up.words]);
   }
   // The eye: at its station, looking where the captain looks, the glass swaying with her.
-  const station = stationPoint(shape, f);
+  stepAloft(f, Math.max(0, Math.min(1, wall - lastWall)));
+  const station = stationPoint(shape, f), aloft = upShown > 0;
   if (fine) stepAside(shape, station, wall - lastWall, new Set(f.own.working ?? []));
   const eye = own.root.localToWorld(station.clone());
   camera.position.copy(eye);
@@ -748,11 +761,12 @@ function drawFrame(f: PovFrame, wall: number): void {
   const dt = Math.max(0, Math.min(1, wall - lastWall));
   lastWall = wall;
   dwell = dwellStep(dwell, look.yaw, dt);
+  // Nobody on deck is in the way of an eye above their heads; the lookout at the same mast gives him his side of it.
   eyeAt = { x: station.x, y: station.z };
   if (crew instanceof Folk) { crew.helm = f.own.rudder ?? 0; crew.lost = f.own.lost; crew.out = gunsOut(f.told.quarters); blowOver(crew, f, f.own.heading); }
   crew?.update({
     weather: f.wind.apparentAngle >= 0 ? 1 : -1, quarters: !!f.told.quarters, time: wall, dt,
-    eye: { x: station.x, y: station.z }, gaze: look.yaw, held: dwell.held, onDeck: f.captain?.at !== "below",
+    eye: eyeAt, gaze: look.yaw, ...(aloft && aloftOn === 1 ? { beside: "lookout-main" } : {}), held: dwell.held, onDeck: f.captain?.at !== "below" && !aloft,
     working: new Set(f.own.working ?? []), brought: f.own.brought ?? 0, ...(f.fight ? { fight: fray?.men.wheelLost ? "hers" as const : "ours" as const } : {}), // the lookouts alone, when the enemy has the quarterdeck
   });
   // The left button held with the glass up steadies it for a while (swayFactor), until the arms tire.
@@ -775,11 +789,11 @@ function drawFrame(f: PovFrame, wall: number): void {
   }
   gazeOnSails = onSails;
   sailFade = fadeStep(sailFade, onDeck && !look.glass && wantsFade({ held: dwell.held, onSails, elevation: look.pitch }), dt);
-  lastHole = onDeck && !seeThroughOff ? seeThroughHole({ glass: look.glass, amount: sailFade, fov: camera.fov, width: window.innerWidth, height: window.innerHeight, dpr: renderer.getPixelRatio() }) : null;
+  lastHole = onDeck && !seeThroughOff ? seeThroughHole({ glass: look.glass, amount: sailFade, fov: camera.fov, width: window.innerWidth, height: window.innerHeight, dpr: renderer.getPixelRatio(), aloft: Math.min(1, 3 * upShown) }) : null;
   own.seeThrough(lastHole);
 
   drawThings(f, wall);
-  drawFray(f, shape, onDeck && look.station < 4 ? { x: station.x, y: station.z } : null);
+  drawFray(f, shape, onDeck && !aloft && look.station < 4 ? { x: station.x, y: station.z } : null);
   drawTackle(f, shape);
   nightShow.update(f, onDeck ? f.night : undefined, flashShow.at(wall), camera, window.innerHeight, (x, z) => sea.heightAt(x, z));
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z), (id) => shapeDrawn(id)?.hull.lwl ?? 7);
@@ -858,7 +872,7 @@ function lookForMarks(f: PovFrame, shape: ShipShape): void {
   if (!own || !ownBlockers || now - hiddenAt < HIDDEN_EVERY) return;
   hiddenAt = now;
   const side = shroudSide ?? (f.wind.apparentAngle >= 0 ? 1 : -1);
-  const eyes = STATIONS.map((_, i) => { if (i === look.station) return camera.position; const p = stationAt(shape, i, f.own.eye, side); return own!.root.localToWorld(new THREE.Vector3(p.x, p.z, p.y)); });
+  const eyes = STATIONS.map((_, i) => { if (i === look.station || upShown > 0) return camera.position; const p = stationAt(shape, i, f.own.eye, side); return own!.root.localToWorld(new THREE.Vector3(p.x, p.z, p.y)); });
   // Those he has found; and with the glass up any other, for he is told if a mast is in the way.
   const wanted = (f.landmarks ?? []).filter((m) => m.found || look.glass);
   hiddenMarks.look(now / 1000, new Map(wanted.map((m) => {
@@ -1596,7 +1610,7 @@ let ribbonCourseBy: "captain" | "master" | null = null;
  */
 function drawAim(f: PovFrame): void {
   const el = $("aim");
-  const below = !!f.captain && (f.captain.at === "below" || f.captain.to !== null);
+  const below = offDeck(f.captain);
   const at = look.ribbon && !look.glass && !below ? glassAim(look, camera.position.y, camera.fov, window.innerWidth, window.innerHeight) : null;
   el.hidden = !at;
   if (at) { el.style.left = `${at.x}px`; el.style.top = `${at.y}px`; }
@@ -1907,7 +1921,7 @@ function wireInput(): void {
     if (pressed) pressed.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y);
     const k = camera.fov / window.innerHeight;
     look.yaw = norm(look.yaw - (e.clientX - drag.x) * k);
-    look.pitch = Math.max(-60, Math.min(70, look.pitch + (e.clientY - drag.y) * k));
+    look.pitch = Math.max(upShown > 0 ? -88 : -60, Math.min(70, look.pitch + (e.clientY - drag.y) * k));
     drag = { x: e.clientX, y: e.clientY };
   });
   window.addEventListener("keydown", (e) => {
@@ -1920,6 +1934,8 @@ function wireInput(): void {
     if (e.altKey && e.code === "KeyR") { e.preventDefault(); readOrders(); return; }
     // F6, the ladder: below to the chart or up on deck, sent as typed so it is in the log (the user, 2026-12-17).
     if (e.key === "F6") { e.preventDefault(); send(ladderOrder(feed.latest()?.captain)); return; }
+    // F7: aloft, or down again (T312).
+    if (e.key === "F7") { e.preventDefault(); send(aloftOrder(feed.latest()?.captain)); return; }
     if (e.key === "F9") { e.preventDefault(); sound.setMuted(!sound.muted); addWords([sound.muted ? "(The deck's sounds silenced: F9 for them again.)" : "(The deck's sounds again.)"]); return; }
     if (e.key === "F8") {
       e.preventDefault();
@@ -1932,6 +1948,7 @@ function wireInput(): void {
     if (e.key === "Tab") {
       // The glass comes up level on the horizon, on the bearing the eye was looking; lowered, the eye looks where it did.
       e.preventDefault();
+      if (!look.glass && inShrouds(feed.latest()?.captain)) { addWords(["(You want both hands for the shrouds.)"]); return; }
       Object.assign(look, look.glass ? lowerGlass(look) : raiseGlass(look, camera.position.y));
       $("glass-ring").hidden = !look.glass;
       return;
@@ -1966,7 +1983,14 @@ function wireInput(): void {
       : stationForKey(e, input.value.length === 0);
     if (to !== null) {
       e.preventDefault();
-      if (!$("below").hidden || to === look.station) return;
+      if (!$("below").hidden) return;
+      if (upShown > 0) {
+        const side = aloftSide(to);
+        if (side !== null && side !== aloftOn) { aloftOn = side; addWords([`(You shift to the ${side > 0 ? "starboard" : "larboard"} side of the ${inShrouds(feed.latest()?.captain) ? "mast" : "crosstrees"}.)`]); }
+        else if (side === null) addWords(["(You are aloft: F7 to come down.)"]);
+        return;
+      }
+      if (to === look.station) return;
       // The glass is lowered first, as its own key lowers it, the eye looking where it did; it stays down there (T116).
       if (look.glass) { Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
       look.station = to;
@@ -1978,7 +2002,7 @@ function wireInput(): void {
     if (e.key === "ArrowLeft") { look.yaw = norm(look.yaw - step); e.preventDefault(); }
     else if (e.key === "ArrowRight") { look.yaw = norm(look.yaw + step); e.preventDefault(); }
     else if (e.key === "ArrowUp") { look.pitch = Math.min(70, look.pitch + step); e.preventDefault(); }
-    else if (e.key === "ArrowDown") { look.pitch = Math.max(-60, look.pitch - step); e.preventDefault(); }
+    else if (e.key === "ArrowDown") { look.pitch = Math.max(upShown > 0 ? -88 : -60, look.pitch - step); e.preventDefault(); }
     else if (e.key === "Home") { look.yaw = 0; look.pitch = look.glass ? -horizonDip(camera.position.y) : -2; e.preventDefault(); }
   });
   input.focus();
@@ -2253,6 +2277,7 @@ function openAtChart(): void {
 function holdChart(up: boolean): void {
   if (!up && inCabin) { addWords(["(You are in your cabin. Press \"Go on deck\" at the left, or give an order to the ship.)"]); return; }
   const f = feed.latest();
+  if (up && upShown > 0) { addWords(["(The chart is on deck: F7 to come down.)"]); return; }
   if (up && (!f?.landmarks || f.captain?.at === "below")) { addWords([f?.captain?.at === "below" ? "(You are at the chart.)" : "(The chart is below: F6.)"]); return; }
   chartUp = up;
   if (up && look.glass) { lowerSextant(); Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
@@ -2319,13 +2344,13 @@ function drawMirror(f: PovFrame, dt: number, wall: number): void {
 function showStation(c: PovFrame["captain"] | undefined): void {
   // Wounded (--nerve), he is in the cockpit: no chart there (the-captain-wounded.md).
   if (chartUp && (!feed.latest()?.landmarks || !c || c.at === "below" || c.to !== null)) chartUp = false;
-  const below = chartUp || (!!c && (c.at === "below" || c.to !== null)), atTable = chartUp || (!!c && c.at === "below" && c.to === null && !c.wounded);
+  const below = chartUp || offDeck(c), atTable = chartUp || (!!c && c.at === "below" && c.to === null && !c.wounded);
   $("below").hidden = !below;
   if (!below && connected) $("conn").textContent = "on deck";
   const moved = document.body.classList.contains("at-chart") !== atTable;
   document.body.classList.toggle("at-chart", atTable);
   if (moved) showWords(); // the box of words is another size there: at its foot again
-  if (connected) $("conn").textContent = inCabin ? "in your cabin" : chartUp ? "on deck, at the chart" : below ? "below" : "on deck";
+  if (connected) $("conn").textContent = inCabin ? "in your cabin" : chartUp ? "on deck, at the chart" : below ? "below" : inShrouds(c) ? "in the shrouds" : c?.at === "aloft" ? "aloft" : "on deck";
   if (!below) return;
   $("chart").hidden = !atTable;
   $("chart-orders").hidden = !atTable;

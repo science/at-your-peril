@@ -170,6 +170,18 @@ supposition. Study her through your own glass on the deck (`study the brig`, or 
 her in the captain's view) and your own look is added under her course and sails: "a man-of-war,
 a gun-brig, by her look; French-built".
 
+### Going aloft yourself
+
+"Go aloft", "I'll go aloft myself" or "climb the mast" takes you up the weather shrouds to the crosstrees of the mainmast, with a glass at your back. (A King's ship has no crow's nest. You may
+say it, and you will be told once what we call it.) "Come down" brings you back to the deck. F7 does both in the captain's view.
+
+- **What you gain** is the height of your eye and nothing else: 24 metres in the sloop, and under three on her quarterdeck. The horizon is at nine or ten miles and not at three. A ship whose masts
+  alone show from the deck is seen to her hull. You look over low land, an islet or a mole to the water behind it. What was the lookout's word until then is in front of you, and you can study it with your glass.
+- **What it costs** is time. In smooth water the climb is two minutes each way in the sloop, and twice that in a sea of two metres. The first lieutenant has the deck meanwhile. An order that you hail down is heard and obeyed;
+  the chart is below, and you have none up there.
+- **It is for when there is no fight.** At quarters, or with an enemy or a battery within a mile and a half, the first lieutenant tells you that your place is on deck. If an enemy comes within that while you are up there, he hails you once to come down;
+  you may stay. When the people go to quarters you come down.
+
 ### An officer aloft with a glass
 
 "Take a glass to the masthead" (or "Mr Lisle, take a glass to the masthead", "send an officer

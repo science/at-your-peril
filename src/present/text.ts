@@ -47,7 +47,8 @@ import { byEye, distanceWords } from "../core/distance.ts";
 import { aboutTimeWords, START_HOUR } from "../core/clock.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
-import { onDeck } from "../orders/cabin.ts";
+import { postOf, stationOf as captainsPlace } from "../orders/cabin.ts";
+import { lookoutTells, wantedOnDeck } from "./aloft-words.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
 import { rangeWords } from "../core/distance.ts";
 import { compassName, compassWords, courseName, courseWords, describeRelative, headName, norm180, POINT } from "../core/angles.ts";
@@ -321,9 +322,9 @@ export function logWords(kn: number, drift = false): string {
 
 export function describeEvent(e: GameEvent, world: World): string | null {
   // The log hove: heard in the cabin; on deck it is the ship's routine and nothing new (T153).
-  if (e.type === "LogHove") return !onDeck(world) && !world.wounded ? spoken("officer-of-the-watch", logWords(Number(e.data?.kn), !!e.data?.drift)) : null;
+  if (e.type === "LogHove") return captainsPlace(world).at === "below" && !world.wounded ? spoken("officer-of-the-watch", logWords(Number(e.data?.kn), !!e.data?.drift)) : null;
   // The captain arriving where he went is no one's report (the-chart-table.md, model 1).
-  if (e.type === "CaptainArrived") return e.data?.at !== "below" ? "(On deck.)" : world.wounded ? "(In the cockpit, under the surgeon's hands. Your orders go up to the first lieutenant.)" : "(Below, at the chart table.)";
+  if (e.type === "CaptainArrived") return e.data?.at === "aloft" ? "(At the crosstrees.)" : e.data?.at !== "below" ? "(On deck.)" : world.wounded ? "(In the cockpit, under the surgeon's hands. Your orders go up to the first lieutenant.)" : "(Below, at the chart table.)";
   // The letter from Jersey after the night of the cliff path (the-cliff-path.md) is read, and spoken by nobody.
   if (e.type === "CliffNight" && e.data?.what === "letter") return `(${cliffWords(e.data)})`;
   // The captain struck down (--nerve; wounded.ts): the first lieutenant takes the ship.
@@ -341,7 +342,9 @@ export function describeEvent(e: GameEvent, world: World): string | null {
   const words = eventWords(e, world);
   // An officer aloft with a glass reports in his own name (aloft.ts, T133).
   if (words !== null && (e.type === "MadeOut" || e.type === "Picket") && typeof e.data?.aloft === "string") return `${e.data.aloft}, at the masthead: ${words}`;
-  return words === null ? null : spoken(eventSpeaker(e, world), words);
+  const by = words === null ? null : eventSpeaker(e, world);
+  // The lookout hails the deck, and not the captain at his elbow (T312).
+  return words === null ? null : spoken(by!, by === "lookout" && postOf(world) === "masthead" ? words.replace(/^Deck there! /, "") : words);
 }
 
 /** The convoy's events, about a French vessel: named as our book names her (T27). */
@@ -926,6 +929,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `She's taken our gun for a friend's, sir: her glass is off us a while. That's another ${Number(d.seconds) >= 60 ? "minute" : "half minute"}.`;
     case "FiredUnderFalseColours": return e.data?.none ? "We have fired with no colours flying, sir. It will be known; there's no undoing it." : "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
+    case "LookoutTells": return lookoutTells(world);
+    case "CaptainWanted": return wantedOnDeck(d);
     case "AloftDown": return `${d.officer} has come down from the masthead ${d.why === "quarters" ? "to his guns" : `to take the ${d.boatName}`}, sir.`;
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${Number(d.guns) === 1 ? "One gun" : `${cap(countWords(Number(d.guns)))} guns`} of the ${d.side} battery ${Number(d.guns) === 1 ? "is" : "are"} in.`;

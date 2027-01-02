@@ -568,7 +568,7 @@ function lookAgain(world: World, v: Vessel, ship: Vessel, k: Known): GameEvent |
 
 /** A stage read from the masthead by an officer aloft with a glass (aloft.ts): his name, for the report. */
 function aloftBy(world: World, v: Vessel, by: Post): { aloft?: string } {
-  return by === "masthead" && glassAloft(world, v) ? { aloft: v.aloft!.officer } : {};
+  return by === "masthead" && v.aloft && world.t >= v.aloft.up ? { aloft: v.aloft.officer } : {};
 }
 
 /** The briefed escort's name supposed of her, "the Vigilante", or null (T144). */

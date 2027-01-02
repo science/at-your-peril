@@ -12,7 +12,7 @@
  *   (`src/core/horizon.ts`), so a far ship shows her topsails and not her hull.
  *
  * Two observers stand on each ship: her deck and her masthead lookout (`src/ship/heights.ts`). The
- * ship knows what either sees; the captain sees what the deck sees.
+ * ship knows what either sees; the captain sees what the deck sees, or the masthead when he has gone up to it (cabin.ts, `postOf`).
  */
 import * as Maths from "../core/maths.ts";
 import { byEye } from "../core/distance.ts";
@@ -105,13 +105,13 @@ const HULL_OF_A_SMALL_THING = 2;
  * The range the deck judges a thing at (nm), by eye and the officer of the watch's glass
  * (the-captains-view.md, "Range by eye"): while it is seen and some of its hull shows over the
  * horizon, rounded the coarser the further off (`byEye`). Null when it is out of sight, or hull
- * down: her sails over the horizon and nothing of her below them to judge by. The patrol lugger's, by night, is the
+ * down: her sails over the horizon and nothing of her below them to judge by. From aloft the captain judges it so himself (`post`). The patrol lugger's, by night, is the
  * guess our watch made when they sighted her, so that nobody aboard has another figure for her (the-patrol-lugger.md).
  */
-export function judgedRange(world: World, from: Vessel, id: string): number | null {
+export function judgedRange(world: World, from: Vessel, id: string, post: Post = "deck"): number | null {
   const target = targetOf(world, id);
   if (!target) return null;
-  const s = seeing(world, from, "deck", target);
+  const s = seeing(world, from, post, target);
   const v = world.ships.find((x) => x.id === id);
   const hull = v ? heightsOf(v.cls).eye : Math.min(target.height, HULL_OF_A_SMALL_THING);
   if (s.clarity <= 0 || s.hidden >= hull) return null;

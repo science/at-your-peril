@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STATIONS, SHROUDS, stationForKey, stationKey, weatherSide, nextStation, stationAt, goWords, shroudsStep, onDeckPlaces } from "../../tools/deck/src/stations.ts";
+import { STATIONS, SHROUDS, stationForKey, stationKey, weatherSide, nextStation, aloftAt, aloftSide, stationAt, goWords, shroudsStep, onDeckPlaces } from "../../tools/deck/src/stations.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../src/core/shapes.ts";
@@ -108,5 +108,35 @@ describe("the captain's places on deck and the keys that take him there", () => 
     expect(down).toEqual({ station: 0, side: null, words: "(You come down to the larboard side of the quarterdeck.)" });
     // Anywhere else, nothing changes.
     expect(shroudsStep({ station: 2, side: null }, -45)).toEqual({ station: 2, side: null });
+  });
+});
+
+describe("the captain at the crosstrees (T312)", () => {
+  it("has his eye where the rule of sight has it, beside the mast and clear of it, on the side that he chooses", () => {
+    for (const cls of SHIP_CLASSES.filter((c) => !c.boat)) {
+      const shape = shapeOf(cls), h = heightsOf(cls);
+      for (const side of [1, -1] as const) {
+        const p = aloftAt(shape, side, 1, h.masthead);
+        expect(p.z, cls.id).toBeCloseTo(h.masthead, 9);
+        expect(Math.sign(p.y), cls.id).toBe(side);
+        expect(Math.abs(p.y), cls.id).toBeGreaterThan(0.6);
+        expect(Math.abs(p.y), cls.id).toBeLessThan(1.5);
+      }
+    }
+  });
+
+  it("climbs the shrouds from the rail, always upward and inward", () => {
+    for (const cls of SHIP_CLASSES.filter((c) => !c.boat)) {
+      const shape = shapeOf(cls), h = heightsOf(cls), at = [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => aloftAt(shape, 1, u, h.masthead));
+      for (let i = 1; i < at.length; i++) {
+        expect(at[i]!.z, cls.id).toBeGreaterThan(at[i - 1]!.z);
+        expect(at[i]!.y, cls.id).toBeLessThanOrEqual(at[i - 1]!.y + 1e-9);
+      }
+      expect(at[0]!.y, cls.id).toBeGreaterThan(halfBreadthAt(shape.hull.outline, at[0]!.x));
+    }
+  });
+
+  it("shifts across with the keys for the two sides, and has no other place up there", () => {
+    expect([0, 1, 2, 3, 4].map(aloftSide)).toEqual([-1, 1, null, null, null]);
   });
 });

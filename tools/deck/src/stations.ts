@@ -76,6 +76,27 @@ export function stationAt(shape: ShipShape, station: number, eye: number, side: 
   }
 }
 
+/** At the crosstrees (T312): his eye's distance from the middle line there, and at the top below it, where the lower shrouds end (m). */
+const AT_CROSSTREES = 0.95, AT_TOP = 1.7;
+
+/**
+ * His eye on the way aloft and at the crosstrees (body axes): `up` 0 at the foot of the shrouds, 1 at the crosstrees, where it is as high as the rule of sight has it (`masthead`, heights.ts).
+ * Up the lower shrouds to the top, then the topmast's; abaft the mainmast, on the side given, and clear of the mast.
+ */
+export function aloftAt(shape: ShipShape, side: 1 | -1, up: number, masthead: number): { x: number; y: number; z: number } {
+  const m = shape.masts.find((k) => k.id === "main") ?? shape.masts.reduce((a, b) => (b.x < a.x ? b : a)), r = shape.hull.raised, foot = m.x - 1;
+  const deck = r && (foot < r.aftOf || foot > r.foreOf) ? r.deck : shape.hull.deck, low = deck + SHROUDS_UP + STANDING_EYE;
+  const z = low + (masthead - low) * up, top = m.tops.length >= 3 ? low + 0.55 * (masthead - low) : masthead;
+  const from = halfBreadthAt(shape.hull.outline, foot) + SHROUDS_OUT, atTop = top === masthead ? AT_CROSSTREES : AT_TOP;
+  const y = z <= top ? from + (atTop - from) * ((z - low) / Math.max(0.1, top - low)) : AT_TOP + (AT_CROSSTREES - AT_TOP) * ((z - top) / (masthead - top));
+  return { x: m.x - (z - deck) * Math.tan((m.rake * Math.PI) / 180) - 1 + 0.6 * up, y: side * y, z };
+}
+
+/** The side of the crosstrees that one of the deck's keys takes him to when he is up there: larboard's or starboard's, and none for the others. */
+export function aloftSide(station: number): 1 | -1 | null {
+  return station === LARBOARD ? -1 : station === STARBOARD ? 1 : null;
+}
+
 const LARBOARD = 0, STARBOARD = 1, TAFFRAIL = 2, FORECASTLE = 3;
 
 const ALT_KEYS: Record<string, number> = { KeyW: FORECASTLE, KeyA: LARBOARD, KeyS: TAFFRAIL, KeyD: STARBOARD, KeyE: SHROUDS };

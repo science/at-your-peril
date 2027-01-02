@@ -1407,7 +1407,7 @@ function readMakePort(said: string, ctx: ParseContext): DeckIntent | null {
 
 /** Who goes aloft with a glass (T133): an officer named or not, "someone". Read with "the" dropped. */
 const ALOFT_WHO = "(?:mr [a-z]+ |(?:second )?lieutenant |master'?s mate |(?:a )?midshipman |(?:an )?officer |someone |somebody |a hand )?";
-const ALOFT_TO = "(?:aloft|up aloft|(?:up )?(?:to|into) (?:mast ?head|masthead|crosstrees|cross trees|main ?top|maintop|fore ?top|foretop|tops?)|up (?:mast|rigging))";
+const ALOFT_TO = "(?:aloft|up aloft|(?:up )?(?:to|into) (?:mast ?head|masthead|crosstrees|cross trees|(?:main |fore )?(?:topmast )?cross ?trees|main ?top|maintop|fore ?top|foretop|tops?|crow'?s nest)|up (?:mainmast|mast|rigging|shrouds))";
 const A_GLASS = "(?:a |my |your |his |good |day )?(?:spy ?glass|glass|telescope|spyglass)";
 /** An officer sent aloft with a glass, and called down (T133, the-glass-far-off.md; intent `glass-aloft`). */
 const GLASS_ALOFT = [
@@ -1426,6 +1426,22 @@ function readGlassAloft(said: string): DeckIntent | null {
   if (GLASS_ALOFT.some((f) => f.test(said))) return { kind: "glass-aloft" };
   if (GLASS_DOWN.some((f) => f.test(said))) return { kind: "glass-aloft", down: true };
   return null;
+}
+
+/** The captain's own going aloft (T312; intent `go-aloft`): "I'll go aloft", "go aloft", and with a glass only where he says "I", for "take a glass aloft" is an officer's errand. Read with "the" dropped. */
+const HIMSELF = "(?:i'?m |i am |i'?ll |i will |i shall |let me |i want to |i'?d like to |i mean to |i think i'?ll )";
+const TO_SEE = "(?: (?:and|to|so i can) (?:have|take|see|look|get|watch)\\b.*)?";
+const GO_ALOFT = [
+  new RegExp(`^${HIMSELF}?(?:go|going|climb|climbing|head|heading|get) (?:back |up )*(?:${ALOFT_TO}|mast|mainmast|rigging|shrouds)(?: myself)?${TO_SEE}$`),
+  new RegExp(`^${HIMSELF}(?:go|going|climb|climbing|get) (?:back |up )*${ALOFT_TO}(?: myself)? with ${A_GLASS}(?: myself)?${TO_SEE}$`),
+  new RegExp(`^${HIMSELF}(?:take|taking|carry) ${A_GLASS} (?:up )?${ALOFT_TO}(?: myself)?${TO_SEE}$`),
+];
+const DOWN_MYSELF = new RegExp(`^${HIMSELF}(?:come|coming|go|going|climb|climbing|get) (?:back )?down(?: again)?(?: from (?:aloft|mast ?head|masthead|crosstrees|cross trees|tops?))?(?: now)?$`);
+const DOWN_FROM_THERE = /^(?:come |go |climb |get |back )*down(?: again)?(?: from (?:aloft|mast ?head|masthead|crosstrees|cross trees|tops?))?(?: now)?$|^(?:go |come |get )?(?:back )?to deck$/;
+
+function readGoAloft(said: string, aloft: boolean | undefined): DeckIntent | null {
+  if (GO_ALOFT.some((f) => f.test(said))) return { kind: "go-aloft" };
+  return DOWN_MYSELF.test(said) && (aloft || / from /.test(said)) || (aloft && DOWN_FROM_THERE.test(said)) ? { kind: "go-aloft", down: true } : null;
 }
 
 /** The officer aloft with a glass, from Jev's or the model's words (T133): called down when they say "down", "hull down"
@@ -1953,7 +1969,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const bidden = readMakeOf(text, ctx, SHOW_FLAG_FRAMES);
   if (bidden) return { kind: "make-of", vessel: bidden, flag: true, asked: true };
   const words = wordsOf(text), said = theFrench(plainBoat(words.join(" "), ctx), ctx);
-  const home = readMakePort(said, ctx) ?? readGlassAloft(said);
+  const home = readMakePort(said, ctx) ?? readGoAloft(said, ctx.aloft) ?? readGlassAloft(said);
   if (home) return home;
   if (ANOTHER_NIGHT.some((f) => f.test(said))) return { kind: "another-night" };
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };

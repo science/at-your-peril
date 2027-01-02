@@ -234,7 +234,7 @@ export const LANDSMAN_ASKS: readonly LandsmanAsk[] = [
  * Going below and coming on deck in a landsman's words: the game's own controls (`below`, `on deck`), not orders, so
  * the session reads these itself. "Go to my cabin" is the sea's word already, and is taken without remark.
  */
-export const LANDSMAN_PLACES: readonly { id: string; said: RegExp; to: "below" | "deck"; word: string; note?: string }[] = [
+export const LANDSMAN_PLACES: readonly { id: string; said: RegExp; to: "below" | "deck" | "aloft"; word: string; note?: string }[] = [
   { id: "downstairs", said: /^(?:go )?(?:down ?stairs|down the stairs)$/, to: "below", word: "below", note: "We say below aboard ship, sir." },
   { id: "bedroom", said: /^(?:go )?to (?:my |the )?(?:bedroom|bed room|room|office|study)$|^go to bed$/, to: "below", word: "the cabin", note: "Your cabin, sir: we say below, to the cabin." },
   { id: "cabin", said: /^(?:go )?(?:to |into )?(?:my |the )?cabin$/, to: "below", word: "below" },
@@ -242,6 +242,7 @@ export const LANDSMAN_PLACES: readonly { id: string; said: RegExp; to: "below" |
   { id: "map", said: /^(?:(?:open|open up|show|show me|look at|see|go to|get out|bring out|unroll|consult|check) (?:the |my |our |a )?)?map$/, to: "below", word: "the chart", note: "The chart, sir. It is below, on the table in your cabin." },
   { id: "above", said: /^(?:(?:go|come) )?above$|^(?:go|come) up$|^(?:(?:go|come|return|get|i am going|i will come|i'll come) )?(?:back |up |back up )?(?:on|to) deck$/, to: "deck", word: "on deck" },
   { id: "upstairs", said: /^(?:go )?(?:up ?stairs|up the stairs)$/, to: "deck", word: "on deck", note: "We say on deck, sir." },
+  { id: "crows-nest", said: /^(?:i'?m |i am |i'?ll |i will |i shall |let me |i want to |i'?d like to )?(?:go|going|climb|climbing|get|head) (?:back |up )*(?:to |into |in )?(?:the )?crow'?s[ -]nest(?: myself)?(?: (?:and|to) (?:have|take|see|look)\b.*)?$/, to: "aloft", word: "crosstrees", note: "We say the crosstrees, sir. There's no nest in a King's ship." },
 ];
 
 /** Where a landsman's words for going below or on deck would take the captain, and the row; null if they are not such. */

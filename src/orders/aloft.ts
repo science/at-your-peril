@@ -7,6 +7,7 @@
  */
 import { boatName, boatOfficerName, officerAway, shipPrizeOfficer } from "./boats.ts";
 import { atQuarters } from "./quarters.ts";
+import { postOf } from "./cabin.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** Who is aloft with a glass, and when he reaches the masthead (game s). */
@@ -35,9 +36,9 @@ export function callDown(world: World): { ok: true; officer: string } | { ok: fa
   return { ok: true, officer: a.officer };
 }
 
-/** Whether `v`'s masthead has a glass now: an officer up there with one. */
+/** Whether `v`'s masthead has a glass now: an officer up there with one, or the captain himself (captain-aloft.ts). */
 export function glassAloft(world: World, v: Vessel): boolean {
-  return !!v.aloft && world.t >= v.aloft.up;
+  return (!!v.aloft && world.t >= v.aloft.up) || (v === ours(world) && postOf(world) === "masthead");
 }
 
 /** Each step: he comes down to his guns at quarters, or to take his boat when she is called away. */

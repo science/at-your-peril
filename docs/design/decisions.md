@@ -62,6 +62,12 @@ The user's answers to the three questions of this work, the same day ("yes, he s
 - **The licence is GPLv3:** "fully open and drag-along right with somewhat infectious licensing". The program is under version 3 or later; the pictures and the words of the story are under CC BY-SA 4.0, which drags along in the same way and asks for no source (a painting's source holds figures of Epic's that may not be given away). The owner named is Steve Midgley. The user approved the draft the same day (T318).
 - **Next to be built: the captain goes aloft** (T312), before the lesson in boarding, more of level 3 and the page for keys.
 - **The glass is eight times,** in the pictures as in the game: a ship painted as seen in it is no larger than eight times would make her.
+## 2027-01-01: the captain goes aloft (T312; the worker's choices, open to the user)
+
+- **Only with no fight,** by the user's ruling. Within a mile and a half of an enemy or a battery the first lieutenant keeps him on deck. If one comes that near while he is up, he is hailed once and may stay; at quarters he comes down unasked.
+- **Height of eye is all that he gains.** There is no second rule of sight: the one rule is asked for the masthead instead of the deck.
+- **Our own sails are drawn thin to him up there,** always, where on deck they fade only as his eye rests on them.
+- **The climb is two minutes in the sloop in smooth water,** and twice that in a sea of two metres (ESTIMATE).
 
 ## 2027-01-01: a boat dry on the sand with shot coming (the worker's choices, open to the user)
 ## 2027-01-01: boats at the ship's side with shot coming (the user's rulings; the rest the worker's choices)

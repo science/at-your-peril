@@ -83,6 +83,7 @@ Type help <topic> for any of these:
   speech     plain speech, the three tiers, keys, 'I don't understand'
   sight      how far off things are seen, from the deck and from the masthead; fog banks; night
   glass      a strange sail made out by stages: what the officers suppose her, and how sure
+  captain-aloft up to the crosstrees with your own glass, to see farther and over low land, and down again
   chart      go below to the chart in your cabin, and back on deck; the pencil marks and the eraser
   deck       play from your own quarterdeck in the browser, seeing only what you could see
   record     keep the orders to replay a game exactly; the journal of what you typed
@@ -2768,6 +2769,36 @@ brig-sloop, sir, I think: a gun-brig, rather, by her pendant." Paint is no evide
 More: docs/player/sight.md
 ```
 
+## help captain-aloft: Going aloft yourself
+
+Also found by: aloft, go aloft, crosstrees, crow's nest, climb the mast, masthead. The guide's page: [Going aloft yourself](sight.md).
+
+```text
+GOING ALOFT YOURSELF
+
+  go aloft                    up to the crosstrees of the mainmast, with your glass (also:
+                              I'll go aloft, climb the mast, go to the masthead); not while paused
+  come down from aloft        back to the deck (while you are up there: come down, go on deck)
+In the sloop the climb is two minutes in smooth water, and twice that in a sea of two metres; the
+way down is the same. It is said as you go and counted down in the captain's view. Turned back in
+the shrouds, you take the time you had spent. F7 in the captain's view.
+
+From there your eye is as high as the lookout's: 24 metres in the sloop, where it is under three
+on her quarterdeck. The horizon is nine or ten miles off and not three; a ship whose masts alone
+show from the deck is seen to her hull; and you look over low land and a mole to what lies behind.
+What the masthead had reported to you is before your own eyes, and your glass studies it. The
+lookout up there tells you what sail he has in sight as you come up to him.
+
+The first lieutenant has the deck while you are off it. An order hailed down is heard and obeyed
+as if you gave it on deck. The chart is below, and the sailing directions with it.
+
+It is for when there is no fight. At quarters, or with an enemy or her battery within gunshot (a
+mile and a half), he tells you that your place is on deck, and you do not go. If an enemy comes
+within gunshot while you are up there he hails you to come down, and you may stay. When the people
+go to quarters you come down.
+More: docs/player/sight.md
+```
+
 ## help chart: Below at the chart table
 
 Also found by: below, cabin, chart table, go below, on deck, erase, pencil, position, where are we. The guide's page: [Below at the chart table](chart.md).
@@ -2850,7 +2881,9 @@ land stands where it is, its shore at the tide, the sea breaking on rock.
   Alt+O, or ▾ by the bar      fold the words to the newest lines; drag an edge to size them
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   F8                          her pitch as it is, eased to a third, or steadied (the picture only)
-  F6, F9, F1                  go below to the chart or up on deck; the sounds off and on; the keys
+  F6, F7                      go below to the chart or up on deck; go aloft or come down (up there
+                              Alt+A and Alt+D take you to the other side of the mast)
+  F9, F1                      the sounds off and on; the keys
 
 Orders and commands are typed in the order line; what is said aboard appears on the right.
 The slate, left: her head, the log, the wind, the sail, the sweeps when out, your aim and your

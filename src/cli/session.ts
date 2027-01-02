@@ -86,7 +86,7 @@ import { closesAgain, holdsFor } from "../orders/dodge.ts";
 import { DODGE_S, dodgeWithin } from "../crew/station.ts";
 import { ourSailAnswer, whichAnswer } from "./deck.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
-import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
+import { goTo, seesOut, stationOf, upTheShrouds, type Where } from "../orders/cabin.ts";
 import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
 import { beatAnswer } from "../present/beat-words.ts";
 import { eraseMarked } from "../orders/channel-entry.ts";
@@ -139,6 +139,8 @@ import { specOf } from "../orders/findings.ts";
 import { WAY_TO_COME_UP } from "../orders/round-up.ts";
 import { insideTheWind, adviseCaptain, answerQuestion, askOfRake, matterOf, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
+import { keptOnDeck } from "../orders/captain-aloft.ts";
+import { staysOnDeck } from "../present/aloft-words.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { pilotsWord, type PilotsWord } from "../orders/pilots-word.ts";
 import { afterYes, askedApart, ifLight, courseThen, doesThat, doesThatAnd, noAndMore, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
@@ -344,6 +346,8 @@ export interface Session {
   boatLeft?: true;
   /** The line in hand lets the clock go on once it is carried out (`goOnAfterQuestion`): not stopped, for one who would walk (T231). */
   lettingGo?: boolean;
+  /** What he has been told keeps him on deck when he would go aloft: quarters, or an enemy's id (T312). */
+  keptSaid?: Set<string>;
   /** Standing out to sea with a raid not begun, he has been asked whether to give it up (T229): the order again does. */
   raidLeft?: true;
   /** When he was asked whether to leave what is left behind, standing out to sea: a yes on the next line leaves it, as the order given again does. */
@@ -611,8 +615,8 @@ function onStep(s: Session, w: World, events: GameEvent[]): void {
     // Below, the cabin sees nothing of her way: no running report (the landing at the chart).
     // Lying at anchor or on the ground she lies as she lay, and it is not said again each quarter of an hour of a night.
     const said = progressReport(v, s.lastReport), still = v.pointOfSail === AT_ANCHOR || v.pointOfSail === AGROUND ? said.replace(/^[^:]*:\d\d[^:]*: /, "") : undefined;
-    if (onDeck(w) && (still === undefined || still !== s.liesStill)) s.pending.push(said);
-    if (onDeck(w)) s.liesStill = still;
+    if (seesOut(w) && (still === undefined || still !== s.liesStill)) s.pending.push(said);
+    if (seesOut(w)) s.liesStill = still;
     s.lastReport = v;
     s.lastReportT = w.t;
   }
@@ -1215,7 +1219,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
   // Asked to leave him alone, or to call him if there is anything: time runs on till there is (left-alone.ts).
   const peace = given === undefined && answered === undefined ? leftAlone(line) : null;
   // The clock is to run in any case: he goes below as it does.
-  if (peace?.below && onDeck(s.clock.world)) goTo(s.clock.world, "below");
+  if (peace?.below && stationOf(s.clock.world).at !== "below") goTo(s.clock.world, "below");
   if (peace) return [spoken("officer-of-the-watch", "Aye aye, sir. You'll be called if there's need."), ...execute(s, peace.say)];
   const text = line.trim().replace(/\s+/g, " ");
   const lower = text.toLowerCase();
@@ -1536,6 +1540,13 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
           const turned = answerOfficer(s, "yes");
           if (acts.length === 1 && !others) { note(s, { kind: "order" }); return turned; }
           deckSaid.push(...turned);
+          continue;
+        }
+        // The captain himself aloft, or down (T312): one of his own walks, and answered as one.
+        if (a.kind === "go-aloft") {
+          const went = goToStation(s, a.down ? "deck" : "aloft");
+          if (acts.length === 1 && !others) { note(s, { kind: "command" }); return went; }
+          deckSaid.push(...went);
           continue;
         }
         // Of the four, while he asks of them: they are to stay, or to go down into her (seats.ts).
@@ -2616,7 +2627,7 @@ function studyCommand(s: Session, rest: string[]): string[] {
   const world = s.clock.world, words = new Set<string>(rest.filter((w) => w === "harm" || w === "steady" || w === "found"));
   const name = rest.filter((w) => !words.has(w)).join(" ").toLowerCase().replace(/^(?:the|a) /, "");
   // One of the pilot's marks: its bearing is taken, once a hold (the-pilots-channel.md, PC5).
-  const mark = onDeck(world) ? markOf(world, name) : null;
+  const mark = seesOut(world) ? markOf(world, name) : null;
   if (mark && words.has("found")) { findLandmark(world, mark); return []; }
   if (mark) return words.has("harm") ? [] : [spoken("master", takeBearing(world, mark))];
   const id = studiedId(world, name) ?? name;
@@ -2793,37 +2804,51 @@ function goToStation(s: Session, to: Where): string[] {
   // In the road at Gorey, which the game has no picture of (news-level.ts).
   if (to === "deck" && world.road?.news.at.kind === "port") return ["(Mr Ashby has the deck, and she lies to her anchor. Your business is here at the chart, or on shore: type ashore.)"];
   // The walk takes game time: with the clock stopped he would stand on the ladder for ever (T231, the user: "it should tell the player: resume time first").
-  const there = was.moving ? was.moving.to === to : was.at === to;
+  const there = was.moving ? was.moving.to === to : was.at === to, high = upTheShrouds(world) > 0;
   if (s.clock.paused && !there && !s.lettingGo) {
-    const q = world.officers.inquiry, go = to === "below" ? "go below" : "go on deck";
+    const q = world.officers.inquiry, go = to === "below" ? "go below" : to === "aloft" ? "go aloft" : high ? "come down" : "go on deck";
     const holds = q && (s.clock.autoPause === "aggressive" || (s.clock.autoPause === "normal" && questionCannotWait(q.kind)));
-    return [holds ? `(The clock is stopped for the ${ROLE_NAMES[q.role].toLowerCase()}'s question: answer it first, then ${go}.)` : `(The clock is stopped, and the walk takes time: resume first, then ${go}.)`];
+    return [holds ? `(The clock is stopped for the ${ROLE_NAMES[q.role].toLowerCase()}'s question: answer it first, then ${go}.)` : `(The clock is stopped, and the ${to === "aloft" || high ? "climb" : "walk"} takes time: resume first, then ${go}.)`];
+  }
+  // Aloft only where there is no fight (T312): the first lieutenant says why once, and after that it is a word in brackets.
+  const kept = to === "aloft" && !there ? keptOnDeck(world) : null;
+  if (kept) {
+    const told = (s.keptSaid ??= new Set()), key = kept.why === "quarters" ? "quarters" : kept.id;
+    if (told.has(key)) return [kept.why === "quarters" ? "(Not at quarters.)" : `(Not within gunshot of ${kept.name}.)`];
+    told.add(key);
+    return [spoken("first-lieutenant", staysOnDeck(kept))];
   }
   const went = goTo(world, to);
-  if (!went.ok) return [was.moving ? `(You are on your way ${to === "below" ? "below" : "on deck"}.)` : `(You are ${to === "below" ? "below" : "on deck"}.)`];
+  if (!went.ok) return [was.moving ? `(You are on your way ${to === "below" ? "below" : to === "aloft" ? "aloft" : high ? "down" : "on deck"}.)` : `(You are ${to === "below" ? "below" : to === "aloft" ? "at the crosstrees" : "on deck"}.)`];
   // The walk, with its time, said once (T152).
-  const n = ladderSecondsLeft(went.seconds, 0), walk = `${ladderPhrase(to)} (${n} second${n === 1 ? "" : "s"})...`;
-  return to === "below" ? [spoken("officer-of-the-watch", "Aye aye, sir. I have the deck."), walk] : [walk];
+  const n = ladderSecondsLeft(went.seconds, 0), walk = `${ladderPhrase(to, high)} (${n} second${n === 1 ? "" : "s"})...`;
+  if (to === "aloft") return [spoken("first-lieutenant", "Aye aye, sir. I have the deck."), walk];
+  return to === "below" && !high ? [spoken("officer-of-the-watch", "Aye aye, sir. I have the deck."), walk] : [walk];
 }
+
+/** In the shrouds, going up or coming down (T312). */
+const climbing = (world: World): boolean => stationOf(world).moving !== null && (stationOf(world).moving!.to === "aloft" || upTheShrouds(world) > 0);
+/** Where he is between one place and another: in the shrouds if he is on them, and otherwise as given. */
+const shroudsOr = (world: World, ladder: string): string => { const to = stationOf(world).moving?.to; return to === "aloft" ? "in the shrouds, going aloft" : upTheShrouds(world) > 0 ? "in the shrouds, coming down" : ladder; };
 
 /** The line at a stop while he is below: the time, and her head by the tell-tale compass; nothing the cabin cannot see. */
 function belowLine(world: World): string {
   const c = stationOf(world), hurt = captainDown(world);
-  const where = hurt ? (c.moving ? "being carried below, wounded" : "in the cockpit, wounded") : c.moving ? `on the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}` : "below at the chart";
-  // The cockpit has no tell-tale compass: it hangs in his cabin.
-  return hurt ? `${clockTime(world.t)} | ${where}` : `${clockTime(world.t)} | ${compassName(ours(world).ship.heading)} by the tell-tale compass | ${where}`;
+  const where = hurt ? (c.moving ? "being carried below, wounded" : "in the cockpit, wounded") : c.moving ? shroudsOr(world, `on the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}`) : "below at the chart";
+  // The cockpit has no tell-tale compass, nor have the shrouds: it hangs in his cabin.
+  return hurt || climbing(world) ? `${clockTime(world.t)} | ${where}` : `${clockTime(world.t)} | ${compassName(ours(world).ship.heading)} by the tell-tale compass | ${where}`;
 }
 
 /** Below, `status` gives only what the cabin knows: the tell-tale compass, the master's last heave of the log, the orders he gave. */
 function statusBelow(s: Session): string[] {
   const world = s.clock.world, c = stationOf(world), v = perceive(world);
   const hurt = captainDown(world);
-  const where = hurt ? (c.moving ? "Being carried below, wounded." : "In the cockpit, wounded.") : c.moving ? `On the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}.` : "Below, at the chart table.";
+  const where = hurt ? (c.moving ? "Being carried below, wounded." : "In the cockpit, wounded.") : c.moving ? `${shroudsOr(world, `on the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}`).replace(/^./, (x) => x.toUpperCase())}.` : "Below, at the chart table.";
   // The master's last heave of the log, each hour and at each change, kept on the slate he works his reckoning from
   // (21's pickup, 2026-12-18); before he has hove it, the log as the captain left the deck.
   const hove = world.reckoned?.log, last = hove && (!c.log || hove.t >= c.log.t) ? hove : c.log;
   const log = last ? ` The log gave ${last.kn} knots${"drift" in last && last.drift ? ", her drift," : ""} at ${clockTime(last.t)}.` : "";
-  const lines = [hurt ? `${where} ${clockTime(world.t)}.` : `${where} ${clockTime(world.t)}. Heading ${compassName(ours(world).ship.heading)} by the tell-tale compass.${log}`];
+  const lines = [hurt || climbing(world) ? `${where} ${clockTime(world.t)}.` : `${where} ${clockTime(world.t)}. Heading ${compassName(ours(world).ship.heading)} by the tell-tale compass.${log}`];
   const orders = [v.order, v.sailOrder].filter(Boolean).join("; ");
   lines.push(`Orders: ${orders || "none"}`);
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
@@ -2831,9 +2856,9 @@ function statusBelow(s: Session): string[] {
 }
 
 function status(s: Session): string[] {
-  if (!onDeck(s.clock.world)) return statusBelow(s);
+  if (!seesOut(s.clock.world)) return statusBelow(s);
   const v = perceive(s.clock.world);
-  const lines = [statusLine(v)];
+  const lines = [...(stationOf(s.clock.world).at === "aloft" ? ["Aloft, at the crosstrees."] : []), statusLine(v)];
   // The level's aim of the moment (T93).
   const aim = levelAim(s.clock.world);
   if (aim) lines.push(`Aim: ${aim}`);
@@ -3019,7 +3044,7 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, qui
     return drain(s, alert ? [alert] : []);
   }
   // At the close of the day the question about tomorrow is the last word.
-  const tail = s.dayEnded ? [] : [onDeck(s.clock.world) ? statusLine(perceive(s.clock.world)) : belowLine(s.clock.world)];
+  const tail = s.dayEnded ? [] : [seesOut(s.clock.world) ? statusLine(perceive(s.clock.world)) : belowLine(s.clock.world)];
   if (r.reason === "interrupt") { if (!s.dayEnded) tail.push(interruptPrompt(s)); }
   else pause(s.clock);
   return drain(s, tail);

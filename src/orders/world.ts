@@ -118,6 +118,7 @@ import { stepSignalGun } from "./signal-gun.ts";
 import { stepMidshipman } from "./midshipman.ts";
 import { heldByPlan, stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
+import { stepCaptainAloft } from "./captain-aloft.ts";
 import { callTheCaptain, type NightOrders } from "./night-orders.ts";
 import { shoalStop } from "./shoal-stop.ts";
 import { beginReckoning, keepReckoning, reckonedOf, type Reckoned } from "./dead-reckoning.ts";
@@ -396,7 +397,7 @@ export interface World {
   officers: Officers;
   /** How far one can see (weather/visibility.ts). Left out, the usual 4 miles. */
   visibility?: Visibility;
-  /** Where our captain is: on deck or below at the chart (cabin.ts). Absent, on deck. */
+  /** Where our captain is: on deck, below at the chart, or aloft (cabin.ts). Absent, on deck. */
   cabin?: CabinState;
   /** The captain's night orders, and what he has been called for since he went below (night-orders.ts). Absent, the defaults. */
   nightOrders?: NightOrders;
@@ -925,7 +926,7 @@ export function stepWorld(world: World): GameEvent[] {
     const f = watchFigure(world, e.data.vessel);
     if (f && !("wait" in f)) events[i] = { ...e, data: { ...e.data, herKn: f.speedKn, ourKn: toKnots(Maths.hypot(me.ship.u, me.ship.v)) } };
   }
-  if (world.cabin) events.push(...stepCabin(world));
+  if (world.cabin) events.push(...stepCabin(world), ...stepCaptainAloft(world));
   if (me.aloft) events.push(...stepAloft(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev, met)).filter((e) => !toldByTheFight(world, e)));
   if (met) events.push(...met.events.filter((x) => x.to.includes(me.id) && !toldByTheFight(world, x.event)).map((x) => x.event));

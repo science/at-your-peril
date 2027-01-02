@@ -5,6 +5,9 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { keptOnDeck } from "../orders/captain-aloft.ts";
+import { goTo } from "../orders/cabin.ts";
+import { staysOnDeck } from "../present/aloft-words.ts";
 import { refusedAll, wordNotSent } from "../orders/kergoat-leave.ts";
 import { takeHisMenWords, wontCome } from "../present/kergoat-words.ts";
 import * as Maths from "../core/maths.ts";
@@ -1555,6 +1558,8 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   // Asked once, for it cannot be taken back (going-home.ts); or why he may not go.
   if (order.kind === "make-port") return [askToGoHome(world) ? inquiryWords(world.officers.inquiry!, world) : whyNotHome(world)];
   if (order.kind === "another-night") return [anotherNightAnswer(world)];
+  // After a wait ("when the boat is alongside, go aloft"); at once, it is the session's, with his other walks.
+  if (order.kind === "go-aloft") { const kept = order.down ? null : keptOnDeck(world); if (kept) return [staysOnDeck(kept)]; goTo(world, order.down ? "deck" : "aloft"); return ["Aye aye, sir."]; }
   if (order.kind === "glass-aloft") return [aloftAnswer(world, !!order.down)];
   if (order.kind === "make-of" && order.asked) return [flagAsked(world, order.vessel)];
   if (order.kind === "make-of") return [order.sail ? `${makeOf(world, order.vessel)} ${sailOf(world, order.vessel)}` : order.flag && world.ships.some((v) => v.id === order.vessel) ? `${makeOf(world, order.vessel)} ${flagOf(world, order.vessel)}` : makeOf(world, order.vessel)];

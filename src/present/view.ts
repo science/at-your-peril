@@ -3,6 +3,7 @@
  * presentation sees the world, so fog of war slots in here when there are other ships.
  * No true position: at sea without sights there is only dead reckoning.
  */
+import { postOf } from "../orders/cabin.ts";
 import * as Maths from "../core/maths.ts";
 import { HOVE_TO } from "./lying-to.ts";
 import { knotsWords } from "../core/words.ts";
@@ -121,7 +122,7 @@ export interface TrialView {
 
 /** The range the deck judges a thing at, in cables, or null when it is hull down. */
 function judgedCables(world: World, me: Vessel, id: string): number | null {
-  const nm = judgedRange(world, me, id);
+  const nm = judgedRange(world, me, id, me === ours(world) ? postOf(world) : "deck");
   return nm === null ? null : Math.round(nm * 100) / 10;
 }
 
@@ -189,7 +190,7 @@ export function perceive(world: World): CaptainView {
  */
 function knownView(world: World): Pick<CaptainView, "reported" | "lost"> {
   const me = ours(world), { ship } = me, list = Object.values(me.known?.list ?? {});
-  const reported = list.filter((k) => k.masthead && !k.deck).map((k) => ({
+  const reported = list.filter((k) => postOf(world) === "deck" && k.masthead && !k.deck).map((k) => ({
     name: nameOf(world, k), bearingName: compassName(k.last.bearing), relative: describeRelative(norm180(k.last.bearing - ship.heading)),
   }));
   const lost = list.filter((k) => k.lostAt !== undefined).map((k) => ({
@@ -382,7 +383,7 @@ function sightedMarks(world: World): SightedMark[] {
   }
   return things
     .map((o) => ({ o, d: rangeTo(ship, o), b: bearingTo(ship, o) }))
-    .filter(({ o }) => clarity(world, me, "deck", o.target) > 0)
+    .filter(({ o }) => clarity(world, me, postOf(world), o.target) > 0)
     .sort((a, b) => a.d - b.d)
     .map(({ o, b }) => ({
       id: o.id, name: o.name, describe: o.describe,

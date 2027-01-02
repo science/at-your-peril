@@ -5,6 +5,7 @@
 import { clockWithSeconds } from "../../../src/core/clock.ts";
 import { compassName } from "../../../src/core/angles.ts";
 import { ladderPhrase, ladderSecondsLeft } from "../../../src/core/ladder.ts";
+import type { Where } from "../../../src/orders/cabin.ts";
 import type { CaptainView } from "../../../src/present/view.ts";
 import { besides } from "../../../src/present/lying-to.ts";
 import { alertLine, type Alert } from "../../../src/present/alerts.ts";
@@ -23,9 +24,9 @@ export function compassPoint(deg: number): string {
  * 8", the whole game seconds left; null off the ladder. The count goes as the game's time goes: faster compressed,
  * still when paused.
  */
-export function ladderWords(c: { at: "deck" | "below"; to: "deck" | "below" | null; arrives?: number } | undefined, t: number): string | null {
+export function ladderWords(c: { at: Where; to: Where | null; arrives?: number; up?: number } | undefined, t: number): string | null {
   if (!c?.to || c.arrives === undefined) return null;
-  return `${ladderPhrase(c.to)}... ${ladderSecondsLeft(c.arrives, t)}`;
+  return `${ladderPhrase(c.to, !!c.up)}... ${ladderSecondsLeft(c.arrives, t)}`;
 }
 
 /**
@@ -34,13 +35,23 @@ export function ladderWords(c: { at: "deck" | "below"; to: "deck" | "below" | nu
  * the line, so the page shows it where the walk is counted.
  */
 export function ladderRefusal(lines: readonly string[]): string | null {
-  for (const l of lines) { const m = /^\((The clock is stopped\b.*, then go (?:below|on deck)\.)\)$/.exec(l.trim()); if (m) return m[1]!; }
+  for (const l of lines) { const m = /^\((The clock is stopped\b.*, then (?:go (?:below|on deck|aloft)|come down)\.)\)$/.exec(l.trim()); if (m) return m[1]!; }
   return null;
 }
 
-export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | null } | undefined): "go below" | "go on deck" {
+export function ladderOrder(c: { at: Where; to: Where | null } | undefined): "go below" | "go on deck" {
   const bound = c ? c.to ?? c.at : "deck";
-  return bound === "below" ? "go on deck" : "go below";
+  return bound === "deck" ? "go below" : "go on deck";
+}
+
+/** F7 (T312): aloft, or down from there; sent through the order line as F6 is. */
+export function aloftOrder(c: { at: Where; to: Where | null } | undefined): "go aloft" | "come down from aloft" {
+  return (c ? c.to ?? c.at : "deck") === "aloft" ? "come down from aloft" : "go aloft";
+}
+
+/** In the shrouds, going up or coming down, with the sea still before him; not on the ladder below. */
+export function inShrouds(c: { at: Where; to: Where | null; up?: number } | undefined): boolean {
+  return !!c?.to && ((c.to === "aloft" && c.at === "deck") || (c.up ?? 0) > 0);
 }
 
 /** The sweeps on the slate: how they stand, the speed ordered of them, and the most they will give her. */

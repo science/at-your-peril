@@ -8517,6 +8517,51 @@
       ]
     },
     {
+      "id": "go-aloft",
+      "section": "deck",
+      "status": "active",
+      "canonical": "go aloft",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "go-aloft"
+        }
+      },
+      "lexicon": [
+        "go aloft",
+        "I'll go aloft",
+        "I shall go aloft myself",
+        "I'm going to the masthead",
+        "I'll go up to the crosstrees and have a look",
+        "let me go to the main topmast crosstrees",
+        "I'll go aloft with a glass",
+        "I'll take a glass aloft myself",
+        "I want to go up the mast and see for myself",
+        "climb the mast"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "go-aloft-down",
+      "section": "deck",
+      "status": "active",
+      "canonical": "I'll come down from aloft",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "go-aloft",
+          "down": true
+        }
+      },
+      "lexicon": [
+        "I'll come down from aloft",
+        "I'm coming down from the masthead"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "wet-sails",
       "section": "deck",
       "status": "active",

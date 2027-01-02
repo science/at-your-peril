@@ -238,6 +238,9 @@ the hands stand and work.
   deck`, and kept in the game's log. A couple of seconds when no gun is being worked; with the guns
   cast loose, loading or firing, your ship's full time on the ladder ([the chart](chart.md)). While
   you are on the ladder the view shows the way with the game seconds left.
+- **F7**: go aloft to the crosstrees, or come down again: the same as typing `go aloft` or `come down from aloft` ([going aloft](sight.md#going-aloft-yourself)).
+  You see the climb up the weather shrouds, and from the top you look down on her deck. Her own sails are drawn thin there, since a man leans out past them. **Alt+A** and **Alt+D** take
+  you to the other side of the mast, when it stands in front of what you want to see.
 - **Alt+R**: your written orders, on paper over the deck or the chart. In a level that has them they are laid there for you as it begins, with the
   clock stopped, and are put away when the clock first runs.
 - **Page Up**, **Page Down** and **Esc**, with a paper lying there: read on, back, and put it away.

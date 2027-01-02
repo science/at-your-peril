@@ -23,6 +23,10 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**The captain goes aloft (T312, 2027-01-01), read by the lexicon.** Intent `{ kind: "go-aloft"; down?: true }`: the captain himself to the crosstrees, or down from them; `glass-aloft` stays the officer's errand. In every level.
+Read by `readGoAloft` in `src/command/deck-lexicon.ts` (groups `go-aloft`, `go-aloft-down`), and "crow's nest" by the landsman's row in `landsman.ts`. Jev: one verb `go_aloft`: "The captain himself climbs to the masthead to look, or comes down from it: 'I'll go aloft', 'I want to see it from up there for myself', 'I'm coming down'", up or down read from the words. And to `glass_aloft`, "not the captain himself".
+To try: "I've a mind to see that harbour from the top of the mast", "give me your glass, I'm going up", "that will do, I'm on my way down".
+
 **One plain line (2026-12-31).** "get more sail on her" (`sail`, more) is not read offline. To try on Jev at the next run, and a row for the lexicon.
 
 **M. de Kergoat given his leave (T307, 2026-12-31), read by the lexicon.** Intent `{ kind: "take-his-men" }`: his men taken as he sends them, said to him when he asks, or sent in to him by a boat when the captain has refused him and thinks better of it. Only in the pilot's channel, while there are soldiers to be had.
