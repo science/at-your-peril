@@ -284,12 +284,15 @@ loosely and the powder varies, so each leaves a little off its line and elevatio
 - Fired into her bow or stern, along her length, it rakes her. Her stern is flat and thin. Her bow
   is rounded and massively built, so a shot from ahead mostly meets it at a slant, through thick
   timber.
+- A brig's side is thinner than a frigate's, and thinnest where her guns stand: 0.21 m in the
+  *Pelican*, where the Apollo has 0.42 m. At her wales, near the water, it is 0.33 m.
 - A shot that meets her planks at a shallow slant, less than about 20 degrees to their face, glances
   off and does no harm. Not at her stern: that is thin planking and glass, and a ball goes in there
   at any slant.
 - Heeled away from the guns, she shows her bottom, and a shot there strikes below her waterline.
-- A shot that meets the sea at a low angle grazes it and skips on, slower; gunners counted on the
-  ricochet. One that falls steeply, or has lost its way, sinks.
+- A shot that meets the sea at a low angle grazes it and skips on; gunners counted on the ricochet.
+  The flatter it comes in, the less way it loses: about a fourteenth at one degree, a fifth at
+  three. One that falls steeply, or has lost its way, sinks.
 - Double shot is two balls, slower: about half the range. Bar and chain shot tumble: about four
   fifths. Grape is nine balls that spread as they go, about three and a half yards across at 100;
   canister many smaller ones, spreading three times as fast. They are laid at her upper works, where
@@ -579,7 +582,7 @@ and how fast it was going, so that what you do decides the result.
   - A ball goes through only if it is fast enough for the oak at that place, and the slant it
     strikes at makes the oak thicker to it: 0.42 m at the Apollo's side, 0.38 m at the *Circe*'s,
     half as much again at the bow, an eighth at the bulwarks and the stern. Long guns pierce her
-    close in; a carronade's slower ball, or one that has grazed the sea first, may lodge and do
+    close in; a carronade's slower ball, or one the sea has slowed, may lodge and do
     nothing, and the umpire says so. A ball that glances off is reported too.
   - A ball through her runs on along her deck, and the harm it does is by how far it runs there:
     two or three men out of action on average for a ball across her beam, about three and a half

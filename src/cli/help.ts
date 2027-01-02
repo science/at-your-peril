@@ -1131,8 +1131,8 @@ A gun fired is sponged, loaded and run out again while it is wanted out: a round
 for an average crew, about 70 seconds for a crack one. A gun with under half its crew is silent.
 
 Each shot then flies: a long gun's ball a second or two to her at 500 yards, a carronade's
-slower. It goes through her sails, into her hull or a mast, or grazes the sea and skips on.
-Grape and canister spread, laid at her upper works; round shot between wind and water.
+slower. It goes through her sails, into her hull or a mast, or skips on off the sea: flat, hardly
+slower. Grape and canister spread, laid at her upper works; round shot between wind and water.
 A course set may catch fire from the guns, wet much less: the sails are wetted as she clears for
 action and every half hour at quarters ("The sails are wetted again, sir"); "wet the sails" now.
 
@@ -1403,7 +1403,7 @@ Fight her with the guns first, and board her when Mr Ashby says she is ready for
   keep her on our starboard beam, a cable off
   fire as they bear         and "load with grape" inside a cable and a half
   board her on the quarter  when he thinks we could board her now. Ask him at any time
-Run straight in, while she is whole, and you may have her too; it costs about twice the men.
+Run straight in, while she is whole, and you may have her too, for about half as many men again.
 More of boarding: help hand-to-hand.
 She is making signals, and the longer you are about it the likelier that somebody comes.
 When she strikes she is not yours till you have people in her. If the ships are fast together they
@@ -2288,7 +2288,7 @@ she crowds sail after you; if she cannot gain, she lies to. Winning, she closes 
 
 What the umpires rule:
   - A ball goes through her side only if it is fast enough for the oak, made thicker by the slant
-    it strikes at: close in, long guns pierce; a carronade's ball, or one that has grazed the sea,
+    it strikes at: close in, long guns pierce; a carronade's ball, or one the sea has slowed,
     may lodge and do nothing. Her bow is thick; her stern is thin. A ball meeting the planks at less
     than about 20 degrees to their face glances off, except at her stern, where any ball goes in.
   - A ball through her runs on along her deck: the further it runs, the more men out by splinters,

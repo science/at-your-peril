@@ -87,7 +87,7 @@ describe("soldiers aboard, played", () => {
       say(s, seed === 1 ? "board her on the quarter" : "keep her on our starboard beam, a cable off");
       for (let i = 0; i < 45 && !s.dayEnded; i++) {
         const read = say(s, i % 4 === 3 ? "what do I do now?" : "next");
-        for (const l of read.split("\n")) if (/Ashby/.test(l)) for (const m of l.matchAll(/\(([^()]*)\)/g)) for (const o of m[1]!.split("; or ")) if (!/^1st|^a new order/.test(o)) { seen.add(o.trim()); if (parseClause(normalise(o).text, contextFor(s.clock.world)).status === "exact") known.add(o.trim()); }
+        for (const l of read.split("\n")) if (/Ashby/.test(l)) for (const m of l.matchAll(/\(([^()]*)\)/g)) for (const o of m[1]!.split("; or ")) if (!/^1st|^a new order|^yes; no$/.test(o)) { seen.add(o.trim()); if (parseClause(normalise(o).text, contextFor(s.clock.world)).status === "exact") known.add(o.trim()); }
         const a = alertsOf(s).flatMap((x) => x.answers).find((x) => /^(fire at|stand by to board|soldiers|boarders away|yes)/.test(x)); if (a) say(s, a);
       }
       const t = start({ soldiers: 60 }, seed); say(t, "next");

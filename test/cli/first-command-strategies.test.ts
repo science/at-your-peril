@@ -88,7 +88,7 @@ describe("the first command, played by other plans", () => {
     expect(until(g, () => false, 6)).toMatch(/Marie-Jeanne (answers|has answered)/);
   });
 
-  it("the straight fight in real damage (seed 2): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
+  it("the straight fight in real damage (seed 5): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
     // (Seed 2 until the captain's close let her come (Q6): the fight is then fought from another place, and whether the
     // gun-brig strikes within three hours is chance: in two of six seeds before, one of six after. Seed 1 until her
     // bow chaser (the-convoy-orders.md, 11): closing her bow-on, our guns seldom bear, and since a beaten sloop is
@@ -106,8 +106,12 @@ describe("the first command, played by other plans", () => {
     // alone, against 4, 5, 6 and 8 just before. Seed 7 until the carronade was served in 0.6 of a long 18-pounder's time
     // (T97): over seeds 1 to 8 she strikes within three hours at 1 to 6, in 24 to 61 minutes, and not at 7 or 8. Seed 2
     // since T141, the sloop recalibrated: she strikes at every seed but 5, in 17 to 35 minutes, and at seed 1 in 17
-    // with no shot of hers on our masts, so nothing for the carpenter to tell.)
-    const g = play(2, "real"), w = g.s.clock.world;
+    // with no shot of hers on our masts, so nothing for the carpenter to tell. Seed 5 since shot that skips keeps its
+    // way and the brigs' sides are thinner (2027-01-01): over seeds 1 to 8 she strikes at every seed but 1, in 11 to 35
+    // minutes. At 1 and 2 the sloop is carried by boarders, at 2 by the lugger's six minutes after the brig has struck: this
+    // captain gives no orders once he has opened fire, and lets Mr Ashby ask in vain whether to call away the boarders.
+    // At 3 the brig strikes in 13 minutes and no shot of hers has touched a mast.)
+    const g = play(5, "real"), w = g.s.clock.world;
     say(g, "hoist our colours");
     say(g, "beat to quarters");
     // The gun-brig three and a half miles to the north-east, a stranger yet (T144): stood towards until she is made
@@ -197,14 +201,15 @@ describe("the first command, played by other plans", () => {
     expect(chase).toContain("One of the escort struck is something; he had hoped to hear of both.");
   }, 900_000);
 
-  it("the lugger hunted first (seed 26): the Marie-Jeanne taken by the ruse, then the lugger beaten with round shot before the brig, and par", () => {
+  it("the lugger hunted first (seed 22): the Marie-Jeanne taken by the ruse, then the lugger beaten with round shot before the brig, and par", () => {
     // T171 (the user, 2026-12-21: "likely the lugger will escape if she is not hunted before the vigilante"). The brig
     // struck, the lugger runs to windward where the sloop cannot follow; while he fights she stays to support him,
     // within the carronades' reach. The demo's plan since (first-command-demo.test.ts), here at another seed, the
     // lugger stood towards until she is made out.
-    // At nine of seeds 21 to 32 it makes par (all but 23, 30 and 31, where the brig takes the sloop after).
-    // (Counted before T222, and not since.)
-    const g = play(26, "real"), w = g.s.clock.world;
+    // At nine of seeds 21 to 32 it makes par (all but 24, 26 and 27, where the brig takes the sloop after). Counted again
+    // 2027-01-01, when shot that skips came to keep its way and the brigs' sides to be thinner: it was nine before T222
+    // too, by other seeds, and this one was 26.
+    const g = play(22, "real"), w = g.s.clock.world;
     takeTheMarieJeanne(g);
     engage(g, "Furet", "a cable");
     expect(g.log.join("\n")).toContain("Furet has struck her colours, sir! Cease firing!");
