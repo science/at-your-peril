@@ -143,6 +143,21 @@ describe("the player guide", () => {
     for (const page of ["getting-started.md", "sails.md"]) expect(readFileSync(join(PLAYER, page), "utf8"), page).toMatch(/npm (start|run game) sail-drill/);
   });
 
+  // Par is hidden everywhere (the user, 2026-12-11): what it is may be told, and never how much. A sentence about par, or
+  // the master's own run that sets it, gives no figure; nor is a count named as what earns the highest grade. The grade's
+  // margin (15 per cent) is no figure of par's.
+  it("no page and no help topic gives par as a number", () => {
+    const FIGURE = /\b(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|ninety|hundred)\b/i;
+    const sentences = (text: string) => text.split(/\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)|\n(?=#)/).flatMap((p) => p.replace(/\]\([^)]*\)/g, "]").replace(/\s+/g, " ").split(/(?<=[.!?;]["”)*]*)\s/));
+    const gives = (x: string) => {
+      const said = x.replace(/\b15(%| per cent)/g, "");
+      return (/\bpar\b|(?:master's|his) own (?:run|time|fight|gunners)/i.test(said) && FIGURE.test(said)) || /\b(\d+|two|three|four|five|six|seven|eight|nine|ten)\b[^.;:]*\bhighly creditable/i.test(said);
+    };
+    expect(["Par is 43 minutes.", "2 is creditable, and 5 (what he reaches) highly creditable.", "His own run took forty minutes."].map(gives)).toEqual([true, true, true]);
+    const pages = [...readdirSync(PLAYER).filter((f) => f.endsWith(".md")).map((f) => [f, readFileSync(join(PLAYER, f), "utf8")] as const), ...HELP_TOPICS.map((t) => [`help ${t.id}`, t.body] as const)];
+    expect(pages.flatMap(([name, text]) => sentences(text).filter(gives).map((x) => `${name}: ${x}`))).toEqual([]);
+  });
+
   it("the command reference is the in-game help, regenerated", () => {
     expect(readFileSync(join(ROOT, REFERENCE_FILE), "utf8")).toBe(commandReference());
   });

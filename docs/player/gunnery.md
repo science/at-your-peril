@@ -508,16 +508,18 @@ to fire all your rounds from one station.
   of a frigate lying where the cask lies, broadside on to you, is counted so. Nothing marks her out
   on the water: lay for the canvas, and the shot that miss it narrowly count. A quarter of your
   rounds (22) close enough passes the exercise.
-- **On the mark.** Each shot through the canvas or into the cask counts besides: 2 is creditable,
-  and 5 (what the master and the gunner reach about one day in ten) highly creditable. Shot
-  fired from nearer than 300 yards counts for nothing, though it is fired.
+- **On the mark.** Each shot through the canvas or into the cask counts besides: 2 is creditable.
+  To be highly creditable you must do as well as the master and the gunner do on one of their best
+  days, and they do not say how many that is. Shot fired from nearer than 300 yards counts for
+  nothing, though it is fired.
 - **The time** does not grade: the exercise has an hour and a half, from the first gun to the last
   shot's fall. You need not fire all the rounds in one approach. Broke's distance was 300 to 400
   yards, and the nearer she is the more shot go home: hold your fire until she drifts within 400
   yards, `cease fire` as she comes to 300, and `bring to by the cask` again. From close under its
   lee the master stands off, comes round onto the reach a little short of the station and heaves to
   there once more, the cask on the lee beam: a quarter of an hour or more. Come down again, and again
-  while the powder lasts. Fired so, the master's own gunners reach par about two days in three.
+  while the powder lasts. Fired so, the master's own gunners do far
+  better than from his station, and reach par oftener than they miss it.
 - The tally: "The last shot's fallen, sir: 88 rounds in 6 minutes 40 seconds, inside the 1½ hours
   allowed; 41 close enough to be called effective; 2 on the mark, 1 through the canvas and 1 in the
   cask." `course` and `status` show it as it goes ("the mark: 44 fired, 23 effective, 2 on it").

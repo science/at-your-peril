@@ -483,7 +483,7 @@ The clock runs from the start until she is brought up within two cables of the r
   each time she takes the ground       fifteen minutes
   brought up where she would take     fifteen minutes more: the umpire works it out as she
   the ground at low water             brings up, over the circle she may swing in
-  bilged on the rocks                 the trial is lost
+  bilged on the rocks                 the trial is lost.
 The master's own run sets par, which is never shown; he says how it went in words.
 
 Help lead for the lead and the tide, help anchor for coming to and riding.
@@ -2250,8 +2250,8 @@ The rules:
     round. He says what the other side's guns hold still: short of the 88, fire those too.
   - A shot that would have struck the hull of a frigate lying where the cask lies is "close
     enough to be called effective". A quarter of the rounds (22) so passes the exercise.
-  - Each shot through the canvas or into the cask counts besides: 2 creditable, 4 highly
-    creditable. None fired from nearer than 300 yards counts.
+  - Each shot through the canvas or into the cask counts besides: 2 are creditable; as many
+    as the master's gunners make at their best, highly creditable. Within 300 yards none counts.
   - The time does not grade, only the hour and a half allowed: hold fire until she drifts within
     400 yards, cease fire at 300, and "bring to by the cask" again: the master stands off, comes
     down on the reach once more and heaves to at the station. Come again while the powder lasts.

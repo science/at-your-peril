@@ -111,13 +111,12 @@ and how many of her signals were answered and how quickly on the average.
 ## What to expect of the master
 
 The master keeps this station loosely. He is slow to make more sail when the cutter draws ahead,
-and after a turn he takes a while to settle. Measured over eight different days, his own run of
-the exercise took 43 to 58 minutes, time out of station included. He was out of station for
-anything from a few seconds to ten minutes of the fifteen to twenty that the cutter led, most
-often four to six. He made every turn where the cutter made it and never touched her. Since par
-is his run, a captain who simply gives him the station finishes close to par. Conning the ship
-yourself, and holding the distance more tightly than he does, is how the exercise is done
-inside par.
+and after a turn he takes a while to settle. His own run of the exercise is longer on some days
+than on others, and he is out of station for some part of it on most of them: now and then for a
+few seconds, and on a bad day for half the time that the cutter leads. He makes every turn where
+the cutter makes it, and does not touch her. Since par is his run, a captain who simply gives him
+the station finishes close to par. Conning the ship yourself, and holding the distance more
+tightly than he does, is how the exercise is done inside par.
 
 ## In the god view
 

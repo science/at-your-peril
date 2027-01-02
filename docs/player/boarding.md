@@ -44,8 +44,8 @@ her.
   action, sir: four minutes more." Before the drum the first lieutenant offers it: "We're not at
   quarters, sir, and the boarders are mustered when the drum beats. Shall I beat to quarters?"
   `yes` beats to quarters.
-- Beat to quarters early: the run in to the start line takes about four minutes, the chase
-  longer, and the master's own run (par) beats to quarters at the start.
+- Beat to quarters early: the run in to the start line takes about four minutes, and the chase
+  longer. The master's own run (par) beats to quarters at the start.
 - `beat the retreat` (or `secure from quarters`) stands her down. It is refused while the
   boarders are across.
 
