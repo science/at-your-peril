@@ -621,7 +621,7 @@ directly when it covers the case):
 
 **What moves `main`** (the user, 2027-01-01: "run more quick tests earlier"; `./scripts/test.sh staged`, run by coord on a batch of
 three landings or five minutes of them, one batch at a time): the types; then, of the tests the batch can have broken, all that take three seconds or less;
-then, if those pass, the slower ones nearest the change, 900 s of work (`scripts/quick.ts`). Some six minutes. That catches about four faults in
+then, if those pass, the slower ones nearest the change, 900 s of work (`scripts/quick.ts`). Some seven minutes. That catches about four faults in
 five (41 of a week's 53). So a test must import what it depends on, or read it by itself; nothing in `src/` is to be found by a path made up at run time.
 
 **The whole run finds the rest, in the background** (`./scripts/test.sh whole`, `scripts/whole.ts`): every test, at `main`, behind everything
