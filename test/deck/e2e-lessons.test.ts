@@ -135,7 +135,7 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
     }));
     await page.evaluate(() => { (document.querySelector("#slate") as HTMLElement).style.paddingBottom = ""; });
     await page.click("#book-tab");
-    expect(await text("#book .say")).toBe("");
+    await until("the book shut", async () => (await text("#book .say")) === "");
     expect(await typing()).toBe("cmd-input");
   }, 60000);
   it("and back to the three ways, with what he has done ticked", async () => {
