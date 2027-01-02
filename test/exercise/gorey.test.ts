@@ -92,6 +92,12 @@ describe("the scene at Gorey", () => {
     const day = scene(over(143, 120)).told, late = scene(over(143, 120, { seen: true, afloat: true, shelled: true })).told;
     expect(day).toMatch(/nine in the morning/); expect(late).not.toMatch(/in the morning/); expect(late).toMatch(/afternoon/); expect(late).toMatch(/gun/); expect(day).not.toMatch(/gun upon|a gun down/);
   });
+  it("Captain d'Auvergne is among them on the pier, in a picture of his own, when she comes in by the morning with sound men and M. de Kergoat; and nowhere else is he told of there", () => {
+    const roads = (c: Career) => frameOf(beginIn(BOOKS.gorey!, c)).lines, his = (c: Career) => roads(c).filter((l) => l.shows?.includes("gorey-captain"));
+    const lines = roads(over(143, 120)), at = lines.findIndex((l) => l.shows?.includes("gorey-captain")); expect(his(over(143, 120))).toHaveLength(1);
+    expect(lines[at]!.words).toMatch(/^Captain d'Auvergne has come down to them himself, with his hat under his arm/); expect(lines[at + 1]!.words).toMatch(/are given soup/);      // the hurt are carried by still, before anybody sits down
+    for (const c of [over(120, 120), over(0, 0), over(143, 120, { seen: true, afloat: true }), over(143, 120, { leader: "ashore" })]) { expect(his(c)).toEqual([]); expect(roads(c).map((l) => l.words).join(" ")).not.toMatch(/d'Auvergne/); }
+  });
   it("has the one choice in it, and to lie at Gorey must be said twice", () => {
     const c = over(143, 120), sail = scene(c), stay = scene(c, ["lies", "holds"]), thought = scene(c, ["lies", "sails"]);
     expect(sail.end).toBe("sailed"); expect(stay.end).toBe("lay"); expect(thought.end).toBe("sailed");
@@ -158,6 +164,17 @@ describe("the end of the mission", () => {
     expect(shown(end(143, 120))).toEqual(["fetched-four", "dauvergne-weighing", "castle-stair"]); expect(shown(end(12, 12))).toEqual(["fetched-four", "dauvergne-weighing", undefined]);
     const c = end(143, 120); c.service!.nephewKilled = true; expect(shown(c)[0]).toBe("castle-window");
     for (const n of ["fetched-four", "castle-window", "dauvergne-weighing", "castle-stair"]) expect({ ...cards.pictures, ...cards.planned }).toHaveProperty(n);
+  });
+  it("and the last page of all has the sands below the castle, where there are soldiers of theirs upon them to wave their hats", () => {
+    const last = (c: Career) => SCENES["carrow-answer"](c).beats.at(-1)!;
+    expect(last(end(143, 120))).toMatchObject({ title: "Under way", shows: "sands-drill" }); expect(last(end(143, 120)).lines.join(" ").replace(/\s+/g, " ")).toMatch(/wave their hats/);
+    for (const c of [end(120, 120), end(0, 0)]) { expect(last(c).title).toBe("Under way"); expect(last(c).shows).toBeUndefined(); }
+  });
+  it("with the nephew dead it opens on a short page under the castle's window, and the rest of it follows with nothing lost; the four, whose picture is not there yet, have it all on one", () => {
+    const c = end(143, 120), all = SCENES["service-close"](c).beats; c.service!.nephewKilled = true; const dead = SCENES["service-close"](c).beats, words = (ls: string[]) => ls.join(" ").replace(/\s+/g, " ").trim();
+    expect(dead.map((b) => b.title)).toEqual(["Gorey roads", ...all.map((b) => b.title)]); expect(dead[0]!.shows).toBe("castle-window"); expect(dead[0]!.choices).toBeUndefined(); expect(dead[0]!.question).toBeUndefined();
+    expect(words(dead[0]!.lines)).toMatch(/^The Pelican comes to an anchor in Gorey roads .* in the clothes that they landed in\.$/); expect(dead[1]!.shows).toBeUndefined(); expect(words(dead[1]!.lines)).toMatch(/^The count has his nephew's hat/); expect(dead[1]!.choices).toHaveLength(3);
+    expect(words(all[0]!.lines)).toMatch(/^The Pelican comes to an anchor .* in the clothes that they landed in\. \S/); expect(all[0]!.choices).toHaveLength(3);
   });
   it("he has spoken of the gun already, and says no more than that it is told of", () => { const t = text(end(143, 120, { shelled: true })); expect(t).toMatch(/that gun/); expect(t).not.toMatch(/The French brought a gun down/); });
 });

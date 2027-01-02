@@ -849,29 +849,6 @@
    "who": [],
    "seen": "Through a spyglass, by early light: the round of the glass stands a little to the left in the dark of its tube, with a faint warm rim and a few specks of dust upon the lens. In it are a grey sea with the wind on it, and a low cloudy sky, pink and orange over the horizon. On the line between them stands a ship, small and grey: three masts with square sails on all of them, and a sail before them, and her hull still below the horizon.",
    "size": "3840x2160"
-  }
- },
- "planned": {
-  "gorey-captain": {
-   "title": "Captain d'Auvergne among them",
-   "place": "gorey",
-   "who": [
-    "dauvergne"
-   ],
-   "seen": "On the jetty, from behind him: a captain in a blue coat with an epaulette on each shoulder, his powdered hair tied, his hat under his arm in the cold wind. He has stopped to let a hurdle go by and has bent to hear what the man on it is saying, and has laid a hand on the edge of it so that the bearers wait. His face is turned from us. The low sun is on the powder of his hair and on the hand of the man on the hurdle.",
-   "size": "3840x2160"
-  },
-  "fetched-four": {
-   "title": "The four, brought off",
-   "place": "nightgangway",
-   "who": [
-    "count",
-    "abbe",
-    "corlay",
-    "armand"
-   ],
-   "seen": "The end of the night, before any daylight, by one lantern on the deck: the four sit on an arms-chest against the ship's side, in the clothes that they landed in a week ago, with mud to the knee. The count has slid down and gone to sleep with his feet a long way off, and is smiling a little. Mademoiselle Corlay has fallen asleep against his shoulder with her chin up. The abbé has no bag any longer, and does not know what to do with his hands. The Chevalier is the only one awake enough to eat, and is holding out half of his biscuit to the abbé.",
-   "size": "3840x2160"
   },
   "castle-stair": {
    "title": "On the stair",
@@ -887,6 +864,29 @@
    "place": "gorey",
    "who": [],
    "seen": "From the ship's rail as she goes by, in the first gold of the morning: the wide sands under the castle, and on them, small as grains, two lines of men who were being taught to march in step. The nearer line has broken, and they are waving their broad hats at us, while a red-coated sergeant with his arms in the air walks up and down before them. The rail, a coil of rope and the elbow of somebody with a glass are in the corner, dark.",
+   "size": "3840x2160"
+  },
+  "gorey-captain": {
+   "title": "Captain d'Auvergne among them",
+   "place": "gorey",
+   "who": [
+    "dauvergne"
+   ],
+   "seen": "On the jetty, from behind him: a captain in a blue coat with an epaulette on each shoulder, his powdered hair tied, his hat under his arm in the cold wind. He has stopped to let a hurdle go by and has bent to hear what the man on it is saying, and has laid a hand on the edge of it so that the bearers wait. His face is turned from us. The low sun is on the powder of his hair and on the hand of the man on the hurdle.",
+   "size": "3840x2160"
+  }
+ },
+ "planned": {
+  "fetched-four": {
+   "title": "The four, brought off",
+   "place": "nightgangway",
+   "who": [
+    "count",
+    "abbe",
+    "corlay",
+    "armand"
+   ],
+   "seen": "The end of the night, before any daylight, by one lantern on the deck: the four sit on an arms-chest against the ship's side, in the clothes that they landed in a week ago, with mud to the knee. The count has slid down and gone to sleep with his feet a long way off, and is smiling a little. Mademoiselle Corlay has fallen asleep against his shoulder with her chin up. The abbé has no bag any longer, and does not know what to do with his hands. The Chevalier is the only one awake enough to eat, and is holding out half of his biscuit to the abbé.",
    "size": "3840x2160"
   }
  },

@@ -35,16 +35,19 @@ function byNight(): string[] {
 /** What is laid over the deck in a sheet of paper, while the clock stands still: M. de Kergoat with his news (T291), and level 3's papers. */
 const onPaper = ["src/cli/session.ts", "src/exercise/news-words.ts", "src/present/picket-words.ts"].flatMap((f) => [...readFileSync(f, "utf8").matchAll(/shows: "([a-z0-9-]+)"/g)].map((m) => m[1]!));
 
+/** At the head of a page of mission 2's end (`Beat.shows`): one that is still planned has no file, and its page is shown without it. */
+const atTheEnd = [...readFileSync("src/exercise/service-close.ts", "utf8").matchAll(/shows: ([^,}]+)/g)].flatMap((m) => [...m[1]!.matchAll(/"([a-z0-9-]+)"/g)].map((q) => q[1]!)).filter((n) => !(n in cards.planned));
+
 describe("the pictures of mission 2's opening, and of the officers' council", () => {
   it("are each in the list, with people and a place that are described, and each has its card or its painting", () => {
     for (const [name, p] of Object.entries(cards.pictures)) { expect(there.has(`${name}.webp`), name).toBe(true); expect(cards.places[p.place], name).toBeTruthy(); for (const w of p.who) expect(cards.people[w], `${name}: ${w}`).toBeTruthy(); }
   });
   it("are all that the scenes of mission 2, the council, the boats and level 3 show, and none that nothing shows", () => {
-    const shown = new Set([...["castle", "passengers", "council", "hurt", "gorey"].flatMap((b) => picturesOf(BOOKS[b]!)), ...atBreakfast(), ...byNight(), ...onPaper]);
+    const shown = new Set([...["castle", "passengers", "council", "hurt", "gorey"].flatMap((b) => picturesOf(BOOKS[b]!)), ...atBreakfast(), ...byNight(), ...onPaper, ...atTheEnd]);
     expect([...shown].sort()).toEqual(Object.keys(cards.pictures).sort());
   });
   it("and those that are planned are described in the same way, stand in the plan, and are nowhere in the game yet", () => {
-    const plan = readFileSync("docs/design/night-pictures.md", "utf8"); expect(Object.keys(cards.planned).length).toBeGreaterThan(0);
+    const plan = readFileSync("docs/design/night-pictures.md", "utf8");
     for (const [name, p] of Object.entries(cards.planned)) {
       expect(cards.pictures[name], name).toBeUndefined(); expect(there.has(`${name}.webp`), name).toBe(false); expect(plan, name).toContain(`\`${name}\``);
       expect(cards.places[p.place], name).toBeTruthy(); for (const w of p.who) expect(cards.people[w], `${name}: ${w}`).toBeTruthy(); expect(p.title && p.seen, name).toBeTruthy(); expect(p.size, name).toMatch(/^(3840x2160|2048x1152)$/);

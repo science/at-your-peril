@@ -296,12 +296,14 @@ export function serviceClose(c: Career): SceneScript {
   const d = regardOf(c, "dauvergne"), renouf: Effect[] = owedRenouf(c) ? [{ paid: "renouf", pounds: 21 }] : [];
   const w = weekDone(c), alone = inPrivate(c);
   const hard = [w.shelled ? "the gun on the beach" : "", w.nights.length ? `the ${w.rock ? "rock" : "ground"} she lay on` : "", w.killed || w.officers.length ? "the men lost" : ""].filter(Boolean);
+  const dead = !!c.service?.nephewKilled, anchored = `The ${ship} comes to an anchor in Gorey roads under the castle in the grey of the morning, and a boat with no colours comes off for the passengers. They have spent a week ashore in France in the clothes that they landed in.`;
   return {
     id: "service-close", place: "Gorey, Jersey, December 1796",
     beats: [
-      { title: "Gorey roads", shows: c.service?.nephewKilled ? "castle-window" : "fetched-four", lines: paragraphs(
-          `The ${ship} comes to an anchor in Gorey roads under the castle in the grey of the morning, and a boat with no colours comes off for the passengers. They have spent a week ashore in France in the clothes that they landed in.`,
-          ...errandTold(c), ...waitedInVain(c), ...farewells(c), ...soldiersAshore(c)),
+      // The castle's window has a page to itself with the first of it, for the words that follow leave a picture no room (the user, January 2027). The four are to have the same when their picture is there.
+      ...(dead ? [{ title: "Gorey roads", shows: "castle-window", lines: paragraphs(anchored) }] : []),
+      { title: "Gorey roads", ...(dead ? {} : { shows: "fetched-four" }), lines: paragraphs(
+          ...(dead ? [] : [anchored]), ...errandTold(c), ...waitedInVain(c), ...farewells(c), ...soldiersAshore(c)),
         question: "How do you part with them?",
         choices: [
           { label: "Go up to the castle with them yourself.",
@@ -387,7 +389,7 @@ export function carrowLetter(c: Career): Letter {
 function underWay(c: Career): Beat {
   const r = c.service?.week?.royalists, ship = c.ship.name, master = personIn(c, "master")?.short ?? "the master";
   const soldiers = !!r && cameHome(r) > 0, thanked = soldiers || c.missions["a-particular-service"]?.outcome !== "empty";
-  return { title: "Under way", lines: paragraphs(
+  return { title: "Under way", ...(soldiers ? { shows: "sands-drill" } : {}), lines: paragraphs(
     `The wind comes round to the southeast in the night, and as soon as there is light enough to see the buoys the ${ship} weighs from Gorey roads for Plymouth${thanked ? ", with a cask of Captain d'Auvergne's cider lashed under the boats that nobody has been able to account for" : ""}.`,
     `${soldiers ? `On the sands below the castle ${theirPeople(r, "men")} are being taught to march in step, and when they see who it is going by a good many of them leave off, and wave their hats, and are shouted at`
       : thanked ? "The castle dips its colours to her as she goes by, which it is not obliged to do for a sloop" : "A sentry on the castle wall stops to look at her as she goes by, and then walks on to the end of his beat"}. ${cap(master)} watches it through the glass until the point shuts it in, and then goes to the slate and writes in the log the hour, the wind, and the depth of water.`) };
