@@ -74,6 +74,17 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 
 - The lexicon taught the turns of phrase that only Jev read, for the players of the public site. Counts, and what is left: `docs/review/plain-wordings.md`.
 
+### T324. Level 3: the fleet is a real place, and is run down to (the user, 2027-01-02) *Being built.*
+
+The user's words are in `decisions.md`, 2027-01-02. As it was, the fleet was words on a clock: in 31 games of 33 Mr Hext counted seven of the line from wherever the *Pelican* lay, and in 20 of them before the nearer frigate had been seen.
+
+- **The fleet has a place, a course and a speed,** some twelve miles to leeward, and what is seen of it goes by the rule of sight, the height of the eye and the clearness of the air. From where the fight is fought nothing of it is seen, or smoke and a topsail at the most. Nearer: a great number of large ships; nearer again, and from the masthead: ships of the line, and how many.
+- **The frigate does not like it,** and stands to cut her off or to chase, by her own captain's judgement. What that comes to is measured and not tuned.
+- **The level does not end with the fight.** He may go at once, with or without the prize, or run down for a look and then go. "Head to port" and "head out to sea" end it, as they do everywhere.
+- **Mr Ashby suggests it once,** if the captain makes to go to the northward with nothing of the fleet seen; the user's words are the pattern. He does not know what is there, and he does not say so.
+- **The corvette's papers,** if she is taken: her orders, in French, with the picket for the fleet a little buried in them, and Mr Lisle's fair copy in English. It is the captain who puts two and two together.
+- **What he brings home is what he saw.** The road home and its letters (`level-3-the-news.md`) take a count for granted now. They have to do with less: the papers and a guess; a great number of large ships; seven of the line, steering west.
+
 ### T323. The full tests now and then, in the background, and faults before features (the user, 2027-01-01) *Built.*
 
 - The user: "only run the full tests when we are landing a major release"; "It's fine to run them periodically, but where possible, full tests should be pipelined"; "If test are finding faults faster than agents are fixing and developing new ones, then I guess rebalance more workers/cores on fixing until we catch back up."

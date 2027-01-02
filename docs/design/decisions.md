@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2027-01-02: level 3's fleet is run down to, and not given (the user)
+
+- **The count is earned (T324).** "The fleet must be run down to be realistic, and presumably the frigate will not like that, and will want to pursue to prevent it (unlikely to matter given the weather gauge)." It was the larger of two mends. The smaller, which kept the count and only put the frigate's report first, was not taken.
+- **Somebody says that there is more to be seen.** "someone should suggest that there's more intel to be gained to the south, if the captain wants to make way to the north with the prize immediately - probably the first LT. Something like, "I struggle to believe that corvette would have made such a racket to alert a single frigate downwind of us. Possibly we might take a peek further over the horizon without risking engagement with the frigate, sir?""
+- **And the boarding leaves a clue.** "maybe orders recovered from the boarded ship in french, saying "picket duty to guard the fleet" -- that might be a little buried in orders - and Lisle might hand a "fair copy translated to english sir, that I made myself at the french captain's table when I saw these papers" or similar".
+- **The French captain may carry out what he has decided, and board.** "Yes, put it in", with the figures seen.
+- **The captain struck down: the first lieutenant fights her by his own judgement,** whether the captain had ordered him to lie off or to close. It stays as it was. An order to lay her aboard already given still stands.
+- **The council's sketches go in** ("All good, put them in"), on a scrap drawn after a torn sheet that the user gave. That sheet is a stock photograph and stays out of the repository.
+- **Pages are designed for 1920 by 1080 and larger,** "for now". A page whose picture has no room there is made two: the picture with its first paragraph, and then the rest.
+
 ## 2027-01-01: the two corrections to the gunnery go in (the user, having seen the figures)
 
 - **"yes, put both corrections in".** A ball that skips keeps the more of its speed the flatter it meets the water (`SKIP_LOSES`, `flight.ts`). This takes the place of the six tenths it kept at any angle. And the three brigs' sides at the guns are as the builder's contract for an English brig has them, 8.3, 7.6 and 6.8 inches (`BRIG_TOPSIDE`, `rulings.ts`).
