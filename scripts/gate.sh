@@ -2,7 +2,7 @@
 # The gate: one machine-wide count of memory and cores that every heavy job asks before it starts
 # (docs/design/tickets.md, T173 part 1; docs/review/performance-survey.md, option 1).
 #
-#   scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --last | --first | --quick | --quick-for SECONDS] [--label "words"] -- <command> [args...]
+#   scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --last | --last-for SECONDS | --first | --quick | --quick-for SECONDS] [--label "words"] -- <command> [args...]
 #   scripts/gate.sh status
 #
 # Why: several sessions work this repository on one machine, and each starts type checks, test runs, browser tests,
@@ -23,6 +23,7 @@
 #                            AYP_GATE_WORKERS for the command to read
 #   --background             work that can wait (a sail table, a fight measure): see the rules
 #   --last                   work that nobody waits for (the whole run of the tests, a part at a time): see the rules
+#   --last-for N             the same for N seconds of waiting, and then a turn in the ordinary line
 #   --first                  the job that all the others wait for (the suite on staging): see the rules
 #   --quick                  a job of seconds that somebody waits for (a red or green step, the type check): see the rules
 #   --label "words"          what to call the job in a waiting line and in `status`
@@ -50,6 +51,8 @@
 #   beside it, takes nothing of what is kept for small jobs, and while it waits it holds back nobody. Such work comes in
 #   parts of a few minutes, for what has once started is not stopped. (On 2027-01-01 the first whole run in the background took its next
 #   part the moment the last was done, and a render and a build waited behind it for an hour.)
+#   What gives way to everybody can wait for ever, so --last-for sets a term to it. After that the job stands in the line of the large
+#   jobs, whatever its size: those already there go before it, and those that come later do not. It still leaves the two cores free.
 # - While a job marked --first waits, no large job starts before it, and a small one has only what is kept for small
 #   jobs. (A run of three workers counts as small. On 2026-12-25 such runs, one after another, kept the suite on
 #   staging waiting ten minutes at a time, and every landing with it.)
@@ -153,7 +156,7 @@ if [ "${1:-}" = "status" ]; then
   exit 0
 fi
 
-need_mb=256 need_cores=1 workers_min=0 workers_max=0 mb_each=0 label="" background="" last="" first="" quick=""
+need_mb=256 need_cores=1 workers_min=0 workers_max=0 mb_each=0 label="" background="" last="" last_for="" turn="" first="" quick=""
 while [ $# -gt 0 ] && [ "$1" != "--" ]; do
   case "$1" in
     --mb) need_mb="$2"; shift 2 ;;
@@ -162,6 +165,7 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do
     --mb-each) mb_each="$2"; shift 2 ;;
     --background) background=1; shift ;;
     --last) background=1 last=1; shift ;;
+    --last-for) background=1 last=1 last_for="$2"; shift 2 ;;
     --first) first=1; shift ;;
     --quick) quick=1; shift ;;
     --quick-for) quick=1 quick_seconds="$2"; shift 2 ;; # with longer in the lane than the rest have
@@ -170,7 +174,7 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do
   esac
 done
 if [ "${1:-}" != "--" ] || [ $# -lt 2 ]; then
-  echo "usage: scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --last | --first | --quick | --quick-for SECONDS] [--label words] -- <command>...   |   scripts/gate.sh status" >&2
+  echo "usage: scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --last | --last-for SECONDS | --first | --quick | --quick-for SECONDS] [--label words] -- <command>...   |   scripts/gate.sh status" >&2
   exit 2
 fi
 shift
@@ -303,6 +307,7 @@ try() {
   in_the_way="${ahead:+$ahead$'\n'}$others"
   [ -z "$ahead" ] || why="$ahead waits first; $why"
   local free=0
+  if [ -n "$last_for" ] && [ $(( $(date +%s%3N) - asked_at )) -ge $(( last_for * 1000 )) ]; then last="" last_for="" background="" turn=1; fi
   if [ -n "$last" ]; then
     ahead="$(anybody_waits || true)"
     if [ -n "$ahead" ]; then
@@ -310,15 +315,16 @@ try() {
       exec {mutex}>&-
       return 1
     fi
+  fi
+  if [ -n "$last$turn" ]; then
     free=$(( budget_cores - free_cores - $(locked core) ))
     why="it leaves $free_cores cores free; $why"
   fi
   local quick_or_not=0; [ -z "$quick" ] || quick_or_not=1
   for (( w = workers_max; w >= workers_min; w-- )); do
     mb=$(( need_mb + w * mb_each )); cores=$(( need_cores + w ))
-    if [ -n "$last" ] && [ "$cores" -gt "$free" ] && [ -n "$others" ]; then continue; fi
     # A small job may take anything; a large one all but what is kept for small jobs.
-    if [ "$mb" -lt "$large" ] && [ -z "$last" ]; then who=small most_mb=$(( quick_or_not ? budget_mb : budget_mb - quick_slots * SLOT_MB )) most_cores=$(( quick_or_not ? core_slots : core_slots - quick_cores ))
+    if [ "$mb" -lt "$large" ] && [ -z "$last$turn" ]; then who=small most_mb=$(( quick_or_not ? budget_mb : budget_mb - quick_slots * SLOT_MB )) most_cores=$(( quick_or_not ? core_slots : core_slots - quick_cores ))
     else who=large most_mb=$(( large_slots * SLOT_MB )) most_cores=$budget_cores; fi
     # More than it may ever have: try fewer workers. Only its least is cut down to what it may have, to run alone.
     if [ "$w" -gt "$workers_min" ] && { [ "$mb" -gt "$most_mb" ] || [ "$cores" -gt "$most_cores" ]; }; then continue; fi
@@ -329,12 +335,13 @@ try() {
       [ "$who" = "small" ] || continue
       who=kept
     fi
-    if [ "$mb" -ge "$large" ] && [ -z "$first$last" ] && [ -n "$ticket" ] && older_large_waits; then why="a larger job that came first is waiting; $why"; continue; fi
-    if [ "$mb" -ge "$large" ] && [ -z "$first$last" ] && [ -z "$ticket" ] && [ -n "$(ls -A "$dir/waiting" 2> /dev/null)" ]; then
+    if { [ "$mb" -ge "$large" ] || [ -n "$turn" ]; } && [ -z "$first$last" ] && [ -n "$ticket" ] && older_large_waits; then why="a larger job that came first is waiting; $why"; continue; fi
+    if { [ "$mb" -ge "$large" ] || [ -n "$turn" ]; } && [ -z "$first$last" ] && [ -z "$ticket" ] && [ -n "$(ls -A "$dir/waiting" 2> /dev/null)" ]; then
       # Not yet in the line: join it before trying, so that it cannot pass those already there.
       ticket="$dir/waiting/$(date +%s%N).$me"; echo "$mb" > "$ticket"
       if older_large_waits; then why="a larger job that came first is waiting; $why"; continue; fi
     fi
+    if [ -n "$last$turn" ] && [ "$cores" -gt "$free" ] && [ -n "$others" ]; then continue; fi
     if ! take mem "$slots" "$mem_slots" "$large_slots" "$who"; then continue; fi
     if ! take core "$cores" "$core_slots" "$budget_cores" "$who"; then release; continue; fi
     if [ -n "$background" ] && [ "$w" -gt "$workers_min" ]; then
@@ -366,7 +373,7 @@ try() {
   # What it waits for is its least: the fewest workers it can use.
   wait_mb=$(( need_mb + workers_min * mb_each )); wait_cores=$(( need_cores + workers_min ))
   if [ -n "$first" ]; then echo "$label" > "$dir/first/$me"
-  elif [ -z "$last" ] && [ -z "$ticket" ] && [ "$wait_mb" -ge "$large" ]; then ticket="$dir/waiting/$(date +%s%N).$me"; echo "$wait_mb" > "$ticket"; fi
+  elif [ -z "$last" ] && [ -z "$ticket" ] && { [ "$wait_mb" -ge "$large" ] || [ -n "$turn" ]; }; then ticket="$dir/waiting/$(date +%s%N).$me"; echo "$wait_mb" > "$ticket"; fi
   [ -n "$last" ] || echo "$label" > "$dir/line/$me"
   exec {mutex}>&-
   return 1

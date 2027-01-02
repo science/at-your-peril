@@ -59,9 +59,9 @@ describe("the whole run in the background", () => {
     expect(whole(["--due"])).toMatchObject({ status: 0 });
     expect(whole([]).out).toContain("background");
     whole(["--wait"]);
-    expect(events()).toMatchObject([{ kind: "run", commit: at, ok: true, failing: [] }]);
+    expect(events()).toMatchObject([{ kind: "began" }, { kind: "run", commit: at, ok: true, failing: [] }]);
     expect(readFileSync(join(dir, "asked"), "utf8")).toContain("test/a.test.ts test/b.test.ts");
-    expect(asked().filter((l) => l.startsWith("gate")).every((l) => l.includes("--last") && !l.includes("--first"))).toBe(true); // whoever waits goes first
+    expect(asked().filter((l) => l.startsWith("gate")).every((l) => l.includes("--last-for 14") && !l.includes("--first"))).toBe(true); // whoever waits goes first
     expect(whole(["--due"]).status).toBe(1);
   });
 
@@ -87,7 +87,7 @@ describe("the whole run in the background", () => {
     expect(whole([], { SLOW: "30" }).out).toContain("already");
     expect(whole(["--stop"]).out).toContain("stopped");
     whole(["--wait"]);
-    expect(events()).toMatchObject([{ kind: "stopped" }]);
+    expect(events()).toMatchObject([{ kind: "began" }, { kind: "stopped" }]);
     expect(whole(["--due"]).status).toBe(0);
   });
 
@@ -103,7 +103,7 @@ describe("the whole run in the background", () => {
     expect(whole(["--now"]).out).toContain("1 test file");
     whole(["--wait"]);
     expect(asked().filter((l) => l.startsWith("--gated part"))).toEqual(["--gated part test/a.test.ts"]);
-    expect(asked().filter((l) => l.startsWith("gate")).every((l) => l.includes("--first") && !l.includes("--last"))).toBe(true);
+    expect(asked().filter((l) => l.startsWith("gate")).every((l) => l.includes("--first") && !l.includes("--last-for"))).toBe(true);
     expect(events().at(-1)).toMatchObject({ kind: "run", commit: at, ok: true, part: true });
     const yes = whole(["--release"]);
     expect(yes).toMatchObject({ status: 0 });

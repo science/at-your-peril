@@ -13,7 +13,8 @@
  * Nobody need remember it: the guard of every landing calls `--if-due`. That starts a job of its own session, which outlives the
  * landing; a lock in the shared .git, held as long as any process of it lives, lets there be one. The job works at main's commit in
  * a worktree of its own (.claude/worktrees/.tests-whole), at low priority, and asks the gate for five minutes' work at a time, in the
- * line behind all others (gate.sh, --last): between two parts whoever waits goes first, and two cores are left free. In turn it:
+ * line behind all others (gate.sh, --last-for): between two parts whoever waits goes first, and two cores are left free. After four
+ * hours each part takes its turn in the ordinary line, so that the run ends. In turn it:
  *
  * 1. looks again at the open faults, if main has moved: those whose files pass are closed;
  * 2. finds the landing of each fault that has none yet, by its file alone, halving the commits since a whole run in which it passed;
@@ -34,7 +35,7 @@ import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { affected, readTree } from "./affected.ts";
-import { due, failuresIn, faultsOf, gitDir, isIn, landingsBetween, parts, placeFaults, readEvents, releasable, untested, wholeDir, type Event, type Landing } from "./faults.ts";
+import { due, failuresIn, faultsOf, gitDir, isIn, landingsBetween, parts, patience, placeFaults, readEvents, releasable, untested, wholeDir, type Event, type Landing } from "./faults.ts";
 import { keptTimes, UNKNOWN } from "./near.ts";
 
 /** One part of the whole run (s of work): three or four minutes on two workers, which is the longest that anyone waits for it. A start costs 15 s. For a release twice as much: it goes first in any case. */
@@ -107,12 +108,13 @@ function start(how: "--job" | "--job-asked" | "--job-now"): string {
   return `Started in the background: ${how === "--job-asked" ? "every test" : "what is due"}, at main. ./scripts/test.sh whole --status says how it goes, and ./scripts/test.sh faults what it found.`;
 }
 
-/** Somebody waits for what is being run: it goes first at the gate, and not last. */
+/** Somebody waits for what is being run: it goes first at the gate, and not last. `begun`: when this job began, for it does not give way for ever. */
 let urgent = false;
+const begun = Date.now();
 /** Run a kind of test.sh in a tree, at the gate, behind all others. What it prints goes to the log. */
 function ask(tree: string, label: string, needs: string[], args: string[], log: string): Promise<{ status: number; text: string }> {
   return new Promise((done) => {
-    const child = spawn("scripts/gate.sh", [urgent ? "--first" : "--last", ...needs, "--label", label, "--", "scripts/test.sh", "--gated", ...args], { cwd: tree, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn("scripts/gate.sh", [...(urgent ? ["--first"] : ["--last-for", String(patience(begun, Date.now()))]), ...needs, "--label", label, "--", "scripts/test.sh", "--gated", ...args], { cwd: tree, stdio: ["ignore", "pipe", "pipe"] });
     let text = "";
     const take = (b: Buffer): void => { text += b.toString(); appendFileSync(log, b); };
     child.stdout.on("data", take); child.stderr.on("data", take);
@@ -162,6 +164,7 @@ async function everyTest(passed: string[]): Promise<void> {
   const say = (part: number, of: number) => writeFileSync(note, JSON.stringify({ ...readNote()!, commit, part, of, passed }));
   const all = parts(files, seconds, urgent ? PART_NOW : PART);
   say(0, all.length);
+  if (!urgent) write({ kind: "began", commit, time: began });
   let bad = (await ask(tree, "the whole run", ["--mb", "768", "--cores", "1"], ["typecheck"], log)).status !== 0;
   for (const [i, part] of all.entries()) {
     say(i + 1, all.length);

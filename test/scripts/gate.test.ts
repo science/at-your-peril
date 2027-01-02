@@ -485,6 +485,47 @@ describe("the gate for heavy jobs", () => {
     expect(await again.done).toBe(0);
   });
 
+  // Work that gives way to everybody can wait for ever: so long, and it has its turn.
+  it("a job that has waited behind all others for its time takes its turn in the ordinary line, and still leaves two cores free", async () => {
+    const g = gate(2048, 8), more = { GATE_LARGE_MB: "1024" };
+    const a = g.hold("a", ["--mb", "1024", "--cores", "5", "--label", "at work"], more);
+    await until(() => g.started("a"));
+    const b = g.hold("b", ["--mb", "1536", "--cores", "1", "--label", "a render"], more);
+    await until(() => /waits/.test(b.out()));
+    const last = g.hold("last", ["--last-for", "0", "--mb", "256", "--cores", "2", "--label", "the whole run"], more);
+    await until(() => /waits/.test(last.out()));
+    const c = g.hold("c", ["--mb", "1536", "--cores", "1", "--label", "a later render"], more);
+    await until(() => /waits/.test(c.out()));
+    g.letGo("a");
+    await until(() => g.started("b") && g.started("last")); // the older render went before it, and it before the later one
+    expect(g.started("c")).toBe(false);
+    g.letGo("b");
+    await until(() => g.started("c"));
+    const d = g.hold("d", ["--mb", "256", "--cores", "3", "--label", "a check"], more); // two cores are left beside these, and no more
+    await until(() => g.started("d"));
+    g.letGo("last"); await last.done;
+    const again = g.hold("again", ["--last-for", "0", "--mb", "256", "--cores", "3", "--label", "the whole run"], more);
+    await until(() => /waits/.test(again.out()));
+    expect(again.out()).toContain("it leaves 2 cores free");
+    for (const n of ["c", "d"]) g.letGo(n);
+    await until(() => g.started("again"));
+    g.letGo("again");
+    expect(await again.done).toBe(0);
+  });
+
+  it("its time may run out while it waits", async () => {
+    const g = gate(2048, 8), more = { GATE_LARGE_MB: "1024" };
+    const a = g.hold("a", ["--mb", "1024", "--cores", "1", "--label", "at work"], more);
+    await until(() => g.started("a"));
+    const b = g.hold("b", ["--mb", "256", "--cores", "8", "--label", "one who wants every core"], more);
+    await until(() => /waits/.test(b.out()));
+    const last = g.hold("last", ["--last-for", "1", "--mb", "256", "--cores", "2", "--label", "the whole run"], more);
+    await until(() => /goes before it/.test(last.out()));
+    await until(() => g.started("last"));
+    for (const n of ["a", "b", "last"]) g.letGo(n);
+    expect(await last.done).toBe(0);
+  });
+
   it("passes a job straight through when the gate is already held by the job that started it, or is switched off", async () => {
     const g = gate(1024, 4);
     const a = g.hold("a", ["--mb", "1024", "--cores", "4", "--label", "everything"]);

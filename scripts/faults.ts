@@ -16,6 +16,8 @@ export interface Landing { name: string; summary: string; from: string; to: stri
 export type Event =
   /** `part`: it asked only the tests that the last run does not answer for (whole.ts, `--now`). */
   | { kind: "run"; commit: string; began: number; time: number; ok: boolean; failing: string[]; log: string; part?: true }
+  /** Every test was begun: how long it is since one ended is counted from here, if none ever has. */
+  | { kind: "began"; commit: string; time: number }
   | { kind: "stopped"; commit: string; time: number }
   | { kind: "fault"; file: string; tests: string[]; commit: string; time: number }
   | { kind: "placed"; file: string; landing: Landing | null; time: number }
@@ -29,6 +31,8 @@ export interface Fault { file: string; tests: string[]; commit: string; since: n
 const MIN = 60_000, H = 60 * MIN, DAY = 24 * H;
 /** A whole run is due so long after the last (ms), or when so many have landed since: twice a day at the pace of December 2026. */
 const EVERY = 12 * H, LANDINGS = 40;
+/** So long a whole run gives way to everybody at the gate (ms); then each part of it takes its turn like another job, or it might never end. */
+const PATIENCE = 4 * H;
 /** So many faults open and half of the workers mend; so many, and all of them. */
 const HALF = 3, ALL = 6;
 
@@ -56,12 +60,24 @@ const plural = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 const ago = (ms: number) => (ms < 90 * MIN ? `${Math.round(ms / MIN)} min` : ms < 48 * H ? `${Math.round(ms / H)} h` : `${Math.round(ms / DAY)} days`);
 const first = (summary: string) => { const s = summary.split(/(?<=[.:;])\s/)[0]!; return s.length > 140 ? `${s.slice(0, 137)}...` : s; };
 
-export function faultLines(events: readonly Event[], now: number, workers: number): string[] {
+/** Seconds for which a run begun at `began` still gives way to everybody. */
+export const patience = (began: number, now: number): number => Math.max(0, Math.round((began + PATIENCE - now) / 1000));
+/**
+ * What to say when no whole run has ended for over a day: main then moves on the quick tests alone, and nobody would know. `landed`:
+ * when the first landing that the last run did not have reached main; with none there is nothing to run.
+ */
+export function late(events: readonly Event[], landed: number | undefined, now: number): string | null {
+  const last = runsOf(events).filter((r) => !r.part).at(-1), from = last ? landed && Math.max(last.time, landed) : events[0]?.time;
+  return !from || now - from <= DAY ? null : `No whole run has ended for ${ago(now - (last?.time ?? from))}, and faults in the slow tests are not being found: ./scripts/test.sh whole --status says where it stands.`;
+}
+
+export function faultLines(events: readonly Event[], now: number, workers: number, none: string | null = null): string[] {
   const { open, opened, closed } = faultsOf(events, now);
   return [
     `${open.length ? plural(open.length, "fault") : "No fault"} open on main; ${opened} opened and ${closed} closed in the last day.`,
     ...open.map((f) => `- ${f.file}${f.tests.length ? ` ("${f.tests[0]}"${f.tests.length > 1 ? `, and ${f.tests.length - 1} more` : ""})` : ""}, found ${ago(now - f.since)} ago at ${f.commit.slice(0, 9)}: ${
       f.landing ? `${f.landing.name}'s, by ${f.landing.to.slice(0, 9)}, "${first(f.landing.summary)}"` : f.landing === null ? "no landing's: it fails at the last whole run too" : "its landing is not found yet"}`),
+    ...(none ? [none] : []),
     `What follows: ${follows(open.length, opened, closed, workers)}`,
   ];
 }
@@ -155,8 +171,12 @@ const settings = (): { workers?: number; untested?: string[] } => JSON.parse(rea
 export const untested = (files: readonly string[]) => { const of = settings().untested ?? []; return files.every((f) => of.some((p) => (p.endsWith("/**") ? f.startsWith(p.slice(0, -2)) : f === p))); };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const args = process.argv.slice(2), said = faultLines(readEvents(), Date.now(), settings().workers ?? 5);
-  // For the guard: the count and what follows, and nothing at all while none is open.
-  if (!args.includes("--brief")) console.log(said.join("\n"));
-  else if (said.length > 2) console.log(`Faults (./scripts/test.sh faults): ${said[0]} ${said.at(-1)!.replace("What follows: ", "")}`);
+  const events = readEvents(), now = Date.now(), last = runsOf(events).filter((r) => !r.part).at(-1);
+  const none = late(events, last && landingsBetween(last.commit, "main")[0]?.time, now), said = faultLines(events, now, settings().workers ?? 5, none);
+  // For the guard: the count and what follows, and nothing at all while none is open and whole runs end.
+  if (!process.argv.includes("--brief")) console.log(said.join("\n"));
+  else {
+    if (none) console.log(none);
+    if (faultsOf(events, now).open.length) console.log(`Faults (./scripts/test.sh faults): ${said[0]} ${said.at(-1)!.replace("What follows: ", "")}`);
+  }
 }

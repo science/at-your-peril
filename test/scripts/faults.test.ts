@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { due, failuresIn, faultLines, faultsOf, follows, parts, placeFaults, releasable, type Event, type Landing } from "../../scripts/faults.ts";
+import { due, failuresIn, faultLines, faultsOf, follows, late, parts, patience, placeFaults, releasable, type Event, type Landing } from "../../scripts/faults.ts";
 
 const H = 3_600_000, T0 = 1_000 * H;
 const fault = (file: string, time: number, commit = "c1"): Event => ({ kind: "fault", file, tests: [`${file} says so`], commit, time });
@@ -47,6 +47,32 @@ describe("what follows from them: faults before features", () => {
     expect(text).toContain("c12345678");
     expect(text).toContain("2 h");
     expect(text.split("\n").at(-1)).toMatch(/^What follows:/);
+  });
+});
+
+describe("when whole runs stop ending", () => {
+  const LATE = /No whole run has ended for 2[5-9] h/;
+  const old = run("c", T0), forRelease: Event = { kind: "run", commit: "d", began: T0, time: T0 + 20 * H, ok: true, failing: [], log: "", part: true };
+  it("says so once none has ended for over a day, a run for a release apart", () => {
+    expect(late([old], T0, T0 + 23 * H)).toBeNull();
+    expect(late([old], T0, T0 + 26 * H)).toMatch(LATE);
+    expect(late([old, forRelease], T0, T0 + 26 * H)).toMatch(LATE);
+    const lines = faultLines([old], T0 + 26 * H, 5, late([old], T0, T0 + 26 * H));
+    expect(lines.join("\n")).toMatch(LATE);
+    expect(lines.at(-1)).toMatch(/^What follows:/);
+  });
+  it("is silent after a quiet day: it counts from the first landing that the last run did not have", () => {
+    expect(late([old], undefined, T0 + 60 * H)).toBeNull();
+    expect(late([old], T0 + 50 * H, T0 + 60 * H)).toBeNull();
+    expect(late([old], T0 + 50 * H, T0 + 75 * H)).toMatch(/No whole run has ended for 3 days/);
+  });
+  it("counts from when the first was begun, if none ever ended; and with nothing written down there is nothing to say", () => {
+    expect(late([{ kind: "began", commit: "c", time: T0 }, { kind: "stopped", commit: "c", time: T0 + H }], undefined, T0 + 26 * H)).toMatch(LATE);
+    expect(late([], undefined, T0)).toBeNull();
+  });
+  it("gives way for four hours in all, and then for no longer", () => {
+    expect(patience(T0, T0 + H)).toBe(3 * 3600);
+    expect(patience(T0, T0 + 5 * H)).toBe(0);
   });
 });
 
