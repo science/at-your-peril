@@ -14,6 +14,33 @@ What follows from the last, class by class:
 - **The two frigates,** the Apollo and the Thames, are both English classes. Their sides go by their breadth already, within a fiftieth part (16.5 and 15.0 inches). Neither is changed, and both may be too thick until Steel's tables for frigates have been read.
 - **The lugger, the chasse-marée and the cutter keep what they have.** The ruling is between the nations. The contract is for a brig of war, and no English vessel of their kind has been read either.
 
+## What both would do to the fights (measured 2027-01-01)
+
+The same seeds each time, and nothing tuned. Each figure is given three times over: as the game is, with the skip, with the skip and the brigs' sides. Our men are those killed, wounded or ruled out of action.
+
+**The first mission,** in real damage, its two escorts under the commodore's orders, twenty games to each of the five coded plans:
+
+- **All hundred games.** Lost: 9, 13, 12. Our men: 32, 37, 39. At least fifty of our men down: 18 games, 23, 33. The brig beaten: 91, 87, 88. Both escorts beaten: 45, 51, 50. Par met: 21, 23, 24. The brig's fight: 29 minutes, 25, 23.
+- **The demo's plan** (the prize first, then the brig, then the lugger). Lost: 5, 5, 4. Our men: 35, 45, 43. Par met: 1, 4, 5.
+- **The ruse.** Lost: 1, 3, 2. Our men: 30, 38, 41. Par met: 1, 3, 2.
+- **Straight in under our own colours.** Lost: none, none, none. Our men: 27, 27, 31. Par met: none in any.
+- **The lugger first.** Lost: 2, 1, 3. Our men: 34, 35, 41. Par met: none in any.
+- **The prize, then the lugger, then the brig,** which is the best of the five. Lost: 1, 4, 3. Our men: 34, 42, 42. Par met: 19, 16, 17.
+
+Game by game, the two together cost us 7 men more, give or take 2, so that is no chance. The skip alone is 5 of them, give or take 2. The sides add 2, give or take 1½, which could be chance. **That the mission is lost oftener is not sure:** with both, seven games are lost that were not before, and four are saved that were lost.
+
+**The sham fight,** twenty-four seeds. Both ships are frigates, so the sides do not touch it, and the last two figures are the same. Won: 24, 24, 24. Minutes: 54, 50, 50. Our men: 31, 35, 35, and hers 75, 81, 81. Par, on the average: 46 minutes, 45, 45. Our men rise by 3, give or take 4, which could be chance. Par moves a good deal at single seeds, either way.
+
+**Level 3,** twenty mornings with fifty soldiers aboard, by Mr Ashby's orders to intercept her. In three or four of the twenty they never come to action.
+
+- **Lying off with the guns.** Won: 17 of 17, 16 of 16, 16 of 17. Minutes: 37, 30, 31. Our men: 32, 40, 44. The *Pelican* taken: 3, 1, 2.
+- **Guns first, then in to board when Mr Ashby says.** Won: 17 of 17, 16 of 16, 17 of 17. Minutes: 37, 32, 28. Our men: 32, 35, 41. The *Pelican* taken: 6, 6, 2.
+- **Straight in.** Won: 16 of 17, 14 of 16, 15 of 16. Minutes: 48, 30, 30. Our men: 57, 57, 60. The *Pelican* taken: 5, 7, 8.
+
+So the three plans stand in the same order, and straight in is still the dear one. It is less dear beside the others than it was: about half as much again, where it was nearly twice.
+
+**A limit of the skip as it is.** The ball fired in 1838 at half a degree skipped once and was still clear of the water at 1,200 yards. In the game a ball rises from the water at a third of the angle it came down at, and would have touched again well before that. So the game's balls skip too low and too often. That third is an estimate too, and was not part of what was asked.
+
 **A French figure was looked for, and none was found for a brig.** The search was stopped when the ruling came.
 
 - **Vial du Clairbois,** *Traité élémentaire de la construction des bâtimens de mer* (1805; archive.org `bub_gb_dOFIBHM_uygC`), prints a table of the frames and planks of one ship, at each height of her side. She is a frigate of the 12-pounder sort. The scanned text is too broken to give her thickness surely, and the page image was not read. It is the place to begin for the frigates.
