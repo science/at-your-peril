@@ -39,6 +39,17 @@ it once after the rebase, because where both sides changed the same lines both v
 - **`next`:** `Session.nextToldToday`, put back by a new day.
 - **Found:** the report said "Both escorts having struck" when a day was ended as a success with one of them unbeaten. It now says only that you make sail.
 - **Test:** `test/cli/going-home.test.ts`, `test/command/going-home-words.test.ts`, `test/exercise/letter-left.test.ts`.
+- **Test:** `test/cli/going-home.test.ts`, `test/command/going-home-words.test.ts`, `test/exercise/letter-left.test.ts`, `test/orders/give-up-search.test.ts`.
+- **Test:** `test/cli/going-home.test.ts`, `test/command/going-home-words.test.ts`, `test/exercise/letter-left.test.ts`.
+## Chance by place and pink noise, our own (2027-01-01)
+
+The repository came under the GPL, and two small formulas in the pages had no licence stated by their authors. Nothing in the game itself changes.
+
+- **Chance by place:** `tools/deck/src/chance.ts`, `chance(a, b, c)` for the page's code and `CHANCE` (`chance_(p)`) for its shaders, bit for bit the same. The deck, the cutter and the scenes' harbour all take it from there; `tools/scene/night-glass/glass.frag` has it written out. Use it, and not the sine hash: `test/deck/chance.test.ts` fails if that comes back anywhere in `tools`, `scripts` or `src`.
+- **In a shader it takes whole numbers only** (the corners of a square, a thing's number). `chance` in the code takes parts of a metre too, to a 4096th.
+- **Pink noise:** `pinkened` in `tools/deck/src/fine/voices.ts`, with its derivation; its slope is tested.
+- **The white rock by starlight:** the sine hash came out differently on each graphics card (its rounding is magnified 43,758 times), so there was no one old mottling to keep. What is kept is how much light the crown has, by where in our chance the mottling begins (`starlitTop`, `landmarks3d.ts`); `e2e-rock` measures it.
+- **The wide charts were not made again:** `scripts/coast/sheets.ts` would now put each sounding in a slightly different place. `wide-coasts.ts` stays as it was made until somebody has the depths (EMODnet, not in the repository) and a reason.
 
 ## A boat left dry beside the ship, and shot coming (2027-01-01)
 

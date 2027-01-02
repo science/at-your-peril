@@ -13,6 +13,7 @@ import { deckAt } from "./crew.ts";
 import { crossingAt, groundOf, gunsBetween, inHers, inOurs, outOfThings, placeOf, railAt, waistBlock, type At, type Crossing, type Ground, type Lie, type Place } from "./ground.ts";
 import { railTopAt } from "./rail.ts";
 import { levelsOf, mastAt, sideAt } from "./rigging.ts";
+import { chance } from "./chance.ts";
 
 export type Side = "ours" | "hers";
 /**
@@ -50,7 +51,7 @@ interface Load { hurt: Man; men: Man[]; how: "carried" | "helped"; stage: "fetch
 interface Group { men: Man[]; body: SeenBody; place: Place; over: boolean }
 
 const hash = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
-const spot = (p: At, k: number): number => { const v = Math.sin(p.x * 91.7 + p.y * 47.3 + k * 13.1) * 43758.5453; return v - Math.floor(v); };
+const spot = (p: At, k: number): number => chance(p.x, p.y, k);
 const other = (s: Side): Side => (s === "ours" ? "hers" : "ours");
 const off = (a: At, b: At): number => Math.hypot(a.x - b.x, a.y - b.y);
 const turnTo = (from: number, to: number, by: number): number => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return from + Math.sign(d) * Math.min(Math.abs(d), by); };

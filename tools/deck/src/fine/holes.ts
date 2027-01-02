@@ -3,14 +3,13 @@
  * it bursts the plank along the grain. `fit` gives each hole its own size and turn, always the same for the same place; `holeCloth` is the picture of it.
  */
 import * as THREE from "three";
+import { chance } from "../chance.ts";
 
-// The sine hash: its author is not known (smoke.ts).
-const at = (n: number) => { const s = Math.sin(n) * 43758.5453; return s - Math.floor(s); };
 /** How large to draw the hole at a place on her side, for its outer (1) or inner (-1) face, against a square of 0.42 m; and whether to turn it end for end. */
 export function fit(h: { x: number; z: number }, face: 1 | -1): { wide: number; high: number; turn: 0 | 1; tilt: number } {
-  const k = h.x * 12.9898 + h.z * 78.233 + (face > 0 ? 0 : 4.1), size = at(k), long = at(k + 1.7);
-  return face > 0 ? { wide: 0.75 + 0.35 * size, high: 0.72 + 0.22 * size, turn: at(k + 3.1) > 0.5 ? 1 : 0, tilt: 0.16 * (at(k + 5.3) - 0.5) }
-    : { wide: 1.25 + 0.55 * size + 0.65 * long, high: 0.95 + 0.45 * size, turn: at(k + 3.1) > 0.5 ? 1 : 0, tilt: 0.10 * (at(k + 5.3) - 0.5) };
+  const at = (n: number) => chance(h.x, h.z, n + (face > 0 ? 0 : 4)), size = at(1), long = at(2);
+  return face > 0 ? { wide: 0.75 + 0.35 * size, high: 0.72 + 0.22 * size, turn: at(3) > 0.5 ? 1 : 0, tilt: 0.16 * (at(4) - 0.5) }
+    : { wide: 1.25 + 0.55 * size + 0.65 * long, high: 0.95 + 0.45 * size, turn: at(3) > 0.5 ? 1 : 0, tilt: 0.10 * (at(4) - 0.5) };
 }
 
 /** Raw wood ripped along the grain about a dark hole. */

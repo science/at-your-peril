@@ -12,6 +12,7 @@ import type { ShipShape } from "../../../src/ship/shape.ts";
 import type { P3 } from "./geometry.ts";
 import { nettingAt, railTopAt } from "./rail.ts";
 import { sideAt } from "./rigging.ts";
+import { chance } from "./chance.ts";
 
 /** One rope as it runs, or one piece of a grapnel's iron; `r` its half-thickness (m). */
 export interface Strand { points: P3[]; r: number; iron?: true }
@@ -30,7 +31,6 @@ const mix = (a: P3, b: P3, k: number): P3 => [a[0] + (b[0] - a[0]) * k, a[1] + (
 const plus = (a: P3, x: number, y: number, z: number): P3 => [a[0] + x, a[1] + y, a[2] + z];
 const apart = (a: P3, b: P3): number => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const smooth = (k: number): number => { const u = Math.max(0, Math.min(1, k)); return u * u * (3 - 2 * u); };
-const chance = (i: number, k: number): number => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 /** From one place to another, hanging in a bight if it is longer than the way between them. */
 function hung(a: P3, b: P3, long: number | undefined, n = 8): P3[] {

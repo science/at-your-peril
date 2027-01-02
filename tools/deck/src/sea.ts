@@ -15,6 +15,7 @@ import * as THREE from "three";
 import { curvatureDrop } from "../../../src/core/horizon.ts";
 import { halfBreadthAt } from "../../../src/core/shapes.ts";
 import { heightAt as waveHeightAt, phasesAt, rippleSet, waveSet, WAVE_COUNT, RIPPLES, type Wave } from "./waves.ts";
+import { CHANCE } from "./chance.ts";
 
 /** Out to here (m): past where the tallest truck shows over the horizon from the masthead. */
 export const SEA_RADIUS = 60_000;
@@ -84,6 +85,7 @@ export interface Sea {
 }
 
 const COMMON = /* glsl */ `
+  ${CHANCE}
   uniform vec3 uSun;
   uniform vec3 uHorizon;
   uniform vec3 uZenith;
@@ -101,10 +103,7 @@ const COMMON = /* glsl */ `
     c += vec3(1.0, 0.93, 0.8) * (0.25 * pow(toSun, 8.0) + 0.15 * pow(toSun, 2.0)) * (1.0 - uFog) * uDay;
     return mix(c, uFogColour, uFog);
   }
-  float hash(vec2 p, float period) {
-    p = mod(p, period);
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-  }
+  float hash(vec2 p, float period) { return chance_(mod(p, period)); }
   float vnoise(vec2 p, float period) {
     vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i, period), hash(i + vec2(1.0, 0.0), period), u.x),

@@ -203,10 +203,14 @@ None of these is needed for what is built.
   - The glare (`DOWN` and `UP`, `finish.ts`): Jimenez (2014), his thirteen looks and their weights. His interleaved gradient noise is there too, one line with its three constants.
   - The cubic smoothing of a picture by four looks: GPU Gems 2, chapter 20.
 - **Small formulas in common use, taken with their constants.** Each is a few lines at most:
-  - The sine hash, `fract(sin(x * 12.9898 + y * 78.233) * 43758.5453)` and its like. Its author is not known, and no licence was found.
-  - Paul Kellet's three-pole filter for pink noise (`voices.ts`; musicdsp.org, 2002). No licence was found stated.
   - The seeded generator known as mulberry32, which today's page also uses.
   - `n2` and `f2` (`glsl.ts`), value noise and its turned layers, best known from Inigo Quilez's articles.
+- **Our own, in place of two with no licence stated** (2027-01-01, when the repository came under the GPL):
+  - Chance by place, `chance` and `chance_` (`tools/deck/src/chance.ts`): whole numbers of 32 bits stirred by shifts and two multiplications. It took the place of the sine hash, whose author is not
+    known, in the deck, the cutter and the scenes' harbour. `tools/scene/night-glass/glass.frag` has the same steps written out. A test keeps the sine hash from coming back (`test/deck/chance.test.ts`).
+    The one still to be found in a built page is three.js's own, and comes with three.js under MIT.
+  - The filter for pink noise, `pinkened` (`voices.ts`): six filters two octaves apart, each with twice the gain of the one before. It took the place of Paul Kellet's. How it follows from the
+    definition is written beside it, and its slope is tested.
 - **Called from three.js and not copied:** `interleavedGradientNoise` and `vogelDiskSample`, for the shadows (`light.ts`).
 - **AgX,** the curve that brings brightness into range, is three.js's own code (`tonemapping_pars_fragment`, MIT licence, copyright three.js authors), used from the installed
   package and not copied. The small change of depth and colour after it is this view's.

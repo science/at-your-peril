@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { WIDE_SHEETS } from "../../tools/deck/src/wide-sheets.ts";
 import { FATHOM } from "../../src/ship/ground-tackle.ts";
+import { chance } from "../../tools/deck/src/chance.ts";
 
 const ROOT = join(import.meta.dirname, "../..");
 type P = [number, number];
@@ -75,7 +76,6 @@ function edges(is: (k: number) => boolean, i0: number, i1: number, j0: number, j
     const drying = edges((k) => dry(k) || land(k), i0, i1, j0, j1).filter((l) => l.length > 6 && l.some(([x, y]) => { const i = Math.round(x), j = Math.round(y); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const k = (j + a) * W + i + b; if (k >= 0 && k < z.length && dry(k)) return true; } return false; })).map(thin).map(round);
     // A sounding every so many miles, each moved a little from its square's middle, as a boat's are; of the deep water only every third.
     const soundings: number[][] = [], stepJ = w.every / (dLat * 60), stepI = w.every / (dLon * 60 * cos);
-    const chance = (a: number, b: number, c: number) => { const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return x - Math.floor(x); };
     for (let r = 0, j = j0 + stepJ / 2; j < j1; j += stepJ, r++) for (let c = 0, i = i0 + stepI / 2; i < i1; i += stepI, c++) {
       const y = Math.round(j + (chance(r, c, 1) - 0.5) * stepJ * 0.6), x = Math.round(i + (chance(r, c, 2) - 0.5) * stepI * 0.6), k = y * W + x, lat = lats[0]! + y * dLat, lon = lons[0]! + x * dLon;
       if (y < 0 || y >= H || x < 0 || x >= W || land(k) || z[k]! > 0 || lat < south + 0.02 || lat > north - 0.02 || lon < west + 0.03 || lon > east - 0.03) continue;

@@ -8,6 +8,7 @@
  * is drawn where it is seen but held to be only `chartedReach` off, so our own ship and the vessels in sight hide it.
  */
 import * as THREE from "three";
+import { CHANCE } from "./chance.ts";
 
 /** When in the picture it is drawn; the lights at night come after it (main.ts). */
 export const CHARTED_ORDER = 0.5;
@@ -27,7 +28,8 @@ const FRAGMENT = /* glsl */ `
   #include <logdepthbuf_pars_fragment>
   uniform vec3 uPale, uDark; uniform float uOpacity, uPx, uGap, uDash; uniform bool uEyed; uniform sampler2D uEyeNow;
   varying float vUp; varying vec3 vTo;
-  float h1(float i) { return fract(sin(i * 12.9898 + 3.7) * 43758.5453); }
+  ${CHANCE}
+  float h1(float i) { return chance_(vec2(i, 0.0)); }
   void main() {
     #include <logdepthbuf_fragment>
     float az = atan(vTo.x, -vTo.z), el = atan(vTo.y, length(vTo.xz)), pale = 1.0, dark = 0.0;

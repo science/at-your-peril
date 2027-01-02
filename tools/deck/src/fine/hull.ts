@@ -11,6 +11,7 @@ import type { P3 } from "../geometry.ts";
 import { boatSize, box, rod, type Kit, type Stuff } from "../fittings.ts";
 import { HAMMOCKS, nettingAt } from "../rail.ts";
 import { mastAt, levelsOf, shroudsOf, sideAt } from "../rigging.ts";
+import { chance } from "../chance.ts";
 
 /** A deadeye: a block of elm turned with a round face and a score about its edge, three holes in it, and its strop of rope or iron. */
 function deadeye(kit: Kit, at: P3, upper: boolean): void {
@@ -36,8 +37,6 @@ export interface HullMaker {
 }
 
 export const PORT = { half: 0.39, low: 0.40, high: 0.42 } as const;
-// The sine hash: its author is not known (smoke.ts).
-const chance = (i: number) => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 
 /** A squared timber from one body point to another, `w` thick across and `h` up and down. */
 function beam(kit: Kit, stuff: Parameters<Kit["add"]>[0], w: number, h: number, a: P3, b: P3): void {

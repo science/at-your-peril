@@ -7,15 +7,15 @@
  */
 import * as THREE from "three";
 import { DAYLIGHT, type Light } from "./light.ts";
+import { chance } from "../chance.ts";
 
 const MOST = 1100, SMOKE_LIFE = 26, SPRAY_LIFE = 2.6;
 export interface Bit { kind: 0 | 1 | 1.2 | 2; x: number; y: number; z: number; dx: number; dy: number; dz: number; reach: number; size: number; born: number; seed: number; k: number; /** Spray torn off by the wind: how far it is drawn out along its way (its length to its breadth), and it is gone sooner. */ streak?: number }
 
-// The chance here and below is the sine hash, `fract(sin(x) * 43758.5453)`, copied everywhere with its constants. Its author is not known (looked for in T194).
 /** Where a bit of smoke or spray is at an age (s): its place from where it began, its half-breadth (m) and how thick it is. Pure. */
 export function bitAt(b: Bit, age: number, wind: { x: number; z: number }): { x: number; y: number; z: number; r: number; a: number } | null {
   if (age < 0) return null;
-  const s = (i: number) => { const v = Math.sin(b.seed * 127.1 + i * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
+  const s = (i: number) => chance(b.seed, i) * 2 - 1;
   if (b.kind === 0) {
     if (age > SMOKE_LIFE) return null;
     // The jet spends itself in a third of a second; then the air has it.
@@ -120,7 +120,7 @@ export class Smoke {
     // The sea slaps along her even when she lies still.
     this.owed += Math.min(0.2, dt) * Math.min(100, 12 + 18 * speed);
     for (; this.owed >= 1; this.owed--) {
-      const r = (i: number) => { const v = Math.sin((this.told = (this.told + 1) % 1e5) * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
+      const r = (i: number) => chance((this.told = (this.told + 1) % 1e5), i);
       const bow = r(1) < 0.5, s = r(2) < 0.5 ? 1 : -1, a = bow ? length * (0.485 - 0.10 * r(3) ** 1.6) : length * (0.38 - 0.86 * r(4)), y = s * 0.5 * beam * (1 - (Math.abs(2 * a) / length) ** (a > 0 ? 2.6 : 5)) ** 0.62, x = p.x + f.x * a - f.z * y, z = p.z + f.z * a + f.x * y, up = bow ? 0.9 + (0.45 + 0.75 * r(5)) * speed : 1.1 + 1.0 * r(5) + 0.15 * speed, out = s * (bow ? 0.45 + 0.4 * r(6) : 0.25) * speed * 0.6;
       this.bits.push({ kind: 1.2, x, y: height(x + shift.x, z + shift.z) - 0.1, z, dx: f.x * speed * 0.55 - f.z * out, dy: up, dz: f.z * speed * 0.55 + f.x * out, reach: 0, size: (bow ? 0.26 + 0.30 * r(7) : 0.26 + 0.26 * r(7)) * Math.min(1.3, 0.55 + speed / 6), born: t - r(8) * dt, seed: r(9) * 90, k: 1 });
     }
@@ -145,7 +145,7 @@ export class Smoke {
    */
   weather(t: number, own: { x: number; z: number; heading: number; length: number; beam: number; speed: number }, shift: { x: number; z: number }, wind: { x: number; z: number }, force: number, eye: { x: number; z: number }, height: (x: number, z: number) => number): void {
     if (force < 5.6) return;
-    const hard = Math.min(1, (force - 5) / 3), r = (i: number) => { const v = Math.sin((this.told = (this.told + 1) % 1e5) * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
+    const hard = Math.min(1, (force - 5) / 3), r = (i: number) => chance((this.told = (this.told + 1) % 1e5), i);
     const w = Math.hypot(wind.x, wind.z) || 1, a = (own.heading * Math.PI) / 180, f = { x: Math.sin(a), z: -Math.cos(a) }, out = { x: -f.z, z: f.x }, s = wind.x * out.x + wind.z * out.z > 0 ? -1 : 1;
     if (t > this.nextSea || t < this.nextSea - 20) {
       this.nextSea = t + 3 + 5 * r(1);

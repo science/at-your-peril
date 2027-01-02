@@ -4,6 +4,7 @@
  * and as high as the game gives them.
  */
 import * as THREE from "three";
+import { CHANCE } from "./chance.ts";
 import { curvatureDrop } from "../../../src/core/horizon.ts";
 import type { LandPlace } from "../../../src/present/land.ts";
 import type { LandmarkSeen } from "../../../src/present/landmarks.ts";
@@ -34,6 +35,7 @@ const TRACE = 0.0007;
 /**
  * What the starlight shows of the rock (2026-12-29): the crown of it and no more, mottled, and no hard edge to it. Laid over the rock itself, in
  * its shape, and added to what is there. Of a plain colour, which the new view keeps to whatever its eye is opened to (`plain`, fine/view.ts).
+ * The user has passed how faint it is. The mottling begins 32 squares along, where our chance leaves the crown as much light as it had then (from the first square it is an eighth brighter).
  */
 function starlitTop(rock: THREE.Mesh, h: number): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
   const m = new THREE.MeshBasicMaterial({ color: 0, fog: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -41,9 +43,9 @@ function starlitTop(rock: THREE.Mesh, h: number): THREE.Mesh<THREE.BufferGeometr
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRock, vOut, vTo;")
       .replace("#include <project_vertex>", `#include <project_vertex>\n vRock = position; vOut = normalMatrix * normalize(vec3(position.x, (position.y - ${(h * 0.45).toFixed(2)}) * 1.6, position.z)); vTo = -mvPosition.xyz;`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vRock, vOut, vTo;
-      float rk_(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      float mott(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rk_(i), rk_(i + vec2(1.0, 0.0)), f.x), mix(rk_(i + vec2(0.0, 1.0)), rk_(i + vec2(1.0, 1.0)), f.x), f.y); }`)
-      .replace("#include <opaque_fragment>", `{ vec2 q = vec2(vRock.x + 0.4 * vRock.z, vRock.y - 0.6 * vRock.z); float worn = 0.6 * mott(q * 0.28) + 0.4 * mott(q * 0.75 + 7.0), up = vRock.y / ${h.toFixed(2)} + 0.20 * (worn - 0.5);
+      ${CHANCE}
+      float mott(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(chance_(i), chance_(i + vec2(1.0, 0.0)), f.x), mix(chance_(i + vec2(0.0, 1.0)), chance_(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+      .replace("#include <opaque_fragment>", `{ vec2 q = vec2(vRock.x + 0.4 * vRock.z, vRock.y - 0.6 * vRock.z); float worn = 0.6 * mott(q * 0.28 + vec2(32.0, 0.0)) + 0.4 * mott(q * 0.75 + vec2(39.0, 7.0)), up = vRock.y / ${h.toFixed(2)} + 0.20 * (worn - 0.5);
         outgoingLight *= smoothstep(0.62, 0.95, up) * (0.55 + 0.75 * worn) * smoothstep(-0.15, 0.40, dot(normalize(vOut), normalize(vTo))); }
       #include <opaque_fragment>`);
   };

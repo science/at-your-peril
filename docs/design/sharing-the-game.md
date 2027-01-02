@@ -178,6 +178,7 @@ This is what the texts say. It is not a lawyer's opinion.
 
 - *three.js, PixiJS, uPlot, lil-gui, zod:* MIT licence. The notice for three.js is in the build. Those of zod, now part of the engine, and of the god view's packages, if that is ever served, are not.
 - *Pieces of shader code* by Hillaire (Epic) and Hoskins: MIT, notices already in the build.
+- *Two small formulas that had no licence stated,* a one-line noise function and a filter for pink noise: replaced by our own on 2027-01-01 (`the-naval-view.md`, "Sources and licences").
 - *The bodies of the men on deck:* from MakeHuman, released as CC0, which asks for nothing.
 - *The fonts:* IM Fell and the EMS pen hands under the SIL Open Font License, and the Hershey fonts under their own. Texts already in the build.
 - *Period texts* under `docs/references/sources`: noted there as out of copyright in the United States. They are not in the build, and the game's words quote only a little of them.
@@ -193,7 +194,6 @@ This is what the texts say. It is not a lawyer's opinion.
 - *MetaHuman renders given to an image model.* The present licence does not forbid it, by the reading in that same file. Reports say that Epic [loosened its rule on AI](https://www.unrealengine.com/ue-devs-can-now-choose-to-train-ai-models-on-their-projects) in October 2026 for those who accept the new terms. The page would not open for me.
 - *OpenAI's pictures.* [Its business terms](https://openai.com/policies/services-agreement/) give you what it makes, "to the extent permitted by applicable law". Whether anybody owns copyright in such a picture is unsettled, so others might be free to copy them.
 - *Saying that they are made by AI.* European rules in force since August 2026 ask for a notice on lifelike AI pictures, [lighter for works plainly of fiction](https://artificialintelligenceact.eu/transparency-rules-article-50/). Whether they reach a free hobby game is not clear. A line in the credits costs nothing.
-- *Two small formulas with no licence found:* a one-line noise function and a filter for pink noise (`the-naval-view.md`, "Sources and licences"). Easily replaced.
 
 ## 4. What the repository shows
 

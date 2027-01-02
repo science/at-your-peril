@@ -4,6 +4,7 @@ import { DAYLIGHT, type Light } from "../../../deck/src/fine/light.ts";
 import type { Shared } from "./dress.ts";
 import { WIND } from "./timetable.ts";
 import type { Chimney } from "./town.ts";
+import { CHANCE } from "../../../deck/src/chance.ts";
 
 const PUFFS = 44, LIFE = 26;
 export function chimneySmoke(light: Light, shared: Shared, all: readonly Chimney[], stuff: THREE.Texture): THREE.Mesh {
@@ -73,7 +74,7 @@ export class Lamps {
       void main() { vec2 e = cameraPosition.xz - aAt.xz; float D = length(e), hl = max(0.5, aAt.y), he = cameraPosition.y; vec2 w = e / D, r = vec2(-w.y, w.x); float back = D * hl / (he + hl), half_ = 0.075 * D * D / (he + hl) * 0.55, wide = max(0.22 + 0.05 * hl, 1.3 * uPixel * D);
         vec2 p = aAt.xz + w * (back + position.y * half_ + 0.25 * half_) + r * position.x * wide * (1.0 + 0.5 * position.y); vOn = position.xy; vSeed = aAt.x * 0.37 + aAt.z; vK = aAt.w * 0.09 / wide; vP = vec3(p.x, 0.22, p.y); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`,
       `uniform float uShown, uLit, uT; varying vec2 vOn; varying float vK, vSeed; varying vec3 vP;
-      float h_(float x) { return fract(sin(x * 91.7) * 4375.5); } float n_(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h_(i), h_(i + 1.0), f); }
+      ${CHANCE} float h_(float x) { return chance_(vec2(x, 0.0)); } float n_(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h_(i), h_(i + 1.0), f); }
       void main() { float y = vOn.y, k = vSeed + y * 11.0, t = uT * 0.9, b = n_(k + t) * 0.6 + n_(k * 2.7 - t * 1.7 + 5.0) * 0.4, x = vOn.x - 0.5 * (n_(k * 1.3 + t * 1.2 + 9.0) - 0.5); float a = exp(-x * x * 5.0) * smoothstep(0.34, 0.68, b + 0.25 * exp(-y * y * 6.0)) * exp(-y * y * 2.6) * smoothstep(1.0, 0.8, abs(y)); gl_FragColor = vec4(vec3(1.0, 0.50, 0.16) * a * vK * uLit * 1.5 / uShown, 1.0); }`);
   }
   set(all: readonly (readonly [number, number, number, number])[], pixel: number): void { const n = Math.min(this.most, all.length); for (let i = 0; i < n; i++) this.at.setXYZW(i, ...all[i]!); this.at.needsUpdate = true; for (const g of this.gs) g.instanceCount = n; for (const m of this.ms) m.uniforms.uPixel!.value = pixel; }

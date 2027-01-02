@@ -3,13 +3,13 @@ import * as THREE from "three";
 import { LIGHTS, ROCKS, lantern, looking, nextOver, type Run } from "../../../src/exercise/cutter/run.ts";
 import { depthOff, surfaceAt } from "../../../src/exercise/cutter/seas.ts";
 import { makeWater, setEye } from "./sea.ts";
+import { CHANCE, chance } from "../../deck/src/chance.ts";
 
 export interface Look { astern: number; yaw: number; pitch: number }
 export interface View { draw(r: Run, look: Look, dt: number): void; stroke(): { phase: number; caught: boolean }; resize(): void; canvas: HTMLCanvasElement }
 
 const LOW = new THREE.Color(0.075, 0.105, 0.145), HIGH = new THREE.Color(0.018, 0.026, 0.05);
-const noise = (x: number, y: number): number => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
-const smooth = (x: number, y: number): number => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (noise(i, j) * (1 - u) + noise(i + 1, j) * u) * (1 - v) + (noise(i, j + 1) * (1 - u) + noise(i + 1, j + 1) * u) * v; };
+const smooth = (x: number, y: number): number => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (chance(i, j) * (1 - u) + chance(i + 1, j) * u) * (1 - v) + (chance(i, j + 1) * (1 - u) + chance(i + 1, j + 1) * u) * v; };
 const step = (a: number, b: number, x: number): number => { const s = Math.min(1, Math.max(0, (x - a) / (b - a))); return s * s * (3 - 2 * s); };
 
 /** The land's height: the sand, the dune, the hill behind, and the head to larboard that the path runs along. */
@@ -33,7 +33,7 @@ function glow(size: number, colour: string): THREE.Sprite {
 }
 
 /** Patches that drift, for water. */
-const GRAIN = "float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }";
+const GRAIN = CHANCE + "float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(chance_(i), chance_(i + vec2(1.0, 0.0)), f.x), mix(chance_(i + vec2(0.0, 1.0)), chance_(i + vec2(1.0, 1.0)), f.x), f.y); }";
 /** The white about a rock: thick in some places and wanting in others, and soft at both its edges. */
 function broth(from: { much: number; seed: number }): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -87,7 +87,7 @@ export function makeView(canvas: HTMLCanvasElement): View {
   }));
   scene.add(sky);
   const spots = new Float32Array(900 * 3), shade = new Float32Array(900 * 3);
-  for (let i = 0; i < 900; i++) { const a = noise(i, 1) * 6.283, e = Math.asin(0.05 + 0.95 * noise(i, 2)), m = 0.18 + 0.82 * noise(i, 3) ** 5; spots.set([650 * Math.cos(e) * Math.sin(a), 650 * Math.sin(e), 650 * Math.cos(e) * Math.cos(a)], i * 3); shade.set([m, m, m * 1.1], i * 3); }
+  for (let i = 0; i < 900; i++) { const a = chance(i, 1) * 6.283, e = Math.asin(0.05 + 0.95 * chance(i, 2)), m = 0.18 + 0.82 * chance(i, 3) ** 5; spots.set([650 * Math.cos(e) * Math.sin(a), 650 * Math.sin(e), 650 * Math.cos(e) * Math.cos(a)], i * 3); shade.set([m, m, m * 1.1], i * 3); }
   const stars = new THREE.BufferGeometry(); stars.setAttribute("position", new THREE.BufferAttribute(spots, 3)); stars.setAttribute("color", new THREE.BufferAttribute(shade, 3));
   const heaven = new THREE.Points(stars, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true, opacity: 0.85 }));
   scene.add(heaven);

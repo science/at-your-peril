@@ -5,6 +5,7 @@
  */
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../../src/core/shapes.ts";
+import { chance } from "./chance.ts";
 
 export type Place = "forecastle" | "waist" | "quarterdeck";
 export interface At { x: number; y: number }
@@ -75,7 +76,6 @@ export function gunsBetween(shape: ShipShape, side: number, from: number, to: nu
 
 /** How far apart the places are (m): shoulder to shoulder in a crowd. */
 const STEP = 0.62, STIR = 0.09;
-const chance = (i: number, k: number): number => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 const grounds = new WeakMap<ShipShape, Ground[]>();
 /** Every place on her deck where a man may stand: rows set between rows and each a little out of its row, so that a crowd is not drawn up in ranks. */
 export function groundOf(shape: ShipShape): readonly Ground[] {

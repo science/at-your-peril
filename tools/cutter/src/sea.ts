@@ -5,6 +5,7 @@
  */
 import * as THREE from "three";
 import { depthOff, slant, widths, type Seas } from "../../../src/exercise/cutter/seas.ts";
+import { CHANCE } from "../../deck/src/chance.ts";
 
 const MOST = 16;
 
@@ -69,8 +70,8 @@ export function makeWater(sky: { low: THREE.Color; high: THREE.Color }): Water {
     fragmentShader: /* glsl */ `
       uniform vec3 low; uniform vec3 high; uniform vec3 eye; uniform float t;
       varying vec3 at; varying vec2 slope; varying float foam; varying float roller; varying float crest; varying float lip; varying float film;
-      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      ${CHANCE}
+      float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(chance_(i), chance_(i + vec2(1, 0)), f.x), mix(chance_(i + vec2(0, 1)), chance_(i + vec2(1, 1)), f.x), f.y); }
       void main() {
         float far = distance(at, eye);
         vec2 q = at.xz;

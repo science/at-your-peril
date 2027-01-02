@@ -2,7 +2,9 @@
 precision highp float; precision highp int;
 uniform sampler2D T,D; uniform float SIZE; uniform float R,edge,rim,off,bgb,field,glow,halo,fringe,ghost,cold,dim,dust,mist,shake; uniform int scene; uniform vec2 C; out vec4 o;
 const float G=2.39996323; const int N=44;
-float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+// Chance by place: our own, as in tools/deck/src/chance.ts.
+uint stir_(uint h){h^=h>>15u;h*=1779033703u;h^=h>>13u;h*=3144134277u;h^=h>>16u;return h;}
+float h1(vec2 p){uvec2 k=uvec2(ivec2(floor(p)))<<12u;return float(stir_(stir_(k.x+1013904242u)+k.y+2773480762u)>>8u)/16777216.;}
 float bg(vec2 u){ if(scene==0) return 1.-smoothstep(.25,.42,u.y)*.999;
  if(scene==1){float side=max(1.-smoothstep(.10,.17,u.x),smoothstep(.79,.85,u.x)); return max((1.-smoothstep(.36,.55,u.y))*side,0.);}
  if(scene==3) return 0.;

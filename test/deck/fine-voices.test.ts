@@ -31,6 +31,14 @@ describe("the sound of the new view", () => {
     const top = x.reduce((m, s, i) => (Math.abs(s) > Math.abs(x[m]!) ? i : m), 0) / n; expect(top).toBeGreaterThan(0.35); expect(top).toBeLessThan(0.65);
     const across = (y: Float32Array) => { let k = 0; for (let i = 1; i < y.length; i++) if (y[i]! * y[i - 1]! < 0) k++; return k / y.length; }; expect(across(a)).toBeGreaterThan(1.5 * across(b));
   });
+  it("has as much in each octave of its pink noise: 3 dB an octave less for each pitch, and straight all the way down", () => {
+    // What the filter does to one single click holds all that it does to any noise. From 20 Hz, where hearing begins (11¼ octaves below 48,000), to 17,000.
+    const n = 1 << 17, f = v.pinkened(), x = Float64Array.from({ length: n }, (_, i) => f(i ? 0 : 1)), at: [number, number][] = [];
+    for (let octave = -11.25; octave <= -1.5; octave += 0.25) { const w = 2 * Math.PI * 2 ** octave; let re = 0, im = 0; for (let i = 0; i < n; i++) { re += x[i]! * Math.cos(w * i); im += x[i]! * Math.sin(w * i); } at.push([octave, 10 * Math.log10(re * re + im * im)]); }
+    const mx = at.reduce((s, p) => s + p[0], 0) / at.length, my = at.reduce((s, p) => s + p[1], 0) / at.length, slope = at.reduce((s, [a, b]) => s + (a - mx) * (b - my), 0) / at.reduce((s, [a]) => s + (a - mx) ** 2, 0);
+    expect(slope).toBeCloseTo(-10 * Math.log10(2), 1);
+    for (const [a, b] of at) expect(Math.abs(b - my - slope * (a - mx)), `${a} octaves from the rate`).toBeLessThan(0.6);
+  });
   it("runs a noise's end into its beginning without a step", () => {
     for (const k of ["white", "pink", "brown"] as const) { const x = v.noise(20000, v.chanceFrom(3), k); let step = 0; for (let i = 1; i < 2000; i++) step = Math.max(step, Math.abs(x[i]! - x[i - 1]!)); expect(Math.abs(x[0]! - x.at(-1)!)).toBeLessThanOrEqual(step * 1.2); }
   });

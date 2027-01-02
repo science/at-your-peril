@@ -9,14 +9,28 @@ const TAU = Math.PI * 2;
 /** A small seeded chance: the same sounds each time the page is opened. */
 export function chanceFrom(seed: number): Chance { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
+/**
+ * White noise made pink, a sample at a time: as much in each octave as in the next, which is 3 dB less at each pitch for every octave up, and so a strength that falls as 1/√f. Worked out by us from that.
+ *
+ * A filter of one pole lets through what is below its corner `c` and holds back what is above: 1 / (1 + jf/c). Add up such filters with corners at every pitch, each as strong as 1/√c, and the sum
+ * is ∫ c^(-1/2) / (1 + jf/c) dc/c. Put c = f·u, and f comes out of the integral as f^(-1/2), with only a number left behind: 1/√f, as is wanted. A few filters two octaves apart come near enough to that
+ * integral, with a ripple of half a decibel. Two octaves down the corner is a fourth and 1/√c is twice: so each has twice the gain of the one before. The first corner is an eighth of the samples' rate; the sixth,
+ * at an 8192nd of it, is 6 Hz at 48,000 and below hearing. The filters that would stand above the first pass everything alike, so that they come to a share of the noise itself: together 1 by the sum of
+ * 1/2 + 1/4 + ..., and half of that here, for a filter worked sample by sample holds back less at the top than one in a wire does. Checked by its slope in test/deck/fine-voices.test.ts.
+ */
+export function pinkened(): (white: number) => number {
+  const keep = Array.from({ length: 6 }, (_, i) => Math.exp(-TAU / (8 * 4 ** i))), held = keep.map(() => 0);
+  return (white) => { let sum = 0.5 * white; for (let i = 0; i < 6; i++) sum += 2 ** i * (held[i] = keep[i]! * held[i]! + (1 - keep[i]!) * white); return sum; };
+}
+
 /** Noise with as much in each octave (`pink`), or falling away above the lowest (`brown`): what wind and water are made of. Its end runs into its beginning.
- * The pink is Paul Kellet's filter of three poles, with his seven constants (musicdsp.org, "Pink noise filter", 2002; no licence was found stated there). */
+ */
 export function noise(n: number, r: Chance, kind: "white" | "pink" | "brown"): Float32Array {
-  const join = Math.min(4800, n >> 2), all = new Float32Array(n + join); let a = 0, b = 0, c = 0, l = 0;
+  const join = Math.min(4800, n >> 2), all = new Float32Array(n + join); const pink = pinkened(); let l = 0;
   for (let i = 0; i < all.length; i++) {
     const w = r() * 2 - 1;
     if (kind === "white") all[i] = w * 0.5;
-    else if (kind === "pink") { a = 0.99765 * a + w * 0.0990460; b = 0.96300 * b + w * 0.2965164; c = 0.57000 * c + w * 1.0526913; all[i] = (a + b + c + w * 0.1848) * 0.16; }
+    else if (kind === "pink") all[i] = pink(w) * 0.157;
     else { l = (l + 0.02 * w) / 1.02; all[i] = l * 3; }
   }
   const out = all.slice(0, n); for (let i = 0; i < join; i++) { const k = i / join; out[i] = all[i]! * Math.sqrt(k) + all[n + i]! * Math.sqrt(1 - k); }
