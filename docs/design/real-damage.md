@@ -443,7 +443,7 @@ killed, the wounded and the fit are the company she began with.
 **At quarters the watch's men are missed from their guns (T299).** Before the drum beats, the watch pumps, mans the boats and works aloft, and nobody is the shorter for it.
 Once she is at quarters each of those men has a station. `eachOneJob` (`src/orders/one-job.ts`) then draws them as they would have been drawn at quarters: the hands to spare, the sail trimmers she
 can spare, then the after guns. It covers the pumps, every party at work, a boat away with nobody told off for her, and a prize crew. If the guns are the shorter for it the first lieutenant says so,
-once. *Left (T302):* a party landed for a raid is still not missed from the ship. It is up to forty men, and it bears on the raid's balance.
+once. A party landed for a raid is missed from the ship too, at quarters or not (T302, `batteries.md`).
 
 **Struck in a boat of ours, struck out of the ship (T300).** A boat's killed and wounded were kept in the boat and forgotten. `boatsLosses` adds them to the ship's count, and so to the surgeon's and the
 letter's, when they are known aboard: she is near (two cables) and in sight, or is alongside again, or is seen lost. The first lieutenant tells it.

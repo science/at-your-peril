@@ -579,6 +579,26 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
       (2) The village marches at the guns of the battery being stormed, and not at the others. If it marched at the gun above the town, firing on the ship from the start, the raid would fail more often than not by either place: the cove from a mile off 18,
       6.5 and 12.3 (5.5 taken), with fifty 43, 8.2 and 22.4; the strand from a mile off 18, 7.0 and 9.7 (9.3 taken), with fifty 43, 8.8 and 23.8. So a captain who lies out of that gun's reach or arc is right to.
       (3) The raid discovered alarms only the battery it is made on. The coast's signal posts are stepped before the raid in `stepWorld`, and its alarm never comes to them: in none of these raids was the gun above the town called out by the raid.
+- **The party is missed from the ship (T302, 2027-01-02;** `src/orders/raid-hands.ts`). Till then a party ashore stood at her guns too, and its losses were never hers.
+  - **Who is missed.** From the time the boats leave her until they are back: the seamen who land, the officer who leads them, and a third of the crew of each boat that goes, who stay with her at the beach (four in the launch,
+    four in the cutter). Thirty ashore are thirty-eight out of a hundred and twenty-one. They are drawn as any party is, the hands to spare first, then the sail trimmers she can spare, then the gun crews, whether or not she is at quarters,
+    so that they work no gun, haul on nothing and are not there to be hit. The marines lent and the royalists are none of hers.
+  - **Their losses** go into the ship's own count when the raid is over, for the rest of that day: killed, wounded and taken. The letter and the raid's result count them once (`Raid.reckoned`, `shipLosses`). "How many men have we lost?" gives ours, then the
+    marines and the royalists by themselves, then those left ashore. Nothing is carried from day to day in the career's week.
+  - **What he says of it:** one line with the plan, by the rules she would fight by (`gunsLeftBy` tries it on a copy of her), and again only if the party is changed and the answer with it. With twenty or fewer there is nothing to say.
+    With thirty four of the nine crews are short of men, and with forty all nine, at half their number. No gun is left without a crew unless she has lost men already; then he names the guns.
+  - **Measured, the same seeds before and after.** *By the usual plans nothing moved at all.* The demo by day (par) and the smart way, twenty seeds each: the same raid for raid, 17 of 20 spiked for 76 men and 15 of 20 for 79. So is the party sent from a ship at anchor, by day and by night, by either place,
+    with fifty royalists and with none (`scripts/raid-guns.ts --wake town`, 24 seeds a case). In these she fires no gun.
+  - **Found by the way, and not of this ticket:** over those twenty seeds the smart way is no better than par (15 spiked against 17, 79 men against 76). Its proof stands on seeds 5 to 8 alone (`test/cli/raid-demo.test.ts`).
+  - **With the ship engaged it costs what it should** (`scripts/raid-guns.ts --fight`, 24 seeds a case, the figure in brackets twice its standard error): French colours until the party is in at the battery, then her own, and her broadside on the gun on the point at 600 m until they are aboard.
+    Our rounds a minute; the share of the time that the gun was kept quiet; our killed and wounded aboard:
+    - nobody away: 6.5 (0.2), 84 in 100 (4), 10.2 (2.2), before and after;
+    - twenty ashore: 6.5, 80, 7.9 before; 6.4 (0.2), 81 (4), 8.0 (2.4) now;
+    - thirty: 6.7, 82, 7.4 (2.1) before; 5.0 (0.2), 61 (8), 11.3 (2.7) now;
+    - forty: 6.5, 79, 9.5 (2.7) before; 2.7 (0.3), 30 (6), 15.4 (2.6) now;
+    - ten of ours with forty-seven royalists: 6.7, 80, 8.8 before; 6.7 (0.2), 80 (4), 8.6 (2.4) now.
+    The battery was carried as often as before in every case (17, 20, 18 and 23 of 24), and the party lost no more than chance. So twenty cost her nothing, and forty more than half of her fire. Nothing was tuned.
+  - **Left.** A raid on another battery in the career's week is reckoned without the ship (`storming.ts`) and is as it was.
 - **The written orders and the aims (tickets.md T93, the user's UAT of 2026-12-17):** `raid` and `raid-night` open
   with the commodore's orders, after Smith's raid of 17 March 1796 (`raidOrders` in `src/cli/raid-level.ts`, on
   `World.levelOrders`): the convoy under the batteries, the cape's bearing and distance from her start, the three

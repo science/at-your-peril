@@ -21,6 +21,12 @@ it once after the rebase, because where both sides changed the same lines both v
 - **A constant made at the top of a module from another module's** stops any program that comes into the ring of imports by another door: `interpret.ts` could not be loaded by itself. Vitest hides it, and gives `undefined`. `captain-aloft.ts` re-exports `REACH` as `GUNSHOT` now; `test/command/loads-alone.test.ts` loads the parser alone.
 - **A boat sent to the bar** with no more said is the jolly boat with her light (`guide-words.ts`, `SENT_THERE`); `boat` in the intent is the one that he named, for the answer alone.
 - **Level 3, with the frigate's guns on us:** whatever says what to do about a struck vessel asks `frigateUpon` first (`picket-aims.ts`, `picket-words.ts`, `MerchantStruck` in `text.ts`), or it will tell him to send a boat under them.
+## A raid's party is missed from the ship (T302, 2027-01-02)
+
+- **`src/orders/raid-hands.ts`:** `stepRaidHands` (after `stepRaid`) draws the party `raid` from the quarter bill while it is away, at quarters or not, with those who stay with the boats, and counts its losses out of her when the raid is over. The raid boat's own crew are among them: `boatsPeople` (`one-job.ts`) leaves her alone.
+- **The raid's losses are in `rulings.killed` and `wounded` from then on.** Anything that adds the ship's losses to the raid's must take `shipLosses(world)` for the ship's, or count them twice (`Raid.reckoned`).
+- **What it leaves her guns:** `gunsLeftBy`, said at the council (`Council.handsTold`, `handsWords`), once for each answer (`RaidGround.handsSaid`).
+- **Figures:** `batteries.md`. The raids by the usual plans are the same to the man; a ship that fires while forty are away fires less than half as fast. `scripts/raid-guns.ts --fight` measures it.
 
 ## Plain wordings read with no key (T322, 2027-01-01)
 
@@ -324,7 +330,7 @@ The paper seen in the browser (`test/deck/e2e-kergoat.test.ts`): a button that a
 - **`src/orders/one-job.ts`:** `eachOneJob` draws the watch's men at any work from their stations once she is at quarters (`DrawnAtQuarters`; the sweeps do their own); `boatsLosses` puts those struck in our boats into the ship's count when it is known aboard (`BoatMenDown`; `Rulings.reckoned` is how many are in already).
 - **A party with `missed`** is a boat's people who went before the drum: let go when she is aboard or towed empty. A prize crew has a party (`prize:<id>`) at quarters or not.
 - **`TALLY_S` (`damage.ts`):** every man down on another ship is known to her captain within two minutes (`Rulings.tally`), through `noteStruck`: anything that strikes men must call it, after they are counted out. Ours is told in words, as before.
-- **Not mended (T302):** a raid's party ashore still counts at the ship's guns.
+- **A raid's party ashore** is missed too, since T302 (its own entry).
 - **The figures,** with the shares French ships struck at: `real-damage.md`, "A man does one job". T301 moves every fight with real damage; T299 and T300 move none measured.
 
 ## A man is in one place (T297, 2026-12-31)

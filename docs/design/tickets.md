@@ -223,9 +223,13 @@ A boat of ours fired into kept her own count of men struck, and they came back w
 
 ### T299. A man does one job (the coordinator, 2026-12-31) *Built 2026-12-31.*
 
-Men of the watch at the pumps, in a boat or in a prize before quarters also stood at their guns once at quarters. They are now drawn from their stations as the drum beats, and the first lieutenant says so if the guns are the shorter for it. **Left:** a raid's party ashore (T302).
+Men of the watch at the pumps, in a boat or in a prize before quarters also stood at their guns once at quarters. They are now drawn from their stations as the drum beats, and the first lieutenant says so if the guns are the shorter for it. A raid's party ashore is missed too, since T302.
 
-### T302. A raid's party ashore still stands at the ship's guns (found with T299, 2026-12-31) *Open.*
+### T302. A raid's party ashore still stands at the ship's guns (found with T299, 2026-12-31) *Built 2027-01-02.*
+
+Built as below (`batteries.md`, "The party is missed from the ship"). The raid by its demo, by the smart way and from a ship at anchor is the same to the man. A ship that fires while the party is away fires as fast as before with twenty ashore, a quarter slower with thirty, and less than half as fast with forty. **Open, for the user:** whether the week should carry a raid's losses from day to day.
+
+As it was found:
 
 A party landed for a raid is up to forty seamen, of the sloop's 121. They are not missed from the ship: at quarters she fights every gun as if they were aboard, and an enemy's shot finds them at their stations. A boat's own crew is missed from the ship; the party the boat carries is not. The party's killed and wounded are the raid's own figures too, and are not taken out of the ship's company after it.
 
