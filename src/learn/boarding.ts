@@ -94,6 +94,9 @@ const tooSoon = (w: World): boolean => { const d = fight(w).fight.decks.hers; re
 /** She struck before anybody had laid a hand on her. */
 const atTheGuns = (w: World): boolean => taken(w) && !fast(w) && !fight(w).open!.times;
 
+/** She struck, and nobody of ours had been in her. */
+const nobodyWent = (w: World): boolean => taken(w) && !fight(w).open!.went;
+
 /** Wait, where the lesson keeps the clock slow: x20 would be undone as soon as he had said it. */
 const watch = (e: Eye, say: string, more?: string): Page => (!most(e) ? { ...waitFor(e, say, more), look: HER } : { ...(e.rate < 2 || e.paused ? { ...waitFor(e, say, more), say, line: e.paused && e.rate >= 2 ? "resume" : "x5" } : { say, ...(more ? { more } : {}) }), look: HER });
 /** The most the clock may run at: slow enough for him to see it while they are near each other. */
@@ -188,6 +191,7 @@ export const BOARDING: Lesson = {
     { id: "over", words: "Clear her rail, and send your people across", met: (e) => overThere(fight(e.w).fight) > 0 || taken(e.w) },
     { id: "taken", words: "See it out until she is taken", met: (e) => taken(e.w) },
   ],
+  then: { over: (w) => { if (overThere(fight(w).fight)) fight(w).open!.went = true; } },
   book: (e) => {
     const how = fight(e.w).ended?.how;
     if (how === "lost") return { amiss: "The ship is lost.", say: "It happens, and here it costs nothing. Begin it again, and wait for Mr Ashby's word before you go near her.", line: "begin again", topic: "lessons" };
@@ -207,9 +211,10 @@ export const BOARDING: Lesson = {
     return [
       atTheGuns(w) ? "Somebody in the Fauvette hauls down her colours before you have touched her. Your two guns had done more than they looked to have done." : how!, bill!,
       atTheGuns(w) ? "So you have had no need to board her, and a captain who is spared it does not complain. If you would like to have done it once before you have to, begin again: she will not strike so soon every time."
-        : `${early ? "You went in before she was ready, and you have her all the same." : "You waited until she was ready."} A captain who does not wait, and who sends his people over before the grape has gone home, loses about three times as many, and one time in four he loses the ship.`,
+        : nobodyWent(w) ? "You had her held, and she struck before anybody had gone across. If you would like to have sent them once before you have to, begin again: she will not strike so soon every time."
+        : `${early ? "You went in before she was ready, and you have her all the same." : "You waited until she was ready."} A captain who does not wait, and who sends his people over before the grape has gone home, loses three or four times as many, and one time in four he loses the ship.`,
       ...BOARDING.ending,
     ];
   },
-  again: atTheGuns,
+  again: nobodyWent,
 };

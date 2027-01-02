@@ -1465,7 +1465,7 @@ The lesson "Boarding her" has the whole of it, a step at a time, with the book b
   cut her clear               to be rid of her
 
 Wait for his word. Run in on her before her people are beaten down, send yours across before the
-grape has gone home, and it costs about three times as many, and sometimes the ship.
+grape has gone home, and it costs three or four times as many, and sometimes the ship.
 
 In the first command of the career an enemy who still fights cannot be boarded: beat her until she
 strikes, and then send the cutter.

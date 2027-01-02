@@ -111,7 +111,9 @@ The user: "We do need to make sure that boarding is something a captain knows th
 
 **What he learns, in order:** to ask whether she can be boarded, and be told not yet; to wait until Mr Ashby says so; to have her laid aboard, grape loaded and the boarders told off; that the ships are then held; to clear her rail, send the men over, keep the ships fast and back them up. What it cost is told once, on the last page.
 
-**Measured** (MEASURED)
+**Measured** (2027-01-01, twenty seeds, with the gunnery of that day). By the book's words alone she is taken at every one. It takes 8 to 21 minutes of the ship's time and 2 to 7 of the player's, without his reading. Twelve killed and hurt in all, on average, the first six among them; 28 at the worst. In 13 of the 20 our people cross. In 5 she strikes to the grape while she is held, and in 2 to the guns before anybody has touched her: the last page says so then, and offers it again. Her captain holds out as long as any captain in the game does, and this was not bent.
+
+A captain who runs in at once, sends his people as soon as they are told off and uses no grape loses 43 on average, and loses the ship at 6 of the 20.
 
 **Left out:** repelling boarders, soldiers, muskets in the tops, rallying a beaten party, and going himself. The help has them (`help boarders`).
 

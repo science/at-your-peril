@@ -51,6 +51,8 @@ export interface OpenFight {
   down?: Partial<Record<Band, true>>;
   /** The ship whose people have the first lashing to pass, till they are at it. */
   lash?: string;
+  /** Some of ours have been in her: the lesson's last page reads it (learn/boarding.ts). */
+  went?: true;
   /** Of ours, left in her: prisoners. */
   taken?: number;
   /** When the first gun might have been fired (s): the length of the whole of it. */

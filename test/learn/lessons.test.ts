@@ -231,10 +231,15 @@ describe("boarding her: a privateer half beaten, in the mechanics of every open 
     expect(mean(soon), `${soon.join()} against ${book.map((x) => x.hurt).join()}`).toBeGreaterThan(2 * mean(book.map((x) => x.hurt)));
   });
   it("the last page says whether he waited until she was ready, by how many of her people were down when he had her fast", () => {
-    const s = SEEDS.map((seed) => { const x = lesson("boarding", seed); byTheBook(x, { turns: 90 }); return x; }).find((x) => fight(x).open!.times > 0)!, w = s.clock.world, page = () => s.learn!.lesson!.closing!(w).join(" ");
+    const s = SEEDS.map((seed) => { const x = lesson("boarding", seed); byTheBook(x, { turns: 90 }); return x; }).find((x) => fight(x).open!.went)!, w = s.clock.world, page = () => s.learn!.lesson!.closing!(w).join(" ");
     expect(page()).toMatch(/You waited until she was ready/);
     fight(s).fight.decks.hers.before = 27;
     expect(page()).toMatch(/You went in before she was ready/);
+    // Held, and struck to the grape with nobody gone across: he is offered it again.
+    expect(s.learn!.lesson!.again!(w)).toBe(false);
+    delete fight(s).open!.went;
+    expect(page()).toMatch(/she struck before anybody had gone across/);
+    expect(s.learn!.lesson!.again!(w)).toBe(true);
   });
   it("he asks, and is told not yet; Mr Ashby says when; then the grape, the boarders, and over", () => {
     const s = lesson("boarding", 1), said = execute(s, "can we board her now?").join();
