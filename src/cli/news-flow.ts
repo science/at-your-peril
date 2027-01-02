@@ -6,7 +6,7 @@
 import { wrap, paragraphs } from "../exercise/intro.ts";
 import { afterThePicket, deliver, type AfterThePicket, isOver, newNews, sailOwn, send, type BearerId, type News, type NewsLetter, type PassageOrder, type VesselId } from "../exercise/news.ts";
 import { portOf, type PortId, type SailsIn } from "../exercise/news-road.ts";
-import { askedFor, awayWords, bearerAsked, boundAsked, dayWords, clockWords, fromTheWindow, gorey, inPort, letterSays, lieHere, metWith, nobodyHere, numberAsked, passageLog, theSlate, whatCameOfIt, type Page } from "../exercise/news-words.ts";
+import { askedFor, awayPage, bearerAsked, boundAsked, dayWords, clockWords, fromTheWindow, gorey, inPort, lieHere, metWith, nobodyHere, numberAsked, passageLog, theSlate, whatCameOfIt, type Page } from "../exercise/news-words.ts";
 
 export const NEWS_LEVEL = "the-news";
 
@@ -24,7 +24,7 @@ type Stage =
   /** Read one after another; and then, if it is not the end of it, what comes next. */
   | { kind: "pages"; pages: Page[]; at: number; then?: Stage }
   | { kind: "over" };
-export interface NewsFlow { news: News; /** The road home comes after the morning that was played (level-three.ts), and it is the morning that is offered again. */ joined?: true; stage: Stage; /** What was last asked, for a line that is no answer to it. */ most: number }
+export interface NewsFlow { news: News; /** The road home comes after the morning that was played (level-three.ts), and it is the morning that is offered again. */ joined?: true; stage: Stage; /** What was last asked, for a line that is no answer to it. */ most: number; /** The painting over the page that was handed back last, and the heading it stands under (between.ts). */ shown?: { title: string; shows: string } | null }
 
 /** `chart`: the chart is laid before him again. `menu`: it is done with. `morning`: the whole of level 3 again, from before sunrise. */
 export interface NewsResult { lines: string[]; then?: { chart: true } | { menu: true } | { morning: true } }
@@ -38,12 +38,13 @@ export function onFromTheMorning(seed: number, after: AfterThePicket): { flow: N
 }
 
 const ON = "(Enter to go on.)";
+const over = (p: Page) => (p.shows ? { title: p.title, shows: p.shows } : null);
 /** A page with what he may answer to it, numbered. */
 function asked(f: NewsFlow, page: Page, choices: readonly string[]): string[] {
-  f.most = choices.length;
+  f.most = choices.length; f.shown = over(page);
   return ["", page.title, "", ...paragraphs(...page.lines), "", ...choices.flatMap((c, i) => wrap(`${i + 1}. ${c}`, "     ", "  ")), ""];
 }
-const told = (page: Page): string[] => ["", page.title, "", ...paragraphs(...page.lines), "", ON];
+const told = (f: NewsFlow, page: Page): string[] => { f.shown = over(page); return ["", page.title, "", ...paragraphs(...page.lines), "", ON]; };
 
 /** What stands open now, asked or told again; null when he is at the chart. */
 function open(f: NewsFlow): string[] | null {
@@ -55,7 +56,7 @@ function open(f: NewsFlow): string[] | null {
     case "bearer": { const q = bearerAsked(n, st.to.order.craft as VesselId); return asked(f, q, q.choices.map((c) => c.words)); }
     case "number": { const q = numberAsked(n); return asked(f, q, q.choices.map((c) => c.words)); }
     case "bound": { const q = boundAsked(n); return asked(f, q, q.choices.map((c) => c.words)); }
-    case "pages": { f.most = 0; return told(st.pages[st.at]!); }
+    case "pages": { f.most = 0; return told(f, st.pages[st.at]!); }
     case "over": return f.joined ? asked(f, { title: "THE END OF IT", lines: ["You may have the 17th of December again, from before sunrise, and do otherwise."] }, ["Begin again on the morning of the 17th.", "Leave it."])
       : asked(f, { title: "THE END OF IT", lines: ["You may have the forenoon of the 17th again, and do otherwise."] }, ["Begin again at the chart.", "Leave it."]);
   }
@@ -121,7 +122,7 @@ export function newsSaid(f: NewsFlow, line: string): NewsResult {
       if (!to) return home(f, letter);
       const { order } = to, { news } = send(f.news, order.craft as VesselId, to.sails, order.from, order.points, order.ends, to.bearer!, letter, to.hasty);
       f.news = news;
-      return goOn(f, { kind: news.at.kind === "port" ? "shore" : "chart" }, [{ title: "AWAY", lines: [letterSays(news, letter), awayWords(news.sent.at(-1)!)] }]);
+      return goOn(f, { kind: news.at.kind === "port" ? "shore" : "chart" }, [awayPage(news, news.sent.at(-1)!)]);
     }
     case "over": {
       if (k) return { lines: [], then: { menu: true } };

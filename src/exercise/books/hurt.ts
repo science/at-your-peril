@@ -13,7 +13,7 @@ const EARLY: When = { fact: "hour", is: "morning" }, LATE: When = { fact: "hour"
 const MORNING: readonly Line[] = [
   { words: "The sun comes up over the coast of Normandy a little before eight, with Jersey a league ahead.", when: EARLY },
   { words: "At two in the afternoon you have Jersey two leagues ahead, and the sun is already low.", when: LATE },
-  { words: "The youngest of the three sisters has gone to sleep sitting against the slide of a carronade, with half a bandage rolled in her lap, and one of the people has put his jacket round her. {ashby} has not had the decks washed today, which you never knew him leave undone before." },
+  { words: "The youngest of the three sisters is sitting against the slide of a carronade with one of the people's jackets round her shoulders, winding into bandages the cloth that the cook has boiled for her. Her eyes are all but shut, and her hands go on without them. {ashby} has not had the decks washed today, which you never knew him leave undone before." },
 ];
 
 /** What he saw of them who brought none of them off. */

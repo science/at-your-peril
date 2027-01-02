@@ -36,7 +36,8 @@
   "nightgangway": "The gangway of the Pelican at anchor in the pool the same evening: the deck of the painting cutting-back, with a part of her side unshipped between two guns, dull red bulwarks inside, hammocks in the nettings, the launch gone from the middle of the deck. One horn lantern on the planks and one held at the side, both warm and low; past them nothing but dark water.",
   "surgeon": "The surgeon's place between decks in the Pelican: beams at the height of a man's chin, a post, a table made of four sea-chests with a sail over them, a hanging lantern and two candles in tin sconces, hammocks and men lying in the dark beyond. The room of the painting mem-surgeon, which is to be matched.",
   "gorey": "The landing at Gorey on the morning of the 29th of November 1796, just after sunrise: the castle of Mont Orgueil on its rock over it, whole and lit gold from the sea side, a short old broken jetty of rough stones (the harbour of today is of 1816), a strip of shingle, a few low houses, boats. The sun is low over the sea behind us and warm; the shadows are long and blue. The union flag without Saint Patrick's cross, small, on the castle.",
-  "stair": "The turn of a stone stair in Mont Orgueil: whitewashed rubble, worn steps, a rope through iron rings for a rail, a narrow window in the thick of the wall with low winter sun coming in at it; below, out of the light, the shoulder and the musket of a sentry with his back to us."
+  "stair": "The turn of a stone stair in Mont Orgueil: whitewashed rubble, worn steps, a rope through iron rings for a rail, a narrow window in the thick of the wall with low winter sun coming in at it; below, out of the light, the shoulder and the musket of a sentry with his back to us.",
+  "ushant": "The open sea to the westward of Ushant on the morning of the 17th of December 1796, seen from the deck of the Pelican: no land, a long grey-green swell with the wind on it from the northeast, a pale winter sky. The French corvette Hermine is a brig of about the Pelican's size, photographed from the game's own model of her on the deck page and painted from that (docs/design/how-a-picture-is-made.md)."
  },
  "pictures": {
   "castle-room": {
@@ -722,7 +723,7 @@
    "who": [
     "sister-young"
    ],
-   "seen": "On the deck in the first low sun off Jersey: the youngest sister has gone to sleep where she sat down, on the planks with her back against the slide of a carronade and her feet in wooden shoes before her. Her head has fallen a little to one side and her mouth is a little open. In her lap is half a bandage, rolled, with one hand still on the roll and the other fallen open beside it. Somebody has put a seaman's blue jacket round her shoulders. The sun is on her cheek, on the linen and on the wood of the gun's slide. Beyond her, not sharp, men sleep under an old sail between the guns, and one sits up against the next gun with his head on his knees.",
+   "seen": "On the deck in the first low sun off Jersey: the youngest sister sits on the planks with her back against the slide of a carronade and her feet in wooden shoes before her, tired out, and winds clean cloth into bandages. The cook has boiled it. Her head is bent a little to one side and her eyes are all but shut; she looks down toward her lap, where her right hand turns the roll and the loose end of the cloth lies over her knee. Somebody has put a seaman's blue jacket round her shoulders. The sun is on her cheek, on the linen and on the wood of the gun's slide. Beyond her, not sharp, men sleep under an old sail between the guns, and one sits up against the next gun with his head on his knees.",
    "size": "2048x1152"
   },
   "gorey-landing": {
@@ -760,9 +761,21 @@
    ],
    "seen": "M. de Kergoat, seen to the waist, has just come over the side with the first boat: forty-six years old, big-boned and gone thin, his nose once broken, a short beard with grey in it, dark hair going grey, uncut, wet and hanging to his collar. His plain brown coat is open, creased and wet to the ribs. He holds his black hat low before him by its brim, a hand at each side of it, the fingers under the brim and the thumbs above. He must correct what somebody else has promised, and has not the strength to do it well. His shoulders have fallen, his head is a little down, and he looks not quite at us from under heavy lids. There are no tears, and there is nothing of the soldier in how he stands. A lantern on the deck before him lights him from below. At the right, dark and not sharp, a seaman in a blue jacket with his back to us holds a hurt man round the body, whose bandaged head has fallen on his shoulder, and a second seaman bends to take the legs: they are lifting him in over the side. Behind them is only the night sea and the dark sky. At the left edge the ship's red side ends at the opening in one square upright wooden post with a smooth straight edge, and the white hammocks lie along the top of it in a smooth roll.",
    "size": "2048x1152"
-  }
- },
- "planned": {
+  },
+  "m3-signal": {
+   "title": "She makes her signal",
+   "place": "ushant",
+   "who": [],
+   "seen": "A little after sunrise, under a pink sky: the Hermine runs down past us under plain sail with the tricolour at her gaff. From the outer end of her main topgallant yard three signal flags fly one above another, the same three that the deck page draws. The white smoke of two guns, fired with no ball in them, hangs along her side.",
+   "size": "3840x2160"
+  },
+  "m3-prize": {
+   "title": "The prize follows us",
+   "place": "ushant",
+   "who": [],
+   "seen": "By daylight, in our wake: the Hermine under her two topsails, a jib and the sail on her gaff, with a red ensign flying over the French colours. There are holes in the topsails, and a long tear in one. Her fore topgallant mast is gone, and a loose rope streams from the head of the topmast. Amidships her side is beaten in under the rail, and the water from her pumps runs down it. A few of our own people are about her deck, and one is on his way aloft.",
+   "size": "3840x2160"
+  },
   "m3-hext-slate": {
    "title": "The count of the fleet",
    "place": "deck",
@@ -782,15 +795,6 @@
    "seen": "Close, at five on a December morning, in the room over the castle gate. Captain d'Auvergne has been fetched from his bed: his blue captain's coat is pulled on over a long white linen nightshirt that is open at the neck, with no waistcoat and no neckcloth, and his own hair, which has no powder in it at this hour, is loose on his collar. He stands by the corner of the long table and reads. In his right hand he holds a sheet of paper at the height of his breast, folded once, which the light comes through; in his left a brass chamber candlestick held up close beside it. He has forgotten to sit down, and his lips are just parted. Behind him is the deep window with black night in its panes, and at the right, in the dark, the end of the table and the red of a low fire on the wall.",
    "size": "2048x1152"
   },
-  "m3-dock": {
-   "title": "Sir Edmund rings for his secretary",
-   "place": "dock",
-   "who": [
-    "carrow"
-   ],
-   "seen": "At half past five on a December evening, in Sir Edmund Carrow's working room at Plymouth Dock. The admiral is on his feet behind his desk, his chair pushed back from it. He holds the account of the fleet in his right hand, tilted to the two candles on the desk, and goes on reading it while with his left he rings a small brass hand bell for his secretary. His eyes do not leave the paper. Behind him is a broad sash window, nearly dark: a thin dull orange line is all that is left of the day, low over the hills across the water, with the masts of a hulk or two against it, and the roofs of the Dock with a light in one of them. At the right, in the dark, stands a tall press of old books. On the desk are papers, an inkstand with its pen, and two books.",
-   "size": "2048x1152"
-  },
   "m3-cutter-away": {
    "title": "The packet goes out with the news",
    "place": "roads",
@@ -805,6 +809,17 @@
     "spencer"
    ],
    "seen": "Late at night in a high panelled room at the Admiralty, by two candles. Lord Spencer sits at a big mahogany desk and is writing a letter. He has stopped in the middle of a line: the pen in his right hand stays over the paper, and he reads again in the captain's own letter, a sheet that has been folded small and has been wet, which lies beside it and which he keeps flat with his left hand. Round him are heaps of papers, tied and untied, a packet with its seal broken, a pewter inkstand. Behind him is old green-grey panelling with a dark sea piece in a worn gilt frame, and at the right a tall press of books that goes up into the dark.",
+   "size": "2048x1152"
+  }
+ },
+ "planned": {
+  "m3-dock": {
+   "title": "Sir Edmund rings for his secretary",
+   "place": "dock",
+   "who": [
+    "carrow"
+   ],
+   "seen": "At half past five on a December evening, in Sir Edmund Carrow's working room at Plymouth Dock. The admiral is on his feet behind his desk, his chair pushed back from it. He holds the account of the fleet in his right hand, tilted to the two candles on the desk, and goes on reading it while with his left he rings a small brass hand bell for his secretary. His eyes do not leave the paper. Behind him is a broad sash window, nearly dark: a thin dull orange line is all that is left of the day, low over the hills across the water, with the masts of a hulk or two against it, and the roofs of the Dock with a light in one of them. At the right, in the dark, stands a tall press of old books. On the desk are papers, an inkstand with its pen, and two books.",
    "size": "2048x1152"
   },
   "gorey-captain": {

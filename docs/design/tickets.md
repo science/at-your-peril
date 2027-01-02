@@ -84,7 +84,7 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 
 - "He simply wouldn't take the course west despite repeated ordering for it": done (`questionCourse`, `headsUp` in `src/orders/officers.ts`).
 - "He won't set a course ... until 'she's up to the line' whatever that means": done (`src/orders/to-the-line.ts`).
-- "There's an insert card remaining in the conversation with Mr Lisle after the mission ends", and "in the Rennie and Doctor scene there's a title card remaining": no card is shown now. **Four pictures are owed still,** none of them painted: `wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`.
+- "There's an insert card remaining in the conversation with Mr Lisle after the mission ends", and "in the Rennie and Doctor scene there's a title card remaining": no card is shown now. One picture is owed still, `wounded-wood` (T298); `wounded-boat`, `sister-cup` and `sister-asleep` are in the game since 2027-01-01.
 - "On the return to Jersey the first image passes by too quickly (or it was shown erroneously)": shown in error; done, for every scene (`opening` in `tools/scene/src/lightbox/pictures.ts`).
 - "The image with the Pilot pointing out the pool in the cove is misplaced in the war council": moved to the talk before the landing. The council has the officers at the table in its place.
 
@@ -143,7 +143,9 @@ All four were painted again: `breakfast-rennie-plain.d`, `breakfast-rennie-grave
 
 - `breakfast-rennie-plain.d`: "To wrecked - try half way between this and the healthy image. I think the main thing to fix is the red, sagging bags under the eyes - just reduce them by maybe half. His mouth, cheeks, eye expression are all good." Done so, and nothing else of it touched (`breakfast-rennie-plain.e`, `judge-t298e.html`): "All good - that picture works." It is in the game.
 
-**The four that were cards still** (`wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`; the user met them in play, 2026-12-31): none had been painted before. Their places, people and words are written (`tools/scene/night/lists/hurt-four.json`, `python3 tools/scene/night/night.py start <run> --list ... --money 2`), the youngest sister with them, who is a new face. They wait for the card, and then for the user's judgement.
+**The four that were cards still** (`wounded-boat`, `wounded-wood`, `sister-cup`, `sister-asleep`; the user met them in play, 2026-12-31): none had been painted before. Their places, people and words are written (`tools/scene/night/lists/hurt-four.json`, `python3 tools/scene/night/night.py start <run> --list ... --money 2`), the youngest sister with them, who is a new face. They waited for the card, and then for the user's judgement.
+
+**Judged 2027-01-01.** Good, and in the game: `wounded-boat.e`, `sister-cup.e`, `sister-asleep.b`, and the youngest sister's portrait. Of `sister-asleep.b`: "She's good, but she's not quite asleep by the pose of her right hand - she's tired and winding clean cloth (presumably after it was boiled by the cook) - just a note on what the scene should depict/how it is described. The image is fine." The words of the morning (`MORNING`, `books/hurt.ts`) say so now. Again: `wounded-wood.e`, "The man with the box seems problematic b/c his head seems missing, replaced by the box. Otherwise this scene seems OK." Level 3's pictures, judged with them: `night-pictures.md`, "Level 3's road home".
 
 ### T307. M. de Kergoat asks the captain's leave (the user, playing, 2026-12-31) *Built 2026-12-31.*
 

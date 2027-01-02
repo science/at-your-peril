@@ -82,7 +82,7 @@ The pool is played on the deck page, which has no paintings. Two things are want
 - **The end of the mission.** `serviceClose` and what follows it are told on the same paper. Each of its pages takes one picture: `fetched-four` or `castle-window` at Gorey roads, `dauvergne-weighing` with the log, `castle-stair`, `sands-drill`. No new scene is written for them.
 - **Tests:** a reading keeps its picture through `withoutPapers`; a picture that a reading names is in the stills; the clock stands while M. de Kergoat's paper lies there.
 
-**2. One short scene in paintings, between the level and the week.** *Built 2026-12-30 (`the-wounded-first.md`, "The passage there"), shorter than this: it shows `wounded-boat`, `-deck`, `-wood`, `-gunwale`, `-sand`, `-back`, `beach-last`, `surgeon-below`, `sister-cup` and `sister-asleep`, and Gorey shows `gorey-landing`. `doctor-sisters` has had its place on her deck since 2026-12-31 (T298), by night when the hurt lie between the guns. `kergoat-down` (on her deck by night, where more than one boat went in for them) and `gorey-weighing` (as she sails, with sound men aboard) have had theirs since the same day. `wounded-side` has had its place on her deck by night since the evening of that day. `gorey-captain` and `gorey-shoes` are shown nowhere yet.* A book, `src/exercise/books/hurt.ts`, called "From the beach to Jersey". The career opens it as it opens the passengers' (`jersey.ts`: a beat with `book: "hurt"`). Five moments:
+**2. One short scene in paintings, between the level and the week.** *Built 2026-12-30 (`the-wounded-first.md`, "The passage there"), shorter than this: it shows `wounded-boat`, `-deck`, `-wood`, `-gunwale`, `-sand`, `-back`, `beach-last`, `surgeon-below`, `sister-cup` and `sister-asleep`, and Gorey shows `gorey-landing`. `doctor-sisters` has had its place on her deck since 2026-12-31 (T298), by night when the hurt lie between the guns. `kergoat-down` (on her deck by night, where more than one boat went in for them) and `gorey-weighing` (as she sails, with sound men aboard) have had theirs since the same day. `wounded-side` has had its place on her deck by night since the evening of that day. `wounded-boat`, `sister-cup` and `sister-asleep` were cards until 1 January 2027, and are painted. `wounded-wood` is a card still, and a card is never put up (`album.ts`). `gorey-captain` and `gorey-shoes` are shown nowhere yet.* A book, `src/exercise/books/hurt.ts`, called "From the beach to Jersey". The career opens it as it opens the passengers' (`jersey.ts`: a beat with `book: "hurt"`). Five moments:
 
 - **"What Mr Lisle saw"** (`wounded-wood`, `-sand`, `-gunwale`, `-back`, and `beach-last` if any were left). The captain was in his ship and saw none of the beach. That night, when the land is out of sight, the officer who had the cutter tells him of it, in plain words. So the pictures are what he saw. The book takes the name from the game, for it may be another officer.
 - **"The deck"** (`wounded-boat`, `-side`, `-deck`, `doctor-sisters`). The captain goes forward along his own deck, and it takes him some time.
@@ -286,6 +286,7 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 - *Film figure:* the eldest sister, one. He is a plain figure from behind. *New pose. Hard?* Middling: four hands, two of them touching. Cheap once she is made, so it comes first below the line.
 
 **`sister-asleep`.** *Story:* the night is over.
+- *As it came out, and as it is told* (the user, 2027-01-01): she is not asleep. She is tired out, and winds clean cloth that the cook has boiled. The picture keeps its name; no words say that she sleeps.
 - *Camera:* at her height, 0.8 m over the deck, 24 degrees.
 - *Light:* the low sun of `deck-morning`, gold on one cheek.
 - *Hands and eyes:* eyes shut; one hand on the roll of bandage, open.
@@ -365,13 +366,21 @@ Fifty-six names are still drawn as cards in the game. Fifty of them have a paint
 
 ## Level 3's road home
 
-Five more, asked for on 1 January 2027, for the scenes of `level-3-the-news.md`, which are all words. They are under `planned` with the others, and none is in the game until the user has judged it. Mr Hext and Lord Spencer are new faces; Sir Edmund Carrow's is the one already approved.
+Five, asked for on 1 January 2027, for the scenes of `level-3-the-news.md`, which were all words, and three of the French ships in the fight, painted from the game's own model. The user judged them the same day. Each page names its own (`shows`), and only where the painting agrees with what the words say happened. Mr Hext and Lord Spencer are new faces, and both portraits are good; Lord Spencer lived, and is made by his age and his dress alone, and is a copy of no portrait.
 
-1. `m3-hext-slate`. The midshipman comes down from the masthead with the count of the French fleet on his slate, and Mr Ashby reads it.
-2. `m3-gorey`. Captain d'Auvergne, fetched from his bed, reads the figures standing up. It is for a ship that comes in by night; by day he is dressed, and the scene has other words.
-3. `m3-dock`. Sir Edmund, at Plymouth Dock, rings for his secretary and goes on reading.
-4. `m3-cutter-away`. The Weymouth packet goes out past the castle with Mr Lisle, who looks back once.
-5. `m3-spencer`. Lord Spencer writes his letter at the Admiralty. He lived: he is made by his age and his dress alone, and is a copy of no portrait.
+**Good, and in the game:**
+
+1. `m3-hext-slate`, over Mr Hext's slate, between the fight and the chart. A captain who lies wounded below does not see it.
+2. `m3-gorey`, over the page on which he comes to Captain d'Auvergne, by night alone (from ten to seven). By day there is no picture.
+3. `m3-cutter-away`, over the page on which a letter goes, if it goes in a cutter (the packet or the *Brave*) between eight and four.
+4. `m3-spencer`, over Lord Spencer's own letter. Where his secretary writes there is none.
+5. `m3-signal`, over the day's paper at the end of the fight, where she has got by and he had seen her signal.
+6. `m3-prize`, over the same paper, where she is ours, has water in her, and has no more of her masts gone than the painting has. In it her fore topgallant mast is gone. In the four of twelve fights that ended so it still stood, and the words do not speak of it.
+
+**To be made again:**
+
+- `m3-dock`. Sir Edmund, at Plymouth Dock, rings for his secretary and goes on reading. His hand clips the paper and does not hold it.
+- `m3-frigate`. The *Cocarde* through the glass: too near and too sharp for a ship whose hull is under the horizon.
 
 ## A ship in the glass, at her true size
 

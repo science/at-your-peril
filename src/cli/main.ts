@@ -127,7 +127,7 @@ async function main(argv: string[]): Promise<void> {
     // What a scene's page has told already is a paper by itself, under the one that he comes to.
     const say = () => {
       for (const part of [lines.slice(0, told), lines.slice(told)]) {
-        const paper = aboard || !part.length ? undefined : betweenPaper(part, flow && pictureNow(flow));
+        const paper = aboard || !part.length ? undefined : betweenPaper(part, flow ? pictureNow(flow) : news?.shown);
         if (part.length) viz?.log(part, reply, { typed, ...(paper ? { paper: { ...paper, ...drawn } } : {}) });
       }
     };

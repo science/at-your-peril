@@ -82,3 +82,12 @@ describe("the road home, between one chart and the next", () => {
     expect(title(r)).toMatch(/^A COURT MARTIAL/);
   });
 });
+
+describe("the painting of a page on its way to the paper", () => {
+  const shown = (f: NewsFlow, r: NewsResult) => betweenPaper(r.lines, f.shown)?.shows;
+  it("goes with its own page, and is gone with the next", () => {
+    const f = openNews(1); f.news = { ...f.news, t: 29, at: { kind: "port", port: "jersey" }, came: [{ t: 29, at: { kind: "port", port: "jersey" } }] };
+    let r = onShore(f); expect([title(r), shown(f, r)]).toEqual(["GOREY", "m3-gorey"]);
+    r = answer(f, r, /window/); expect([title(r), shown(f, r)]).toEqual(["THE WINDOW", undefined]);
+  });
+});

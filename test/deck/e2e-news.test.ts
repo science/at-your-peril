@@ -27,13 +27,14 @@ describe.skipIf(!RUN)("the road home with the news, played from the page alone",
 
   it("hurt, to Jersey, and a letter sent on from there", async () => {
     g = await onThePageAlone(null, { shots: "news-jersey", start: ["the-news", "--hurt"] });
-    const { carry, answer, toChart } = onTheRoad(g);
+    const { carry, answer, toChart, painted } = onTheRoad(g);
     await toChart();
     await carry("channel", [PELICAN, GOREY]);
     await toChart([/window/, /to the chart/]);
     await carry("channel", [GOREY, SOUTH_OF_GUERNSEY, WEST_OF_IT, ST_HELENS, PORTSMOUTH], "aristocrat", "the-aristocrat");
     const titles = (await answer([/Let him read/, /Lisle/, /seven of the line/, /don't know it/, /Lie here/], ended)).join("; ");
     expect(titles).toMatch(/Aristocrat.*who is to go.*letter.*away.*Gorey.*Lisle to you, Portsmouth.*Spencer.*newspaper/i);
+    expect(painted).toContain("LORD SPENCER TO YOU, ADMIRALTY: m3-spencer seen"); expect(painted.join()).not.toMatch(/a card/); console.log(painted.join("\n"));
     expect(g.errors).toEqual([]);
   }, 900_000);
 

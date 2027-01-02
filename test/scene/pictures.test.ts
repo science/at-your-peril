@@ -1,5 +1,5 @@
 /** Which picture is up while a scene from a book is told (the user, 2026-12-31: at the supper, asked of the old gentleman, the nephew was shown, and asked of the nephew, the old gentleman). */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { passengers } from "../../src/exercise/books/passengers.ts";
 import { council } from "../../src/exercise/books/council.ts";
@@ -51,6 +51,12 @@ describe("the picture a scene opens on, under its title", () => {
   });
   it("is never a card with words on it: no book opens on one if its own first picture is not painted yet", () => {
     for (const book of Object.values(BOOKS)) expect(cardSized(`tools/scene/public/stills/${book.opens}.webp`), `${book.id}: ${book.opens}`).toBe(false);
+  });
+});
+
+describe("the cards with words that are left", () => {
+  it("are only of what is not painted yet: the hurt at the edge of the wood, which the user sent back (2027-01-01)", () => {
+    expect(readdirSync("tools/scene/public/stills").filter((f) => f.endsWith(".webp") && cardSized(`tools/scene/public/stills/${f}`))).toEqual(["wounded-wood.webp"]);
   });
 });
 

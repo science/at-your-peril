@@ -154,7 +154,7 @@ import { blownOverWords, strangerEndWords } from "./anchorage-level.ts";
 import { fighting } from "../orders/boarding.ts";
 import { boardingReport } from "../present/boarding-words.ts";
 import { meetingReport } from "../present/sortie-words.ts";
-import { picketReport } from "../present/picket-words.ts";
+import { picketPicture, picketReport } from "../present/picket-words.ts";
 import { newsNow, readPassage } from "./news-level.ts";
 import { NEWS_LEVEL } from "./news-flow.ts";
 import { goesOn, LEVEL_THREE } from "./level-three.ts";
@@ -477,7 +477,7 @@ const LEAVE = { words: "Leave the level", line: "quit" };
 const GOES_ON = { words: "Go on", line: "quit" };
 /** The morning of level 3 is over, and the road home is still before him (level-three.ts). */
 const onward = (s: Session): boolean => s.meta.scenario === LEVEL_THREE && goesOn(s.clock.world);
-const ending = (s: Session, title: string, lines: string[], buttons = [s.inCareer ? GOES_ON : LEAVE]): string[] => reading(s, { title, lines, buttons, unasked: true });
+const ending = (s: Session, title: string, lines: string[], buttons = [s.inCareer ? GOES_ON : LEAVE], picture: Pick<Reading, "shows"> = {}): string[] => reading(s, { title, lines, buttons, unasked: true, ...picture });
 
 /** What came of the night that he could not know on board, and how the landing or the pickup was left, for its last page, whichever way he left it. */
 const lastOfNight = (world: World): string[] => [...cliffLast(world), ...landingOutWords(world), ...nightLostWords(world), ...pickupOutWords(world)].flatMap((x) => [x, ""]);
@@ -533,7 +533,7 @@ function onEvent(s: Session, e: GameEvent): void {
   }
   // The corvette that ran ahead of her fleet (picket-watch.ts): the fight is not the end of it.
   if (e.type === "Picket" && e.data?.what === "over") {
-    s.pending.push("", ...ending(s, "The day is over", picketReport(s.clock.world), [...(onward(s) ? [{ words: "Go on", line: "go on" }] : []), { words: "The morning again", line: "again" }, LEAVE]), "", onward(s) ? "(Go on, to what you do about it. Again begins the morning afresh; quit leaves it.)" : "(The level is over. Again begins the morning afresh; quit leaves it.)");
+    s.pending.push("", ...ending(s, "The day is over", picketReport(s.clock.world), [...(onward(s) ? [{ words: "Go on", line: "go on" }] : []), { words: "The morning again", line: "again" }, LEAVE], picketPicture(s.clock.world)), "", onward(s) ? "(Go on, to what you do about it. Again begins the morning afresh; quit leaves it.)" : "(The level is over. Again begins the morning afresh; quit leaves it.)");
     s.dayEnded = true;
     pause(s.clock);
     return;

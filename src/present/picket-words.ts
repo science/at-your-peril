@@ -135,6 +135,17 @@ export function picketReport(world: World): string[] {
   }
 }
 
+/**
+ * The painting over that report, if there is one that shows what he saw: her signal, where she got by with it; and the prize following, holed and pumping as she is painted, and so only
+ * where there is water in her, and where no more of her masts is gone than the painting wants (her fore topgallant mast, which in most mornings still stands: twelve fights, 2027-01-01).
+ */
+export function picketPicture(world: World): { shows?: string } {
+  const p = world.picket!, w = p.watch!, her = world.ships.find((v) => v.id === p.her)?.ship;
+  if (w.over!.how === "by") return w.told.signal !== undefined ? { shows: "m3-signal" } : {};
+  const follows = w.over!.how === "away" && !!her?.water && Object.entries(her.sectionsLost).every(([id, lost]) => !lost || id === "fore-topgallant");
+  return follows ? { shows: "m3-prize" } : {};
+}
+
 /** With the frigate coming, the time there is, for whatever else is advised in the fight; "" with nothing to tell. */
 export function frigateSoon(world: World): string {
   const p = world.picket, v = p && world.ships.find((x) => x.id === p.frigate);

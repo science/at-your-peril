@@ -207,10 +207,10 @@ export class Sheet {
     return [img];
   }
 
-  /** On a sheet that waits for an answer the picture gives way to the words, for the question is at the end of them. */
+  /** On a sheet that waits for an answer, by a button or by a numbered choice, the picture gives way to the words, for the question is at the end of them (Gorey by night had its choices out of sight under the painting, 2027-01-01). */
   private fit(): void {
     const img = this.box.querySelector<HTMLImageElement>(".picture"), text = this.box.querySelector<HTMLElement>(".text");
-    if (!img?.complete || !text || !this.now?.buttons?.length) return;
+    if (!img?.complete || !text || !this.now || !asks(this.now)) return;
     img.style.maxHeight = ""; img.hidden = false;
     const high = img.offsetHeight, room = pictureRoom(high, text.scrollHeight - text.clientHeight);
     if (!room) img.hidden = true; else if (room < high) img.style.maxHeight = `${room}px`;

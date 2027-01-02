@@ -1,4 +1,5 @@
 /** The passage from the pilot's beach to Jersey (books/hurt.ts; docs/design/the-wounded-first.md): told by what the night left, for every kind of night, with nothing of it told again at Gorey. */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { channelNightEnded, pickupEnded, type ChannelNight } from "../../src/exercise/service.ts";
@@ -127,4 +128,15 @@ describe("in the career", () => {
     expect(bookOpen(openCareer(store as never).flow)?.book).toBe("gorey");
   });
   it("a night that did not tell the hurt apart has none of it", () => { const c = channelNightEnded(atNight(), { landed: true, brought: 88 }, 7); expect(c.service!.jersey).toBeUndefined(); expect(bookOpen(openCareer(kept(c) as never).flow)?.book).not.toBe("hurt"); });
+});
+
+/** The user, 2027-01-01, of her picture: "she's not quite asleep by the pose of her right hand - she's tired and winding clean cloth (presumably after it was boiled by the cook)". */
+describe("the youngest sister in the morning", () => {
+  it("is awake and winding the cloth that the cook has boiled, in the words as in the picture, by whichever light it is", () => {
+    for (const k of ["hurt", "all"] as const) for (const o of [{}, { seen: true }] as Partial<ChannelNight>[]) {
+      const { told } = scene(over(...NIGHTS[k], o)), her = told.slice(told.indexOf("The youngest of the three sisters")); expect(her, k).toMatch(/^The youngest of the three sisters [^.]*winding[^.]*the cook has boiled[^.]*\. [^.]*hands go on/);
+    }
+    for (const m of Object.values(BOOKS["hurt"]!.moments)) for (const l of m.lines) if (/youngest/.test(l.words)) expect(l.words).not.toMatch(/asleep|to sleep|sleeps/);
+    const cards = JSON.parse(readFileSync("tools/scene/cards.json", "utf8")); expect(cards.pictures["sister-asleep"].seen).not.toMatch(/gone to sleep|her mouth is a little open/); expect(cards.pictures["sister-asleep"].seen).toMatch(/winds clean cloth/);
+  });
 });

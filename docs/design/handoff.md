@@ -101,6 +101,7 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - **Another vessel on the chart may be hurt:** `World.toldOf` has `left`, the share of her speed that is left her.
 - **`PicketWatch.fought.fell`** has the officers struck down in the boarding. The open-sea fight is deleted when it is settled, and nothing else kept them.
 - **The level's orders** are in one place, `ORDERS` in `news-words.ts`, for both halves.
+- **Its paintings:** a `Page` of `news-words.ts` may name one (`shows`), and the flow keeps it with the page that it handed back last (`NewsFlow.shown`), for `betweenPaper`. The paper that ends the fight has its own (`picketPicture`, `picket-words.ts`). Each is named only where what it shows is what happened; the rules for each are in `night-pictures.md`.
 - **The browser tests** share `test/deck/news-page.ts`: a passage laid off and carried out, and papers answered.
 
 ## The road home with the news, as a level by itself (level 3, 2027-01-01)

@@ -7,7 +7,7 @@ import { picketLevel } from "../../src/cli/picket-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { whatCameOfIt } from "../../src/exercise/news-words.ts";
 import type { PicketEnd } from "../../src/orders/picket-watch.ts";
-import { picketReport } from "../../src/present/picket-words.ts";
+import { picketPicture, picketReport } from "../../src/present/picket-words.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { craftOf } from "../../src/present/sailing-frame.ts";
@@ -91,5 +91,14 @@ describe("the two in one game", () => {
     const { flow, result } = onFromTheMorning(1, afterTheMorning(over("left")));
     expect(result.lines.join("\n")).toMatch(/MR HEXT'S SLATE/); expect(newsSaid(flow, "").then).toEqual({ chart: true });
     flow.stage = { kind: "over" }; flow.most = 2; expect(newsSaid(flow, "1").then).toEqual({ morning: true }); flow.stage = { kind: "over" }; expect(newsSaid(flow, "2").then).toEqual({ menu: true });
+  });
+});
+
+describe("the painting over the day's paper", () => {
+  it("is of her signal where she has got by, if he saw it made; and of the prize where she is ours, holed and with no more of her masts gone than is painted", () => {
+    const by = over("by"); expect(picketPicture(by)).toEqual({}); by.picket!.watch!.told.signal = 0; expect(picketPicture(by)).toEqual({ shows: "m3-signal" });
+    const ours = over("away"); expect(picketPicture(ours)).toEqual({}); const her = ours.ships.find((v) => v.id === ours.picket!.her)!; her.ship.water = 20000; expect(picketPicture(ours)).toEqual({ shows: "m3-prize" });
+    carryAway(her.ship, her.cls, "fore-topgallant"); expect(picketPicture(ours)).toEqual({ shows: "m3-prize" }); carryAway(her.ship, her.cls, "main-top"); expect(picketPicture(ours)).toEqual({});
+    for (const how of ["left", "retaken", "taken"] as const) { const w = over(how); w.picket!.watch!.told.signal = 0; expect(picketPicture(w), how).toEqual({}); }
   });
 });

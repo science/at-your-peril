@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { afterThePicket, london, newNews, type News, type NewsLetter } from "../../src/exercise/news.ts";
-import { boundAsked, clockWords, dayWords, fromTheWindow, gorey, inPort, onTheTable, whatCameOfIt, whenWords } from "../../src/exercise/news-words.ts";
+import { awayPage, boundAsked, clockWords, dayWords, fromTheWindow, gorey, inPort, onTheTable, theSlate, whatCameOfIt, whenWords } from "../../src/exercise/news-words.ts";
 import type { PortId } from "../../src/exercise/news-road.ts";
 
 describe("the hours in words", () => {
@@ -79,5 +79,27 @@ describe("the papers against one another (an independent play, 2027-01-01)", () 
   });
   it("what he may write of Portugal he has read, in the newspaper", () => {
     const n = newNews(1, afterThePicket()); expect(boundAsked(n).choices.at(-1)!.words).toMatch(/the newspaper has from Paris/); expect(onTheTable(n).find((x) => x.head === "A newspaper")!.text).toMatch(/Paris.*Portugal/);
+  });
+});
+
+describe("the paintings over the pages (judged by the user, 2027-01-01)", () => {
+  const letter: NewsLetter = { number: "counted", bound: "unknown" }, at = (t: number, o: Partial<News> = {}): News => ({ ...newNews(1, afterThePicket()), t, at: { kind: "port", port: "jersey" }, came: [{ t, at: { kind: "port", port: "jersey" } }], ...o });
+  it("Mr Hext and his slate are seen on deck, and not by a captain who lies below", () => {
+    const n = newNews(1, afterThePicket()); expect(theSlate(n).shows).toBe("m3-hext-slate"); expect(theSlate({ ...n, after: { ...n.after, captain: true } }).shows).toBeUndefined();
+  });
+  it("Captain d'Auvergne is seen in his nightshirt only where the words have him in it: as you come in, by night", () => {
+    for (let t = 12; t < 60; t += 0.5) { const p = gorey(at(t), true); expect(p.shows, String(t)).toBe(/nightshirt/.test(p.lines.join(" ")) ? "m3-gorey" : undefined); expect(gorey(at(t), false).shows).toBeUndefined(); }
+    expect(gorey(at(29), true).shows).toBe("m3-gorey"); expect(gorey(at(36), true).shows).toBeUndefined();
+  });
+  it("the cutter is seen going out by daylight, and is no picture of a lugger, or of the prize", () => {
+    const away = (vessel: "mail" | "privateer" | "aristocrat" | "hermine", left: number) => awayPage(at(left), { vessel, bearer: "lisle", letter, port: "portsmouth", left, arrives: left + 20 }).shows;
+    expect(away("mail", 57)).toBe("m3-cutter-away"); expect(away("privateer", 35)).toBe("m3-cutter-away");
+    for (const left of [42.5, 47, 53, 55]) expect(away("mail", left), String(left)).toBeUndefined();
+    expect(away("aristocrat", 35)).toBeUndefined(); expect(away("hermine", 35)).toBeUndefined();
+  });
+  it("Lord Spencer is seen writing where the letter is his own, and not where his secretary writes it", () => {
+    const of = (t: number) => whatCameOfIt(at(t, { at: { kind: "port", port: "portsmouth" }, came: [{ t, at: { kind: "port", port: "portsmouth" } }], own: { port: "portsmouth", left: 11, arrives: t, letter } }));
+    const seen = [55, 90, 110, 120].flatMap(of); expect(seen.some((p) => /SPENCER/.test(p.title))).toBe(true); expect(seen.some((p) => /SECRETARY/.test(p.title))).toBe(true);
+    for (const p of seen) expect(p.shows, p.title).toBe(/^LORD SPENCER/.test(p.title) ? "m3-spencer" : undefined);
   });
 });

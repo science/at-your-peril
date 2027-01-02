@@ -14,7 +14,7 @@ import { wellDepth } from "../orders/water.ts";
 import { sectionName } from "../ship/ship.ts";
 import { atPlymouth, beginsAt, cameOfIt, clearOn, died, london, manyHurt, noTelegraph, onShoreAt, PELLEW, type Aloft, type BearerId, type News, type NewsLetter, type Sent, type VesselId } from "./news.ts";
 
-export interface Page { title: string; lines: string[] }
+export interface Page { title: string; lines: string[]; /** The painting over it, by its name among the scenes' stills; only where it shows what the words say. */ shows?: string }
 export interface Note { head: string; text: string; shut?: true }
 
 const cap = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1);
@@ -79,7 +79,7 @@ function windShifted(n: News): string {
  */
 export function theSlate(n: News): Page {
   const { counted, hailed, captain } = n.after, line = numberWords(counted.line);
-  return { title: "MR HEXT'S SLATE", lines: [
+  return { title: "MR HEXT'S SLATE", ...(captain ? {} : { shows: "m3-hext-slate" }), lines: [
     hailed === "sail" ? `Mr Hext took a glass up to the crosstrees as soon as those sails were hailed to the southward. When there is nobody left within gunshot he comes down by a backstay, with his slate hung round his neck on a piece of spunyarn.`
       : hailed ? `When there is nobody left within gunshot Mr Hext comes down from the crosstrees by a backstay, with his slate hung round his neck on a piece of spunyarn, and brings it to you ${captain ? "where you lie" : "before he has got his breath"}.`
       : `You are hardly clear when the masthead hails that there is another sail to the southward, and then that there are more than can be told over from there by a man without a glass. Mr Hext takes one up to the crosstrees, and is half an hour there, and comes down by a backstay with his slate hung round his neck on a piece of spunyarn.`,
@@ -168,7 +168,7 @@ export const boundAsked = (n: News): { title: string; lines: string[]; choices: 
 /** Jersey, as he comes to it, or comes on shore there again. */
 export function gorey(n: News, first: boolean): Page {
   const night = n.t % 24 < 7 || n.t % 24 >= 22;
-  return { title: "GOREY", lines: first ? [
+  return { title: "GOREY", ...(first && night ? { shows: "m3-gorey" } : {}), lines: first ? [
     `You bring up in the road at Gorey at ${whenWords(n.t)}, and are pulled on shore to Captain d'Auvergne, ${night ? "who comes down to you with his coat over his nightshirt and a candle in his hand" : "who has been told that it is you, and has wondered why"}. He takes you to the room over the gate, shuts the door himself, and reads Mr Hext's figures standing up.`,
     `"I have been telling them since October that they would come out," he says, "and I find that I did not believe it. I have nothing here to send against a single one of these. You are Sir Edmund's officer, Captain, and not mine, and I shall not tell you your business."`,
     `M. de Kergoat, who has come on shore in the same boat, asks whether his men are to get down. ${manyHurt(n.after) ? `${died(n) ? `${cap(numberWords(died(n)))} of the wounded died on the way here. ` : ""}Mr Rennie has asked already for the hospital, and has taken ${numberWords(HOSPITAL)} of his people up to it in blankets.` : ""}`.trim(),
@@ -219,6 +219,14 @@ export const awayWords = (s: Sent): string => s.vessel === "hermine"
   ? `${BEARERS[s.bearer]} goes over the side with the letter inside his shirt, and at ${clockWords(s.left)} the Hermine fills and stands away. Her people give you a cheer, in which some of the prisoners are heard to join.`
   : `At ${whenWords(s.left)} ${VESSEL_NAMES[s.vessel]} goes out by the castle with ${BEARERS[s.bearer]} aft in a borrowed oilskin. She lies very close to the wind, and has a good deal of water coming over her, and he looks back once.`;
 
+/** The sun is up over Gorey road between these hours, in December. */
+const SUN = { up: 8, down: 16 };
+/** The letter sent, and the vessel gone with it. The painting is of a cutter, which the packet and the Brave are, by the sun. */
+export function awayPage(n: News, s: Sent): Page {
+  const h = s.left % 24, cutter = s.vessel === "mail" || s.vessel === "privateer";
+  return { title: "AWAY", ...(cutter && h >= SUN.up && h < SUN.down ? { shows: "m3-cutter-away" } : {}), lines: [letterSays(n, s.letter), awayWords(s)] };
+}
+
 /** At sea, where there was nobody. */
 export const nobodyHere = (n: News): string[] => [
   `You came to the place at ${whenWords(n.came.at(-1)!.t)}, and stood to and fro over it for six hours with a man at each masthead. They saw ${n.looked > 1 ? "nothing at all" : "a great many gulls, and towards the end of it a Danish brig, who had met with nobody"}. It is now ${whenWords(n.t)}.`,
@@ -261,11 +269,11 @@ function spencer(n: News): Page {
     c.guessed.includes("ireland") ? "You say that they were bound for Ireland, and do not say how you knew it. We could do nothing upon that, for three other gentlemen had written that week to tell us as certainly that it was Lisbon, and it is a pity, since you were right." : "",
     c.guessed.includes("portugal") ? "You told us that they were bound for Portugal. Two frigates were sent to Lisbon upon the strength of it. I understand that it was the enemy himself who was at the pains of spreading that report, and I am sorry that he should have found an officer of ours to carry it for him." : "",
   ].filter(Boolean);
-  if (c.admiralty === "distinguished") return { title, lines: [
+  if (c.admiralty === "distinguished") return { title, shows: "m3-spencer", lines: [
     `"Sir, I lost no time in laying your letter before the King. We had it ${c.london!.by === "telegraph" ? "off the roof of this house" : c.london!.from.bearer ? "by your officer's hand" : "by express"} on ${dayWords(c.london!.at)}, and ${PELLEW.london - c.london!.at >= 24 ? "it was more than a day after that" : "the best part of a day went by"} before we had a word of it from any other quarter. ${letter!.bound === "papers" ? "The paper out of the French captain's desk went to Dublin the same night, and was of more use than all the rest together." : "I could wish that you had been able to tell me where they were going, but you say plainly that you do not know, and I have been obliged to you for that as well."}"`,
     ...guess.map((g) => `"${g}"`),
     `"Lord Bridport was ordered to sea within the hour. I am sorry to say that he is at Spithead yet. I have desired that your name may be put before me when the next post ship is to be given away. Spencer."` ] };
-  if (c.admiralty === "approved") return { title, lines: [
+  if (c.admiralty === "approved") return { title, shows: "m3-spencer", lines: [
     `"Sir, I have received your letter, and my Lords Commissioners are pleased to approve of your having sent it. It was here on ${dayWords(c.london!.at)}, and Sir Edward Pellew's own account came in ${PELLEW.london - c.london!.at >= 24 ? "a day behind it" : "upon the heels of it"}, so that we had the satisfaction of finding that two officers could agree. ${letter!.number === "some" ? "He had counted them." : letter!.bound === "papers" ? "The French captain's orders, which nobody else could have sent us, have gone to Dublin." : ""}`.trim() + `"`,
     ...guess.map((g) => `"${g}"`) ] };
   return { title: "THE SECRETARY OF THE ADMIRALTY TO YOU", lines: [

@@ -10,6 +10,15 @@ export const ended = (o: Offered): boolean => /end of it/i.test(o.title);
 
 export function onTheRoad(g: PageGame) {
   let pages = 0;
+  /** The paintings that came up, each after the title of the paper it was over, with whether there was room for it there. */
+  const painted: string[] = [];
+  const painting = () => g.page.evaluate(async () => {
+    const img = document.querySelector<HTMLImageElement>("#paper .picture"); if (!img) return null;
+    await img.decode().catch(() => {}); await new Promise((r) => setTimeout(r, 100));
+    const text = document.querySelector("#paper .text")!, last = [...text.querySelectorAll(".choice")].at(-1);
+    if (!img.hidden && last && last.getBoundingClientRect().bottom > text.getBoundingClientRect().bottom + 2) throw new Error(`the painting has pushed his choices out of sight: ${last.textContent}`);
+    return `${img.src.split("/").at(-1)!.replace(".webp", "")} ${img.hidden ? "no room" : img.naturalWidth === 1600 ? "a card" : "seen"}`;
+  });
   /** A passage laid off on a sheet of the book for a vessel, and carried out. */
   const carry = async (sheet: string, points: At[], craft = "ship", shot?: string) => {
     const { page } = g;
@@ -36,6 +45,7 @@ export function onTheRoad(g: PageGame) {
       const o = await g.offered(), now = JSON.stringify(o);
       if (o.title && now !== was) {
         titles.push(o.title); was = now;
+        const up = await painting(); if (up) painted.push(`${o.title}: ${up}`);
         await g.shot(`${String(++pages).padStart(2, "0")}-${o.title.toLowerCase().replace(/[^a-z]+/g, "-")}`);
         if (process.env.DECK_LOG) appendFileSync(process.env.DECK_LOG, `\n# ${o.title}\n${o.words}\n${o.choices.join("\n")}\n`);
         if (until(o)) return titles;
@@ -60,5 +70,5 @@ export function onTheRoad(g: PageGame) {
     const marks = (window as unknown as { __deck: { chart(): { pencil: { kind: string; t: number; lat: number; lon: number }[] } } }).__deck.chart().pencil.filter((m) => m.kind === "position").sort((a, b) => b.t - a.t);
     return { lat: marks[0]!.lat, lon: marks[0]!.lon };
   });
-  return { carry, answer, toChart, place };
+  return { carry, answer, toChart, place, painted };
 }
