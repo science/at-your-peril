@@ -428,7 +428,7 @@ describe("the gate for heavy jobs", () => {
     await first.done;
   });
 
-  // The whole run in the background took its next part at once, and a render and a build waited behind it for an hour (T322).
+  // The whole run in the background took its next part at once, and a render and a build waited behind it for an hour (T323).
   const LAST = ["--last", "--mb", "256", "--cores", "1", "--label", "the whole run"];
   it("a job marked --last lets in whoever waits, large or small, though there is room for it", async () => {
     for (const [mb, cores] of [["1536", "1"], ["256", "6"]] as const) {

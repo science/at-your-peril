@@ -494,7 +494,7 @@ The user asked how often a full run fails by one or two faults and is then made 
 - **So `staged` runs them first, with the type check, and stops if one fails** (`scripts/quick.ts`). Coord then does as it did: runs the failed files again, and finds the landing by those files alone. Nothing is checked less: each test is run once, in the first part or the second. A file never timed is new, and goes first.
 - **A file known to fail may hide others:** a round stopped so has not run the slow tests, and a second fault in the same batch is found a round later. To be watched, as is the share of rounds that stop in the first part.
 
-### What moves main, and the whole run in the background (T322, 2027-01-01)
+### What moves main, and the whole run in the background (T323, 2027-01-01)
 
 The user: "set up the development protocol so that we run more quick tests earlier, and only run the full tests when we are landing a major release"; and then, told that faults would reach `main`:
 "It's fine to run them periodically, but where possible, full tests should be pipelined -- so agents are working on other stuff while the tests run. If test are finding faults faster than agents are fixing and

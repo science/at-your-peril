@@ -38,6 +38,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The sketches** (`scrap.ts`, `tools/scene/sketches.ts`): all were painted on one ground, the chart's own colour. The script divides that out, so that bare paper in the drawing is the scrap's paper and no yellow fringe is left; the page multiplies the drawing into the scrap. All are made smaller by the same and laid to one width, so that the heads are of one size. The number in `scrapOf` is one of 9,000 tried, for seven scraps that differ: change how a scrap is made, and look at all seven again.
 - **The rose:** `tools/deck/src/rose.ts`, for the paper charts in the paintings, the chart below and on deck, the chart book and the week's sheet. `Rose` keeps it drawn. Under 100 pixels of the screen the finest lines are left out and the ornament is lighter, so that the wind's arrow and her head are read first.
 ## The whole run in the background, and faults before features (T322, 2027-01-01)
+## The whole run in the background, and faults before features (T323, 2027-01-01)
 
 The rule is in CLAUDE.md, "Running Tests"; the figures and the reasons in `docs/review/test-throughput.md`, "What moves main".
 
