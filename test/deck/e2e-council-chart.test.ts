@@ -5,7 +5,7 @@
 import { mkdirSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { eveningServer } from "../../src/cli/evening.ts";
 import type { Drawn } from "../../src/exercise/lightbox.ts";
 import { faceOf } from "../../tools/scene/src/lightbox/faces.ts";
@@ -25,8 +25,10 @@ describe.skipIf(!RUN)("the council on the chart", () => {
   const server = eveningServer(undefined, null), errors: string[] = []; let browser: Browser, base = "";
   beforeAll(async () => { await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok)); base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`; browser = (await launchBrowser()) as unknown as Browser; }, 60_000);
   afterAll(async () => { await browser?.close(); server.close(); });
+  /** The pages of the test in hand: one left open goes on drawing, and takes the processor from the next. */
+  const pages: Page[] = []; afterEach(async () => { for (const p of pages.splice(0)) await (p as Page & { close(): Promise<void> }).close(); });
   const open = async (morning: string, more = ""): Promise<Page> => {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }); page.on("pageerror", (e) => errors.push(String(e)));
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }); pages.push(page); page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`${base}scene.html?book=breakfast&morning=${morning}${more}`); await page.waitForSelector("#begin:not([disabled])", { timeout: 30_000 }); await page.click("#begin"); return page;
   };
   const shot = async (page: Page, name: string) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${name}.png`) }); } };

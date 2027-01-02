@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { weekOpen, openWeek, weekLine } from "../../src/cli/week-flow.ts";
 import type { District } from "../../src/exercise/week-bay.ts";
 import { Rose } from "../../tools/deck/src/rose.ts";
-import { outline, scrapOf } from "../../tools/scene/src/lightbox/scrap.ts";
+import { scrapOf } from "../../tools/scene/src/lightbox/scrap.ts";
 import { Sheet } from "../../tools/scene/src/week/sheet.ts";
 
 type Heard = Record<string, (e: { clientX: number; clientY: number }) => void>;
@@ -54,12 +54,14 @@ describe("the names on the sheet of the bay", () => {
     }
   });
 
+  /** As far as his scrap reaches, going round it: the torn paper under its face. */
+  const outline = (man: string, w: number, h: number) => scrapOf(man).sides.flatMap(({ under }, i) => under.map((v, k) => { const t = k / (under.length - 1), d = v * w; return i === 0 ? { x: t * w, y: d } : i === 1 ? { x: w - d, y: t * h } : i === 2 ? { x: w - t * w, y: h - d } : { x: d, y: h - t * h }; }));
   it("with a sketch on its scrap of paper in the corner: no name, no note and no ship lies under it, as far as the scrap reaches", () => {
     for (const [w, h] of [[814, 692], [1279, 1052]] as const) for (const station of ["offing", ...PLACES] as const) {
       const now = at(station, false), { s } = sheet(w, h); s.sitting = { asks: new Set(PLACES), lit: new Set(), noted: [...PLACES], scrap: true }; s.show(now.chart, null); const f = s.face!, mid = { x: (f.x0 + f.x1) / 2, y: (f.y0 + f.y1) / 2 };
       // As he lies askew the farthest of his corners comes out by this much.
       for (const man of ["ashby", "lisle", "penhallow", "renouf", "rennie", "kergoat", "doctor"]) {
-        const t = scrapOf(man).tilt, lies = outline(scrapOf(man), f.x1 - f.x0, f.y1 - f.y0).map((p) => { const x = f.x0 + p.x - mid.x, y = f.y0 + p.y - mid.y; return { x: mid.x + x * Math.cos(t) - y * Math.sin(t), y: mid.y + x * Math.sin(t) + y * Math.cos(t) }; });
+        const t = scrapOf(man).tilt, lies = outline(man, f.x1 - f.x0, f.y1 - f.y0).map((p) => { const x = f.x0 + p.x - mid.x, y = f.y0 + p.y - mid.y; return { x: mid.x + x * Math.cos(t) - y * Math.sin(t), y: mid.y + x * Math.sin(t) + y * Math.cos(t) }; });
         for (const b of [...s.labels.map((l) => ({ what: l.words, box: l.box })), ...Object.entries(s.blocks).map(([id, box]) => ({ what: `the notes of ${id}`, box })), { what: "the ship", box: s.shipBox! }]) expect(lies.some((p) => p.x > b.box.x0 && p.x < b.box.x1 && p.y > b.box.y0 && p.y < b.box.y1), `${w}, ${station}, ${man}: ${b.what}`).toBe(false);
       }
     }
