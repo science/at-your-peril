@@ -654,8 +654,7 @@ session rather than landing again unchanged.
 **Read what the script prints as it comes; do not pipe it through `tail`, `grep` or `head`.** It
 is already short: no line for a test that passed, every failure in full, the summary, the type
 check's result, and on the last line `test.sh: PASSED` or `test.sh: FAILED (exit N)`. Filtered,
-it loses the failure or the verdict and the run has to be made again: in past sessions about one
-run in five was the same tests run again with nothing changed. `TEST_VERBOSE=1` prints every line.
+it loses the failure or the verdict and the run has to be made again. `TEST_VERBOSE=1` prints every line.
 
 **Several sessions share the machine, and every heavy job asks the gate before it starts** (`scripts/gate.sh`,
 T173). The gate is one count of memory and cores for the whole machine, kept as lock files under `/tmp/ayp-gate`.
