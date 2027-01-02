@@ -123,7 +123,7 @@ A captain who runs in at once, sends his people as soon as they are told off and
 
 What came out differently, and what was found:
 
-- **The clock stops when the book newly wants something of him.** A slow reader at twenty times the pace of a watch had sailed past the cask while he read about it. In a lesson, from ×5 upward, the clock now stops at each new thing to be done, and says so. An officer's question stops it anyway.
+- **The clock stops when the book newly wants something of him.** A slow reader at twenty times the pace of a watch had sailed past the cask while he read about it. In a lesson, from ×5 upward, the clock now stops at each new thing to be done, and says so. An officer's question that cannot wait stops it anyway; one that can stops it here too, once for each (T315: it lapsed in a second or two, and the book's "yes" with it).
 - **A lesson is not ended on the instant.** A few seconds pass after the last aim, so that he sees what he did before he is told that he did it.
 - **The book in the sham fight asks the coded captain,** who is put in command of a copy of the game for one look. The first rule, written by hand, lost the fight. His words won ten fights of ten.
 - **A course ordered while she lay stopped with her sails spilled** left them spilled, and she did not move. That was a fault in the game and not in the lesson, and is mended for everybody (`filledFor` in `src/orders/orders.ts`).

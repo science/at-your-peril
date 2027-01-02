@@ -7,6 +7,7 @@ import { LESSONS, lessonLevel, type Lesson } from "../learn/lessons.ts";
 import type { Mind } from "../learn/fight.ts";
 import type { BookFrame, Eye, Heard, Page } from "../learn/types.ts";
 import type { Pt } from "../core/relative.ts";
+import { questionCannotWait } from "../orders/stops.ts";
 import type { Clock } from "../time/controller.ts";
 import type { JournalRow } from "./journal.ts";
 
@@ -19,6 +20,8 @@ export interface Learning {
   ruled: { a: Pt; b: Pt }[];
   /** What the book last wanted him to order, without its figures; null while it wants nothing. */
   asked?: string | null;
+  /** The officer's question that was last before him, so that the clock is stopped once for each. */
+  question?: string;
   /** The clock has just been stopped for him, and it is not yet said. */
   stopped?: true;
   /** In a fight, what the book makes of it (src/learn/fight.ts). */
@@ -64,9 +67,15 @@ export const resting = (l: Learning | undefined): boolean => l?.doneAt !== undef
 
 /** Running at this rate or faster, he cannot read what is new and do it before it has gone by. */
 const TOO_QUICK = 5;
-/** Hurried on, and something is wanted of him that was not wanted before: true, once, and the clock is to be stopped for him. An officer's own question stops it already. */
+/** Hurried on, and something is wanted of him that was not wanted before: true, once, and the clock is to be stopped for him. A question that cannot wait stops it already; one that can stood a second or two, and lapsed under his hand (T315). */
 export function wanted(l: Learning, clock: Clock): boolean {
-  if (!l.lesson || l.over || clock.paused || clock.world.officers.inquiry) return false;
+  if (!l.lesson || l.over || clock.paused) return false;
+  const q = clock.world.officers.inquiry;
+  if (q) {
+    const put = `${q.kind}|${q.matter}|${q.at}`, another = put !== l.question;
+    l.question = put;
+    return another && clock.rate >= TOO_QUICK && !questionCannotWait(q.kind);
+  }
   const p = pageOf(l, clock), line = p.line ?? p.key?.line, now = line && !/^(?:x\d+|resume|next)$/.test(line) ? line.replace(/\d+/g, "") : null, fresh = !!now && now !== l.asked;
   l.asked = now;
   return fresh && clock.rate >= TOO_QUICK;

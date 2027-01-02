@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
-import { bookOf } from "../../src/cli/learning.ts";
+import { bookOf, wanted } from "../../src/cli/learning.ts";
 import { playersMenu, playersSections } from "../../src/cli/players.ts";
 import { levelStore } from "../../src/cli/saves.ts";
 import { execute, submit, tick, type Session } from "../../src/cli/session.ts";
@@ -116,6 +116,17 @@ describe("an officer's question, answered as people answer", () => {
     for (let i = 0; i < 12; i++) tick(s, 1);
     expect(execute(s, "what do I do now?").join(" ")).toMatch(/Shall (?:I|we)/);
     expect(execute(s, line).join(" ")).toMatch(/aye aye/i);
+  });
+});
+
+describe("an officer's question that does not stop the clock of itself", () => {
+  it("stops it in a lesson hurried on, so that it is not gone before he can answer: once for each", () => {
+    // "She'll rake us from ahead, sir. Shall I send Mr Lisle to the forward guns?" stood a second or two at five times, and the book's "yes" went with it (T315).
+    const { s } = begin("learn-guns"), w = s.clock.world, ask = (matter: string) => { w.officers.inquiry = { kind: "rake-officer", role: "first-lieutenant", nature: "danger", matter, facts: {}, proposal: null, at: w.t } as never; };
+    s.clock.paused = false; s.clock.rate = 5; expect(wanted(s.learn!, s.clock)).toBe(true); // the lesson's own first line
+    ask("rake:ahead"); expect(wanted(s.learn!, s.clock)).toBe(true); expect(wanted(s.learn!, s.clock)).toBe(false);
+    ask("rake:astern"); expect(wanted(s.learn!, s.clock)).toBe(true);
+    s.clock.rate = 1; ask("rake:ahead"); expect(wanted(s.learn!, s.clock)).toBe(false);
   });
 });
 

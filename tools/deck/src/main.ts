@@ -443,6 +443,7 @@ function follow(to: string, read?: Reading): void {
 
 function send(line: string): void {
   glimpse.putAway();
+  book.given();
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "command", line }));
 }
 
@@ -473,17 +474,18 @@ const book = new Book($("book"), { take: (tool) => chartPage.setTool(tool as Par
   const f = feed.latest(), t = f?.things.find((x) => x.id === id);
   if (t && f) { look.yaw = relativeBearing(t.dx, t.dy, f.own.heading); if (!look.glass) look.pitch = -2; }
 } });
-/** The book stays where it is till then (ms): the pointer has just moved over it. */
-let bookHeldTo = 0;
-$("book").addEventListener("pointermove", () => { bookHeldTo = performance.now() + 4000; });
-$("book").addEventListener("pointerleave", () => { bookHeldTo = 0; });
+/** The least room the open book is left at the foot of the page, its tab and the order line counted (px). */
+const BOOK_LEAST = 200;
+addEventListener("resize", () => book.fit());
 /** Under the slate; at the chart, at its foot. */
 function placeBook(f: PovFrame): void {
-  const el = $("book"), below = f.captain?.at === "below", top = below ? "" : `${Math.max($("slate").getBoundingClientRect().bottom, $("signals").hidden ? 0 : $("signals").getBoundingClientRect().bottom) + 6}px`;
+  const el = $("book"), below = f.captain?.at === "below", foot = Math.max($("slate").getBoundingClientRect().bottom, $("signals").hidden ? 0 : $("signals").getBoundingClientRect().bottom) + 6;
+  // Open, it keeps room for the words to be pressed, over the foot of a slate that would leave it none.
+  const top = below ? "" : `${el.classList.contains("open") ? Math.min(foot, innerHeight - BOOK_LEAST) : foot}px`;
   if (el.hidden) return;
   el.classList.toggle("at-chart", below);
   // Not from under his hand: the slate grows and shrinks as she sails, and the button he was about to press went with it.
-  if (!below && el.style.top && performance.now() < bookHeldTo) return;
+  if (!below && el.style.top && book.held) return;
   if (el.style.top !== top) { el.style.top = top; el.style.setProperty("--book-top", top || "50vh"); book.fit(); }
 }
 /** The level has just begun, and his orders are still to be laid before him (P1). */

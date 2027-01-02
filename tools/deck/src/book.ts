@@ -19,16 +19,53 @@ export interface BookWays {
 
 const el = (tag: string, text = "", cls = ""): HTMLElement => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 
+/** Words to be pressed stay so long at the least (ms), to be read and reached for; and so long after his pointer last moved over the book. ESTIMATES. */
+const STAYS = 4000, UNDER_HAND = 4000;
+/**
+ * The page in the book has words to be pressed, and what is best done has changed: till when the old page stays before the new one is shown; 0 if it goes at once. An order a
+ * moment late is answered by the officers as such; words that go from under his hand leave him pressing at nothing (T315). `hand`: till when his pointer holds it.
+ */
+export function keptTill(old: BookFrame | null, now: BookFrame | null, since: number, t: number, hand: number): number {
+  const words = (f: BookFrame) => f.line ?? f.key?.words;
+  if (!old || !now || !words(old) || words(old) === words(now) || now.over || now.title !== old.title) return 0;
+  const till = Math.max(since + STAYS, hand);
+  return till > t ? till : 0;
+}
+
 export class Book {
   private frame: BookFrame | null = null;
   private open = false;
   /** He has asked for more of this page. */
   private more = false;
   private drawn = "";
-  constructor(private readonly box: HTMLElement, private readonly ways: BookWays) {}
+  /** When the words on the page came there, and till when his pointer, which has just moved over the book, holds it as it is (ms). */
+  private since = 0;
+  private hand = 0;
+  /** A button of it is down: the page is not drawn again till it is up, or the press would be lost. */
+  private down = false;
+  /** What the game has sent, while the page before it still stands. */
+  private next: BookFrame | null = null;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  constructor(private readonly box: HTMLElement, private readonly ways: BookWays) {
+    box.addEventListener("pointermove", () => { this.hand = performance.now() + UNDER_HAND; });
+    box.addEventListener("pointerleave", () => { this.hand = 0; });
+    box.addEventListener("pointerdown", () => { this.down = true; });
+    // After the click that the release makes.
+    for (const up of ["pointerup", "pointercancel"]) window.addEventListener(up, () => { if (this.down) setTimeout(() => { this.down = false; this.draw(); }, 0); });
+  }
+
+  /** His pointer has just moved over it: it is to be neither moved nor turned. */
+  get held(): boolean { return performance.now() < this.hand; }
+  /** He has given an order: whatever the book says next is the answer to it, and is shown at once. */
+  given(): void { this.since = -Infinity; this.hand = 0; }
 
   get shown(): BookFrame | null { return this.frame; }
   set(frame: BookFrame | null): void {
+    clearTimeout(this.timer);
+    const t = performance.now(), till = this.open ? keptTill(this.frame, frame, this.since, t, this.hand) : 0;
+    this.next = frame;
+    if (till) { this.timer = setTimeout(() => this.set(this.next), till - t); return; }
+    if (frame?.line !== this.frame?.line || frame?.key?.words !== this.frame?.key?.words) this.since = t;
     if (frame && frame.title !== this.frame?.title) this.open = !!frame.open;
     // Another page: what he asked more of is turned over.
     if (frame?.say !== this.frame?.say) this.more = false;
@@ -40,7 +77,7 @@ export class Book {
 
   private draw(): void {
     const f = this.frame, key = JSON.stringify([f, this.open, this.more]);
-    if (key === this.drawn) return;
+    if (key === this.drawn || this.down) return;
     this.drawn = key;
     this.box.hidden = !f;
     if (!f) return;
@@ -55,13 +92,16 @@ export class Book {
   }
   /**
    * In a fight the slate is long and leaves the book little room, and the words to be pressed were below the edge of it (T315). Short of room it leaves out the aims that
-   * are not in hand, and then the one that is. If there is still more than it can show, its lower edge is shaded.
+   * are not in hand, and then the one that is. If there is still more than it can show, its lower edge is shaded, and the words to be pressed stand at that edge (style.css),
+   * so that they are in sight whatever is above them.
    */
   fit(): void {
     const page = this.box.querySelector<HTMLElement>(".page"), classes = this.box.classList;
     classes.remove("short", "shorter", "runs-on");
     if (!page) return;
-    const over = () => page.scrollHeight > page.clientHeight + 1, hidden = () => { const b = page.querySelector(".line"); return !!b && b.getBoundingClientRect().bottom > page.getBoundingClientRect().bottom; };
+    const over = () => page.scrollHeight > page.clientHeight + 1;
+    // Where the words would lie of themselves, and not held at the edge.
+    const hidden = () => { const b = page.querySelector<HTMLElement>(".line"); if (!b) return false; b.style.position = "static"; const low = b.getBoundingClientRect().bottom; b.style.position = ""; return low > page.getBoundingClientRect().bottom; };
     if (over()) classes.add("short");
     if (hidden()) classes.add("shorter");
     classes.toggle("runs-on", over());

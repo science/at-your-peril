@@ -30,6 +30,24 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
     expect(await page.evaluate(() => (document.querySelector("#cmd-input") as HTMLInputElement).value)).toMatch(/^make for (waypoint )?P$/);
     await until("the rule ticked", async () => (await text("#book")).includes("It lies"));
   };
+  /** What hides any of the words to be pressed: the edge of the book, the foot of the page or the order line; "" when they are wholly in sight, or there are none. */
+  const outOfSight = () => page.evaluate(() => {
+    const b = document.querySelector("#book .line")?.getBoundingClientRect(), p = document.querySelector("#book .page")?.getBoundingClientRect(), cmd = document.querySelector("#cmd")!.getBoundingClientRect();
+    if (!b || !p) return "";
+    const most = Math.min(p.bottom, innerHeight, b.right > cmd.left ? cmd.top : Infinity), least = Math.max(p.top, 0);
+    return b.height < 20 || b.bottom > most + 1 || b.top < least - 1 ? `it lies from ${b.top} to ${b.bottom}, and there is room from ${least} to ${most}` : "";
+  });
+  /** His hand goes to the words and presses them; false, and nothing is pressed, if they were gone before it was there. */
+  const pressLine = async (line: string): Promise<boolean> => {
+    const at = () => page.evaluate((l) => { const b = document.querySelector("#book .line") as HTMLElement | null, r = b?.getBoundingClientRect(); return b && r && b.innerText === l ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; }, line);
+    const to = await at();
+    if (!to) return false;
+    await page.mouse.move(to.x - 3, to.y); await page.mouse.move(to.x, to.y);
+    const there = await at();
+    if (!there || Math.abs(there.y - to.y) > 8) return false;
+    await page.mouse.down(); await page.mouse.up();
+    return true;
+  };
   /** Presses the book's words, as they come, and gives each as an order; true once the lesson's last page is before him. */
   const byTheBook = async (most: number, pictures?: string) => {
     let last = "", since = Date.now(), n = 0;
@@ -39,10 +57,11 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
       if (line && (line !== last || Date.now() - since > 12000)) {
         last = line; since = Date.now();
         if (pictures) await shot(`${pictures}-${String(++n).padStart(2, "0")}`);
-        // The words to be pressed are in sight, however long the slate above them; but on a first page, which has the whole story on it, he reads down to them (T315).
-        const below = await page.evaluate(() => { const b = document.querySelector("#book .line"), p = document.querySelector("#book .page"); return b && p && !p.querySelector(".opening") ? b.getBoundingClientRect().bottom - p.getBoundingClientRect().bottom : 0; });
-        expect(below, `"${line}" is in sight in the book`).toBeLessThanOrEqual(1);
-        await page.click("#book .line");
+        // The words to be pressed are in sight, whole, however long the slate above them (T315).
+        const wrong = await outOfSight();
+        if (wrong && (await text("#book .line")) === line) { await shot("out-of-sight"); expect(wrong, `"${line}" is in sight in the book`).toBe(""); }
+        // While he looked at it the time has run, and the book may have gone on, or have nothing more to ask: then he looks again. But once his hand is on the words they stay.
+        if (!(await pressLine(line))) { last = ""; return false; }
         if (line.startsWith("Take up")) { await onTheRule(pictures); return false; }
         expect(await page.evaluate(() => (document.querySelector("#cmd-input") as HTMLInputElement).value)).toBe(line);
         await page.keyboard.press("Enter");
@@ -138,6 +157,22 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
     await until("the order", async () => /make for rock/i.test(await text("#words")));
     expect(errors).toEqual([]);
   }, 60000);
+  it.each([[1280, 720], [1920, 1080]])("the words to be pressed are wholly in sight, however tall the slate, at %i by %i", async (width, height) => {
+    await page.setViewportSize({ width, height });
+    await page.fill("#cmd-input", "another lesson"); await page.press("#cmd-input", "Enter");
+    await until("the menu", async () => (await text("#paper")).includes("Take command"));
+    // The longest page there is: the boarding lesson's first, with the whole story on it.
+    const l = LESSONS.find((x) => x.id === "boarding")!;
+    expect(await press("#paper", l.title)).toBe(true);
+    await until("the lesson", async () => (await text("#book")).includes(l.aims[0]!.words));
+    await page.keyboard.press("Alt+KeyB");
+    await until("its page", async () => !!(await text("#book .line")));
+    await page.mouse.move(width / 2, height / 2);
+    const tall = (px: string) => page.evaluate((h) => { (document.querySelector("#slate") as HTMLElement).style.minHeight = h; }, px), wrong: string[] = [];
+    for (const px of [150, 340, 480, 620]) { await tall(`${px}px`); await page.waitForTimeout(600); const w = await outOfSight(); if (w) wrong.push(`slate ${px}: ${w}`); if (px === 340) await shot(`slate-${width}`); }
+    await tall(""); await page.setViewportSize({ width: 1400, height: 860 });
+    expect(wrong).toEqual([]);
+  }, 90000);
   /** With DECK_SHOTS, a picture of each page of these lessons as he meets it, for somebody to look at. */
   for (const id of ["chart", "guns", "alongside", "boarding"]) it(`${id}, by the book's own words, on the page`, async () => {
     const l = LESSONS.find((x) => x.id === id)!;
@@ -146,6 +181,8 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
     expect(await press("#paper", l.title)).toBe(true);
     await until("the lesson", async () => (await text("#book")).includes(l.aims[0]!.words));
     await page.keyboard.press("Alt+KeyB");
+    // The fight has the longest slate, so it is played in the smallest window.
+    if (id === "boarding") await page.setViewportSize({ width: 1280, height: 720 });
     await byTheBook(id === "boarding" ? 600 : 240, id);
     await shot(`${id}-ended`);
     expect(errors).toEqual([]);
