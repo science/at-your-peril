@@ -74,6 +74,7 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - A page where the player enters the keys for free wording, in the setting-up before the game.
 - The user, of the public site: "Keep it in localstorage by default, with a checkbox to not store it there (don't remember). So default behavior is storage locally; optional untick a box behavior is forget when browser exits."
 - A button takes a kept key away. The key goes to its own service and nowhere else, and never into a log, a save, a journal or a report. To be found out first: whether the service may be called from a page at all.
+- **Found, 2027-01-01: it may not.** Jev's service refuses a call from another site's page (asked with no key: 400, no leave given), as `sharing-the-game.md` had it already. So a key kept on the public site would have nothing to call. Where the game runs on the player's own machine the game makes the call, and a page for keys would serve. **For the user:** whether to write to TypeSafe for leave; a relay is his own to decide, as it would handle other people's keys.
 
 ### T318. The licence, GPLv3 (the user, 2027-01-01) *Done: the user said yes to the draft, 2027-01-01.*
 

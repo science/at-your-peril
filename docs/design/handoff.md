@@ -42,6 +42,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The hole that our sails are seen through by** (`sail-fade.ts`) is measured in the picture that is drawn. In the new view at a lower quality that is smaller than the window, and the hole stood off to one side of the glass, on deck also, since the view was built (mended, `drawn`).
 - **The land before a harbour looked into goes to the page at 25 m** (`lookedInto`, `src/present/land.ts`; the cove's finer `beach` of T288 used again). The bay's blocks of 200 m, each its highest point, covered the hull of the lugger at Bréhat that the rule of sight had in plain view. `test/present/land-look.test.ts` holds the picture to the rule in all seven harbours.
 - **Found:** a vessel heading along his line of sight is a few dots in the glass, so each berth lies across it. The land opens and shuts with four metres of tide: where she heaves to off Bréhat goes by it (`shipLow`).
+
 ## Going home, one order; and four of mission 1's questions (2027-01-01)
 
 - **The order.** The intent is `make-port`, as before, and `stand-out` on a coast. The words are in `src/command/home-words.ts` (and `HOME` in `service-words.ts` for a night's service). `homeOrSea` in `session.ts` turns one into the other: `make-port` becomes `stand-out` where she must be taken off a coast first (`seaFirst`),
@@ -53,9 +54,8 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The letter** has `Day.left`: those that struck to us, had no boat and got away (`nobodySent`). When a worse fault is the letter's choice of words, the sentence stands in every wording.
 - **`next`:** `Session.nextToldToday`, put back by a new day.
 - **Found:** the report said "Both escorts having struck" when a day was ended as a success with one of them unbeaten. It now says only that you make sail.
-- **Test:** `test/cli/going-home.test.ts`, `test/command/going-home-words.test.ts`, `test/exercise/letter-left.test.ts`.
 - **Test:** `test/cli/going-home.test.ts`, `test/command/going-home-words.test.ts`, `test/exercise/letter-left.test.ts`, `test/orders/give-up-search.test.ts`.
-- **Test:** `test/cli/going-home.test.ts`, `test/command/going-home-words.test.ts`, `test/exercise/letter-left.test.ts`.
+
 ## Chance by place and pink noise, our own (2027-01-01)
 
 The repository came under the GPL, and two small formulas in the pages had no licence stated by their authors. Nothing in the game itself changes.
@@ -65,6 +65,7 @@ The repository came under the GPL, and two small formulas in the pages had no li
 - **Pink noise:** `pinkened` in `tools/deck/src/fine/voices.ts`, with its derivation; its slope is tested.
 - **The white rock by starlight:** the sine hash came out differently on each graphics card (its rounding is magnified 43,758 times), so there was no one old mottling to keep. What is kept is how much light the crown has, by where in our chance the mottling begins (`starlitTop`, `landmarks3d.ts`); `e2e-rock` measures it.
 - **The wide charts were not made again:** `scripts/coast/sheets.ts` would now put each sounding in a slightly different place. `wide-coasts.ts` stays as it was made until somebody has the depths (EMODnet, not in the repository) and a reason.
+
 ## Shot that skips, and the brigs' sides (2027-01-01)
 
 By the user's word when he had seen the figures: "yes, put both corrections in". The sources, the figures and what is left open are in `docs/review/shot-through-the-side.md`. **Every fight in the game is changed by it.**
@@ -75,7 +76,7 @@ By the user's word when he had seen the figures: "yes, put both corrections in".
 - **Made again by their tools:** the coded matches, both pairings (`docs/review/matches-coded.txt`, `matches-swapped.txt`), and the live part of the captain's corpus (`situations.jsonl`), for the first time since 8 December, so they carry every change since then and not this one alone. The labels are kept with their facts and do not move: 328 of 364. Par is reckoned when it is asked for, but for the mark's, which is a number in the code: 5 hits where it was 4 (`MARK_PAR_HITS`, `test/exercise/mark-par.test.ts`, which was missed before the first landing). The sail tables have no guns in them.
 - **Par as a number** was still in the player's guide and help, at the mark and for following the cutter, and is out of both. `test/cli/help.test.ts`, "no page and no help topic gives par as a number", reads every page and topic.
 - **Left open:** how high a ball rises from the water (T320), men struck by the weight of the ball, and the frigates' sides till Steel's tables are read.
-- **Test:** `test/cli/going-home.test.ts`, `test/command/going-home-words.test.ts`, `test/exercise/letter-left.test.ts`, `test/orders/give-up-search.test.ts`.
+- **Test:** `test/ballistics/flight.test.ts`, `test/ballistics/strike.test.ts`, `test/orders/rulings.test.ts`.
 
 ## A boat left dry beside the ship, and shot coming (2027-01-01)
 
@@ -95,6 +96,7 @@ Seen in a picture of the boarders' fight (seed 3, cut clear at 10:33): the maste
 - **The cause:** `handlingChecks` (`src/orders/officers.ts`) took any course more than five degrees inside the closest she is reckoned to lie (67 degrees for the sloop) as one she will not sail on. She does, more slowly. Over 144 trials (the Apollo and the Albatross, three winds, eight courses) he offered 138 times, 108 of them with a knot and a half or more on her.
 - **The mend:** not while she answers her helm on it (`answersHelm`, `src/crew/under-way.ts`: way on her and her head on the course, by which the master himself counts her under way). Now 70 offers, each with her head well off the course given, or the wind within thirty degrees of her bow and her way dying. None is missed where she lies stopped. Her way alone was not enough as a measure: steered at the wind's eye, a frigate wallows at a knot and a half with her head fifty degrees off.
 - A question of his falls away of itself when its cause is gone (`stands`), so this one does now too. Tests: `test/orders/stalled.test.ts`.
+
 ## The landing night, what is said and asked (2027-01-01)
 
 An independent player's night from the deck page found words that were not so. What was mended, and where (`test/orders/night-said.test.ts`, `test/orders/channel-meet.test.ts`, `test/present/night-out-words.test.ts`):
@@ -109,6 +111,7 @@ An independent player's night from the deck page found words that were not so. W
 - **The lead on dry sand** is called once and then not till there is a fathom (`dried`, `lead.ts`; the boats' landing of the same morning).
 - **Over the bar on the way out** the pilot says so once (`overTheBar`, `channel.ts`): by five fathoms of the lead and the reckoning, or by the reckoning alone two cables farther out.
 - **"The launch is", "the launch has"** are put right where the lines are handed out (`launchIs`, `speaker.ts`), and not in the hundred places that say "'s".
+
 ## Too far to windward of the pilot's line, and courses left hauled up (2027-01-01)
 
 From an independent play of the landing night (`the-pilots-channel.md`, "Too far to windward").
@@ -125,6 +128,7 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
   equal in 5 and 14 knots of wind, and about half a knot faster in 19. Her targets (`BRIG_CORVETTE_TARGETS`) are the Albatross's by her length. At first she heeled 17 degrees and made too much leeway: she drew too little and carried too much.
 - **How she is drawn:** a class may have a look of its own (`HullShape.look`, the table `LOOKS` in `src/ship/shape.ts`): sheer, tumblehome, and sides yellow from the rail to the wale. A class without one is drawn as before. `sheerAt` takes the hull now.
 - **A new class is named in all these places,** and each has a test that says so but the last two: `classes/index.ts`, `stages.ts` (`KINDS`), `force.ts`, `character.ts`, `contact/shrouds.ts`, `heights.ts`, `trials/targets.ts`, `calibrate.ts`, and the sail tables. They take about half an hour on one worker.
+
 ## Level 3's fight, as a level by itself (2026-12-31)
 
 `npm start picket` (`level-3-the-fight.md`), by name only. **Where it lives:** `World.picket`; `src/orders/picket.ts` (the corvette's run past us, asked by `commandShip` before a French captain's own rules; her hoist and blank guns; the frigate that hears, comes, fights and gives up); `picket-watch.ts` (what our officers see, the fight put by once it is settled, the prize taken over, the five endings); `picket-aims.ts`; words in `src/present/picket-words.ts`; the level in `src/cli/picket-level.ts`. Every hook does nothing without `world.picket`.
@@ -135,6 +139,7 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - **A level must not begin before the game's own beginning:** the page's clock stands at eight for any time before it. So this one counts from eight on the morning before.
 - **What the frigate is called** is asked of `friendName(world)` (`picket-friend.ts`): "that sail", "the frigate", or null before anybody has reported her. Any new line about her goes through it, and carries it in the event (`name`), for words are made later than events. Her rig and character are kept out of the watch's own reports (`known.ts`), since the level's officers tell them. A stranger's hoist, in any level, is not seen by the lookout before her rig is.
 - `npx tsx scripts/picket.ts --do meet|wait|late|let|board --wind 0 --kn 14 --fight --soldiers 50 --trace` measures it. If its captain is wounded the script's order for the boat is not carried out, and the prize is not taken.
+
 ## The chart book (T314, 2026-12-31)
 
 `the-chart-book.md`. An index, the close chart as it was, four wide sheets, and passages with their hours. The page's alone, but for what it is sent.
@@ -157,6 +162,7 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - `npx tsx scripts/picket.ts --do order|hunt|guard|meet|let --fight [--board] --soldiers 50 --trace` measures it, and says in its head what each captain does. If its captain is wounded the script's order for the boat is not carried out, and the prize is not taken.
 - **At the chart of the bay** (`tools/scene/src/week/book.ts`, 2027-01-01): the same `ChartPage`, given a small chart frame made from `WeekAt.sea` (where she is, and `sailingOf` in the day's wind). `ChartHooks.home` says that its first page is somebody else's sheet, and is told of every page turned to. `sheet.ts` and `strip.ts` know nothing of it. Passages go by `/scene/week/passages` into `Week.passages` (`src/exercise/kept-passages.ts`, which the day at sea uses too). The sheets' style is in `tools/deck/src/chart-book.css`, for both pages.
 - **Browser tests:** `./scripts/test.sh deck e2e-chart-book`, and `deck e2e-week-book` for the chart of the bay.
+
 ## Level 3 as one piece (2027-01-01)
 
 `npm start level-three` (`level-3-joined.md`), by name only: `picket`'s world, and then the road home. **Where it lives:** `src/cli/level-three.ts` (`goesOn`, which endings have a road; `afterTheMorning`, the `AfterThePicket` made from the world the fight left); `theSlate` in `news-words.ts` and `onFromTheMorning` in `news-flow.ts`, the page between; the *Go on* button and its line in `session.ts` (`onward`); `main.ts` (`goOn` of `the-news` from a world with a picket).
@@ -200,6 +206,7 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - **A mark on the shore** is found by two seconds of the glass (`MarkInGlass`; the page says `study <id> found`; `Sights.found`) and only then named, and measured by Alt+B. The same key is the book's in a lesson.
 - **Boats on the booms** are drawn apart from the ship and only while aboard (`OwnShip.boatsOut`, `showStowed`). Those at the davits are not drawn at all.
 - **The tests' Chromium** asked the desktop for a group of processes of its own, and so left whatever share of the machine the tests were held to; without the session's bus it stays (`HELD`, `test/support/browser.ts`). The tools' own browsers (`tools/**/shoot*.ts`) still do it.
+
 ## The notes of the council (T309, 2026-12-31)
 
 `the-council.md`, "The notes". Tests: `test/exercise/council-notes.test.ts`, `test/cli/week-notes.test.ts`, `test/deck/e2e-week-notes.test.ts`.
@@ -212,6 +219,7 @@ and how she looks: `docs/references/french-brig-corvettes.md`.
 - **The chart says that one thing at a time is enough** (`untilWords` and the rest: `the-weeks-plan-as-built.md`).
 - **What a look at a landing finds** (T311) is in the same notes, before what was said: `week-look.ts` (tests: `week-look-found.test.ts`), and `the-weeks-plan-as-built.md`, "What a look finds". `go on deck`, typed at the chart, says why not (`onDeck`, `plan-flow.ts`).
 - **Left:** the council's own page does not show the notes while they sit. The terminal does.
+
 ## M. de Kergoat asks the captain's leave (T307, 2026-12-31)
 
 `the-wounded-first.md`, "The captain's leave". Tests: `test/orders/kergoat-leave.test.ts`, and with all three boats at the side `test/orders/leave-three-boats.test.ts`.
@@ -335,11 +343,13 @@ The paper seen in the browser (`test/deck/e2e-kergoat.test.ts`): a button that a
 - **Run off from her boat:** `drifted` (`landing-aims.ts`) goes on while the boat is coming back, by the service's place, and says that she has run and not drifted when he was spoken to of leaving her. `HandsChanged` has `lies` when the master heaves her to at a place, and no course is said.
 - **The papers:** an entry whose later lines are set in ends at the next line back at its margin (`reading.ts`); four people had been run into one paragraph.
 - **Tests:** `test/cli/pickup-bay.test.ts`, `test/cli/pickup-from-career.test.ts`, `test/exercise/service-close.test.ts`. The play is `docs/review/mission-2-newcomer-5.md`.
+
 ## *The Sea Warriors* read for the game (2026-12-30): paper only
 
 - **Written:** `docs/references/sea-warriors-notes.md`, from the user's own copy of Woodman's book, read whole. No rule, code or plan was changed.
 - **Read it before building mission 3,** the private signal or a chase: it opens with ten finds, and "What contradicts what we have built" names thirteen places by file.
 - **The book is in copyright and this repository is public.** It stays in `docs/references/sources/local`, which git ignores. Whoever writes from it uses his own words, and compares them with the book by script before committing.
+
 ## A fight on deck: boarding a ship that still fights, B1, B2 and B5 (`boarding-while-fighting.md`, 2026-12-31)
 
 - **Built:** two prototype levels by name, in no menu and no career: `npm start boarders` (you board the *Hermine*) and `npm start boarders -- --repel` (she boards you; the level's own name is `boarders-repel`).
@@ -361,6 +371,7 @@ The paper seen in the browser (`test/deck/e2e-kergoat.test.ts`): a button that a
 - **Found by B8 and mended in every fight on deck** (2026-12-31): `enemiesInSight` leaves our own ship out when another ship looks, so her marines never fired on us between ships (`stepMusketry` adds her now; anything else that asks `enemiesInSight` for another ship has the same gap); and a body in the fight on deck tired by the clock, however few of it fought (`turns` in `melee`, `deck-fight.ts`).
 - **Found and not mended, in every fight with real damage:** `putOut` in `rulings.ts` counts men drawn to a made-up gun crew in their own group as well, so they can be struck twice, and killed and wounded can pass her complement. Mending it changes the first command.
 - **Waits on the user:** whether the captain may lead (question 1). `LEADS` and the reading of "I'll lead them myself" are there, and it is refused.
+
 ## The channel's night, the boats and the passage by three newcomers (2026-12-30)
 
 The paper is `docs/review/mission-2-newcomer-3.md`. What was built, and where:
@@ -373,6 +384,7 @@ The paper is `docs/review/mission-2-newcomer-3.md`. What was built, and where:
 - **The passage** knows whether the cutter brought any of them off (`ChannelNight.fetched`, `Ferried.cutterHad`; the moment `saw` in `books/hurt.ts`).
 - **The papers:** an entry whose later lines are set in ends at the next line back at its margin (`reading.ts`); four people had been run into one paragraph.
 - **Tests:** `test/cli/pickup-bay.test.ts`, `test/cli/pickup-from-career.test.ts`, `test/exercise/service-close.test.ts`. The play is `docs/review/mission-2-newcomer-5.md`.
+
 ## Learning the ropes: the lessons and the book (`learning-the-ropes.md`, 2026-12-30)
 
 - **Built:** the edition for players (`--players`: `src/cli/players.ts`, `players-help.ts`, `players-words.ts`), nine lessons (`npm start learn-talk`, `learn-buoy`, `learn-sail`, `learn-tack`, `learn-stop`, `learn-chart`, `learn-strange`, `learn-guns`, `learn-alongside`), and the book beside them and beside the ten trials of the players' menu.
@@ -385,6 +397,7 @@ The paper is `docs/review/mission-2-newcomer-3.md`. What was built, and where:
 - **Played by a stranger 2026-12-31** (`docs/review/lessons-stranger.md`: what he met, what was mended, what is proposed). Things worth knowing: the watch reads a ship's stages no further once her name is read (`known.ts`), so whatever waits for her colours must look for itself (`hersSeen` in `lessons.ts`); "bring to by" a ship is where she lies if she is stopped, and closes her if she sails (`compile.ts`); a row whose "and" is part of one order goes in `JOINED` (`habits.ts`), read before the line is taken for two; `{ kind: "make-of", flag: true }` is a question of her colours.
 - **A lesson got wrong** (2026-12-31): `test/learn/astray.ts` has what a person might do instead, at each step of each lesson; a new lesson, or a new step, wants its line there. `Lesson.seek` names the thing he is to come to, and left two miles and more behind he is told to begin again; `Lesson.slow` keeps the clock from running past what is to be seen; a lesson all but ended runs on of itself (`resting`). A line ruled on the chart is seen by a lesson (`ruledLines` in `session.ts`, `Eye.ruled`), and a page with a `key` takes up a chart tool. A yaw may be at the mark that the guns are laid on, and not a ship alone (`yawedAt` in `src/orders/yaw.ts`).
 - **Tests:** `test/learn`, `test/cli/lessons.test.ts`, and in a browser `./scripts/test.sh deck e2e-lessons`.
+
 ## The week by hours after a bold newcomer (2026-12-31)
 
 Mission 2 played from the pages alone (`docs/review/mission-2-newcomer-4.md`), and the week and Gorey mended. **Two ways of naming a day:** a day of the week runs from eight to eight (`week.day`, `l.day`, `dayOf`), and is for reckoning; what is said is by the calendar, from `dateOf(l)` and `today(week)` (`week.ts`) and `agoWords` ("this morning", "yesterday", "on Friday", `week-day.ts`). Never put `dayName(l.day)` into words. `Known.at` is the hour at which a thing was learnt. **A vessel that lies where it dries:** `lateHour` in `week-legs.ts` chooses an hour at which she floats (`floatsIn`, `cutting-out.ts`), and `on-sand` is the master's note when it is put to another. **Too few hands** is told by `settleUp` (`week-carry.ts`), once, as a deed's hours are told off. The jetty and "show her" in his own words: `readPlan` in `src/cli/plan-said.ts`. The tests are `test/exercise/week-newcomer.test.ts`.
@@ -394,6 +407,7 @@ Mission 2 played from the pages alone (`docs/review/mission-2-newcomer-4.md`), a
 - **Why:** a player on the public site has no Jev. Of 2,546 lines in the user's own journals, 257 different ones could be read by Jev alone; now 100 fewer or so, and most of those left name a ship not yet in sight where the scan opened the level, are the game's own controls, or are slips of the fingers.
 - **`src/command/habits.ts`** (`HABITS`): a table of whole wordings ("set all the sails she'll bear", "set speed 4 knots", "switch to grape", "put a shot over her bow") and the order each stands for. `freeWords` tries them last, and takes one only if the lexicon then reads it whole. A row that names a ship is taken only of a ship he can speak of. They are read before Jev is asked, so they cost nothing with Jev either.
 - **To add one:** a row there and a line in `test/command/habits.test.ts`.
+
 ## The public site (`the-public-site.md`, 2026-12-30)
 
 - **Built:** `tools/site` (the build, the stand-ins for Node, the page round the game, the way in, the credits), `.github/workflows/site.yml`, started by hand. `--keep-day` (`src/cli/kept-day.ts`): the day at sea kept as it is played and taken up again. `onSite` (`src/present/place.ts`) for every address a page makes; `tools/deck/src/kept.ts` for what a page keeps in the browser.
@@ -423,6 +437,7 @@ Mission 2 played from the pages alone (`docs/review/mission-2-newcomer-4.md`), a
 ## What mission 2 is worth, in levels (T295, 2026-12-30)
 
 `src/exercise/esteem.ts`: `beachLevel` and `raidsLevel` give each half of the mission one of four levels, and `esteems(week)` weighs them, three to one by the men for Captain d'Auvergne and Sir Edmund (whose level is the mission's result, with a new outcome `adequate`), and three to one by the raids for the rest of the service. `recordOutcome` takes the service's being spoken of (`esteem`) from there and not from its table. The words that show it are `channelBody`, `dauvergneHears` and `onTheStair` in `service-close.ts`. A landing skipped counts as 150 brought, so it is never the best result, whatever the week. The rule in full: `the-night-joined.md`, "The two esteems".
+
 ## From the beach to Jersey, and a picture at the head of a paper (T293, 2026-12-30)
 
 - **The scene** is `src/exercise/books/hurt.ts`, played before Gorey's: `Career.service.jersey` goes `passage`, `due`, then `sailed` or `lay`. A save that stood at `due` gets Gorey alone. It is told by the event `at-gorey` (`toGorey` in `service.ts`), whose `all` and `hurt` are one fewer than were brought off, for one has died (`diedOf`); `aboard` is everybody. `ChannelNight.launch` and `.cutter` are optional: without them nobody is in the launch, and the second lieutenant had the cutter.
@@ -440,6 +455,7 @@ Mission 2 played from the pages alone (`docs/review/mission-2-newcomer-4.md`), a
 - **Written, not built:** the picket, the fleet, the run and the news. It waits on the user's answers to its eight questions. It replaces the shape of `mission-3-sketch.md` and `the-fleet-is-out.md`.
 - **Measured for it,** with scripts that were not kept: passages by the polars of the *Pelican*'s class and the lugger, and 24 coded fights against the same hull with sixteen `french-long-8`. The figures are in the plan.
 - **Found:** boarding a ship that has not struck is refused today (`BOARD_ARMED` in `src/orders/compile.ts`), and soldiers aboard count for nothing in a sea fight. Both are the plan's first step.
+
 ## Jersey on the 29th, and the week begun from Gorey (`the-wounded-first.md`, 2026-12-30)
 
 - **Built:** after a night in the pilot's channel that told the hurt apart, she goes to Gorey. The hurt are landed, Captain d'Auvergne sees whom he has been brought, and the captain sails again before light or lies there till the 6th. The scene is `books/gorey.ts`. The week begins at eight on the 30th, under way to the south of Jersey (`outOfGorey` in `week-bay.ts`), and the first council is held there.
@@ -447,6 +463,7 @@ Mission 2 played from the pages alone (`docs/review/mission-2-newcomer-4.md`), a
 - **The scene is within the mission:** in `career-flow.ts` its stage has `within`, so the path does not move on when it ends. It is told by the event `at-gorey`, written as the night ends (`toGorey` in `service.ts`). Lying there is `lieAtGorey`: the costs, the week over with nothing in it, and the pickup next.
 - **By name:** `npm start the-week -- --royalists 50` has fifty sound men aboard, and begins out of Gorey. `scripts/royalist-weeks.ts --by-hours` does too, and `--offing` has it as it was.
 - **Tests:** `test/exercise/gorey.test.ts`, and on the page `./scripts/test.sh deck e2e-gorey`.
+
 ## The boats' guns (T292, 2026-12-30)
 
 - **Built:** the launch's 12-pounder carronade, shipped in her bow at the captain's word in the room of eight men, and two swivels each in the launch and the cutter on every raid. They fire on soldiers who come down on a party at the beach. The design and every figure measured: `boat-guns.md`.
@@ -519,6 +536,7 @@ The user: "AI writing concerns through a fair bit of the copy, but it's not terr
 `raid-words.ts`. What was wrong, and the changes that matter most, before and after: `docs/review/copy-the-week.md`. The voices to keep to when a line is added: Renouf may be witty; Mr Ashby counts and reports; Mr Lisle asks to be
 sent; the master speaks of wind, water and ground; Mr Rennie does not joke about the wounded; M. de Kergoat is formal and in earnest. Nobody says as a fact what the French are doing out of his sight. Every list has as many ways as it had,
 so no draw moved. `test/exercise/narrator.test.ts` holds one trick out ("I don't say that... I say that...").
+
 ## The copy of mission 2's scenes revised (2026-12-30)
 
 - **What:** the speech and narration of the castle, the passengers, the chart, the pilot's channel, the soldiers and the close at Gorey, so that people answer and stop, are told apart, and do not know what they cannot. Before and after, for the user to judge: `docs/review/copy-mission-2-scenes.md`. No fact, signal, act or `meant` text is changed.
@@ -527,6 +545,7 @@ so no draw moved. `test/exercise/narrator.test.ts` holds one trick out ("I don't
 The words of a morning at the council are part of what Jev is asked about the captain's answer, so a change to them wants a recording (`test/command/own-words.test.ts`, with `LIVE_JEV=1`) and a reading of it with `TOLD=1`,
 since a pass prints nothing. Two sentences were put back after such a reading, Mr Rennie's "I make no objection to anybody's plan" and "You have asked for it, and you get it.": with the new ones a wrong thing was done 2.7
 times in a hundred and not 2.1 (the test allows 3).
+
 ## The answers' box in a scene, and why the pool (2026-12-30, the user's play)
 
 - **`#answers`** in `tools/scene/scene.html` holds `#choices` and `#on`. `Stage.keep(offer)` (`tools/scene/src/lightbox/stage.ts`) lays out what will be offered, unseen, measures it, settles the size of the words, and fixes the box's height; `page.ts` calls it at the start of each moment. A page with no `#answers` (the letter) is fitted as it was.
@@ -537,6 +556,7 @@ times in a hundred and not 2.1 (the test allows 3).
 - **A bearing by the glass is asked for:** `MarkInGlass` (`tools/deck/src/study.ts`) says which of the pilot's marks is offered, `#glass-ask` shows it, and Alt+M sends `study <id>` as the hold did. `GlassHold` has the ships alone.
 - **`sentAlone` (`deck.ts`):** a boat ordered in bare before the light, with none of the four in her (`seatedIn`, `seatAfter`), goes with her crew alone, though an order to land them is kept. "Remove the passengers from the cutter" is `DISEMBARK`: unread, Jev proposed to land them, and the next order was taken for a yes to it.
 - **The pilot's reason** for the pool is in `pilotWords` (`short-of-pool`, `pool-near`), the aim in `channel-aims.ts`.
+
 ## Our boats in the world (2026-12-30, T288)
 
 The plan and what was found: `our-boats.md`.
@@ -558,6 +578,7 @@ The plan and what was found: `our-boats.md`.
 - **A look is a showing:** `seenOff` in `src/exercise/week-feint.ts` is the one place that says so. At the council `lookDraws` (`council-plans.ts`) silences "it wakes them" and gives the proposer his reason (`look-draws`, `council-words.ts`). Tests: `test/exercise/week-feint.test.ts`.
 - **Erquy sitting up, played:** `RaidLevelOptions.sitting` and `RaidGround.sitting`, the place of the last raid by its name; `guardAdded` (it was `doubled`) and `awaited` in `src/orders/raid-warned.ts`. `week.alarmed` goes before it, and the two are never together. The evening's report says that they had been sitting up. Tests: `test/orders/raid-warned.test.ts`. Figures: `batteries.md`.
 - **There is no option for it by itself** (as `--alarmed` is for a warned coast): it comes from the career's week alone.
+
 ## The night of the 28th judged: five pictures changed, Mr Rennie at 28 (2026-12-31, T298)
 
 - **In the game:** M. de Kergoat has his face at the council (`FACES` in `council-words.ts`, one mood), and so has the doctor, who sits there in his place when he was left in France. The doctor and the three sisters are on her deck by night when the hurt lie between the guns (`books/hurt.ts`, moment `deck`). `cards.test.ts` holds councils in weeks with the royalists too.
@@ -602,6 +623,7 @@ For the user to judge: `.claude/day-2026-12-30/pictures/look.html` in the main c
 - **It paints the union flag of 1801,** with the red diagonals. `mend.py` takes them out.
 - **The chart:** `chart-fit.py` fits the game's sheet to a photograph of it and says where the pilot's pool lies, so that a finger can be measured against it. `chart-back.py` now takes `OVER=` (a hand that is in the painting alone) and `INK=` (the sheet laid by the fit, where sun has drowned the photograph's own ink). A new photograph needs its first guess in `START` (six points told by eye; five were too few or were read wrongly) and its outlines in `LIES`.
 - **The rose** (`rose.ts`) is on the sheets that are photographed, and not on the chart in the game's page.
+
 ## Fired into, seen, or lost in the pilot's pool (2026-12-30)
 
 `channelNightEnded` (`src/exercise/service.ts`): `seen` with `afloat` warns the coast (`Week.alarmed`, `Week.afloat`); `shelled` costs him with everybody who knows (`firedOn`, `Week.shelled`; told by `openingWords`, `GUN_HEARD_OF` and Sir Edmund's letter); `lost` ends the career (`shipLost`, `Career.ended`), and so does her bottom stove in on a rock anywhere in the mission (`Stranded.bilged`, from `strandedAt`), with the career as it stood kept as its `checkpoint`, so that the
@@ -696,10 +718,12 @@ The user's UAT, in the pilot's channel: "ready the cutter and jolly boat" had th
 - **"Ready both boats"**, "clear away the boats", "get the boats ready" (`boatsEach`, `plain-service.ts`) are read in every level, and "secure both boats" with none in the water.
 - **Also no longer refused:** hoisting in a boat alongside while the hands are at another (`hoistWhenIn`), and towing one that waits to be hoisted out.
 - **Not mended:** one boat waits at most, so a third is refused, and he says who waits. "Belay that" stops the boat in hand and the one waiting together, though they were ordered apart (T113's rule).
+
 ## The lone tree at the edge of the west head (2026-12-29)
 
 - **The pilot's lone tree is 2,420 m from the entry on its old bearing, SW** (it was 2,690), sixty metres from the edge of the cliff; the entry, the other marks and the 84 degrees are as they were. It stands on a bluff of its own, 47 m high, with a hollow in the moor behind it (`HEAD`, `hill` in `src/coast/pilots-bay.ts`): moved alone, its crown would have been level with the hill behind. No ground under 13 m has changed. The bluff is broad and level on purpose: the page draws this coast in blocks of 50 m, and a narrow one would be drawn too low.
 - **No other tree is to be seen within four degrees of it** from the four places in `LOOKS_FOR_IT` (`src/coast/pilots-woods.ts`), and no bush there shows higher than its foot. `ROUGH` allows for the new view's ground, drawn up to three metres lower than the game's, over which trees just behind the hill would show. A hundred tall thorns are still farther along the shore. The test is in `test/coast/pilots-woods.test.ts`; its pictures, `DECK_VIEW=new DECK_SHOTS=<folder> ./scripts/test.sh deck e2e-land` (`1b` to `1f`, `2b`, `2c`).
+
 ## The white rock glimpsed by night (2026-12-29)
 
 `the-pilots-channel.md`, "The white rock glimpsed by night", has the rule in the user's words, how often it shows and what can be told by it from where. First built with a bearing to be had of the rock while it showed; the user took that out the same day.
@@ -709,6 +733,7 @@ The user's UAT, in the pilot's channel: "ready the cutter and jolly boat" had th
 - **The page:** `starlitTop` in `landmarks3d.ts`, one mesh laid over the rock, for both views. It is a `MeshBasicMaterial`, so the new view keeps it to its own eye (`plain`, `fine/view.ts`). A mast in the way of it is not told of by night, and it can be clicked on only in the glass.
 - **Tests:** `test/orders/rock-glimpse.test.ts`, `test/cli/waits.test.ts`, `test/deck/landmarks.test.ts`, and in the browser `test/deck/e2e-rock.test.ts` (`DECK_VIEW=new` for the new view).
 - **Not done:** Jev has not been taught the wait by name. Its `wait_for` is read by our own words, so a line it gives that verb with "white rock" in it is understood.
+
 ## A boat brought alongside with way on the ship (2026-12-29)
 
 The user, standing out of the pilot's channel with the cutter coming off full: "if I could slow to 2.5 knots while staying on course, is it possible to bring the cutter alongside, unload her, and send her back for more?"
@@ -745,6 +770,7 @@ Tests: `test/cli/one-errand.test.ts` (the user's lines), `test/orders/one-errand
 - **`src/orders/seats.ts`**: the passengers in a boat alongside and not sent (`embark`, a new intent; its Jev verb waits in `rerecord-queue.md`). They are aboard the ship in `shoreParties` until she shoves off, so nobody is counted twice. "Load the cutter" now only loads her: under T93 it sent her too.
 - **Hauled up** (`recall` of a boat in tow): at once at anchor or aground, never "heave to". A boat busy alongside keeps the one place, and the other waits for it.
 - **"Send the jolly boat ashore" with the four gone** is for the soldiers (`forSoldiers`, `goesAfterFour`), from her painter, the side, the tackles or her davits. She goes in after the cutter and lies off the beach till they come down.
+
 ## Shut in over low water: the field gun (2026-12-29)
 
 The plan, with the hours, the figures and their reasons: `the-pilots-channel.md`, "The field gun". The user's words are in `decisions.md`.
@@ -771,12 +797,14 @@ The plan, with the hours, the figures and their reasons: `the-pilots-channel.md`
 
 - **"Where is the bar?"** (`measure`, `bar-place`; `barPlaceWords`, `channel-words.ts`) and Renouf's note of the entry tell it by where the entry is. **"Draw the sandbar"**, "draw the pool" (`lay-off`, part `bar`; `layOffBar`, `channel-entry.ts`): a mark in pencil like the pool's, rubbed out like it. The test is `test/orders/channel-bar.test.ts`.
 - **"Hoist out both boats"** in the pilot's channel is read as "hoist out the jolly boat and tow her astern", then "hoist out the cutter" (`boatsEach`, `plain-service.ts`), which is what a yes to the first lieutenant's offer does. A boat lowered from her davits to be towed wants no place on the boat rope, in any level (`hoistOutToTow`, `boats.ts`).
+
 ## The feint, and no gale in the week (2026-12-29, T278's first three points)
 
 - **After a raid the coast sits up for her** until she has been shown at a third place: `src/exercise/week-feint.ts`, by the log alone (`DayLog.woke` marks a raid that was seen and came to nothing). A second raid then succeeds four times where it did five, with half as many killed and wounded again. The rule, what it costs, every measure and what is left out: `the-week-in-three.md`, "The feint". Tests: `test/exercise/week-feint.test.ts`. Measure: `npx tsx scripts/feint.ts` (`--came none,0,120`, `--alarmed`).
 - **At the council** it is the first lieutenant's plan (`again`, `off` in `council-plans.ts`; the master's if he is hurt); the objection is `sitting-up`. `Week.sittingTold` keeps him from saying it twice, as `coveTold` does of the cove; both are said by `forewarned` in `week-flow.ts`.
 - **No blow in a week of three choices** (`drawWeather`). `shelters` can never be true there, so "Ride out the blow", its council words and the `gale` trial morning are now for older weeks only.
 - **Found:** the attention by itself hardly ever made a second raid harder. It halves every quiet day, and a neighbour hears a third of the noise.
+
 ## The two esteems, the dockyard's boat cut, the pilot's bay on the week's chart (2026-12-29, T279)
 
 The plan's page is `the-night-joined.md`, "The two esteems" and "Where the bay lies".
@@ -841,16 +869,19 @@ Plan, hours and figures: `the-pilots-channel.md`, "The water ends the ferrying".
 - **One counsel on the way out:** `hisLine` (`to-the-line.ts`). The first lieutenant asked for the topsails, and for the pull itself again, while the master was pulling her up to the line by order. Now he would have them set when she is there. That must be said before she leaves the pool: after it, in the dark, `sailServes` is false, and a captain told nothing went out under the sweeps alone and was on the sand on 7 evenings of 8 with both boats away (no lights at the bar).
 - **Found:** `flatDries` has no end while `world.channel` is not yet set, so a level sets the light's hour after its channel.
 - **Not settled:** the four may still be landed over the mud by a boat that comes in late.
+
 ## An idle week remarked on; a vessel run ashore is done with (2026-12-29, T276)
 
 - **The council** (`council-words.ts`, `doneNothing`): on the last choice of three, when she has kept the offing with both of the others, the first lieutenant says so, and the soldiers' officer asks again when they are to land. An earlier morning already had its remark on two quiet days; the review had said that there was none.
 - **Called on deck** (`beyondGoodWork`, `lieutenant.ts`): no offer to close a vessel that her own people have run ashore and left, though our guns are still laid on her.
+
 ## The boats ready before the light, and "make for the anchorage" (2026-12-29)
 
 Two faults from agents' plays of the landing night (`docs/review/mission-2-night-of-the-28th.md`, "Left" 7 and 9).
 - **The first lieutenant offers both boats once** in the pool before the friends' light is seen (`src/orders/boats-ready.ts`, finding and order kind `boats-ready`; "Both boats ready before the light" in `the-pilots-channel.md`, with the measures). A boat hoisted out to tow with another on the boat rope now drops astern herself, and the other keeps her place (`launch`, `boats.ts`).
 - **"Make for the anchorage" keeps an anchoring in hand** (`sameBerth`, `src/orders/same-berth.ts`, asked in `runLine`, so by both paths; `ComingTo.place` and `Vessel.anchorThere.place` say what place it was ordered for).
 - "Hoist out both boats", said by the captain: T280, above.
+
 ## What the user's plays of 25 to 28 December still said wrongly (2026-12-29)
 
 - **A half point ordered is said back as a half point** ("SE ½ S for 2.3 miles", where it was "SE by S"): `courseName`, `courseWords`, `headName` and `headWords` in `core/angles.ts`, and `courseOrdered` in `view.ts`. They differ from `compassName` only where the course is exactly a half point,
@@ -907,6 +938,7 @@ From `docs/review/mission-2-the-week-played.md`.
 - **The last morning's word from Erquy** (`fishingWords`, `week-day.ts`) goes by the last loud thing he did, and by a warned coast. It never says that the soldiers have marched: whether the week should hint that the road is clear is for the user.
 - **An alert that is only news** (`FindingSpec.news`) leaves the open alerts after so many seconds; the lead's "less water than the chart" is the one there is.
 - **The bay's chart** writes "tomorrow" under a place that she can be off at daylight tomorrow (`reachShort`, `tools/scene/src/week/words.ts`). With nobody brought off the beach, the first morning says so (`musterWords`).
+
 ## Mission 2 rehearsed in a captain's own whole sentences, with Jev (2026-12-29)
 
 `docs/review/mission-2-rehearsal.md`: what was typed, what was not understood, what is mended and left.
@@ -933,6 +965,7 @@ From `docs/review/mission-2-the-week-played.md`.
 - **Her head ordered round at anchor** is an aim (`keepTurning`, `moor.ts`): it is done, or the master says how near the cable lets it come and that it will come round as she heaves up. In the pilot's pool the cable holds her bow some 15 to 50 degrees short of the way out.
 - **Sail in the channel:** the first lieutenant's counsel asks `lineFirst` (`to-the-line.ts`) and is the master's.
 - **The last pages of the night** (`night-out-words.ts`, `sand-words.ts`): `Vessel.layAground` keeps her longest time on the ground, told if it was half an hour or more; the four not landed, the men in the wood are destroyed on every page. The log goes on lying, by the user's word.
+
 ## Jev's re-record: the sweeps, rounding up, the pilot's channel, the chart (2026-12-29)
 
 `docs/review/rerecord-queue.md`, "The re-record of 2026-12-29": what was taught, the scorecard and the cost. The queue is empty but for the three prototypes that are in no mission.
@@ -959,6 +992,7 @@ From `docs/review/mission-2-the-week-played.md`.
 - **Heave to** warns of shoal water within what she will carry (`heaveToWarning`). `shoalOn` and `spare` are the one judgement of water by what he knows; the pilot's is `pilotKnows` (`pilots-bay.ts`).
 - **Tests:** `test/orders/coming-to-anchor.test.ts` (the user's own moment); columns in the orders table. **For Jev:** `docs/review/rerecord-queue.md`.
 - **Found:** hove to with only a staysail set she has nothing to back, and carries on for five minutes while topsails are set.
+
 ## The false log, a poor week's letter, and three small things at sea (T275, 2026-12-28)
 
 - **Jersey again** (`src/exercise/service-close.ts`): `falseLog` is what Captain d'Auvergne finds in the log, by the user's words: raiding by his orders, with the batteries and prizes as they were, and nothing of the passengers, the gold, the soldiers (their bread is "spoiled by the damp") or the ground she lay on. `poorWeek` is Sir Edmund's sentence for a week with no battery down, the best thing done in it first.
@@ -966,6 +1000,7 @@ From `docs/review/mission-2-the-week-played.md`.
 - **`World.leadTurned`** (`shoal-stop.ts`): where the lead turned him from a place, and how many times within three miles. `turnedHere` is read by `noCloser` (`raid-aims.ts`): after the second time nobody advises "make for the cove", and the first lieutenant sends the boat from where she is.
 - **Hove to, `CaptainView.pointOfSail` is "hove to on the starboard tack"**; `activity` says "hove to" still, and `besides` (`src/present/lying-to.ts`) leaves it out where both are shown.
 - **Found, and not mended:** `test/deck/e2e-called.test.ts` ("the day fought out") was red on `main` before this. The fight goes another way than the test waits for: the Sentinelle runs ashore. After she is aground and left, the first lieutenant still offers to close her.
+
 ## "Hove to, sir" only when she is (2026-12-28)
 
 - **The fault:** under a staysail alone, slower than two knots, he said it twenty seconds after the order, with the topsail that he backs still furled. She ran on for eight minutes. That was part of how the user went aground in the pilot's pool.
@@ -1009,6 +1044,7 @@ Three faults of the user's own play, in `src/orders/channel.ts`. What was decide
 - **T269, the marks closing.** `closing` keeps the pilot silent of the line while he sees the marks come together in good time. `learnTheSet` finds the course that holds them from how they draw with her steady on any course, as a speed across the line, and corrects it as she goes on. Tests: `test/orders/channel-closing.test.ts`.
 - **T270, the pool.** `pool-near` has the matters `up` (a remark, short of the angle), `there` (the question, within two degrees of it) and `past`. `comesUpToPool` is read by the first lieutenant's step and by "how far is the pool?" as well. Tests: `test/orders/channel-pool.test.ts`.
 - **T267, hove to off the entry.** The master's finding `set-to-leeward` (`src/orders/channel-set.ts`, words in `setWords`, `channel-words.ts`). `fetches` and `timeTo` in `channel.ts` take a margin in degrees, for the table is too hopeful. A yes to standing off fills her first and then tacks (`standOffOrders`), for from hove to she would wear and lose a cable. `gainsRoom` keeps the pilot from calling her in from standing off while she is to leeward of the line by the marks, for two and a half minutes past his hour at the most: without that end to it, seed 1 stood off for nineteen. Tests: `test/orders/channel-set.test.ts`.
+
 ## The smart way on the landing night (2026-12-28)
 
 `the-pilots-channel.md`, "The smart way": the last load fetched while the ship goes out, and the boats met outside; the figures are there. `Ferried.outside` (`ferry.ts`) is the plan, set by `meetOutside` (`src/orders/channel-meet.ts`); the words are taken apart by `meetApart` (`src/command/meet-outside.ts`),
