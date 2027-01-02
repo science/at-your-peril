@@ -29,8 +29,8 @@ player brought off the beach, as many as are fit. It is a day's sail with a fair
 **The chase.** The captain may let her go and land his soldiers. If he follows, she leads him all night, out past Ushant. There is something odd about her.
 She has safe French harbours close under her lee and she does not run for them. At daybreak she shortens sail and turns to fight, in open sea, as if she had come to a place where she meant to be.
 
-**The fight.** It is about even, and there are two ways to win it. The player may lie off and use the guns. Or the player may run straight in, take the fire, and board
-her with fifty soldiers who hate the French navy. In the middle of it the masthead calls a sail. She has three masts. Then another, with two decks of guns. Then a line of them. The corvette was the lookout
+**The fight.** It is about even. The clever way is the guns first, and then to board her when Mr Ashby says she is ready (the user, 2027-01-01). Or the player may run straight in, take the fire, and board
+her at twice the cost, with fifty soldiers who hate the French navy. In the middle of it the masthead calls a sail. She has three masts. Then another, with two decks of guns. Then a line of them. The corvette was the lookout
 of a fleet, and that is the great French fleet out of Brest, which the whole English navy is there to watch. A frigate leaves the line and makes for the smoke. She will be alongside in about two hours from the first hail.
 
 **The run.** If the corvette is not taken in time, the captain must leave her and get away with the news. The frigate is as fast as he is, and faster if he has been hurt. The short winter

@@ -286,7 +286,7 @@ function gunsFirst(world: World): string | null {
   if (task === "alongside" && m?.fears) return `She keeps away from us, sir, and while she has her sails she can go on doing it. I'd cut up her rigging first, and board her when she can't run. (aim at her rigging; or keep her on our ${beam} beam, half a cable off)`;
   if (task === "alongside") return `The master is laying us aboard of her, sir. I'd have grape in the guns, and the boarders told off. (${["load with grape", ...(b.band.first ? [] : ["stand by to board"])].join("; or ")})`;
   if (chance(world)) return "I think she's had enough of it to be boarded, sir. I'd do it now, before they get their breath. (board her on the quarter; or stand by to board)";
-  if (worsted(world)) return "We've had the worst of it, sir. I'd get out of her shot for a while and put things to rights, or close her and have done with it. (haul off and refit; or board her on the quarter)";
+  if (worsted(world)) return "We've had the worst of it, sir. I'd get out of her shot for a while and put things to rights. I'd not try to board her as we are. (haul off and refit)";
   const orders = [...(st?.fire === "as-they-bear" ? [] : ["fire as they bear"]), ...(me.crew.station ? [] : [`keep her on our ${beam} beam, a cable off`])];
   if (orders.length) return `I'd fight her with the guns first, sir, at a cable or less, with our broadside to her. When a good many of them are down we might board. (${orders.join("; or ")})`;
   return `I'd keep at her with the guns, sir, and nearer, if the master can do it. When a good many of them are down we might board. (keep her on our ${beam} beam, half a cable off)`;

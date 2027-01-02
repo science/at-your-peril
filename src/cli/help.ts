@@ -1399,7 +1399,12 @@ A French brig of your own size comes straight for you, and wants to get past. St
                             the master steers to meet her. To hold her you must be on her own
                             course as she comes up with you
   hold your course          and she goes by
-  board her on the quarter  or beat her with the guns: help hand-to-hand
+Fight her with the guns first, and board her when Mr Ashby says she is ready for it:
+  keep her on our starboard beam, a cable off
+  fire as they bear         and "load with grape" inside a cable and a half
+  board her on the quarter  when he thinks we could board her now. Ask him at any time
+Run straight in, while she is whole, and you may have her too; it costs about twice the men.
+More of boarding: help hand-to-hand.
 She is making signals, and the longer you are about it the likelier that somebody comes.
 When she strikes she is not yours till you have people in her. If the ships are fast together they
 go over the side; if not:

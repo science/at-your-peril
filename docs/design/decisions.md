@@ -3,6 +3,10 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2027-01-01: how level 3's corvette is best taken (the user, by interview)
+
+- **Guns first, and then board when Mr Ashby says that she is ready.** Running straight in stays possible and dear. In twenty mornings it cost 56 men against 24 (`level-3-the-fight.md`).
+
 ## 2027-01-01: a boat dry on the sand with shot coming (the worker's choices, open to the user)
 
 - **Her people go up the ship's side,** and do not lie down on the sand under it. She is beside her own ship, where they have stations, and a surgeon. What befalls them after is what befalls the ship.

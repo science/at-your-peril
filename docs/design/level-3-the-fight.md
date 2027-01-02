@@ -10,6 +10,10 @@ It begins at daybreak and ends on paper. It is to be played from the deck page a
 - She hoists a signal and fires guns with no ball. A frigate stands between her and the fleet and repeats the signal. The message gets through whatever the captain does.
 - What is at stake is the corvette herself: taken, and sailed off with, before the frigate is up. The frigate comes over the horizon if the fight goes on too long. It is no fault if she has to beat up to it.
 
+## Decided
+
+- **Guns first, and then board** (the user, by interview, 2027-01-01). The clever way to take her is to fight her with the guns, and to board when Mr Ashby says that she is ready. Running straight in stays possible, and stays dear. The figures are under "Guns first, and then in to board" below. Mr Ashby's words, `help picket` and the player guide say the same. He no longer offers to board a ship that is hardly hurt when we have had the worst of it: he advises hauling off to refit.
+
 ## What the French would have done
 
 - **Running for her friends with an enemy in the way is what her own books told her to do.** Audibert Ramatuelle, *Cours élémentaire de tactique navale* (1802), art. 121: a ship that finds the enemy makes every signal needed, and goes back to her army even at the risk of being taken.
@@ -173,7 +177,7 @@ Each order that he offers is one the parser reads, and a test gives them. Nobody
 - **7.05.** The written orders are laid on paper. It is dark.
 - **About 7.18.** A sail, two miles and a half off. Mr Ashby says that she is very likely a Frenchman, that she has seen us, and that she does not run. **First choice: stop her or let her by.**
 - **7.27 to 7.33.** It is light enough to read flags. Hers go up and six guns are fired with no ball. Mr Ashby says it is strange, and that she may be signalling to somebody to the southward.
-- **7.40 to 8.15.** They meet, or she runs by within long gunshot and the chase goes on. **Second choice: lie off, or run straight in, with the soldiers or without.**
+- **7.40 to 8.15.** They meet, or she runs by within long gunshot and the chase goes on. **Second choice: when to board. Guns first, and in when Mr Ashby calls her ready, is the clever way; to run straight in is possible and dear; to lie off and never board is as good as the first.**
 - **7.45 to 8.30.** A sail is hailed from the masthead, flying the same flags. The master says how long she will be.
 - **When the corvette gives in:** our people must be got into her, over the side if the ships are fast together, or by boat. **Third choice: how long to stay.** The master says how the frigate comes on, and nobody tells the captain what to do about it.
 - **Then** a signal to her to follow, a course away from the frigate, and the two of them run.

@@ -76,3 +76,12 @@ describe("with the frigate's guns on us", () => {
     expect(said).toMatch(/two of them on us now/); expect(buttons(said, w)).toHaveLength(3);
   });
 });
+
+describe("guns first, and then in to board (the user, 2027-01-01)", () => {
+  it("she hardly hurt and we badly, he would get clear and put things to rights, and does not offer to board her; she ripe for it, he does", () => {
+    const { w, run, her } = fight(9, () => 0); run(5); w.handToHand = { enemy: "hermine", open: { judge: 1 }, guns: 1, band: {} } as unknown as World["handToHand"];
+    const hurt = (v: World["ships"][number], n: number) => { rulingsOf(v).out = { trimmers: n }; };
+    hurt(ours(w), 50); expect(gunsAdvice(w)).toMatch(/worst of it/); expect(gunsAdvice(w)).not.toMatch(/\(.*board/);
+    hurt(ours(w), 0); hurt(her, 90); expect(gunsAdvice(w)).toMatch(/boarded.*\(board her on the quarter; or stand by to board\)/);
+  });
+});
