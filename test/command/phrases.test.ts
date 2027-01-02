@@ -48,6 +48,7 @@ describe("an order turned about", () => {
     ["make towards the hoy under topsails", [{ kind: "make-for", target: "hoy" }, { kind: "make-sail", preset: "topsails" }]],
     // Another vessel told what to do, in the landsman's form of the word too.
     ["order the marie-jeanne to hove to", { kind: "signal-vessel", to: ["marie-jeanne"], steps: [{ kind: "heave-to" }] }],
+    ["give 'em a cheer", { kind: "rally", how: "cheer" }],
     // Quarters with no drum.
     ["pass the word for quarters without beating the drum", { kind: "quarters", beat: "to", quietly: true }],
   ])("%s", (line, want) => expect(read(line)).toEqual(want));
@@ -57,6 +58,9 @@ describe("an order turned about", () => {
     ["tell me what our depth is", { kind: "ask", about: "depth" }],
     ["I want to know if the guns are loaded", { kind: "ask", about: "guns" }],
     ["what time is sunset?", { kind: "ask", about: "hour", of: "day" }],
+    ["are we hit?", { kind: "ask", about: "damage" }],
+    ["how are the wounded?", { kind: "ask", about: "losses" }],
+    ["how far off the shore are we?", { kind: "ask", about: "bearing", of: "land" }],
     ["is the helm mine or yours?", { kind: "ask", about: "con" }],
     ["is the hoy firing at us?", { kind: "make-of", vessel: "hoy" }],
   ])("a question: %s", (line, want) => expect(read(line)).toEqual(want));

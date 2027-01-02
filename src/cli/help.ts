@@ -2550,11 +2550,13 @@ What you may hear back:
   Steer what course, sir?     a question back: part of the order is missing
   Bear away, or keep station on her?   two orders your words might be: give the one you mean
   Beg pardon, sir: cease firing?       the order he thinks you mean: yes carries it out, no not
-  I don't understand, sir.    no tier could place it. Try the forms in help, or other words.
+  I don't understand, sir.    no tier could place it. Try the page of help he names, or other words.
 You may speak in whole sentences, and give two orders in one breath: "South, and keep them lined
-up"; "yes, and send the little boat after her" does both. After an officer's advice, "do that then"
-or "do as the pilot says" gives the order he put in brackets, or the course the pilot last called.
-"Yes, give him the men" is a yes, and "no, a little further yet" a no.
+up"; "yes, and send the little boat after her" does both. The order may be turned about: "get the
+royals furled", "have the sailmaker mend the sails", "tell me how fast we're going". After an
+officer's advice, "do that then" or "do as the pilot says" gives the order he put in brackets, or
+the course the pilot last called. "Yes, give him the men" is a yes, and "no, a little further yet"
+a no.
 Negatives are never carried out unasked, and questions ("how's the wind?") are answered.
 A slip of the pen is put right when the line makes no sense as typed and does with one word of
 five letters or more mended by a letter ("lay the hoy alonside"). The readback names the order

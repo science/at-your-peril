@@ -69,6 +69,10 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - The user: "We do need to make sure that boarding is something a captain knows they can do: so roadmap item to have a boarding training mission that uses the new boarding mechanics (we had an old one but used simplified boarding mechanics)."
 - The hoy of working up is the old one. The new: laying her aboard under fire, grapnels and lashings, sending men over, calling them back (`boarding-while-fighting.md`, `npm start boarders`). In the lessons (`learning-the-ropes.md`), with the book that says what is best done now. Wanted before level 3 is joined to the career.
 
+### T322. Plain wordings read with no key (2027-01-01) *Done.*
+
+- The lexicon taught the turns of phrase that only Jev read, for the players of the public site. Counts, and what is left: `docs/review/plain-wordings.md`.
+
 ### T317. The page for keys (the user, 2027-01-01; with T303) *After T312.*
 
 - A page where the player enters the keys for free wording, in the setting-up before the game.

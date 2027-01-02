@@ -138,6 +138,8 @@ On the deck page the sham fight held its full ×100.
 - So it leaves about one line in nine. (Another 61 lines were missed only because the level was at its start and not at the moment of the order.)
 - A good part of the 218 are a few habits: "set speed 4 knots", "all the sail she'll bear", questions of tide, depth and distance. They can be taught to the lexicon for nothing, and should be before friends play.
 
+**Taught since, and measured again on 2027-01-01:** of 2,021 such lines in 57 games, the lexicon leaves 73. What it was taught and what it leaves is in `docs/review/plain-wordings.md`.
+
 A stranger will do worse than this, since these are mostly the lines of one player who knows the words. An agent playing as a newcomer, offline, met some forty wordings that were not understood (`docs/review/mission-2-newcomer-2.md`). The game was still played to its end. What is lost is ease: "I don't understand, sir."
 At the inn the player chooses from what is offered, and cannot say a thing in his own words. In the letters he may still change the wording, but nobody reads it as Jev does.
 

@@ -16,6 +16,16 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## Plain wordings read with no key (T322, 2027-01-01)
+
+`src/command/phrases.ts`, tried last by `freeWords`. The counts, what was taught and what is left: `docs/review/plain-wordings.md`.
+
+- **A whole wording that one player uses** goes in `habits.ts`; a turn of phrase, or another verb for an order, goes in `phrases.ts`. Both are taken only if the lexicon then reads the result whole. A line for each in `test/command/phrases.test.ts`, and one that must be left beside it.
+- **`WHAT` keeps "her", "them" and the colours out of the grammar's turns:** "get the colours brought in" would be a surrender.
+- **A line that Jev's tests use must be one the lexicon leaves.** Teaching the lexicon may turn `jev.test.ts` or `taught-plain.test.ts` red for that reason alone: give the test another line.
+- **The answer to a line not understood** names the page of help for the one thing it speaks of (`topicSpokenOf`, `src/cli/help.ts`).
+- **Found and not mended:** "slip the cable and put a buoy on it" is read as two orders, the slipping and then the buoy.
+
 ## The council held on the chart, and the rose (T321, 2027-01-01)
 
 `the-council.md`, "On the chart". The breakfast council is told over the chart of the bay and not over paintings of each man.

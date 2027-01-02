@@ -27,7 +27,7 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 Read by `readGoAloft` in `src/command/deck-lexicon.ts` (groups `go-aloft`, `go-aloft-down`), and "crow's nest" by the landsman's row in `landsman.ts`. Jev: one verb `go_aloft`: "The captain himself climbs to the masthead to look, or comes down from it: 'I'll go aloft', 'I want to see it from up there for myself', 'I'm coming down'", up or down read from the words. And to `glass_aloft`, "not the captain himself".
 To try: "I've a mind to see that harbour from the top of the mast", "give me your glass, I'm going up", "that will do, I'm on my way down".
 
-**One plain line (2026-12-31).** "get more sail on her" (`sail`, more) is not read offline. To try on Jev at the next run, and a row for the lexicon.
+**Turns of phrase (2027-01-01), read by the lexicon: no new verb.** "Get more sail on her" and some 360 lines of the fixture that only Jev or the model read are read by `src/command/phrases.ts` now. Their recordings are left as they are. Nothing here needs a run.
 
 **M. de Kergoat given his leave (T307, 2026-12-31), read by the lexicon.** Intent `{ kind: "take-his-men" }`: his men taken as he sends them, said to him when he asks, or sent in to him by a boat when the captain has refused him and thinks better of it. Only in the pilot's channel, while there are soldiers to be had.
 Read by `readTakeHisMen` in `src/command/hurt-words.ts` (group `take-his-men`). Jev: one verb `take_his_men`: "Agree to take the royalist officer's men aboard in whatever order he sends them, the wounded first: 'tell him I'll take them as he pleases', 'he has my leave'". To try: "send and say I was wrong about the wounded", "let Kergoat have it his own way".

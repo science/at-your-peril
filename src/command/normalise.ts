@@ -67,6 +67,7 @@ export function normalise(line: string): Normalised {
     .replace(/\bstu'?n'?s'?(?:ai)?ls\b|\bstuddingsails\b/g, "studding sails")
     // Forward as sailors say it and players type it (T158: "put Mr Lisle foward at the guns").
     .replace(/\b(?:for'?r?ard|foward|forwards)\b/g, "forward")
+    .replace(/(?<=[a-z] )'em\b/g, "them")
     // The chasse-marée as players spell it (the user's UAT, 2026-12-21: "the chassee-marie"); not "chase the Marie-Jeanne".
     .replace(/\bchass?e{1,2} mar(?:ie|ee|e|y)\b(?! jeanne)/g, "chasse maree")
     // "Fire both broadsides" (T147's offline words): a broadside each side, two orders joined by "and".

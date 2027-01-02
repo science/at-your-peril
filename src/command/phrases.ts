@@ -249,6 +249,9 @@ export const PHRASES: readonly Turn[] = [
   // Taken back.
   [/^(?:forget|scratch|scrap|disregard) (?:that|(?:that |my )?(?:last )?order)$/, "belay that order"],
   // What he asks.
+  [/^(?:are|have|were) we (?:been )?(?:hit|holed|hurt|damaged)(?: (?:badly|much|anywhere|at all|yet))?$|^did (?:that|they|she) hit us$/, "what damage have we"],
+  [/^how are (?:our )?(?:wounded|hurt)(?: men)?(?: (?:doing|getting on|now))?$/, "how many men have we lost"],
+  [new RegExp(`^how (?:far|close)(?: (?:off|from|to|out from|away from))* ${SHORE} are we(?: now)?$|^how (?:far|close) are we (?:off|from|to) ${SHORE}$`), "where is the land"],
   [/^what (?:do )?you (?:mean|intend|plan|propose|want) to do(?: (?:with her|next|now|about it))?$/, "what are your intentions"],
   [new RegExp(`^(?:give|get) me (?:range|bearing|distance|course|speed)(?: and (?:range|bearing|distance|course|speed))? (?:of|to|from) ${SHIP}$|^is ${SHIP} (?:firing|shooting)(?: (?:at us|on us|back))?$|^how is ${SHIP} getting on$|^how badly (?:knocked about|hurt|hit|damaged|cut up) is ${SHIP}$`), "what do you make of $1$2$3$4"],
   [new RegExp(`^(?:whose|what|which) (?:colours|colors|flag|ensign) (?:is|has|does) ${SHIP} (?:flying|wearing|showing|fly|wear|show|up)$`), "what flag is $1 flying"],

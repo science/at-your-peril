@@ -49,8 +49,8 @@ While a line is with Jev or Claude, game time stands still.
   order of its own. A speed on a course is understood: "steer 330 at 4 knots", "full and by at 1 knot".
 - **"There's no question waiting on you, sir."**: you said `yes` or `no` when nobody had asked you anything. Nothing was done.
 - **"No such sail plan, sir. Try: ..."**: a sail order he could not match to a plan.
-- **"I don't understand, sir."**: no tier could place the line. Try the forms in `help`, or
-  other words. Offline, this is the answer to anything the lexicon does not know.
+- **"I don't understand, sir."**: no tier could place the line. If it was plainly about one thing, he names the
+  page of help that has the words for it ("help boats has the words for it"). Try those, or other words. Offline, this is the answer to anything the lexicon does not know.
 - An order the ship cannot carry out (a mark that is not in sight, say) is refused with the
   reason.
 
@@ -68,6 +68,9 @@ nor plainly a remark, you are told so, and nothing in it is done.
 - **"Do that then", "do as he says", "do what the pilot advises"** give the order an officer has just advised, the one in brackets after his words, for five minutes
   after he said it.
 - **"Stand off", with a bank close to leeward,** is to fill and stand off it. Elsewhere outside the pilot's sands it is still to stand out to sea.
+
+The order may be turned about: "get the royals furled", "I want the larboard guns loaded", "have the sailmaker mend the sails", "see if you can get the anchor up",
+"tell me how fast we're going". Say it with a "not", an "or" or an "if" in it, and it is not guessed at.
 
 In a fight the plainest words will do: "get closer", "turn so that our guns can hit her", "hold your
 fire until we are close", "keep attacking", "break off the action", "get us out of here", "give up the
