@@ -92,11 +92,11 @@ function wayFor(world: World, from: Pt, to: Pt, t = world.t): boolean {
   for (let d = 0; d <= off; d += LOOKS_ALONG) if (depthAt(world, { x: from.x + ((to.x - from.x) * d) / off, y: from.y + ((to.y - from.y) * d) / off }, t + d / PULLS) < SITS_IN) return false;
   return true;
 }
-/** When the way between the ship and the jolly boat's place opens (game time, s): hers home, if she is at it, else down to it. Now, if it is open; null, not within two tides. */
-export function wayOpens(world: World, want: Guide["want"] = "lie"): number | null {
+/** When the way between the ship and the jolly boat's place opens (game time, s): hers home, if she is at it, else down to it. Now, if it is open; null, not within so long (two tides). */
+export function wayOpens(world: World, want: Guide["want"] = "lie", within = 26 * 3600): number | null {
   const me = ours(world).ship, g = world.channel?.guide, away = g && g.stage !== "alongside" && g.stage !== "lowering", along = byTheLine(me).along;
   const from = away ? { x: g.x, y: g.y } : { x: me.x, y: me.y }, to = away ? { x: me.x, y: me.y } : onTheLine(want === "lie" ? LIES_AT : Math.max(LIES_AT, along - LEADS_BY));
-  for (let t = world.t; t < world.t + 26 * 3600; t += LOOKS_EVERY) if (wayFor(world, from, to, t)) return t;
+  for (let t = world.t; t <= world.t + within; t += LOOKS_EVERY) if (wayFor(world, from, to, t)) return t;
   return null;
 }
 

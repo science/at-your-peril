@@ -69,9 +69,9 @@ function backIn(world: World, id: string): void {
 
 /** What is wanted of her has water for it only later: none under her, or none on the way to the bar, where she is to go with her light. */
 export function wantsWater(world: World, id: string, want: BoatWant, order: object): boolean {
-  return grounded(world, id) || (want === "bar" && opensFor(world, order) !== world.t);
+  return grounded(world, id) || (want === "bar" && opensFor(world, order, 0) === null);
 }
-const opensFor = (world: World, order: object): number | null => wayOpens(world, (order as Extract<DeckIntent, { kind: "guide" }>).want);
+const opensFor = (world: World, order: object, within?: number): number | null => wayOpens(world, (order as Extract<DeckIntent, { kind: "guide" }>).want, within);
 /** When there will be water for it (game time, s). */
 export function waterAt(world: World, id: string, want: BoatWant, order: object): number | null {
   const under = grounded(world, id) ? floatsNext(world, id) : world.t, way = want === "bar" ? opensFor(world, order) : world.t;
