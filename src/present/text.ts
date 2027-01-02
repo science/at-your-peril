@@ -388,6 +388,7 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
   if (asked.kind === "lie-outside") return "We'll wait for the water, and the pilot will say when we're to weigh.";
   if (asked.kind === "bar-water" && asked.facts.weigh) return "We'll lie here, then, and leave it to the boats.";
   if (asked.kind === "set-to-leeward") return "We'll lie as we are, then.";
+  if (asked.kind === "doubtful-berth") return `I'll stand ${asked.facts.inshore ? "off" : "on"} with the lead going, then, and anchor her when it gives ${numberWords(Number(asked.facts.seek))} fathoms.`;
   if (asked.kind === "short-of-pool") return "We'll stand on for the pool, then.";
   if (asked.kind === "seats-offered" || asked.kind === "four-next") return "They'll stay aboard till you send them.";
   if (asked.kind === "boat-idle") return "She'll lie as she is, then.";
@@ -1356,7 +1357,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
   "let-go-here": "letting go the anchor here", "sail-at-anchor": "sail set at anchor",
-  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "dries-here": "the anchor let go where the tide will leave her", "lie-outside": "lying outside the sands", "set-to-leeward": "set to leeward of the entry", "row-her": "a move ordered with no sail set and the sweeps in", "line-first": "sail set close to the lee sand", "off-the-line": "the pilot's marks open", "near-entry": "the entry somewhere near", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
+  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "doubtful-berth": "the lead against the berth", "dries-here": "the anchor let go where the tide will leave her", "lie-outside": "lying outside the sands", "set-to-leeward": "set to leeward of the entry", "row-her": "a move ordered with no sail set and the sweeps in", "line-first": "sail set close to the lee sand", "off-the-line": "the pilot's marks open", "near-entry": "the entry somewhere near", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
   "shoal-water": "shoal water ahead", "course-again": "going back to what was ordered", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "stern-bank": "her stern and the bank", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
@@ -2013,6 +2014,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     }
     case "go-about":
       return end("We're at your mark to go about, sir.");
+    case "doubtful-berth":
+      return `Before I let go, sir: the lead gives ${f.got ? `${numberWords(Number(f.got))} fathoms` : "no bottom with the hand line"} here, and the chart ${numberWords(Number(f.chart))} with the tide, where I had her. She's not where I have her. Shall I anchor her here, or stand ${f.inshore ? "off" : "on"} by the lead and find out? (anchor here; or stand ${f.inshore ? "off" : "on"})`;
     case "dries-here":
       return `There are ${numberWords(Number(f.now))} fathoms here now, sir, and the ebb will take the most of it: she'd sit down at ${aboutTimeWords(Number(f.at))}. Shall I take her farther out, and anchor in ${numberWords(Number(f.out))} fathoms? (yes; or no, and I'll let go here)`;
     case "lie-outside":

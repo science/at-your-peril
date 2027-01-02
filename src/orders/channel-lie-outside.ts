@@ -18,6 +18,7 @@ import { BAR_FROM, barWater, channelStage, marksSeen, marksUntil, outsideTheBar 
 import { ENTRY, entryUnlaid, layOffEntry } from "./channel-entry.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind } from "./findings.ts";
+import { stillAgainst } from "./doubtful-berth.ts";
 import { draughtOf } from "./lighten.ts";
 import { orderedPlace, type LevelStep } from "./level-orders.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
@@ -130,7 +131,7 @@ export function lyingOutside(world: World): LevelStep | null {
   // He is not to be sent any closer in to look for it, as the landing's own reminder has it: there are the sands.
   // Once it is dark he asks for it himself, as he would of any ship (officers.ts).
   if (me.lights !== "darkened" && world.sky?.dark) return { aim: `Darken ship, and w${watch}`, same: "darken outside" };
-  return me.lights === "darkened" ? { aim: `W${watch}`, same: "watch outside", ...(late ? { remind: "No light yet from the shore, sir. By the master's reckoning we should see it from here when they show it. There's nothing to do but wait. (wait for the light)" } : {}) }
+  return me.lights === "darkened" ? { aim: `W${watch}`, same: "watch outside", ...(late ? { remind: stillAgainst(world) ? "No light yet from the shore, sir, and by the lead we're not where the master has her, so I can't say that it's to be seen from here. (wait for the light)" : "No light yet from the shore, sir. By the master's reckoning we should see it from here when they show it. There's nothing to do but wait. (wait for the light)" } : {}) }
     : { aim: `Darken ship, and w${watch}`, same: "darken outside", remind: "They'll show us their light when it's dark, sir, and the boats go in from here. Shall we darken ship, so that nobody else sees us? (darken ship)" };
 }
 

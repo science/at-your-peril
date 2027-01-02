@@ -51,6 +51,11 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   bring her up a cable further out, sir: she'd swing onto ground that dries at low water at this
   scope." The chart can be wrong, and the lead may find less. With no such water within five cables,
   he stands on her heading with the lead going until it gives the depth.
+- **The lead against the berth.** Brought to a berth by his reckoning, the master looks at the last cast before he lets go. If it is three
+  fathoms or more from what the chart gives there, she is not where he has her, and he says so once, with both depths, and holds on to the
+  anchor: "Shall I anchor her here, or stand on by the lead and find out?" `anchor here` (or the order given again) and he lets go. `stand on`
+  and he goes in with the lead going, and anchors her when it gives the water of the berth; in too little water already, he offers to stand
+  off instead. A deep-sea cast on its way down is waited for. `let go the anchor` where she lies is at your word, and he does not question it.
 - `anchor with a spring`: as above, with a spring led from the starboard quarter to the anchor, so
   that her broadside can be turned once she lies to it.
 - `anchor off the cove` (or `make for the cove, then anchor`, `anchor off the cove in twelve fathoms`): the master takes

@@ -30,6 +30,7 @@ import { streamAt } from "../coast/streams.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { withinWords } from "../core/words.ts";
+import { berthChecks } from "./doubtful-berth.ts";
 import { FATHOM, keepLead, LEAD_KN, LINE_FATHOMS, keepCast, PILOT_FM, type Cast } from "./lead.ts";
 
 export { keepCast, type Cast };
@@ -995,7 +996,7 @@ export function pilotageChecks(world: World): Seen[] {
   if (!world.coast || v.ship.aground) return [];
   const kept = v.pilotSeen;
   if (kept && world.t - kept.at < LOOK_EVERY) return kept.seen;
-  const seen = [shoalWater(world, v), shoalingFast(world, v), littleUnder(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v), leeShore(world, v), soundIn(world, v)].filter((s): s is Seen => s !== null && !knownGround(world, s.kind))
+  const seen = [shoalWater(world, v), shoalingFast(world, v), littleUnder(world, v), lessThanChart(world, v), notWhereReckoned(world, v), ...(v === world.ships[0] ? berthChecks(world) : []), losingWater(world, v), settingDown(world, v), leeShore(world, v), soundIn(world, v)].filter((s): s is Seen => s !== null && !knownGround(world, s.kind))
     .map((s) => (world.pilot && PILOTS_MATTERS.has(s.kind) ? { ...s, role: "pilot" as const } : s));
   v.pilotSeen = { at: world.t, seen };
   return seen;

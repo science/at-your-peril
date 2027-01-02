@@ -145,6 +145,7 @@ import { giveDiscretion } from "../orders/wounded.ts";
 import { orderRally } from "../orders/remedies.ts";
 import { asksToTurn } from "../orders/turn-first.ts";
 import { asksFartherOut, lieOutside } from "../orders/channel-lie-outside.ts";
+import { anchorsAnyway } from "../orders/doubtful-berth.ts";
 import { outsideTheBar, asksShortOfPool, channelStage, marksSeen, guideAway } from "../orders/channel.ts";
 import { tripsFor } from "../orders/trips.ts";
 import { gunsOverboard, riseOf, startWater, waterAboard } from "../orders/lighten.ts";
@@ -1699,6 +1700,8 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "repair") return repairDeckAnswer(world, order);
   if (order.kind === "wreck") return [wreckAnswer(world, order.how)];
   if (order.kind === "tow") return [towAnswer(world, order.what === "take" ? order.vessel : null)];
+  // The lead against the berth, and the order given again: he has warned, and obeys (doubtful-berth.ts).
+  if (order.kind === "anchor" && (order.what === "let-go" || order.what === "come-to") && anchorsAnyway(world)) { closeInquiry(world); return ["Master: Aye aye, sir. I'll let go here."]; }
   if (order.kind === "anchor" && order.outside) {
     closeInquiry(world);
     const told = world.channel?.outside === "lies", { master, lieutenant } = lieOutsideWords(world, lieOutside(world), told);

@@ -346,6 +346,8 @@ export const FINDINGS = {
   "short-of-pool": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // Outside the bar (channel-lie-outside.ts): the master, the anchor ordered down where the ebb would leave her; the first lieutenant, whether the captain means to do it from there.
   "dries-here": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
+  // About to let go where his reckoning has the berth, and the lead gives other water (doubtful-berth.ts). Once.
+  "doubtful-berth": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   "lie-outside": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   // The master's (T267; channel-set.ts): lying off the entry, she is set to leeward of it. Once, and once more when she can no longer fetch it; and that it is too late.
   "set-to-leeward": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true, presses: true },

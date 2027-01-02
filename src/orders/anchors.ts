@@ -42,6 +42,7 @@ import { wayOut } from "./channel.ts";
 import { outsideTheBar } from "./channel.ts";
 import { berthDepth, nearEnough } from "./channel-lie-outside.ts";
 import { ENTRY } from "./channel-entry.ts";
+import { soughtHere, waitsToLetGo, type Against } from "./doubtful-berth.ts";
 
 /** Gravity (m/s²). */
 const G = 9.80665;
@@ -888,6 +889,13 @@ export interface ComingTo {
   side?: number;
   /** The anchor has bitten since it was let go. */
   bitten?: boolean;
+  /** What the lead has against the place that she is brought to; that he has asked; and that the captain would have it let go there (doubtful-berth.ts). */
+  against?: Against;
+  asked?: true;
+  anyway?: true;
+  /** Her course as she came to it (deg), and the water that the chart gives there (fathoms). */
+  course?: number;
+  sought?: number;
   /** Hove to with way still on, how long (s); and whether he has laid her yards aback to take it off (T141). */
   wayOn?: number;
   aback?: boolean;
@@ -1043,6 +1051,8 @@ export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: An
   v.comingTo = o.depth === undefined
     ? { anchor: named.id, phase: "rounding-to" }
     : { anchor: named.id, depth: o.depth, phase: "standing-on", side: Math.sign(here - o.depth) || 1 };
+  v.comingTo.course = world.channel && v === ours(world) && outsideTheBar(world) ? world.channel.line : Math.round(v.ship.heading);
+  if (v === ours(world) && world.coast) v.comingTo.sought = soughtHere(world);
   const set = presetSet(v.ship, v.cls), easy = easySail(v.cls);
   if (set !== easy && set !== "bare poles" && !(v.comingTo.phase === "rounding-to" && comesUp(world, v))) issueOrder(world, { kind: "make-sail", preset: easy, own: true }, v);
   // A depth asked: he chooses the berth by his chart, its swing clear (berthFor), and takes her there; with none in
@@ -1136,6 +1146,7 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
     if (Math.abs(v.ship.u) > WAY_OFF) return [];
     // The cable still being bent: she lies hove to until the anchor is cock-billed.
     if (!a.bent || a.work?.kind === "bend") return [];
+    if (waitsToLetGo(world, v, c)) return [];
     const depth = Math.max(0, depthAt(world, hawseOf(v)));
     // The scope by the breeze, not by the gust or lull of the moment he lets go (T141: in a 24-knot breeze a lull under
     // 21 at that moment gave the common scope).

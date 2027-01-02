@@ -95,6 +95,7 @@ import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, levelStep, makingFor, mustAnswer, noteCaptain, orderedPlace, proposedOrders, refuseProposed, saidOrders, stepForNext, tellStep, toldStep } from "../orders/level-orders.ts";
 import { marksSeen, channelStage, tooEarly, guideAway, chartOnDeck } from "../orders/channel.ts";
+import { answeredBerth } from "../orders/doubtful-berth.ts";
 import { answeredOutside, goesIn } from "../orders/channel-lie-outside.ts";
 import { ENTRY } from "../orders/channel-entry.ts";
 import { stillProposed } from "../orders/level-orders.ts";
@@ -1920,6 +1921,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const asked = world.officers.inquiry;
   const specs = answerQuestion(world, answer);
   if (asked) answeredOutside(world, asked, answer === "yes");
+  if (asked) answeredBerth(world, asked, answer);
   resume(s.clock);
   // The officer who asked answers, and carries out what he proposed.
   // The helm and the sails are the master's, though it was the pilot who asked: "Make for the entry, aye aye, sir. I have the helm" was the smuggler's (a newcomer's play, 2026-12-28).
@@ -2144,6 +2146,13 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
     say: ["risk it", "come back tomorrow"],
     yes: /^(?!.*(?:\btomorrow\b|\banother night\b|\bnot\b|n't\b|\bnever\b|\bno\b))(?:yes |aye |very well )?(?:(?:we|we'?ll|we will|i'?ll|i will|let'?s|we must|we'?ll have to) )?(?:risk|chance) (?:it|her|them|the (?:boat|cutter|surf))(?: tonight| all the same| anyway| then)?$|^(?:yes |aye )?(?:send|take) (?:her|them|the (?:boat|cutter|passengers))(?: in(?: tonight| anyway| all the same)?| anyway| all the same)$|^(?:yes |aye )?(?:we'?ll go|go|it must be) tonight$/,
     no: /^(?!(?:what|when|how|where|why|who|will|would|is|are|can|could|call|wait until)\b)(?:.*\b(?:tomorrow|another night|next night|not tonight|too (?:rough|dangerous|risky|great a risk|much (?:surf|sea|swell|risk)))\b.*|.*\b(?:not|never|no|don'?t|won'?t|can'?t|cannot|shan'?t|mustn'?t) (?:to |take |worth )?(?:the )?(?:risk|chance|risking)\b.*|(?:we'?ll |we will )?stand (?:off|out)(?: to sea)?(?: for tonight)?|(?:we'?ll )?(?:come|go) back(?: again)?|(?:we'?ll )?wait(?: a (?:day|night))?)$/,
+    when: () => true,
+  },
+  // The lead against the berth (doubtful-berth.ts): let go here, or go on by the lead.
+  "doubtful-berth": {
+    say: ["anchor here", "stand on"],
+    yes: /^(?:yes )?(?:(?:anchor|let go|bring her to|let her lie)(?: (?:here|her here|the anchor|the anchor here|an anchor here|where we are|all the same|anyway))*)$/,
+    no: /^(?:no )?(?:(?:stand|go|keep|carry|sail) (?:on|off|in)(?: .*)?|find out(?: .*)?)$/,
     when: () => true,
   },
   // Anchored outside the pilot's sands (channel-lie-outside.ts): to do it from there, or only till there is water on the bar.
