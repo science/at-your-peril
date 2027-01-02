@@ -68,6 +68,8 @@ export class Stage {
     if (more !== more0) l.classList.toggle("more", more);
     if (more) { l.tabIndex = 0; if (foot || !more0) l.scrollTop = l.scrollHeight; } else l.removeAttribute("tabindex");
   }
+  /** Whether what is told goes on by itself. */
+  get playing(): boolean { return this.plays; }
   hurry(): void { this.skip?.(); }
   wait(s: number): Promise<void> { return quick ? Promise.resolve() : new Promise((go) => { const done = () => { clearTimeout(t); this.skip = null; go(); }, t = setTimeout(done, s * 1000); this.skip = done; }); }
   /** How long a line is given to be read (s). */

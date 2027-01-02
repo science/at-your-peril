@@ -30,3 +30,19 @@ body.scene.talking #answers #choices { border: 0; padding: 0; }
 body.quick * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #lines p, #choices button { animation: none; } }
 body:is(.scene, .letter) #room { position: fixed; inset: 0; }
+/* A council held on the chart (bay.ts): the sheet in the painting's place, with the same column of words beside it, which no longer lies over a picture. */
+/* The paintings are drawn on a canvas that lies over the room, and the chart lies over that. */
+body.has-chart #room { z-index: 1; } body.has-chart :is(#words, #tools, #card) { z-index: 2; }
+#bay { cursor: default; position: absolute; left: 0; top: 0; bottom: 0; right: calc(min(29rem, 38vw) - 2.6rem); background: #15100b; opacity: 0; visibility: hidden; transition: opacity .8s, visibility 0s .8s; }
+body.charted #bay { opacity: 1; visibility: visible; transition: opacity .8s; }
+#bay canvas { position: absolute; left: 14px; top: 14px; width: calc(100% - 28px); height: calc(100% - 28px); }
+#bay .sheet { box-shadow: 0 4px 20px #000; } #bay .over { pointer-events: none; }
+body.charted.talking.scene #words { background: linear-gradient(90deg, transparent 2.1rem, #15100b 2.7rem); }
+#bay .face { position: absolute; pointer-events: none; }
+#bay .face > * { position: absolute; inset: 0; transition: opacity .35s; } #bay .face > :is(.gone, .come) { opacity: 0; }
+/* For the time being a man is cut out of his painting, and set in an oval, as a miniature is. */
+#bay .oil { overflow: hidden; clip-path: ellipse(46% 48% at 50% 50%); } #bay .oil img { position: absolute; max-width: none; }
+#bay .oil::after { content: ""; position: absolute; inset: 2% 4%; border: 1.5px solid #5f4c2f; border-radius: 50%; }
+#bay .sketch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+#bay .notes-slip { position: absolute; z-index: 1; width: max-content; max-width: 19rem; max-height: calc(100% - 32px); overflow: auto; padding: .7rem 1rem .8rem; background: #f4ead0; color: #2b2118; border: 1px solid #a8946a; box-shadow: 2px 4px 14px rgba(20, 10, 0, .5); font-size: .82em; line-height: 1.34; pointer-events: none; }
+#bay .notes-slip :is(h3, h4, p) { margin: 0; font-weight: normal; } #bay .notes-slip h3 { font-size: 1.2em; } #bay .notes-slip h4 { font-style: italic; color: #6d5a3a; margin-top: .45rem; } #bay .notes-slip b { font-weight: normal; font-style: italic; }

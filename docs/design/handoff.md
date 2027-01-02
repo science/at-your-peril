@@ -16,6 +16,17 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## The council held on the chart, and the rose (T321, 2027-01-01)
+
+`the-council.md`, "On the chart". The breakfast council is told over the chart of the bay and not over paintings of each man.
+
+- **A line carries what the page needs:** `on` (a district and a spot), `by` (who says it) and `jots` (the notes that it leaves), in `src/exercise/lightbox.ts`. In `council-words.ts` a new line that is spoken takes its speaker from `seen(name, mood)`; give it `on` if it is about a place. A note is made beside the line that says it, or it will appear with the wrong one.
+- **`briefOf` (`council-brief.ts`)** gives the few words of a note on the sheet, 32 letters at most. A new kind of note that has a place needs a line there; `test/exercise/council-on-chart.test.ts` fails without it.
+- **The page:** `tools/scene/src/lightbox/bay.ts` draws the notes and the glass on a canvas over the sheet, and keeps a larger drawing of the sheet to be seen through the glass. `on-chart.ts` holds what can be tested with no browser. `Sheet.sitting` is what puts week.html's sheet into the council's order: the corner for the face, the rose below, room for the notes.
+- **The paintings are on a canvas over `#room`.** `body.has-chart` lifts the room over it, and `album.aside` hides it while the chart is up.
+- **`scene.bay.state`** in the page tells a test where the glass is, who is in the corner and what is pencilled.
+- **The rose:** `tools/deck/src/rose.ts`, for the paper charts in the paintings, the chart below and on deck, the chart book and the week's sheet. `Rose` keeps it drawn. Under 100 pixels of the screen the finest lines are left out and the ornament is lighter, so that the wind's arrow and her head are read first.
+
 ## The captain goes aloft (T312, 2027-01-01)
 
 `the-captain-aloft.md`. His third place, `aloft`, in `src/orders/cabin.ts` (`climbSeconds`, `seesOut`, `postOf`, `upTheShrouds`); when he may not go, and the hail to come down, in `src/orders/captain-aloft.ts`; what is said, in `src/present/aloft-words.ts`.

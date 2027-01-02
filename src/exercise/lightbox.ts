@@ -4,6 +4,8 @@
  * career. A new scene is a new book (src/exercise/books) and its paintings. Pure: the page draws `frameOf` (tools/scene/src/lightbox), and `faultsOf` reads a book through
  * by every way there is, for its test (test/exercise/books.test.ts).
  */
+import type { CouncilNote, Noting } from "./council-notes.ts";
+import type { WeekChart } from "./week-chart.ts";
 import type { Background, Career, Role, Service } from "./career.ts";
 import { accountsTo, happened, tell, type CareerEvent, type How } from "./career-log.ts";
 import type { MissionId, Outcome, SceneId } from "./missions.ts";
@@ -13,11 +15,17 @@ import { aboutTimeWords } from "../core/clock.ts";
 
 /** Whether something is so just now: a count within bounds, or a fact of how the scene was come to. */
 export type When = { count: string; least?: number; most?: number } | { fact: string; is: string | readonly string[] } | { all: readonly When[] } | { any: readonly When[] } | { not: When };
+/** Where on the chart a line is about: a place of the week (week-bay.ts, a district), and if it names one, the very spot (coast/places.ts; or "cove"). */
+export interface Whereabouts { place?: string; spot?: string }
+/** What is to be pencilled on the chart once a line has been heard: a note (council-notes.ts), by the man who said it. */
+export type Jot = Omit<Noting, "from">;
 /** Told or said. In its words {captain} and the other names stand for who they are. `shows`: a painting, or the paintings to choose from, or a mood from the gallery. */
 export interface Line {
   words: string; shows?: string | readonly string[]; when?: When;
   /** The painting that is up is gone over to this place in it, 0 to 1 across and down and so near, in so many seconds. */
   toward?: { x: number; y: number; z: number; seconds: number };
+  /** In a scene that is held on the chart (`Book.chart`): where it is about, who says it, and the notes that it leaves (docs/design/the-council.md, "On the chart"). */
+  on?: Whereabouts; by?: string; jots?: readonly Jot[];
 }
 /**
  * What the career must hold for a scene to be come to in one way: how a mission came out; how he was born; that somebody has been given an account of a kind of event
@@ -40,7 +48,7 @@ export interface Act {
 /** By saying it he gives whom the scene is with an account of every event of these kinds that he had left out to him, or denied. */
 export interface Accounts { of: readonly string[]; how: How }
 /** Something the captain may say, or, in round brackets, do. `told`: how what he did is told afterwards. */
-export interface Saying { act: string; words: string; told?: string; when?: When }
+export interface Saying { act: string; words: string; told?: string; when?: When; /** Where on the chart it is about. */ on?: Whereabouts }
 /** Something he may be taken to mean when he speaks for himself: what it does, how it is described to whoever reads him, and how sure that must be before it is done (own-words.ts, `barOf`, if it is not said). */
 export interface Meaning {
   act: string; meant: string; when?: When; sure?: number;
@@ -73,6 +81,8 @@ export interface Moment {
 export interface Count { from: number | readonly { is: number; when?: When }[]; least?: number; most?: number }
 export interface Book {
   id: string; title: string; place: string;
+  /** The chart that it is held over, if it is: this morning's, and what has been noted on it before (docs/design/the-council.md, "On the chart"). */
+  chart?: { week: WeekChart; notes: readonly CouncilNote[] };
   /** The button that begins it, and the one that ends it. */
   enter: string; /** What the button says at the end: where he goes from here, the first whose condition holds. */ leave: string | readonly { words: string; when?: When }[];
   /** The painting it opens on, and the moods: for each, the paintings that will do, the likeliest first. */
@@ -206,21 +216,21 @@ export function paintingsAt(book: Book, at: string): string[] {
 }
 
 /** What is drawn. `shows` is always a list, the likeliest first: the page takes one that has not lately been up. */
-export interface Drawn { words: string; shows?: readonly string[]; toward?: Line["toward"] }
+export interface Drawn extends Pick<Line, "toward" | "on" | "by" | "jots"> { words: string; shows?: readonly string[] }
 export interface PlayFrame {
   title: string; place: string; at: string;
   /** The answer to what was said last, if there was one; then what is told and said in this moment. */
   answer?: Drawn; lines: Drawn[]; shows: readonly string[];
-  says: { words: string; told?: string }[]; end?: string; leave: string;
+  says: { /** What it is, in a scene that is held on the chart. */ act?: string; words: string; told?: string; on?: Whereabouts }[]; end?: string; leave: string;
   /** He may say his own words here, if there is anybody to read them. */
   own?: true;
   goals: { id: string; words: string; won: boolean }[];
 }
 export function frameOf(p: Play): PlayFrame {
   const { book } = p, m = book.moments[p.at]!, all = (s: string | readonly string[]): readonly string[] => (typeof s === "string" ? book.gallery[s] ?? [s] : s);
-  const drawn = (l: Line): Drawn => ({ words: fill(p, l.words), ...(l.shows ? { shows: all(l.shows) } : {}), ...(l.toward ? { toward: l.toward } : {}) }), told = (ls: readonly Line[]) => ls.filter((l) => holds(p, l.when)).map(drawn);
+  const drawn = (l: Line): Drawn => ({ words: fill(p, l.words), ...(l.shows ? { shows: all(l.shows) } : {}), ...(l.toward ? { toward: l.toward } : {}), ...(l.on ? { on: l.on } : {}), ...(l.by ? { by: l.by } : {}), ...(l.jots ? { jots: l.jots } : {}) }), told = (ls: readonly Line[]) => ls.filter((l) => holds(p, l.when)).map(drawn);
   return { title: book.title, place: fill(p, book.place), at: p.at, ...(p.answer ? { answer: drawn(p.answer) } : {}), lines: p.waits ? [] : [...(p.cut ? told(book.cut!.lines) : []), ...told(m.lines), ...(p.end ? told(book.ends.find((e) => e.id === p.end)!.lines) : [])],
-    shows: all(m.shows), says: sayingsOf(p).map(({ words, told: t }) => ({ words, ...(t ? { told: t } : {}) })), ...(p.end ? { end: p.end } : ownOf(p) ? { own: true as const } : {}), leave: typeof book.leave === "string" ? book.leave : book.leave.find((l) => holds(p, l.when))!.words, goals: goalsOf(p) };
+    shows: all(m.shows), says: sayingsOf(p).map(({ act, words, told: t, on }) => ({ ...(book.chart ? { act } : {}), words, ...(t ? { told: t } : {}), ...(on ? { on } : {}) })), ...(p.end ? { end: p.end } : ownOf(p) ? { own: true as const } : {}), leave: typeof book.leave === "string" ? book.leave : book.leave.find((l) => holds(p, l.when))!.words, goals: goalsOf(p) };
 }
 const plainly = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 /** A choice said in the very words printed for it is that choice, and nobody is asked to read it (a playtest, 2026-12-26). */

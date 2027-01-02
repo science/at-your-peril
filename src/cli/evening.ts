@@ -26,6 +26,8 @@ import { bookNamed } from "../exercise/council-trials.ts";
 import { newCareer } from "../exercise/career.ts";
 import { begin, frameOf, play, type Said } from "../exercise/lightbox.ts";
 import { LONGEST as SAID_MOST, readIn } from "../exercise/own-words.ts";
+import { loadCoast } from "./coast-file.ts";
+import { chartCoastOf } from "../present/chart-coast.ts";
 import { innRoom, letterRoom } from "./rooms.ts";
 import { letterFrom, openTalk, step, type TalkAt } from "./talk.ts";
 import { sendFile } from "./scene-server.ts";
@@ -83,7 +85,7 @@ async function readAlone(body: string, ask: Ask): Promise<{ code: number; body: 
 /** The page and its evenings and talks. Each page opened has its own, and its lines are taken one after another. `ask`: who reads what he writes and says himself. */
 export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null): Server {
   const open = new Map<string, Promise<Open>>();
-  let next = 1;
+  let next = 1, coast: string | undefined;
   const reply = async (id: string) => { const { frame, text } = await open.get(id)!; return JSON.stringify({ id, frame, text, live: !!ask }); };
   return createServer((req, res) => {
     const url = new URL(`http://localhost${(req.url ?? "/").replace(/^\/*/, "/")}`);
@@ -113,6 +115,8 @@ export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null
       });
       return;
     }
+    // The council is held on the chart of the bay, which needs its coast.
+    if (url.pathname === "/week/coast") return send(200, "application/json", (coast ??= JSON.stringify(chartCoastOf(loadCoast()))));
     sendFile(res, root, url.pathname);
   });
 }

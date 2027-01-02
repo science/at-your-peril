@@ -5,15 +5,16 @@
 import { describe, expect, it } from "vitest";
 import { weekOpen, openWeek, weekLine } from "../../src/cli/week-flow.ts";
 import type { District } from "../../src/exercise/week-bay.ts";
+import { Rose } from "../../tools/deck/src/rose.ts";
 import { Sheet } from "../../tools/scene/src/week/sheet.ts";
 
 type Heard = Record<string, (e: { clientX: number; clientY: number }) => void>;
 /** A canvas of this size that draws nothing, and measures words as the page's type does, near enough. */
 function sheet(w: number, h: number): { s: Sheet; heard: Heard; written: string[] } {
   const heard: Heard = {}, written: string[] = [], state: Record<string, unknown> = { font: "13px" };
-  const g = new Proxy(state, { get: (t, k) => (k === "measureText" ? (x: string) => ({ width: x.length * Number(/(\d+)px/.exec(String(t.font))![1]) * (/bold/.test(String(t.font)) ? 0.62 : 0.45) }) : k === "fillText" ? (x: string) => void written.push(x) : k in t ? t[k as string] : () => undefined), set: (t, k, v) => { t[k as string] = v; return true; } });
+  const g = new Proxy(state, { get: (t, k) => (k === "measureText" ? (x: string) => ({ width: x.length * Number(/(\d+)px/.exec(String(t.font))![1]) * (/bold/.test(String(t.font)) ? 0.62 : 0.45) }) : k === "fillText" ? (x: string) => void written.push(x) : k === "getTransform" ? () => ({ a: 1 }) : k in t ? t[k as string] : () => undefined), set: (t, k, v) => { t[k as string] = v; return true; } });
   const canvas = { clientWidth: w, clientHeight: h, width: 0, height: 0, style: {}, getContext: () => g, getBoundingClientRect: () => ({ left: 0, top: 0 }), addEventListener: (k: string, f: Heard[string]) => { heard[k] = f; } };
-  return { s: new Sheet(canvas as unknown as HTMLCanvasElement, () => undefined), heard, written };
+  return { s: new Sheet(canvas as unknown as HTMLCanvasElement, () => undefined, new Rose(() => canvas as unknown as HTMLCanvasElement)), heard, written };
 }
 const PLACES = ["brehat", "saint-quay", "saint-brieuc", "erquy", "frehel", "saint-cast"] as const;
 /** The chart with her lying there, some way into the week, and with or without a plan. */
@@ -33,6 +34,22 @@ describe("the names on the sheet of the bay", () => {
         const dx = Math.max(l!.box.x0 - n.px, n.px - l!.box.x1, 0), dy = Math.max(l!.box.y0 - n.py, n.py - l!.box.y1, 0); expect(Math.hypot(dx, dy), `${where}: ${p.name} from its number`).toBeLessThan(32);
       }
       s.labels.forEach((a, i) => s.labels.slice(i + 1).forEach((b) => expect(a.box.x0 < b.box.x1 && b.box.x0 < a.box.x1 && a.box.y0 < b.box.y1 && b.box.y0 < a.box.y1, `${where}: ${a.words} over ${b.words}`).toBe(false)));
+    }
+  });
+
+  const SPOKEN: readonly string[] = ["saint-quay", "brehat", "saint-cast"], NEAR = 150;
+  for (const [size, w, h] of [["1280 by 720", 814, 692], ["1920 by 1080", 1279, 1052]] as const) it(`with the officers sitting over it, in a window of ${size}: room for the notes of each place, and nothing over them, or under the face or the rose`, () => {
+    for (const station of ["offing", ...PLACES] as const) {
+      const now = at(station, false), { s } = sheet(w, h); s.sitting = { asks: new Set(PLACES), lit: new Set(), noted: [] }; s.show(now.chart, null); expect(s.blocks).toEqual({});
+      // Spoken of one after another: the first three have their notes near, and nothing that has been written moves for what is written after it.
+      const order = [...PLACES].sort((a, b) => Number(SPOKEN.includes(b)) - Number(SPOKEN.includes(a))); order.forEach((id, i) => {
+        const was = structuredClone(s.blocks); s.sitting = { ...s.sitting!, noted: order.slice(0, i + 1) }; s.show(now.chart, null); expect(Object.keys(s.blocks).sort(), station).toEqual(order.slice(0, i + 1).sort()); if (i < 3) expect(s.blocks, `${station}, ${id}`).toMatchObject(was); // (and the others move only if there is no room else)
+        const b = s.blocks[id]!, n = s.geometry!.numbers[id]!, far = Math.hypot(Math.max(b.x0 - n.px, 0, n.px - b.x1), Math.max(b.y0 - n.py, 0, n.py - b.y1)); if (i < 3) expect(far, `${station}: ${id}`).toBeLessThan(NEAR);
+      });
+      const kept = Object.entries(s.blocks); expect(kept.map(([id]) => id).sort(), station).toEqual([...PLACES].sort());
+      const all = [...s.labels.map((l) => ({ what: l.words, box: l.box })), ...kept.map(([id, box]) => ({ what: `the notes of ${id}`, box })), { what: "the face", box: s.face! }, { what: "the rose", box: s.roseAt! }];
+      all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(a.box.x0 < b.box.x1 && b.box.x0 < a.box.x1 && a.box.y0 < b.box.y1 && b.box.y0 < a.box.y1, `${station}: ${a.what} over ${b.what}`).toBe(false)));
+      for (const p of now.chart.places) expect(s.labels.some((l) => l.words.startsWith(p.name.toUpperCase())), `${station}: ${p.name}`).toBe(true);
     }
   });
 

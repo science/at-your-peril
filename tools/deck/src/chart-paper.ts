@@ -122,21 +122,6 @@ export function drawCross(g: CanvasRenderingContext2D, s: { px: number; py: numb
   g.restore();
 }
 
-/** A plain compass rose of 32 points, north marked. */
-export function drawRose(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
-  g.save();
-  g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = 1;
-  g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.stroke();
-  for (let i = 0; i < 32; i++) {
-    const a = (i * Math.PI) / 16, k = i % 8 === 0 ? 0.55 : i % 4 === 0 ? 0.75 : 0.88;
-    g.beginPath(); g.moveTo(x + Math.sin(a) * r * k, y - Math.cos(a) * r * k); g.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); g.stroke();
-  }
-  g.beginPath(); g.moveTo(x, y - r * 0.95); g.lineTo(x + 6, y); g.lineTo(x - 6, y); g.closePath(); g.fill();
-  g.font = `bold 12px ${SERIF}`; g.textAlign = "center";
-  g.fillText("N", x, y - r - 5);
-  g.restore();
-}
-
 /**
  * The wind by the rose (the user's UAT, 2026-12-17), as the cabin knows it: as last seen on deck, in
  * pencil, an arrow flying in from the point it blew from, and under the rose its point, knots and

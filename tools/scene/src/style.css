@@ -35,6 +35,8 @@ body.writing #on { align-self: flex-start; padding-left: 0; }
 #plain pre { font: clamp(18px, 10px + .7vw, 30px)/1.5 Fell, Georgia, serif; white-space: pre-wrap; max-width: 46rem; margin: 0 auto; }
 #card { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; background: #050302; transition: opacity 1.4s; }
 #card.gone { opacity: 0; pointer-events: none; }
+/* Once he has gone in, nothing of it takes a click: the button that he went in by stood in the middle of the page still. */
+#card.gone :is(button, a) { pointer-events: none; }
 #card h1 { font-weight: normal; font-size: 2.7rem; margin: 0; letter-spacing: .02em; }
 #card p { margin: 0 0 2.2rem; font-style: italic; color: #b7a37f; }
 #card #notice { max-width: 36rem; margin: 2.4rem 1.5rem 0; font-style: normal; font-size: .95em; line-height: 1.45; text-align: center; min-height: 3em; color: #d8c8a6; }

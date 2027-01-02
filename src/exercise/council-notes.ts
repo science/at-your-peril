@@ -100,7 +100,7 @@ export interface SaidOf { by: string; words: string; when?: string }
 export interface NoteGroup { title: string; said: SaidOf[] }
 /** The notes as they stand now: those of each place, in groups, and those that belong to no one place. */
 export interface Notes { general: SaidOf[]; places: Partial<Record<DistrictId, NoteGroup[]>> }
-const TITLES: Readonly<Record<Bears, string>> = { there: "What is there", landing: "The landing and the hours", for: "For it", against: "Against it" };
+export const TITLES: Readonly<Record<Bears, string>> = { there: "What is there", landing: "The landing and the hours", for: "For it", against: "Against it" };
 
 /** Whether a thing that was told him is still worth reading: not the hours from where she no longer is, nor what was to be done about a battery that is gone, nor what might lie in a harbour that has been looked into since. */
 function holds(week: Week, n: CouncilNote): boolean {
@@ -110,6 +110,9 @@ function holds(week: Week, n: CouncilNote): boolean {
   return !harbour || !week.log.some((l) => l.choice.kind === "look" && l.choice.harbour === harbour && l.outcome === "looked");
 }
 const spoken = (week: Week, n: CouncilNote): string | undefined => { const on = dateOf({ day: n.day, at: n.hour }); return on === today(week) ? undefined : dayName(on, false, week.first).split(" ")[0]!; };
+
+/** What is pencilled on the chart already as the officers sit down to it: each note that belongs to a place and still holds. */
+export const onTheSheet = (week: Week): CouncilNote[] => (week.council?.notes ?? []).filter((n) => n.at && holds(week, n)).map((n) => structuredClone(n));
 
 /** What he was told at every council of the week, and by whom, as it stands this morning; and before it at each place what was found by looking at the landing there (week-look.ts; T311). */
 export function notesOf(week: Week): Notes {

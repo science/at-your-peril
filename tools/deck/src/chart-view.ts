@@ -23,7 +23,8 @@ import { clockWithSeconds } from "../../../src/core/clock.ts";
 import type { ByAccount } from "../../../src/present/by-account.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
-import { drawCoast, drawCross, drawTitle, CHARCOAL, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, RECKONED, SERIF, TRACK } from "./chart-paper.ts";
+import { drawCoast, drawCross, drawTitle, CHARCOAL, drawGrid, drawRoseWind, drawScale, INK, PAPER, PENCIL, RECKONED, SERIF, TRACK } from "./chart-paper.ts";
+import { Rose, roseOnPage, STAR } from "./rose.ts";
 import { pagesFor, turned, wideOf, type PageId } from "./chart-book.ts";
 import { drawIndex, type IndexCard } from "./chart-index.ts";
 import { drawNames, drawWide } from "./wide-names.ts";
@@ -73,8 +74,6 @@ const spoken = (name: string) => (name.length === 1 ? `waypoint ${name}` : name)
 /** The sheet's own measure is the nautical mile (m). */
 const METRES = 1852;
 /** A wide sheet is drawn no smaller than this (px to the mile), and carries the level's own places and soundings once it is brought as near as this. */
-/** What the rose and the words under it take at the right (px): a wide sheet is fitted clear of them. */
-const ROSE_WIDTH = 130;
 const WIDE_LEAST = 1.5, WIDE_NEAR = 30;
 
 export class ChartPage {
@@ -196,6 +195,7 @@ export class ChartPage {
   private panelKey = "";
   /** The line or mark under the pointer ("pencil:3", "leg:1"), lit under every tool; null when none is within reach. */
   private hover: string | null = null;
+  private readonly rose = new Rose();
   private ownAt: { px: number; py: number; at: LatLon; when: string } | null = null;
   private printedAt: { px: number; py: number; name: string; at: LatLon; far?: true }[] = [];
   /** A crossing under the pointer where a click would put a waypoint, and nothing is yet. */
@@ -822,7 +822,7 @@ export class ChartPage {
       g.fillText("The chart is blank.", w / 2, h / 2);
       return;
     }
-    const v = (this.view ??= fit(sheet, w, h, SHEET_PAD, this.left, wide ? ROSE_WIDTH : 0));
+    const v = (this.view ??= fit(sheet, w, h, SHEET_PAD, this.left, wide ? w - roseOnPage(w).x + roseOnPage(w).r + 2 : 0));
     const at = (p: LatLon) => toScreen(v, w, h, local(sheet, p));
     drawGrid(g, sheet, wide ? { ...v, pxPerMile: v.pxPerMile * 0.66 } : v, h, at, this.coast?.graticule ?? { dLat: 0, dLon: 0 });
     // On a wide sheet the places of the level would lie in a heap: they are on it once it is brought near.
@@ -869,10 +869,11 @@ export class ChartPage {
     this.offerCrossing(g);
     this.placeNaming();
     g.restore();
-    drawRose(g, w - 80, 150, 48);
-    drawRoseWind(g, w - 80, 150, 48, chart.wind ?? null);
-    drawRoseHead(g, w - 80, 150, 48, chart.heading);
-    if (!this.hooks.home) drawRosePanel(g, rosePanel(chart), w - 12, 150 + 48 + 18);
+    const rose = roseOnPage(w);
+    this.rose.draw(g, rose.x, rose.y, rose.r);
+    drawRoseWind(g, rose.x, rose.y, rose.r * STAR, chart.wind ?? null);
+    drawRoseHead(g, rose.x, rose.y, rose.r, chart.heading);
+    if (!this.hooks.home) drawRosePanel(g, rosePanel(chart), w - 12, rose.y + rose.r + 18);
     drawScale(g, v.pxPerMile, 20, h - 74);
     if (chart.night && !wide) drawNightWords(g, chart, chart.night, sheet, h);
     // Where things were drawn, for the pointer.
@@ -1339,7 +1340,7 @@ function drawHover(g: CanvasRenderingContext2D, t: Target): void {
 /** Her head by the tell-tale compass (T153): an ink arrow from the rose's centre, north up. */
 function drawRoseHead(g: CanvasRenderingContext2D, x: number, y: number, r: number, heading: number | undefined): void {
   if (heading === undefined) return;
-  const a = (heading * Math.PI) / 180, dx = Math.sin(a), dy = -Math.cos(a), len = r * 0.8, hx = x + dx * len, hy = y + dy * len;
+  const a = (heading * Math.PI) / 180, dx = Math.sin(a), dy = -Math.cos(a), len = r * 0.86 - 9, hx = x + dx * len, hy = y + dy * len;
   g.save();
   g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = 3;
   g.beginPath(); g.moveTo(x, y); g.lineTo(hx, hy); g.stroke();

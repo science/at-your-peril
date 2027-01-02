@@ -47,6 +47,13 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - **The hours of a plan in the week are rubbed out once she has moved.** The notes of T309 kept them, marked as old.
 - **The passage to Jersey with nobody brought off:** the moment on the empty lower deck is cut (`straw` in `src/exercise/books/hurt.ts`).
 
+### T321. The council held on the chart (the user, 2027-01-01) *Built 2027-01-01, and seen by the user: "All good with the imagery, and maps/tools/rose." The sketches on their scraps are next.*
+
+- The user: "instead of just portraits centered, we'd see on the chart what each person talks about. I think penciling in key info as it's shared is great. And finding a way to highlight each area - maybe laying a brass ring around it or something".
+- **Built:** the breakfast council on the chart of the bay, with a brass reading glass, the speaker's face in the corner, each thing said pencilled when it has been heard, and a place pressed to ask about it (`the-council.md`, "On the chart"). The words of the council did not change.
+- **With it, the rose:** "the compass rose on all these charts could be made to look more period". One engraved rose is on every chart now.
+- **Left:** the speaker sketched in pencil and watercolour on a torn scrap of paper laid on the chart, in the place of the oils (the user: "maybe a torn sheet of parchment laid over the map on which the officer's sketch is placed"); all of them at once, when the whole set is approved. The other councils (the cutting-out, the batteries, Erquy) held on the chart in the same way.
+
 ### T314. The chart book (the user, 2026-12-31) *A plan first.*
 
 - The user: "we're going to need a map that's used for navigation that covers Jersey and Plymouth, so the choice can be seen on a map. This navigation map is needed (not just tactical maps, but now we need longer range maps in the chart room and a way to switch between them (index page, page forward/backward, like a chartbook?)". And: "we need a map big enough to do analyses of each trip and tools to make the comparison."

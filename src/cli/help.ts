@@ -1606,9 +1606,9 @@ wind that blows now. The page shows it all, with wider charts too (help chart-bo
   council                   the officers, in the forenoon: mr ashby's plan, my own plan show each
   notes, notes brehat       what they told you, all or of one place;   go   carry it out
 On the page: 1 to 6 open a place, letters lay a thing off, Backspace rubs out, Enter carries it out.
-What does not fit is said beside the leg. By daylight a landing party is seen from the first boat,
-and you are warned twice. So you are of men sent in again before they have slept for twelve hours,
-and of a battery tried again that has beaten you off: both go badly.
+At the council press a place to ask of it. What does not fit is said beside the leg. By daylight a
+landing party is seen from the first boat: you are warned twice. So you are of men sent in again
+before twelve hours' sleep, and of a battery tried again that beat you off: both go badly.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast

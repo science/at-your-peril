@@ -14,6 +14,17 @@ settled questions.
 - **The suite on staging runs its quick tests first, and stops if one fails.** In two days 22 of 65 rounds ended in an ejection, each found when the slowest test was done, and 14 of them show in a test of three seconds or less (`docs/review/test-throughput.md`, "The quick tests first").
 - The user's words: "set up the development protocol so that we run more quick tests earlier, and only run the full tests when we are landing a major release". The second half is not built: it has been put to the user what it would let through.
 - **Par at the mark is 5 hits,** where it was 4: what the master and the gunner reach in about one run of ten, measured again (`the-mark-scored.md`). The pass of 22 and creditable at 2 hits are the user's, and are left.
+## 2027-01-01: the council is held on the chart (T321)
+
+The user's: the officers' talk stays as it is, and what each of them speaks of is seen on the chart while he speaks; what he says is pencilled there as it is shared; something of the period, such as a brass ring, is laid round each place; the speaker's face is in an upper corner; and the compass rose on every chart should look more of the period.
+
+The worker's choices, open to the user:
+
+- **A reading glass, and not a plain ring.** It is a real tool of the time, it makes the small names larger, and its handle says what it is.
+- **Five lines at a place, and the rest read by pointing at it.** All the notes in full would cover the bay.
+- **The rose moves to the lower right while they sit,** so that the wind can be read through the whole council.
+- **The glass is laid aside for a man who speaks of no place,** and stays where it is while something is only told.
+- **The painting of the table still opens and ends it.** The chart comes up with the first line that anybody speaks.
 
 ## 2027-01-01: how level 3's corvette is best taken (the user, by interview)
 
