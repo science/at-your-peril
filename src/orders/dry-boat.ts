@@ -3,7 +3,8 @@
  * field-piece that was laid on the ship).
  *
  * - **With shot coming her people do not sit in her.** The officer or coxswain in her has them up the ship's side without waiting to be told, and the captain is told of it once. They are in the ship then, at
- *   their stations if she is at quarters, and share what befalls her. When there is water under the boat they go down into her again; and at the captain's word before that, and then they stay.
+ *   their stations if she is at quarters, and share what befalls her. They stay there, though the boat floats (the user, 2027-01-01: "Stay aboard"), till the captain wants her, by any order that wants people in
+ *   her, or the gun is done: knocked out, or not fired for so long that her officer believes it (`QUIET`). Sent down by the captain while she is dry, they stay.
  * - **She goes nowhere over dry sand.** An order to send her away, veer her astern or haul her up from there is answered with what stands in the way and kept (`BoatsState.whenAfloat`) till she floats with her
  *   people in her. It is then carried out as it was given (the session, on `BoatAfloat`). Her davits lift her off the sand as well as out of the water, so she may be hoisted in.
  *
@@ -16,14 +17,17 @@ import { boatOfficerOf } from "./boat-officer.ts";
 import { boatInPlace, boatName, boatOfficerName, boatParty, boatVessel, musterBoatCrew, SITS_IN } from "./boats.ts";
 import { inPlace, peopleIn, ropeOf } from "./berths.ts";
 import type { DeckIntent } from "./directive.ts";
+import { wayOpens } from "./channel-lead.ts";
 import { inLaunch } from "./launch-full.ts";
 import { partyOf, releaseParty } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { leaveSeats, seatedIn } from "./seats.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
-/** From the first shot till her people are up the side (s), and from the water coming under her till they are down in her again. A gun that has not fired for so long has left off. ESTIMATES. */
-const UP_IN = 30, DOWN_IN = 120, LEFT_OFF = 600;
+/** From the first shot till her people are up the side (s), and from the word till they are down in her again. ESTIMATES. */
+const UP_IN = 30, DOWN_IN = 120;
+/** Not fired for so long (s), a gun has left off: in the dark it fires every three minutes or so, and this is four or five rounds that have not come. ESTIMATE. */
+const QUIET = 15 * 60;
 
 /** No water to float her where she lies, or where she would be lowered, beside a ship that is on the ground herself. */
 export function grounded(world: World, id: string): boolean {
@@ -45,10 +49,15 @@ export function nobodyIn(world: World, v: Vessel): boolean {
   return crewOut(world, v.id) || (o?.duty === "in-tow" && !o.send && !(v.id === LAUNCH && inLaunch(world) > 0));
 }
 
-/** The captain orders her manned, dry as she is: her people are in her, and stay there. */
+/** Her people are to go down into her again. */
+function callDown(world: World, id: string, why: "quiet" | "silenced" | "wanted"): void {
+  const x = ours(world).boats.crewOut?.[id];
+  if (x && x.back === undefined) Object.assign(x, { back: world.t + DOWN_IN, why });
+}
+/** The captain orders her manned, dry as she is or afloat: her people go down into her, and stay there. */
 export function sitInHer(world: World, id: string): void {
   const b = ours(world).boats;
-  if (crewOut(world, id)) backIn(world, id);
+  callDown(world, id, "wanted");
   if (!b.sitsByWord?.includes(id)) (b.sitsByWord ??= []).push(id);
 }
 function backIn(world: World, id: string): void {
@@ -58,9 +67,22 @@ function backIn(world: World, id: string): void {
   if (was.party && atQuarters(world, me) && !partyOf(me, boatParty(id))) { musterBoatCrew(world, id, false); delete b.boats[id]!.readied; }
 }
 
-/** An order of her kept till she floats. */
+/** What is wanted of her has water for it only later: none under her, or none on the way to the bar, where she is to go with her light. */
+export function wantsWater(world: World, id: string, want: BoatWant, order: object): boolean {
+  return grounded(world, id) || (want === "bar" && opensFor(world, order) !== world.t);
+}
+const opensFor = (world: World, order: object): number | null => wayOpens(world, (order as Extract<DeckIntent, { kind: "guide" }>).want);
+/** When there will be water for it (game time, s). */
+export function waterAt(world: World, id: string, want: BoatWant, order: object): number | null {
+  const under = grounded(world, id) ? floatsNext(world, id) : world.t, way = want === "bar" ? opensFor(world, order) : world.t;
+  return under === null || way === null ? null : Math.max(under, way);
+}
+
+/** An order of her kept till there is water for it, and her people are in her. */
 export function keepTillAfloat(world: World, id: string, want: BoatWant, order: DeckIntent): void {
-  (ours(world).boats.whenAfloat ??= {})[id] = { want, order };
+  const dry = wantsWater(world, id, want, order);
+  (ours(world).boats.whenAfloat ??= {})[id] = { want, order, ...(dry ? { dry } : {}) };
+  if (!dry && want !== "tow") callDown(world, id, "wanted");
 }
 export function dropTillAfloat(world: World, id: string): BoatWant | null {
   const b = ours(world).boats, had = b.whenAfloat?.[id];
@@ -70,16 +92,19 @@ export function dropTillAfloat(world: World, id: string): BoatWant | null {
   return had.want as BoatWant;
 }
 
-/** Shot is coming at the ship: a gun ashore has been firing at her, and for long enough for a man to have got out of a boat. */
-const shotComing = (world: World): boolean => !!world.batteries?.some((b) => b.opened !== undefined && world.t >= b.opened + UP_IN && b.guns.some((g) => (g.readyAt ?? -Infinity) > world.t - LEFT_OFF));
+/** The guns ashore that have fired at the ship. */
+const firing = (world: World) => (world.batteries ?? []).filter((b) => b.fired !== undefined);
+const quiet = (world: World, b: { silenced?: number; fired?: number }): boolean => b.silenced !== undefined || world.t - b.fired! >= QUIET;
+/** Shot is coming at the ship, and has been for long enough for a man to have got out of a boat. */
+const shotComing = (world: World): boolean => firing(world).some((b) => !quiet(world, b) && world.t >= b.opened! + UP_IN);
 
 /** After each step. */
 export function stepDryBoats(world: World): GameEvent[] {
   const me = ours(world), b = me.boats, t = world.t, out: GameEvent[] = [];
   if (!me.ship.aground && !b.crewOut && !b.whenAfloat && !b.sitsByWord) return out;
   const ids = Object.keys(b.boats), name = (id: string) => boatName(me.cls, id), dry = new Set(me.ship.aground ? ids.filter((id) => grounded(world, id)) : []);
-  if (b.sitsByWord) { b.sitsByWord = b.sitsByWord.filter((id) => dry.has(id) && ropeOf(me, id)); if (!b.sitsByWord.length) delete b.sitsByWord; }
-  const up: string[] = [], down: string[] = [];
+  if (b.sitsByWord) { b.sitsByWord = b.sitsByWord.filter((id) => (dry.has(id) || crewOut(world, id)) && ropeOf(me, id)); if (!b.sitsByWord.length) delete b.sitsByWord; }
+  const up: string[] = [];
   if (dry.size && shotComing(world)) for (const id of dry) {
     if (!boatInPlace(world, id) || crewOut(world, id) || b.sitsByWord?.includes(id) || boatOfficerOf(boatVessel(world, id)) || b.work?.boat === id) continue;
     if ((seatedIn(world, id)?.going ?? -1) >= 0) leaveSeats(world, id); // those for the shore first
@@ -90,15 +115,20 @@ export function stepDryBoats(world: World): GameEvent[] {
     up.push(id);
   }
   if (up.length) out.push({ t, type: "BoatCrewUp", significance: 1, data: { names: up.map(name), ...(up.length === 1 ? { officer: boatOfficerName(me.cls, up[0]!) } : {}) } });
+  const over = b.crewOut && !shotComing(world) ? (firing(world).every((x) => x.silenced !== undefined) ? "silenced" as const : "quiet" as const) : null;
+  const down: { name: string; why: string }[] = [];
   for (const [id, x] of Object.entries(b.crewOut ?? {})) {
-    if (!inPlace(me, id)) { delete b.crewOut![id]; if (!Object.keys(b.crewOut!).length) delete b.crewOut; continue; } // hoisted in
-    if (dry.has(id)) { delete x.back; continue; }
-    x.back ??= t + DOWN_IN;
-    if (t >= x.back) { backIn(world, id); down.push(id); }
+    if (!inPlace(me, id)) { delete b.crewOut![id]; if (!Object.keys(b.crewOut!).length) delete b.crewOut; continue; } // hoisted in, or veered astern with nobody in her
+    if (over) callDown(world, id, over);
+    if (x.back !== undefined && t >= x.back) { backIn(world, id); down.push({ name: name(id), why: x.why! }); }
   }
-  const go = Object.entries(b.whenAfloat ?? {}).filter(([id]) => !dry.has(id) && !crewOut(world, id)).map(([id, x]) => ({ boat: id, order: x.order }));
-  for (const x of go) dropTillAfloat(world, x.boat);
-  const afloat = [...new Set([...down, ...go.map((x) => x.boat)])];
-  if (afloat.length) out.push({ t, type: "BoatAfloat", significance: 1, data: { names: afloat.map(name), manned: down.map(name), go } });
+  if (down.length) out.push({ t, type: "BoatCrewDown", significance: 1, data: { names: down.map((x) => x.name), why: down[0]!.why } });
+  for (const [id, x] of Object.entries(b.whenAfloat ?? {})) {
+    if (x.want === "bar" && t % 30 !== 0) continue; // the whole way is looked along
+    if (wantsWater(world, id, x.want as BoatWant, x.order)) continue;
+    if (crewOut(world, id) && x.want !== "tow") { callDown(world, id, "wanted"); continue; }
+    dropTillAfloat(world, id);
+    out.push({ t, type: "BoatAfloat", significance: 1, data: { name: name(id), ...(x.dry ? { dry: true } : {}), order: x.order } });
+  }
   return out;
 }

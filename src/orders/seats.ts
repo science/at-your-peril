@@ -10,6 +10,7 @@
 import type { Said } from "./boat-officer.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { aboard, landAfterOf, landsAfter } from "../crew/boats.ts";
+import { crewOut } from "./dry-boat.ts";
 import { hasWork, peopleIn, ropeOf, sideOf } from "./berths.ts";
 import { boatInPlace, boatName, boatOfficerName, boatVessel, tacklesBusy } from "./boats.ts";
 import { lyingFast } from "./anchor-watch.ts";
@@ -139,7 +140,7 @@ export function seatsChecks(world: World): Seen[] {
   stepAsks(world);
   const me = ours(world), b = me.boats, party = fourUnspoken(world);
   if (!party || me.quarters || b.seats || b.seatAfter || landsAfter(b) || onErrand(world, "land")) return [];
-  const id = Object.keys(b.fourAsk ?? {}).find((x) => b.fourAsk![x]!.is === "ready" && mayAskFour(world, x) && !!boatInPlace(world, x) && !boatOfficerOf(boatVessel(world, x)) && b.work?.boat !== x && !soldiersOf(world)!.ferried!.sides?.[x]);
+  const id = Object.keys(b.fourAsk ?? {}).find((x) => b.fourAsk![x]!.is === "ready" && mayAskFour(world, x) && !!boatInPlace(world, x) && !crewOut(world, x) && !boatOfficerOf(boatVessel(world, x)) && b.work?.boat !== x && !soldiersOf(world)!.ferried!.sides?.[x]);
   if (!id) return [];
   return [noticed("seats-offered", { due: world.t, matter: `the four into the ${boatName(me.cls, id)}, ${b.fourAsk![id]!.at}`, facts: { name: boatName(me.cls, id), officer: boatOfficerName(me.cls, id), count: String(party.count), side: sideOf(world, id) }, proposal: { kind: "embark", boat: id, party: party.id } })];
 }

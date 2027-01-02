@@ -15,7 +15,7 @@ import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { barWithin, planHelp } from "./entry-words.ts";
 import type { RockAnswer } from "../orders/rock-light.ts";
-import { lightsLie, outCourse, yardsOff, type GuideAnswer, type LightsLie } from "../orders/channel-lead.ts";
+import { lightsLie, outCourse, wayOpens, yardsOff, type GuideAnswer, type LightsLie } from "../orders/channel-lead.ts";
 import { tooFarForBoats, type LiesOut } from "../orders/channel-lie-outside.ts";
 import type { Meets } from "../orders/channel-meet.ts";
 import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts";
@@ -122,14 +122,21 @@ export function poolWords(world: World): string {
 /** "Where is the jolly boat?" */
 export const jollyWhere = (world: World): string => jollyOut(world) ?? "The jolly boat's aboard, sir.";
 
+/** Called back with the sands dry between: " She'll come back to us when there's water over the sand, at about two in the morning." */
+function backWithWater(world: World): string {
+  if (!world.channel?.guide?.home) return "";
+  const t = wayOpens(world);
+  return ` She'll come back to us when there's water over the sand${t === null ? "" : `, at ${aboutTimeWords(t)}`}.`;
+}
+
 /** Where she is, away with her light or for the soldiers: a place on the water then, and no vessel of the world's; null when she is not away so. */
 export function jollyOut(world: World): string | null {
   const g = world.channel?.guide;
   switch (g?.stage) {
     case "lowering": return "They're lowering the jolly boat now, sir.";
     case "going": return `The jolly boat's pulling down ${g.want === "lie" ? "to the bar" : "to her place ahead of us"}, sir, and she'll show her light when she's there.`;
-    case "lying": return "The jolly boat's lying at the bar, sir, and showing us her light.";
-    case "leading": return "The jolly boat's ahead of us, sir, and showing us her light.";
+    case "lying": return `The jolly boat's lying at the bar, sir, and showing us her light.${backWithWater(world)}`;
+    case "leading": return `The jolly boat's ahead of us, sir, and showing us her light.${backWithWater(world)}`;
     case "coming": return "The jolly boat's on her way back to us, sir.";
     default: return jollyFetching(world);
   }
@@ -280,6 +287,7 @@ export function jollyWords(what: string): string {
     case "leading": return "The jolly boat's in her place, sir, two hundred yards ahead, and showing us her light. (how do the lights stand?)";
     case "rock": return "There's a light on the white rock, sir, low down and steady: they've set the lantern there. (how do the lights stand?)";
     case "close": return "We're coming up on the jolly boat, sir: she can't pull so fast as this. Have some way off her.";
+    case "water": return "There's water over the sand for the jolly boat, sir, and she's coming back to us.";
     case "way-on": return "The jolly boat can't take our line, sir, with this way on us. Shall we heave to for her? (heave to)";
     default: return "The jolly boat's alongside, sir, and her light's out.";
   }
@@ -295,6 +303,7 @@ export function guideWords(want: "lie" | "lead", r: GuideAnswer): string {
       case "at it": return want === "lie" ? "She's at it now, sir, or on her way there." : "She's leading us now, sir, or getting to her place.";
     }
   }
+  if (r.stays) return "A light to the jolly boat, aye aye, sir: she's to stay where she is, and not come back to us yet.";
   const takes = `${numberWords(r.minutes)} minute${r.minutes === 1 ? "" : "s"}`, go = "The jolly boat, aye aye, sir, with one of my mates in her, a pole and a dark lantern.";
   if (r.after) return `The jolly boat, aye aye, sir, as soon as she has put her soldiers aboard. One of my mates will go down into her then with a pole and a dark lantern, and she'll want about ${takes} more to ${want === "lie" ? "get down to the bar" : "be in her place ahead of us"}.`;
   return want === "lie" ? `${go} She'll want about ${takes} to get down to the bar, sounding as she goes, and she'll show her light to us and to nobody else.${r.late !== undefined ? ` But the bar shuts at ${aboutTimeWords(r.late)}, sir, and she'll not be there before it.` : ""}`

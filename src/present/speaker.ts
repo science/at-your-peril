@@ -162,7 +162,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   SurfSeen: "master", SurfFair: "first-lieutenant", SurfEased: "first-lieutenant", PartyAway: "first-lieutenant", BoatMet: "first-lieutenant", NightPlan: "first-lieutenant", RoundsExpected: "first-lieutenant", ShotsAtCove: "officer-of-the-watch", ToldTomorrow: "first-lieutenant",
   // The cable buoyed, ready to slip (T178 part 3).
   NextTaught: "first-lieutenant", NextAdvised: "first-lieutenant", BuoyAdvised: "first-lieutenant", CableBuoyed: "first-lieutenant",
-  BoatLyingTo: "first-lieutenant", BoatCrewUp: "first-lieutenant", BoatAfloat: "first-lieutenant", BoatAlongside: "first-lieutenant", BoatStandingOff: "first-lieutenant", BoatStove: "first-lieutenant",
+  BoatLyingTo: "first-lieutenant", BoatCrewUp: "first-lieutenant", BoatCrewDown: "first-lieutenant", BoatAfloat: "first-lieutenant", BoatAlongside: "first-lieutenant", BoatStandingOff: "first-lieutenant", BoatStove: "first-lieutenant",
   GrapnelThrown: "first-lieutenant", GrapnelsGivenUp: "first-lieutenant", Fast: "first-lieutenant", GrapnelsParted: "first-lieutenant",
   Boarded: "first-lieutenant",
   // The lieutenant of the main deck: his guns bear, are loaded, fall short or over, or cannot be opened (gunnery.md, section 8).

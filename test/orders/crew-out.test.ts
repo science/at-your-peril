@@ -1,6 +1,6 @@
 /**
  * A boat left dry on the sand beside the ship, and shot coming (an independent player's nights, 2027-01-01: the cutter's crew sat in her on dry sand from 19:17, and lost one killed and seven wounded there to
- * the field-piece that was laid on the ship). Her people come up out of her of themselves, and go down again when there is water under her; and no boat is sent, towed or hauled over dry sand.
+ * the field-piece that was laid on the ship). Her people come up out of her of themselves, and stay in the ship till the captain wants the boat or the gun is done (the user: "Stay aboard"); and no boat is sent, towed or hauled over dry sand.
  */
 import { describe, expect, it } from "vitest";
 import { depthAt } from "../../src/coast/coast.ts";
@@ -31,7 +31,8 @@ const underFire = keptGame(() => dry().s, (s) => { const w = s.clock.world; gunI
 /** The flood come under her, or nearly: to so many minutes before there is water to float her. */
 function floodTo(w: World, id: string, before: number): void {
   let t = w.t + 3 * 3600; while (depthAt(w, boatVessel(w, id)!.ship, t) < 0.3) t += 60;
-  w.t = t - before * 60;
+  const passed = t - before * 60 - w.t; w.t += passed;
+  const b = fieldPiece(w); if (b?.fired !== undefined) { b.fired += passed; for (const g of b.guns) if (g.readyAt !== undefined) g.readyAt += passed; } // it has been firing meanwhile
 }
 const waits = (s: Session, n: number): string => { let all = ""; for (let i = 0; i < n; i++) all += `\n${say(s, "wait 1")}`; return all; };
 const times = (text: string, what: RegExp): number => (text.match(new RegExp(what.source, "g")) ?? []).length;
@@ -44,7 +45,7 @@ describe("the field-piece opens, and the cutter is dry beside the ship with her 
     expect(onDrySand(w, CUTTER)).toBe(true); waits(s, 3); expect(crewOut(w, CUTTER)).toBe(false);
     const { s: t, played } = underFire();
     expect(fieldPiece(t.clock.world)!.opened).toBeDefined(); expect(crewOut(t.clock.world, CUTTER)).toBe(true);
-    expect(times(played, /cutter's people (?:have come )?up out of her/)).toBe(1); expect(played).toMatch(/Ashby.*cutter's people.*water under her/);
+    expect(times(played, /cutter's people (?:have come )?up out of her/)).toBe(1); expect(played).toMatch(/Ashby.*cutter's people.*They'll go down again when you want her, or when that gun's done/); expect(played).not.toMatch(/water under her/);
     expect(played).not.toMatch(/jolly boat's people|launch's people/);
   });
   it("is said and shown to have nobody in her", () => {
@@ -62,16 +63,28 @@ describe("the field-piece opens, and the cutter is dry beside the ship with her 
     const { s } = dry(), w = s.clock.world, me = ours(w);
     say(s, "beat to quarters"); waits(s, 8); musterBoatCrew(w, CUTTER, false); expect(partyOf(me, boatParty(CUTTER))).toBeDefined();
     gunIn(w, 1); waits(s, 12); expect(crewOut(w, CUTTER)).toBe(true); expect(partyOf(me, boatParty(CUTTER))).toBeUndefined();
-    floodTo(w, CUTTER, 1); waits(s, 6); expect(partyOf(me, boatParty(CUTTER))).toBeDefined();
+    say(s, "recall the cutter"); waits(s, 3); expect(crewOut(w, CUTTER)).toBe(false); expect(partyOf(me, boatParty(CUTTER))).toBeDefined();
   });
-  it("go down into her again when there is water under her, and it is told once", () => {
-    const { s } = underFire(), w = s.clock.world; expect(say(s, "recall the cutter")).toMatch(/with nobody in her\. They'll man her again when there's water under her/); floodTo(w, CUTTER, 2);
-    expect(waits(s, 1)).not.toMatch(/her people are in her/); const said = waits(s, 7);
-    expect(crewOut(w, CUTTER)).toBe(false); expect(times(said, /water under the cutter/)).toBe(1); expect(boatNow(w, CUTTER)).toMatch(/alongside.*manned/); expect(waits(s, 3)).not.toMatch(/out of her/);
+  it("stay in the ship when the boat floats and the gun is firing yet, and nobody says that they are in her", () => {
+    const { s } = underFire(), w = s.clock.world; floodTo(w, CUTTER, 2); const said = waits(s, 12);
+    expect(onDrySand(w, CUTTER)).toBe(false); expect(crewOut(w, CUTTER)).toBe(true); expect(said).not.toMatch(/people are in (her|them)|cutter's manned/);
+    expect(boatNow(w, CUTTER)).toMatch(/alongside to \w+, sir, with nobody in her/); expect(say(s, "status")).toMatch(/cutter lies alongside \w+ \w+, with nobody in her/);
   });
-  it("go down into her at the captain's word, dry as she is, and stay there", () => {
-    const { s } = underFire(), w = s.clock.world, said = say(s, "man the cutter");
-    expect(said).toMatch(/sand/); expect(crewOut(w, CUTTER)).toBe(false); waits(s, 10); expect(crewOut(w, CUTTER)).toBe(false);
+  it("go down when the gun has not fired for a quarter of an hour, and it is told once; and not in a lull shorter than that", () => {
+    const { s } = underFire(), w = s.clock.world, b = fieldPiece(w)!, last = b.fired!; expect(last).toBeGreaterThan(w.t - 300);
+    b.slackUntil = w.t + 7200; let said = ""; while (w.t < last + 840) said += `\n${say(s, "wait 1")}`;
+    expect(crewOut(w, CUTTER)).toBe(true); said += waits(s, 5); expect(crewOut(w, CUTTER)).toBe(false);
+    expect(times(said, /That gun's not fired this quarter of an hour, sir, and the cutter's people are in her again/)).toBe(1); expect(waits(s, 5)).not.toMatch(/cutter's people/);
+  });
+  it("go down as soon as the gun is knocked out", () => {
+    const { s } = underFire(), w = s.clock.world; fieldPiece(w)!.silenced = w.t; expect(waits(s, 4)).toMatch(/That gun's done for, sir, and the cutter's people are in her again/); expect(crewOut(w, CUTTER)).toBe(false);
+  });
+  it("go down at the captain's word, dry as she is or afloat, and stay there", () => {
+    for (const [line, floats] of [["man the cutter", false], ["recall the cutter", false], ["man the cutter", true]] as const) {
+      const { s } = underFire(), w = s.clock.world; if (floats) { floodTo(w, CUTTER, 0); waits(s, 2); }
+      const said = say(s, line); expect(said).toMatch(/go(?:ing)? down into the cutter/); if (!floats) expect(said).toMatch(/dry sand/); else expect(said).not.toMatch(/sand/);
+      expect(crewOut(w, CUTTER)).toBe(true); expect(waits(s, 3)).toMatch(/The cutter's people are in her again, sir/); expect(crewOut(w, CUTTER)).toBe(false); waits(s, 8); expect(crewOut(w, CUTTER)).toBe(false);
+    }
   });
 });
 
@@ -80,7 +93,8 @@ describe("an order for a boat on the dry sand", () => {
     const { s } = dry(), w = s.clock.world, said = say(s, "send the jolly boat to the bar with a light");
     expect(said).toMatch(/sand/); expect(said).toMatch(/dry sand till .*She'll go down to the bar then\.$/); expect(said).not.toMatch(/twenty-eight minutes/); waits(s, 5);
     expect(inTow(w, JOLLY)).toBe(true); expect(w.channel!.guide?.stage ?? "alongside").toBe("alongside"); expect(boatNow(w, JOLLY)).toMatch(/water under her/);
-    floodTo(w, JOLLY, 1); const then = waits(s, 4); expect(then).toMatch(/There's water under the jolly boat, sir\.\n.*The jolly boat, sir, with one of my mates/); expect(w.channel!.guide?.stage).toMatch(/lowering|going/);
+    floodTo(w, JOLLY, 1); let then = waits(s, 5); expect(w.channel!.guide?.stage ?? "alongside").toBe("alongside"); // water under her, and the sands nearer the bar dry yet
+    for (let i = 0; i < 40 && !/There's water for/.test(then); i++) then += `\n${say(s, "wait 1")}`; expect(then).toMatch(/There's water for the jolly boat, sir\.\n.*The jolly boat, sir, with one of my mates/); expect(w.channel!.guide?.stage).toMatch(/lowering|going/);
   });
   it("to veer her astern, or haul her up from there, likewise", () => {
     const { s } = dry(), w = s.clock.world;
@@ -88,9 +102,11 @@ describe("an order for a boat on the dry sand", () => {
     expect(ropeOf(ours(w), CUTTER)).toBeTruthy(); expect(ropeOf(ours(w), LAUNCH)).toBeUndefined();
     floodTo(w, LAUNCH, 1); waits(s, 15); expect(dutyOf(w, CUTTER)).toBe("in-tow"); expect(ropeOf(ours(w), LAUNCH)).toBeTruthy();
   });
-  it("with her people up out of her, they man her first", () => {
+  it("to veer her astern wants nobody in her, and her people stay in the ship; to send her away they man her first", () => {
     const { s } = underFire(), w = s.clock.world; expect(say(s, "veer the cutter astern")).toMatch(/sand/);
-    floodTo(w, CUTTER, 1); waits(s, 2); expect(inTow(w, CUTTER)).toBe(false); waits(s, 5); expect(inTow(w, CUTTER)).toBe(true);
+    floodTo(w, CUTTER, 1); const said = waits(s, 3); expect(inTow(w, CUTTER)).toBe(true); expect(crewOut(w, CUTTER)).toBe(false); expect(said).not.toMatch(/people are in her/);
+    const { s: t } = underFire(), x = t.clock.world; floodTo(x, CUTTER, 0); waits(t, 2);
+    expect(say(t, "away the cutter")).toMatch(/going down into the cutter/); waits(t, 1); expect(dutyOf(x, CUTTER)).toBeUndefined(); waits(t, 3); expect(dutyOf(x, CUTTER)).toBeDefined();
   });
   it("is belayed like any other, and another takes its place", () => {
     const { s } = dry(), w = s.clock.world; say(s, "send the jolly boat to the bar with a light"); say(s, "belay that");
@@ -99,5 +115,28 @@ describe("an order for a boat on the dry sand", () => {
   });
   it("to hoist her in from the side is done at once, for the davits lift her off the sand", () => {
     const { s } = dry(), w = s.clock.world; expect(say(s, "hoist in the cutter")).toMatch(/aye aye/i); waits(s, 6); expect(boatVessel(w, CUTTER)).toBeFalsy();
+  });
+});
+
+describe("the jolly boat at the bar with her light, and the sands dry between her and the ship", () => {
+  const atBar = keptGame(() => sessionOf(threeInTow()), (s) => {
+    const w = s.clock.world; w.t = at(18, 5); say(s, "send the jolly boat to the bar with a light");
+    for (let i = 0; i < 60 && w.channel!.guide?.stage !== "lying"; i++) say(s, "wait 0.5");
+    w.t = at(23, 0); say(s, "wait 2");
+  });
+  const depthUnder = (w: World) => depthAt(w, boatVessel(w, JOLLY)!.ship);
+  it("she is called, and lies where she is with her light till there is water, as the captain is told; then she comes, and never over dry sand", () => {
+    const { s } = atBar(), w = s.clock.world, said = say(s, "recall the jolly boat");
+    expect(said).toMatch(/dry sand between us till .*lie where she is/); waits(s, 20);
+    expect(w.channel!.guide!.stage).toBe("lying"); expect(say(s, "where is the jolly boat?")).toMatch(/at the bar.*showing us her light, till there's water for her to come back\.$/); expect(captainFrame(w).lights?.map((l) => l.id)).toContain(JOLLY);
+    w.t = at(25, 15); let all = ""; for (let i = 0; i < 120 && w.channel!.guide!.stage !== "alongside"; i++) { all += `\n${say(s, "wait 1")}`; if (boatVessel(w, JOLLY)) expect(depthUnder(w), `${w.t}`).toBeGreaterThan(0.2); }
+    expect(w.channel!.guide!.stage).toBe("alongside"); expect(times(all, /There's water over the sand for the jolly boat, sir, and she's coming back to us/)).toBe(1);
+  });
+  it("and told to stay at the bar after all, she stays", () => {
+    const { s } = atBar(), w = s.clock.world; say(s, "recall the jolly boat"); expect(say(s, "send the jolly boat to the bar with a light")).toMatch(/she's to stay where she is/); w.t = at(27); waits(s, 3); expect(w.channel!.guide!.stage).toBe("lying");
+  });
+  it("is not sent down while the way to the bar will be dry before she is there", () => {
+    const { s } = dry(), w = s.clock.world; w.t = at(21, 5); say(s, "wait 0.5"); expect(onDrySand(w, JOLLY)).toBe(false);
+    expect(say(s, "send the jolly boat to the bar with a light")).toMatch(/between us and the bar.*dry sand till/); expect(w.channel!.guide?.stage ?? "alongside").toBe("alongside");
   });
 });

@@ -47,7 +47,7 @@ const jollyLies = (world: World): boolean => ["lowering", "going", "lying", "lea
 /** A boat of ours still to come back: on an errand to the shore or about to go on one, kept going to and fro (ferry.ts), or coming from the bar. */
 export function boatsOut(world: World): boolean {
   const f = soldiersOf(world)?.ferried, more = ferryLeft(world) > 0;
-  return !!errandBoat(world) || !!ours(world).boats.landAfter?.length || shuttles(f).length > 0 || (more && !!f?.boat) || world.channel?.guide?.stage === "coming" || !!world.raidDue || (!!world.raid && world.raid.stage !== "over");
+  return !!errandBoat(world) || !!ours(world).boats.landAfter?.length || shuttles(f).length > 0 || (more && !!f?.boat) || world.channel?.guide?.stage === "coming" || !!world.channel?.guide?.home || !!world.raidDue || (!!world.raid && world.raid.stage !== "over");
 }
 
 /** The next turn of the kind, as it is and as the master has it. */

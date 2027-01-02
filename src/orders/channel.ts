@@ -119,6 +119,8 @@ export interface Guide {
   y: number;
   ready?: number;
   waits?: true;
+  /** Called back, and waiting where she is for water over the sands between her and the ship. */
+  home?: true;
 }
 
 export type ChannelStage = "offing" | "line" | "pool";

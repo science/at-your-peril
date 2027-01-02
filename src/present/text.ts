@@ -27,7 +27,7 @@ import { standsOffFor } from "../orders/channel-way.ts";
 import { holdingWords, pilotFixWords, pilotSetWords, pilotWords } from "./pilot-words.ts";
 import { rateWords, setTowards } from "../orders/tide-set.ts";
 import { masterTides } from "../orders/pilotage.ts";
-import { afloatWords, crewUpWords } from "./dry-boat-words.ts";
+import { afloatWords, crewDownWords, crewUpWords } from "./dry-boat-words.ts";
 import { boatDownWords, drawnWords } from "../orders/one-job.ts";
 import { shotAwayWords, toQuartersWords, type SweepsOrder } from "../orders/sweeps.ts";
 import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
@@ -731,6 +731,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "DrawnAtQuarters": return drawnWords(d as unknown as Parameters<typeof drawnWords>[0]);
     case "BoatMenDown": return boatDownWords(d as unknown as Parameters<typeof boatDownWords>[0]);
     case "BoatCrewUp": return crewUpWords(d as unknown as Parameters<typeof crewUpWords>[0]);
+    case "BoatCrewDown": return crewDownWords(d as unknown as Parameters<typeof crewDownWords>[0]);
     case "BoatAfloat": return afloatWords(d as unknown as Parameters<typeof afloatWords>[0]);
     case "SweepsShotAway": return shotAwayWords(Number(e.data?.n), Number(e.data?.left));
     case "NerveChanged": return nerveWords(String(d.state), String(d.where), d.most === true, { ...(Array.isArray(d.places) ? { places: d.places as string[] } : {}), again: d.again === true });

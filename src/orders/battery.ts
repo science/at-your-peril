@@ -104,6 +104,8 @@ export interface Battery extends Omit<BatterySpec, "guns"> {
   /** Its furnace for heating shot, if it has one (furnace.ts). */
   furnace?: Furnace;
   opened?: number;
+  /** When he last fired. */
+  fired?: number;
   /** A field-piece's balls that missed, by how far beyond her (m; less than nothing, short), till they are told of (shut-in.ts). */
   missed?: number[];
   /** Its balls that have gone into a hull. */

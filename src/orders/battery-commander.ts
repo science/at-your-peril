@@ -111,6 +111,7 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
     if ((g.readyAt ?? 0) > t) continue;
     const heated = heatedFor(world, b, best);
     if (!fireBatteryGun(world, b, g.id, target.id, "round", dice, heated, wild)) continue;
+    b.fired = t;
     g.readyAt = t + reload * slow * (0.85 + 0.3 * dice.next());
     if (b.opened === undefined) {
       b.opened = t;

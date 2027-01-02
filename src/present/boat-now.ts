@@ -17,6 +17,7 @@ import { inLaunch } from "../orders/launch-full.ts";
 import { friendsKnown } from "../orders/before-light.ts";
 import { seatedIn, type Seated } from "../orders/seats.ts";
 import { ours, type World } from "../orders/world.ts";
+import { crewOut } from "../orders/dry-boat.ts";
 import { whoSits } from "./dry-boat-words.ts";
 import { minutesWords } from "./view.ts";
 
@@ -61,6 +62,7 @@ export function boatNow(world: World, id: string): string | null {
     const f = soldiersOf(world)?.ferried;
     if (f?.sides?.[id]?.load) return `The ${name}'s alongside to ${side}, sir, and the soldiers in her are ${nobodyUp(f) ? "sitting where they are" : "climbing the side"}${next}.`;
     if (onDrySand(world, id)) return `The ${name}'s on the sand to ${side}, sir, ${whoSits(world, id)}${next}.`;
+    if (crewOut(world, id)) return `The ${name}'s alongside to ${side}, sir, with nobody in her${next}.`;
     return `The ${name}'s alongside to ${side}, sir, and manned${next || ", with no orders"}. There's nobody in her but her crew.`;
   }
   if (o?.duty === "in-tow") {

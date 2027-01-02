@@ -153,12 +153,12 @@ export interface BoatsState {
   calledBack?: Record<string, { at: number; idle?: number }>;
   /** Since when each boat has lain alongside, manned, with no orders and men on the beach (orders/seats.ts). */
   lain?: Record<string, number>;
-  /** Boats dry on the sand at the side whose people have come up out of them, with shot coming (orders/dry-boat.ts): since when, whether they were missed from their stations, and when they will be in her again. */
-  crewOut?: Record<string, { at: number; party?: true; back?: number }>;
+  /** Boats dry on the sand at the side whose people have come up out of them, with shot coming (orders/dry-boat.ts): since when, whether they were missed from their stations, and when they will be in her again, once they are going down. */
+  crewOut?: Record<string, { at: number; party?: true; back?: number; /** Why they go down: the gun has left off or is knocked out, or she is wanted. */ why?: "quiet" | "silenced" | "wanted" }>;
   /** Those whose people sit in them there by the captain's word. */
   sitsByWord?: string[];
   /** What the captain has ordered of a boat on the dry sand, done when she floats: what it wants of her (orders/boat-errand.ts, `BoatWant`), and the order (orders/directive.ts, `DeckIntent`). */
-  whenAfloat?: Record<string, { want: string; order: object }>;
+  whenAfloat?: Record<string, { want: string; order: object; /** It waited for the water, and not only for her people. */ dry?: true }>;
   /** What the jolly boat is to do when she is home from the work she was at, or when the boat with the passengers is away (orders/boat-errand.ts). */
   later?: Later;
   /** The same of another boat at such work (T289): read both by `laterOf`. */

@@ -12,6 +12,7 @@ import { numberWords } from "../core/words.ts";
 import { boatWorkInHand, dropHoistIn, dropLandAfter, dropToVeer, landAfterOf, laterOf, setHoistIn, setLater, strikeOff, toHoistIn, toVeer, turnHoistIn, waitsFor } from "../crew/boats.ts";
 import { boatOfficerOf, holdInTowOnly, officerOf } from "./boat-officer.ts";
 import { boatVessel, leftAfloat } from "./boats.ts";
+import { recallGuide } from "./channel-lead.ts";
 import { dropTillAfloat } from "./dry-boat.ts";
 import { castOff, inPlace, makeFast, manyBerths, ropeOf, ropesOf } from "./berths.ts";
 import { afloatAtWork, AT_WORK, homeFromWork, LAUNCH } from "./boat-at-work.ts";
@@ -121,6 +122,8 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
     if (!called) out.push("soldiers");
   } else if (at === "soldiers" && want === "ashore" && called && turnsBack(world, id)) {
     setLater(b, id); // on her way home with nobody in her, she turns round where she is
+  } else if (at === "bar" && want === "bar") {
+    setLater(b, id); // called back, she is to stay at it after all (channel-lead.ts)
   } else if (at && goesIn && called) {
     // Called home, and now wanted for this: "man her" is to lie alongside, and "send her in" that she goes on.
     if (want !== "ashore") setLater(b, id, "alongside", world.t);
@@ -136,7 +139,7 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
       if (at === "soldiers") endShuttle(f!, id); else g!.stage = "alongside";
       if (here.afloat) leftAfloat(world, id, "alongside");
     } else {
-      if (at === "soldiers") j!.then = "home"; else if (g!.stage !== "coming") g!.stage = "coming";
+      if (at === "soldiers") j!.then = "home"; else if (g!.stage !== "coming") recallGuide(world);
       setLater(b, id, want === "hoist" ? "stowed" : want === "tow" ? "tow" : goesIn ? "ashore" : "alongside", world.t);
     }
   } else if (!at && id !== JOLLY && !goesIn && endFerry(world, id)) out.push("soldiers");
@@ -192,9 +195,9 @@ export function workDoing(world: World, id: string): string | null {
   const g = id === JOLLY ? world.channel?.guide : undefined;
   switch (g?.stage) {
     case "lowering": return `being manned, to go ${g.want === "lie" ? "down to the bar with the lantern" : "ahead of us with the lantern"}`;
-    case "going": return `pulling ${g.want === "lie" ? "down to the bar" : "to her place ahead of us"}, and will show her light when she's there`;
-    case "lying": return "lying at the bar, and showing us her light";
-    case "leading": return "ahead of us, and showing us her light";
+    case "going": return `pulling ${g.want === "lie" ? "down to the bar" : "to her place ahead of us"}, and will show her light when she's there${g.home ? ", till there's water for her to come back" : ""}`;
+    case "lying": return `lying at the bar, and showing us her light${g.home ? ", till there's water for her to come back" : ""}`;
+    case "leading": return `ahead of us, and showing us her light${g.home ? ", till there's water for her to come back" : ""}`;
     case "coming": return "on her way back to us";
     default: break;
   }
@@ -236,7 +239,7 @@ export function nextFor(world: World, id: string): string {
     case "ashore": return ", to go in for the soldiers when she's back";
     case "tow": return ", to be veered astern when she's back";
     case "stowed": return ", to be hoisted in when she's back";
-    case "alongside": return ", to lie alongside when she's back";
+    case "alongside": return id === JOLLY && world.channel?.guide?.home ? "" : ", to lie alongside when she's back";
     default: break;
   }
   return "";

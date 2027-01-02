@@ -159,6 +159,7 @@ If she is already swinging in the tackles she is put back into the water first.
 
 **On dry sand.** With the ship aground and the tide gone from under the boats, no boat can be sent away, veered astern or hauled up. The first lieutenant says when there will be water for her, and your order is carried out then, unless you
 `belay` it or order something else of her. A boat at the ship's side can still be hoisted in.
+If the jolly boat is at the bar with her light when the sands dry, she cannot come back over them: called, she lies there with her light till there is water, and then she comes.
 
 ## Towed astern
 

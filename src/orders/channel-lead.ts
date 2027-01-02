@@ -15,6 +15,9 @@
  */
 import * as Maths from "../core/maths.ts";
 import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
+import { depthAt } from "../coast/coast.ts";
+import type { Pt } from "../core/shapes.ts";
+import { SITS_IN } from "./boats.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { KNOT, YARD } from "../core/units.ts";
 import { ridesToAny, barLeft, barWater, boatsLight, channelStage, lightsOut, rockLit, OUT, outsideTheBar, type Guide } from "./channel.ts";
@@ -44,7 +47,7 @@ const BEFORE_OUT = 1800;
 /** The friends' lantern on the white rock (m along the line), and the lights' heights above the water (m). */
 const ASTERN_AT = 610, ASTERN_HIGH = 14, BOAT_HIGH = 2;
 
-export type GuideAnswer = { ok: true; minutes: number; after?: true; /** Not at the bar before it shuts, at this hour. */ late?: number } | { ok: false; why: "no channel" | "not in it" | "way on" | "at it" };
+export type GuideAnswer = { ok: true; minutes: number; after?: true; /** Called back and not come yet, she is to stay at it. */ stays?: true; /** Not at the bar before it shuts, at this hour. */ late?: number } | { ok: false; why: "no channel" | "not in it" | "way on" | "at it" };
 
 /** The jolly boat sent: to lie at the bar, or to lead. Away already, she does the other instead. */
 export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
@@ -54,8 +57,10 @@ export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
   const g = c.guide, along = byTheLine(me).along;
   const pull = (from: number) => Math.max(1, Math.round((from - (want === "lie" ? LIES_AT : along - LEADS_BY)) / PULLS / 60));
   if (g && g.stage !== "alongside") {
-    if (g.want === want && g.stage !== "coming") return { ok: false, why: "at it" };
-    g.want = want;
+    if (g.want === want && g.stage !== "coming" && !g.home) return { ok: false, why: "at it" };
+    const stays = g.home && g.want === want && g.stage !== "coming";
+    g.want = want; delete g.home;
+    if (stays) return { ok: true, minutes: 0, stays };
     if (g.stage !== "lowering") g.stage = "going";
     return { ok: true, minutes: pull(byTheLine(g).along) };
   }
@@ -74,8 +79,25 @@ export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
 export function recallGuide(world: World): boolean {
   const g = world.channel?.guide;
   if (!g || g.stage === "alongside") return false;
-  g.stage = "coming";
+  if (wayFor(world, g, ours(world).ship)) { g.stage = "coming"; delete g.home; } else g.home = true;
   return true;
+}
+
+/** A boat floats in so little (m); the way is looked along so often (m), and the hour it opens so often (s). */
+const LOOKS_ALONG = 25, LOOKS_EVERY = 300;
+/** There will be water for her all the way from here to there, as she comes to each part of it, leaving at `t`. Inside the bar the sands dry on both sides of the channel before it does, so there is no other way round. */
+function wayFor(world: World, from: Pt, to: Pt, t = world.t): boolean {
+  const off = Maths.hypot(to.x - from.x, to.y - from.y);
+  if (off <= HOOKS_ON) return true;
+  for (let d = 0; d <= off; d += LOOKS_ALONG) if (depthAt(world, { x: from.x + ((to.x - from.x) * d) / off, y: from.y + ((to.y - from.y) * d) / off }, t + d / PULLS) < SITS_IN) return false;
+  return true;
+}
+/** When the way between the ship and the jolly boat's place opens (game time, s): hers home, if she is at it, else down to it. Now, if it is open; null, not within two tides. */
+export function wayOpens(world: World, want: Guide["want"] = "lie"): number | null {
+  const me = ours(world).ship, g = world.channel?.guide, away = g && g.stage !== "alongside" && g.stage !== "lowering", along = byTheLine(me).along;
+  const from = away ? { x: g.x, y: g.y } : { x: me.x, y: me.y }, to = away ? { x: me.x, y: me.y } : onTheLine(want === "lie" ? LIES_AT : Math.max(LIES_AT, along - LEADS_BY));
+  for (let t = world.t; t < world.t + 26 * 3600; t += LOOKS_EVERY) if (wayFor(world, from, to, t)) return t;
+  return null;
 }
 
 /** The lights of the way out: hers while she lies or leads, and the one on the white rock astern, if there is one. */
@@ -159,6 +181,8 @@ export function stepGuide(world: World): GameEvent[] {
     if (world.t >= g.ready!) { g.stage = "going"; delete g.ready; }
     return [];
   }
+  // Called back, and the sand between has water over it again.
+  if (g.home && world.t % 30 === 0 && wayFor(world, g, me)) { g.stage = "coming"; delete g.home; return tell("water", 1); }
   const away = () => Maths.hypot(me.x - g.x, me.y - g.y), along = byTheLine(me).along;
   // Over the bar with the ship past her, or nearly, her work is done.
   if (g.stage !== "coming" && along <= OUT) g.stage = "coming";
