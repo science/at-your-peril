@@ -26,10 +26,10 @@ export function ground(sheet: LandSheet): (x: number, y: number) => number {
   const at = (i: number, j: number) => height[Math.min(rows - 1, Math.max(0, j)) * cols + Math.min(cols - 1, Math.max(0, i))]! / 10;
   return (x, y) => {
     const fx = x / cell - 0.5, fy = y / cell - 0.5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
-    const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1), plain = onBeach(sheet, x, y) ?? (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+    const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1), sent = onBeach(sheet, x, y), plain = sent ?? (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
     if (plain <= SHORE) return plain;
-    // Wild land is sent finer, its cliffs as they are: roughened a little and no more, for the marks stand upon it.
-    if (sheet.trees) return Math.max(SHORE, plain - ((1 - gully(x / 110, y / 110)) * 2.2 + noise(x / 27, y / 27) * 1.2) * step(12, 26, plain));
+    // Wild land is sent finer, its cliffs as they are: roughened a little and no more, for the marks stand upon it. And so is the land before a harbour looked into (T312), over which a hull is or is not seen.
+    if (sheet.trees || sent !== null) return Math.max(SHORE, plain - ((1 - gully(x / 110, y / 110)) * 2.2 + noise(x / 27, y / 27) * 1.2) * step(12, 26, plain));
     const rise = Math.hypot((b - a) * (1 - v) + (d - c) * v, (c - a) * (1 - u) + (d - b) * u) / cell;
     // Where it rises quickly from the sea it goes up as a cliff, and eases off above.
     const cliff = step(0.02, 0.07, rise) * step(0.25, 0.6, noise(x / 310 + 5, y / 310) * 0.6 + rise * 3), up = plain - SHORE;

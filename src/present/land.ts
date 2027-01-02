@@ -49,15 +49,19 @@ const BEACH_SIDE = 250, BEACH_OUT = 350, BEACH_BLENDS = 50;
 const BEACH_CELL = 12.5;
 
 /** The finer beach at a place in the coast's plane. */
-function beachAt(coast: Coast, sheet: LandSheet, place: { x: number; y: number }): Beach {
-  const { cell, cols: across } = sheet, parts = Math.round(cell / BEACH_CELL), at = (x: number) => Math.floor(x / cell - 0.5);
-  const i = at(place.x - BEACH_SIDE - coast.x0), j = at(place.y - BEACH_SIDE - coast.y0), cols = at(place.x + BEACH_SIDE - coast.x0) + 1 - i, rows = at(place.y + BEACH_OUT - coast.y0) + 1 - j;
+const beachAt = (coast: Coast, sheet: LandSheet, place: { x: number; y: number }): Beach =>
+  closer(coast, sheet, { x: place.x - BEACH_SIDE, y: place.y - BEACH_SIDE }, { x: place.x + BEACH_SIDE, y: place.y + BEACH_OUT }, BEACH_CELL, BEACH_BLENDS);
+
+/** The coast as the game has it between two corners in its own plane, a point each `step` m, run into the blocks over the outer `blends` m. */
+function closer(coast: Coast, sheet: LandSheet, from: { x: number; y: number }, to: { x: number; y: number }, step: number, blends: number): Beach {
+  const { cell, cols: across } = sheet, parts = Math.round(cell / step), at = (x: number) => Math.floor(x / cell - 0.5);
+  const i = Math.max(0, at(from.x - coast.x0)), j = Math.max(0, at(from.y - coast.y0)), cols = Math.min(across - 2, at(to.x - coast.x0)) + 1 - i, rows = Math.min(sheet.rows - 2, at(to.y - coast.y0)) + 1 - j;
   const block = (a: number, b: number) => sheet.height[b * across + a]!, height: number[] = [];
   for (let q = 0; q <= rows * parts; q++) for (let p = 0; p <= cols * parts; p++) {
     const a = Math.min(cols - 1, Math.floor(p / parts)), b = Math.min(rows - 1, Math.floor(q / parts)), u = p / parts - a, v = q / parts - b;
     const blocks = (block(i + a, j + b) * (1 - u) + block(i + a + 1, j + b) * u) * (1 - v) + (block(i + a, j + b + 1) * (1 - u) + block(i + a + 1, j + b + 1) * u) * v;
-    const own = -10 * gridDepth(coast, { x: coast.x0 + (i + 0.5) * cell + p * BEACH_CELL, y: coast.y0 + (j + 0.5) * cell + q * BEACH_CELL });
-    const edge = Math.min(p, cols * parts - p, q, rows * parts - q) * BEACH_CELL, k = Math.min(1, edge / BEACH_BLENDS);
+    const own = -10 * gridDepth(coast, { x: coast.x0 + (i + 0.5) * cell + p * step, y: coast.y0 + (j + 0.5) * cell + q * step });
+    const edge = Math.min(p, cols * parts - p, q, rows * parts - q) * step, k = Math.min(1, edge / blends);
     height.push(Math.round(blocks + (own - blocks) * k));
   }
   return { i, j, cols, rows, parts, height };
@@ -69,10 +73,29 @@ export interface LandPlace { dx: number; dy: number; tide: number }
 /** Worked once for each coast: it does not change. */
 const SHEETS = new WeakMap<Coast, LandSheet>();
 
+/**
+ * And once for each harbour looked into (T312): the bay's blocks of 200 m, each at its highest point, hid the hull of a vessel over the low islands of Bréhat that the rule of sight had in plain view. So the land from her to
+ * the harbour goes closer, at the coast's own points.
+ */
+const LOOKED = new WeakMap<object, LandSheet>();
+/** So much of it on each side (m), a point each so far; she drifts along the shore as she lies to. */
+const LOOK_SIDE = 1000, LOOK_CELL = 25, LOOK_BLENDS = 200;
+function lookedInto(world: World, coast: Coast, bay: LandSheet): LandSheet {
+  const look = world.look!, had = LOOKED.get(look); if (had) return had;
+  const all = [ours(world).ship, ...look.things].map((p) => inCoast(world, coast, p)), xs = all.map((p) => p.x), ys = all.map((p) => p.y);
+  const sheet: LandSheet = { ...bay, beach: closer(coast, bay, { x: Math.min(...xs) - LOOK_SIDE, y: Math.min(...ys) - LOOK_SIDE }, { x: Math.max(...xs) + LOOK_SIDE, y: Math.max(...ys) + LOOK_SIDE }, LOOK_CELL, LOOK_BLENDS) };
+  LOOKED.set(look, sheet);
+  return sheet;
+}
+
 /** The land sheet for a world on a coast; null on the open sea. */
 export function landOf(world: World): LandSheet | null {
   const coast = world.coast;
   if (!coast) return null;
+  const bay = bayOf(world, coast);
+  return world.look && !bay.beach ? lookedInto(world, coast, bay) : bay;
+}
+function bayOf(world: World, coast: Coast): LandSheet {
   const kept = SHEETS.get(coast);
   if (kept) return kept;
   const k = Math.max(1, Math.round((coast.grows ? WILD_CELL : LAND_CELL) / coast.cell));
