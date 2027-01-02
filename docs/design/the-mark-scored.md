@@ -175,3 +175,17 @@ allowed; par a fixed 4 on the cask; the gunnery model left as it is.
   "That's the eighty-eight shot allowed fired, sir: no more will be counted." With the guns still
   firing he adds "Shall I cease firing?", and yes ceases fire (`allowanceFired` in
   `src/orders/lieutenant.ts`, the order `cease-fire`). The retreat is offered once they have ceased.
+
+## Measured again, and par made 5 (2027-01-01)
+
+Shot that skips off the water keeps its way since this date (`docs/review/shot-through-the-side.md`), and more of it reaches the cask. Forty days, ten throws of the dice to each, with the old flight and then the new; in 8 of the 400 runs the last rounds were never fired, and they are left out.
+
+- **The master's way, hits on the mark:** 2.3 on the average, then 3.0. The middling run 2, then 3.
+- **Par, the 90th percentile of his runs:** 4, then 5. He made 4 or more in 19 of the hundred runs and 5 or more in 7; now he makes 5 or more in 18 and 6 or more in 8. So **`MARK_PAR_HITS` is 5**, by the definition in K3.
+- **Called effective:** 44 on the average, then 53. The fewest 30, then 36.
+- **The smart way** (120 runs): 4.6 hits, then 5.1. It makes the new par in 59 of the hundred, where his own way makes it in 18. It was 69 against 19. It fires from nearer, where fewer shot skip first, so it gains less.
+
+Open to the user, and left as they were:
+
+- **The pass of 22** is a quarter of the 88 rounds, and by that rule it is 22 still. It is somewhat easier than it was: as a share of what the master puts close enough, the same pass would be 26.
+- **Creditable at 2 hits** was the master's middling run, which is now 3.

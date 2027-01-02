@@ -509,7 +509,7 @@ to fire all your rounds from one station.
   on the water: lay for the canvas, and the shot that miss it narrowly count. A quarter of your
   rounds (22) close enough passes the exercise.
 - **On the mark.** Each shot through the canvas or into the cask counts besides: 2 is creditable,
-  and 4 (what the master and the gunner reach about one day in ten) highly creditable. Shot
+  and 5 (what the master and the gunner reach about one day in ten) highly creditable. Shot
   fired from nearer than 300 yards counts for nothing, though it is fired.
 - **The time** does not grade: the exercise has an hour and a half, from the first gun to the last
   shot's fall. You need not fire all the rounds in one approach. Broke's distance was 300 to 400

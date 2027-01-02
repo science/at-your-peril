@@ -105,7 +105,7 @@ export function markGrade(m: { effective: number; hits: number; kept: number }, 
 }
 /** At the mark, shot close enough to be called effective to pass: a quarter of the 88 rounds (the user, 2026-12-09). */
 export const MARK_PASS = 22;
-/** At the mark, hits on it for creditable: the master and gunner's middling run. */
+/** At the mark, hits on it for creditable: the master and gunner's middling run when it was settled. Theirs is 3 since 2027-01-01 (the-mark-scored.md): the user's to change. */
 export const MARK_CREDITABLE_HITS = 2;
 
 /**

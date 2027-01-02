@@ -50,21 +50,22 @@ describe("the grades at the mark", () => {
   };
 
   it("are the user's: a quarter of the rounds effective to pass; the master's middling hits on the mark creditable; par's highly creditable", () => {
-    expect([MARK_PASS, MARK_CREDITABLE_HITS, MARK_PAR_HITS]).toEqual([22, 2, 4]);
+    expect([MARK_PASS, MARK_CREDITABLE_HITS, MARK_PAR_HITS]).toEqual([22, 2, 5]);
     expect(run({ effective: 21, hits: 5 })).toMatchObject({ accomplished: false, grade: null, reason: "too few hits" });
     expect(run({ effective: 22, hits: 0 })).toMatchObject({ accomplished: true, grade: "satisfactory" });
     expect(run({ effective: 30, hits: 1 })).toMatchObject({ accomplished: true, grade: "satisfactory" });
     expect(run({ effective: 30, hits: 2 })).toMatchObject({ accomplished: true, grade: "creditable" });
-    expect(run({ effective: 30, hits: 4 })).toMatchObject({ accomplished: true, grade: "highly creditable" });
+    expect(run({ effective: 30, hits: 4 })).toMatchObject({ accomplished: true, grade: "creditable" });
+    expect(run({ effective: 30, hits: 5 })).toMatchObject({ accomplished: true, grade: "highly creditable" });
   });
 
   it("do not weigh the time, only the time allowed: a second approach costs nothing but the allowance", () => {
-    expect(run({ effective: 40, hits: 4, seconds: 2400 })).toMatchObject({ accomplished: true, grade: "highly creditable" });
-    expect(run({ effective: 40, hits: 4, seconds: MARK_ALLOWED + 1 })).toMatchObject({ accomplished: false, reason: "outside the time" });
+    expect(run({ effective: 40, hits: 5, seconds: 2400 })).toMatchObject({ accomplished: true, grade: "highly creditable" });
+    expect(run({ effective: 40, hits: 5, seconds: MARK_ALLOWED + 1 })).toMatchObject({ accomplished: false, reason: "outside the time" });
   });
 
   it("may be highly creditable with rounds left in the guns: unfired, they gain nothing when the time does not grade", () => {
-    expect(run({ effective: 40, hits: 4, kept: 22 })).toMatchObject({ accomplished: true, grade: "highly creditable" });
+    expect(run({ effective: 40, hits: 5, kept: 22 })).toMatchObject({ accomplished: true, grade: "highly creditable" });
   });
 });
 

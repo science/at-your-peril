@@ -103,7 +103,7 @@ entry there, and here change only the line it changes.
   Broke's cask at a mark, the *Circe*, the umpires' rulings, the officers at the guns, and the
   sham fight, `npm start sham-fight`, as part 3 of working up), and the fall of shot
   (`fall-of-shot.md`, F1 to F5), and the mark scored (`the-mark-scored.md`, K1 to K6: 22 shot
-  close enough to be called effective to pass, par 4 on the cask, the cask no longer bearing told). D9, the opposing captain (`the-opposing-captain.md`): P0 to P9
+  close enough to be called effective to pass, par 5 on the cask, the cask no longer bearing told). D9, the opposing captain (`the-opposing-captain.md`): P0 to P9
   and P11 built (commanders, his coded rules, plans and routines, the clock waiting for a live
   answer, the play harness, the god view of his mind, Jev and Claude as his mind with the corpus
   generated, the coded matches, Claude Code's games in `docs/review/claude-code-matches.md` and

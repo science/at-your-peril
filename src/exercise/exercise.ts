@@ -335,9 +335,11 @@ export function leadingExercise(trial: string, title: string, leading: Leading, 
 /**
  * Par at the mark (the-mark-scored.md, K3): hits on the canvas or the cask, the 90th percentile of the
  * master and gunner's own way over many days and dice. One number for the trial, the same every day;
- * `test/exercise/mark-par.test.ts` fails if the master's runs have moved from it.
+ * `test/exercise/mark-par.test.ts` fails if the master's runs have moved from it. It was 4 until shot that skips came to
+ * keep its way (2027-01-01): over 392 of his runs he made 4 or more in 19 of the hundred and 5 or more in 7, and now
+ * makes 5 or more in 18 and 6 or more in 8.
  */
-export const MARK_PAR_HITS = 4;
+export const MARK_PAR_HITS = 5;
 
 export function markExercise(trial: string, title: string, mark: Mark, parSail = "topsails"): Exercise {
   return {
