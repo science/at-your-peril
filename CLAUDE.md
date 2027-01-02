@@ -625,7 +625,7 @@ then, if those pass, the slower ones nearest the change, 900 s of work (`scripts
 five (41 of a week's 53). So a test must import what it depends on, or read it by itself; nothing in `src/` is to be found by a path made up at run time.
 
 **The whole run finds the rest, in the background** (`./scripts/test.sh whole`, `scripts/whole.ts`): every test, at `main`, behind everything
-else at the gate, twelve hours or forty landings after the last. A landing's guard starts it when it is due: nobody need remember it or wait for it. What fails twice is a
+else at the gate (for four hours; then in its turn), twelve hours or forty landings after the last. A landing's guard starts it when it is due: nobody need remember it or wait for it. What fails twice is a
 fault, and it finds the landing that made it. A test that fails on `main` already is held against no landing. `whole --status`, `--wait`, `--stop`.
 
 **Faults come before features** (the user, 2027-01-01: "rebalance more workers/cores on fixing until we catch back up"). `./scripts/test.sh faults`
