@@ -17,7 +17,7 @@
  "KergoatShaved": {"who": "kergoat-shaved", "cut": "riding-hangs", "portrait": "face-kergoat-shaved.b"},
  "Doctor": {"who": "doctor", "cut": "shirt", "portrait": null},
  "SisterElder": {"who": "sister-elder", "cut": "gown", "portrait": "face-sister-elder.b"},
- "SisterYoung": {"who": "sister-young", "cut": "gown", "portrait": null},
- "Hext": {"who": "hext", "cut": "civil", "portrait": null},
- "Spencer": {"who": "spencer", "cut": "gentleman", "portrait": null}
+ "SisterYoung": {"who": "sister-young", "cut": "gown", "portrait": "face-sister-young.b"},
+ "Hext": {"who": "hext", "cut": "civil", "portrait": "face-hext"},
+ "Spencer": {"who": "spencer", "cut": "gentleman", "portrait": "face-spencer"}
 }

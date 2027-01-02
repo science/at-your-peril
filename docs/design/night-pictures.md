@@ -373,6 +373,16 @@ Five more, asked for on 1 January 2027, for the scenes of `level-3-the-news.md`,
 4. `m3-cutter-away`. The Weymouth packet goes out past the castle with Mr Lisle, who looks back once.
 5. `m3-spencer`. Lord Spencer writes his letter at the Admiralty. He lived: he is made by his age and his dress alone, and is a copy of no portrait.
 
+## A ship in the glass, at her true size
+
+The user on the first painting of the frigate in the spyglass (`m3-frigate`, 1 January 2027): a ship hull down should be "more indistinct, hazy, and small relative to the glass"; that one was as large as a glass of nearly three hundred times would make her. So the size is worked out and not drawn by eye:
+
+- **The glass** of the deck page magnifies eight times and shows seven and a half degrees from rim to rim. The circle in the picture is that field.
+- **When she is first seen** she is ten miles off, for the air of that morning lets nobody see farther. The eye on the *Pelican*'s deck is 2.7 m above the water. The sea hides the lowest 10 m of her, which is her hull and the lower half of her courses; 33 m of her 43 stand above it. That is a seventy-fourth part of the field: 28 pixels of a circle of 2,040.
+- **At 8.6 miles,** some ten to thirty minutes later, the sea hides 6 m and she is 36 pixels high. Her hull lifts at 8.3 miles.
+- **No flag is painted.** With that glass a ship's flags are read within three miles and a third.
+- **How it is made:** `shipshape.ts` writes the game's own frigate out, `blender/hulldown.py` photographs the sea and the ship through that glass with the sea bent as the game bends it, the sea alone is painted, and `hulldown-lay.py` sets the ship on its horizon. The paint is never asked for the ship, since it would choose her size itself. She is painted plainer than the air would leave her, or nobody would find her.
+
 ## Questions for the user
 
 1. **Mr Rennie's spectacles** (answered by what the user called good, 2026-12-31: he has none). What was asked: his card has steel ones pushed up on his forehead. Since then they were made Renouf's own mark, and taken from the abbé for that reason. Mr Rennie sits at the same table.
