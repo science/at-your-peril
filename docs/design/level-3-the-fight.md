@@ -194,6 +194,49 @@ An independent player had sixty men in the prize, and was told to put his people
 
 Each order that he offers is one the parser reads, and a test gives them. Nobody cries out that she is close while our people go through her, while a rope holds the two ships, or for ten minutes after she is ours (`meantVessels`; the ten minutes are an estimate). "Make for Plymouth" is answered by `homeAnswer`. An aim is written to the captain, and is turned into an officer's words by `asOurs`, in every level.
 
+## The fleet, and running down to it (T324, 2027-01-02)
+
+The user, 2027-01-02: "The fleet must be run down to to be realistic, and presumably the frigate will not like that, and will want to pursue to prevent it". Until now the fleet was words: it was hailed a quarter of an hour into the fight, wherever the ships lay. Now it has a place, a course and a speed, and is seen only from where it can be seen.
+
+**Where it lies, and why.**
+
+- **The record.** Seventeen of the line came out of Brest and one was lost that night. Bouvet had nine with him at daybreak. That leaves seven whose place nobody wrote down, and they are ours to put somewhere. Like Bouvet, they stand to the westward so as not to be seen from Ushant, and turn for Ireland later.
+- **The place.** At five minutes past seven they are fourteen miles from the *Pelican*, south and a little east of her. They steer west at four knots under their topsails, the speed of ships that wait for others. Bouvet's part ran five or six knots that day, with its course settled. By the hour at which most fights are over they bear south-southwest, twelve or thirteen miles off, which is where the corvette has been running all the time. The place, the four knots and the order they sail in are estimates.
+- **The ships.** Seven two-decked ships in one line, two cables apart, and two frigates to leeward of them. If the wind is so far round to the west that they cannot lie west, they steer as near to it as they can.
+- **The wind** is northerly, so they are to leeward of the fight, and it would take them most of the day to beat up to it. To look at them is to run down before the wind. To come away again is to beat, or to reach off to the eastward or the westward.
+- **The frigate** is where she was, between eight and nine miles west of them: out on their weather bow, with the corvette farther out again.
+
+**What is seen of it,** in air of ten miles, as before. The rule is the one for every strange sail (`stages.ts`), with a 74's height and her two rows of ports.
+
+- **From the fight,** nothing. If the fight is carried a long way to the southward, what is there is seen.
+- **At ten miles,** from the masthead and the deck alike, since it is the air that hides them and not the horizon: sails, and more than one.
+- **Under six miles:** three masts to each, and so "a great number of large ships".
+- **Under about four miles,** and not from ahead of them or astern: two rows of ports. They are ships of the line, and can be counted.
+
+Each thing is told once, when it has been in sight long enough to be read, and the frigate is told first if she is in sight and has not been spoken of. The page draws the same ships at the same places, so what the captain sees through the glass is what he has been told.
+
+**Too near.** Their frigates make sail for a stranger who comes within three miles, and he is told so. Within long gunshot of the line itself, a mile and a quarter, he is taken.
+
+**What the frigate does.** Her business is that nobody shall look at the fleet and go home with it. If she sees the brig standing toward the fleet, she leaves whatever else she is about, unless the corvette is still fighting, and steers to get between. She does not give that up after three hours, as she gives up going to the smoke. Once the brig stands away she is as she was before. She acts upon what she can see and upon where she knows her own fleet to be. What comes of it is measured and not tuned.
+
+**After the fight.** The morning no longer ends by itself when the fight is settled and the frigate is gone. Mr Ashby says how it stands, and the captain does as he likes:
+
+- **He goes home.** "Head to port" or "head out to sea" ends the day, as everywhere. It is refused only while an enemy is still at him.
+- **He runs down for a look,** with the prize or without her, and goes home afterwards.
+- It still ends by itself when the *Pelican* is taken, and at dark.
+
+**Mr Ashby's one suggestion.** If the captain stands to the northward, or gives the order for home, with nothing of the fleet seen and no frigate pressing him, Mr Ashby says once that he can hardly believe the corvette made such a racket for the sake of one frigate, and asks whether they might look a little farther over the horizon. He does not know what is there, and does not say that he does. A captain who gives the order for home again is obeyed, and nobody mentions it afterwards until somebody in London or Plymouth asks what was there.
+
+**The corvette's papers.** If she is taken, Mr Lisle finds her captain's orders, and sends across a fair copy in English that he has made at the French captain's own table. They are the orders of a small ship, mostly about other things: water, prizes, neutrals, what to do in a fog. That she is to keep her station to windward of a squadron, and warn it by guns and by signal, is one article among the rest. Nobody points it out.
+
+**What he brings home is what he saw.**
+
+- **Nothing of the fleet seen.** With the papers, he knows that she was out on picket for a number of ships, and can only guess how many. Without them he has a corvette that made signals to somebody. His letter says so, and is read as a guess.
+- **A great number of sail, or of large ships.** His letter says that, and that he could not say what they were.
+- **Seven of the line, steering west.** As the road home has had it until now.
+
+The letters and the people of the road home follow from these, and nobody in them takes a count for granted. A captain who let the corvette go by and saw nothing else has nothing to carry, and his morning ends on its own paper as it did.
+
 ## The morning, minute by minute
 
 - **7.05.** The written orders are laid on paper. It is dark.
