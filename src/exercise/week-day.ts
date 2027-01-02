@@ -343,10 +343,10 @@ export function mend(week: Week, rng: Rng = diceOf(week)): { mended: number; the
 /** What is so on a night's work with the boats, and, if the captain has settled it, his plan. */
 export type Settled = { night: Night; plan?: NightPlan } | { raid: RaidNight; plan?: RaidPlan };
 
-/** What the captain made of a harbour that he looked into for himself, from her masthead (docs/design/the-captain-aloft.md, 7; T312): what lies there made out or not, so many guns counted, and the soldiers counted, or seen and not counted. */
-export interface LookPlayed { lies: boolean; /** Her masts alone, seen over the land, as it is written down. */ masts?: string; guns: number; soldiers: "counted" | "some" | "none" }
+/** What was made of a harbour looked into, from her crosstrees (docs/design/the-captain-aloft.md, 7; T312): what lies there made out or not, so many guns counted, and the soldiers counted, if anybody saw them. By the captain for himself, or by the officers (`theirs`), and by the one rule of sight. */
+export interface LookPlayed { theirs?: true; lies: boolean; /** Her masts alone, seen over the land, as it is written down. */ masts?: string; guns: number; soldiers: "counted" | "none" }
 
-/** The harbour looked into by the captain himself: what it costs and what there is to be seen are as they are for the officers, and only what he made out is known. */
+/** The harbour looked into, and only what was made out of it known: what it costs is the same whoever looks. */
 export const lookPlayed = (week: Week, choice: Extract<Choice, { kind: "look" }>, own: LookPlayed, heard?: PilotsWord | null): { outcome: Outcome; words: string } => reportDay(week, choice, undefined, heard, 0, own);
 
 /**
@@ -414,11 +414,11 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       const same = before && !before.missed && !lying && !week.temptations.some((t) => t.harbour === choice.harbour && t.known !== undefined) ? `as we saw it ${dateOf(before) === today(week) ? "before" : `on ${dayName(dateOf(before), false, week.first).split(" ")[0]}`}${patrols.length ? "" : ", with nothing armed in it"}` : undefined;
       const lies = lying ? `${temptationWords(lying)}${lying.known! < week.day ? ", still there" : ""}` : same ?? quietWords(choice.harbour, patrols.length > 0);
       // What the look was worth besides, the first time: the guns counted, and soundings of our own, for which the master has no more to say against going in there (council-plans.ts).
-      const guns = d.batteries.find((b) => week.targets[b] === "standing"), first = looks.length ? "" : guns ? ` We counted ${GUNS(guns)} guns in ${BATTERY_NAMES[guns]}, and the master has soundings of his own now for the way in.` : " The master has soundings of his own now for the way in.";
-      const shore = saw === 0 ? " We saw no soldiers." : ` ${capital(GUARDS[saw])} turned out on the shore to look at us.`;
+      const guns = d.batteries.find((b) => week.targets[b] === "standing"), first = looks.length ? "" : guns && (!own || own.guns) ? ` We counted ${GUNS(guns)} guns in ${BATTERY_NAMES[guns]}, and the master has soundings of his own now for the way in.` : " The master has soundings of his own now for the way in.";
+      const shore = saw === 0 || (own && own.soldiers !== "counted") ? " We saw no soldiers." : ` ${capital(GUARDS[saw])} turned out on the shore to look at us.`;
       // He saw it for himself, and it is his own count that is written down.
-      if (own) said = `You looked into ${place(choice.harbour).name} from the crosstrees ${there.at}, sir${own.lies ? `, and this is what you found there: ${lies}.` : own.masts ? `. ${own.masts}` : ", and did not make out what lies there."}${patrols.length ? ` ${capital(patrolWords(patrols))} lay outside it, close under the land.` : ""}${own.guns ? ` You counted ${own.guns === 1 ? "one gun" : `${numberWords(own.guns)} guns`}.` : ""}${looks.length ? "" : " The master has soundings of his own now for the way in."}${own.soldiers === "counted" ? ` ${capital(GUARDS[saw])} turned out on the shore to look at us.` : own.soldiers === "some" ? " There were some men on the shore, whom nobody counted." : " You saw no soldiers."} They saw us, and the smoke went up on ${post}.${own.lies && heard?.harbour === choice.harbour && lying?.kind !== heard.kind ? ` Renouf's ${heard.kind === "privateer" ? "privateer lugger" : "gun-boat"} was not there.` : ""}${fisherman ? ` ${fisherman.text}` : ""}`;
-      else said = `We looked into ${place(choice.harbour).name} ${there.at}, sir: ${lies}.${patrols.length ? ` ${capital(patrolWords(patrols))} lay outside it, and came to look at us, and ${ranIn}.` : ""}${first}${shore} They saw us, and the smoke went up on ${post}.${heard?.harbour === choice.harbour && lying?.kind !== heard.kind ? ` Renouf's ${heard.kind === "privateer" ? "privateer lugger" : "gun-boat"} was not there.` : ""}${fisherman ? ` ${fisherman.text}` : ""}`;
+      if (own && !own.theirs) said = `You looked into ${place(choice.harbour).name} from the crosstrees ${there.at}, sir${own.lies ? `, and this is what you found there: ${lies}.` : own.masts ? `. ${own.masts}` : ", and did not make out what lies there."}${patrols.length ? ` ${capital(patrolWords(patrols))} lay outside it, close under the land.` : ""}${own.guns ? ` You counted ${own.guns === 1 ? "one gun" : `${numberWords(own.guns)} guns`}.` : ""}${looks.length ? "" : " The master has soundings of his own now for the way in."}${own.soldiers === "counted" ? ` ${capital(GUARDS[saw])} turned out on the shore to look at us.` : " You made out no soldiers."} They saw us, and the smoke went up on ${post}.${own.lies && heard?.harbour === choice.harbour && lying?.kind !== heard.kind ? ` Renouf's ${heard.kind === "privateer" ? "privateer lugger" : "gun-boat"} was not there.` : ""}${fisherman ? ` ${fisherman.text}` : ""}`;
+      else said = `We looked into ${place(choice.harbour).name} ${there.at}, sir${!own || own.lies ? `: ${lies}.` : own.masts ? `. ${own.masts}` : ", and could not make out what lies there."}${patrols.length ? ` ${capital(patrolWords(patrols))} lay outside it, and came to look at us, and ${ranIn}.` : ""}${first}${shore} They saw us, and the smoke went up on ${post}.${heard?.harbour === choice.harbour && lying?.kind !== heard.kind ? ` Renouf's ${heard.kind === "privateer" ? "privateer lugger" : "gun-boat"} was not there.` : ""}${fisherman ? ` ${fisherman.text}` : ""}`;
     } else if (choice.kind === "speak") {
       week.jetty!.paid = bargain(week.hours!.at, choice.louis, roused(week, d.id), rng);
       const renouf = week.jetty!.by === "pilot", gold = numberWords(choice.louis); outcome = "spoken";
@@ -510,7 +510,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
     const wind = week.weather[week.day - 1]!;
     if (outcome !== "avoided" && isLeeShore(wind.from)) { const out = passage(d.id, "offing", wind); said += ` The wind blew straight onto the land, as the master said that it would, and we were ${numberWords(Math.max(2, Math.round((SEA_ROOM * out.hours) / out.nm)))} hours beating off it again with the lead going. We got off, and nothing was carried away.`; }
   }
-  return endDay(week, choice, own ? "in-hand" : "reported", outcome, said, met, led, done);
+  return endDay(week, choice, own && !own.theirs ? "in-hand" : "reported", outcome, said, met, led, done);
 }
 
 /** What a day's log has besides, as it was done. */

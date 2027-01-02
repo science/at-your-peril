@@ -2790,9 +2790,9 @@ What the masthead had reported to you is before your own eyes, and your glass st
 lookout up there tells you what sail he has in sight as you come up to him.
 
 Off a harbour it is how you look into it (npm start look-in, and the week in your career). Hold
-the glass on a thing ashore, or study the battery, study masts: at the masthead you make out what
-it is. Ask it again for its bearing. Come down, and say yes when you are asked if you have seen
-what you want.
+the glass on a thing ashore and you make out what it is; it has a name from then on, and no other
+thing has. In words: study the shore gives the shapes of things, study masts holds the glass on
+one. Ask again for its bearing. Come down, and say yes when asked if you have seen what you want.
 
 The first lieutenant has the deck while you are off it. An order hailed down is heard and obeyed
 as if you gave it on deck. The chart is below, and the sailing directions with it.

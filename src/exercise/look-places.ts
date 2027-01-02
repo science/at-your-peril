@@ -97,9 +97,9 @@ const LYING: Readonly<Record<Temptation["kind"], readonly { glance: string; name
 };
 /** The craft that keep the coast, as they are to be seen: run in close under the land, and lying to there. */
 const KEEPS: Readonly<Record<PatrolKind, { glance: string; name: string; told: string }>> = {
-  "chasse-maree": { glance: "a chasse-marée close in", name: "the chasse-marée", told: "A chasse-marée, close in under the land with her sails lowered, and a dozen men in her looking at us over the side." },
-  lugger: { glance: "a lugger close in", name: "the guard lugger", told: "An armed lugger, run in under the land and lying to there, with her people at the guns." },
-  "gun-brig": { glance: "a brig close in", name: "the gun-brig", told: "A gun-brig, close in with her ports open. She has come as near to us as she means to." },
+  "chasse-maree": { glance: "two masts close in", name: "the chasse-marée", told: "A chasse-marée, close in under the land with her sails lowered, and a dozen men in her looking at us over the side." },
+  lugger: { glance: "two masts close in", name: "the guard lugger", told: "An armed lugger, run in under the land and lying to there, with her people at the guns." },
+  "gun-brig": { glance: "two tall masts close in", name: "the gun-brig", told: "A gun-brig, close in with her ports open. She has come as near to us as she means to." },
 };
 /** They lie so far out from the shore toward her, of the whole way, and so far from one another (m). */
 const KEPT_OFF = 0.5, APART = 160;
@@ -111,7 +111,7 @@ const SOLDIERS = [undefined, { many: 30, name: "the soldiers", told: "Thirty men
 /** The harbour as it is to be seen, for `World.look`. `alarmAt`: when its post gives the alarm (s). */
 export function harbourLook(harbour: string, c: LookContents, alarmAt: number): HarbourLook {
   const p = LOOK_PLACES[harbour]!, { ship } = p, things: LookThing[] = [], faces = (q: Pt) => Math.round(bearingTo(q, ship));
-  for (const w of p.works) things.push({ id: w.id, kind: "works", x: w.x, y: w.y, glance: w.many === 1 ? "a gun above the town" : "the battery", name: w.many === 1 ? "the town gun" : `the battery of ${numberWords(w.many)} guns`, told: c.guns ? w.told : "A heap of earth, with a gun lying on its side in it. They've done nothing to it since.", tall: 4, heading: w.facing, many: c.guns ? w.many : 0 });
+  for (const w of p.works) things.push({ id: w.id, kind: "works", x: w.x, y: w.y, glance: w.many === 1 ? "another bank of earth, by itself" : "a bank of earth", name: w.many === 1 ? "the town gun" : `the battery of ${numberWords(w.many)} guns`, told: c.guns ? w.told : "A heap of earth, with a gun lying on its side in it. They've done nothing to it since.", tall: 4, heading: w.facing, many: c.guns ? w.many : 0 });
   const men = SOLDIERS[c.soldiers];
   if (men) things.push({ id: "soldiers", kind: "men", x: p.soldiers.x, y: p.soldiers.y, glance: "some men on the shore", name: men.name, told: men.told, tall: 2, heading: faces(p.soldiers), many: men.many });
   things.push({ id: "houses", kind: "houses", x: p.houses.x, y: p.houses.y, glance: "some houses", name: "the houses", told: p.houseWords, tall: 7, heading: faces(p.houses), many: 6 });
@@ -122,5 +122,5 @@ export function harbourLook(harbour: string, c: LookContents, alarmAt: number): 
   else if (p.quiet) vessel("vessel", p.quiet, 0, p.quiet.many);
   const off = p.works[0] ?? p.boats, out = p.keep ?? { x: off.x + KEPT_OFF * (ship.x - off.x), y: off.y + KEPT_OFF * (ship.y - off.y) }, along = ((bearingTo(off, ship) + 90) * Math.PI) / 180;
   (c.patrols ?? []).forEach((k, i) => things.push({ id: `patrol-${i + 1}`, kind: "vessel", x: out.x + APART * i * Maths.sin(along), y: out.y + APART * i * Maths.cos(along), ...KEEPS[k], rig: k === "gun-brig" ? BRIG : LUGS, tall: truckOf(k), shape: k, heading: Math.round(bearingTo(ship, off)) }));
-  return { place: harbour, name: place(harbour).name, things, post: DISTRICTS.find((d) => d.harbours.includes(harbour))!.post, alarmAt, found: [], glimpsed: [], bearings: {}, aloft: 0 };
+  return { place: harbour, name: place(harbour).name, things, post: DISTRICTS.find((d) => d.harbours.includes(harbour))!.post, alarmAt, found: [], bearings: {}, aloft: 0 };
 }

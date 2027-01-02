@@ -1488,7 +1488,7 @@ function stepHold(f: PovFrame, now: number): void {
   } else toldHidden = null;
   // Her study gone from the frame while she is held (the game dropped it as she altered), the hold asks again (T126).
   const mark = middle === null ? undefined : f.landmarks?.find((m) => m.id === middle), gone = !look.glass || sextant.up || !onDeck;
-  const found = markInGlass.update(dt, gone || !mark ? null : { id: mark.id, found: !!mark.found });
+  const found = markInGlass.update(dt, gone || !mark ? null : { id: mark.id, found: !!mark.found && !mark.more });
   if (found !== null && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line: `study ${found} found` }));
   $("glass-ask").hidden = markInGlass.offered === null || gone;
   if (mark) middle = null;

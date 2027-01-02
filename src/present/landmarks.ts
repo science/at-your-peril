@@ -11,7 +11,7 @@ import { marksSeen } from "../orders/channel.ts";
 import { postOf } from "../orders/cabin.ts";
 import { seeing } from "../orders/clarity.ts";
 import { rockGlimpse } from "../orders/rock-glimpse.ts";
-import { thingsSeen, type LookKind } from "../orders/harbour-look.ts";
+import { hasName, moreOf, nameNow, thingsSeen, type LookKind } from "../orders/harbour-look.ts";
 import { ours, type World } from "../orders/world.ts";
 
 export interface LandmarkSeen {
@@ -32,6 +32,8 @@ export interface LandmarkSeen {
   many?: number;
   /** He has made it out on the shore, with the glass held upon it or by its bearing: it has its name from then on. */
   found?: true;
+  /** There is more of it to be made out than he has, and the glass is to be held upon it again: a vessel's hull, where he had her masts. */
+  more?: true;
   /** The bearing last taken of it (deg true, whole), and when (game time, s). */
   taken?: { bearing: number; t: number };
   /** The light on the white rock's top in the dark just now: how pale to draw it, through the glass and to the naked eye (0 to 1). */
@@ -41,12 +43,14 @@ export interface LandmarkSeen {
 const hundredth = (x: number) => Math.round(x * 100) / 100;
 const tenth = (x: number) => Math.round(x * 10) / 10;
 
+/** What the page is told of a thing that he has not had in his glass: that it is there to be drawn, and no name. */
+const UNNAMED = "something ashore";
 /** What shows of a harbour looked into, by day, from the post that he is at; each by its name once he has made it out. */
 function harbourSeen(world: World): LandmarkSeen[] {
   const l = world.look!, me = ours(world).ship;
-  return thingsSeen(world).map(({ thing: t, foot, top, air }) => { const k = l.bearings[t.id]; return {
-    id: t.id, name: l.found.includes(t.id) ? t.name : t.glance, kind: t.kind, dx: tenth(t.x - me.x), dy: tenth(t.y - me.y), foot: tenth(foot), top: tenth(top), air: hundredth(air),
-    ...(t.shape ? { shape: t.shape } : {}), ...(t.heading !== undefined ? { heading: t.heading } : {}), ...(t.many !== undefined ? { many: t.many } : {}), ...(l.found.includes(t.id) ? { found: true as const } : {}), ...(k ? { taken: k } : {}),
+  return thingsSeen(world).map((s) => { const { thing: t, foot, top, air } = s, k = l.bearings[t.id], has = hasName(l, t); return {
+    id: t.id, name: has ? nameNow(l, t) : UNNAMED, kind: t.kind, dx: tenth(t.x - me.x), dy: tenth(t.y - me.y), foot: tenth(foot), top: tenth(top), air: hundredth(air),
+    ...(t.shape ? { shape: t.shape } : {}), ...(t.heading !== undefined ? { heading: t.heading } : {}), ...(t.many !== undefined ? { many: t.many } : {}), ...(has ? { found: true as const } : {}), ...(moreOf(l, s) ? { more: true as const } : {}), ...(k ? { taken: k } : {}),
   }; });
 }
 

@@ -142,8 +142,8 @@ import { insideTheWind, adviseCaptain, answerQuestion, askOfRake, matterOf, clos
 import { settles } from "../orders/settles.ts";
 import { keptOnDeck } from "../orders/captain-aloft.ts";
 import { staysOnDeck } from "../present/aloft-words.ts";
-import { endLook, thingNamed, thingSeen } from "../orders/harbour-look.ts";
-import { glassOn, lookReport, thingBears } from "../present/look-words.ts";
+import { endLook, hasName, moreOf, thingNamed, thingSeen } from "../orders/harbour-look.ts";
+import { glassOn, HOW_TO_LOOK, lookReport, sweepShore, thingBears } from "../present/look-words.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { pilotsWord, type PilotsWord } from "../orders/pilots-word.ts";
 import { afterYes, askedApart, ifLight, courseThen, doesThat, doesThatAnd, noAndMore, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
@@ -2628,6 +2628,9 @@ export function studyFromPage(s: Session, line: string): string[] {
   return out;
 }
 
+/** A place's name as it is typed without its accents: "brehat", "le legue". */
+const plainLetters = (x: string): string => x.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/-/g, " ");
+
 /**
  * "study <mark> found": a mark on the land that the glass has been held upon till he made it out; "study <mark>": its bearing.
  * "study <vessel> [harm] [steady]": a vessel held in the middle of the glass (the-captains-view.md, "Studying a ship
@@ -2643,7 +2646,10 @@ function studyCommand(s: Session, rest: string[]): string[] {
   if (mark) return words.has("harm") ? [] : [spoken("master", takeBearing(world, mark))];
   // A thing in a harbour looked into: held in the glass it is made out, and made out its bearing is taken.
   const ashore = seesOut(world) && !words.has("harm") ? thingNamed(world, name) : null;
-  if (ashore) return [!words.has("found") && world.look!.found.includes(ashore.id) && thingSeen(world, ashore) ? spoken("master", thingBears(world, ashore)) : glassOn(world, ashore)];
+  const shown = ashore && !words.has("found") && hasName(world.look!, ashore) ? thingSeen(world, ashore) : null;
+  if (ashore) return [shown && !moreOf(world.look!, shown) ? spoken("master", thingBears(world, ashore)) : glassOn(world, ashore)];
+  // In words alone, the glass run along the shore.
+  if (world.look && seesOut(world) && (name === "" || ["shore", "land", "harbour", "road", world.look.place.replace(/-/g, " "), plainLetters(world.look.name)].includes(plainLetters(name)))) return [sweepShore(world)];
   const id = studiedId(world, name) ?? name;
   const r = studyHer(world, id, { steady: words.has("steady"), harm: words.has("harm") });
   if (!r.ok) {
@@ -2836,7 +2842,7 @@ function goToStation(s: Session, to: Where): string[] {
   if (!went.ok) return [was.moving ? `(You are on your way ${to === "below" ? "below" : to === "aloft" ? "aloft" : high ? "down" : "on deck"}.)` : `(You are ${to === "below" ? "below" : to === "aloft" ? "at the crosstrees" : "on deck"}.)`];
   // The walk, with its time, said once (T152).
   const n = ladderSecondsLeft(went.seconds, 0), walk = `${ladderPhrase(to, high)} (${n} second${n === 1 ? "" : "s"})...`;
-  if (to === "aloft") return [spoken("first-lieutenant", "Aye aye, sir. I have the deck."), walk];
+  if (to === "aloft") return [spoken("first-lieutenant", "Aye aye, sir. I have the deck."), walk, ...(world.look && !world.look.aloft && !world.look.told ? ((world.look.told = true), [HOW_TO_LOOK]) : [])];
   return to === "below" && !high ? [spoken("officer-of-the-watch", "Aye aye, sir. I have the deck."), walk] : [walk];
 }
 

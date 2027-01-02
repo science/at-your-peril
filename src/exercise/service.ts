@@ -281,12 +281,12 @@ export function dayInHand(c: Career, choice: InHand, night: boolean): Career {
 /** The level in which a harbour is looked into (src/cli/look-in-level.ts). */
 export const lookLevel = (harbour: string): string => (harbour === "brehat" ? "look-in" : `look-in-${harbour}`);
 
-/** The look made (T312): what he found put into the week, and the evening's report kept to be shown. Null when he left it, and the officers made it for him. */
-export function lookEnded(c: Career, own: LookPlayed | null, stranded: Stranded | null = null): Career {
+/** The look made (T312): what was found put into the week, and the evening's report kept to be shown. `own`: what he made out; or, when he left it, what the officers did, who made it for him (src/cli/look-in-level.ts). */
+export function lookEnded(c: Career, own: LookPlayed, stranded: Stranded | null = null): Career {
   const sv = c.service; if (!sv?.week || sv.pending?.choice.kind !== "look") return c;
   if (stranded?.bilged) return shipLost(c, "look");
   const { pending: _done, ...rest } = sv, week = structuredClone(sv.week), { choice } = sv.pending, heard = sv.pilot === "smuggler" ? pilotsWord(week) : null;
-  const { words } = own ? lookPlayed(week, choice, own, heard) : reportDay(week, choice, undefined, heard);
+  const { words } = lookPlayed(week, choice, own, heard);
   if (week.hours) week.hours.told = [words]; // told on the chart when he comes back to it, as all else is that is done on the way
   const out: Career = { ...structuredClone(c), service: { ...rest, week, ...(week.hours ? {} : { evening: words }) } };
   counselJudged(out, week);

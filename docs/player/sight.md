@@ -187,10 +187,10 @@ say it, and you will be told once what we call it.) "Come down" brings you back 
 `npm start look-in` lays the sloop off Bréhat on a clear forenoon, out of the reach of the guns; `look-in-saint-quay`, `look-in-binic`, `look-in-le-legue`, `look-in-erquy`, `look-in-dahouet` and `look-in-saint-cast` lay her off the others. In your career the same look comes from the week ([the week](the-week.md)).
 
 - **From the deck** you see what the land lets you. Off Bréhat the island hides the road, and a vessel there is two masts over the land.
-- **Go aloft.** The lookout says what he can see, by its shape: the battery, some men on the shore, masts in the road. What they are is for your own glass.
-- **What the land hides, you are not told.** With only her masts showing, the glass gives you her masts and how she may be rigged, and nothing of her hull or her guns. She may open from behind the land as the ship drifts, and the lookout says so. Off Bréhat the rising tide is the time to look.
-- **Hold the glass upon a thing** until it is made out, or say `study the battery`, `study masts`. It is named from then on. Asked for a second time, or with Alt+B on the page, its bearing is measured.
-- **Come down** when you have seen enough. The first lieutenant asks whether he shall make sail. At your yes the look is over, and its last page is what you made out, and what you saw and did not put the glass to.
+- **Go aloft.** The lookout tells you where the place lies. What is there is for your own glass.
+- **What the land hides, you are not told.** With only her masts showing, the glass gives you her masts and how she may be rigged, and nothing of her hull or her guns. She may open from behind the land as the ship drifts, and the lookout says so; hold the glass on her again. Off Bréhat the rising tide is the time to look.
+- **Hold the glass upon a thing** until it is made out: a bank of earth, houses, masts. Nothing ashore has a name on the page before that; from then on it has one, and it is in your notes. If you play by words alone, `study the shore` runs the glass along it and tells you the shapes of things, and `study masts` or `study the bank of earth` holds it on one of them. Asked for a second time, or with Alt+B on the page, its bearing is measured.
+- **Come down** when you have seen enough. The first lieutenant asks whether he shall make sail. At your yes the look is over, and its last page is what you made out. What you did not put the glass to is not in it.
 - **The tide sets her along** while you are up there. The pilot hails you if it is setting her on a shoal; "fill and stand off", or yes to him. A thing may open from behind the land as she goes, and another be shut in.
 
 ### An officer aloft with a glass

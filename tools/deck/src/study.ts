@@ -89,7 +89,8 @@ export class MarkInGlass {
   /** Fed each frame with the mark in the middle, if any, and whether he has found it: the one that he finds now, once a hold; else null. */
   update(dt: number, middle: { id: string; found: boolean } | null): string | null {
     if (middle === null) { if (this.id !== null && (this.away += dt) > GRACE_S) this.id = null; return null; }
-    this.away = 0; if (middle.id !== this.id) { this.id = middle.id; this.held = 0; this.asked = false; }
+    this.away = 0; if (middle.id !== this.id) { this.id = middle.id; this.held = 0; this.asked = false; this.known = middle.found; }
+    if (this.known && !middle.found) { this.held = 0; this.asked = false; } // there is more of it to be made out now
     this.held += dt; this.known = middle.found;
     if (this.known || this.asked || this.held < HOLD_S) return null;
     this.asked = true; return this.id;

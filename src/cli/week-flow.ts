@@ -25,6 +25,7 @@ import { sitUpFor } from "../exercise/week-feint.ts";
 import { hoursWords, choiceLabel, weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
 import { plain, readWeek } from "./week-said.ts";
 import { createWeek, isLeeShore, weekDays, type DayLog, type Week } from "../exercise/week.ts";
+import { theirLook } from "./look-in-level.ts";
 import { BATTERY_NAMES, dayName, firstLieutenantAway, morningReport, NO_LANDING_FORCE, reportDay, tooLate, weekReport, type Choice, type Settled } from "../exercise/week-day.ts";
 import type { FlowResult } from "./career-flow.ts";
 import { marinesLeft } from "../exercise/promises.ts";
@@ -325,7 +326,7 @@ export function weekLines(flow: WeekFlow): string[] {
 
 /** Left to them, a night's work is done by whoever is there to do it, as the first lieutenant would have it. */
 export function does(flow: WeekFlow, c: Choice, settled?: Settled): void {
-  reportDay(flow.week, c, settled ?? (c.kind === "raid" || (c.kind === "take" && isArmed(flow.week, c)) ? tonight(flow, c) : undefined), !flow.career || flow.career.service?.pilot === "smuggler" ? pilotsWord(flow.week) : null, flow.career ? marinesLeft(flow.career) : 0);
+  reportDay(flow.week, c, settled ?? (c.kind === "raid" || (c.kind === "take" && isArmed(flow.week, c)) ? tonight(flow, c) : undefined), !flow.career || flow.career.service?.pilot === "smuggler" ? pilotsWord(flow.week) : null, flow.career ? marinesLeft(flow.career) : 0, theirLook(flow.week, c));
 }
 /** The last day as it is told: reported in the evening, with its date when others were told before it; or, if nothing was done on it, told in a few lines. */
 function dayTold(flow: WeekFlow, dated: boolean): string[] {

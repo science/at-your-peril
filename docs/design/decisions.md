@@ -85,7 +85,8 @@ The user's answers to the three questions of this work, the same day ("yes, he s
 - **The climb is two minutes in the sloop in smooth water,** and twice that in a sea of two metres (ESTIMATE).
 - **A harbour that he looks into for himself costs what his officers' look costs,** by the same dice, and gives what he made out with his own glass. What he did not make out nobody knows, and he is not told whether there was anything.
 - **What cannot be seen is said to be unseen** (the coordinator's ruling). With only masts over the land he has the masts and the rig, and the notes say that her hull was not seen. Neither she nor our ship is moved to make her show. Another tide may do it.
-- **The officers' own look is as it was:** it tells what lies there at any state of the tide. So on the ebb they may tell him more of Bréhat than he could see for himself from one place.
+- **The officers' own look is held to the same rule as his** (the user, the same day: "Yes - officers are held to tides"). On the ebb at Bréhat they report two masts and no hull, and the notes, the chart and the council say no more; they say when there will be more to be seen. So to look for himself or to leave it to them is worth the same knowledge, and the hour matters either way.
+- **Things ashore are named by his glass alone** (the user: "I think from the cross-trees we can use a similar system to the secret-mission landing at the cove. If you hold your telescope over a significant point of interest for long enough, you get it labeled, which is the equivalent of an officer telling it to you, if you make them climb the crosstrees"). What he never held it on is not in his notes.
 - **He is asked at each harbour in the week,** in a career, when she lies off it by daylight. Looks at a landing stay with the officers.
 
 ## 2027-01-01: a boat dry on the sand with shot coming (the worker's choices, open to the user)

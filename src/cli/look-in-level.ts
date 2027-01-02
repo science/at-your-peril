@@ -3,18 +3,20 @@
  * himself what is there. A level by name, `look-in` and `look-in-<harbour>`, in no menu; and the same look from a morning of mission 2's week, with what the week has there.
  */
 import { chartedDepth, tideHeight, type Coast } from "../coast/coast.ts";
+import { streamAt } from "../coast/streams.ts";
 import { place } from "../coast/places.ts";
 import { norm360 } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { bearingTo } from "../core/relative.ts";
 import { PELICAN_PEOPLE, pilotOf, type Career } from "../exercise/career.ts";
-import { roused, turnedOut, type LookPlayed } from "../exercise/week-day.ts";
+import { guardedTonight, roused, turnedOut, type Choice, type LookPlayed } from "../exercise/week-day.ts";
 import { harbourLook, LOOK_PLACES, type LookContents } from "../exercise/look-places.ts";
-import { mastsOnly } from "../orders/harbour-look.ts";
-import { dayEpoch, MEAN_FROM, TWO_POINTS } from "../exercise/week.ts";
+import { makeOut, mastsOnly, thingSeen } from "../orders/harbour-look.ts";
+import { dayEpoch, MEAN_FROM, TWO_POINTS, type Week } from "../exercise/week.ts";
 import { DISTRICTS } from "../exercise/week-bay.ts";
 import { createAlarm } from "../orders/alarm.ts";
+import { climbSeconds } from "../orders/cabin.ts";
 import { tackleOf } from "../orders/anchors.ts";
 import { placeBattery } from "../orders/battery.ts";
 import { knownPoint } from "../orders/dead-reckoning.ts";
@@ -54,19 +56,44 @@ const BATTERY_AT: Readonly<Record<string, string>> = { brehat: "brehat", "saint-
 /** The look that he has in hand from the week (T312): its day, its hour and its wind, and what the week has there; null if he has none. */
 export function lookDayOf(c: Career | null): LookDay | null {
   const week = c?.service?.week, p = c?.service?.pending?.choice; if (!week || p?.kind !== "look") return null;
+  return { ...lookDayFor(week, p), ship: c!.ship.name, ...pilotOf(c) };
+}
+/** The same for a look that the officers are to make. */
+function lookDayFor(week: Week, p: Extract<Choice, { kind: "look" }>): LookDay {
   const at = week.hours?.at ?? (24 * (week.day - 1) + 10), day = Math.floor(at / 24) + 1, w = week.weather[week.day - 1]!, lying = week.temptations.find((t) => t.harbour === p.harbour && t.state === "there")?.kind, patrols = week.patrols[p.district] ?? [];
   return {
     day, t: Math.round((at - 24 * (day - 1) - 8) * 3600), wind: { from: w.from, kn: Math.round(forceToKnots(w.force)) },
     contents: { guns: week.targets[BATTERY_AT[p.harbour] ?? ""] !== "destroyed", soldiers: turnedOut(roused(week, p.district)), ...(lying ? { lying } : {}), ...(patrols.length ? { patrols: [...patrols] } : {}) },
-    ship: c!.ship.name, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), ...pilotOf(c),
+    ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}),
   };
 }
 /** What he made out, for the week. */
 export function lookResult(world: World): LookPlayed {
   const l = world.look!, made = (id: string) => l.found.includes(id), lies = l.things.some((t) => t.id === "vessel") ? made("vessel") : made("boats");
-  const masts = lies ? [] : [...new Set(l.things.flatMap((t) => (/^vessel/.test(t.id) ? mastsOnly(l, t) ?? [] : [])))];
-  return { lies, ...(masts.length ? { masts: masts.join(" ") } : {}), guns: l.things.filter((t) => t.kind === "works" && made(t.id)).reduce((n, t) => n + (t.many ?? 0), 0), soldiers: made("soldiers") ? "counted" : l.glimpsed.includes("soldiers") ? "some" : "none" };
+  const masts = lies ? [] : [...new Set(l.things.flatMap((t) => (/^vessel/.test(t.id) ? mastsOnly(world, t) ?? [] : [])))];
+  return { lies, ...(masts.length ? { masts: masts.join(" ") } : {}), guns: l.things.filter((t) => t.kind === "works" && made(t.id)).reduce((n, t) => n + (t.many ?? 0), 0), soldiers: made("soldiers") ? "counted" : "none" };
 }
+
+/** They are at the crosstrees with their glasses for an hour of the hour and a half that it takes, and look over the whole of it this often (s); and her drift through the water is taken over so long, once she lies to. */
+const LOOKS_FOR = 3600, OVER_IT = 30, DRIFT_OVER = 300;
+/**
+ * What the officers make of a harbour (the user, 2027-01-01: "officers are held to tides"): the same things from the same place by the same rule of sight as the captain would have them from (harbour-look.ts), for as long as
+ * they look. She drifts through the water as she lies, and with the stream where she is; she is not sailed step by step, for nobody waits to see it.
+ */
+export function officersLook(harbour: string, of: LookDay, coast: Coast = loadCoast()): LookPlayed {
+  const world = lookInLevel(harbour, 1, of, coast), me = ours(world).ship, t0 = world.t, { x, y } = me; let east = 0, north = 0;
+  for (let i = 0; i < 2 * DRIFT_OVER; i++) { const s = streamAt(world, me); east += s.east / 2; north += s.north / 2; stepWorld(world); }
+  const through = { x: (me.x - x - east) / DRIFT_OVER, y: (me.y - y - north) / DRIFT_OVER }, l = world.look!;
+  me.x = x; me.y = y;
+  const up = t0 + climbSeconds(world); // they have to climb there, as he has
+  for (world.t = t0; world.t <= t0 + LOOKS_FOR && l.found.length < l.things.length; world.t += OVER_IT) {
+    if (world.t >= up) for (const t of l.things) if (!l.found.includes(t.id) && thingSeen(world, t, "masthead")) makeOut(world, t, "masthead");
+    const s = streamAt(world, me); me.x += (through.x + s.east) * OVER_IT; me.y += (through.y + s.north) * OVER_IT;
+  }
+  return { theirs: true, ...lookResult(world) };
+}
+/** The officers' look on a day of the week; undefined where there is a corvette to be kept away from, and nobody looks. */
+export const theirLook = (week: Week, c: Choice): LookPlayed | undefined => (c.kind === "look" && LOOK_PLACES[c.harbour] && !guardedTonight(week, c.district) ? officersLook(c.harbour, lookDayFor(week, c)) : undefined);
 
 /** The tide is well down, below this (m). */
 const WELL_DOWN = 5.5;

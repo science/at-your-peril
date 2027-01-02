@@ -54,10 +54,17 @@ describe("a harbour looked into for himself, from the week", () => {
     expect(w.log.at(-1)!.words).toMatch(/You looked into Bréhat from the crosstrees.*sir\. Two masts over the land, and no yards across them: a lugger or a chasse-marée, by her rig\. Her hull was not seen\./); expect(w.log.at(-1)!.words).not.toMatch(/privateer/); expect(w.temptations[0]!.known).toBeUndefined();
   });
   it("left to the officers, or left before it was over, is their look, as it always was", () => {
-    const a = offBrehat(); expect(text(a.say("2").lines)).toMatch(/We looked into Bréhat .*: a privateer lugger at anchor/);
-    const b = offBrehat(); b.say("1"); const again = openCareer(b.store); expect(text(again.lines)).toMatch(/you began to look into it, and left it.*1\. Look into it again.*2\. Leave it to the officers/);
+    const a = offBrehat("3 pm"); expect(text(a.say("2").lines)).toMatch(/We looked into Bréhat .*: a privateer lugger at anchor.*We counted two guns in/);
+    const b = offBrehat("3 pm"); b.say("1"); const again = openCareer(b.store); expect(text(again.lines)).toMatch(/you began to look into it, and left it.*1\. Look into it again.*2\. Leave it to the officers/);
     expect(text(flowLine(again.flow, "2").lines)).toMatch(/We looked into Bréhat .*: a privateer lugger at anchor/);
     const c = offBrehat(); expect(text(c.say("3").lines)).toMatch(/THE PLAN.*Look into Bréhat/);
+  });
+  it("left to the officers on the ebb, is her masts and no hull, in the report, on the chart and at the council; and they say when there will be more", () => {
+    const a = offBrehat(), told = text(a.say("2").lines), w = a.store.load()!.service!.week!, log = w.log.at(-1)!;
+    expect(told).toMatch(/We looked into Bréhat .*, sir\. Two masts over the land, and no yards across them.*Her hull was not seen\. There'll be more of her to be seen on the flood\..*We counted two guns/); expect(told).not.toMatch(/privateer|nothing armed/);
+    expect(log).toMatchObject({ how: "reported", missed: true }); expect(w.temptations[0]!.known).toBeUndefined(); expect(text(flowLine(a.flow, "brehat").lines)).toMatch(/Two masts over the land.*on the flood/);
+    expect(JSON.stringify(councilFacts(w, companyOf(null, w)))).toMatch(/In Bréhat.*Two masts over the land.*on the flood/);
+    const b = offBrehat(); b.say("1"); expect(text(flowLine(openCareer(b.store).flow, "2").lines)).toMatch(/Two masts over the land.*Her hull was not seen/);
   });
   it("with the ship lost on the rocks, is the end of his career", () => {
     const { store, say } = offBrehat(); say("1"); const c = lookEnded(store.load()!, { lies: false, guns: 0, soldiers: "none" }, { rock: true, floats: false, seen: true, bilged: true });

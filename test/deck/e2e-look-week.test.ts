@@ -39,6 +39,7 @@ describe.skipIf(!RUN)("a look into Bréhat from the week, on the pages alone", (
     await press("Go up to the crosstrees", "#plan");
     await g.pressOn((o) => o.title === "Your orders");
     await order("x4"); await order("go aloft"); await said("Lookout: That's Bréhat", 400_000);
+    expect(await g.page.evaluate(() => (window as unknown as W).__deck.words().join(" "))).toMatch(/Hold your glass on a thing ashore/);
     await order("study masts"); await said("Two masts over the land.*Her hull is not to be seen from here");
     await g.shot("masts-over-the-land");
     await order("come down"); await said("Shall I make sail", 400_000); await order("yes");
@@ -47,7 +48,7 @@ describe.skipIf(!RUN)("a look into Bréhat from the week, on the pages alone", (
     const week = g.store.load()!.service!.week!; expect(week.log.at(-1)).toMatchObject({ how: "in-hand", missed: true, masts: expect.stringContaining("Two masts over the land") }); expect(week.temptations[0]!.known).toBeUndefined();
     expect(await g.page.evaluate(() => document.body.textContent!)).not.toMatch(/nothing armed/);
     await g.page.click('#places button:has-text("Bréhat")', LONG); await g.page.waitForSelector('#here h2:text-is("Bréhat")', LONG);
-    expect(await g.page.evaluate(() => document.querySelector("#table")!.textContent!)).toMatch(/Her hull was not seen/); expect(await g.page.evaluate(() => document.body.textContent!)).not.toMatch(/privateer lugger at anchor/);
+    expect(await g.page.evaluate(() => document.querySelector("#table")!.textContent!)).toMatch(/Her hull was not seen.*on the flood/); expect(await g.page.evaluate(() => document.body.textContent!)).not.toMatch(/privateer lugger at anchor/);
     await g.shot("the-notes"); expect(await g.unsent()).toEqual([]);
   }, 900_000);
 });

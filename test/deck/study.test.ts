@@ -51,6 +51,10 @@ describe("a mark in the middle of the glass (the user, 2026-12-30: a bearing is 
   it("stays offered as she sways it out of the middle, till it is gone longer than the grace", () => {
     const g = new MarkInGlass(); feed(g, 1, "spire"); feed(g, GRACE_S - 0.1, null); expect(g.offered).toBe("spire"); feed(g, 0.3, null); expect(g.offered).toBe(null);
   });
+  it("with more of it to be made out (a hull, where there were masts), is found again after a hold of its own, the glass never having left it", () => {
+    const g = new MarkInGlass(); expect(feed(g, 5, "vessel", false)).toEqual(["vessel"]); feed(g, 20, "vessel"); expect(g.offered).toBe("vessel");
+    expect(feed(g, HOLD_S - 0.1, "vessel", false)).toEqual([]); expect(g.offered).toBe(null); expect(feed(g, 5, "vessel", false)).toEqual(["vessel"]);
+  });
   it("gives way to another at its own moment", () => {
     const g = new MarkInGlass(); feed(g, 1, "rock"); feed(g, 0.05, "mill"); expect(g.offered).toBe(null); feed(g, MARK_S + 0.1, "mill"); expect(g.offered).toBe("mill");
   });

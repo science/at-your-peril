@@ -28,6 +28,7 @@ import { numberWords } from "../present/brief.ts";
 import type { CareerPutBy, CareerStore } from "./saves.ts";
 import { NO_MORE_YET } from "./players-words.ts";
 import { dayInHand, inHandLevel, landingSkipped, lieAtGorey, lookEnded, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
+import { theirLook } from "./look-in-level.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { coveOf } from "../exercise/week-bay.ts";
 import { weekOver } from "../exercise/week-three.ts";
@@ -531,7 +532,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       const k = pick(said, 2), c = f.career!;
       if (k === null) return { lines: ["(Choose 1 or 2.)"] };
       if (k === 0) { f.stage = { kind: "done" }; return { lines: [], then: { level: inHandLevel(c.service!.pending!), service: true } }; }
-      keep(f, c.service!.pending!.choice.kind === "look" ? lookEnded(c, null) : raidEnded(c, null));
+      keep(f, c.service!.pending!.choice.kind === "look" ? lookEnded(c, theirLook(c.service!.week!, c.service!.pending!.choice) ?? { theirs: true, lies: false, guns: 0, soldiers: "none" }) : raidEnded(c, null));
       return proceed(f);
     }
     case "decide": {
