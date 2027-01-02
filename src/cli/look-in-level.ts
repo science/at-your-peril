@@ -107,6 +107,8 @@ export function lookInLevel(harbour: string, seed = 1, of: LookDay = drawLook(se
     lines: [
       `You are to look into ${name}, and to see what lies there and how it is guarded: what vessels, and of what force; what guns, and which way they look; and whether there are soldiers.`,
       "You are to lie out of the reach of the guns ashore while you do it. You need not hide yourself, for they cannot fail to see you, and will give the alarm along the coast as soon as they do.",
+      // Another's orders close with the warning (T169). His own, settled at the chart, warn him of nothing.
+      ...(of.ship ? [] : ["Hereof nor you nor any of you may fail, as you will answer the contrary at your peril."]),
     ],
     places: [{ id: harbour, name, x: p.houses.x, y: p.houses.y }],
   };
