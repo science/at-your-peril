@@ -10,7 +10,7 @@ import { place } from "../coast/places.ts";
 import { personIn, BACKGROUNDS, DEFAULT_NAME, newCareer, serviceDate, type Background, type Career } from "../exercise/career.ts";
 import { introPages, paragraphs, wrap } from "../exercise/intro.ts";
 import { MISSIONS, isMission, type MissionId } from "../exercise/missions.ts";
-import { applyEffects, type Beat } from "../exercise/scenes.ts";
+import { applyEffects, takenUpAt, type Beat } from "../exercise/scenes.ts";
 import { eveningKept, eveningOpened, eveningText, heard, playEvening, sayEvening, toAsk, typed, type Evening } from "../exercise/evening.ts";
 import { innOpened, innWritten } from "../exercise/inn.ts";
 import { readerOf } from "../exercise/talk.ts";
@@ -351,8 +351,10 @@ function proceed(f: CareerFlow): FlowResult {
     if (head === SERVICE) return service(f);
     return toPages(f, m.level);
   }
-  const script = SCENES[head](c);
-  const st = { kind: "scene" as const, beat: 0, beats: script.beats, place: script.place };
+  // Left in the middle, it goes on after the last choice made in it.
+  const script = SCENES[head](c), at = takenUpAt(c, script);
+  if (at >= script.beats.length) { keep(f, { ...c, path: c.path.slice(1) }); return proceed(f); }
+  const st = { kind: "scene" as const, beat: at, beats: script.beats, place: script.place };
   f.stage = st;
   return { lines: beatBegun(f, st) };
 }
@@ -586,19 +588,22 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
         const { says: { length: n }, own } = frameOf(st.play), by = typedSaying(st.play, said), k = by ? by - 1 : pick(said, n), heard = own ? heardIn(said) : null;
         return heard ? bookSaid(f, st, heard) : k === null ? { lines: [own && !f.own && said && !/^\d+$/.test(said) ? ownWords(f, n) : `(Choose 1 to ${n}.)`] } : bookSaid(f, st, k + 1);
       }
-      let reply: string[] = [];
+      let reply: string[] = [], c = f.career!;
+      const last = st.beat === st.beats.length - 1;
       if (b.choices) {
         const k = pick(said, b.choices.length);
         if (k === null) return { lines: [`(Choose 1 to ${b.choices.length}.)`] };
         const ch = b.choices[k]!;
-        keep(f, applyEffects(f.career!, ch.effects, f.career!.path[0]!, { kind: "choice", choice: { moment: b.title, taken: ch.label } }));
+        c = applyEffects(c, ch.effects, c.path[0]!, { kind: "choice", choice: { moment: b.title, taken: ch.label } });
         reply = ["", ...ch.reply];
       }
-      if (st.beat < st.beats.length - 1) {
+      // The last choice and the end of the scene are saved together.
+      if (last && !st.over) c = { ...c, path: c.path.slice(1) };
+      if (c !== f.career) keep(f, c);
+      if (!last) {
         st.beat++;
         return after(reply, { lines: beatBegun(f, st) }, !!reply.length);
       }
-      if (!st.over) keep(f, { ...f.career!, path: f.career!.path.slice(1) });
       return after(reply, proceed(f), !!reply.length);
     }
     case "week": {

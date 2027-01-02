@@ -106,7 +106,8 @@ a rock staves her bottom in, on any night or day of it. You may still go back an
 
 Between missions your career is played as scenes: a page or two of what happens, then a choice,
 typed as its number. Each choice is written into your career, and some of them make friends or
-enemies. After the first command (18 October 1796), in this order; a captain who lost his ship sees the Admiral
+enemies. Leave a scene in the middle, and your career goes on from the page after the last choice you made: a choice made
+stands, and counts once. A scene told in paintings is written only when it is over, and begins again. After the first command (18 October 1796), in this order; a captain who lost his ship sees the Admiral
 after the letters, in November. On their own pages they are told in paintings: a click, or Enter, goes on from each thing told, or tick **Autoplay** at the
 top right and it goes on by itself.
 

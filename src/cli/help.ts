@@ -2431,8 +2431,8 @@ Scenes between missions: choices, typed as numbers; at the inn, and at the great
 your own words will do, with a key for Jev. Mr Ashby at the inn, with a favour to ask, and the
 Admiral (both in paintings, on the page); the letters; the dockyard's refit; and Jersey:
 a pilot if you ask for one, the passengers, and the tide the boat goes in on.
-Some choices trade one good for another: the contractor's bad beef condemned pleases your people
-and makes the yard at Plymouth slow for you; let pass, the other way about. The next mission, A
+Bad beef condemned pleases your people and makes the yard slow for you; let pass, the other way
+about. Left midway, a scene goes on after your last choice; in paintings, it begins again. Next, A
 particular service: the landing, on any of three nights from the 28th of November (quit when a
 night ends to go on); the week's mornings to 5 December in the career's pages, each kept as done
 (a raid chosen is played); the pickup on the 6th, or the three nights after; taken off, they go

@@ -141,12 +141,23 @@ head of the path:
 - a mission with a level: its pages (the intro, for the first command), then the level;
 - after a mission's level is quit: the attempt recorded, then, if the mission was not passed, the
   choice of playing it again, skipping it, or the levels;
-- a scene: its pages and its choice;
+- a scene: its pages and its choice; left in the middle, it is taken up after the last choice made in it ("A scene left", below);
 - an unbuilt mission: a page saying where the career waits, and the papers;
 - an ended career: the ending, with the choice of playing the mission again from its start, or
   beginning a new career.
 
 `papers` at any of its prompts shows the career page.
+
+### A scene left (2027-01-02)
+
+A choice on a page is saved as it is made. The scene used to begin again at its first page when the career was next opened, and the same
+choice was asked and counted again: a player could gather regard by leaving and coming back. Now `takenUpAt` (`scenes.ts`) looks in the
+career's log for the choices made in the scene, and it is taken up at the page after the last of them. Nothing new is saved, so a career
+left in the middle of a scene before this rule goes on in the same way. The other way, to save nothing until the scene is over, would
+have needed the log read as well, for those careers, and would lose the player's choices. Two rules for a scene follow, and a test holds
+them: no two of its choices have one title, and no choice comes after a scene in paintings in the same script.
+
+A scene in paintings writes nothing until it is over, and begins again. The letter and the talk at the inn keep their place at every line.
 
 ### The menu
 

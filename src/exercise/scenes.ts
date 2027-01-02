@@ -74,6 +74,16 @@ export interface SceneScript {
 export type Scene = (c: Career) => SceneScript;
 
 /**
+ * The beat from which a scene is played: the one after the last choice that the career's log has of it, or the first. A choice is saved as it is made, so a scene left in the
+ * middle is taken up after it, and it is not asked, nor counted, a second time. It is by the log and nothing else, so a save from before this rule is taken up in the same way.
+ * The script is written afresh from the career, and a beat may have gone out of it once it was answered (hooks.ts): the last that is still there serves.
+ */
+export function takenUpAt(c: Career, s: SceneScript): number {
+  const made = new Set(c.log.events.flatMap((e) => (e.when === s.id && e.kind === "choice" && e.choice ? [e.choice.moment] : [])));
+  return s.beats.reduce((at, b, i) => (b.choices && made.has(b.title) ? i + 1 : at), 0);
+}
+
+/**
  * The effects applied to a career, written at the step `when`; the career given is left as it was. What was done is one
  * event of the career's log (`what`), and every regard it moves is moved because of it; `how` is how those moved came to
  * know of it, who were there unless it is said that they heard. An event already in the log is given by its id.
