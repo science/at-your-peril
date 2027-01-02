@@ -16,7 +16,8 @@ settled questions.
 
 ## 2027-01-01: how level 3's corvette is best taken (the user, by interview)
 
-- **Guns first, and then board when Mr Ashby says that she is ready.** Running straight in stays possible and dear. In twenty mornings it cost 56 men against 24 (`level-3-the-fight.md`).
+- **Guns first, and then board when Mr Ashby says that she is ready.** Running straight in stays possible and dear. In twenty mornings it cost 56 men against 24 (`level-3-the-fight.md`). Since the gunnery was mended, later the same day, it is 60 against 41.
+
 ## 2027-01-01: going home, and the questions of mission 1's newcomer
 
 The user's:
