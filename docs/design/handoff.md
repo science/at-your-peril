@@ -25,6 +25,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The page:** `tools/scene/src/lightbox/bay.ts` draws the notes and the glass on a canvas over the sheet, and keeps a larger drawing of the sheet to be seen through the glass. `on-chart.ts` holds what can be tested with no browser. `Sheet.sitting` is what puts week.html's sheet into the council's order: the corner for the face, the rose below, room for the notes.
 - **The paintings are on a canvas over `#room`.** `body.has-chart` lifts the room over it, and `album.aside` hides it while the chart is up.
 - **`scene.bay.state`** in the page tells a test where the glass is, who is in the corner and what is pencilled.
+- **The sketches** (`scrap.ts`, `tools/scene/sketches.ts`): all were painted on one ground, the chart's own colour. The script divides that out, so that bare paper in the drawing is the scrap's paper and no yellow fringe is left; the page multiplies the drawing into the scrap. All are made smaller by the same and laid to one width, so that the heads are of one size. The number in `scrapOf` is one of 9,000 tried, for seven scraps that differ: change how a scrap is made, and look at all seven again.
 - **The rose:** `tools/deck/src/rose.ts`, for the paper charts in the paintings, the chart below and on deck, the chart book and the week's sheet. `Rose` keeps it drawn. Under 100 pixels of the screen the finest lines are left out and the ornament is lighter, so that the wind's arrow and her head are read first.
 
 ## The captain goes aloft (T312, 2027-01-01)

@@ -8,12 +8,13 @@ import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import { leaderEnd, type LabelBox } from "../../../deck/src/chart.ts";
 import { PAPER, PENCIL } from "../../../deck/src/chart-paper.ts";
 import { Sheet } from "../week/sheet.ts";
-import { faceOf } from "./faces.ts";
+import { faceOf, SKETCHED } from "./faces.ts";
+import { DRAWN, drawScrap, ROUND, scrapOf, TALL } from "./scrap.ts";
 import { blocksFor, HANDLE, handleFor, leansTo, lensFor, NEARER, readInFull, RIM, written, type Lens, type Pencilled, type Px } from "./on-chart.ts";
 
 /** How long the glass takes to be moved, and a note to be written (s). */
 export const SLIDES = 0.65, WRITES = 0.7;
-const quick = new URLSearchParams(location.search).has("quick"), still = quick || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const asked = new URLSearchParams(location.search), sketched = SKETCHED || asked.has("sketches"), quick = asked.has("quick"), still = quick || matchMedia("(prefers-reduced-motion: reduce)").matches;
 interface Laid extends Lens { a: number; /** What it is on: undefined, laid aside. */ on?: Whereabouts | undefined }
 const el = (tag: string, cls = "", words = ""): HTMLElement => { const e = document.createElement(tag); e.className = cls; e.textContent = words; return e; };
 const same = (a: Whereabouts | undefined, b: Whereabouts | undefined) => a?.place === b?.place && a?.spot === b?.spot;
@@ -64,7 +65,7 @@ export class Bay {
   turnTo(l: Drawn): number {
     this.settle(); const to = leansTo(l), took = to === "stays" ? 0 : this.lay(to === "aside" ? undefined : to); return took;
   }
-  speaks(l: Drawn): void { if (l.by) this.face(faceOf(l.shows) ?? null); }
+  speaks(l: Drawn): void { if (l.by) this.face(faceOf(l.shows, sketched) ?? null); }
   /** And when it has been heard: its notes, written at their places. `after`: so many seconds from now, for a line that he need not go on from. */
   heard(l: Drawn, after = 0): void { if (!l.jots?.length) return; this.owed = l.jots; if (after && !still) this.owes = setTimeout(() => this.settle(), after * 1000); else this.settle(); }
   /** What is owed to the paper is written now. */
@@ -92,12 +93,21 @@ export class Bay {
 
   private face(f: ReturnType<typeof faceOf> | null): void {
     const name = f?.name ?? null; if (name === this.who) return; this.who = name;
-    for (const old of this.faceEl.children) { old.classList.add("gone"); setTimeout(() => old.remove(), still ? 0 : 400); }
+    const go = (e: Element, after = 400) => { e.classList.add("gone"); setTimeout(() => e.remove(), still ? 0 : after); }, img = new Image(), come = (e: HTMLElement, on: HTMLElement) => { e.classList.add("come"); void img.decode().catch(() => undefined).then(() => e.classList.remove("come")); on.append(e); }; // he comes when his picture is there, and not before
+    img.alt = ""; if (f) img.src = `${this.stills}/${f.file}`; if (f && !f.cut) img.style.cssText = `left:${DRAWN.x0 * 100}%;top:${DRAWN.y0 * 100}%;width:${(DRAWN.x1 - DRAWN.x0) * 100}%;height:${(DRAWN.y1 - DRAWN.y0) * 100}%`;
+    const there = this.faceEl.querySelector<HTMLElement>(".scrap:not(.gone)");
+    // The same man in another mood: the drawing changes, and the paper stays.
+    if (f && there?.dataset.man === f.man) { for (const old of there.querySelectorAll("img")) go(old); come(img, there); return; }
+    // Another man's scrap is laid where the last one was, which is taken from under it when it is there.
+    for (const old of this.faceEl.children) go(old, 700);
     if (!f) return;
-    const box = el("div", f.cut ? "oil" : "sketch"), img = new Image(); img.alt = ""; img.src = `${this.stills}/${f.file}`; box.append(img);
-    if (f.cut) { const { x, y, w, h } = f.cut; img.style.cssText = `left:${(-x / w) * 100}%;top:${(-y / h) * 100}%;width:${100 / w}%;height:${100 / h}%`; }
-    // He comes when his picture is there, and not before.
-    box.classList.add("come"); void img.decode().catch(() => undefined).then(() => box.classList.remove("come")); this.faceEl.append(box);
+    if (!f.cut) { const s = scrapOf(f.man), e = el("div", "scrap"); e.dataset.man = f.man; e.style.setProperty("--lies", `${s.tilt}rad`); e.append(document.createElement("canvas"), img); this.paper(e); come(e, this.faceEl); return; }
+    const box = el("div", "oil"), { x, y, w, h } = f.cut; img.style.cssText = `left:${(-x / w) * 100}%;top:${(-y / h) * 100}%;width:${100 / w}%;height:${100 / h}%`; box.append(img); come(box, this.faceEl);
+  }
+  /** A scrap of paper drawn, or drawn again for another size of the sheet. */
+  private paper(e: HTMLElement): void {
+    const f = this.sheet.face; if (!f) return; const c = e.querySelector("canvas")!, w = f.x1 - f.x0, k = devicePixelRatio || 1, wide = w + 2 * ROUND, high = w * TALL + 2 * ROUND; c.width = Math.ceil(wide * k); c.height = Math.ceil(high * k);
+    c.style.cssText = `left:${-ROUND}px;top:${-ROUND}px;width:${wide}px;height:${high}px`; drawScrap(c.getContext("2d")!, scrapOf(e.dataset.man!), w, k);
   }
 
   /** Everything that is noted of a place, in full, on a slip of paper beside it. */
@@ -114,8 +124,8 @@ export class Bay {
   /** The sheet drawn again: its size has changed, or what may be asked, or what is lit. */
   private fit(): void {
     if (!this.up || !this.el.clientWidth) return; const s = this.sheet, on = this.glass?.on, had = this.glass;
-    s.sitting = { asks: new Set(this.asks.keys()), lit: this.lit, noted: Object.keys(this.lines) }; s.show(this.chart.week, null); const dpr = devicePixelRatio || 1; s.drawOn(this.through, dpr * NEARER);
-    const f = s.face, c = this.el.querySelector(".sheet") as HTMLElement; if (f) this.faceEl.style.cssText = `left:${c.offsetLeft + f.x0}px;top:${c.offsetTop + f.y0}px;width:${f.x1 - f.x0}px;height:${f.y1 - f.y0}px`;
+    s.sitting = { asks: new Set(this.asks.keys()), lit: this.lit, noted: Object.keys(this.lines), scrap: sketched }; s.show(this.chart.week, null); const dpr = devicePixelRatio || 1; s.drawOn(this.through, dpr * NEARER);
+    const f = s.face, c = this.el.querySelector(".sheet") as HTMLElement; if (f) this.faceEl.style.cssText = `left:${c.offsetLeft + f.x0}px;top:${c.offsetTop + f.y0}px;width:${f.x1 - f.x0}px;height:${f.y1 - f.y0}px`; for (const e of this.faceEl.querySelectorAll<HTMLElement>(".scrap")) this.paper(e);
     this.glass = null; this.from = null; if (had) this.lay(on); else this.glass = this.aside(); this.from = null; this.run();
   }
 

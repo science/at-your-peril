@@ -84,4 +84,14 @@ describe.skipIf(!RUN)("the council on the chart", () => {
     for (let n = 0; n < 40; n++) { const l = await page.evaluate(look); if (l.choices) break; if (l.told > from) { from = l.told; const now = l.frame.lines[l.told - 1]!; if (now.by === "Mr Rennie" && !now.on) { aside++; expect(l.bay.glass!.on).toBeNull(); expect(l.bay.who).toMatch(/rennie/); await page.waitForTimeout(1500); await shot(page, "8-the-surgeon"); } } await page.click("#room"); await page.waitForTimeout(120); }
     expect(aside).toBeGreaterThan(0); expect(errors).toEqual([]);
   }, 120_000);
+
+  it("with the men sketched: each on his own scrap, which stays while his mood changes, and the next man's laid where it was", async () => {
+    const page = await open("first", "&quick&sketches"); await until(page, (l) => l.choices > 0, "what he may say");
+    const show = async (name: string) => { await page.evaluate((n) => (window as unknown as { scene: { bay: { speaks(l: object): void } } }).scene.bay.speaks({ words: "", by: "x", shows: [n] }), name); await page.waitForTimeout(900); };
+    const scraps = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#bay .scrap")].map((e) => { const c = e.querySelector("canvas")!, d = c.getContext("2d")!.getImageData(c.width / 2, c.height / 2, 1, 1).data; e.dataset.seen ??= String(Math.random()); return { man: e.dataset.man, seen: e.dataset.seen, turned: getComputedStyle(e).transform, paper: [...d], imgs: [...e.querySelectorAll("img")].map((m) => m.src.split("/").pop()) }; }));
+    await show("breakfast-lisle-eager"); const a = await scraps(); expect(a).toHaveLength(1); expect(a[0]!.man).toBe("lisle"); expect(a[0]!.imgs).toEqual(["sketch-lisle-eager.webp"]); expect(a[0]!.paper[3]).toBe(255); expect(a[0]!.turned).not.toBe("none"); expect(await page.evaluate(() => document.querySelector<HTMLImageElement>("#bay .scrap img")!.naturalWidth)).toBeGreaterThan(400); await shot(page, "9-a-sketch");
+    await show("breakfast-lisle-telling"); const b = await scraps(); expect(b).toHaveLength(1); expect(b[0]!.seen).toBe(a[0]!.seen); expect(b[0]!.imgs).toEqual(["sketch-lisle-telling.webp"]);
+    await show("breakfast-penhallow-dividers"); const c = await scraps(); expect(c).toHaveLength(1); expect(c[0]!.man).toBe("penhallow"); expect(c[0]!.seen).not.toBe(a[0]!.seen); expect(c[0]!.turned).not.toBe(a[0]!.turned);
+    expect(errors).toEqual([]);
+  }, 120_000);
 });

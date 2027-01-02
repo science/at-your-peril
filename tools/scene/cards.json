@@ -1,5 +1,5 @@
 {
- "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. Hands may be shown where they are doing something and are well made (the user, 2026-12-30; until then none was). Warm light is preferred everywhere but where the scene is about the cold. The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way. Those named cutting-... are the night when the boats go in for a vessel (T227, src/exercise/cutting-words.ts). Those named battery-... are the night of a raid that is left to chance (T227, src/exercise/storming-words.ts). Those under `planned` are asked for by no scene yet (docs/design/night-pictures.md): the page and cards.py know nothing of them, and one is moved to `pictures` in the commit that gives it a scene and its painting.",
+ "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. Hands may be shown where they are doing something and are well made (the user, 2026-12-30; until then none was). Warm light is preferred everywhere but where the scene is about the cold. The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way. Those named cutting-... are the night when the boats go in for a vessel (T227, src/exercise/cutting-words.ts). Those named battery-... are the night of a raid that is left to chance (T227, src/exercise/storming-words.ts). Those under `planned` are asked for by no scene yet (docs/design/night-pictures.md): the page and cards.py know nothing of them, and one is moved to `pictures` in the commit that gives it a scene and its painting. Those under `sketches` are the officers in pencil and watercolour, each for the picture that it is `of`, to lie on a scrap of paper on the council's chart (T321): sketches.ts puts them here.",
  "people": {
   "dauvergne": "Captain Philippe d'Auvergne, Prince de Bouillon, 42, a Jerseyman with the look of the old French court. A long pale fine-boned face, clean shaven; a narrow high-bridged nose, heavy eyelids, dark brows, a small exact mouth; his own hair, powdered and tied behind; a good listener's stillness. Nothing in him is to be taken for Mr Ashby. A post captain's undress coat of 1796, plain dark blue with blue lapels and gilt buttons, a gold epaulette on each shoulder, white waistcoat, white neckcloth. Civil, exact, tired about the eyes. He was a living man: an engraved portrait may be looked at for his likeness, and is not to be copied.",
   "count": "The Comte de Kerhallec, 68, a Breton landowner. White hair, his own, thin and tied; a big beaked nose and a high colour gone sallow with five years' poverty; heavy eyelids, humour in the mouth. A brown broadcloth coat cut for a stouter man, its velvet collar rubbed; a plain white neckcloth. No powder, no orders, nothing French to be seen on him.",
@@ -898,6 +898,23 @@
    "who": [],
    "seen": "From the ship's rail as she goes by, in the first gold of the morning: the wide sands under the castle, and on them, small as grains, two lines of men who were being taught to march in step. The nearer line has broken, and they are waving their broad hats at us, while a red-coated sergeant with his arms in the air walks up and down before them. The rail, a coil of rope and the elbow of somebody with a glass are in the corner, dark.",
    "size": "3840x2160"
+  }
+ },
+ "sketches": {
+  "sketch-ashby-troubled": {
+   "of": "breakfast-ashby-troubled",
+   "title": "Mr Ashby does not like it",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-lisle-eager": {
+   "of": "breakfast-lisle-eager",
+   "title": "Mr Lisle wants to go",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-penhallow-dividers": {
+   "of": "breakfast-penhallow-dividers",
+   "title": "Mr Penhallow measures it off",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
   }
  }
 }

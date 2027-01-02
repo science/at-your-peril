@@ -10,6 +10,7 @@ import type { PlanAt } from "../../../../src/cli/plan-flow.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import type { ChartSheet } from "../../../../src/present/chart-frame.ts";
 import { ASPECT } from "../lightbox/faces.ts";
+import { TALL } from "../lightbox/scrap.ts";
 import { blocksFor, lensFor, MOST, type Geometry } from "../lightbox/on-chart.ts";
 import { place } from "../../../../src/coast/places.ts";
 import { dotBox, fit, labelRoom, leaderEnd, local, placeLabel, toScreen, type LabelBox, type LabelSide, type LatLon } from "../../../deck/src/chart.ts";
@@ -54,7 +55,7 @@ function inkLines(g: CanvasRenderingContext2D, lines: readonly Line[], left: num
 }
 
 /** What the sheet keeps clear while the officers sit over it (docs/design/the-council.md, "On the chart"): a corner for the face of whoever speaks, with the rose moved to the land at the lower right; and at each place room for its notes. */
-export interface Sitting { /** The places that may be asked about now. */ asks: ReadonlySet<string>; /** Those that what he points at in the list is about. */ lit: ReadonlySet<string>; /** Those that have something written at them, in the order in which it was. */ noted: readonly string[] }
+export interface Sitting { /** The places that may be asked about now. */ asks: ReadonlySet<string>; /** Those that what he points at in the list is about. */ lit: ReadonlySet<string>; /** Those that have something written at them, in the order in which it was. */ noted: readonly string[]; /** Whoever speaks is sketched on a scrap of paper, which is laid on the chart: what it covers of the sea is covered, and no gap is left for it. */ scrap?: boolean }
 /** The size of a line of the notes, and the room that is kept for a place's: so many lines of it, and so wide; larger on a large sheet, where the words beside it are larger too. */
 const noteSize = (wide: number) => { const k = wide > 1000 ? 1.2 : 1; return { line: Math.round(14 * k), font: `italic ${12.5 * k}px ${SERIF}`, w: Math.round(176 * k), h: MOST * Math.round(14 * k) + 3 }; };
 
@@ -81,6 +82,8 @@ export class Sheet {
   private lies: { px: number; py: number; r: number; place: string }[] = [];
   /** Room for each place's notes, for the face in its corner, and where the rose is. */
   blocks: Record<string, LabelBox> = {}; face: LabelBox | null = null; roseAt: LabelBox | null = null;
+  /** And where the ship is drawn. */
+  shipBox: LabelBox | null = null;
   get width(): number { return this.canvas.clientWidth; }
   get height(): number { return this.canvas.clientHeight; }
   get edges(): LabelBox { return this.within; }
@@ -142,10 +145,13 @@ export class Sheet {
     const wide = ne.px - sw.px, sits = this.sitting, r = sits ? Math.max(40, Math.min(60, Math.round(wide * 0.055))) : Math.max(50, Math.min(72, Math.round(wide * 0.07))), rose = { x: ne.px - r - 14, y: sits ? sw.py - r - 30 : ne.py + Math.ceil(r * 1.29) + 8 };
     const windWords = `Wind ${chart.wind.words}`, windFont = `italic 12px ${SERIF}`; g.font = windFont;
     const fw = Math.max(190, Math.min(300, Math.round(wide * 0.27)));
-    this.face = sits ? { x0: ne.px - fw - 6, y0: ne.py + 5, x1: ne.px - 6, y1: ne.py + 5 + Math.round(fw / ASPECT) } : null; this.roseAt = { ...roseBox(rose.x, rose.y, r), y1: rose.y + r + 24 };
+    // In the upper corner, whoever speaks; a scrap of paper is larger than the man on it, and lies a little over the chart's own border.
+    const sc = Math.round(fw * 1.12); this.face = !sits ? null : sits.scrap ? { x0: ne.px + 6 - sc, y0: ne.py - 10, x1: ne.px + 6, y1: ne.py - 10 + Math.round(sc * TALL) } : { x0: ne.px - fw - 6, y0: ne.py + 5, x1: ne.px - 6, y1: ne.py + 5 + Math.round(fw / ASPECT) };
+    const corner: LabelBox[] = this.face ? [sits!.scrap ? { x0: this.face.x0 - 9, y0: this.face.y0, x1: ne.px, y1: this.face.y1 + 9 } : { ...this.face, x1: ne.px }] : []; this.roseAt = { ...roseBox(rose.x, rose.y, r), y1: rose.y + r + 24 };
     // Every dot, number and the ship first, so that nothing is written over them.
-    const placed: LabelBox[] = [...chart.places.flatMap((p) => p.marks.map((m) => dotBox(at(m.at)))), ...chart.places.map((p) => dotBox(at(p.off), (this.sitting ? RING + 4 : CIRCLE) + 1)), dotBox(at(chart.cove.at)), dotBox(shipAt(chart, at), 13),
-      { x0: sw.px, y0: ne.py, x1: sw.px + 270, y1: ne.py + 104 }, ...(sits ? [{ x0: ne.px - 2 * r - 18, y0: this.roseAt.y0 - 3, x1: ne.px, y1: sw.py }, { x0: ne.px - 12 - g.measureText(windWords).width, y0: rose.y + r + 7, x1: ne.px, y1: sw.py }] : [{ x0: ne.px - Math.max(200, 2 * r + 16), y0: ne.py, x1: ne.px, y1: rose.y + r + 28 }]), ...(this.face ? [{ ...this.face, x1: ne.px }] : [])]; // the title and the rose
+    this.shipBox = dotBox(shipAt(chart, at), 13);
+    const placed: LabelBox[] = [...chart.places.flatMap((p) => p.marks.map((m) => dotBox(at(m.at)))), ...chart.places.map((p) => dotBox(at(p.off), (this.sitting ? RING + 4 : CIRCLE) + 1)), dotBox(at(chart.cove.at)), this.shipBox,
+      { x0: sw.px, y0: ne.py, x1: sw.px + 270, y1: ne.py + 104 }, ...(sits ? [{ x0: ne.px - 2 * r - 18, y0: this.roseAt.y0 - 3, x1: ne.px, y1: sw.py }, { x0: ne.px - 12 - g.measureText(windWords).width, y0: rose.y + r + 7, x1: ne.px, y1: sw.py }] : [{ x0: ne.px - Math.max(200, 2 * r + 16), y0: ne.py, x1: ne.px, y1: rose.y + r + 28 }]), ...corner]; // the title and the rose
     // The places that he may choose are named first, then the cove and the ship; what the shore has besides takes the room that is left.
     for (const p of chart.places) this.number(g, p, at(p.off), placed);
     this.cove(g, chart, at(chart.cove.at), placed);
@@ -176,7 +182,7 @@ export class Sheet {
     }
     // The coast under it all, without the soundings that words would lie over.
     if (this.coast) {
-      const clear = this.coast.soundings.filter((s) => { const p = at(s); return !led.some(([a, b]) => fromLine(p, a, b) < 13) && !placed.some((b) => p.px > b.x0 - 8 && p.px < b.x1 + 8 && p.py > b.y0 - 6 && p.py < b.y1 + 6); });
+      const clear = this.coast.soundings.filter((s) => { const p = at(s); return !led.some(([a, b]) => fromLine(p, a, b) < 13) && !placed.some((b) => !(sits?.scrap && b === corner[0]) && p.px > b.x0 - 8 && p.px < b.x1 + 8 && p.py > b.y0 - 6 && p.py < b.y1 + 6); });
       drawCoast(g, { ...this.coast, soundings: soundingsApart(clear, clear.map(at)), rocks: this.coast.rocks.filter((r) => !r.dries || v.pxPerMile > 60) }, at);
     }
     for (const ink of this.later) ink();

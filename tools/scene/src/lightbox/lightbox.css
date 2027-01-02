@@ -43,6 +43,8 @@ body.charted.talking.scene #words { background: linear-gradient(90deg, transpare
 /* For the time being a man is cut out of his painting, and set in an oval, as a miniature is. */
 #bay .oil { overflow: hidden; clip-path: ellipse(46% 48% at 50% 50%); } #bay .oil img { position: absolute; max-width: none; }
 #bay .oil::after { content: ""; position: absolute; inset: 2% 4%; border: 1.5px solid #5f4c2f; border-radius: 50%; }
-#bay .sketch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+/* Or he is sketched on a scrap of paper (scrap.ts), which is laid down a little askew: it comes from the side of whoever puts it there. */
+#bay .scrap { transform: rotate(var(--lies)); transition: opacity .3s, transform .45s cubic-bezier(.2, .7, .3, 1); } #bay .scrap.come { transform: translate(26px, -16px) rotate(calc(var(--lies) + 4deg)); } #bay .scrap.gone { transition: opacity .3s .35s; }
+#bay .scrap img { position: absolute; object-fit: contain; object-position: 50% 100%; mix-blend-mode: multiply; transition: opacity .35s; } #bay .scrap img:is(.gone, .come) { opacity: 0; }
 #bay .notes-slip { position: absolute; z-index: 1; width: max-content; max-width: 19rem; max-height: calc(100% - 32px); overflow: auto; padding: .7rem 1rem .8rem; background: #f4ead0; color: #2b2118; border: 1px solid #a8946a; box-shadow: 2px 4px 14px rgba(20, 10, 0, .5); font-size: .82em; line-height: 1.34; pointer-events: none; }
 #bay .notes-slip :is(h3, h4, p) { margin: 0; font-weight: normal; } #bay .notes-slip h3 { font-size: 1.2em; } #bay .notes-slip h4 { font-style: italic; color: #6d5a3a; margin-top: .45rem; } #bay .notes-slip b { font-weight: normal; font-style: italic; }

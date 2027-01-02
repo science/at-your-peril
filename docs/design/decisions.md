@@ -26,6 +26,8 @@ The worker's choices, open to the user:
 - **The glass is laid aside for a man who speaks of no place,** and stays where it is while something is only told.
 - **The painting of the table still opens and ends it.** The chart comes up with the first line that anybody speaks.
 
+The user when he had seen it: "All good with the imagery, and maps/tools/rose." He asked that the speaker be a sketch on a torn scrap of paper, as if somebody had drawn him and laid it on the table. Paintings keep their ovals; drawings in pencil and watercolour have the scrap. All the men change together, when he has approved the set.
+
 ## 2027-01-01: how level 3's corvette is best taken (the user, by interview)
 
 - **Guns first, and then board when Mr Ashby says that she is ready.** Running straight in stays possible and dear. In twenty mornings it cost 56 men against 24 (`level-3-the-fight.md`). Since the gunnery was mended, later the same day, it is 60 against 41.

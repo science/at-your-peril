@@ -1,10 +1,18 @@
 /**
- * The face of whoever speaks at the council, in the corner of the chart (docs/design/the-council.md, "On the chart"; T321): for each picture that a line calls for, a file, and how the head and shoulders are cut out of it. For the time being they are
- * cut out of the oils. A sketch with the paper cut away round the man is laid on the chart as it is: its file's name here, and no `cut`.
+ * The face of whoever speaks at the council, in the corner of the chart (docs/design/the-council.md, "On the chart"; T321): for each picture that a line calls for, a file, and how the head and shoulders are cut out of it.
+ *
+ * For the time being they are cut out of the oils, in an oval. In their place comes a sketch in pencil and watercolour on a torn scrap of paper (scrap.ts). The sketches have their files by name (`sketchOf`), and nothing else is needed for one
+ * than that its file is there: `npx tsx tools/scene/sketches.ts <folder>` brings them in.
  */
+/** Whether the men are sketched. It is turned for all of them at once, when the user has approved the whole set, and not before. `?sketches` on the page shows those that are there, to be looked at. */
+export const SKETCHED: boolean = false;
+/** The sketch that stands for a picture: "breakfast-ashby-plain" is "sketch-ashby-plain.webp". */
+export const sketchOf = (picture: string): string => `${picture.replace(/^breakfast-/, "sketch-")}.webp`;
+/** Whose picture it is: his scrap of paper is his own, whatever his mood. */
+export const manOf = (picture: string): string => picture.split("-")[1]!;
 /** How much higher than it is wide the corner is that a face stands in, turned over: its width for its height. */
 export const ASPECT = 0.9;
-/** `cut`: what is shown of it, from the left and the top and so wide and high, as shares of the whole. With none the whole is shown, standing on the lower edge. */
+/** `cut`: what is shown of it, from the left and the top and so wide and high, as shares of the whole. A sketch has none: it is laid whole on its scrap. */
 export interface Face { file: string; cut?: { x: number; y: number; w: number; h: number } }
 const oil = (name: string, x: number, y: number, h: number): Face => ({ file: `breakfast-${name}.webp`, cut: { x, y, w: (h * ASPECT * 9) / 16, h } });
 
@@ -30,4 +38,6 @@ export const FACES: Readonly<Record<string, Face>> = {
   "breakfast-renouf-remembering": oil("renouf-remembering", 0.094, 0.133, 0.867),
 };
 /** The face among the pictures that a line may be told over. */
-export function faceOf(shows: readonly string[] | undefined): (Face & { name: string }) | undefined { const name = shows?.find((s) => s in FACES); return name ? { name, ...FACES[name]! } : undefined; }
+export function faceOf(shows: readonly string[] | undefined, sketched = SKETCHED): (Face & { name: string; man: string }) | undefined {
+  const name = shows?.find((s) => s in FACES); return name ? { name, man: manOf(name), ...(sketched ? { file: sketchOf(name) } : FACES[name]!) } : undefined;
+}

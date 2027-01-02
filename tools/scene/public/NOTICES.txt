@@ -172,6 +172,7 @@ Altered here (2026-12-22): Society.json's small b was redrawn as a round hand b,
 ------------------------------------------------------------------------------------------------------------------------
 Sir Edmund Carrow (carrow-standing/*.webp, stills/carrow-*.webp) and Mr Ashby (stills/ashby-*.webp), and the people of mission 2 (stills/dauvergne-*, gangway-*, supper-*, deck-*, council-* and breakfast-*.webp, where they are paintings), are pictured with Unreal Engine and MetaHuman, by our own scripts (tools/scene/unreal).
 They are pictures only: no model, skin or hair of Epic's is here. Their coats are our own work (tools/scene/unreal/coat).
+The sketches of the officers in pencil and watercolour (stills/sketch-*.webp) were made by an AI image model from those same pictures of ours, and cut out here. The paper that they lie on is drawn by our own code (tools/scene/src/lightbox/scrap.ts).
 
 At Your Peril uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere.
 

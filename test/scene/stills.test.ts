@@ -60,12 +60,12 @@ describe("the still for a moment", () => {
     // And each has its picture, and no picture is kept of one that is not.
     const rooms = Object.keys((JSON.parse(readFileSync("tools/scene/openings.json", "utf8")) as { pictures: object }).pictures).sort(), all = [...ASHBY_STILLS, ...CARROW_STILLS].sort();
     // Those of mission 2's opening are photographed and wait for the user's word before they are painted (T274): each is one of its cards.
-    const opening = ["castle", "castlenight", "study", "deck", "supper", "council", "surgeon"], waiting = Object.keys(shots).filter((n) => opening.includes(shots[n]!.room)), both = JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as { pictures: object; planned: object }, cards = Object.keys(both.pictures), planned = Object.keys(both.planned);      // and one that no scene asks for yet has its card among the planned (T293)
+    const opening = ["castle", "castlenight", "study", "deck", "supper", "council", "surgeon"], waiting = Object.keys(shots).filter((n) => opening.includes(shots[n]!.room)), both = JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as { pictures: object; planned: object; sketches: object }, cards = Object.keys(both.pictures), sketches = Object.keys(both.sketches), planned = Object.keys(both.planned);      // and one that no scene asks for yet has its card among the planned (T293)
     for (const n of waiting) expect([...cards, ...planned], n).toContain(n.replace(/-lisle$/, ""));
     // A card with Mr Ashby in it has a second picture for when he has sailed (T283): the same in all but the man.
     for (const n of waiting.filter((n) => n.endsWith("-lisle"))) expect(JSON.stringify(shots[n]).replaceAll("Lisle", "Ashby"), n).toBe(JSON.stringify(shots[n.replace(/-lisle$/, "")]));
     expect(Object.keys(shots).filter((n) => !waiting.includes(n)).sort()).toEqual(all); expect(rooms).toEqual([...ASHBY_ROOMS, ...CARROW_ROOMS].sort());
-    // The letter's have their own rules (memories.test.ts), and mission 2's opening its own list (cards.test.ts).
-    expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms, ...MEMORIES, ...ROOMS, ...CLOSING, ...PAPERS, ...cards].map((n) => `${n}.webp`).sort());
+    // The letter's have their own rules (memories.test.ts), and mission 2's opening its own list (cards.test.ts), and so have the officers' sketches (scrap.test.ts).
+    expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms, ...MEMORIES, ...ROOMS, ...CLOSING, ...PAPERS, ...cards, ...sketches].map((n) => `${n}.webp`).sort());
   });
 });
