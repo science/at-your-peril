@@ -25,7 +25,7 @@ describe("the letter on vessels that struck and were left", () => {
     expect(wrongOf(DAYS.left)).toMatchObject({ kind: "ran", name: "Deux Frères and Providence", many: true });
     const [owned, reason, silent] = words("fault", DAYS.left);
     expect(owned).toBe("The Deux Frères and Providence struck to me also. I ought to have sent a boat to them, and did not, and they were gone when the fog came down.");
-    expect(reason).toBe("The Deux Frères and Providence struck to me also. I had no boat to send to them while I was engaged with the escort, and they were gone when the fog came down.");
+    expect(reason).toBe("The Deux Frères and Providence struck to me also. While we were engaged with the escort no boat could be got to them, and they were gone when the fog came down.");
     expect(silent).toBe("");
   });
 

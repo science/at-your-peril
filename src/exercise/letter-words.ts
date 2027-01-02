@@ -219,7 +219,7 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): Wording[] {
           { gist: "Tell it, and give the reason.", words: `The day ended before a boat could be got to the ${n}, and I was obliged to leave ${w.many ? "them" : "her"}.`, reads: { fault: "excused" } }, silent];
         case "ran": return [
           { gist: "Tell it, and take it on yourself.", words: `${struckToMe(d)} I ought to have sent a boat to ${w.many ? "them" : "her"}, and did not, and ${gone(d)}.`, reads: { fault: "owned" } },
-          { gist: "Tell it, and give the reason.", words: `${struckToMe(d)} I had no boat to send to ${w.many ? "them" : "her"} while I was engaged with the escort, and ${gone(d)}.`, reads: { fault: "excused" } }, silent];
+          { gist: "Tell it, and give the reason.", words: `${struckToMe(d)} While we were engaged with the escort no boat could be got to ${w.many ? "them" : "her"}, and ${gone(d)}.`, reads: { fault: "excused" } }, silent];
       }
     }
     // eslint-disable-next-line no-fallthrough

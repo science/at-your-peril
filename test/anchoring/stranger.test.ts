@@ -74,7 +74,7 @@ describe("the anchorage's stranger (Decided here 19)", () => {
     const s = fromKept(anchoredAtRest), log = [...toAnchor];
     until(s, log, 6 * HOUR);
     log.push(...execute(s, "status"));
-    expect(log.join("\n")).not.toMatch(/convoy|prizes|escorts|evening fog/i);
+    expect(log.join("\n")).not.toMatch(/convoy|prizes|escorts|the fog comes down/i);
     until(s, log, 16 * HOUR, () => down(her(s)).length === 0 && !tackleOf(her(s)).some((a) => a.work));
     expect(down(her(s))).toEqual([]);
     const weighed = s.clock.world.t;

@@ -65,6 +65,11 @@ or the marines; `at` is the part of her deck. Jev: one verb for each `what`, and
 
 ## Done
 
+**The run of 2027-01-01** (Jev alone, within the user's budget; about $0.50 reckoned from the length of the requests: $0.37 for the commands fixture, 866 answers; about $0.10 more because the gate stopped that run after a minute and began it again; a few cents for the letter, recorded three times).
+One verb's description widened, no new verb: `make_for_port`, which now ends a mission and goes home or into port in any level. Its new lines "I think the job's finished, have her back in harbour by supper" and "I've had my fill of this mission, home we go" are read right, and no line is carried out wrongly.
+The letter was asked again for "the fog" and for the sentence on vessels that struck and were left. "I had no boat to send to them while I was engaged with the escort" was read as owning the fault, near evenly, so the clerk's reason is now "While we were engaged with the escort no boat could be got to them".
+Found: a live run of `pipeline.test.ts` takes over three minutes, so start it with `./scripts/test.sh live` and not with `check`, whose quick lane stops it at sixty seconds and pays for that minute twice.
+
 **The run of 2026-12-31** (Jev alone, within the user's budget; one run of the commands fixture, 869 answers, about $0.37 reckoned from the length of the requests). One new verb, `shift_berth`; older verbs' descriptions widened for
 the three items below and for what the strangers of `mission-1-newcomer.md` and `lessons-stranger.md` typed: `tack`, `make_sail`, `fire_as_they_bear`, `engage`, `take_possession`, `ask_signal`, `make_of`, `hail_for_boat`, `yaw_to_fire`, `wait_for`, `wait_for_angle`.
 Of the fixture's 730 lines for Jev, by Jev alone, 621 are read right, 82 asked back rightly, 8 asked back wrongly, 19 not made out, and none carried out wrongly. As recorded, one was wrong: "have a word across the water with the hoy" called for her boat; mended in `decide.ts`.

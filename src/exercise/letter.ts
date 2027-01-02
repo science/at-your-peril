@@ -79,7 +79,7 @@ function faultQuestion(d: LetterDay) {
     retaken: [`${ships}, taken by the captain, being retaken by the enemy`, `${them} ${were} retaken or lost again`, `It says ${them} ${were} not lost: that ${them} ${w.many ? "are" : "is"} still in his hands.`],
     away: [`${ships} getting away`, `${them} escaped`, `It says ${them} did not escape: that ${them} ${were} taken, sunk or destroyed, or that no enemy got away.`],
     unboarded: [`no boat having been sent to take possession of ${ships} after ${them} struck`, `possession was not taken`, `It says ${them} ${were} taken possession of, or ${w.many ? "are" : "is"} in his hands, or that ${them} sank or ${were} destroyed.`],
-    ran: [`${ships} being lost again after ${w.many ? "they had" : "she had"} struck, no boat having been sent to ${w.many ? "them" : "her"}`, `${them} got away again`, `It says ${them} did not get away: that ${them} ${w.many ? "are" : "is"} in his hands, or ${were} sunk or destroyed.`],
+    ran: [`${ships} being lost again after ${w.many ? "they had" : "she had"} struck`, `${them} got away again`, `It says ${them} did not get away: that ${them} ${w.many ? "are" : "is"} in his hands, or ${were} sunk or destroyed.`],
   } as const)[w.kind];
   return choice(`What does the captain's letter say about ${what}?`, {
     not_said: "It says nothing at all of it.", own_fault: `It says that ${it}, and that it was the captain's own fault, neglect or decision, even if he gives his reasons for it.`,
