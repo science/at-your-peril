@@ -17,6 +17,7 @@ import { createConvoy } from "../orders/convoy.ts";
 import type { LevelOrders } from "../orders/level-orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
+import { placeFleet } from "../orders/picket-fleet.ts";
 import { beatToQuarters } from "../orders/quarters.ts";
 import { rulingsOf } from "../orders/rulings.ts";
 import { embark } from "../orders/soldiers.ts";
@@ -47,6 +48,12 @@ export const SEEN = { nm: 2.45, windward: 22 };
 const MAKES = { ours: 1.06, hers: 1.43 };
 /** Where the frigate is from us as the morning begins (deg true, nautical miles). */
 export const FRIGATE = { bearing: 212, nm: 13.5 };
+
+/**
+ * Where the leading ship of the fleet is from us as the morning begins (nautical miles east and north): fourteen miles off, and by the hour at which most fights are over, twelve or
+ * thirteen to the south-southwest, where the corvette was running all the time (the plan, "The fleet, and running down to it").
+ */
+export const FLEET = { east: 1.5, north: -14 };
 
 /** M. de Kergoat's men aboard, unless it is asked otherwise (--soldiers; the plan for mission 3). */
 const SOLDIERS = 50;
@@ -96,6 +103,7 @@ export function picketLevel(seed = 1, o: PicketOptions = {}): World {
     her: v.id, frigate: f.id, to: FRIENDS, mood: "running", since: START, next: START, guns: { next: 0, left: 6 },
     friend: { mood: "standing", since: START, next: START, temperament: dice.next() < 0.6 ? "careful" : "eager" },
   };
+  world.picket.fleet = placeFleet({ x: FLEET.east * NAUTICAL_MILE, y: FLEET.north * NAUTICAL_MILE }, START, wind.from);
   world.convoy = { ...createConvoy([{ id: v.id, role: "escort", believes: "enemy" }, { id: f.id, role: "escort", believes: "enemy" }], from(FRIENDS, 40), DUSK), stranger: true };
   world.sailedOnly = true;
   for (let i = 0; i < 120; i++) stepWorld(world);

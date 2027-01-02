@@ -163,33 +163,15 @@ describe("the frigate told of", () => {
   });
 });
 
-describe("the fleet, hailed from the masthead in the fight", () => {
-  const fight = (frigate: "comes" | "standing" = "comes") => {
-    const w = level({ bearing: 90, nm: 4 }), p = w.picket!; p.action = w.t; if (frigate === "comes") { p.friend.mood = "comes"; p.friend.from = w.t; }
-    return w;
-  };
-  const played = (w: World) => { const es: GameEvent[] = []; for (let i = 0; i < 170; i++) { Object.assign(w.ships[1]!.ship, { x: ours(w).ship.x + 700, y: ours(w).ship.y }); es.push(...run(w, 10)); } return es; };
-  const aloft = (es: GameEvent[]) => es.filter((e) => e.type === "Picket" && ["fleet", "line", "line-off"].includes(String(e.data!.what)));
-  it("is a sail to the southward, and ten minutes later ships of the line and how many; the master says what it means for the time, and nobody what to do", () => {
-    const w = fight(), es = aloft(played(w)), said = es.map((e) => describeEvent(e, w)!);
-    expect(es.map((e) => e.data!.what)).toEqual(["fleet", "line", "line-off"]); expect(es[1]!.t - es[0]!.t).toBe(600);
-    expect(es.slice(0, 2).every((e) => e.data!.stop)).toBe(true);
-    expect(said[0]).toMatch(/Lookout: Deck there! .*southward/); expect(said[1]).toMatch(/^Mr Hext, at the masthead: .*ships of the line.*Three masts.*seven.*westward/); expect(said[2]).toMatch(/Master: .*leeward.*most of the day/);
-    for (const x of said) expect(x).not.toMatch(/\(|should|must|leave her|finish/i);
-  });
-  it("is not hailed while nobody has had her signal, nor by a captain who let her by", () => {
-    expect(aloft(played(fight("standing")))).toHaveLength(0);
-    const w = level({ bearing: FRIENDS, nm: 2.4 }); expect(aloft(run(w, 2400, () => !!w.picket!.watch?.over))).toHaveLength(0);
-  });
-  it("draws on nobody's dice and moves nothing", () => {
-    const end = (told: boolean) => { const w = fight(); if (told) w.picket!.watch = { told: { fleet: 0, line: 0 }, next: w.t }; played(w); return JSON.stringify([w.rng, w.ships.map((v) => [v.ship.x, v.ship.y, v.ship.heading, v.rulings?.log.length])]); };
-    expect(end(true)).toBe(end(false));
-  });
-  it("once hailed, every ending that is told says whom the frigate spoke to; before it, that he has not seen them", () => {
-    for (const how of ["away", "left", "retaken", "by", "taken"] as const) for (const hailed of [false, true]) {
-      const w = fight(); run(w, 20); const p = w.picket!; p.watch = { ...p.watch!, over: { how, t: w.t }, told: { friend: 0, made: 0, flags: 0, ...(hailed ? { fleet: w.t, line: w.t } : {}) } };
-      const said = picketReport(w).join(" ");
-      expect(/whom you have not seen/.test(said), `${how} ${hailed}`).toBe(!hailed); expect(/seven ships of the line that Mr Hext counted/.test(said)).toBe(hailed); expect(said).not.toMatch(/undefined/);
+describe("the fleet, in the words that tell how the morning came out", () => {
+  const told = { nothing: {}, sails: { sails: 1 }, ships: { sails: 1, ships: 2 }, line: { sails: 1, ships: 2, line: 3 } } as const;
+  it("is what was made out of it and no more; and nothing of it is seen from where they fight", () => {
+    const w = level({ bearing: 90, nm: 4 }); w.picket!.action = w.t; expect(of(run(w, 1700), "fleet")).toHaveLength(0);
+    for (const how of ["away", "left", "retaken", "by", "taken"] as const) for (const [known, at] of Object.entries(told)) {
+      const w = level({ bearing: 90, nm: 4 }); run(w, 20); const p = w.picket!; p.action = w.t; p.friend.from = w.t; p.watch = { ...p.watch!, over: { how, t: w.t }, told: { friend: 0, made: 0, flags: 0 } }; p.fleet!.told = { ...at }; p.fleet!.count = 7;
+      const said = picketReport(w).join(" "), what = `${how} ${known}`;
+      expect(/whom you have not seen/.test(said), what).toBe(known === "nothing"); expect(/seven ships of the line that Mr Hext counted/.test(said), what).toBe(known === "line"); expect(/large ships that Mr Hext saw/.test(said), what).toBe(known === "ships");
+      if (known !== "line") expect(said, what).not.toMatch(/of the line|seven/); expect(said).not.toMatch(/undefined/);
     }
   });
 });

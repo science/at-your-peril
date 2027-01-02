@@ -64,6 +64,7 @@ import { chartFrame } from "../present/chart-frame.ts";
 import { chartCoast, type ChartCoast } from "../present/chart-coast.ts";
 import { landOf } from "../present/land.ts";
 import { PLAIN_SAIL, shapeOf, smallerBoat, type ShipShape } from "../ship/shape.ts";
+import { TWO_DECKER_ID, twoDecker } from "../ship/two-decker.ts";
 import { boatShapeId } from "../orders/boats.ts";
 import { SHIP_CLASSES } from "../ship/classes/index.ts";
 
@@ -483,7 +484,7 @@ function allShapes(): Record<string, ShipShape> {
     const as = b.drawn && SHIP_CLASSES.find((c) => c.id === b.vessel);
     return as ? [[boatShapeId(as.id, b.drawn!), smallerBoat(shapeOf(as), b.drawn!, boatShapeId(as.id, b.drawn!))] as const] : [];
   });
-  return Object.fromEntries([...SHIP_CLASSES.map((c) => [c.id, shapeOf(c)] as const), ...small, [PLAIN_SAIL.id, PLAIN_SAIL] as const]);
+  return Object.fromEntries([...SHIP_CLASSES.map((c) => [c.id, shapeOf(c)] as const), ...small, [PLAIN_SAIL.id, PLAIN_SAIL] as const, [TWO_DECKER_ID, twoDecker()] as const]);
 }
 
 /** The most a bench result may be (bytes): a few hundred cases with their numbers is far less. */

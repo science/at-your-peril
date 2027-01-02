@@ -36,6 +36,7 @@ import { landmarksSeen, landShapes, type LandmarkSeen } from "./landmarks.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { inIrons } from "../crew/under-way.ts";
+import { rangeTo } from "../core/relative.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { boatGoing } from "../orders/boats.ts";
@@ -77,8 +78,12 @@ import { apparentWind } from "../sailing/apparent.ts";
 import { closestToWind } from "../crew/helmsman.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { pitchAt } from "../sailing/pitch.ts";
-import { isSet } from "../ship/ship.ts";
+import { createShip, isSet } from "../ship/ship.ts";
 import { heightsOf } from "../ship/heights.ts";
+import { THAMES } from "../ship/classes/thames.ts";
+import { TWO_DECKER_ID } from "../ship/two-decker.ts";
+import { trimToWind } from "../sailing/trim.ts";
+import { fleetKnown, fleetShips } from "../orders/picket-fleet.ts";
 import { LOST, veil } from "../weather/visibility.ts";
 import type { ObjectKind } from "../objects/objects.ts";
 import type { SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
@@ -264,6 +269,8 @@ export interface SeenThing {
   kind: "vessel" | "mark";
   /** As our people speak of it; a sail not known by name is "a strange sail". */
   name: string;
+  /** One of a number together, whose name is over another of them: none is written for her. */
+  mute?: true;
   /** Her letter (T150), while she is a stranger: what the page writes for her name. */
   tag?: string;
   /** How far she is made out (T157): named, the stages made out, the name supposed; the page holds her words until it changes. */
@@ -582,6 +589,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
       boat: { going: b.going, oars: HER_BOAT_OARS },
     });
   }
+  things.push(...fleetThings(world, me, post));
   things.sort((a, b) => Maths.hypot(a.dx, a.dy) - Maths.hypot(b.dx, b.dy) || (a.id < b.id ? -1 : 1));
   const seenIds = new Set(things.map((t) => t.id));
   for (const k of Object.values(me.known?.list ?? {}).sort((a, b) => (a.id < b.id ? -1 : 1))) {
@@ -603,6 +611,21 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
   })) : [];
   boatGuns.push(...blankFired(world, me, seenPoint));
   return { things, reported, ghosts, shot, falls, ...(boatGuns.length ? { boatGuns } : {}) };
+}
+
+/** The fleet that the corvette was the lookout of (picket-fleet.ts): each ship of it that can be seen, drawn no further than she has been made out, with one name over the nearest. */
+function fleetThings(world: World, me: Vessel, post: Post): SeenThing[] {
+  const known = fleetKnown(world), made = known === "ships" || known === "line";
+  const seen = fleetShips(world).map((f) => ({ f, s: seeing(world, me, post, f) })).filter((x) => x.s.clarity > 0).sort((a, b) => rangeTo(me.ship, a.f) - rangeTo(me.ship, b.f));
+  if (!seen.length) return [];
+  // Under topsails and jib, braced as the wind has it on their course.
+  const heading = seen[0]!.f.heading, trim = createShip(THAMES, { name: "", heading }); trimToWind(trim, THAMES, norm180(world.wind.meanDir - heading));
+  const braces = Object.fromEntries(Object.entries(trim.trim).map(([g, t]) => [g, t.brace])), set = ["fore-topsail", "main-topsail", "mizzen-topsail", "jib"];
+  return seen.map(({ f, s }, i) => ({
+    id: f.id, kind: "vessel", name: known === "line" ? "ships of the line" : made ? "large ships" : seen.length > 1 ? "strange sails" : "a strange sail", shape: !made ? "sail" : f.line ? TWO_DECKER_ID : THAMES.id,
+    dx: f.x - me.ship.x, dy: f.y - me.ship.y, heading: f.heading, height: f.height, clarity: s.clarity, air: s.air, hidden: s.hidden,
+    range: s.hidden < heightsOf(THAMES).eye ? byEye(rangeTo(me.ship, f) / NAUTICAL_MILE) : null, ...(i ? { mute: true as const } : {}), ...(made ? { heel: 0, trim: braces, set } : {}),
+  }));
 }
 
 function ghostOf(world: World, me: Vessel, k: Known): Ghost {

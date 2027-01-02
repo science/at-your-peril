@@ -7,7 +7,7 @@ import { toKnots } from "../core/units.ts";
 import { sparesOf } from "../crew/bending.ts";
 import type { Aloft, AfterThePicket } from "../exercise/news.ts";
 import { LEADS } from "../orders/boarding.ts";
-import { OF_THE_LINE } from "../orders/picket-watch.ts";
+import { fleetKnown, OF_THE_LINE } from "../orders/picket-fleet.ts";
 import { wellFeet } from "../orders/water.ts";
 import { ours, type Vessel, type World } from "../orders/world.ts";
 import { speedLeft } from "../present/sailing-frame.ts";
@@ -19,7 +19,7 @@ const WET = 2.5;
 /** The road home is before him: every end of the morning but two. Taken, he has no road; and let by, with nobody hailed to the southward, he has no news. */
 export function goesOn(world: World): boolean {
   const w = world.picket?.watch, how = w?.over?.how;
-  return !!how && how !== "taken" && (how !== "by" || w!.told.fleet !== undefined);
+  return !!how && how !== "taken" && (how !== "by" || fleetKnown(world) !== null);
 }
 
 /**
@@ -55,6 +55,6 @@ export function afterTheMorning(world: World): AfterThePicket {
     how, over: world.t / 3600 - 16, where: toLatLon(world.origin, me.ship), wind: world.wind.meanDir, ...(w.told.made !== undefined ? { frigate: p.friend.mood === "back" ? "back" as const : "lost" as const } : {}),
     ...(how === "retaken" && by === LEADS.first ? { lisle: "taken" as const, prisoners: w.men! } : fell ? { lisle: "hurt" as const } : {}),
     ...(world.wounded ? { captain: true as const } : {}),
-    ...(w.told.line !== undefined ? { hailed: "counted" as const } : w.told.fleet !== undefined ? { hailed: "sail" as const } : {}),
+    ...(fleetKnown(world) === "line" ? { hailed: "counted" as const } : fleetKnown(world) ? { hailed: "sail" as const } : {}),
   };
 }

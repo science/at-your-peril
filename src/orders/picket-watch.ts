@@ -4,7 +4,7 @@
  */
 import * as Maths from "../core/maths.ts";
 import { norm180, norm360 } from "../core/angles.ts";
-import { rangeTo, relativeBearing } from "../core/relative.ts";
+import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { GUNS_AT } from "./boarding-guns.ts";
 import { LEADS, partyLost, wholeCost, type Band, type Cost } from "./boarding.ts";
@@ -14,6 +14,7 @@ import { captainOf } from "./captain.ts";
 import { beginOpen } from "./laying-on.ts";
 import { knownOf } from "./known.ts";
 import { pastHer, type Picket } from "./picket.ts";
+import { fleetMiddle, watchFleet } from "./picket-fleet.ts";
 import { comingIn, friendName, judged, minutesOff, nextStage, toldOfComing, watchComing, type Coming } from "./picket-friend.ts";
 import { gapBetween } from "./solids.ts";
 import { rulingsOf } from "./rulings.ts";
@@ -27,7 +28,7 @@ export { minutesOff } from "./picket-friend.ts";
 export type PicketEnd = "away" | "left" | "retaken" | "by" | "taken";
 export interface PicketWatch {
   /** What has been said, and when. */
-  told: Partial<Record<"counsel" | "signal" | "by" | "friend" | "made" | "flags" | "ours" | "back" | "leaving" | "fleet" | "line", number>>;
+  told: Partial<Record<"counsel" | "signal" | "by" | "friend" | "made" | "flags" | "ours" | "back" | "leaving", number>>;
   next: number;
   /** The fight, once it is settled: how, what it cost, how long it took; and whether the ships were fast, so that our people were in her. */
   fought?: { how: "carried" | "struck" | "parted" | "lost"; cost: Cost; minutes: number; fast: boolean; t: number; /** Officers of ours struck down at the head of their people in her: no prize is given to one of them. */ fell?: string[] };
@@ -52,14 +53,6 @@ export interface PicketWatch {
 }
 
 const LOOK_S = 10;
-/**
- * The fleet that she was the lookout of, hailed from the masthead in the fight (the user, 2026-12-31): a sail, and then three-masted ships of the line and how many. So long after she
- * is first brought to action (s), and not before the frigate has her signal: of twenty fights the half were settled in thirty-five minutes at the guns, or in twenty-seven by boarding,
- * and after any of them there are twenty-five at the least before we are away with her, so that whoever goes on from here has heard both. Words alone: the ships are not in the
- * world, nothing is drawn by chance, and nobody's play is changed by it. That they come in sight then, and are seven, is ours (mission-3-plan.md, "Where it happens").
- */
-const HAILED_S = 900, COUNTED_S = 1500;
-export const OF_THE_LINE = 7;
 /** People over there already, she is ours so long after she strikes (s): her arms taken from her and somebody at the wheel. And so many are left in her. ESTIMATES. */
 const SECURED_S = 300, PRIZE_MEN = 20;
 /** From here the two may come to close quarters (m): well inside the distance at which an open-sea fight is given up (boarding-guns.ts). */
@@ -137,10 +130,13 @@ export function watchPicket(world: World, p: Picket): GameEvent[] {
       else if (mark !== null && (told.made !== undefined || (told.friend !== undefined && judged(world, c)))) if (mark === "level") say("friend-level"); else { say("friend-in", { mark }); c.told.push(mark); }
     }
   } else if (w.coming) w.coming.seen = []; // out of sight: judged afresh when she is seen again
-  if (p.action !== undefined && p.friend.from !== undefined) {
-    const since = world.t - p.action, frigate = friend && inSight(world, friend) && p.friend.mood !== "back" ? { mins: minutesOff(world, friend), name: friendName(world) } : {};
-    if (since > HAILED_S && once("fleet")) tell("lookout", 3, { what: "fleet", past: "mins" in frigate, ...frigate, stop: true });
-    else if (since > COUNTED_S && once("line")) { tell("lookout", 3, { what: "line", aloft: "Mr Hext", count: OF_THE_LINE, stop: true }); tell("master", 2, { what: "line-off", ...frigate }); }
+  // The fleet, by what can be seen of it from here (picket-fleet.ts); the frigate first, while she is in sight and nobody has spoken of her.
+  const frigate = friend && inSight(world, friend) && p.friend.mood !== "back" ? friend : null, mid = fleetMiddle(world), sight = mid && watchFleet(world, !!friend && seeing(world, me, "masthead", vesselTarget(friend)).clarity > 0 && told.friend === undefined && told.made === undefined);
+  if (mid && sight) {
+    const to = norm360(bearingTo(me.ship, mid)), off = { to, rel: relativeBearing(me.ship, mid), ...(frigate && Math.abs(norm180(bearingTo(me.ship, frigate.ship) - to)) < 34 ? { beyond: friendName(world) } : {}) };
+    if (sight.what === "sails") tell("lookout", 3, { what: "fleet", ...off, stop: true });
+    else if (sight.what === "ships") tell("lookout", 3, { what: "fleet-ships", aloft: "Mr Hext", ...off, stop: true });
+    else { tell("lookout", 3, { what: "line", aloft: "Mr Hext", count: sight.count, course: p.fleet!.course, stop: true }); if (Math.abs(norm180(to - world.wind.meanDir)) > 112) tell("master", 2, { what: "line-off", ...(frigate ? { mins: minutesOff(world, frigate), name: friendName(world) } : {}) }); }
   }
   if (cv?.state === "taken") {
     if (w.taken === undefined) { w.taken = world.t; w.men ??= prizeCrewFor(her.cls); w.officer = prizeOfficer(w); }

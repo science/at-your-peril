@@ -10,7 +10,8 @@ import { rangeTo, relativeBearing } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { boatToSend } from "../orders/boats.ts";
 import { comingIn, friendName, frigateUpon } from "../orders/picket-friend.ts";
-import { OF_THE_LINE, prizeCourse } from "../orders/picket-watch.ts";
+import { fleetKnown } from "../orders/picket-fleet.ts";
+import { prizeCourse } from "../orders/picket-watch.ts";
 import { onDeck } from "../orders/cabin.ts";
 import { knownOf } from "../orders/known.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -66,9 +67,10 @@ export function picketWords(d: Record<string, unknown>, world: World): string {
     case "leaving": if (frigateUpon(world)) return `${cap(her)} is ${off} off now, sir, ${where}, and there's nobody of ours in her, and ${friendName(world) ?? "the frigate"} has us under her guns. ${fightOrClear(world)}`;
       return `${cap(her)} is ${off} off now, sir, ${where}, and there's nobody of ours in her. If we leave her they'll have their colours up again. (make for ${her}; or send the cutter to take possession of her)`;
     case "friend-back": return `${Friend} has hauled her wind, sir. She's standing away from us.`;
-    case "fleet": return `Deck there! Another sail, to the southward${d.past && friend ? `, a long way beyond ${friend === "that sail" ? "the first" : "that frigate"}` : ""}! There's two of 'em together! No, there's more than that!`;
-    case "line": return `They're ships of the line, sir! Three masts, all of them, and two decks of guns! I can count ${n(Number(d.count))}, with frigates about them, and they're standing to the westward.`;
-    case "line-off": return `They're far to leeward of us, sir, and it would take the nearest of them most of the day to beat up to us.${d.mins === undefined || !friend ? "" : ` ${friend === "that sail" ? "That first sail's" : "The frigate's"} the near one. ${upIn(d.mins)}`}`;
+    case "fleet": return `Deck there! ${d.beyond ? `More sail, a long way beyond ${d.beyond === "that sail" ? "the first" : "that frigate"}` : `Sail to the ${compassWords(Number(d.to))}`}! There's two of 'em together! No, there's more than that!`;
+    case "fleet-ships": return `I have the glass on them, sir, ${where}. They're large ships, with three masts to every one that I can make out, and there's a great number of them. I can't tell you yet what they are.`;
+    case "line": return `They're ships of the line, sir! Two decks of guns! I can count ${n(Number(d.count))}, with frigates to leeward of them, and they're standing to the westward.`;
+    case "line-off": return `They're to leeward of us, sir, and it would be a long beat for the nearest of them to come up with us.${d.mins === undefined || !friend ? "" : ` ${friend === "that sail" ? "That first sail's" : "The frigate's"} the near one. ${upIn(d.mins)}`}`;
     case "ours": return `She's ours, sir, and ${p.watch?.officer ?? "Mr Lisle"} has her. She'll do as she's signalled. (${awayOrders(world, her)})`;
     case "over": return overWords(String(d.how), world);
     default: return "";
@@ -116,8 +118,8 @@ export function picketReport(world: World): string[] {
   const p = world.picket!, w = p.watch!, how = w.over!.how, me = ours(world).ship.name, f = w.fought, c = f?.cost, r = ours(world).rulings;
   // As the surgeon has them by now: men are hit, and die, after she is carried.
   const killed = Math.max(c?.killed ?? 0, r?.killed ?? 0), wounded = Math.max(c?.wounded ?? 0, r?.wounded ?? 0), news = p.friend.from !== undefined, has = w.officer ?? "Mr Lisle";
-  // The fleet hailed from the masthead, and then the ships of it told over.
-  const hailed = w.told.fleet !== undefined, counted = w.told.line !== undefined, line = counted ? `the ${n(OF_THE_LINE)} ships of the line that Mr Hext counted to the southward` : "the ships that were hailed to the southward";
+  // The fleet, by the most that was made out of it.
+  const fleet = fleetKnown(world), hailed = fleet !== null, line = fleet === "line" ? `the ${n(p.fleet!.count!)} ships of the line that Mr Hext counted to the southward` : fleet === "ships" ? "the large ships that Mr Hext saw to the southward" : "the ships that were hailed to the southward";
   // Nobody learnt her name who was never in her.
   const her = f || w.taken !== undefined ? `the ${nameOf(world, p.her)}` : spoken(world, p.her), Her = cap(her);
   const bill = killed + wounded === 0 ? "You have lost nobody by it." : `It has cost you ${[killed ? `${n(killed)} killed` : "", wounded ? `${n(wounded)} wounded` : ""].filter(Boolean).join(" and ")}${c && c.hersDown >= 5 ? `, and ${her} ${n(Math.round(c.hersDown / 5) * 5)} or so` : ""}.`;

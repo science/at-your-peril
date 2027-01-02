@@ -1350,6 +1350,7 @@ function drawLabels(f: PovFrame): void {
   };
   if (look.names) {
     for (const t of f.things) {
+      if (t.mute) continue;
       // The range as the deck judges it, never the true one; none when she is hull down.
       // Our boat alongside (T122): which side of us she lies, plain at a glance, not a range.
       const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}${t.doing ? `, ${t.doing}` : ""}` : t.towed ? "in tow" : t.range === null ? "hull down" : rangeWords(t.range);

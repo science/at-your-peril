@@ -18,7 +18,8 @@ function over(how: PicketEnd, o: { fell?: boolean; hailed?: boolean } = {}): Wor
   const w = picketLevel(1, { wind: { from: 45, kn: 16 } }), p = w.picket!, r = rulingsOf(ours(w));
   w.t = (16 + 9) * 3600; r.killed = 4; r.wounded = 11;
   p.action = w.t - 5400; p.friend.from = w.t - 5300;
-  p.watch = { told: o.hailed === false ? {} : { fleet: w.t - 4000, line: w.t - 3000 }, next: w.t, men: 20, officer: o.fell ? "a master's mate" : "Mr Lisle", over: { how, t: w.t },
+  if (o.hailed !== false) { p.fleet!.told = { sails: w.t - 4000, line: w.t - 3000 }; p.fleet!.count = 7; }
+  p.watch = { told: {}, next: w.t, men: 20, officer: o.fell ? "a master's mate" : "Mr Lisle", over: { how, t: w.t },
     fought: { how: "carried", cost: { killed: 4, wounded: 11, taken: 0, hersDown: 30, hersLeft: 80, before: 0 }, minutes: 40, fast: true, t: w.t - 3000, ...(o.fell ? { fell: ["Mr Lisle"] } : {}) } };
   return w;
 }

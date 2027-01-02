@@ -27,6 +27,7 @@ import { sightOf } from "./sight.ts";
 import { hasStruck } from "./strike.ts";
 import { haulDown, hoistsFlying, makeHoist, type FlagId } from "./signals.ts";
 import { watchPicket, type PicketWatch } from "./picket-watch.ts";
+import type { PicketFleet } from "./picket-fleet.ts";
 import { crippled } from "./windward-fight.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -53,6 +54,8 @@ export interface Picket {
   friend: { mood: "standing" | "comes" | "fights" | "back"; since: number; next: number; from?: number; temperament: Captain["temperament"]; course?: number; /** When she came up with us and fought. */ fought?: number; /** Her place in the chain, and whether she is on her way back to it. */ place?: Pt; back?: boolean };
   /** When he was first brought to action. */
   action?: number;
+  /** The fleet that she was the lookout of: where it is, and what has been made out of it (picket-fleet.ts). */
+  fleet?: PicketFleet;
   /** What our officers have said, and how it ends (picket-watch.ts). */
   watch?: PicketWatch;
 }
