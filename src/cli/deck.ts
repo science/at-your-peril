@@ -62,7 +62,7 @@ import { atWork, boatMark, type BoatWant, type GivenUp, giveUp, jollyAt, restore
 import { askBeforeSending, askedOfAnother, fourStay, fourUnspoken, keepBack, leaveSeats, madeReady, mayAskFour, noteCalled, seatedIn, takeSeats } from "../orders/seats.ts";
 import { hasWork, inHerPlace, manyBerths, peopleIn, roomFor, ropeOf, ropesOf, sideOf } from "../orders/berths.ts";
 import { fourRefuse, friendsKnown, hasFour } from "../orders/before-light.ts";
-import { crewOut, grounded, keepTillAfloat, sitInHer, wantsWater } from "../orders/dry-boat.ts";
+import { crewOut, grounded, keepTillAfloat, mannedUnderFire, notByWord, sitInHer, wantsWater } from "../orders/dry-boat.ts";
 import { satInWords, tillAfloatWords } from "../present/dry-boat-words.ts";
 import { backWords, boatNow, seatedWords, whoInHer } from "../present/boat-now.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
@@ -1524,7 +1524,8 @@ function boatDone(world: World, order: DeckIntent, x: { id: string; want: BoatWa
   if (full) return [full];
   // On the dry sand beside the ship (dry-boat.ts): manned there at his word; and whatever wants water under her is kept till she floats.
   const o = officerOf(world, id), sits = grounded(world, id), lies = !!boatInPlace(world, id) && !o;
-  const were = crewOut(world, id);
+  const were = crewOut(world, id), manned = want === "man" || (want === "bring" && o?.duty === "in-tow" && o.towedBy === me.id);
+  if (manned) mannedUnderFire(world, id); else if (want !== "bring" && want !== "load") notByWord(world, id);
   if ((sits || were) && lies && (want === "man" || want === "bring" || want === "load")) {
     const gives = givenUpWords(want === "load" ? [] : giveUp(world, id, want));
     if (want === "bring" && !were) return [`${boatNow(world, id)!}${gives}`];

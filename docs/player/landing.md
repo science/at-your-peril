@@ -688,8 +688,8 @@ From two to about half past three in the morning a field-piece comes down on to 
   are above water only until the tide comes back.
 - **Get out of its reach.** From the pool she floats at about twenty past three, and there is water for her on the bar from about four until twenty-five to eight. The first lieutenant asks to weigh as soon as she would be in time for it. Before that, have her head
   turned with the sweeps when the master offers it. The boats' lights mark the way out, as they do in the evening. From one of the banks she comes off later, about five.
-- **The boats.** The French fire at the ship and not at boats, but a ball laid on her may go through one that lies beside her. If a boat is dry on the sand with her crew in her when the gun opens, her officer has them up
-  the side and aboard, and you are told of it. They stay in the ship, though the boat floats, till you want her or the gun is done. Any order that wants people in her sends them down: `man the cutter`, `recall the cutter`, or an errand.
+- **The boats.** The French fire at the ship and not at boats, but a ball laid on her may go through one that lies beside her. Nobody sits in an idle boat under fire: when the gun opens, the people of every boat that
+  lies at the ship's side with nothing in hand come up the side and aboard, and you are told of it once. A boat with an errand, or with people getting in or out of her, keeps hers. They stay in the ship till you want her or the gun is done. Any order that wants people in her sends them down: `man the cutter`, `recall the cutter`, or an errand.
   That takes two minutes. To veer her astern wants nobody in her. The gun is done when it is knocked out, or has not fired for a quarter of an hour.
 - **The people.** `Beat to quarters` when you are asked, or have the hatches kept and the pumps manned as in any action. The carpenter plugs what he can come at.
 

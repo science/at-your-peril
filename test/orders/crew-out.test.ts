@@ -24,7 +24,7 @@ const dry = keptGame(() => sessionOf(threeInTow()), (s) => { const w = s.clock.w
 /** The field-piece on the beach, to open in so many minutes. */
 function gunIn(w: World, minutes: number): void {
   const g = { found: 0, horseman: 0, team: 0, opens: w.t + minutes * 60, told: 4 };
-  w.channel!.night!.gun = g;
+  if (w.channel!.night) w.channel!.night.gun = g;
   expect(placeGun(w, g)).toBeTruthy();
 }
 const underFire = keptGame(() => dry().s, (s) => { const w = s.clock.world; gunIn(w, 1); let said = ""; for (let i = 0; i < 12; i++) said += `\n${say(s, "wait 1")}`; return said; });
@@ -138,5 +138,26 @@ describe("the jolly boat at the bar with her light, and the sands dry between he
   it("is not sent down while the way to the bar will be dry before she is there", () => {
     const { s } = dry(), w = s.clock.world; w.t = at(21, 5); say(s, "wait 0.5"); expect(onDrySand(w, JOLLY)).toBe(false);
     expect(say(s, "send the jolly boat to the bar with a light")).toMatch(/between us and the bar.*dry sand till/); expect(w.channel!.guide?.stage ?? "alongside").toBe("alongside");
+  });
+});
+
+describe("the gun opens with boats afloat at the ship's side (the user: \"Nobody sits in an idle boat under fire\")", () => {
+  /** At anchor in the pool at about six, the cutter and the launch manned alongside with no orders, and the jolly boat astern. */
+  const afloat = keptGame(() => sessionOf(threeInTow()), (s) => { const w = s.clock.world; w.t = at(18, 5); say(s, "man the cutter"); say(s, "man the launch"); waits(s, 4); });
+  const up = (w: World) => [CUTTER, JOLLY, LAUNCH].filter((id) => crewOut(w, id));
+  it("the people of every idle one come up, told once for them all, and go down again when one is wanted, she alone", () => {
+    const { s } = afloat(), w = s.clock.world; expect(onDrySand(w, CUTTER)).toBe(false); gunIn(w, 1); const said = waits(s, 6);
+    expect(up(w)).toEqual([CUTTER, LAUNCH]); expect(times(said, /people are up out of them/)).toBe(1);
+    expect(said).toMatch(/The launch's and the cutter's people are up out of them, sir, with that gun firing at us\. They'll go down again when you want them, or when that gun's done/);
+    say(s, "man the launch"); waits(s, 4); expect(up(w)).toEqual([CUTTER]); waits(s, 5); expect(up(w)).toEqual([CUTTER]);
+  });
+  it("one that men are getting into keeps her people, and so does one with an errand", () => {
+    const { s } = afloat(), w = s.clock.world; gunIn(w, 1); say(s, "put the passengers in the cutter"); say(s, "send the launch for the soldiers"); say(s, "yes"); const said = waits(s, 6);
+    expect(up(w)).toEqual([]); expect(said).not.toMatch(/up out of (her|them)/);
+  });
+  it("one hauled up and manned by the captain's word under fire keeps hers; one come back from her work with nothing more to do does not", () => {
+    const { s } = afloat(), w = s.clock.world; gunIn(w, 1); waits(s, 5); say(s, "man the jolly boat"); waits(s, 8); expect(inTow(w, JOLLY)).toBe(false); expect(up(w)).toEqual([CUTTER, LAUNCH]);
+    say(s, "send the jolly boat to the bar with a light"); waits(s, 5); expect(w.channel!.guide?.stage).toBe("going"); say(s, "recall the jolly boat");
+    for (let i = 0; i < 40 && !crewOut(w, JOLLY); i++) waits(s, 1); expect(crewOut(w, JOLLY)).toBe(true); expect(w.channel!.guide?.stage).toBe("alongside");
   });
 });

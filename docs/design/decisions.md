@@ -28,8 +28,10 @@ settled questions.
 - **The glass is eight times,** in the pictures as in the game: a ship painted as seen in it is no larger than eight times would make her.
 
 ## 2027-01-01: a boat dry on the sand with shot coming (the worker's choices, open to the user)
+## 2027-01-01: boats at the ship's side with shot coming (the user's rulings; the rest the worker's choices)
 
 - **Her people go up the ship's side,** and do not lie down on the sand under it. She is beside her own ship, where they have stations, and a surgeon. What befalls them after is what befalls the ship.
+- **"Nobody sits in an idle boat under fire"** (the user): so it is for a boat afloat at the side too, and with any battery that fires at the ship. Four passengers sitting in her to go are not idle; on dry sand they come up too.
 - **They stay aboard when she floats** (the user's ruling: "Stay aboard"), and go down when the captain wants the boat or the gun is done: knocked out, or a quarter of an hour without a shot, which is four or five of its rounds in the dark (the quarter of an hour is the worker's choice).
 - **His word holds.** Ordered down into her while she is dry, they go, and stay.
 

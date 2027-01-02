@@ -161,6 +161,8 @@ If she is already swinging in the tackles she is put back into the water first.
 `belay` it or order something else of her. A boat at the ship's side can still be hoisted in.
 If the jolly boat is at the bar with her light when the sands dry, she cannot come back over them: called, she lies there with her light till there is water, and then she comes.
 
+**Under fire.** When a gun ashore fires at the ship, the people of every idle boat at her side come up out of her, and you are told once. They go down again when you want the boat, or when the gun is done. A boat with an errand, or with people getting in or out of her, keeps hers, and so does one you order manned while the gun is firing.
+
 ## Towed astern
 
 Before an action boats were hoisted out and towed astern, out of the way of shot: those left on
