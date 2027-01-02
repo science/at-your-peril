@@ -81,6 +81,8 @@ export interface Channel {
   lineAsked?: true;
   /** The captain lies outside the sands and leaves it to the boats, or anchors there only to wait for the water (channel-lie-outside.ts); not said, neither. */
   outside?: "lies" | "waits";
+  /** What the captain has been told of the water at the beach, and the four yet to go (beach-water.ts). */
+  waterTold?: "little" | "told";
   /** The orders as they stood when he chose to lie outside: put back if he changes his mind. */
   aimsWere?: string[];
   /** The night is over, stood out to sea from: there is nothing more to be done in it. */

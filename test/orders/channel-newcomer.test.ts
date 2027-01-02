@@ -386,7 +386,8 @@ describe("the first lieutenant's reminder", () => {
 
   it("too late in the evening for a load while there is water, he does not promise one", () => {
     const s = outside(), w = s.clock.world; w.t = (19 - 8) * 3600;
-    expect(channelStep(w)!.remind).toMatch(/water will have left that beach.*soldiers.*Shall we send them in\?/s); expect(channelStep(w)!.aim).not.toMatch(/bring back a load/);
+    // Nor the landing of the four: the beach is dry before the cutter could be there (beach-water.ts, 2027-01-02).
+    expect(channelStep(w)!.remind).toMatch(/could not be there in time to land the four\. Shall we send them in all the same\?/); expect(channelStep(w)!.remind).not.toMatch(/twenty of them/); expect(channelStep(w)!.aim).not.toMatch(/bring back a load/);
   });
 
   it("the four landed from there, he is told that the soldiers are left", () => {

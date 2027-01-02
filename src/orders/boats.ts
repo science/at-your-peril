@@ -24,7 +24,7 @@ import { seatedIn } from "./seats.ts";
 import { afloatAtWork, pulledAtWork } from "./boat-at-work.ts";
 import { oarsOf, strokesOf, type Sides } from "./oars.ts";
 import { partyFor, partyOf, placeOf, sendToLand } from "./landing.ts";
-import { keptForWater, mannedForWork, shuttleOf, soldiersOf } from "./ferry.ts";
+import { keptForWater, mannedForWork, shuttleOf, soldiersOf, tooLateForFour } from "./ferry.ts";
 import { friendsKnown } from "./before-light.ts";
 import { offerSurfCounsel } from "./surf-counsel.ts";
 import { drawInOrder, drawMarines, drawParty, gunsLeftWords, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
@@ -672,9 +672,15 @@ function landsNow(world: World, land: LandAfter): GameEvent[] {
     t: world.t, type: "BoatHoistedOut", significance: 2,
     data: {
       boat: land.boat, name: boatName(me.cls, land.boat), alongside: true, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party", ...(sitting ? { sitting: true } : {}), ...(partyOf(world, land.party)?.kind === "passengers" ? { passengers: true } : {}),
-      place: placeOf(world, land.place)?.name ?? "the beach", officer: boatOfficerName(me.cls, land.boat), ...(r.due !== undefined ? { due: r.due } : {}),
+      place: placeOf(world, land.place)?.name ?? "the beach", officer: boatOfficerName(me.cls, land.boat), ...(r.due !== undefined && !turnsBack(world, land) ? { due: r.due } : {}),
     },
   }];
+}
+
+/** Away now with the four, she would find too little water at the beach: no hour is given for her to be back from landing them (beach-water.ts). */
+function turnsBack(world: World, land: { how: string; boat: string; party: string }): boolean {
+  const p = partyOf(world, land.party);
+  return land.how === "land" && p?.kind === "passengers" && tooLateForFour(world, land.boat, p.count, seatedIn(world, land.boat)?.left ?? 0);
 }
 
 /** One step of the evolution in hand, and what it does to the world. */
@@ -748,7 +754,7 @@ export function stepBoatWork(world: World): GameEvent[] {
     if (r.ok && told) {
       told.data = {
         ...told.data, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party", ...(partyOf(world, land.party)?.kind === "passengers" ? { passengers: true } : {}), place: placeOf(world, land.place)?.name ?? "the beach",
-        officer: boatOfficerName(me.cls, land.boat), ...(r.due !== undefined ? { due: r.due } : {}),
+        officer: boatOfficerName(me.cls, land.boat), ...(r.due !== undefined && !turnsBack(world, land) ? { due: r.due } : {}),
       };
     }
   }

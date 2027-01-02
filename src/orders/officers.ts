@@ -66,6 +66,7 @@ import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
 import { forgetHisOrders, givesWay, lapse, PRIORITY, putAgain, saidOver, setAside, type Aside } from "./heard.ts";
 import { leaveWanted } from "./kergoat-leave.ts";
+import { watchBeachWater } from "./beach-water.ts";
 import { answerChecks, goneChecks, lightsChecks, surfChecks, watchSurf } from "./surf-counsel.ts";
 import { tellPlan, watchTomorrow } from "./night-signal.ts";
 import { idleGunsChecks, wrongShipChecks } from "./wrong-ship.ts";
@@ -510,7 +511,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const m = ours(world).crew.manoeuvre;
   if (ours(world).crew.sails.plan !== null || (m !== null && !m.done)) o.changedAt = t;
 
-  const said: GameEvent[] = [...sparesSentUp(world), ...reachReports(world), ...watchSurf(world), ...watchTomorrow(world), ...tellPlan(world)];
+  const said: GameEvent[] = [...sparesSentUp(world), ...reachReports(world), ...watchSurf(world), ...watchBeachWater(world), ...watchTomorrow(world), ...tellPlan(world)];
   // Under "all the sail she can carry" the master shifts sail himself, once something material has changed and the
   // sail work in hand is done. One plan he does not let the hands finish: studding sails going up with the wind come
   // forward of the beam (T128: they went on going up for five minutes after "full and by"); he judges again half a

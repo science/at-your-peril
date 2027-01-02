@@ -952,6 +952,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "SurfSeen": return surfSeenWords(d);
     case "SurfEased": return SURF_EASED;
+    case "BeachWater": return `There's water enough at that beach till about ${aboutTimeWords(Number(d.till))}, sir, and the ${d.name} hasn't left us yet: it's become doubtful whether she can land the four.`;
     // A boat of ours sent in early has met the friends (before-light.ts).
     case "BoatMet": return d.dark ? `The ${d.name} has shown us her lantern from the beach, sir: she has met our friends there, and the soldiers are coming down to her now.` : `The ${d.name}'s people have met our friends on the beach, sir: I have them in the glass. The soldiers are coming down to her now.`;
     case "NoSuchBerth": return `There's no berth in ${numberWords(Number(d.asked))} fathoms near us that I'd trust, sir: I'll bring her to an anchor here.`;

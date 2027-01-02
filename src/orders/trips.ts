@@ -40,10 +40,10 @@ export function boatsHold(world: World): { id: string; name: string; holds: numb
 
 /** From the order to her pulling away with the four in her: the boat manned, and the passengers got down into her (s; twelve minutes, by scripted evenings). ESTIMATE. */
 const AWAY_IN = 720;
-/** Outside with the four yet to be landed: how many of the men the boats would bring back with them, sent in now; both, or one of them. */
-export function backWithFour(world: World, from: Pt = knownAt(world)): number {
+/** Outside with the four yet to be landed: how many of the men the boats would bring back with them, sent in now; both, or one of them. `away`: how long till they leave the ship (s), where it is better known. */
+export function backWithFour(world: World, from: Pt = knownAt(world), away = AWAY_IN): number {
   const t = tripsFor(world, from);
-  return t ? loadWithFour(world, AWAY_IN, t.boats.map((b) => b.id).filter((id) => id !== LAUNCH), from) : 0; // as many come down as the two hold (ferry.ts, `oneLoad`)
+  return t ? loadWithFour(world, away, t.boats.map((b) => b.id).filter((id) => id !== LAUNCH), from) : 0; // as many come down as the two hold (ferry.ts, `oneLoad`)
 }
 
 /** The boat that lies on the boat rope for the trips: the cutter, with the launch hoisted out to it too. */

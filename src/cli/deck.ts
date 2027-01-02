@@ -2306,7 +2306,12 @@ function landAnswer(world: World, how: "land" | "take-off", boatId: string, part
     const aye = how === "land"
       ? `Land ${party.name} at ${place.name}, aye aye, sir.${into} ${upper(officer)} will take them in with muffled oars${backBy(r.due)}.`
       : `Take off ${party.name} from ${place.name}, aye aye, sir. ${upper(officer)} will bring them off${backBy(r.due)}.`;
-    if (party.kind === "passengers" && how === "land" && tooLateForFour(world, boatId, party.count, goes?.left ?? 0)) return `${aye.replace(backBy(r.due), "")} But the water's leaving that beach, sir. If ${officer} finds too little of it to land them and come off again, he'll bring them back.`;
+    if (party.kind === "passengers" && how === "land" && tooLateForFour(world, boatId, party.count, goes?.left ?? 0)) {
+      // Told of the water already, he is told only what her officer will do (beach-water.ts).
+      const told = world.channel?.waterTold === "told";
+      world.channel!.waterTold = "told";
+      return `${aye.replace(backBy(r.due), "")}${told ? "" : " But the water's leaving that beach, sir."} If ${officer} finds too little ${told ? "water" : "of it"} to land them and come off again, he'll bring them back.`;
+    }
     return `${aye}${surfWarning(world)}`;
   }
   // Away for the soldiers, or with them getting out of her: the four go in with her next trip, and she waits there for a load (before-light.ts).

@@ -7,7 +7,8 @@ import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
 import { BAR_FROM, OUT, WELL_OUT, barLeft, barWater, beforeItsTime, channelStage, isThroughPool, nearPool, entryOrdered, gainsRoom, headOrderedOut, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, guideAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { anchorOutside } from "./channel-outside.ts";
 import { setToLeeward, setWhileLying, tooFarForLight } from "./channel-set.ts";
-import { BOTH_IN, lyingOutside, meansToLieOut, ONE_TRIP, sitsDownAt } from "./channel-lie-outside.ts";
+import { boatsFromOutside } from "./beach-water.ts";
+import { lyingOutside, meansToLieOut, sitsDownAt } from "./channel-lie-outside.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
 import { ENTRY_ANGLE, entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
@@ -18,7 +19,7 @@ import { hisLine, LINE, lineFirst, overFirst, sailForOut } from "./to-the-line.t
 import { boatName } from "./boats.ts";
 import { tackleOf } from "./anchors.ts";
 import { atFerry, ferryLeft, JOLLY, LAUNCH, shuttles, soldiersGone, soldiersOf, tooShoalFor } from "./ferry.ts";
-import { backWithFour, sendThem, tripsFor } from "./trips.ts";
+import { sendThem, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { setTowards } from "./tide-set.ts";
@@ -81,16 +82,10 @@ function outsideStep(world: World): LevelStep | null {
 
 /** Their light showing, and she outside with no other night for it: the boats, for the four and for as many of the soldiers as there is time for. */
 function fromOutside(world: World): LevelStep | null {
-  const men = backWithFour(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
+  const entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
   // While there is water on the bar she may still be taken in for all of them, blind, if he will risk her.
   const feel = barLeft(world) ? "; or feel the way in for all of them, by the compass and the lead" : "", or = barLeft(world) ? `; or ${entry}, and feel the way in by the lead` : "";
-  return withTide(world, men ? {
-    aim: `Their light is showing. Send the four in from here in the cutter, and the jolly boat with her: the boats bring back a load of the soldiers, and there will be water for that trip and no other${feel}.`,
-    remind: `Their light's showing, sir, and we've no marks to go in by. It's a long pull from here, but the boats can do it. ${ONE_TRIP} Shall we send them both? (${BOTH_IN}${or})`, yes: BOTH_IN, task: true,
-  } : {
-    aim: `Their light is showing. Send the four in from here in the cutter: there will be no water by then to bring the soldiers off${feel}.`,
-    remind: `Their light's showing, sir, and we've no marks to go in by. The cutter can take the four in from here, but the water will have left that beach before she could bring any of the soldiers off it. Shall we send them in? (answer with one light, and land the passengers${or})`, task: true,
-  });
+  return withTide(world, boatsFromOutside(world, ", and we've no marks to go in by", feel, or));
 }
 
 /** Which boats are at the ferrying, and which lies idle that might be. "The boats are" was said with the cutter empty alongside (T284). */

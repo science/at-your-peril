@@ -579,6 +579,8 @@ Two things more limit it in the pool. The bar shuts at about a quarter past seve
 once more all the same, and that is your risk to take. When she is back he asks you again, and says so if another trip would keep the ship there till morning. Shut in, she lies on the sand till the morning, and [the French bring a gun down to her](#shut-in-over-low-water). And the jolly boat is wanted at the bar, to lie there with a lantern: order her there, and she puts what soldiers she has aboard and then goes down. "Recall the cutter", or "hoist in the cutter", ends the
 work. Those who are left are left.
 
+**When their light shows, and you are outside,** the first lieutenant says what the boats can do from where you are. With too much way on the ship for a boat to leave her, he says that they can go as soon as it is off. If the boat would be at the beach only on the last of the water, he gives the hour till which there is enough. If she could not be there in time at all, he says that, and asks whether to send them in all the same. Once you have ordered her in, and she has not left when it has become doubtful, he tells you so, once.
+
 **The order for lying outside** is `anchor outside the sands and send the boats in`. The master takes her down to the entry and anchors her where she will float at low water. The first lieutenant tells you once what you give up, and after that nobody asks you to weigh and go in.
 If you change your mind while the marks can be seen, `make for the entry`. If you only let go the anchor out there, he asks which you mean: `lie here`, or `wait for the water`. Where the ebb would leave her on the ground, the master says when, and asks to take her farther out.
 

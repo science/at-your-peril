@@ -12,7 +12,8 @@ import { tackleOf } from "./anchors.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, fourBoat } from "./boats.ts";
-import { barLeft, channelStage } from "./channel.ts";
+import { barLeft, channelStage, outsideTheBar } from "./channel.ts";
+import { getsAway, warnsOutside } from "./beach-water.ts";
 import { lastForFour, shuttleOf, shuttles, soldiersOf, tooLateForFour } from "./ferry.ts";
 import { numberWords } from "../core/words.ts";
 import { fourRefused, seatedIn } from "./seats.ts";
@@ -118,7 +119,9 @@ function channelStep(world: World, id: string, boat: string): LevelStep | null {
   const b = ours(world).boats, f = soldiersOf(world)?.ferried, sits = seatedIn(world), four = world.shoreParties?.find((p) => p.kind === "passengers");
   if (!world.channel || !f || !four) return null;
   const away = f.boat === id || !!f.sides?.[id] || onErrand(world, "take-off") || boatOfficerOf(boatVessel(world, id))?.duty === "returning";
-  if (tooLateForFour(world, id, four.count, sits?.left ?? 0)) return {
+  // From outside it is a long pull, and the boat is to be got away first: with none ordered in yet, that time is counted too (beach-water.ts).
+  const getting = sits ? sits.left : outsideTheBar(world) && !away && !landsAfter(b) && !b.seatAfter ? getsAway(world) : 0;
+  if (tooLateForFour(world, id, four.count, getting)) return {
     aim: "There isn't the water left on that beach to land the passengers, and there is no other night for it.",
     ...(away || shuttles(f).length || !(channelStage(world) === "offing" || barLeft(world)) ? {} : { remind: "There isn't the water left on that beach to land the passengers, sir, and there's no other night for it. Shall we stand out to sea? (stand out to sea)" }),
   };
@@ -133,7 +136,7 @@ function channelStep(world: World, id: string, boat: string): LevelStep | null {
   return asked || no ? { aim } : null;
 }
 
-/** So long before it is too late to send the four (s), he warns of it. ESTIMATE: the boat manned and the four down into her, and the captain given a few minutes to think. */
+/** So long before it is too late to send the four (s), he warns of it; sooner from outside the sands, where it is longer before she is away (`warnsOutside`). ESTIMATE: the boat manned and the four down into her, and the captain given a few minutes to think. */
 const WARNS = 900;
 /** What the warning is known by. */
 const LAST_WORD = "four-last";
@@ -147,13 +150,13 @@ function lastWord(world: World, count: number, away: boolean): LevelStep | null 
   const first = fourBoat(world), idle = (x: string) => { const v = boatVessel(world, x), o = boatOfficerOf(v); return !!v && (!o || o.duty === "in-tow") && !shuttleOf(f, x) && f?.boat !== x; };
   const id = away ? Object.keys(me.boats.boats).find((x) => x !== first && idle(x)) ?? first : first, boat = boatName(me.cls, id), { by, bar } = lastForFour(world, count, id);
   // Told once, it stands till he has answered, or it is too late; and after a no nothing more is said.
-  if (!(lo?.same === LAST_WORD && lo.reminded) && (world.t < by - WARNS || world.t > by)) return null;
+  if (!(lo?.same === LAST_WORD && lo.reminded) && (world.t < by - Math.max(WARNS, warnsOutside(world) ?? 0) || world.t > by)) return null;
   const aim = `Send the passengers in to the cove in the ${boat}, or there is no landing them tonight.`;
   const mins = Math.max(1, Math.round((by - world.t) / 60)), within = mins === 1 ? "a minute" : mins === 15 ? "a quarter of an hour" : `${numberWords(mins)} minutes`;
   const why = bar ? "she'd not be back in time for us to get out over the bar" : "there'll not be the water left on that beach to land them";
   const order = !boatVessel(world, id) ? `hoist out the ${boat}` : id === first ? "land the passengers at the cove" : `send the passengers in the ${boat}`;
   return {
-    aim, same: LAST_WORD, atOnce: true, once: true, task: true,
+    aim, same: LAST_WORD, atOnce: true, once: true, task: true, water: "told",
     remind: `The four are aboard yet, sir, and there's time to land them but no time to lose: if the boat's not away with them in ${within}, ${why}. We've no other night for it. Are they to go in with the ${boat}${away && id === first ? " as soon as she's back" : ""}? (${order})`,
   };
 }

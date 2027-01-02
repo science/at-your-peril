@@ -104,6 +104,8 @@ export interface LevelStep {
   task?: true;
   /** A warning: given of himself once, and not again though it goes unanswered. */
   once?: true;
+  /** What it tells him of the water at the beach (beach-water.ts): that she would be there on the last of it; or all that there is to tell, and it is not said over again. */
+  water?: "little" | "told";
 }
 
 /** Each level's step function, by its id: one line each. */
@@ -259,7 +261,7 @@ export function tellStep(world: World): string | null {
   return remind;
 }
 
-const propose = (world: World, step: LevelStep): void => { world.levelOrders!.proposed = { words: step.remind!, ...(step.yes ? { yes: step.yes } : {}), t: world.t, key: keyOf(step) }; };
+const propose = (world: World, step: LevelStep): void => { if (step.water && world.channel) world.channel.waterTold = step.water; world.levelOrders!.proposed = { words: step.remind!, ...(step.yes ? { yes: step.yes } : {}), t: world.t, key: keyOf(step) }; };
 
 /** The step told in answer to "what now?": a yes to it gives the order, as a yes to the reminder does, and an officer's question that was open before it is put again after. `words`: what he was told. */
 export function toldStep(world: World, words: string): void {
