@@ -7,7 +7,9 @@ import { issuePowder, runOut } from "../../src/orders/guns.ts";
 import { beatRetreat, beatToQuarters } from "../../src/orders/quarters.ts";
 import { cloneWorld, ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { carryAway } from "../../src/ship/ship.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
 import { engaged, frigateAtSea, sail } from "./support.ts";
@@ -47,6 +49,22 @@ describe("whether a ball goes through (gunnery.md, D8)", () => {
     expect(penetration(ballDiameter(12), 420)).toBeGreaterThan(side);
     expect(penetration(ballDiameter(12), 240)).toBeLessThan(side);
     expect(scantlingsOf(THAMES).side).toBeLessThan(side);
+  });
+
+  // Steel's contract for a brig of her guns, breadth and depth (1822, pp. lix to lxiv): 8½ inches of wood at the guns on the average, gaps between the timbers and all, and about 13 at the wales.
+  it("the Albatross's side is as thick at the wales as it was, and at her guns what the contract gives; a class without a source of her own keeps one thickness", () => {
+    const sc = scantlingsOf(ALBATROSS);
+    expect(sc.topside! / 0.0254).toBeCloseTo(8.5, 0);
+    expect(sc.side / 0.0254).toBeCloseTo(13.2, 0);
+    for (const cls of SHIP_CLASSES) if (cls !== ALBATROSS) expect(scantlingsOf(cls).topside, cls.id).toBeUndefined();
+    // A 32-pounder carronade's ball from two hundred yards, fifty degrees from square on.
+    const w = engaged({ south: 300 }), v = target(w), sill = Math.min(...ALBATROSS.armament!.filter((g) => g.deck === "upper").map((g) => g.sill));
+    for (const x of w.ships) Object.assign(x, { cls: ALBATROSS });
+    const gun = ALBATROSS.armament!.find((g) => g.kind === "carronade-32")!.id;
+    const at = (z: number, inc: number) => rule(w, v, struck(w, { ...side(), z, inc }, { speed: 204, gun }) as never)!.kind;
+    expect(at(sill, 50)).toBe("through");
+    expect(at(0.3, 50)).toBe("lodged");
+    expect(at(0.3, 10)).toBe("through");
   });
 
   // The user's decision (2026-12-18): chain and bar in the hull are half-weight balls of half the diameter, so they

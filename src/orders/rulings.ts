@@ -71,18 +71,25 @@ export function penetration(diameter: number, speed: number): number {
 }
 
 /**
- * The oak's thickness (m) at each place (ESTIMATES: Steel not read). The bow below the upper deck is
+ * The wood's thickness (m) at each place (ESTIMATES, but for TOPSIDE below). The bow below the upper deck is
  * her stem, apron, knightheads and hawse timbers: Douglas's "great masses of timber at her bow".
  */
-export interface Scantlings { side: number; bow: number; bulwark: number; stern: number; deck: number }
+export interface Scantlings { /** Her side at the guns, where a source has it thinner than at the wales; `side` is then the wales'. */ topside?: number; side: number; bow: number; bulwark: number; stern: number; deck: number }
 const SCANTLINGS: Record<string, Scantlings> = {
   apollo: { side: 0.42, bow: 0.60, bulwark: 0.12, stern: 0.10, deck: 0.10 },
   thames: { side: 0.38, bow: 0.54, bulwark: 0.12, stern: 0.10, deck: 0.10 },
 };
+/**
+ * Her side at the guns (m), for the one class whose builder's contract has been read: a brig of sixteen 32-pounder carronades and two 6-pounders, 100 ft by 30 ft 6 in, 12 ft 9 in deep (David Steel, Naval
+ * Architecture, 1822, pp. lix to lxiv). Plank of 2 to 3½ in outside and 2 to 3 inside, and timbers of 6 in that fill rather more than half her length: 11 in of wood at a timber and 5 between, 8½ on the
+ * average. At the wales it is about 13, which is what her breadth gives her. Every other class waits for a source of her own (docs/review/shot-through-the-side.md).
+ */
+const TOPSIDE: Record<string, number> = { albatross: 0.21 };
 /** A class with none of its own: a side and bow by her beam (an Apollo's 0.42 m and 0.60 m at 11.7 m broad). */
 export function scantlingsOf(cls: ShipClass): Scantlings {
   const k = cls.hull.beam / 11.68;
-  return SCANTLINGS[cls.id] ?? { side: 0.42 * k, bow: 0.60 * k, bulwark: 0.12, stern: 0.10, deck: 0.10 };
+  const topside = TOPSIDE[cls.id];
+  return SCANTLINGS[cls.id] ?? { ...(topside === undefined ? {} : { topside }), side: 0.42 * k, bow: 0.60 * k, bulwark: 0.12, stern: 0.10, deck: 0.10 };
 }
 /**
  * A ball meeting the planks at less than this angle (deg) to their face glances off (raking-fire.md,
@@ -507,7 +514,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const face = String(s.face), u = Number(s.u), z = Number(s.z), side = s.side as GunSide, raking = !!s.raking;
     const { upper, spar } = decks(cls), sc = scantlingsOf(cls);
     const deck: "upper" | "spar" | "low" = z >= spar ? "spar" : z >= upper ? "upper" : "low";
-    const thick = face === "stern" ? sc.stern : face === "deck" ? sc.deck : deck === "spar" ? sc.bulwark : face === "bow" ? sc.bow : sc.side;
+    const thick = face === "stern" ? sc.stern : face === "deck" ? sc.deck : deck === "spar" ? sc.bulwark : face === "bow" ? sc.bow : deck === "upper" ? sc.topside ?? sc.side : sc.side;
     // The angle it strikes at, from square on: as strike.ts measured it against the true face, or else
     // its line from where it was fired against the face's outward normal.
     const normal = face === "bow" ? v.ship.heading : face === "stern" ? v.ship.heading + 180 : v.ship.heading + (side === "starboard" ? 90 : -90);
