@@ -83,7 +83,7 @@ export interface Main { isIn: (a: string, b: string) => boolean; between: (a: st
 export function releasable(events: readonly Event[], commit: string, main: Main, now: number): { yes: boolean; why: string } {
   const run = runsOf(events).filter((e) => main.isIn(e.commit, commit)).at(-1), { open } = faultsOf(events, now);
   if (!run) return { yes: false, why: "there has been no whole run at this commit, nor behind it. ./scripts/test.sh whole starts one" };
-  if (open.length) return { yes: false, why: `${plural(open.length, "fault")} open on main: ${open.map((f) => f.file).join(", ")}` };
+  if (open.length) return { yes: false, why: `${plural(open.length, "fault")} open on main: ${open.map((f) => f.file).join(", ")}. (If they are mended, ./scripts/test.sh faults has them looked at again)` };
   if (!run.ok && !run.failing.length) return { yes: false, why: `the whole run at ${run.commit.slice(0, 9)} was red and named no test file: ${run.log}` };
   // The mends of a red run, and what reached main with them, belong to it.
   const mends = run.ok ? [] : events.filter((e): e is Extract<Event, { kind: "mended" }> => e.kind === "mended" && e.time >= run.time);

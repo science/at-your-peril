@@ -35,7 +35,7 @@
 #                                every test, in the background, at main, behind everything else (scripts/whole.ts). The guard
 #                                of a landing starts it when it is due: twelve hours or forty landings after the last
 #   ./scripts/test.sh faults     the faults the whole run found that stand on main, whose they are, and who mends
-#                                (scripts/faults.ts)
+#                                (scripts/faults.ts). It has them looked at again, in the background, if main has moved
 #   ./scripts/test.sh release [commit]
 #                                whether main, or a commit of it, may be given out: yes or no, and why. It changes nothing
 #   ./scripts/test.sh typecheck  TypeScript type check only
@@ -425,7 +425,11 @@ case "$mode" in
     vitest "${@:2}"
     ;;
   whole) node scripts/whole.ts "${@:2}" ;;
-  faults) node scripts/faults.ts faults "${@:2}" ;;
+  faults)
+    node scripts/faults.ts faults "${@:2}"
+    # If main has moved they are looked at again, in the background: the last mend of a night has no landing after it to do so.
+    node scripts/whole.ts --if-due
+    ;;
   release) node scripts/faults.ts release "${@:2}" ;;
   loop)
     export PART_OF_FILES=1
