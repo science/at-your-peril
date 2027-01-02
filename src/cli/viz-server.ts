@@ -353,8 +353,9 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       else if (!ashore && msg.type === "study" && typeof msg.line === "string" && STUDY_LINE.test(msg.line)) {
         const out = studyFromPage(session, msg.line);
         // Two of the pilot's marks crossed is the master's to say, as it moves his reckoning, and the lines are on the chart (the-pilots-channel.md, PC5).
-        const crossed = out.filter((l) => l.includes(CROSSES));
-        if (crossed.length) logAll(crossed, true);
+        // So is what the glass has made out of a harbour looked into: the name on the page is the head of it (the-captain-aloft.md, T312).
+        const told = session.clock.world.look && msg.line.endsWith(" found") ? out : out.filter((l) => l.includes(CROSSES));
+        if (told.length) logAll(told, true);
         dirty = true; flush();
         if (pov.clients.size) chartIfChanged();
       }

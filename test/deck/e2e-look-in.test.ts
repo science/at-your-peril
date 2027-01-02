@@ -49,9 +49,10 @@ describe.skipIf(!RUN)("a look into Bréhat from the masthead, on the page", () =
   it("from the deck nothing ashore has a name, and the glass says to go aloft", async () => {
     expect(await aim("vessel")).toBe("something ashore"); expect(await names()).not.toMatch(UNFOUND); await page.evaluate(() => { (window as unknown as W).__deck.look.glass = true; });
     await shot("look-in-1-deck");
-    await page.evaluate(() => { const d = (window as unknown as W).__deck; d.look.glass = false; d.send("study vessel"); });
-    await page.waitForFunction(() => /go aloft/.test((window as unknown as W).__deck.words().join(" ")), undefined, { timeout: 20 * SLOW });
-  }, 90 * SLOW);
+    await page.waitForFunction(() => /go aloft/.test((window as unknown as W).__deck.words().join(" ")), undefined, { timeout: 60 * SLOW });
+    await page.waitForFunction(() => /Two masts over the land/.test(document.querySelector("#labels")!.textContent!), undefined, { timeout: 20 * SLOW }); expect(await names()).not.toMatch(/battery|lugger|soldiers|houses|boats|something ashore/i);
+    await page.evaluate(() => { (window as unknown as W).__deck.look.glass = false; });
+  }, 120 * SLOW);
 
   it("F7 takes him up, and the glass held on a thing makes it out and names it", async () => {
     resume(s.clock); await page.keyboard.press("F7");
@@ -67,6 +68,7 @@ describe.skipIf(!RUN)("a look into Bréhat from the masthead, on the page", () =
     }
     expect(await names()).not.toMatch(/houses|boats|something ashore/i);
     expect(s.clock.world.look!.found).toEqual(["vessel", "battery", "soldiers"]);
+    expect(await page.evaluate(() => (window as unknown as W).__deck.words().join(" "))).toMatch(/Through the glass: A lugger at anchor.*Through the glass: .*guns.*Through the glass: .*[Tt]hirty/s);
   }, 400 * SLOW);
 
   it("F7 brings him down, and his yes ends it on a page of what he found", async () => {

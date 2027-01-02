@@ -1,3 +1,4 @@
+import { lookInLevel } from "../../src/cli/look-in-level.ts";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -413,6 +414,15 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     deck.ws.send(JSON.stringify({ type: "study", line: "study tree steady" }));
     const said = await deck.waitFor((m) => m.type === "log" && !m.backlog);
     expect((said.lines as string[]).join(" ")).toMatch(/lone tree bears .* It crosses with the ruined spire/);
+    deck.ws.close();
+  });
+
+  it("says what the glass has made out of a harbour looked into, as he would be told it, and no more than that (T312)", async () => {
+    const w = lookInLevel("brehat", 1, { day: 3, t: 25_200, wind: { from: 250, kn: 9 }, contents: { guns: true, soldiers: 1, lying: "privateer" } }), s = createSession(w, { scenario: "look-in", seed: 1, autoPause: false });
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov")); await deck.waitFor((m) => m.type === "pov");
+    deck.ws.send(JSON.stringify({ type: "study", line: "study vessel found" }));
+    const said = await deck.waitFor((m) => m.type === "log" && !m.backlog); expect((said.lines as string[]).join(" ")).toMatch(/Through the glass: Two masts over the land.*Her hull is not to be seen/); expect((said.lines as string[]).join(" ")).not.toMatch(/study vessel/);
     deck.ws.close();
   });
 
