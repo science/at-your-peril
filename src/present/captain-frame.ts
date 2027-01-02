@@ -618,13 +618,13 @@ function fleetThings(world: World, me: Vessel, post: Post): SeenThing[] {
   const known = fleetKnown(world), made = known === "ships" || known === "line";
   const seen = fleetShips(world).map((f) => ({ f, s: seeing(world, me, post, f) })).filter((x) => x.s.clarity > 0).sort((a, b) => rangeTo(me.ship, a.f) - rangeTo(me.ship, b.f));
   if (!seen.length) return [];
-  // Under topsails and jib, braced as the wind has it on their course.
+  // Under topsails and jib, braced as the wind has it on their course: a far sail too, which would be seen on edge with her yards square.
   const heading = seen[0]!.f.heading, trim = createShip(THAMES, { name: "", heading }); trimToWind(trim, THAMES, norm180(world.wind.meanDir - heading));
   const braces = Object.fromEntries(Object.entries(trim.trim).map(([g, t]) => [g, t.brace])), set = ["fore-topsail", "main-topsail", "mizzen-topsail", "jib"];
   return seen.map(({ f, s }, i) => ({
     id: f.id, kind: "vessel", name: known === "line" ? "ships of the line" : made ? "large ships" : seen.length > 1 ? "strange sails" : "a strange sail", shape: !made ? "sail" : f.line ? TWO_DECKER_ID : THAMES.id,
     dx: f.x - me.ship.x, dy: f.y - me.ship.y, heading: f.heading, height: f.height, clarity: s.clarity, air: s.air, hidden: s.hidden,
-    range: s.hidden < heightsOf(THAMES).eye ? byEye(rangeTo(me.ship, f) / NAUTICAL_MILE) : null, ...(i ? { mute: true as const } : {}), ...(made ? { heel: 0, trim: braces, set } : {}),
+    range: s.hidden < heightsOf(THAMES).eye ? byEye(rangeTo(me.ship, f) / NAUTICAL_MILE) : null, ...(i ? { mute: true as const } : {}), trim: braces, ...(made ? { heel: 0, set } : {}),
   }));
 }
 
