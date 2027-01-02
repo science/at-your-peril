@@ -128,5 +128,7 @@ describe("reading and dividing a run", () => {
     const seconds = (f: string) => ({ long: 900, a: 1, b: 2, c: 500 })[f] ?? 1;
     expect(parts(["long", "c", "b", "a"], seconds, 600)).toEqual([["a", "b", "c"], ["long"]]);
     expect(parts([], seconds, 600)).toEqual([]);
+    // Eight hundred files of no length took a quarter of an hour: each is a second's work to begin.
+    expect(parts(Array.from({ length: 10 }, (_, i) => `f${i}`), () => 0, 5).map((p) => p.length)).toEqual([5, 5]);
   });
 });

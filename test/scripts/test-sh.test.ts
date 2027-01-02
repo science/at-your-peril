@@ -340,7 +340,7 @@ describe("staged: the quick tests first, then the slower ones near the change, w
       const times = file("times.json", JSON.stringify({ results: ALL.map((f) => [`:${f}`, { duration: SLOW.includes(f) ? 60_000 : 500 }]) }));
       const vitest = file("vitest", `#!/usr/bin/env bash\necho "$@" >> "${join(dir, "calls")}"\nbad=0\nfor f in ${red.join(" ")}; do if [[ " $* " == *" $f "* ]]; then echo " FAIL  $f > it"; bad=1; fi; done\necho " Test Files  1 passed (1)"\nexit $bad\n`);
       const on = file("on-main", `#!/usr/bin/env bash\nfor f in "$@"; do if [[ " ${mains.join(" ")} " == *" $f "* ]]; then echo "$f"; fi; done\n`);
-      const r = sh(["staged"], { env: { VITEST_BIN: vitest, TSC: file("tsc", "#!/usr/bin/env bash\nexit 0\n"), KEPT_TIMES: times, WHOLE_DIR: dir, ON_MAIN: on, STAGED_ON: "HEAD", STAGED_SECONDS: "300" } });
+      const r = sh(["staged"], { env: { VITEST_BIN: vitest, TSC: file("tsc", "#!/usr/bin/env bash\nexit 0\n"), KEPT_TIMES: times, WHOLE_DIR: dir, ON_MAIN: on, AFFECTED: file("affected", "#!/usr/bin/env bash\necho all\n"), STAGED_ON: "HEAD", STAGED_SECONDS: "300" } });
       return { ...r, calls: readFileSync(join(dir, "calls"), "utf8").trim().split("\n").map((l) => l.split(" ").filter((w) => w.endsWith(".test.ts"))) };
     } finally { rmSync(dir, { recursive: true }); }
   }

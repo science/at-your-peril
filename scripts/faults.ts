@@ -122,13 +122,16 @@ export function failuresIn(text: string): Map<string, string[]> {
   return out;
 }
 
+/** What it takes to begin a test file, beside what its tests take (s). */
+const TO_BEGIN = 1;
 /** The files in parts of so many seconds of work, the quickest first; one that is longer is a part by itself. */
 export function parts(files: readonly string[], seconds: (file: string) => number, each: number): string[][] {
   const out: string[][] = [];
   let work = Infinity;
   for (const f of [...files].sort((a, b) => seconds(a) - seconds(b) || a.localeCompare(b))) {
-    if (work + seconds(f) > each) { out.push([]); work = 0; }
-    out.at(-1)!.push(f); work += seconds(f);
+    const its = seconds(f) + TO_BEGIN;
+    if (work + its > each) { out.push([]); work = 0; }
+    out.at(-1)!.push(f); work += its;
   }
   return out;
 }

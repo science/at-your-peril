@@ -12,8 +12,8 @@
  *
  * Nobody need remember it: the guard of every landing calls `--if-due`. That starts a job of its own session, which outlives the
  * landing; a lock in the shared .git, held as long as any process of it lives, lets there be one. The job works at main's commit in
- * a worktree of its own (.claude/worktrees/.tests-whole), at low priority, and asks the gate as background work for five minutes'
- * work at a time, so that everything else goes before it. In turn it:
+ * a worktree of its own (.claude/worktrees/.tests-whole), at low priority, and asks the gate for five minutes' work at a time, in the
+ * line behind all others (gate.sh, --last): between two parts whoever waits goes first, and two cores are left free. In turn it:
  *
  * 1. looks again at the open faults, if main has moved: those whose files pass are closed;
  * 2. finds the landing of each fault that has none yet, by its file alone, halving the commits since a whole run in which it passed;
@@ -37,8 +37,8 @@ import { affected, readTree } from "./affected.ts";
 import { due, failuresIn, faultsOf, gitDir, isIn, landingsBetween, parts, placeFaults, readEvents, releasable, untested, wholeDir, type Event, type Landing } from "./faults.ts";
 import { keptTimes, UNKNOWN } from "./near.ts";
 
-/** One part of the whole run (s of work): some five minutes on two workers. Between two parts, whoever waits at the gate goes first. */
-const PART = 600;
+/** One part of the whole run (s of work): three or four minutes on two workers, which is the longest that anyone waits for it. A start costs 15 s. */
+const PART = 300;
 /** Workers for a run that somebody waits for: as many as the suite on staging has (gate_needs in test.sh). */
 const MOST = Math.max(1, Math.floor(availableParallelism() * 0.6)), LEAST = Math.min(4, MOST);
 
@@ -109,10 +109,10 @@ function start(how: "--job" | "--job-asked" | "--job-now"): string {
 
 /** Somebody waits for what is being run: it goes first at the gate, and not last. */
 let urgent = false;
-/** Run a kind of test.sh in a tree, as background work at the gate. What it prints goes to the log. */
+/** Run a kind of test.sh in a tree, at the gate, behind all others. What it prints goes to the log. */
 function ask(tree: string, label: string, needs: string[], args: string[], log: string): Promise<{ status: number; text: string }> {
   return new Promise((done) => {
-    const child = spawn("scripts/gate.sh", [urgent ? "--first" : "--background", ...needs, "--label", label, "--", "scripts/test.sh", "--gated", ...args], { cwd: tree, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn("scripts/gate.sh", [urgent ? "--first" : "--last", ...needs, "--label", label, "--", "scripts/test.sh", "--gated", ...args], { cwd: tree, stdio: ["ignore", "pipe", "pipe"] });
     let text = "";
     const take = (b: Buffer): void => { text += b.toString(); appendFileSync(log, b); };
     child.stdout.on("data", take); child.stderr.on("data", take);

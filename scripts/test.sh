@@ -408,7 +408,7 @@ case "$mode" in
     # Of the tests that what is staged can break (scripts/affected.ts; all of them, when it cannot tell), the quick ones with the
     # type check, and then the slower ones nearest the change (scripts/quick.ts). The whole run finds what these let through.
     on="${STAGED_ON:-main}"
-    picked="$(node scripts/affected.ts "$on")" || picked="all"
+    picked="$(${AFFECTED:-node scripts/affected.ts} "$on")" || picked="all" # AFFECTED names a stand-in, for the tests
     if [ -z "$picked" ] || [ "$picked" = "all" ]; then picked="$(find test -name '*.test.ts' | sort)"; fi
     echo "$(wc -l <<< "$picked") test files can be broken by what is staged, of $(find test -name '*.test.ts' | wc -l)."
     parts="$(node scripts/quick.ts "$on" <<< "$picked")"

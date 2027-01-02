@@ -521,11 +521,13 @@ at every landing until its faults were mended; and that is not needed, for the f
 **How it is done** (`scripts/whole.ts`, `scripts/faults.ts`, `scripts/quick.ts`):
 
 - The guard of a landing calls `whole --if-due`. The job is a session of its own and closes every file it was given, so that it holds neither coord's place in its line nor the gate's. A lock in the shared .git, held as long as any process of it lives, lets there be one.
-- It runs in parts of ten minutes' work, each asked of the gate as background work and run at low priority. Between two parts whoever waits goes first.
+- It runs at low priority in parts of five minutes' work, which are three or four of the clock. A start costs some 15 s beside the tests (measured over eight parts), and each test file a second of its own, which its kept time does not show.
+- **Each part is asked of the gate in a line of its own, behind all others** (`--last`, `scripts/gate.sh`). It does not start while any other job waits, however large; and it leaves two of the eight cores free. At first it was asked as background work, like a sail table. A part is a small job, and small jobs pass the large ones that wait: on the
+  night it was tried, a render and a build waited behind one part after another for an hour. So on a busy day a whole run may take many hours, and nobody waits for it. A small job that waits at a gate from before this change is not seen, until its worktree is brought up to `main`.
 - **A fault on `main` would have every batch ejected that runs its test,** and coord would blame the first landing in it. So the tests known to fail on `main` are left out of the staged run and of the guard; and what fails on staging is run on `main` too before it is called a failure. If it fails there it is written down as a fault,
   and held against no landing.
 - **For a release, `whole --now`** runs only what the last whole run does not answer for, with the workers of a suite and first at the gate. Most changes to the game reach most tests: of the week's rounds the middle one could break 6,000 s of work in 10,700, which is 25 minutes on four workers. With no whole run to go by it is all of them, about 40.
 - A fault is closed when its file passes on `main`: looked at when a landing's guard finds that `main` has moved.
 
-**What to watch:** `./scripts/test.sh faults`, and "Faults that reached main" in `traffic`. If more than three a day are opened, raise the budget (`BUDGET` in `quick.ts`). If whole runs take half a day to end, the gate has no room for them: fewer workers, or the run at night.
+**What to watch:** `./scripts/test.sh faults`, and "Faults that reached main" in `traffic`. If more than three a day are opened, raise the budget (`BUDGET` in `quick.ts`). If whole runs take half a day to end, the gate has no room for them by day: start one at night.
 Faults in the browser's tests are found by none of this, for no run on staging has ever had them: `./scripts/test.sh deck` and `viz` by hand, as before.
