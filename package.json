@@ -2,6 +2,8 @@
   "name": "at-your-peril",
   "version": "0.1.0",
   "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": "Steve Midgley",
   "description": "Age-of-sail naval simulator: a captain's career in the Royal Navy, 1793-1815",
   "type": "module",
   "engines": {

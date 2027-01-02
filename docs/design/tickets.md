@@ -67,11 +67,11 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - The user, of the public site: "Keep it in localstorage by default, with a checkbox to not store it there (don't remember). So default behavior is storage locally; optional untick a box behavior is forget when browser exits."
 - A button takes a kept key away. The key goes to its own service and nowhere else, and never into a log, a save, a journal or a report. To be found out first: whether the service may be called from a page at all.
 
-### T318. The licence, GPLv3 (the user, 2027-01-01) *A draft is shown to the user first.*
+### T318. The licence, GPLv3 (the user, 2027-01-01) *Done: the user said yes to the draft, 2027-01-01.*
 
 - Everything borrowed allows it: the packages are MIT or Apache 2.0, the coast CC BY 4.0 or the Licence Ouverte 2.0, the fonts SIL OFL and the Hershey fonts' own terms.
 - The public site hands out the program, so its page of credits must say where the source is.
-- To be settled with the user: whether the pictures and words go under the GPL too, or under a licence made for them.
+- As settled: the program under the GPL, version 3 or later; the pictures and the story's words under CC BY-SA 4.0, since a painting's source holds figures of Epic's that may not be given away; the owner named is Steve Midgley. `LICENSE`, `LICENSE-CC-BY-SA-4.0`, the README's last section, `package.json` and the site's page of credits say it.
 
 ### T319. Level 3 when M. de Kergoat was left ashore (found 2027-01-01) *When level 3 joins the career.*
 

@@ -51,7 +51,7 @@ describe.skipIf(!RUN)("the public site as a stranger meets it", () => {
     await f.locator("#paper").getByText("Take command").first().waitFor(LONG);
     await page.goto(`${url}credits/`);
     const said = await page.locator("main").evaluate((e) => e.textContent ?? "");
-    for (const w of ["EMODnet Bathymetry Consortium (2024)", "Licence Ouverte 2.0", "Ifremer", "At Your Peril uses Unreal® Engine", "Epic Games, Inc. All rights reserved", "AI tools", "three.js authors", "Colin McDonnell", "David Hoskins", "Hershey", "SIL OPEN FONT LICENSE", "Environment Agency", "Sun Microsystems", "Arm Limited"]) expect(said, w).toContain(w);
+    for (const w of ["GNU General Public License, version 3 or later", "github.com/science/at-your-peril", "Attribution-ShareAlike 4.0", "EMODnet Bathymetry Consortium (2024)", "Licence Ouverte 2.0", "Ifremer", "At Your Peril uses Unreal® Engine", "Epic Games, Inc. All rights reserved", "AI tools", "three.js authors", "Colin McDonnell", "David Hoskins", "Hershey", "SIL OPEN FONT LICENSE", "Environment Agency", "Sun Microsystems", "Arm Limited"]) expect(said, w).toContain(w);
     await at.close();
   });
 
