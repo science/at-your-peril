@@ -137,6 +137,18 @@ describe("with the frigate's guns on us", () => {
     expect(said).toMatch(/nobody of ours in her.*frigate has us under her guns/); expect(said).not.toMatch(/possession|lay .* aboard/); expect(buttons(said, w)).toHaveLength(2);
     const taking = notYetOurs(w, her.id, "the corvette"); expect(taking).toMatch(/frigate has us under her guns/); expect(taking).not.toMatch(/\(/);
   });
+  it("nor does the aim, nor the word that she has struck, nor that she is left behind: to fight the frigate or get clear, as he says", () => {
+    const { w, her, f } = upon(true), name = her.ship.name;
+    expect(picketStep(w)!.aim).toMatch(/has struck, and nobody of yours is in her\. Fight the frigate, or get clear of her\.$/);
+    expect(picketStep(w)!.aim).not.toMatch(/possession|aboard|boat/);
+    const cried = describeEvent({ t: w.t, type: "MerchantStruck", significance: 2, data: { vessel: her.id, name, boatName: "cutter", officer: "Mr Lisle" } }, w)!;
+    expect(cried).toMatch(/has struck, sir!.*frigate has us under her guns\.$/); expect(cried).not.toMatch(/Send|possession/);
+    const left = (): string => describeEvent({ t: w.t, type: "Picket", significance: 3, data: { what: "leaving", who: "first-lieutenant", rel: 120, nm: 1.1 } }, w)!;
+    expect(left()).toMatch(/nobody of ours in her.*frigate has us under her guns/); expect(left()).not.toMatch(/possession|\(make for/); expect(buttons(left(), w)).toHaveLength(2);
+    // The frigate off again, a boat is the thing to send.
+    f.ship.y -= 8 * NAUTICAL_MILE; for (const v of w.convoy!.vessels) delete v.firedAt;
+    expect(picketStep(w)!.aim).toMatch(/^Send a boat to take possession/); expect(left()).toMatch(/send the cutter to take possession/);
+  });
   it("and with the corvette still fighting he says that there are two of them, and names what can be done about each", () => {
     const { w } = upon(false), said = picketAdvice(w)!;
     expect(said).toMatch(/two of them on us now/); expect(buttons(said, w)).toHaveLength(3);

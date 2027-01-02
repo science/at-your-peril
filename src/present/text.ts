@@ -76,6 +76,7 @@ import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/o
 import { isSet, presetSet, resolvePreset, sailName as nameOfSail, spankerName } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
 import { colours, nationOf } from "../orders/colours.ts";
+import { frigateUpon } from "../orders/picket-friend.ts";
 import { notYetOurs, takeOrder } from "./taking.ts";
 import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
@@ -849,6 +850,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.unowned) return null;
       // The boat free to go and her officer (ticket T24); with none free, she is laid aboard. Named by our book (T27).
       const who = String(d.officer ?? "Mr Lisle"), her = capital(String(d.name));
+      // Under another enemy's guns nobody is told to send one (level-3-the-fight.md).
+      if (frigateUpon(world)) return `${her} has struck, sir!${notYetOurs(world, String(d.vessel), String(d.name))}`;
       // With none free, the first lieutenant offers to hail her for her own boat (T62, lieutenant.ts), or she is laid aboard.
       return d.officer && !d.boatName ? `${her} has struck, sir! Every boat that could take a prize crew is away.`
         : `${her} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her. (${takeOrder(String(d.name), String(d.boatName ?? "cutter"))})`;

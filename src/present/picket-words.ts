@@ -63,7 +63,8 @@ export function picketWords(d: Record<string, unknown>, world: World): string {
     case "friend-up": return `${Friend} is ${off} off, sir, ${where}. ${upIn(d.mins)}`; // (asked, with the prize in company: prize-answer.ts)
     case "friend-in": return `${Number(d.mark) === 0 ? `${Friend} is within gunshot of us, sir, ${where}.` : `${Friend} will be up with us in ${about(Number(d.mins))}, sir, as we're going now. She's ${off} off, ${where}.`}${friendMeans(d, world)}`;
     case "friend-level": return `${Friend} is no nearer than she was ten minutes ago, sir: ${off} off, ${where}. She'll not be up with us while we go on like this.`;
-    case "leaving": return `${cap(her)} is ${off} off now, sir, ${where}, and there's nobody of ours in her. If we leave her they'll have their colours up again. (make for ${her}; or send the cutter to take possession of her)`;
+    case "leaving": if (frigateUpon(world)) return `${cap(her)} is ${off} off now, sir, ${where}, and there's nobody of ours in her, and ${friendName(world) ?? "the frigate"} has us under her guns. ${fightOrClear(world)}`;
+      return `${cap(her)} is ${off} off now, sir, ${where}, and there's nobody of ours in her. If we leave her they'll have their colours up again. (make for ${her}; or send the cutter to take possession of her)`;
     case "friend-back": return `${Friend} has hauled her wind, sir. She's standing away from us.`;
     case "fleet": return `Deck there! Another sail, to the southward${d.past && friend ? `, a long way beyond ${friend === "that sail" ? "the first" : "that frigate"}` : ""}! There's two of 'em together! No, there's more than that!`;
     case "line": return `They're ships of the line, sir! Three masts, all of them, and two decks of guns! I can count ${n(Number(d.count))}, with frigates about them, and they're standing to the westward.`;
@@ -85,6 +86,9 @@ function overWords(how: string, world: World): string {
   }
 }
 
+/** Struck, nobody of ours in her, and the frigate's guns on us: what there is to choose between, and the captain chooses. */
+const fightOrClear = (world: World): string => `We can fight her, or get clear. (engage ${orderName(world, world.picket!.frigate)}; or haul off and refit)`;
+
 /** What the captain is advised now, when he asks; null where the fight's own advice is the better (boarding-words.ts). */
 export function picketAdvice(world: World): string | null {
   const p = world.picket;
@@ -95,7 +99,7 @@ export function picketAdvice(world: World): string | null {
   if (cv?.state === "struck") {
     if (p.watch?.possess !== undefined) return "Our people are going through her now, sir. Give them a few minutes, and she's ours. (wait 3)";
     // Under the frigate's guns no people are to be put into her on his advice: what there is to choose between, and the captain chooses.
-    if (upon) return `She's struck, sir, and there's nobody of ours in her. ${cap(theFriend)} has us under her guns, ${under}. We can fight her, or get clear. (engage ${theirs}; or haul off and refit)`;
+    if (upon) return `She's struck, sir, and there's nobody of ours in her. ${cap(theFriend)} has us under her guns, ${under}. ${fightOrClear(world)}`;
     const boat = boatToSend(world, her.id), soon = mins === null ? "" : ` ${cap(theFriend)} will be up with us in ${about(mins)}.`;
     return boat ? `She's struck, sir, but she's not ours till we've people in her.${soon} (${takeOrder(named, boat.name)}; or lay ${named} aboard)` : `Lay her aboard, sir, and put our people into her over the rail.${soon} (lay ${named} aboard)`;
   }

@@ -177,7 +177,7 @@ Left as it is, for every level: an order for sail puts an end to "board her" or 
 
 An independent player had sixty men in the prize, and was told to put his people into her. What is to be done now goes by stages (`prizeStage`, `src/orders/picket-aims.ts`), and the aim on the page and Mr Ashby's answer (`prizeAnswer`, `src/present/prize-answer.ts`) are both taken from the same stage:
 
-1. Nobody is in her: a boat, or lay her aboard.
+1. Nobody is in her: a boat, or lay her aboard. With the frigate's guns on us (`frigateUpon`) neither is said, by the aim, by the cry that she has struck, or by the word that she is left behind: it is to fight the frigate or get clear, as Mr Ashby has it when he is asked (2027-01-02).
 2. A boat is on its way, or our people are going through her: stay by her.
 3. She is ours and has no orders: signal her to follow, and stand away. The course is the one the master would give.
 4. She follows, and we have no way on: make sail.
