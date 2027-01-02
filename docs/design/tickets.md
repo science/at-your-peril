@@ -68,7 +68,7 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 
 - The user: "We do need to make sure that boarding is something a captain knows they can do: so roadmap item to have a boarding training mission that uses the new boarding mechanics (we had an old one but used simplified boarding mechanics)."
 - The hoy of working up is the old one. The new: laying her aboard under fire, grapnels and lashings, sending men over, calling them back (`boarding-while-fighting.md`, `npm start boarders`). In the lessons (`learning-the-ropes.md`), with the book that says what is best done now. Wanted before level 3 is joined to the career.
-- Built: `npm start learn-boarding`, the tenth lesson (`learning-the-ropes.md`, "The tenth lesson"). For the user: in the first command an enemy who still fights cannot be boarded unless the game is begun with `--boarding`, so the lesson teaches what that mission refuses.
+- Built: `npm start learn-boarding`, the tenth lesson (`learning-the-ropes.md`, "The tenth lesson"). For the user: in the first command an enemy who still fights cannot be boarded at all, with `--boarding` or without it (the option makes the ships solid and lets ropes hold them, and begins no fight on deck), so the lesson teaches what that mission refuses.
 
 ### T322. Plain wordings read with no key (2027-01-01) *Done.*
 

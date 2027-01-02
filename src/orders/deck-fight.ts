@@ -559,8 +559,8 @@ function cross(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
       if (c.stalled >= 0) { c.stalled += dt; if (c.stalled >= 20) {
         ev.push({ type: "hang-back", party: p.id });
         c.stalled = -1;
-        if (c.left === p.men) { delete p.crossing; hold(p); } // not a man of them will go
       } }
+      if (c.stalled < 0 && c.left === p.men) { delete p.crossing; hold(p); } // not a man of them will go, or those who went are all down: the way is clear for others
       continue;
     }
     c.due += (way.perMin * will * (p.legs ?? 1) * dt) / 60;

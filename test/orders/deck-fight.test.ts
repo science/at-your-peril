@@ -141,6 +141,19 @@ describe("the fight on deck", () => {
     expect(partyBy(f, "lisle")!).toMatchObject({ men: 30, task: { kind: "hold" } });
   });
 
+  it("the few who went over all lost and the rest hanging back, the rest are on their own deck again, and the way is clear for the next party", () => {
+    // Found by the lesson in boarding (T315): Mr Lisle's people stood at the gangway for half an hour, and Mr Coombe's behind them.
+    const f = fight([man("lisle", "ours", 21, "waist"), man("coombe", "ours", 13, "waist")]), lisle = partyBy(f, "lisle")!;
+    send(lisle, Q); send(partyBy(f, "coombe")!, Q);
+    run(f, 1);
+    Object.assign(lisle.crossing!, { left: 21, over: 3, stalled: -1 });
+    lisle.jolts = 5;
+    const ev = run(f, 60);
+    expect(lisle).toMatchObject({ men: 21, task: { kind: "hold" } });
+    expect(lisle.crossing).toBeUndefined();
+    expect(ev).toContainEqual(expect.objectContaining({ type: "over-first", party: "coombe" }));
+  });
+
   it("a crew at its guns, not called, may run at the first man over; a crew formed to meet them does not", () => {
     const ran = (more: Partial<Party>) => { let n = 0; for (let s = 1; s <= 100; s++) { const f = fight([man("lisle", "ours", 30, "waist"), man("after", "hers", 20, "quarterdeck", more)]); send(partyBy(f, "lisle")!, Q); if (run(f, 8, s).some((e) => e.type === "fell-back")) n++; } return n; };
     expect(ran({ arms: "tools", guns: true })).toBeGreaterThan(10);
