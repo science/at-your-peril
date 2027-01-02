@@ -135,10 +135,14 @@ export function endLook(world: World): GameEvent | null {
   return { t: world.t, type: "LookEnded", significance: 3, data: { place: l.place } };
 }
 
+/** He is asked if he will come down once he has been up so long (s). */
+const LONG_UP = 3600;
 /** What the orders ask now. */
 export function lookStep(world: World): LevelStep | null {
   const l = world.look; if (!l) return null;
   if (l.ended) return { aim: "The look is over." };
-  if (l.aloft > 0) return { aim: `See what there is at ${l.name}, and come down when you have seen enough.` };
+  const aim = `See what there is at ${l.name}, and come down when you have seen enough.`;
+  if (l.aloft >= LONG_UP && !onDeck(world)) return { aim, remind: "You've been an hour at the masthead, sir. Will you come down? (come down)", yes: "come down" };
+  if (l.aloft > 0) return { aim };
   return { aim: `Look into ${l.name}.`, remind: "There's more to be seen over that land from the masthead than from here, sir. Will you go up? (go aloft)", yes: "go aloft" };
 }

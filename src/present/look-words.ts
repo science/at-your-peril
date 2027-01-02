@@ -32,7 +32,7 @@ export function lookReport(world: World): string[] {
   return [
     l.found.length ? `You looked into ${l.name} ${l.aloft > 0 ? `from the masthead of the ${ours(world).ship.name}` : "from the deck"}, and this is what you made out.` : `You looked toward ${l.name}, and made out nothing of what is there.`,
     ...l.found.flatMap((id) => ["", of(id).told]),
-    ...(left.length ? ["", `You saw ${listed(left)} besides, and did not put the glass to ${left.length > 1 || /s\b/.test(left[0]!) ? "them" : "it"}.`] : []),
+    ...(left.length ? ["", `You saw ${listed(left)}${l.found.length ? " besides" : ""}, and did not put the glass to ${left.length > 1 || /s\b/.test(left[0]!) ? "them" : "it"}.`] : []),
     ...(post?.alarmedAt !== undefined ? ["", `The smoke went up on ${post.name} at ${clockTime(post.alarmedAt).slice(0, 5)}, so they know that you were there.`] : []),
   ];
 }

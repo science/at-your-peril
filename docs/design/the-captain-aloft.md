@@ -72,6 +72,7 @@ All seven parts, 2027-01-01.
 - A vessel is made out when three metres of her hull show over the land, and is "two masts in the road" until then. Small things, men and boats, go by the rule's smallest size in the air, and by their true height against the land.
 - The lookout names a thing by its shape only. No word of what lies there is said before the captain has made it out, by anybody.
 - The pilot and the first lieutenant do as they always do. She drifts with the stream as she lies to, half a mile in twenty minutes, and the pilot says when it is setting her on a shoal. Lost on the rocks, she ends the look, and in a career the career.
+- After an hour up there he is asked whether he will come down.
 - A clear day is ten miles. The level's own four would have hidden most of what he came for.
 
 **The week.** `carryOn` in `week-carry.ts` stops at a harbour with `why: "look"` when it may be his (`himself`, `plan-flow.ts`): in a career, by daylight, and with no corvette there to be kept away from. `lookDayOf` carries the week's day, hour, wind, guns, soldiers, vessel and guard craft into the level, `lookResult` carries back what he made out, and `lookPlayed` (`week-day.ts`) writes it, by the same dice and at the same cost as the officers' look. What lay there and was not made out is `missed` in the log, and that is said in the same words whether anything lay there or not. Left before its end, the look is offered again, or the officers make it.
