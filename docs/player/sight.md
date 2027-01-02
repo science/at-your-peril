@@ -182,6 +182,16 @@ say it, and you will be told once what we call it.) "Come down" brings you back 
 - **It is for when there is no fight.** At quarters, or with an enemy or a battery within a mile and a half, the first lieutenant tells you that your place is on deck. If an enemy comes within that while you are up there, he hails you once to come down;
   you may stay. When the people go to quarters you come down.
 
+#### Looking into a harbour
+
+`npm start look-in` lays the sloop off Bréhat on a clear forenoon, out of the reach of the guns; `look-in-saint-quay`, `look-in-binic`, `look-in-le-legue`, `look-in-erquy`, `look-in-dahouet` and `look-in-saint-cast` lay her off the others. In your career the same look comes from the week ([the week](the-week.md)).
+
+- **From the deck** you see what the land lets you. Off Bréhat the island hides the road, and a vessel there is two masts over the land.
+- **Go aloft.** The lookout says what he can see, by its shape: the battery, some men on the shore, masts in the road. What they are is for your own glass.
+- **Hold the glass upon a thing** until it is made out, or say `study the battery`, `study masts`. It is named from then on. Asked for a second time, or with Alt+B on the page, its bearing is measured.
+- **Come down** when you have seen enough. The first lieutenant asks whether he shall make sail. At your yes the look is over, and its last page is what you made out, and what you saw and did not put the glass to.
+- **The tide sets her along** while you are up there. The pilot hails you if it is setting her on a shoal; "fill and stand off", or yes to him. A thing may open from behind the land as she goes, and another be shut in.
+
 ### An officer aloft with a glass
 
 "Take a glass to the masthead" (or "Mr Lisle, take a glass to the masthead", "send an officer

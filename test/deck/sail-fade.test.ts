@@ -35,6 +35,11 @@ describe("our sails seen through", () => {
     expect(h.r).toBeLessThanOrEqual(0.4 * 800 * 2);
   });
 
+  it("is measured in the picture the sails are drawn into, which the new view makes smaller than the window at a low quality", () => {
+    const h = seeThroughHole({ glass: true, amount: 0, fov: 60, width: 1000, height: 800, dpr: 2, drawn: 0.6 })!, whole = seeThroughHole({ glass: true, amount: 0, fov: 60, width: 1000, height: 800, dpr: 2 })!;
+    expect([h.x, h.y]).toEqual([600, 480]); expect(h.r).toBeCloseTo(whole.r * 0.6, 9);
+  });
+
   it("without it, a hole as wide as the gaze, the sails there faded by the amount, none when there is no fade", () => {
     expect(seeThroughHole({ glass: false, amount: 0, fov: 60, width: 1000, height: 800, dpr: 1 })).toBeNull();
     const full = seeThroughHole({ glass: false, amount: 1, fov: 60, width: 1000, height: 800, dpr: 1 })!;

@@ -83,7 +83,7 @@ Type help <topic> for any of these:
   speech     plain speech, the three tiers, keys, 'I don't understand'
   sight      how far off things are seen, from the deck and from the masthead; fog banks; night
   glass      a strange sail made out by stages: what the officers suppose her, and how sure
-  captain-aloft up to the crosstrees with your own glass, to see farther and over low land, and down again
+  captain-aloft up to the crosstrees with your own glass, to see farther, and down again
   chart      go below to the chart in your cabin, and back on deck; the pencil marks and the eraser
   deck       play from your own quarterdeck in the browser, seeing only what you could see
   record     keep the orders to replay a game exactly; the journal of what you typed
@@ -1695,7 +1695,7 @@ What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast
   Look at the landing       beach, sea and way up, kept in its notes; close in, guns too, and seen
-  Look into a harbour       seen; learn what lies there, and some days what a fisherman says
+  Look into a harbour       seen; learn what lies there. In your career: go up yourself, or not
   Raid a battery            a landing party after dark: the battery blown up, or beaten off
   Cut out a vessel          once found by looking in
 After a raid every battery sits up for you, and a second is harder and costs more, at Erquy too when
@@ -2789,6 +2789,11 @@ show from the deck is seen to her hull; and you look over low land and a mole to
 What the masthead had reported to you is before your own eyes, and your glass studies it. The
 lookout up there tells you what sail he has in sight as you come up to him.
 
+Off a harbour it is how you look into it (npm start look-in, and the week in your career). Hold
+the glass on a thing ashore, or study the battery, study masts: at the masthead you make out what
+it is. Ask it again for its bearing. Come down, and say yes when you are asked if you have seen
+what you want.
+
 The first lieutenant has the deck while you are off it. An order hailed down is heard and obeyed
 as if you gave it on deck. The chart is below, and the sailing directions with it.
 
@@ -2865,8 +2870,7 @@ sail nobody has made out is a grey shape; at night lights are yellow points, nam
 them, the shore as charted a pencilled line, hatched as tall as the master's doubt. On a coast the
 land stands where it is, its shore at the tide, the sea breaking on rock.
 
-  drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)
-  Home                        look ahead again
+  drag, or the arrow keys     look round (the arrows while the order line is empty); Home, ahead
   Alt+W, A, S, D, E           cross the deck: W the forecastle, A and D the quarterdeck's sides, S
                               the taffrail, E up into the weather shrouds (down again at a tack)
   number pad 8, 4, 6, 5, 9    the same, while the order line is empty
@@ -2881,8 +2885,7 @@ land stands where it is, its shore at the tide, the sea breaking on rock.
   Alt+O, or ▾ by the bar      fold the words to the newest lines; drag an edge to size them
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   F8                          her pitch as it is, eased to a third, or steadied (the picture only)
-  F6, F7                      go below to the chart or up on deck; go aloft or come down (up there
-                              Alt+A and Alt+D take you to the other side of the mast)
+  F6, F7                      go below to the chart, or up on deck; go aloft, or come down
   F9, F1                      the sounds off and on; the keys
 
 Orders and commands are typed in the order line; what is said aboard appears on the right.

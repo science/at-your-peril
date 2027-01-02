@@ -6,6 +6,7 @@
 import type { CoveNight, Officer } from "../exercise/career.ts";
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
+import type { LookDay } from "./look-in-level.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { runTo, type AutoPause } from "../time/controller.ts";
@@ -59,6 +60,8 @@ export interface CommandLogHeader {
   pickup?: CoveDay;
   /** The anchorage played from the career's week (J6): her name and the week's day. */
   anchorage?: AnchorageDay;
+  /** A harbour looked into by the captain from the career's week (T312): the day, the wind and what is there. */
+  look?: LookDay;
   /** The captain's own soundings on this coast's chart from the career, as the level began with them (T103). */
   chartNotes?: ChartNote[];
   /** He had been taught before how `next` waits for a boat (T178 part 4), so he is not told again. */

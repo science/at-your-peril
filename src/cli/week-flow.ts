@@ -56,6 +56,8 @@ export interface WeekFlow {
    * to be played is kept in `play` for the career to begin the level.
    */
   inHand?: (c: Choice) => c is InHand;
+  /** A harbour that she lies off, and whether he will go aloft and look into it for himself (T312), waiting on his word. */
+  looking?: Extract<Choice, { kind: "look" }>;
   /** The first lieutenant's name in the career ("Mr Ashby"), who leads the raids left to chance. */
   firstLieutenant?: string | undefined;
   /** A raid chosen, or a vessel to be cut out, and the question how it is to be done waiting (T233): to be played, or settled, or left to chance. Neither is settled without it. */
@@ -464,6 +466,8 @@ function choose(flow: WeekFlow, c: Choice): FlowResult {
   // Of three choices none is a day with nothing in it to decide: the blow is told in the evening (a newcomer's play, 2026-12-28).
   if (flow.week.three || !flow.inHand?.(c)) return doDay(flow, c);
   delete flow.questioned;
+  // In a week that goes by mornings his officers look for him, as they did before there was any other way.
+  if (c.kind === "look") return doDay(flow, c);
   // The blow ridden out at anchor (J4): no question, the level at once.
   flow.play = { choice: c, night: false };
   return { lines: [], then: { level: "anchorage", service: true } };

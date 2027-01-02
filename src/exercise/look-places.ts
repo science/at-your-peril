@@ -12,18 +12,23 @@ import { SHIP_CLASSES } from "../ship/classes/index.ts";
 import { heightsOf } from "../ship/heights.ts";
 import type { HarbourLook, LookThing } from "../orders/harbour-look.ts";
 import { DISTRICTS } from "./week-bay.ts";
+import type { PatrolKind } from "./week-patrols.ts";
 import type { Temptation } from "./week.ts";
 
 /** What is so there at the hour of the look. `guns`: the battery stands, or has been destroyed. `soldiers`: nobody, a guard of thirty, a company. `lying`: what lies there that is worth a day, if anything does. */
-export interface LookContents { guns: boolean; soldiers: 0 | 1 | 2; lying?: Temptation["kind"] }
+export interface LookContents { guns: boolean; soldiers: 0 | 1 | 2; lying?: Temptation["kind"]; /** What keeps the place, and has run in under the land at the sight of her. */ patrols?: PatrolKind[] }
 
 interface Works extends Pt { id: string; many: number; facing: number; told: string }
 interface Place {
   /** Where she heaves to to look in, outside the reach of any gun, and so that the stream carries her past the best of it. */
   ship: Pt;
+  /** And when the tide is well down, and her masthead with it, where the land is not so close before what she looks at. */
+  shipLow?: Pt;
+  /** Where the craft that keep the place run in to, if not half way to her. */
+  keep?: Pt;
   works: readonly Works[];
   soldiers: Pt; houses: Pt; boats: Pt;
-  /** Where a vessel lies, and how she heads; those with her lie astern of one another along that line. */
+  /** Where a vessel lies, and how she heads, which is more or less across his line of sight; those with her lie astern of one another along that line. */
   berth: Pt & { heading: number };
   /** What there is on any day, when nothing lies there that is worth one. */
   houseWords: string; boatWords: string; fishing: number;
@@ -36,14 +41,14 @@ const coaster = (told: string) => ({ glance: "a mast", name: "the coaster", told
 /** Each harbour, in the coast's plane (m east and north of its origin). */
 export const LOOK_PLACES: Readonly<Record<string, Place>> = {
   brehat: {
-    ship: { x: -22400, y: 18600 }, works: [{ id: "battery", x: -25700, y: 16400, many: 2, facing: 40, told: TWO("on the rise over the ledge") }],
-    soldiers: { x: -25550, y: 16850 }, houses: { x: -26000, y: 15900 }, boats: { x: -25100, y: 16350 }, berth: { x: -25150, y: 14700, heading: 207 },
+    ship: { x: -22400, y: 18600 }, shipLow: { x: -22300, y: 18600 }, keep: { x: -23500, y: 16600 }, works: [{ id: "battery", x: -25700, y: 16400, many: 2, facing: 40, told: TWO("on the rise over the ledge") }],
+    soldiers: { x: -25550, y: 16850 }, houses: { x: -26000, y: 15900 }, boats: { x: -25100, y: 16350 }, berth: { x: -25150, y: 14700, heading: 300 },
     houseWords: "Low houses of grey stone in small fields with walls round them, and smoke at three or four of the chimneys.", boatWords: "The pilots' boats, drawn up on the shingle with their masts out.", fishing: 5,
     quiet: coaster("A coaster in the road to the south of the island, with her topmast down and nobody about her deck."),
   },
   "saint-quay": {
     ship: { x: -9200, y: -3000 }, works: [{ id: "battery", x: -13100, y: -5050, many: 2, facing: 70, told: TWO("on the point beyond the houses") }],
-    soldiers: { x: -13000, y: -6000 }, houses: { x: -13150, y: -5700 }, boats: { x: -12700, y: -6000 }, berth: { x: -12026, y: -5984, heading: 240 },
+    soldiers: { x: -13000, y: -6000 }, houses: { x: -13150, y: -5700 }, boats: { x: -12700, y: -6000 }, berth: { x: -12026, y: -5984, heading: 300 },
     houseWords: "A row of houses over the strand, with washing out at the back of one of them.", boatWords: "A row of fishing boats, drawn up behind the mole.", fishing: 8,
     quiet: coaster("A coaster with her hatches off, discharging salt into a cart."),
   },
@@ -54,7 +59,7 @@ export const LOOK_PLACES: Readonly<Record<string, Place>> = {
   },
   "le-legue": {
     ship: { x: -1550, y: -13100 }, works: [{ id: "battery", x: -5016, y: -16290, many: 2, facing: 20, told: "Two guns on the point of the Roselier, and not large ones. Both of them look at the sea." }],
-    soldiers: { x: -5050, y: -17850 }, houses: { x: -5400, y: -18950 }, boats: { x: -5100, y: -18550 }, berth: { x: -4900, y: -18300, heading: 215 },
+    soldiers: { x: -5050, y: -17850 }, houses: { x: -5400, y: -18950 }, boats: { x: -5100, y: -18550 }, berth: { x: -4900, y: -18300, heading: 265 },
     houseWords: "A quay along the river with warehouses behind it, and the town on the hill a long way up.", boatWords: "Some lighters, moored along the quay.", fishing: 4,
     quiet: { ...coaster("Two coasters in the river, moored along the quay."), glance: "two masts", name: "the coasters", many: 2 },
   },
@@ -63,18 +68,18 @@ export const LOOK_PLACES: Readonly<Record<string, Place>> = {
       { id: "battery", x: 12507, y: -6278, many: 2, facing: 300, told: TWO("on the cape, over the cove") },
       { id: "town-battery", x: 12357, y: -6678, many: 1, facing: 250, told: "One gun by itself above the town, and it looks at the cove." },
     ],
-    soldiers: { x: 13400, y: -7500 }, houses: { x: 13641, y: -7395 }, boats: { x: 13100, y: -7400 }, berth: { x: 12400, y: -7310, heading: 245 },
+    soldiers: { x: 13400, y: -7500 }, houses: { x: 13641, y: -7395 }, boats: { x: 13100, y: -7400 }, berth: { x: 12400, y: -7310, heading: 330 },
     houseWords: "The village, close above the strand, with a church behind it.", boatWords: "Fishing boats on the strand.", fishing: 7,
     quiet: coaster("A coaster, with all her sails loosed to dry."),
   },
   dahouet: {
-    ship: { x: 1800, y: -11500 }, works: [], soldiers: { x: 5750, y: -13500 }, houses: { x: 5950, y: -13300 }, boats: { x: 5600, y: -13300 }, berth: { x: 5474, y: -13334, heading: 260 },
+    ship: { x: 1800, y: -11500 }, works: [], soldiers: { x: 5750, y: -13500 }, houses: { x: 5950, y: -13300 }, boats: { x: 5600, y: -13300 }, berth: { x: 5474, y: -13334, heading: 210 },
     houseWords: "A few houses at the head of a creek between two cliffs.", boatWords: "A dozen fishing boats up the creek.", fishing: 12,
     quiet: coaster("A coaster below the boats, made fast to the rocks."),
   },
   "saint-cast": {
     ship: { x: 29500, y: -3100 }, works: [{ id: "battery", x: 26373, y: -3645, many: 2, facing: 30, told: "Fort-la-Latte on its rock, with two guns on the wall. Both of them look at the sea." }],
-    soldiers: { x: 27700, y: -6550 }, houses: { x: 27600, y: -6650 }, boats: { x: 27300, y: -6750 }, berth: { x: 27200, y: -5900, heading: 250 },
+    soldiers: { x: 27700, y: -6550 }, houses: { x: 27600, y: -6650 }, boats: { x: 27300, y: -6750 }, berth: { x: 27200, y: -5900, heading: 300 },
     houseWords: "A few houses behind the beach, and a path going up from them.", boatWords: "Fishing boats hauled up on the beach, and nets drying over them.", fishing: 7,
   },
 };
@@ -87,6 +92,14 @@ const LYING: Readonly<Record<Temptation["kind"], readonly { glance: string; name
     ...[1, 2, 3].map((k) => ({ glance: "a coaster's masts", name: ["the first coaster", "the second coaster", "the third coaster"][k - 1]!, told: ["A coaster at anchor, deep with whatever she carries.", "Another coaster, astern of the first, as deep as she is.", "A third, the smallest of them, with a boat alongside."][k - 1]!, shape: "chasse-maree", astern: k * 50 })),
   ],
 };
+/** The craft that keep the coast, as they are to be seen: run in close under the land, and lying to there. */
+const KEEPS: Readonly<Record<PatrolKind, { glance: string; name: string; told: string }>> = {
+  "chasse-maree": { glance: "a chasse-marée close in", name: "the chasse-marée", told: "A chasse-marée, close in under the land with her sails lowered, and a dozen men in her looking at us over the side." },
+  lugger: { glance: "a lugger close in", name: "the guard lugger", told: "An armed lugger, run in under the land and lying to there, with her people at the guns." },
+  "gun-brig": { glance: "a brig close in", name: "the gun-brig", told: "A gun-brig, close in with her ports open. She has come as near to us as she means to." },
+};
+/** They lie so far out from the shore toward her, of the whole way, and so far from one another (m). */
+const KEPT_OFF = 0.5, APART = 160;
 /** How tall she stands (m): what shows over the land is her masts. */
 const truckOf = (shape: string): number => heightsOf(SHIP_CLASSES.find((c) => c.id === shape)!).truck;
 
@@ -104,5 +117,7 @@ export function harbourLook(harbour: string, c: LookContents, alarmAt: number): 
   const vessel = (id: string, v: { glance: string; name: string; told: string; shape: string }, m: number, many?: number) => things.push({ id, kind: "vessel", ...astern(m), glance: v.glance, name: v.name, told: v.told, tall: truckOf(v.shape), shape: v.shape, heading: p.berth.heading, ...(many ? { many } : {}) });
   if (c.lying) LYING[c.lying].forEach((v, i) => vessel(i ? `vessel-${i + 1}` : "vessel", v, v.astern));
   else if (p.quiet) vessel("vessel", p.quiet, 0, p.quiet.many);
+  const off = p.works[0] ?? p.boats, out = p.keep ?? { x: off.x + KEPT_OFF * (ship.x - off.x), y: off.y + KEPT_OFF * (ship.y - off.y) }, along = ((bearingTo(off, ship) + 90) * Math.PI) / 180;
+  (c.patrols ?? []).forEach((k, i) => things.push({ id: `patrol-${i + 1}`, kind: "vessel", x: out.x + APART * i * Maths.sin(along), y: out.y + APART * i * Maths.cos(along), ...KEEPS[k], tall: truckOf(k), shape: k, heading: Math.round(bearingTo(ship, off)) }));
   return { place: harbour, name: place(harbour).name, things, post: DISTRICTS.find((d) => d.harbours.includes(harbour))!.post, alarmAt, found: [], glimpsed: [], bearings: {}, aloft: 0 };
 }

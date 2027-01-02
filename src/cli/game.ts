@@ -8,6 +8,7 @@ import { flatCalm } from "../weather/wind.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor, type RaidDay } from "./raid-level.ts";
 import { isPickup, pickupOptionsFor, royalistsAboard } from "./career-day.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
+import { lookDayOf, type LookDay } from "./look-in-level.ts";
 import type { SloopArmament } from "../exercise/first-command.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { News } from "../exercise/news.ts";
@@ -102,6 +103,8 @@ export interface LevelOptions {
   pickup?: CoveDay;
   /** The anchorage as the career's day, likewise (J6). */
   anchorage?: AnchorageDay;
+  /** A harbour looked into from the week, likewise (T312). */
+  look?: LookDay;
   /** The captain's own soundings by coast, likewise (T103): the level takes those of its own coast. */
   charts?: Record<string, ChartNote[]>;
   /** He has been taught how `next` waits for a boat (T178 part 4), likewise. */
@@ -168,12 +171,14 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const blow = replay ? replay.header.blow : day ? { from: day.blow.from, kn: GALE.kn } : o.blow;
   const stranger = replay ? replay.header.stranger : day ? day.stranger : o.stranger;
   const anchorageDay: AnchorageDay | undefined = replay ? replay.header.anchorage : day ? { ship: day.ship, day: day.day, ...(day.first !== undefined ? { first: day.first } : {}), ...(day.pilot ? { pilot: day.pilot } : {}) } : o.anchorage;
+  // A harbour looked into for himself (T312): what the week has there.
+  const look = replay ? replay.header.look : serviceStore && name.startsWith("look-in") ? lookDayOf(serviceStore.load()) ?? undefined : o.look;
   const { soldiers, herSoldiers } = replay ? replay.header : o; // kept in the header by who is aboard (gameHeader)
   const world = scenario.create(seed, {
     ...(soldiers ? { soldiers } : {}), ...(herSoldiers ? { herSoldiers } : {}),
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
     ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}), ...(royalists ? { royalists } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
-    ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
+    ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}), ...(look ? { look } : {}),
     ...(o.news && !replay ? { news: o.news } : {}),
     ...(o.armament && !replay ? { armament: o.armament } : {}),
   });
@@ -233,7 +238,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}), ...(royalists ? { royalists } : {}),
     ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
-    ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
+    ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}), ...(look ? { look } : {}),
     ...(chartNotes?.length ? { chartNotes } : {}), ...(nextTaught ? { nextTaught: true as const } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.

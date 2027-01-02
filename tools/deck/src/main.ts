@@ -796,7 +796,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   }
   gazeOnSails = onSails;
   sailFade = fadeStep(sailFade, onDeck && !look.glass && wantsFade({ held: dwell.held, onSails, elevation: look.pitch }), dt);
-  lastHole = onDeck && !seeThroughOff ? seeThroughHole({ glass: look.glass, amount: sailFade, fov: camera.fov, width: window.innerWidth, height: window.innerHeight, dpr: renderer.getPixelRatio(), aloft: Math.min(1, 3 * upShown) }) : null;
+  lastHole = onDeck && !seeThroughOff ? seeThroughHole({ glass: look.glass, amount: sailFade, fov: camera.fov, width: window.innerWidth, height: window.innerHeight, dpr: renderer.getPixelRatio(), drawn: fine?.finish.scale, aloft: Math.min(1, 3 * upShown) }) : null;
   own.seeThrough(lastHole, toUp.set(0, 1, 0).applyQuaternion(camera.getWorldQuaternion(upTurn).invert()), Math.tan((camera.fov * Math.PI) / 360));
 
   drawThings(f, wall);
@@ -884,7 +884,7 @@ function lookForMarks(f: PovFrame, shape: ShipShape): void {
   const wanted = (f.landmarks ?? []).filter((m) => m.found || look.glass);
   hiddenMarks.look(now / 1000, new Map(wanted.map((m) => {
     const points = landmarkGrid(m).map((g) => { const [x, y, z] = offsetToScene(g.dx, g.dy); return new THREE.Vector3(x, y + g.up, z); });
-    return [m.id, eyes.map((eye) => { const sails = own!.sailsTo(eye, points); return points.map((p, i) => (sails[i] !== null ? sailWord(shape, sails[i]!) : stopped(eye, [p], ownBlockers!)[0]!)); })];
+    return [m.id, eyes.map((eye) => { const sails: (string | null)[] = upShown > 0 ? points.map(() => null) : own!.sailsTo(eye, points); /* from aloft they are seen through (sail-fade.ts) */ return points.map((p, i) => (sails[i] !== null ? sailWord(shape, sails[i]!) : stopped(eye, [p], ownBlockers!)[0]!)); })];
   })));
 }
 

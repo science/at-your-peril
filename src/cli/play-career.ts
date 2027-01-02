@@ -31,8 +31,9 @@ import { coveNightOf, serviceDate, serviceHour, shipsOfficers, broughtBack, type
 import { strandedAt } from "../orders/landing.ts";
 import { toldTomorrow } from "../orders/night-signal.ts";
 import { channelNight } from "./channel-night.ts";
-import { anchorageEnded, anchorageOptionsFor, channelNightEnded, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
+import { anchorageEnded, anchorageOptionsFor, channelNightEnded, landingEnded, lookEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { anchorageResult, GALE } from "./anchorage-level.ts";
+import { lookDayOf, lookResult } from "./look-in-level.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor } from "./raid-level.ts";
 import { BEING_BUILT } from "./scenarios.ts";
 import { isPickup, pickupOptionsFor, royalistsAboard } from "./career-day.ts";
@@ -112,7 +113,8 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   // The anchorage from the week (J4): the day's blow at the anchorage's strength, and no stranger.
   const anchoring = service && level === "anchorage" && at ? anchorageOptionsFor(at) : null;
   const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const, anchorage: { ship: anchoring.ship, day: anchoring.day, ...(anchoring.first !== undefined ? { first: anchoring.first } : {}), ...(anchoring.pilot ? { pilot: anchoring.pilot } : {}) } } : {};
-  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceDate(at), ...(level === "landing" && serviceHour(at) === "middle-watch" ? { hour: "middle-watch" as const } : {}), ...(coveNightOf(at) ? { cove: coveNightOf(at)! } : {}) } : {}), ...(lent ? { marines: lent } : {}), ...(aboard?.royalists ? { royalists: aboard.royalists } : level === "pickup-bay" && royalistsAboard(at) ? { royalists: royalistsAboard(at)! } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}), ...(service && at?.taught?.includes("next") ? { nextTaught: true as const } : {}), ...(askTold(practice ? null : store) ? { askTold: true as const } : {}), ...(service && shipsOfficers(at) ? { people: shipsOfficers(at)! } : {}) });
+  const look = service && level.startsWith("look-in") ? lookDayOf(at) : null;
+  const g = newGame(level, seed, { ...o, ...(look ? { look } : {}), ...(service && !raid && !anchoring && !look ? { night: serviceDate(at), ...(level === "landing" && serviceHour(at) === "middle-watch" ? { hour: "middle-watch" as const } : {}), ...(coveNightOf(at) ? { cove: coveNightOf(at)! } : {}) } : {}), ...(lent ? { marines: lent } : {}), ...(aboard?.royalists ? { royalists: aboard.royalists } : level === "pickup-bay" && royalistsAboard(at) ? { royalists: royalistsAboard(at)! } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}), ...(service && at?.taught?.includes("next") ? { nextTaught: true as const } : {}), ...(askTold(practice ? null : store) ? { askTold: true as const } : {}), ...(service && shipsOfficers(at) ? { people: shipsOfficers(at)! } : {}) });
   save(file, g.log);
   return {
     game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}), ...(service ? { service: true as const } : {}) },
@@ -239,6 +241,12 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
       if (c) store.save(broughtBack(channelNightEnded(c, over, m.session.meta.seed ?? 1), w));
       g.written = true;
       out.push("", `(The night is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
+    }
+    if (!g.written && g.service && w.look?.ended) {
+      const c = store.load();
+      if (c) store.save(broughtBack(lookEnded(c, lookResult(w), strandedAt(w)), w));
+      g.written = true;
+      out.push("", `(The look is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
     }
     if (!g.written && g.service && !raid && !anchorage && g.level !== "pilots-channel" && w.service?.ended) {
       const c = store.load();

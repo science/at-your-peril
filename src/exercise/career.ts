@@ -488,7 +488,7 @@ export interface Service {
   landed?: "landed" | "boat-out";
   week?: Week;
   /** A day of the week taken in hand and played as a level, until its end is written (J3: the raid, by day or night). */
-  pending?: { choice: Extract<Choice, { kind: "raid" }> | Extract<Choice, { kind: "anchorage" }>; night: boolean };
+  pending?: { choice: Extract<Choice, { kind: "raid" | "anchorage" | "look" }>; night: boolean };
   /** The evening's report of a day played as a level, shown once when the week is taken up again. */
   evening?: string;
   /** A night that ended with her aground, and on what (J7 1): told in d'Auvergne's letter. */

@@ -68,6 +68,8 @@ The user's answers to the three questions of this work, the same day ("yes, he s
 - **Height of eye is all that he gains.** There is no second rule of sight: the one rule is asked for the masthead instead of the deck.
 - **Our own sails are drawn thin to him up there,** always, where on deck they fade only as his eye rests on them.
 - **The climb is two minutes in the sloop in smooth water,** and twice that in a sea of two metres (ESTIMATE).
+- **A harbour that he looks into for himself costs what his officers' look costs,** by the same dice, and gives what he made out with his own glass. What he did not make out nobody knows, and he is not told whether there was anything.
+- **He is asked at each harbour in the week,** in a career, when she lies off it by daylight. Looks at a landing stay with the officers.
 
 ## 2027-01-01: a boat dry on the sand with shot coming (the worker's choices, open to the user)
 ## 2027-01-01: boats at the ship's side with shot coming (the user's rulings; the rest the worker's choices)

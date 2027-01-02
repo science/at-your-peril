@@ -7,6 +7,7 @@ import { GUNSHOT, keptOnDeck } from "../../src/orders/captain-aloft.ts";
 import { goTo } from "../../src/orders/cabin.ts";
 import { lookDone, makeOut, thingNamed, thingSeen, thingsSeen } from "../../src/orders/harbour-look.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { lookReport } from "../../src/present/look-words.ts";
 
 const AT = { day: 3, t: 7200, wind: { from: 250, kn: 12 } } as const;
 const level = (harbour = "brehat", contents: LookContents = { guns: true, soldiers: 1, lying: "privateer" }) => lookInLevel(harbour, 1, { ...AT, contents });
@@ -55,5 +56,9 @@ describe("every harbour", () => {
     const plain = new Set<string>();
     for (let i = 0; i < 15; i++) { for (const s of thingsSeen(w)) if (s.plain) plain.add(s.thing.id); run(w, 60); }
     expect(w.look!.things.map((t) => t.id).filter((id) => !plain.has(id))).toEqual([]);
+  });
+  it("ends with her, if she is lost on the rocks", () => {
+    const w = lookInLevel("brehat", 1); ours(w).bilged = w.t; const e = stepWorld(w).find((x) => x.type === "LookEnded");
+    expect(e).toBeDefined(); expect(w.look).toMatchObject({ lost: true, ended: true }); expect(lookReport(w)).toEqual(["The Pelican is lost on the rocks off Bréhat, with her bottom stove in."]);
   });
 });

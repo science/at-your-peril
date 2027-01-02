@@ -156,6 +156,8 @@ right, stands better with you; a man whom you did not listen to, and who was rig
 - **Look into a harbour.** She is seen too, but you learn what lies there, how many guns are in the battery beside it, and whether soldiers turn out on the shore:
   none, a guard of thirty, or a company. What you saw is spoken of afterwards, at breakfast and when a raid on that place is settled. The master has his own soundings from then on,
   and has no more to say against the rocks there. On some days the boats stop a fisherman, who tells what he has seen of the soldiers. He is not always right, and your own eyes are.
+  In your career you may look for yourself. When she lies off the place the first lieutenant asks: go up to the crosstrees ([going aloft](sight.md#looking-into-a-harbour)), or leave it to your officers. It is the same hour and a half, and she is seen in the same way. What you make out
+  with your glass is what is known of the place afterwards. If you come down without having made out what lies there, nobody knows it.
 - **Raid a battery.** A landing party goes in. It may carry the battery and blow it up, or be
   beaten off. Either way it costs men. The guns may also be only spiked, which silences them for a day. You are always asked first how it is to be done: see below.
 - **Cut out a vessel** you have found by looking into her harbour: a privateer lugger at anchor, or a

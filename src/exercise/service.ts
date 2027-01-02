@@ -14,8 +14,10 @@ import { districtOf } from "./week-bay.ts";
 import { hoursWords } from "./week-chart.ts";
 import { clock } from "./cutting-words.ts";
 import { settleUp } from "./week-carry.ts";
-import { anchoragePlayed, endDay, homewardAtLast, NO_LANDING_FORCE, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
+import { anchoragePlayed, endDay, homewardAtLast, lookPlayed, NO_LANDING_FORCE, raidPlayed, reportDay, type AnchoragePlayed, type LookPlayed, type RaidPlayed } from "./week-day.ts";
 import { quietDay, raise } from "./week-attention.ts";
+import { LOOK_PLACES } from "./look-places.ts";
+import { pilotsWord } from "./council-facts.ts";
 import { lastDeed } from "./week-three.ts";
 import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
@@ -147,7 +149,7 @@ function firedOn(c: Career, night: ChannelNight): Career {
 }
 
 /** Where a ship of mission 2 may be lost: on the pilot's sands, on a rock by night with the four or for them, in a raid by day or night, or in the blow. */
-type LostAt = "channel" | "night" | "raid" | "blow";
+type LostAt = "channel" | "night" | "raid" | "blow" | "look";
 
 /**
  * The ship lost: his career is over (the user, 2026-12-30: "if the ship is lost the career is over", and of a gale, "career ending"). The career as it stood is kept, for the captain who would go back to it,
@@ -164,6 +166,7 @@ const wreckWords = (ship: string, at: LostAt): string => `${at === "blow" ? `${u
 /** What becomes of him. Of the nights he cannot say what she was doing there, and the court can find only what is before it. */
 const courtMartialWords = (ship: string, at: LostAt): string => {
   const asks = at === "raid" ? "asks you why she lay so near the rocks while your people were on shore. You answer it as well as you can."
+    : at === "look" ? "asks you why you stayed so close to the rocks to look into a harbour. You answer it as well as you can."
     : at === "blow" ? "asks you why you had brought her to an anchor where she had the rocks under her lee. You answer it as well as you can."
     : `asks you what she was doing ${at === "channel" ? "among the sands" : "upon the rocks"} of a French bay by night, where no order that has been laid before it had sent her. You tell it that you are not able to say.`;
   return `The French keep you at Dinan until February, and send you home in the cartel. The court martial for the loss of ${ship} sits in the Hamoaze, in the great cabin of the guardship, and ${asks} The court is cleared for a quarter of an hour, and when you are brought in again your sword is lying upon the table with its point towards you.`;
@@ -262,12 +265,12 @@ function wrecked(c: Career): Career {
   return out;
 }
 
-/** A morning's choice played as a level from the career: the raid on Erquy (J3), or the blow ridden out at anchor (J4). */
-export type InHand = Extract<Choice, { kind: "raid" }> | Extract<Choice, { kind: "anchorage" }>;
+/** A morning's choice played as a level from the career: the raid on Erquy (J3), the blow ridden out at anchor (J4), or a harbour looked into by the captain himself (T312). */
+export type InHand = Extract<Choice, { kind: "raid" | "anchorage" | "look" }>;
 
 /** Whether a morning's choice is played as a level from the career, not left to the officers. */
 export function playedInHand(c: Choice): c is InHand {
-  return (c.kind === "raid" && c.battery === "erquy") || c.kind === "anchorage";
+  return (c.kind === "raid" && c.battery === "erquy") || c.kind === "anchorage" || (c.kind === "look" && !!LOOK_PLACES[c.harbour]);
 }
 
 /** A day taken in hand: the level to play it, waiting on its end. */
@@ -275,9 +278,25 @@ export function dayInHand(c: Career, choice: InHand, night: boolean): Career {
   return { ...structuredClone(c), service: { ...c.service, pending: { choice, night } } };
 }
 
+/** The level in which a harbour is looked into (src/cli/look-in-level.ts). */
+export const lookLevel = (harbour: string): string => (harbour === "brehat" ? "look-in" : `look-in-${harbour}`);
+
+/** The look made (T312): what he found put into the week, and the evening's report kept to be shown. Null when he left it, and the officers made it for him. */
+export function lookEnded(c: Career, own: LookPlayed | null, stranded: Stranded | null = null): Career {
+  const sv = c.service; if (!sv?.week || sv.pending?.choice.kind !== "look") return c;
+  if (stranded?.bilged) return shipLost(c, "look");
+  const { pending: _done, ...rest } = sv, week = structuredClone(sv.week), { choice } = sv.pending, heard = sv.pilot === "smuggler" ? pilotsWord(week) : null;
+  const { words } = own ? lookPlayed(week, choice, own, heard) : reportDay(week, choice, undefined, heard);
+  if (week.hours) week.hours.told = [words]; // told on the chart when he comes back to it, as all else is that is done on the way
+  const out: Career = { ...structuredClone(c), service: { ...rest, week, ...(week.hours ? {} : { evening: words }) } };
+  counselJudged(out, week);
+  return out;
+}
+
 /** The level of a day in hand: the raid by day or by night, or the anchorage. */
 export function inHandLevel(p: NonNullable<NonNullable<Career["service"]>["pending"]>): string {
   if (p.choice.kind === "anchorage") return "anchorage";
+  if (p.choice.kind === "look") return lookLevel(p.choice.harbour);
   return p.night ? "raid-night" : "raid";
 }
 

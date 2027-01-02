@@ -10,6 +10,8 @@ import { weekChart } from "../exercise/week-chart.ts";
 import { districtOf, type DistrictId } from "../exercise/week-bay.ts";
 import { place } from "../coast/places.ts";
 import { BATTERY_NAMES, dayName, morningReport, reporter, weekReport, type Choice, type Settled } from "../exercise/week-day.ts";
+import { guardedTonight } from "../exercise/week-day.ts";
+import { lookLevel } from "../exercise/service.ts";
 import { carryOn, sendIn, settleUp, type Stopped } from "../exercise/week-carry.ts";
 import { daylight, endOf, lightAt, timeWords, type Leg } from "../exercise/week-hours.ts";
 import { advised, batteryAt, deedOf, lay, reckon, rub, whereNow, type Plan, type Reckoned } from "../exercise/week-legs.ts";
@@ -95,8 +97,12 @@ function waysOf(flow: WeekFlow): { way: Way; label: string }[] {
   if (c.kind === "raid" && !isStormed(c.battery)) return [...play, { way: "chance", label: `Leave it to chance: ${leads(flow)}, the dice decide, and you hear of it when it is over.` }, back];
   return [...(canSettle(flow) ? [{ way: "settle" as const, label: "Settle with your officers how it is to be done, and be on deck for it." }] : []), { way: "chance", label: `Leave all of it to them: ${hisName(flow)} leads the ${boats ? "boats" : "party"} in his own way, and you hear of it when it is over.` }, back];
 }
+/** Off a harbour that he may look into for himself: who is to do it (T312). */
+const LOOKS = ["Go up to the crosstrees and look for yourself.", "Leave it to them: they look into it, and tell you what they saw.", "Not yet. Back to the chart."];
 function questionOf(flow: WeekFlow): { of: string; words: string[]; answers: string[] } | null {
-  const { week } = flow, c = flow.asking; if (!c) return null;
+  const { week } = flow, c = flow.asking;
+  if (flow.looking) return { of: `${legWords(week, week.hours!.legs[0]!)}.`, answers: LOOKS, words: [`${reporter(week)}: ${place(flow.looking.harbour).name}'s under our lee, sir, and there's light enough. There'll be more to be seen over the land from the crosstrees than from the deck. Will you go up and look for yourself, or shall I?`] };
+  if (!c) return null;
   const leg = going(flow), day = daylight(week, week.hours!.at) >= 0.5, first = reckon(week).legs[0]!, against = reckless(week), rest = whyWords(week, { ...first, why: first.why.filter((w) => !against.includes(w)) }).filter((w) => !/It will take as long/.test(w.words)).map((w) => w.words);
   const what = c.kind === "raid" ? BATTERY_NAMES[c.battery] ?? c.battery : legWords(week, leg).replace(/^Send in the boats for /, ""), settle = canSettle(flow);
   return {
@@ -113,8 +119,9 @@ const doesIt = (flow: WeekFlow, c: Choice, settled?: Settled): void => {
 };
 /** It has stopped somewhere: what he is told, and what he is asked. */
 function stopped(flow: WeekFlow, s: Stopped, before: string[] = []): FlowResult {
-  const { week } = flow; delete flow.asking; delete flow.at;
+  const { week } = flow; delete flow.asking; delete flow.looking; delete flow.at;
   if (s.why === "over") return { lines: [...before, ...overLines(week)], then: MENU };
+  if (s.why === "look") { flow.looking = deedOf(s.leg) as NonNullable<WeekFlow["looking"]>; const told = week.hours!.told ?? []; return { lines: [...before, "", ...(told.length ? [...paras(told), ""] : []), dateLine(week), ...questionLines(questionOf(flow)!)] }; }
   if (s.why !== "ask") return { lines: [...before, ...standing(flow)] };
   // What cannot be done at all is told, and is not asked.
   const first = reckon(week).legs[0]!, not = first.why.filter((w) => w === "sea" || w === "hands" || w === "down");
@@ -150,8 +157,10 @@ function pencil(flow: WeekFlow, said: string): FlowResult | undefined {
 }
 function carried(flow: WeekFlow): FlowResult {
   const { week } = flow; settledOnChart(week); if (!week.hours!.legs.length && week.hours!.at < endOf(week)) return { lines: ["", ...wrap(hintWords(week)), "", ...footer(week)] };
-  week.hours!.told = []; return stopped(flow, carryOn(week, (c) => doesIt(flow, c)));
+  week.hours!.told = []; return stopped(flow, carryOn(week, (c) => doesIt(flow, c), himself(flow)));
 }
+/** Whether he is to be asked if he will look into a harbour for himself: in his career, and not where there is a corvette to be kept away from. */
+const himself = (flow: WeekFlow) => (c: Choice): boolean => c.kind === "look" && !!flow.inHand?.(c) && !guardedTonight(flow.week, c.district);
 /** The boats have gone, and are back. */
 const sent = (flow: WeekFlow, c: Going, settled?: Settled, before: string[] = []): FlowResult => { flow.week.hours!.told = []; return stopped(flow, sendIn(flow.week, () => doesIt(flow, c, settled)), before); };
 
@@ -195,6 +204,13 @@ export function planLine(flow: WeekFlow, said: string): FlowResult {
     return { lines: [...r.lines, ...altered(flow).lines] };
   }
   if (flow.boats) { const r = boatsLine(flow, said); return r.done ? sent(flow, r.done.choice as Going, r.done.settled, r.lines) : { lines: r.over ? [...r.lines, ...standing(flow)] : r.lines }; }
+  if (flow.looking) {
+    const c = flow.looking, yes = replyOffline(line), n = k || (/\b(aloft|myself|go up|crosstrees|masthead|crow'?s nest|i('| wi)ll)\b/.test(line) || yes === "yes" ? 1 : /\b(you|leave|them|officers|mr)\b/.test(line) ? 2 : /^(back|not yet|chart)\b/.test(line) || yes === "no" ? 3 : 0);
+    if (n < 1 || n > LOOKS.length) return { lines: [`(Choose 1 to ${LOOKS.length}.)`] };
+    delete flow.looking; if (n === 3) return { lines: standing(flow) };
+    if (n === 1) { flow.play = { choice: c, night: false }; return { lines: [], then: { level: lookLevel(c.harbour), service: true } }; }
+    week.hours!.told = []; doesIt(flow, c); (week.hours!.told ??= []).push(week.log.at(-1)!.words); settleUp(week); return stopped(flow, { why: "told" });
+  }
   if (flow.asking) {
     const ways = waysOf(flow), c = flow.asking, yes = replyOffline(line), way = k ? ways[k - 1]?.way : /^play\b/.test(line) ? "play" : /^settle\b/.test(line) ? "settle" : /^(leave|chance)\b/.test(line) ? "chance" : /^(stand off|wait)\b/.test(line) ? (ways.find((w) => w.way === "dark" || w.way === "sleep")?.way ?? "back") : /\b(sleep|rest)\b/.test(line) ? "sleep" : /^(go in|all the same)\b/.test(line) ? "anyway" : /^(back|chart|not yet)\b/.test(line) || yes === "no" ? "back" : yes === "yes" && ways[0]!.way === "settle" ? "settle" : undefined;
     if (!way || !ways.some((w) => w.way === way)) return { lines: [`(Choose 1 to ${ways.length}.)`] };
@@ -285,7 +301,7 @@ export function planOpen(flow: WeekFlow): Omit<WeekAt, "sea"> | null {
     anywhere: offersAnywhere(week, plan).map((o) => o.label),
   };
   return {
-    key: `${h.at} ${flow.asking ? "asking" : flow.boats ? "boats" : flow.sitting ? "council" : ""} ${JSON.stringify(h.legs)}`, chart, notes: weekNotes(week), hours, ...(sitting ? { sitting: true as const } : {}), ...(question ? { question } : sitting ? {} : { typed: true as const }), ...(callable(week) && !sitting && !question ? { council: CALL } : {}),
+    key: `${h.at} ${flow.asking || flow.looking ? "asking" : flow.boats ? "boats" : flow.sitting ? "council" : ""} ${JSON.stringify(h.legs)}`, chart, notes: weekNotes(week), hours, ...(sitting ? { sitting: true as const } : {}), ...(question ? { question } : sitting ? {} : { typed: true as const }), ...(callable(week) && !sitting && !question ? { council: CALL } : {}),
     says: sitting ? [] : question ? question.answers.map((_, i) => String(i + 1)) : [CALL, "go", ...(hours.theirs ?? []).map((t) => t.line), ...hours.anywhere, ...Object.values(hours.places).flatMap((p) => p.offers)],
   };
 }

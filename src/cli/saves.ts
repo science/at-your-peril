@@ -7,9 +7,10 @@
 import { strandedAt } from "../orders/landing.ts";
 import { toldTomorrow } from "../orders/night-signal.ts";
 import { channelNight } from "./channel-night.ts";
-import { anchorageEnded, channelNightEnded, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
+import { anchorageEnded, channelNightEnded, landingEnded, lookEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { isPickup } from "./career-day.ts";
 import { anchorageResult } from "./anchorage-level.ts";
+import { lookResult } from "./look-in-level.ts";
 import { raidResult } from "../orders/raid-ashore.ts";
 import type { RaidPlayed } from "../exercise/week-day.ts";
 
@@ -276,6 +277,13 @@ export function keepService(s: Session, store: CareerStore, seed: number, level 
       written = true;
       const c = store.load();
       if (c) store.save(broughtBack(anchorageEnded(c, anchorageResult(w)), w));
+      return;
+    }
+    // A harbour looked into from the week (T312): what he made out.
+    if (w.look) {
+      if (!w.look.ended) return;
+      written = true;
+      const c = store.load(); if (c) store.save(broughtBack(lookEnded(c, lookResult(w), strandedAt(w)), w));
       return;
     }
     const ended = w.service?.ended;

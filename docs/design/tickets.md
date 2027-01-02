@@ -86,7 +86,7 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - **What it needs:** davits at the quarter and the stern; each boat hung outboard of them in both views, and gone when she is lowered (`showStowed`, from `boatsOut`, does that for the booms already); what they hide from the captain on his quarterdeck, and of a mark on the land (`hidden.ts`); and a jolly boat at the stern that the main boom clears.
 - **To be settled first:** whether a sloop of 1796 had quarter davits at all. `docs/references/ships-boats.md` gives a model of about 1810 for the pair at the quarters and *Atalante* in 1807 for the one at the stern. On which quarter the one cutter hung is not known. The Apollo's boats are all on her booms.
 
-### T312. The captain goes aloft to look for himself (the user, 2026-12-31) *Being built by the user's word of 2027-01-01.*
+### T312. The captain goes aloft to look for himself (the user, 2026-12-31) *Built 2027-01-01 (`the-captain-aloft.md`), waiting on the user's play: going aloft in every level, `npm start look-in`, and the harbours of the week in a career. A look at a landing is the officers' still.*
 
 - "I think this set of missions creates an opportunity for our "crow's nest" idea, where the captain climbs the crow's nest to look in at Brehat (or elsewhere) for himself. Since it's non-combat, it seems reasonable to allow it."
 - **First use:** in mission 2's week, a look at a landing or into a harbour may be made by the captain himself. He goes up to the fore or the main crosstrees with a glass, and sees the shore in the deck page's view. He also tried to go on deck from the week's chart, and there is no deck to go to there: this gives him one.

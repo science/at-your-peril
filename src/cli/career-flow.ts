@@ -6,6 +6,7 @@
  * that did not pass; a scene's pages and choices; a page for a mission not yet built; and an ended career's
  * choices. `papers` at any of its prompts shows the career page.
  */
+import { place } from "../coast/places.ts";
 import { personIn, BACKGROUNDS, DEFAULT_NAME, newCareer, serviceDate, type Background, type Career } from "../exercise/career.ts";
 import { introPages, paragraphs, wrap } from "../exercise/intro.ts";
 import { MISSIONS, isMission, type MissionId } from "../exercise/missions.ts";
@@ -26,7 +27,7 @@ import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerPutBy, CareerStore } from "./saves.ts";
 import { NO_MORE_YET } from "./players-words.ts";
-import { dayInHand, inHandLevel, landingSkipped, lieAtGorey, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
+import { dayInHand, inHandLevel, landingSkipped, lieAtGorey, lookEnded, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { coveOf } from "../exercise/week-bay.ts";
 import { weekOver } from "../exercise/week-three.ts";
@@ -217,6 +218,11 @@ function service(f: CareerFlow): FlowResult {
   // A day taken in hand and not yet played to its end: its level again (J3).
   const pending = c.service?.pending;
   if (pending) {
+    // A look left before it was over (T312): up again, or the officers make it for him.
+    if (pending.choice.kind === "look") {
+      f.stage = { kind: "unfinished" };
+      return { lines: [...title, ...wrap(`${place(pending.choice.harbour).name}: you began to look into it, and left it.`), ...choices("What are your orders, sir?", ["Look into it again, for yourself.", "Leave it to the officers."])] };
+    }
     const what = pending.choice.kind === "anchorage" ? `The blow, at anchor ${coveOf(c.service!.week!).rides}`
       : `${capital(BATTERY_NAMES[pending.choice.battery] ?? pending.choice.battery)}, ${pending.night ? "by night" : "by day"}`;
     // A raid left unfinished (T229, the user: "there's no way to proceed forward"): he may come away from it, and the week goes on.
@@ -525,7 +531,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       const k = pick(said, 2), c = f.career!;
       if (k === null) return { lines: ["(Choose 1 or 2.)"] };
       if (k === 0) { f.stage = { kind: "done" }; return { lines: [], then: { level: inHandLevel(c.service!.pending!), service: true } }; }
-      keep(f, raidEnded(c, null));
+      keep(f, c.service!.pending!.choice.kind === "look" ? lookEnded(c, null) : raidEnded(c, null));
       return proceed(f);
     }
     case "decide": {

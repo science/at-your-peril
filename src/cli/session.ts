@@ -27,6 +27,7 @@ import { cliffLast, lanternsWords } from "../present/cliff-words.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
+import type { LookDay } from "./look-in-level.ts";
 import { leaveRaid, mayLeaveRaid } from "../orders/raid-ashore.ts";
 import { aboutTimeWords, secondsUntil } from "../core/clock.ts";
 import { ladderPhrase, ladderSecondsLeft } from "../core/ladder.ts";
@@ -294,7 +295,7 @@ export interface Session {
   /** What is being played, for viewers and recordings. */
   /** A day of the career: the captain writes his own letter when it is done (evening.ts), and the clerk's is not printed. */
   ownLetter?: true;
-  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; royalists?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true };
+  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; royalists?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; look?: LookDay; chartNotes?: ChartNote[]; nextTaught?: true };
   /**
    * Every command from the start of the game, with its game time (the command log). An order
    * understood by a paid tier (Jev or the model) carries the reply, so a replay needs neither.
@@ -445,11 +446,11 @@ function keepFirstWords(reply: Reply, open: string | undefined, kinds: readonly 
   return { ...reply, directive: { ...reply.directive, intent: { ...first, ...said } as Intent } };
 }
 
-export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; royalists?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind; /** The officers' choices judged (A7): by this mind, or (`judged`) by the answers of a log played again. */ officerMind?: OfficerMind; judged?: true; officerWait?: OfficerDesk["wait"] } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; royalists?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; look?: LookDay; chartNotes?: ChartNote[]; nextTaught?: true; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind; /** The officers' choices judged (A7): by this mind, or (`judged`) by the answers of a log played again. */ officerMind?: OfficerMind; judged?: true; officerWait?: OfficerDesk["wait"] } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], readings: [], marked: [], laid: [], beganAt: world.t, lastReport: null, lastReportT: 0, compressing: false, observers: [],
-    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}), ...(opts.night ? { night: opts.night } : {}), ...(opts.hour ? { hour: opts.hour } : {}), ...(opts.cove ? { cove: opts.cove } : {}), ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.royalists ? { royalists: opts.royalists } : {}), ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false as const } : {}), ...(opts.raid ? { raid: opts.raid } : {}), ...(opts.pickup ? { pickup: opts.pickup } : {}), ...(opts.anchorage ? { anchorage: opts.anchorage } : {}), ...(opts.chartNotes?.length ? { chartNotes: opts.chartNotes } : {}), ...(opts.nextTaught ? { nextTaught: true as const } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
+    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}), ...(opts.night ? { night: opts.night } : {}), ...(opts.hour ? { hour: opts.hour } : {}), ...(opts.cove ? { cove: opts.cove } : {}), ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.royalists ? { royalists: opts.royalists } : {}), ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false as const } : {}), ...(opts.raid ? { raid: opts.raid } : {}), ...(opts.pickup ? { pickup: opts.pickup } : {}), ...(opts.anchorage ? { anchorage: opts.anchorage } : {}), ...(opts.look ? { look: opts.look } : {}), ...(opts.chartNotes?.length ? { chartNotes: opts.chartNotes } : {}), ...(opts.nextTaught ? { nextTaught: true as const } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
     startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, officerDesk: null, resume: null,
@@ -531,7 +532,7 @@ function onEvent(s: Session, e: GameEvent): void {
   }
   // A harbour looked into, and the captain satisfied (the-captain-aloft.md).
   if (e.type === "LookEnded") {
-    s.pending.push("", ...ending(s, "The look is over", lookReport(s.clock.world)), "", "(The level is over. Quit to leave it.)");
+    s.pending.push("", ...ending(s, s.clock.world.look!.lost ? `The loss of the ${ours(s.clock.world).ship.name}` : "The look is over", lookReport(s.clock.world)), "", s.inCareer ? `(The look is over. Quit to go ${s.clock.world.look!.lost ? "on" : "back to the chart"}.)` : "(The level is over. Quit to leave it.)");
     s.dayEnded = true;
     pause(s.clock);
     return;
@@ -2527,6 +2528,7 @@ function gameHeader(s: Session): CommandLogHeader {
     ...(s.meta.raid ? { raid: s.meta.raid } : {}),
     ...(s.meta.pickup ? { pickup: s.meta.pickup } : {}),
     ...(s.meta.anchorage ? { anchorage: s.meta.anchorage } : {}),
+    ...(s.meta.look ? { look: s.meta.look } : {}),
     ...(s.meta.chartNotes ? { chartNotes: s.meta.chartNotes } : {}),
     ...(s.meta.nextTaught ? { nextTaught: true as const } : {}),
     ...(s.clock.world.peopleChanged && s.clock.world.people ? { people: s.clock.world.people.filter((p) => p.role !== "pilot") } : {}),

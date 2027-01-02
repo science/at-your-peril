@@ -27,6 +27,7 @@ export const thingBears = (world: World, t: LookThing): string => { const b = lo
 
 /** What came of the look, for its last page: what he made out, what he saw and did not put the glass to, and whether they saw her. */
 export function lookReport(world: World): string[] {
+  if (world.look!.lost) return [`The ${ours(world).ship.name} is lost on the rocks off ${world.look!.name}, with her bottom stove in.`];
   const l = world.look!, of = (id: string) => l.things.find((t) => t.id === id)!, left = [...new Set(l.glimpsed.filter((id) => !l.found.includes(id)).map((id) => of(id).glance))], post = world.alarm?.posts.find((p) => p.id === l.post);
   return [
     l.found.length ? `You looked into ${l.name} ${l.aloft > 0 ? `from the masthead of the ${ours(world).ship.name}` : "from the deck"}, and this is what you made out.` : `You looked toward ${l.name}, and made out nothing of what is there.`,

@@ -116,7 +116,7 @@ const LYING: Readonly<Record<string, string>> = {
 export const quietWords = (harbour: string, outside: boolean): string => `${LYING[harbour] ?? "fishing boats"}${outside ? "" : "; nothing armed"}`;
 /** Who turned out on the shore for her: by how far the place is roused above its ordinary watch (ESTIMATES). */
 export const GUARDS = ["no soldiers", "a guard of thirty", "a company of soldiers"] as const;
-const turnedOut = (r: number): 0 | 1 | 2 => (r < 0.15 ? 0 : r < 0.45 ? 1 : 2);
+export const turnedOut = (r: number): 0 | 1 | 2 => (r < 0.15 ? 0 : r < 0.45 ? 1 : 2);
 /** How many guns a battery has, as they are counted through a glass from the sea. */
 const GUNS = (battery: string): string => (battery === "erquy" ? "three" : "two");
 /** The miles that she wants between her and the land before anybody goes to dinner. */
@@ -245,7 +245,7 @@ function alarmAlong(att: Attention): void {
 }
 
 /** How roused a district is above the coast's ordinary watch, 0 to 1. */
-const roused = (week: Week, d: DistrictId) => Math.max(0, (week.attention[d] - REST) / (1 - REST));
+export const roused = (week: Week, d: DistrictId) => Math.max(0, (week.attention[d] - REST) / (1 - REST));
 
 /** The same for a raid, without what is counted already in their sitting up for it. */
 export const rousedForRaid = (week: Week, d: DistrictId) => Math.max(0, (week.attention[d] - noiseCounted(week, d) - REST) / (1 - REST));
@@ -343,12 +343,18 @@ export function mend(week: Week, rng: Rng = diceOf(week)): { mended: number; the
 /** What is so on a night's work with the boats, and, if the captain has settled it, his plan. */
 export type Settled = { night: Night; plan?: NightPlan } | { raid: RaidNight; plan?: RaidPlan };
 
+/** What the captain made of a harbour that he looked into for himself, from her masthead (docs/design/the-captain-aloft.md, 7; T312): what lies there made out or not, so many guns counted, and the soldiers counted, or seen and not counted. */
+export interface LookPlayed { lies: boolean; guns: number; soldiers: "counted" | "some" | "none" }
+
+/** The harbour looked into by the captain himself: what it costs and what there is to be seen are as they are for the officers, and only what he made out is known. */
+export const lookPlayed = (week: Week, choice: Extract<Choice, { kind: "look" }>, own: LookPlayed, heard?: PilotsWord | null): { outcome: Outcome; words: string } => reportDay(week, choice, undefined, heard, 0, own);
+
 /**
  * A day left to the officers: the choice must be one offered this morning. It is resolved by the day's dice, the
  * week changed by it (where she lies, the attention, the battery's state, her hurt), the quiet districts settle, the
  * day logged, and the week goes on to the next morning. The evening report in the first lieutenant's words. `settled`: how a vessel is to be cut out, or a raid made, as the captain has it; else as the first lieutenant would. `marines`: how many of the flagship's she has still, who go in with the rest.
  */
-export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?: PilotsWord | null, marines = 0): { outcome: Outcome; words: string } {
+export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?: PilotsWord | null, marines = 0, own?: LookPlayed): { outcome: Outcome; words: string } {
   if (!mayDo(week, choice)) throw new Error(`not offered this morning: ${JSON.stringify(choice)}`);
   const rng = diceOf(week), att = week.attention;
   let outcome: Outcome, said: string, met: DayLog["met"], led: DayLog["led"], done: Done = {};
@@ -395,22 +401,24 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       const untrue = !!says && !says.about && rng.chance(INVENTS, "week: he says what is not so"), fisherman = untrue ? invented(rng, choice.district) : says;
       if (fisherman) week.known.push({ day: week.day, ...atNow(week), how: "fisherman", ...fisherman, ...(untrue ? { false: true as const } : {}) });
       const lying = week.temptations.find((t) => t.harbour === choice.harbour && t.state === "there");
-      if (lying && lying.known === undefined) {
+      if (lying && lying.known === undefined && (!own || own.lies)) {
         lying.known = week.day;
         week.known.push({ day: week.day, ...atNow(week), how: "looked", text: `${temptationWords(lying)} in ${place(lying.harbour).name}` });
       }
       // How awake the place was, before she woke it.
-      const saw = turnedOut(roused(week, d.id)); done = { saw };
+      const saw = turnedOut(roused(week, d.id)); done = own ? { ...(own.soldiers === "counted" || saw === 0 ? { saw } : {}), ...(own.lies ? {} : { missed: true as const }) } : { saw };
       raise(att, d.id, "seen-by-day");
       alarmAlong(att);
       outcome = "looked";
       const looks = week.log.filter((l) => l.outcome === "looked" && l.choice.kind === "look" && l.choice.district === d.id), before = looks.filter((l) => l.choice.kind === "look" && l.choice.harbour === choice.harbour).at(-1);
-      const same = before && !lying && !week.temptations.some((t) => t.harbour === choice.harbour && t.known !== undefined) ? `as we saw it ${dateOf(before) === today(week) ? "before" : `on ${dayName(dateOf(before), false, week.first).split(" ")[0]}`}${patrols.length ? "" : ", with nothing armed in it"}` : undefined;
+      const same = before && !before.missed && !lying && !week.temptations.some((t) => t.harbour === choice.harbour && t.known !== undefined) ? `as we saw it ${dateOf(before) === today(week) ? "before" : `on ${dayName(dateOf(before), false, week.first).split(" ")[0]}`}${patrols.length ? "" : ", with nothing armed in it"}` : undefined;
       const lies = lying ? `${temptationWords(lying)}${lying.known! < week.day ? ", still there" : ""}` : same ?? quietWords(choice.harbour, patrols.length > 0);
       // What the look was worth besides, the first time: the guns counted, and soundings of our own, for which the master has no more to say against going in there (council-plans.ts).
       const guns = d.batteries.find((b) => week.targets[b] === "standing"), first = looks.length ? "" : guns ? ` We counted ${GUNS(guns)} guns in ${BATTERY_NAMES[guns]}, and the master has soundings of his own now for the way in.` : " The master has soundings of his own now for the way in.";
       const shore = saw === 0 ? " We saw no soldiers." : ` ${capital(GUARDS[saw])} turned out on the shore to look at us.`;
-      said = `We looked into ${place(choice.harbour).name} ${there.at}, sir: ${lies}.${patrols.length ? ` ${capital(patrolWords(patrols))} lay outside it, and came to look at us, and ${ranIn}.` : ""}${first}${shore} They saw us, and the smoke went up on ${post}.${heard?.harbour === choice.harbour && lying?.kind !== heard.kind ? ` Renouf's ${heard.kind === "privateer" ? "privateer lugger" : "gun-boat"} was not there.` : ""}${fisherman ? ` ${fisherman.text}` : ""}`;
+      // He saw it for himself, and it is his own count that is written down.
+      if (own) said = `You looked into ${place(choice.harbour).name} from the crosstrees ${there.at}, sir, and ${own.lies ? `this is what you found there: ${lies}` : "did not make out what lies there"}.${patrols.length ? ` ${capital(patrolWords(patrols))} lay outside it, close under the land.` : ""}${own.guns ? ` You counted ${own.guns === 1 ? "one gun" : `${numberWords(own.guns)} guns`}.` : ""}${looks.length ? "" : " The master has soundings of his own now for the way in."}${own.soldiers === "counted" ? ` ${capital(GUARDS[saw])} turned out on the shore to look at us.` : own.soldiers === "some" ? " There were some men on the shore, whom nobody counted." : " You saw no soldiers."} They saw us, and the smoke went up on ${post}.${own.lies && heard?.harbour === choice.harbour && lying?.kind !== heard.kind ? ` Renouf's ${heard.kind === "privateer" ? "privateer lugger" : "gun-boat"} was not there.` : ""}${fisherman ? ` ${fisherman.text}` : ""}`;
+      else said = `We looked into ${place(choice.harbour).name} ${there.at}, sir: ${lies}.${patrols.length ? ` ${capital(patrolWords(patrols))} lay outside it, and came to look at us, and ${ranIn}.` : ""}${first}${shore} They saw us, and the smoke went up on ${post}.${heard?.harbour === choice.harbour && lying?.kind !== heard.kind ? ` Renouf's ${heard.kind === "privateer" ? "privateer lugger" : "gun-boat"} was not there.` : ""}${fisherman ? ` ${fisherman.text}` : ""}`;
     } else if (choice.kind === "speak") {
       week.jetty!.paid = bargain(week.hours!.at, choice.louis, roused(week, d.id), rng);
       const renouf = week.jetty!.by === "pilot", gold = numberWords(choice.louis); outcome = "spoken";
@@ -502,11 +510,11 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
     const wind = week.weather[week.day - 1]!;
     if (outcome !== "avoided" && isLeeShore(wind.from)) { const out = passage(d.id, "offing", wind); said += ` The wind blew straight onto the land, as the master said that it would, and we were ${numberWords(Math.max(2, Math.round((SEA_ROOM * out.hours) / out.nm)))} hours beating off it again with the lead going. We got off, and nothing was carried away.`; }
   }
-  return endDay(week, choice, "reported", outcome, said, met, led, done);
+  return endDay(week, choice, own ? "in-hand" : "reported", outcome, said, met, led, done);
 }
 
 /** What a day's log has besides, as it was done. */
-type Done = Pick<DayLog, "night" | "raid" | "saw" | "noticed" | "lost" | "dead" | "between" | "dark" | "woke">;
+type Done = Pick<DayLog, "night" | "raid" | "saw" | "missed" | "noticed" | "lost" | "dead" | "between" | "dark" | "woke">;
 /** The day's end, however it was done: the quiet elsewhere, where she lies, the log, the warships, the next morning. What had been ordered is done with, in a week of three choices, unless she has only stood for it. */
 export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string, met?: DayLog["met"], led?: DayLog["led"], done: Done = {}): { outcome: Outcome; words: string } {
   if (week.hours) return deedDone(week, choice, how, outcome, said, met, led, done);

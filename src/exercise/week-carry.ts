@@ -18,7 +18,7 @@ import { hourWords, stationName, weekday, whyWords } from "./week-plan-words.ts"
 import { weekDays, type Choice, type Week } from "./week.ts";
 
 /** Why it has stopped. `ask`: the party or the boats are to go in now. `dark`: there is nothing to be seen at this hour of what he would look at. */
-export type Stopped = { why: "done" | "told" | "wind" | "dark" | "over" } | { why: "ask"; leg: Extract<Leg, { kind: "land" | "boats" }> };
+export type Stopped = { why: "done" | "told" | "wind" | "dark" | "over" } | /** He may go up and look for himself. */ { why: "look"; leg: Extract<Leg, { kind: "harbour" }> } | { why: "ask"; leg: Extract<Leg, { kind: "land" | "boats" }> };
 
 const tell = (week: Week, ...words: (string | undefined)[]): void => { (week.hours!.told ??= []).push(...words.filter((w): w is string => !!w)); };
 
@@ -70,9 +70,9 @@ function goesHome(week: Week): Stopped {
   h.legs = []; h.back = { from, hours: sailing, beating, late }; week.day = weekDays(week) + 1; return { why: "over" };
 }
 
-/** It goes on from where it stands. `does` does a thing at a place, and tells of it by the log. What was reckoned for him from where she lay before is rubbed out. */
-export function carryOn(week: Week, does: (c: Choice) => unknown): Stopped { const stopped = goesOn(week, does); rubOut(week); return stopped; }
-function goesOn(week: Week, does: (c: Choice) => unknown): Stopped {
+/** It goes on from where it stands. `does` does a thing at a place, and tells of it by the log. `himself`: whether the captain is to be asked if he will look into that harbour for himself (T312). What was reckoned for him from where she lay before is rubbed out. */
+export function carryOn(week: Week, does: (c: Choice) => unknown, himself: (c: Choice) => boolean = () => false): Stopped { const stopped = goesOn(week, does, himself); rubOut(week); return stopped; }
+function goesOn(week: Week, does: (c: Choice) => unknown, himself: (c: Choice) => boolean): Stopped {
   const h = week.hours!; if (h.back) return { why: "over" };
   // What is wrong with it is known to him when he gives the word: only what is wrong besides, by another wind, brings him back to the chart.
   let known = faults(reckon(week));
@@ -103,6 +103,7 @@ function goesOn(week: Week, does: (c: Choice) => unknown): Stopped {
       }
       default: {
         if (daylight(week, h.at) < 0.5) { tell(week, `${reporter(week)}: There's nothing to be seen of it at this hour, sir. We must have daylight for that.`); return { why: "dark" }; }
+        if (leg.kind === "harbour" && himself(deedOf(leg)!)) return { why: "look", leg };
         does(deedOf(leg)!); { const l = week.log.at(-1)!; tell(week, l.words, ...lookTold(week, l)); } settleUp(week); return { why: "told" };
       }
     }

@@ -29,8 +29,9 @@ import { knots } from "../core/units.ts";
 import { thickWeather } from "./thick-weather.ts";
 import { landingLevel, landingNightOf, pickupLevel, pickupNightOf, type CoveDay, type LandingHour } from "./landing-level.ts";
 import { anchorageLevel, type AnchorageDay, type AnchorageOptions } from "./anchorage-level.ts";
-import { LOOK_HARBOURS, lookInLevel } from "./look-in-level.ts";
+import { LOOK_HARBOURS, lookInLevel, type LookDay } from "./look-in-level.ts";
 import { place } from "../coast/places.ts";
+import { timeWords } from "../exercise/week-hours.ts";
 
 /**
  * The milestone 1 demo: HMS Apollo hove to under topsails in a moderate breeze (force 4) from
@@ -88,6 +89,8 @@ export interface ScenarioOptions {
   pickup?: CoveDay;
   /** The anchorage as the career's day (J6): her name and the week's day. */
   anchorage?: AnchorageDay;
+  /** A harbour looked into as the week has it (T312). */
+  look?: LookDay;
   /** The first command's sloop with her 24-pounder carronades (T99): the measures only, as yet. */
   armament?: SloopArmament;
 }
@@ -120,7 +123,8 @@ const LOOKS_IN: Record<string, Scenario> = Object.fromEntries(LOOK_HARBOURS.map(
   hidden: true,
   describe: `A look into ${place(h).name}.\n`
     + `HMS Pelican, 18, brig-sloop, hove to off ${place(h).name}, the 2nd of December 1796, at ten in the forenoon, and out of the reach of the guns there. You are to see what lies in it. There is more to be seen over the land from the masthead than from the deck: say "go aloft", or press F7 on the page, and hold the glass upon each thing ashore to make out what it is. "Come down" when you have seen enough.`,
-  create: (seed?: number) => lookInLevel(h, seed ?? 1),
+  describeWorld: (w) => { const s = LOOKS_IN[h === "brehat" ? "look-in" : `look-in-${h}`]!, d = new Date(w.epoch! + 1000 * w.t), date = d.getUTCDate(); return s.describe.replace("HMS Pelican", `HMS ${ours(w).ship.name}`).replace("the 2nd of December 1796, at ten in the forenoon", `the ${date}${date % 10 === 1 && date !== 11 ? "st" : date % 10 === 2 && date !== 12 ? "nd" : date % 10 === 3 && date !== 13 ? "rd" : "th"} of ${d.getUTCMonth() === 10 ? "November" : "December"} 1796, at ${timeWords(8 + w.t / 3600)}`); },
+  create: (seed?: number, o?: ScenarioOptions) => lookInLevel(h, seed ?? 1, o?.look),
 }]));
 
 export const SCENARIOS: Record<string, Scenario> = {

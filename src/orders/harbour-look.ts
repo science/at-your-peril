@@ -56,6 +56,8 @@ export interface HarbourLook {
   aloft: number;
   downAt?: number;
   ended?: true;
+  /** She is lost on the rocks. */
+  lost?: true;
 }
 
 /** So much of a vessel must show for her to be made out (m above her waterline). */
@@ -108,6 +110,8 @@ const LOOKS = 10;
 /** Each step: the post ashore sees her, and his time at the masthead is counted. */
 export function stepLook(world: World, dt: number): GameEvent[] {
   const l = world.look; if (!l || l.ended || world.forecast) return [];
+  // Her bottom stove in, there is no more looking.
+  if (ours(world).bilged !== undefined || ours(world).ship.aground?.bilged !== undefined) { l.lost = true; return [endLook(world)!]; }
   const out: GameEvent[] = [];
   if (l.alarmAt !== undefined && world.t >= l.alarmAt) { delete l.alarmAt; const given = giveAlarm(world, l.post); if (given) out.push(given); }
   if (postOf(world) === "masthead") {

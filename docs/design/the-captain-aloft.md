@@ -45,8 +45,8 @@ There is a lookout at the masthead already. When the captain reaches him he tell
 2. **The order.** An intent, `go-aloft`, read by the lexicon and by Jev. On the page it has a key.
 3. **The frame.** `captainFrame` takes each sight from the post that he is at. What only the lookout could tell him of before is now in front of him.
 4. **The page.** His eye is at the crosstrees of the mainmast, in both views, and on the way up it climbs the weather shrouds. Our own sails are drawn thin while he is up there, and thinner in the glass: the topgallant is a yard from his face, and he leans out past it.
-5. **A harbour to look into.** `World.look` holds a place and what there is to be found there: the battery, the lookout post, the houses, soldiers if they have turned out, a vessel at anchor. They are marks on the land like the pilot's (`src/orders/marks.ts`), and each is in the frame only when the line from his eye to it is clear of the ground (`landShuts`).
-6. **The level.** `npm start look-in`, by name: the sloop hove to off Bréhat, outside the reach of its guns. `-- --place saint-quay` and the rest for the others.
+5. **A harbour to look into.** `World.look` holds a place and what there is to be found there: the battery, the houses, soldiers if they have turned out, boats, a vessel at anchor. They are found with the glass as the pilot's marks are (`src/orders/marks.ts`), and each is in the frame only when the line from his eye to it is clear of the ground (`landShuts`).
+6. **The level.** `npm start look-in`, by name: the sloop hove to off Bréhat, outside the reach of its guns. `look-in-saint-quay` and the rest for the others.
 7. **The week.** When the hour of a look comes he is asked whether he will go up himself, or leave it to his officers. What he found goes into the log of the week and into its notes. It counts as showing her, as their look does.
 
 ## What is not altered
@@ -59,14 +59,26 @@ What is in a harbour, how awake the coast is, and what the look does to the coas
 2. **At quarters he comes down without being asked.** An enemy merely within gunshot only brings the hail.
 3. **The climb's time** is an ESTIMATE: two minutes and a little for the sloop's masthead in smooth water, twice that in a sea of two metres.
 4. **The mainmast.** T312 says the fore or the main. The main has the better view aft, and the foremast is a little clearer ahead. He goes to the main.
-5. **Where things stand ashore** is an ESTIMATE at every place but Erquy: the post at the place's own spot, the battery near it over the water, the houses behind.
+5. **Where things stand ashore** is an ESTIMATE at every place but Erquy. So is where she lies to look: off Bréhat it was chosen so that the land hides the road from her deck and not from her masthead. From four hundred yards farther east the deck sees into it too.
 6. **The question is asked at each look,** and not laid off beforehand on the chart.
-
 7. **Gunshot** is a mile and a half, as far as shot is thrown (`GUNSHOT`), and not the half mile within which she is fired at with any aim: he wants minutes to come down.
 
 ## As built
 
-Parts 1 to 4, 2027-01-01. Parts 5 to 7 are to come.
+All seven parts, 2027-01-01.
+
+**A harbour looked into.** `src/orders/harbour-look.ts` (what shows, and what is made out), `src/exercise/look-places.ts` (what stands where in each of the seven harbours), `src/cli/look-in-level.ts` (the level, and the week's look as a level), `src/present/look-words.ts`. On the page `tools/deck/src/ashore3d.ts`, and the vessels from the ships' own models.
+
+- A vessel is made out when three metres of her hull show over the land, and is "two masts in the road" until then. Small things, men and boats, go by the rule's smallest size in the air, and by their true height against the land.
+- The lookout names a thing by its shape only. No word of what lies there is said before the captain has made it out, by anybody.
+- The pilot and the first lieutenant do as they always do. She drifts with the stream as she lies to, half a mile in twenty minutes, and the pilot says when it is setting her on a shoal. Lost on the rocks, she ends the look, and in a career the career.
+- A clear day is ten miles. The level's own four would have hidden most of what he came for.
+
+**The week.** `carryOn` in `week-carry.ts` stops at a harbour with `why: "look"` when it may be his (`himself`, `plan-flow.ts`): in a career, by daylight, and with no corvette there to be kept away from. `lookDayOf` carries the week's day, hour, wind, guns, soldiers, vessel and guard craft into the level, `lookResult` carries back what he made out, and `lookPlayed` (`week-day.ts`) writes it, by the same dice and at the same cost as the officers' look. What lay there and was not made out is `missed` in the log, and that is said in the same words whether anything lay there or not. Left before its end, the look is offered again, or the officers make it.
+
+**Not done.** A look at a landing, from well out or close in, is the officers' still. A week that goes by mornings (a save from before the hours) has no look for himself.
+
+**The view.** At the crosstrees his head goes to the side of the mast that he looks out on, past the topmast shrouds (`sideFor`, `AT_CROSSTREES`, `stations.ts`). Our sails are all but clear to him at the horizon and for fourteen degrees under it, and cover the sea from there down, as they do in truth, but for enough to see the deck by (`ALOFT_SAILS`, `ALOFT_BELOW`, `sail-fade.ts`).
 
 - `npm start` any level, and "go aloft" or F7. `status` says "Aloft, at the crosstrees." In the shrouds he has the deck's sight and no glass.
 - The crosstrees at which he stands are the lookout's too. On the page that man is on the starboard side, and is not drawn while the captain is there.
