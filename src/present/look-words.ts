@@ -1,8 +1,8 @@
 /** What is said of a harbour looked into (docs/design/the-captain-aloft.md, 5): by the lookout as the captain comes up to him, by the glass, and when it is over. */
-import { compassWords, describeRelative, norm180 } from "../core/angles.ts";
+import { describeRelative, norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { clockTime } from "./text.ts";
-import { lookBearing, makeOut, mastsOnly, nameNow, placeLies, thingsSeen, type LookThing } from "../orders/harbour-look.ts";
+import { makeOut, mastsOnly, nameNow, placeLies, thingsSeen, type LookThing } from "../orders/harbour-look.ts";
 import { ours, type World } from "../orders/world.ts";
 import { postOf } from "../orders/cabin.ts";
 
@@ -32,9 +32,6 @@ export function glassOn(world: World, t: LookThing): string {
   return made === "masts" ? `Through the glass: ${t.rig} ${(t.many ?? 1) > 1 ? "Their hulls are" : "Her hull is"} not to be seen from here.${postOf(world) === "masthead" ? " (From another place, or at another state of the tide, it may be.)" : " (There may be more to be seen from the masthead: go aloft.)"}` : "(It is not to be seen from here.)";
 }
 
-/** "What does the battery bear?" */
-export const thingBears = (world: World, t: LookThing): string => { const b = lookBearing(world, t), n = nameNow(world.look!, t), many = /^(two|a number)/.test(n) || (/s$/.test(n) && !n.startsWith("the battery")); return `${cap(n)} ${many ? "bear" : "bears"} ${compassWords(b)}, ${b} degrees, sir.`; };
-
 /** What came of the look, for its last page: what he made out, and nothing of what he did not, and whether they saw her. */
 export function lookReport(world: World): string[] {
   if (world.look!.lost) return [`The ${ours(world).ship.name} is lost on the rocks off ${world.look!.name}, with her bottom stove in.`];
@@ -42,7 +39,7 @@ export function lookReport(world: World): string[] {
   return [
     l.found.length || l.rigs?.length ? `You looked into ${l.name} ${l.aloft > 0 ? `from the masthead of the ${ours(world).ship.name}` : "from the deck"}, and this is what you made out.` : `You looked toward ${l.name}, and made out nothing of what is there.`,
     ...l.found.flatMap((id) => ["", of(id).told]),
-    ...l.things.flatMap((t) => (l.rigs?.includes(t.id) && !l.found.includes(t.id) ? ["", mastsOnly(world, t)!] : [])),
+    ...l.things.flatMap((t) => (l.rigs?.includes(t.id) && !l.found.includes(t.id) ? ["", mastsOnly(world, t, "narrator")!] : [])),
     ...(post?.alarmedAt !== undefined ? ["", `The smoke went up on ${post.name} at ${clockTime(post.alarmedAt).slice(0, 5)}, so they know that you were there.`] : []),
   ];
 }

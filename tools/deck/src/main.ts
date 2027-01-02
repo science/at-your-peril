@@ -1490,7 +1490,7 @@ function stepHold(f: PovFrame, now: number): void {
   const mark = middle === null ? undefined : f.landmarks?.find((m) => m.id === middle), gone = !look.glass || sextant.up || !onDeck;
   const found = markInGlass.update(dt, gone || !mark ? null : { id: mark.id, found: !!mark.found && !mark.more });
   if (found !== null && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line: `study ${found} found` }));
-  $("glass-ask").hidden = markInGlass.offered === null || gone;
+  $("glass-ask").hidden = markInGlass.offered === null || gone || !onPaper(f); // a thing in a harbour looked into is on no chart, and a bearing of it is no use
   if (mark) middle = null;
   const studied = middle !== null && !!f.things.find((t) => t.id === middle)?.study;
   const her = middle === null ? undefined : f.things.find((t) => t.id === middle);
@@ -1502,6 +1502,7 @@ function stepHold(f: PovFrame, now: number): void {
 
 /** Alt+B: the bearing of the mark in the glass, asked of the game; or, where there are such marks and none is in it, what to do. */
 function measureBearing(): void {
+  if (feed.latest()?.harbour) { addWords(["(Nothing ashore here is laid down on your chart, and a bearing of it would be of no use.)"]); return; }
   const id = $("glass-ask").hidden ? null : markInGlass.offered;
   if (id !== null) { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line: `study ${id}` })); } else if (feed.latest()?.landmarks?.length) addWords([look.glass ? "(Nothing that you know is in the middle of the glass. Hold it upon a thing on the shore for a moment, to make out what it is.)" : "(The glass first: Tab, and a mark that you know in the middle of it.)"]);
 }

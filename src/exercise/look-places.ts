@@ -122,5 +122,5 @@ export function harbourLook(harbour: string, c: LookContents, alarmAt: number): 
   else if (p.quiet) vessel("vessel", p.quiet, 0, p.quiet.many);
   const off = p.works[0] ?? p.boats, out = p.keep ?? { x: off.x + KEPT_OFF * (ship.x - off.x), y: off.y + KEPT_OFF * (ship.y - off.y) }, along = ((bearingTo(off, ship) + 90) * Math.PI) / 180;
   (c.patrols ?? []).forEach((k, i) => things.push({ id: `patrol-${i + 1}`, kind: "vessel", x: out.x + APART * i * Maths.sin(along), y: out.y + APART * i * Maths.cos(along), ...KEEPS[k], rig: k === "gun-brig" ? BRIG : LUGS, tall: truckOf(k), shape: k, heading: Math.round(bearingTo(ship, off)) }));
-  return { place: harbour, name: place(harbour).name, things, post: DISTRICTS.find((d) => d.harbours.includes(harbour))!.post, alarmAt, found: [], bearings: {}, aloft: 0 };
+  return { place: harbour, name: place(harbour).name, things, post: DISTRICTS.find((d) => d.harbours.includes(harbour))!.post, alarmAt, found: [], aloft: 0 };
 }

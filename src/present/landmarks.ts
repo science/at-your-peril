@@ -48,9 +48,9 @@ const UNNAMED = "something ashore";
 /** What shows of a harbour looked into, by day, from the post that he is at; each by its name once he has made it out. */
 function harbourSeen(world: World): LandmarkSeen[] {
   const l = world.look!, me = ours(world).ship;
-  return thingsSeen(world).map((s) => { const { thing: t, foot, top, air } = s, k = l.bearings[t.id], has = hasName(l, t); return {
+  return thingsSeen(world).map((s) => { const { thing: t, foot, top, air } = s, has = hasName(l, t); return {
     id: t.id, name: has ? nameNow(l, t) : UNNAMED, kind: t.kind, dx: tenth(t.x - me.x), dy: tenth(t.y - me.y), foot: tenth(foot), top: tenth(top), air: hundredth(air),
-    ...(t.shape ? { shape: t.shape } : {}), ...(t.heading !== undefined ? { heading: t.heading } : {}), ...(t.many !== undefined ? { many: t.many } : {}), ...(has ? { found: true as const } : {}), ...(moreOf(l, s) ? { more: true as const } : {}), ...(k ? { taken: k } : {}),
+    ...(t.shape ? { shape: t.shape } : {}), ...(t.heading !== undefined ? { heading: t.heading } : {}), ...(t.many !== undefined ? { many: t.many } : {}), ...(has ? { found: true as const } : {}), ...(moreOf(l, s) ? { more: true as const } : {}),
   }; });
 }
 

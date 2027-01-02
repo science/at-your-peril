@@ -17,7 +17,7 @@ describe("npm start look-in", () => {
     const top = run(s, 180); expect(top).not.toMatch(/battery|some men|houses|boats|masts/); expect(say(s, "study brehat")).toMatch(/Along the shore, from left to right: .*a bank of earth/);
     expect(top).toMatch(/Lookout: That's Bréhat, sir, .*Lookout: There's more of her opening over the land, sir\. You may see her hull now\./s);
     expect(say(s, "study masts")).toMatch(/Through the glass: A lugger at anchor/);
-    expect(say(s, "study the lugger")).toMatch(/The lugger bears south.* degrees, sir/);
+    expect(say(s, "study the lugger")).toMatch(/Through the glass: A lugger at anchor/); expect(say(s, "study the lugger")).not.toMatch(/bears|degrees/); // no bearing: there is nothing to do with one here
     expect(say(s, "study the battery")).toMatch(/Through the glass: Two guns/);
     say(s, "come down");
     expect(run(s, 300)).toMatch(/First lieutenant|Ashby.*seen what you want of Bréhat, sir.*Shall I make sail\?/s);

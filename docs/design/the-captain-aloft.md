@@ -13,7 +13,7 @@ Nothing but the height of his eye. In the Pelican that is 24 m at the masthead, 
 
 There is one rule of sight (`src/orders/clarity.ts`), and it has had a masthead in it from the first. The captain's frame asked it for the deck; while he is aloft it asks for the masthead. No second rule is added.
 
-His glass is the same glass, of eight powers. A mark has its name on the page once he has found it in the glass, and a bearing is taken with Alt+B, as on deck.
+His glass is the same glass, of eight powers. A mark has its name on the page once he has found it in the glass, and a bearing is taken with Alt+B, as on deck. Of what he looks at in a harbour none is offered: nothing there is on his chart, and a bearing would be no use to him (2027-01-01).
 
 ## What it costs
 

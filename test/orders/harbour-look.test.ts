@@ -9,7 +9,7 @@ import { lookDone, lookStep, makeOut, thingNamed, thingSeen, thingsSeen } from "
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { describeEvent } from "../../src/present/text.ts";
-import { lookoutPoints, lookReport, glassOn, sweepShore, thingBears } from "../../src/present/look-words.ts";
+import { lookoutPoints, lookReport, glassOn, sweepShore } from "../../src/present/look-words.ts";
 import { landmarksSeen } from "../../src/present/landmarks.ts";
 
 const AT = { day: 3, t: 7200, wind: { from: 250, kn: 12 } } as const;
@@ -67,7 +67,7 @@ describe("every harbour", () => {
     const w = level(), v = w.look!.things.find((x) => x.id === "vessel")!, said = glassOn(w, v);
     expect(said).toMatch(/^Through the glass: Two masts over the land, and no yards across them: a lugger or a chasse-marée, by her rig\. Her hull is not to be seen from here\./);
     expect(said).not.toMatch(/gun|port|privateer|black|anchor/); expect(w.look).toMatchObject({ found: [], rigs: ["vessel"] });
-    const end = lookReport(w).join(" "); expect(end).toMatch(/Two masts over the land.*by her rig\. Her hull was not seen\./); expect(end).not.toMatch(/did not put the glass|privateer/);
+    const end = lookReport(w).join(" "); expect(end).toMatch(/Two masts over the land.*by her rig\. Her hull was not seen\. More of her would be seen on the flood\.$/); expect(end).not.toMatch(/did not put the glass|privateer|There'll be/); // the narrator's way of it, and not an officer's
     expect(lookResult(w)).toMatchObject({ lies: false, masts: "Two masts over the land, and no yards across them: a lugger or a chasse-marée, by her rig. Her hull was not seen. There'll be more of her to be seen on the flood." });
   });
   it("what he never put the glass to is not in his notes, though it stood in sight", () => {
@@ -98,7 +98,7 @@ describe("named by his glass, and by nothing else (the user, 2027-01-01)", () =>
   });
   it("her masts are named as masts, and her hull opening is for the glass again", () => {
     const w = level(), v = w.look!.things.find((t) => t.id === "vessel")!; glassOn(w, v);
-    expect(seen(w, "vessel")).toMatchObject({ name: "two masts over the land", found: true }); expect(seen(w, "vessel")!.more).toBeUndefined(); expect(thingBears(w, v)).toMatch(/^Two masts over the land bear south/);
+    expect(seen(w, "vessel")).toMatchObject({ name: "two masts over the land", found: true }); expect(seen(w, "vessel")!.more).toBeUndefined();
     up(w); for (let i = 0; i < 1200 && !thingSeen(w, v)!.plain; i++) stepWorld(w);
     expect(seen(w, "vessel")).toMatchObject({ name: "two masts over the land", found: true, more: true });
     glassOn(w, v); expect(seen(w, "vessel")).toMatchObject({ name: "the lugger", found: true }); expect(seen(w, "vessel")!.more).toBeUndefined();

@@ -68,6 +68,8 @@ describe.skipIf(!RUN)("a look into Bréhat from the masthead, on the page", () =
     }
     expect(await names()).not.toMatch(/houses|boats|something ashore/i);
     expect(s.clock.world.look!.found).toEqual(["vessel", "battery", "soldiers"]);
+    await page.waitForTimeout(3000); expect(await page.evaluate(() => document.getElementById("glass-ask")!.hidden)).toBe(true); // no bearing is offered of what is on no chart
+    await page.keyboard.press("Alt+KeyB"); await page.waitForFunction(() => /a bearing of it would be of no use/.test((window as unknown as W).__deck.words().join(" ")), undefined, { timeout: 20 * SLOW }); expect(await names()).not.toMatch(/\d°/);
     expect(await page.evaluate(() => (window as unknown as W).__deck.words().join(" "))).toMatch(/Through the glass: A lugger at anchor.*Through the glass: .*guns.*Through the glass: .*[Tt]hirty/s);
   }, 400 * SLOW);
 

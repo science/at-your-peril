@@ -142,8 +142,8 @@ import { insideTheWind, adviseCaptain, answerQuestion, askOfRake, matterOf, clos
 import { settles } from "../orders/settles.ts";
 import { keptOnDeck } from "../orders/captain-aloft.ts";
 import { staysOnDeck } from "../present/aloft-words.ts";
-import { endLook, hasName, moreOf, thingNamed, thingSeen } from "../orders/harbour-look.ts";
-import { glassOn, HOW_TO_LOOK, lookReport, sweepShore, thingBears } from "../present/look-words.ts";
+import { endLook, thingNamed } from "../orders/harbour-look.ts";
+import { glassOn, HOW_TO_LOOK, lookReport, sweepShore } from "../present/look-words.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { pilotsWord, type PilotsWord } from "../orders/pilots-word.ts";
 import { afterYes, askedApart, ifLight, courseThen, doesThat, doesThatAnd, noAndMore, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
@@ -2644,10 +2644,9 @@ function studyCommand(s: Session, rest: string[]): string[] {
   const mark = seesOut(world) ? markOf(world, name) : null;
   if (mark && words.has("found")) { findLandmark(world, mark); return []; }
   if (mark) return words.has("harm") ? [] : [spoken("master", takeBearing(world, mark))];
-  // A thing in a harbour looked into: held in the glass it is made out, and made out its bearing is taken.
+  // A thing in a harbour looked into: held in the glass it is made out. No bearing is taken of it: it is on no chart.
   const ashore = seesOut(world) && !words.has("harm") ? thingNamed(world, name) : null;
-  const shown = ashore && !words.has("found") && hasName(world.look!, ashore) ? thingSeen(world, ashore) : null;
-  if (ashore) return [shown && !moreOf(world.look!, shown) ? spoken("master", thingBears(world, ashore)) : glassOn(world, ashore)];
+  if (ashore) return [glassOn(world, ashore)];
   // In words alone, the glass run along the shore.
   if (world.look && seesOut(world) && (name === "" || ["shore", "land", "harbour", "road", world.look.place.replace(/-/g, " "), plainLetters(world.look.name)].includes(plainLetters(name)))) return [sweepShore(world)];
   const id = studiedId(world, name) ?? name;

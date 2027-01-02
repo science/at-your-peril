@@ -56,7 +56,6 @@ export interface HarbourLook {
   rigs?: string[];
   /** When each hull was last open to him, so that the lookout says it once each time that one opens, and not for a rock that she goes by. */
   open?: Record<string, number>;
-  bearings: Record<string, { t: number; bearing: number }>;
   /** How long he has been at the masthead (s), and when he was back on deck after it. */
   aloft: number;
   downAt?: number;
@@ -120,18 +119,12 @@ export function makeOut(world: World, t: LookThing, post = postOf(world)): "made
 
 /** So far on (s) the water is looked at, to know which way the tide goes. */
 const TIDE_GOES = 900;
-/** What is written down of a vessel whose masts were all that anybody had of her, with when there will be more: her masthead and ours go up with the tide together, and the stream of the flood sets a ship to where she opens. Null for one made out, or not looked at. */
-export function mastsOnly(world: World, t: LookThing): string | null {
+/** What is written down of a vessel whose masts were all that anybody had of her, with when there will be more: her masthead and ours go up with the tide together, and the stream of the flood sets a ship to where she opens. In an officer's words, or the narrator's. Null for one made out, or not looked at. */
+export function mastsOnly(world: World, t: LookThing, by: "officer" | "narrator" = "officer"): string | null {
   const l = world.look!; if (t.kind !== "vessel" || l.found.includes(t.id) || !l.rigs?.includes(t.id)) return null;
   const many = (t.many ?? 1) > 1, me = ours(world).ship, makes = tideHeight(world, world.t + TIDE_GOES, me) > tideHeight(world, world.t, me);
-  return `${t.rig} ${many ? "Their hulls were" : "Her hull was"} not seen. There'll be more of ${many ? "them" : "her"} to be seen ${makes ? "when the flood has made" : "on the flood"}.`;
-}
-
-/** Its bearing by the compass, to a degree; nothing is ruled, for none of them is on the chart. */
-export function lookBearing(world: World, t: LookThing): number {
-  const bearing = Math.round(bearingTo(ours(world).ship, t)) % 360;
-  world.look!.bearings[t.id] = { t: world.t, bearing };
-  return bearing;
+  const of = many ? "them" : "her", when = makes ? "when the flood has made" : "on the flood";
+  return `${t.rig} ${many ? "Their hulls were" : "Her hull was"} not seen. ${by === "narrator" ? `More of ${of} would be seen ${when}` : `There'll be more of ${of} to be seen ${when}`}.`;
 }
 
 /** Which way the place lies from her head (deg, starboard positive). */
