@@ -37,6 +37,15 @@ it once after the rebase, because where both sides changed the same lines both v
 - **`scene.bay.state`** in the page tells a test where the glass is, who is in the corner and what is pencilled.
 - **The sketches** (`scrap.ts`, `tools/scene/sketches.ts`): all were painted on one ground, the chart's own colour. The script divides that out, so that bare paper in the drawing is the scrap's paper and no yellow fringe is left; the page multiplies the drawing into the scrap. All are made smaller by the same and laid to one width, so that the heads are of one size. The number in `scrapOf` is one of 9,000 tried, for seven scraps that differ: change how a scrap is made, and look at all seven again.
 - **The rose:** `tools/deck/src/rose.ts`, for the paper charts in the paintings, the chart below and on deck, the chart book and the week's sheet. `Rose` keeps it drawn. Under 100 pixels of the screen the finest lines are left out and the ornament is lighter, so that the wind's arrow and her head are read first.
+## The whole run in the background, and faults before features (T322, 2027-01-01)
+
+The rule is in CLAUDE.md, "Running Tests"; the figures and the reasons in `docs/review/test-throughput.md`, "What moves main".
+
+- **`scripts/quick.ts`:** what the staged run takes, and in what order (`choose`). **`scripts/whole.ts`:** the job in the background. **`scripts/faults.ts`:** every decision, as pure functions: which faults are open (`faultsOf`), what follows (`follows`), whether a run is due (`due`), at which landing a file first fails (`placeFaults`), whether a commit may be released (`releasable`).
+- **What is written down:** `.git/ayp-whole/events.log`, a line of JSON for each run, fault, landing found, flake, look and mend. Nothing is ever changed in it: what is open is worked out from it. Beside it `logs/`: each whole run's output, `faults.log` for the looks and the searches, `job.log` for the job itself (look there if nothing seems to start).
+- **Its trees:** `.claude/worktrees/.tests-whole`, and `.tests-main` for what fails on staging. The board lists them as unregistered. What is changed in them is thrown away.
+- **No test may start it:** `vitest.config.ts` sets `AYP_WHOLE=off` for all that a test starts. `test/scripts/whole.test.ts` plays the job in a small repository of its own, with stand-ins for `test.sh` and the gate. In `scripts/test.sh`, `VITEST_BIN`, `TSC` and `ON_MAIN` name stand-ins; `WHOLE_DIR` names another place for what is written down.
+- **`judged` in `scripts/test.sh`** holds back a part's output until what failed has been run on `main`, and there takes away the word FAIL from what is main's own: coord reads that word.
 
 ## The captain goes aloft (T312, 2027-01-01)
 

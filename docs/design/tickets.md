@@ -74,6 +74,11 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 
 - The lexicon taught the turns of phrase that only Jev read, for the players of the public site. Counts, and what is left: `docs/review/plain-wordings.md`.
 
+### T322. The full tests now and then, in the background, and faults before features (the user, 2027-01-01) *Built.*
+
+- The user: "only run the full tests when we are landing a major release"; "It's fine to run them periodically, but where possible, full tests should be pipelined"; "If test are finding faults faster than agents are fixing and developing new ones, then I guess rebalance more workers/cores on fixing until we catch back up."
+- Built: what moves `main` (`scripts/quick.ts`), the whole run (`scripts/whole.ts`), the faults it finds and who mends, and whether a commit may be released (`scripts/faults.ts`). The rule is in CLAUDE.md, "Running Tests"; the figures in `docs/review/test-throughput.md`.
+
 ### T317. The page for keys (the user, 2027-01-01; with T303) *After T312.*
 
 - A page where the player enters the keys for free wording, in the setting-up before the game.

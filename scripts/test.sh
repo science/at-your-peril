@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Unified test entry point. Always use this script to run tests (see CLAUDE.md).
-#   ./scripts/test.sh            typecheck + all unit tests (the gate: `coord land` runs this)
+#   ./scripts/test.sh            typecheck + all unit tests, here and now. For every test on main, see `whole`
 #   ./scripts/test.sh loop [--list]
 #                                a red or green step of the TDD loop: the type check, and every test added or changed
 #                                since this branch left main, those tests alone and not their files (scripts/loop.ts)

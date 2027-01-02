@@ -19,7 +19,7 @@ import { keptTimes, nearTests, UNKNOWN, type Near } from "./near.ts";
 
 /** A test file is quick that takes no longer than this (s). */
 const QUICK = 3;
-/** The work of the slower tests (s): three minutes on five workers. Of 53 ejections in the last week of 2026 the quick part and this would have made 41, and twice as much 45. */
+/** The work of the slower tests (s): three minutes on five workers. Of 53 ejections in the last week of 2026 the quick part and this would have shown 41, and twice as much 46. */
 const BUDGET = 900;
 
 export interface Choice { first: string[]; then: string[]; left: string[]; known: string[] }

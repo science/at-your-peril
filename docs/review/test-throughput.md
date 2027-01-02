@@ -493,3 +493,38 @@ The user asked how often a full run fails by one or two faults and is then made 
 - **Each fault was told of when the slowest test was done, and most of them show in a quick one.** In 14 of the 22 a file of three seconds or less was among those that failed; of 52 ejections in seven days, in 23. Files of three seconds or less are six in ten of all, and about a fiftieth of the work.
 - **So `staged` runs them first, with the type check, and stops if one fails** (`scripts/quick.ts`). Coord then does as it did: runs the failed files again, and finds the landing by those files alone. Nothing is checked less: each test is run once, in the first part or the second. A file never timed is new, and goes first.
 - **A file known to fail may hide others:** a round stopped so has not run the slow tests, and a second fault in the same batch is found a round later. To be watched, as is the share of rounds that stop in the first part.
+
+### What moves main, and the whole run in the background (T322, 2027-01-01)
+
+The user: "set up the development protocol so that we run more quick tests earlier, and only run the full tests when we are landing a major release"; and then, told that faults would reach `main`:
+"It's fine to run them periodically, but where possible, full tests should be pipelined -- so agents are working on other stuff while the tests run. If test are finding faults faster than agents are fixing and
+developing new ones, then I guess rebalance more workers/cores on fixing until we catch back up."
+
+**What moves `main`.** The quick tests that the batch can have broken, and then the slower ones nearest the change, up to a budget of work. The 226 rounds of the last seven days were chosen for again, from each round's own tree, with the times vitest
+keeps today; 53 of them ended in an ejection for a fault of its own. How many of the 53 would have shown, by the budget of slower work (a test file changed itself is always run, beside it):
+
+- none: 27. Ten minutes of work (600 s): 39. **Fifteen (900 s): 41.** Twenty (1,200 s): 42. Thirty (1,800 s): 46.
+- So 900 s was taken: three minutes of the clock on five workers, near four on the four that this machine grants. Twice as much finds five more in a week and adds four minutes to each round. What passes is some two faults a day at the week's pace, and two or three on its busiest days.
+- Where no more tests are near, the shortest are taken. By nearness alone, without regard to a test's length, 900 s finds fewer.
+
+**The batch.** The 507 landings of the same week played again with rounds of six minutes: each landing at once, 66 rounds a day and 6 minutes to `main` at the median; **three landings or 5 minutes, 52 and 11**; six or 10 minutes, 42 and 16; six or 30, as it was, 23 and 26.
+52 rounds are some 5 hours a day of the machine, where the suites took 12 to 18.
+
+**When the whole run is due: twelve hours or forty landings after the last.** Played on the same week that is two a day, with 0 to 2 faults found by each. Twenty landings would be three a day for the same faults. It goes by the last run that ended, green or red. By the last green one, a red run would be made again
+at every landing until its faults were mended; and that is not needed, for the faults are looked at by themselves.
+
+**Who mends.** The rule is in CLAUDE.md ("Faults come before features") and in `follows` (`scripts/faults.ts`). Tried on the same week, with the mends taking as long as that week's did (an hour at the median, three one time in ten), or twice as long:
+
+- A fault is open a tenth to a fifth of the time, and three together never. So three is a sign that mending has stopped, and not a usual day.
+- "More opened than closed in the last day" alone would have called out half of the workers nine times in ten that anything was open: a run finds its faults all at once, and nothing is closed yet. So it counts only from two open.
+
+**How it is done** (`scripts/whole.ts`, `scripts/faults.ts`, `scripts/quick.ts`):
+
+- The guard of a landing calls `whole --if-due`. The job is a session of its own and closes every file it was given, so that it holds neither coord's place in its line nor the gate's. A lock in the shared .git, held as long as any process of it lives, lets there be one.
+- It runs in parts of ten minutes' work, each asked of the gate as background work and run at low priority. Between two parts whoever waits goes first.
+- **A fault on `main` would have every batch ejected that runs its test,** and coord would blame the first landing in it. So the tests known to fail on `main` are left out of the staged run and of the guard; and what fails on staging is run on `main` too before it is called a failure. If it fails there it is written down as a fault,
+  and held against no landing.
+- A fault is closed when its file passes on `main`: looked at when a landing's guard finds that `main` has moved.
+
+**What to watch:** `./scripts/test.sh faults`, and "Faults that reached main" in `traffic`. If more than three a day are opened, raise the budget (`BUDGET` in `quick.ts`). If whole runs take half a day to end, the gate has no room for them: fewer workers, or the run at night.
+Faults in the browser's tests are found by none of this, for no run on staging has ever had them: `./scripts/test.sh deck` and `viz` by hand, as before.

@@ -119,10 +119,12 @@ async function everyTest(): Promise<void> {
   const commit = git("rev-parse", "main"), began = Date.now(), log = join(dir, "logs", `${new Date(began).toISOString().slice(0, 16).replace(":", "")}-${commit.slice(0, 9)}.log`);
   const tree = treeAt(".tests-whole", commit), times = keptTimes(tree), files = git("-C", tree, "ls-files", "test").split("\n").filter((f) => f.endsWith(".test.ts"));
   const red = new Map<string, string[]>(), seconds = (f: string) => times.get(f) ?? UNKNOWN;
-  let bad = (await ask(tree, "the whole run", ["--mb", "768", "--cores", "1"], ["typecheck"], log)).status !== 0;
+  const say = (part: number, of: number) => writeFileSync(note, JSON.stringify({ ...JSON.parse(readFileSync(note, "utf8")) as object, commit, part, of }));
   const all = parts(files, seconds, PART);
+  say(0, all.length);
+  let bad = (await ask(tree, "the whole run", ["--mb", "768", "--cores", "1"], ["typecheck"], log)).status !== 0;
   for (const [i, part] of all.entries()) {
-    writeFileSync(note, JSON.stringify({ ...JSON.parse(readFileSync(note, "utf8")) as object, commit, part: i + 1, of: all.length }));
+    say(i + 1, all.length);
     const r = await ask(tree, `the whole run ${i + 1}`, [...WORKERS, "2-4"], ["part", ...part], log), its = failuresIn(r.text);
     for (const [f, tests] of its) red.set(f, tests);
     if (r.status !== 0 && !its.size) bad = true;
@@ -150,7 +152,7 @@ function status(): string {
   const out: string[] = [], events = readEvents(), at = (t: number) => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   if (running() && existsSync(note)) {
     const n = JSON.parse(readFileSync(note, "utf8")) as { pid: number; began: number; commit: string; part?: number; of?: number };
-    out.push(`In the background since ${at(n.began)}, at main's ${n.commit.slice(0, 9)}: ${n.part ? `every test, part ${n.part} of ${n.of}` : "the open faults"} (pid ${n.pid}).`);
+    out.push(`In the background since ${at(n.began)}, at main's ${n.commit.slice(0, 9)}: ${n.part ? `every test, part ${n.part} of ${n.of}` : n.of ? "the types, and then every test" : "the open faults"} (pid ${n.pid}).`);
   } else out.push("Nothing runs in the background.");
   const last = events.filter((e) => e.kind === "run").at(-1);
   if (last) out.push(`The last whole run: ${last.ok ? "green" : "red"}, at ${last.commit.slice(0, 9)}, ended ${at(last.time)} after ${Math.round((last.time - last.began) / 60_000)} min${last.failing.length ? `; failing: ${last.failing.join(", ")}` : ""}. All it printed: ${last.log}`);

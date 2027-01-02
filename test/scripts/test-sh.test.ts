@@ -505,7 +505,8 @@ describe("the gate: what each kind of run asks for", () => {
   it("the full suite goes first, and asks for the type check and at least four workers, up to six tenths of the cores", () => {
     expect(needs()).toMatch(/^--first --mb 1024 --cores 1 --workers \d+-\d+ --mb-each 350 --label the full suite$/);
     expect(needs("all")).toBe(needs());
-    expect(needs("staged")).toBe(needs());
+    expect(needs("staged")).toBe(needs().replace("the full suite", "the staged run"));
+    for (const kind of ["whole", "faults", "release"]) expect(needs(kind)).toBe(""); // the whole run asks for each part of itself, as background work
     expect(needs("unit")).toMatch(/^--mb 384 --cores 1 --workers \d+-\d+ --mb-each 350 --label every test$/);
   });
 

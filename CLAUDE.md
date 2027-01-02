@@ -406,8 +406,8 @@ are fair game.
 - `npm run site:build`: the public site in `tools/site/dist`; `npx tsx test/site/serve.ts` serves it as GitHub would; `./scripts/test.sh site` plays it in a browser (`SITE_BROWSER=firefox`, `SITE_URL=<address>`).
 - `npx tsx src/cli/help.ts --write`: regenerate `docs/player/commands.md` from the in-game help.
 - `./scripts/test.sh loop`: one red or green step: the type check and every test added or changed on this branch, alone.
-  `./scripts/test.sh check <test file>...`: the type check and a minute of the test files named (`--whole`: all of them). `./scripts/test.sh`: the type check and every test (coord runs it on staging;
-  see Running Tests for which to run when).
+  `./scripts/test.sh check <test file>...`: the type check and a minute of the test files named (`--whole`: all of them). `./scripts/test.sh whole | faults | release`: every test in the background, the faults it
+  found on `main`, and whether `main` may be given out (Running Tests).
 - `scripts/gate.sh status`: who holds the machine's memory and cores just now (the gate, T173; Running Tests,
   "Several sessions share the machine"). `scripts/gate.sh --mb N --cores N --label "..." -- <command>` runs a heavy
   command of your own under it.
@@ -568,8 +568,8 @@ code without corresponding tests.
 3. **Identify root cause.** Use the failing test plus the diagnostic output to narrow the
    problem down to a specific line or condition.
 4. **Fix and verify.** Run the proving test to confirm it passes, with the tests beside it
-   (`./scripts/test.sh loop`). The whole suite is run once, when the work is landed
-   (Running Tests), not after each fix.
+   (`./scripts/test.sh loop`). The whole suite is not run by hand
+   (Running Tests).
 
 ### Key Principles
 
@@ -615,45 +615,40 @@ directly when it covers the case):
    `typecheck`, `trials`, `command`, `viz`.
 2. **A change that must not alter the game** (a refactor, a speed-up): `./scripts/test.sh golden
    save` before and `golden check` after.
-3. **Before landing:** nothing more by hand once the loop is green. `coord land -m "..."` runs the guard
-   (`./scripts/test.sh guard`): the type check, then the tests nearest your change, up to a minute of work. That is the smoke test: it
-   answers "did I break something near by?". It is short on
-   purpose (the user, 2026-12-27): some faults are found on staging instead, within the hour, and mended in the loop.
-   Do not run whole folders or the old smoke set first: that was most of the machine's load. It then puts your branch on the `staging`
-   branch and returns at once. coord runs the whole suite on staging in the background, under the machine-wide
-   lock, for several landings at a time. It type-checks the batch first (`precheck` in `.coord.json`), and a batch whose types
-   are wrong runs no tests. The guard waits behind other guards only, never behind the suite. When the suite is green, `main` moves up to it and your work has landed. Do not
-   run the whole suite yourself before landing, and do not wrap `coord land` in `flock`: coord takes the lock for
-   the suite it runs. `coord staging` shows what is staged, the suite running and the last green.
+3. **Before landing:** nothing more by hand once the loop is green. `coord land -m "..."` runs the guard (`./scripts/test.sh guard`):
+   the type check, then a minute of the tests nearest your change. It puts your branch on the `staging` branch and returns at once.
+   Do not run whole folders, the smoke set or the whole suite first, and do not wrap `coord land` in `flock`.
 
-   **Staged is done: go on with the next thing** (the user, 2026-12-28: "changing the landing rule so that agents aren't waiting
-   around for tests to run or code to be accepted"). Nobody sleeps in a loop on `coord staging` or `git log`, and nobody holds back the next piece of work
-   until `main` has the last. Build on your own branch, which has it already. The suite runs seldom on purpose, on six
-   landings or half an hour of them (`batch` in `.coord.json`), so `main` may be an hour behind. `coord staging run` starts it at once: only when the user is
-   waiting to play what is staged, or another session's work cannot begin without it.
+**What moves `main`** (the user, 2027-01-01: "run more quick tests earlier"; `./scripts/test.sh staged`, run by coord on a batch of
+three landings or five minutes of them, one batch at a time): the types; then, of the tests the batch can have broken, all that take three seconds or less;
+then, if those pass, the slower ones nearest the change, 900 s of work (`scripts/quick.ts`). Some six minutes. That catches about four faults in
+five (41 of a week's 53). So a test must import what it depends on, or read it by itself; nothing in `src/` is to be found by a path made up at run time.
 
-   **If coord ejects your landing,** a message at your next prompt says so and names the test files that failed.
-   It means: the whole suite on staging went red; the failing files were still red when run again (so not a
-   flake); and running them at each landing of the batch showed yours as the first at which they fail. Your
-   commits were taken off staging and are not on `main`. The landings after yours were kept. To mend it: `coord
-   sync` (it rebases onto `main`, never onto staging); run the named files with `./scripts/test.sh check --whole
-   <files>`, make one of them fail in the loop and mend it there; `coord land` again, with whatever else you have ready by then. If the failure cannot be yours (a
-   file your change cannot reach, failing in a way that has nothing to do with it), say so to the coordinating
-   session rather than landing again unchanged.
+**The whole run finds the rest, in the background** (`./scripts/test.sh whole`, `scripts/whole.ts`): every test, at `main`, behind everything
+else at the gate, twelve hours or forty landings after the last. A landing's guard starts it when it is due: nobody need remember it or wait for it. What fails twice is a
+fault, and it finds the landing that made it. A test that fails on `main` already is held against no landing. `whole --status`, `--wait`, `--stop`.
 
-   Sync from `main` only. A landing on staging is not landed until `main` has it, and `coord end` waits for that.
+**Faults come before features** (the user, 2027-01-01: "rebalance more workers/cores on fixing until we catch back up"). `./scripts/test.sh faults`
+names those open on `main`, whose they are, and who mends; the guard prints its line while any is open, and that line is to be obeyed:
+- one or two: whoever landed it mends it at once, before his next piece;
+- three or more, or two with more opened than closed in the last day: half of the workers mend until the number is down;
+- six or more: all of them, but for what the user is waiting for.
 
-**The whole suite is not a formality.** About one landing in nine broke a test in a file the session had not
-touched (2026-12-09 to 18: 58 red suites, 116 of their 119 failing files not the session's own;
-`docs/review/smoke-set.md`). Mostly they were the games played through the REPL (`test/cli`, 40 of the 58) and the
-officers and orders (`test/orders`, 18). The guard catches few of these before
-landing (5 of 27, measured 2026-12-27); the suite on staging catches the rest, and ejects the landing that caused them.
+Mend it as any other: `coord sync`, the file red in the loop, green, `coord land`. It is closed of itself when its file passes on `main`.
 
-**Staging runs the tests a batch can have broken, and not all of them** (`./scripts/test.sh staged`, 2026-12-25): those whose
-imports reach a changed file, and those that read files or start programs; everything, when it cannot tell, and at least once in
-twelve hours. The quick ones, of three seconds or less, go first, and if one fails the rest are not run
-(`scripts/quick.ts`, 2027-01-01). So a test must import what it depends on, or read it by itself; nothing in `src/` is to be found by a path made up
-at run time.
+**A release** (the user's copy `scenes-16` brought up to date, or the site published) needs `./scripts/test.sh release [commit]` to say yes: a whole run green there, or its
+faults all mended, and only documents landed since. If it says no: `./scripts/test.sh whole`, and go on with other work.
+
+**Staged is done: go on with the next thing** (the user, 2026-12-28: "changing the landing rule so that agents aren't waiting
+around for tests to run or code to be accepted"). Nobody sleeps in a loop on `coord staging` or `git log`, and nobody holds back the next piece of work
+until `main` has the last: build on your own branch, which has it already. `coord staging` shows what is staged and running. A landing is not landed until `main` has it, and `coord end` waits for that.
+
+**If coord ejects your landing,** a message at your next prompt says so and names the test files that failed. They failed twice on staging, they pass on `main`,
+and yours is the first landing of the batch at which they fail. Your commits were taken off staging; the landings after yours were kept. To mend it: `coord
+sync` (it rebases onto `main`, never onto staging); run the named files with `./scripts/test.sh check --whole
+<files>`, make one of them fail in the loop and mend it there; `coord land` again, with whatever else you have ready by then. If the failure cannot be yours (a
+file your change cannot reach, failing in a way that has nothing to do with it), say so to the coordinating
+session rather than landing again unchanged.
 
 **Read what the script prints as it comes; do not pipe it through `tail`, `grep` or `head`.** It
 is already short: no line for a test that passed, every failure in full, the summary, the type
@@ -674,16 +669,14 @@ ordinary line if there is room, and otherwise is stopped, waits its turn there a
 **That line is not a fault: leave the job to wait.** Do not stop it and start it again, and do not switch the gate
 off to get past it. `scripts/gate.sh status` shows who holds what. A run of tests is given as many workers as fit
 when it starts, between its fewest and its most: one to four for a `check` or the guard, four to
-60% of the cores for the whole suite (7 on dev-1). Run a heavy command of your own under it too:
+60% of the cores for the staged tests. Run a heavy command of your own under it too:
 `scripts/gate.sh --mb <megabytes> --cores <n> --label "<what it is>" -- <command>`.
 
-coord runs the whole suite on staging one suite at a time, under `flock /tmp/ayp-suite.lock` (`.coord.json`'s
-`suiteLock`); that suite asks the gate like any other run. Each worker's heap limit is 2,048 MB
+coord runs the staged tests under `flock /tmp/ayp-suite.lock` (`.coord.json`'s `suiteLock`), and they go first at the gate. Each worker's heap limit is 2,048 MB
 (`WORKER_HEAP_MB` in `vitest.config.ts`; T173 part 6, decisions.md, 2026-12-21): under 2,048 MB this Node runs the game
 about 12% slower, so do not lower it to save memory; the gate keeps the machine's memory, and a worker asks it for
 350 MB. A test file that runs out of heap at 2 GB is a runaway: find what it keeps. A test may take
-five minutes before it times out: a guard against a hang, not a measure. A session that wants the whole suite for
-itself (a broad refactor) runs it under the same lock: `flock /tmp/ayp-suite.lock ./scripts/test.sh`. Where the memory and
+five minutes before it times out: a guard against a hang, not a measure. Where the memory and
 time go, and the tools to measure them (`scripts/memsample.sh`, `scripts/suite-mem.py`,
 `./scripts/test.sh heap`): `docs/review/test-throughput.md` and `docs/review/performance-survey.md`. Give a new test its own
 timeout only to allow it more than that. A run whose only fault is vitest's own `Timeout calling
@@ -732,6 +725,7 @@ sessions brought 0 to 9 in as long.
 - **What divides well:** separate tickets; the steps of a plan that touch different modules; a level or prototype by name; the page
   (`tools/deck`) beside the engine; help and player guide after a rule is settled; research; an agent's play of a level (UAT); a
   fault with a clear reproduction, such as an ejected landing.
+- **Who mends:** before you hand out anything new, `./scripts/test.sh faults`. Send each fault to the worker who landed it, or another if he is gone, and keep as many on mending as its last line says.
 - **What does not:** two pieces in the same few functions; a design not yet settled; work smaller than its briefing; two sail table or
   fight measure runs at once. The engine's step, `CLAUDE.md`'s rules and the scripts have one worker at a time.
 - **The briefing:** the task and how to know it is done; the plan and the files to read; what the user has decided, in the user's words where they
@@ -750,5 +744,5 @@ started you sees to both, and sends it back to you if it is ejected. Report in a
 ## Git Workflow
 
 - Work on `main` unless told otherwise.
-- A green full test suite is the gate for pushing.
+- `main` is moved and pushed by coord alone. What is given out needs `./scripts/test.sh release` to say yes.
 - Never set up or trigger a deployment or release without an explicit user request.
