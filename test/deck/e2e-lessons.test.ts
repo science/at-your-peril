@@ -128,8 +128,11 @@ describe.skipIf(!RUN)("learning the ropes, on the page", () => {
     await page.waitForTimeout(500);
     expect(await top()).toBe(was);
     await page.mouse.move(900, 300);
-    await page.waitForTimeout(500);
-    expect(await top()).toBeGreaterThan(was + 30);
+    // Under the slate again, which grows and shrinks of itself as she sails; and never so low that the words to be pressed have no room.
+    await until("the book under the slate again", async () => page.evaluate(() => {
+      const r = (q: string) => document.querySelector(q)!.getBoundingClientRect(), signals = document.querySelector("#signals") as HTMLElement;
+      return Math.abs(r("#book").top - Math.min(Math.max(r("#slate").bottom, signals.hidden ? 0 : r("#signals").bottom) + 6, innerHeight - 200)) < 1;
+    }));
     await page.evaluate(() => { (document.querySelector("#slate") as HTMLElement).style.paddingBottom = ""; });
     await page.click("#book-tab");
     expect(await text("#book .say")).toBe("");

@@ -40,6 +40,8 @@ describe.skipIf(!RUN)("a look into Bréhat from the week, on the pages alone", (
     await g.pressOn((o) => o.title === "Your orders");
     await order("x4"); await order("go aloft"); await said("Lookout: That's Bréhat", 400_000);
     expect(await g.page.evaluate(() => (window as unknown as W).__deck.words().join(" "))).toMatch(/Hold your glass on a thing ashore/);
+    // Her hull is open to him from ten o'clock till three minutes past, and again at thirteen past: the land shuts it in between, as she drifts. A quick page was there for the first of it.
+    await g.page.waitForFunction(() => /\b10:0[5-9]/.test(document.querySelector("#clock")!.textContent!), undefined, { timeout: 400_000 });
     await order("study masts"); await said("Two masts over the land.*Her hull is not to be seen from here");
     await g.shot("masts-over-the-land");
     await order("come down"); await said("Shall I make sail", 400_000); await order("yes");
