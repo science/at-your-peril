@@ -14,7 +14,7 @@ import { captainOf } from "./captain.ts";
 import { beginOpen } from "./laying-on.ts";
 import { knownOf } from "./known.ts";
 import { pastHer, type Picket } from "./picket.ts";
-import { fleetMiddle, watchFleet } from "./picket-fleet.ts";
+import { fleetKnown, fleetMiddle, GUNSHOT, offFleet, TOO_NEAR, watchFleet } from "./picket-fleet.ts";
 import { comingIn, friendName, judged, minutesOff, nextStage, toldOfComing, watchComing, type Coming } from "./picket-friend.ts";
 import { gapBetween } from "./solids.ts";
 import { rulingsOf } from "./rulings.ts";
@@ -49,7 +49,7 @@ export interface PicketWatch {
   clear?: number;
   /** Since when a struck vessel nobody has taken has had the frigate by her. */
   under?: number;
-  over?: { how: PicketEnd; t: number };
+  over?: { how: PicketEnd; t: number; /** The fleet has him, and neither the corvette nor the frigate. */ fleet?: true };
 }
 
 const LOOK_S = 10;
@@ -137,6 +137,11 @@ export function watchPicket(world: World, p: Picket): GameEvent[] {
     if (sight.what === "sails") tell("lookout", 3, { what: "fleet", ...off, stop: true });
     else if (sight.what === "ships") tell("lookout", 3, { what: "fleet-ships", aloft: "Mr Hext", ...off, stop: true });
     else { tell("lookout", 3, { what: "line", aloft: "Mr Hext", count: sight.count, course: p.fleet!.course, stop: true }); if (Math.abs(norm180(to - world.wind.meanDir)) > 112) tell("master", 2, { what: "line-off", ...(frigate ? { mins: minutesOff(world, frigate), name: friendName(world) } : {}) }); }
+  }
+  if (fleetKnown(world) !== null) {
+    const off = offFleet(world);
+    if (off.line < GUNSHOT) { finish("taken"); w.over!.fleet = true; return out; }
+    if (off.any < TOO_NEAR && p.fleet!.told.near === undefined) { p.fleet!.told.near = world.t; tell("master", 3, { what: "fleet-near", stop: true }); }
   }
   if (cv?.state === "taken") {
     if (w.taken === undefined) { w.taken = world.t; w.men ??= prizeCrewFor(her.cls); w.officer = prizeOfficer(w); }

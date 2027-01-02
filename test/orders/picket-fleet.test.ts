@@ -7,7 +7,7 @@ import { KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { fleetKnown, fleetShips, makesOut } from "../../src/orders/picket-fleet.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
-import { picketWords } from "../../src/present/picket-words.ts";
+import { picketReport, picketWords } from "../../src/present/picket-words.ts";
 
 const NORTH = { from: 0, kn: 14 };
 /** An hour and a half after sunrise, with the corvette and the frigate taken far away to windward, and us so many miles from the nearest of the fleet, on a bearing from it. */
@@ -66,5 +66,14 @@ describe("the page", () => {
     const near = level(5); run(near, 400); const b = fleet(near), me = ours(near).ship; expect(b.filter((t) => t.shape === "two-decker")).toHaveLength(7); expect(b.filter((t) => t.shape === "thames")).toHaveLength(2);
     for (const s of fleetShips(near)) { const t = b.find((x) => x.id === s.id)!; expect(t.dx).toBeCloseTo(s.x - me.x, 3); expect(t.dy).toBeCloseTo(s.y - me.y, 3); }
     expect(b.find((t) => !t.mute)!.name).toBe("large ships");
+  });
+});
+
+describe("too near it", () => {
+  const at = (w: World, nm: number) => { const mid = fleetShips(w)[3]!; Object.assign(ours(w).ship, { x: mid.x, y: mid.y + nm * NAUTICAL_MILE, u: 0 }); return run(w, 60).filter((e) => e.type === "Picket"); };
+  it("the master says so once inside three miles; and within long gunshot of the line he is taken", () => {
+    const w = level(3.6); run(w, 300); const near = at(w, 2.8); expect(near.filter((e) => e.data!.what === "fleet-near")).toHaveLength(1); expect(picketWords(near.find((e) => e.data!.what === "fleet-near")!.data!, w)).toMatch(/three miles/); expect(w.picket!.watch!.over).toBeUndefined();
+    expect(at(w, 2.5).filter((e) => e.data!.what === "fleet-near")).toHaveLength(0);
+    at(w, 1); expect(w.picket!.watch!.over).toMatchObject({ how: "taken", fleet: true }); expect(picketReport(w)[0]).toMatch(/seventy-four/);
   });
 });

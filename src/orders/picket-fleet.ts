@@ -60,6 +60,14 @@ export function fleetShips(world: World): FleetShip[] {
 /** The middle of the line. */
 export const fleetMiddle = (world: World): FleetShip | null => fleetShips(world)[(OF_THE_LINE - 1) / 2] ?? null;
 
+/** How near the nearest ship of it is, and the nearest of the line (m). */
+export function offFleet(world: World): { any: number; line: number } {
+  const me = ours(world).ship, all = fleetShips(world), least = (xs: FleetShip[]) => Math.min(Infinity, ...xs.map((s) => rangeTo(me, s)));
+  return { any: least(all), line: least(all.filter((s) => s.line)) };
+}
+/** So near them (m) they could have a frigate after us before we were clear; and within long gunshot of a ship of the line, a mile and a quarter. ESTIMATES. */
+export const TOO_NEAR = 3 * NAUTICAL_MILE, GUNSHOT = 1.25 * NAUTICAL_MILE;
+
 /** How many of them can be seen now from the deck or the masthead at all; have their three masts made out; and, of the line, have two rows of ports made out with a glass. */
 export function makesOut(world: World): Record<FleetKnown, number> {
   const me = ours(world), out = { sails: 0, ships: 0, line: 0 }, far = fleetMiddle(world);

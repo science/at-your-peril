@@ -71,6 +71,7 @@ export function picketWords(d: Record<string, unknown>, world: World): string {
     case "fleet-ships": return `I have the glass on them, sir, ${where}. They're large ships, with three masts to every one that I can make out, and there's a great number of them. I can't tell you yet what they are.`;
     case "line": return `They're ships of the line, sir! Two decks of guns! I can count ${n(Number(d.count))}, with frigates to leeward of them, and they're standing to the westward.`;
     case "line-off": return `They're to leeward of us, sir, and it would be a long beat for the nearest of them to come up with us.${d.mins === undefined || !friend ? "" : ` ${friend === "that sail" ? "That first sail's" : "The frigate's"} the near one. ${upIn(d.mins)}`}`;
+    case "fleet-near": return `We're within three miles of them, sir, and they'll have made us out long since. They could have a frigate after us before we'd hauled our wind.`;
     case "ours": return `She's ours, sir, and ${p.watch?.officer ?? "Mr Lisle"} has her. She'll do as she's signalled. (${awayOrders(world, her)})`;
     case "over": return overWords(String(d.how), world);
     default: return "";
@@ -150,7 +151,7 @@ export function picketReport(world: World): string[] {
       `${bill} ${ahead} You land M. de Kergoat and his men at Plymouth on the third day, as you were ordered to.`,
       `On the last day of the year there is a newspaper in the cabin that has it from Falmouth and from Cork. A French fleet of more than forty sail came out of Brest on the night of the 16th with sixteen thousand soldiers on board, and a part of it has been lying in Bantry Bay, in the southwest of Ireland. The brig that came down on you at daybreak on the 17th, to the westward of Ushant, had been sent ahead of it to look out.`,
     ]; }
-    default: return [`The ${me} is taken. Her people are sent below in their own ship with a French sentry at each hatchway, and the soldiers are taken out of her first, and not with the others.`, `${bill} ${ahead}`];
+    default: return [`${w.over!.fleet ? `A ship of seventy-four guns has fired into you at a mile and a quarter, and with two frigates coming round under her stern there was nothing to be done but to haul down your colours. ` : ""}The ${me} is taken. Her people are sent below in their own ship with a French sentry at each hatchway, and the soldiers are taken out of her first, and not with the others.`, `${bill} ${ahead}`];
   }
 }
 
