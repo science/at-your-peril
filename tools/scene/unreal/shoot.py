@@ -12,7 +12,7 @@ def blender(shot, out, view, state, scale, spp, label, **more):
     env = {**E, **more, **({"CUDA_VISIBLE_DEVICES": ""} if cpu else {})}
     r = subprocess.run([*([] if cpu or E.get("HELD") else ["flock", LOCK]), "nice", "-n", "10", W + "/scripts/gate.sh", "--mb", E.get("MB", "1500" if cpu else "6000"), "--cores", E.get("CORES", "3"), "--label", "blender: " + label, "--", B, "-b", "--factory-startup", "-t", E.get("THREADS", "10"), "-P", "render.py", "--", shot, out, "--view", view, "--scale", str(scale), "--spp", str(spp), *(["--state", state] if state else [])], cwd=W + "/tools/scene/blender", env=env, capture_output=True, text=True)
     print(*[l for l in (r.stdout + r.stderr).splitlines() if l.startswith("RENDERED") or "Error" in l or "error:" in l], sep="\n", flush=True)
-def seat(m): return f"man:{m['man']}:{m['pose']}:{m['him'][0]}:{m['him'][1]}:{m['turn']}" + (f":{m.get('drop', 0)}" + (f":{m['bend']}" if m.get("bend") else "") if m.get("drop") or m.get("bend") else "")
+def seat(m): return f"man:{m['man']}:{m['pose']}:{m['him'][0]}:{m['him'][1]}:{m['turn']}" + (f":{m.get('drop', 0)}" + (f":{m.get('bend', 0)}" + (f":{m['lean']}" if m.get("lean") else "") if m.get("bend") or m.get("lean") else "") if m.get("drop") or m.get("bend") or m.get("lean") else "")
 def probe(room, m): return "probe-%s-%d-%d-%d" % (room, *(round(100 * v) for v in (*m["him"][:2], m.get("face", 1.25)))) + m.get("probe", "")
 people = {}
 for n in names:

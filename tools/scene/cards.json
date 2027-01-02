@@ -861,16 +861,6 @@
    "seen": "On the jetty, from behind him: a captain in a blue coat with an epaulette on each shoulder, his powdered hair tied, his hat under his arm in the cold wind. He has stopped to let a hurdle go by and has bent to hear what the man on it is saying, and has laid a hand on the edge of it so that the bearers wait. His face is turned from us. The low sun is on the powder of his hair and on the hand of the man on the hurdle.",
    "size": "3840x2160"
   },
-  "gorey-shoes": {
-   "title": "Those who can still fight",
-   "place": "gorey",
-   "who": [
-    "kergoat",
-    "royalists"
-   ],
-   "seen": "In the lee of the castle's lower wall, the sun on it: sixty men sitting in a row along the foot of the wall with bread in their hands, trying on shoes out of an open cask. One stamps to see if his fit, one holds up a pair of different sizes, one has fallen asleep with a shoe on. M. de Kergoat goes along them from the left, three-quarters from behind, his hat pushed back and a list in his hand, and has stooped to feel with his thumb where a boy's toes come to.",
-   "size": "3840x2160"
-  },
   "fetched-four": {
    "title": "The four, brought off",
    "place": "nightgangway",
@@ -880,7 +870,7 @@
     "corlay",
     "armand"
    ],
-   "seen": "Midnight, by one lantern on the deck: the four sit where they were first put down, on an arms-chest against the ship's side, in the clothes that they landed in, with mud to the knee. The count has his eyes shut and his stockings down, and is smiling a little. Mademoiselle Corlay has fallen asleep against his shoulder with her chin up. The abbé has no bag any longer, and does not know what to do with his hands. The Chevalier is the only one awake enough to eat, and is giving half of his biscuit to the abbé.",
+   "seen": "The end of the night, before any daylight, by one lantern on the deck: the four sit on an arms-chest against the ship's side, in the clothes that they landed in a week ago, with mud to the knee. The count has slid down and gone to sleep with his feet a long way off, and is smiling a little. Mademoiselle Corlay has fallen asleep against his shoulder with her chin up. The abbé has no bag any longer, and does not know what to do with his hands. The Chevalier is the only one awake enough to eat, and is holding out half of his biscuit to the abbé.",
    "size": "3840x2160"
   },
   "castle-stair": {

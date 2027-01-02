@@ -21,7 +21,7 @@ The user: "you have a lot of new characters and paintings of the work loading th
 9. `breakfast-kergoat-plain`
 10. `gorey-landing`, `gorey-weighing`
 
-**Below the line,** in order: `sister-cup`, `wounded-boat`, `wounded-wood`, `sister-asleep`, `gorey-shoes`, `gorey-captain`, `fetched-four`, `sands-drill`, `castle-stair`.
+**Below the line,** in order: `sister-cup`, `wounded-boat`, `wounded-wood`, `sister-asleep`, `gorey-captain`, `fetched-four`, `sands-drill`, `castle-stair`.
 
 **If the night is short,** stop after 6. The six cards that the player met are then gone, and the wounded can be told whole in eight pictures. `doctor-sisters` is the first to give up above the line, for it is the hardest.
 
@@ -60,7 +60,7 @@ What the player is told with each picture is another worker's to write. These li
 15. `gorey-landing`. They are carried ashore under the castle.
 16. `gorey-captain`. Captain d'Auvergne has come down to them himself.
 17. The talk with him in his room. The castle's own pictures serve, and nothing new is wanted.
-18. `gorey-shoes`. M. de Kergoat and those who can still fight are given bread and shoes.
+18. `gorey-shoes`: dropped 2027-01-01. No page tells of shoes given out, and the page that has those men along the castle wall has them with soup, and most of them asleep before they have finished it: the picture would have contradicted the words.
 19. `gorey-weighing`. She weighs in the dark, with Bretons at the capstan beside her own people.
 
 **The week.** The council at sea, crowded in the small cabin, is the breakfast as it stands. `breakfast-table` shows four broad backs about a table made for two, which is what the user asks for. It wants the six faces of part A and M. de Kergoat's (`breakfast-kergoat-plain`).
@@ -88,9 +88,9 @@ The pool is played on the deck page, which has no paintings. Two things are want
 - **"The deck"** (`wounded-boat`, `-side`, `-deck`, `doctor-sisters`). The captain goes forward along his own deck, and it takes him some time.
 - **"Below"** (`surgeon-below`, `sister-cup`). Mr Rennie gives his number. If there is one choice here, it is whether the captain gives up his cabin to them.
 - **"Gorey"** (`sister-asleep`, `gorey-landing`, `gorey-captain`, then `castle-room` and the captain's faces). Captain d'Auvergne has heard. The captain may say that he was told wrongly, or let it be.
-- **"Before light"** (`gorey-shoes`, `gorey-weighing`). To sail tonight or to lie at Jersey, which is the choice that `the-wounded-first.md` has already.
+- **"Before light"** (`gorey-weighing`). To sail tonight or to lie at Jersey, which is the choice that `the-wounded-first.md` has already.
 
-**Its facts** are three: how many were left on the beach (none, some, many), whether any sound men came off (none, few, many), and which officer had the cutter. With no sound men, `gorey-shoes` is not shown.
+**Its facts** are three: how many were left on the beach (none, some, many), whether any sound men came off (none, few, many), and which officer had the cutter.
 
 **It works before all its pictures are there.** Each moment has one picture above the line. A name in the gallery of a mood is passed over by leaving it out of the book until it is painted.
 
@@ -149,7 +149,7 @@ The full words are in `cards.json`. A mix is a proposal from Epic's faces, to be
 - **G7. The deck in the morning.** `sister-asleep`. Made (`sunup`, as in `deck-morning`).
 - **G8. The stair** (new, small). `castle-stair`.
 
-**Dressed figures used more than once:** M. de Kergoat with his beard (`kergoat-news`) and from behind (`kergoat-down`, `gorey-shoes`); the doctor in his shirt (`surgeon-below`, `doctor-sisters`); the eldest sister (`doctor-sisters`, `sister-cup`, and from behind in `surgeon-below`).
+**Dressed figures used more than once:** M. de Kergoat with his beard (`kergoat-news`) and from behind (`kergoat-down`); the doctor in his shirt (`surgeon-below`, `doctor-sisters`); the eldest sister (`doctor-sisters`, `sister-cup`, and from behind in `surgeon-below`).
 
 **The order that spares the machine:** all of Blender's small tries first. Then the faces on one quick sheet, all new ones together beside those that are made. Then build for film, one at a time. Then all of G1 in one run, then G3's figures, then G4's. The Blender pictures go beside them on the processor.
 
@@ -316,12 +316,6 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 - *Light:* the same low sun, from the right behind him.
 - *Hands and eyes:* one hand on the edge of the hurdle; his head is bent to the man. We see a cheek and no more.
 - *Made:* his body and coat, standing. *New:* the pose. *Hard?* Easy as a plain figure. It says more of him than another face would.
-
-**`gorey-shoes`.** *Story:* those who can still fight are sixty tired men trying on shoes.
-- *Camera:* along the wall, 1.5 m up, 36 degrees.
-- *Light:* the morning sun flat on the wall.
-- *Hands and eyes:* everybody has bread or a shoe in his hand. M. de Kergoat's thumb is on the toe of a boy's shoe.
-- *New:* a dozen sitting men near enough to be looked at. *Hard?* Hard by daylight, which hides nothing. Not to be done in haste.
 
 ### D. The end of the mission
 

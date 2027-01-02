@@ -125,6 +125,14 @@ LOOKS = {
     # She watches the cup and not the man, and her own lips part a little, as they do on anybody who feeds another (`sister-cup`). And asleep where she sat down (`sister-asleep`): everything in her face has let go, and she is not pretty in it.
     "gives": dict(head=(4, 15, 4), eyes=(3, 15), look=0, face=dict(browRaiseIn=.14, browLateral=.10, eyeSquintInner=.16, jawOpen=.05, mouthLowerLipDepress=.05)),
     "asleep": dict(head=(13, 17, 10), eyes=(0, 6), look=0, face=dict(eyeBlink=1.0, browRaiseIn=.04, jawOpen=.10, mouthCornerDepress=.10, mouthLowerLipDepress=.06)),
+    # The four fetched (`fetched-four`). The nephew, chewing, looks up sideways at the abbe to see whether he will take it; the abbe looks at the half biscuit and has not understood yet; the count asleep with his head gone back, and something in the
+    # dream that pleases him; and she on his shoulder, her chin up.
+    "shares": dict(head=(32, -9, 4), eyes=(12, -5), look=0, face=dict(browRaiseIn=.20, browRaiseOuter=.24, eyeCheekRaise=.20, mouthCornerPullR=.20, mouthCornerPullL=.10, mouthPressU=.14, mouthPressD=.14, jawClench=.4, eyeSquintInner=.10)),
+    "lost": dict(head=(-22, 13, 4), eyes=(-11, 10), look=0, face=dict(browRaiseIn=.36, browLateral=.16, browRaiseOuter=.08, jawOpen=.05, mouthLowerLipDepress=.05)),
+    "dreams": dict(head=(-9, -2, 7), eyes=(0, 3), look=0, face=dict(eyeBlink=1.0, browRaiseOuter=.10, eyeCheekRaise=.14, mouthCornerPull=.26, mouthDimple=.10, jawOpen=.03)),
+    "sleeps": dict(head=(-8, -7, -15), eyes=(0, 4), look=0, face=dict(eyeBlink=1.0, browRaiseIn=.06, jawOpen=.12, mouthLowerLipDepress=.05, mouthUpperLipRaise=.03)),
+    # Captain d'Auvergne on his stair, who speaks low: no smile, and he has seldom looked at anybody so kindly.
+    "kind": dict(head=(-14, 6, -7), eyes=(-3, 1), look=0, face=dict(browRaiseIn=.30, browLateral=.04, browRaiseOuter=.14, eyeCheekRaise=.34, eyeSquintInner=.10, mouthCornerPull=.12, jawOpen=.13, mouthUpperLipRaise=.05, mouthLowerLipDepress=.14)),
     # The road home with the news (docs/design/level-3-the-news.md). The boy with the slate looks up at the lieutenant to see whether he is believed; who counts the strokes. Captain d'Auvergne finds that he had not believed it; the admiral
     # reads on while he rings; and Lord Spencer goes back to a line of your letter.
     "believed": dict(head=(22, -8, -5), eyes=(24, -11), look=0, face=dict(browRaiseIn=.36, browRaiseOuter=.30, eyeWiden=.10, eyeCheekRaise=.12, jawOpen=.11, mouthUpperLipRaise=.07, mouthCornerPull=.08, noseNostrilDilate=.35)),

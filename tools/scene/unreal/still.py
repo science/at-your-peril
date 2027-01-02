@@ -16,6 +16,7 @@ SHOTS = json.load(open(HERE + "/../shots.json"))
 ROOM = {"inn": dict(sky=(2.4, (.78, .87, 1)), sun=(.8, (1, .66, .36)), fire=(.55, (1, .60, .34)), candle=(3, (1, .60, .30))),
         "flagship": dict(sky=(4.2, (.86, .94, 1)), sun=(.9, (1, .74, .45)), water=(3, (.9, 1, .96)), lamp=(7, (1, .58, .28)), candle=(7, (1, .58, .28)))}
 ROOM["castle"] = dict(sky=(9.0, (.86, .93, 1)), sun=(6.0, (1, .92, .76)), fire=(.34, (1, .62, .34)))
+ROOM["stair"] = dict(sky=(9.0, (1, .93, .80)), sun=(6.0, (1, .84, .58)))
 ROOM["deck dawn"] = dict(sky=(1.6, (1, 1, 1)), sun=(0, (1, 1, 1)), town=(1, (1, .6, .3)))
 ROOM["deck night"] = dict(sky=(4.5, (.75, .85, 1)), lantern=(110, (1, .56, .24)), town=(2.2, (1, .6, .3)))
 ROOM["deck morning"] = dict(sky=(1.5, (.93, .97, 1)), sun=(1.6, (1, .93, .84)))
@@ -28,7 +29,7 @@ ROOM["study"] = dict(candle=(9, (1, .60, .30)), fire=(.30, (1, .58, .30)), sky=(
 ROOM["council"] = dict(sky=(2.6, (1, .945, 1.0)))
 # In a room whose own light he is lit by, one number does for them all: what Unreal's picture is short of Blender's.
 LIT = float(os.environ.get("LIT", "1"))
-HIM = {"deck sunup": dict(sky=1.9, sun=1.4), "deck dusk": dict(sky=2.6, lantern=5.0, town=1), "supper": dict(candle=1.7, lamp=1.6), "council": dict(sky=1.55), "castlenight": dict(candle=1.7, fire=2.0), "study": dict(candle=1.7, fire=2.0, sky=1.55), "surgeon": dict(lantern=1.7, candle=1.7), "deck night": dict(sky=3.0, lantern=3.3, town=1), "castle": dict(sky=1.9, sun=1.4, fire=2.0), "inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
+HIM = {"deck sunup": dict(sky=1.9, sun=1.4), "deck dusk": dict(sky=2.6, lantern=5.0, town=1), "supper": dict(candle=1.7, lamp=1.6), "council": dict(sky=1.55), "stair": dict(sky=1.55, sun=1.55), "castlenight": dict(candle=1.7, fire=2.0), "study": dict(candle=1.7, fire=2.0, sky=1.55), "surgeon": dict(lantern=1.7, candle=1.7), "deck night": dict(sky=3.0, lantern=3.3, town=1), "castle": dict(sky=1.9, sun=1.4, fire=2.0), "inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
 BEYOND = {"castle": dict(sky=(.85, (1, 1, 1)), sun=(.75, (1, .92, .8)))}
 
 # How bright the harbour is through the glass.
@@ -89,6 +90,7 @@ for n in names.split(","):
     if "tint" in s: pic = pic * np.array(s["tint"], np.float32)      # the day a little warmer or colder than the skylight has it, on all that is in the picture
     if "flag" in s: x = np.clip((np.arange(w) / w - .50) / .38, 0, 1)[None, :, None]; pic *= 1 - (1 - s["flag"]) * x * x * (3 - 2 * x)      # a black flag set to the lamps, so that it is quiet where the words will lie
     men = [] if os.environ.get("EMPTY") else sorted(({**s, **m, "file": f"{n}.{m['man']}"} for m in s["men"]), key=lambda m: -math.dist(m["him"][:2], s["eye"][:2])) if "men" in s else [{**s, "file": n}] if s.get("man") else []
+    laid = np.full((h, w), np.inf, np.float32)                          # how far off is whoever has been laid here already: an arm held out before his neighbour is before him, though he sits further off
     for m in men:
         away = flat(f"{folder}/man/{m['file']}.away.exr").mean(-1); a = np.clip(1 - away / np.percentile(away, 99), 0, 1)[..., None]
         skin = lambda c: np.array(c, np.float32) ** (.38 if key in HIM else .7)      # his lamps are the room's, less coloured: skin is red enough of itself
@@ -103,7 +105,7 @@ for n in names.split(","):
             zr, zm = r["depth"], exr(f"{folder}/him/{m['file']}.exr")["depth"].copy()
             for _ in range(h // 60):                                    # Unreal's outline of him is not quite Blender's: past it he is as far off as his edge is
                 near = np.min([np.roll(zm, d, x) for d in (1, -1) for x in (0, 1)], 0); zm = np.where(zm < 50, zm, near)
-            see = np.where(zm < 50, zr > zm - .012, True).astype(np.float32)
+            see = np.where(zm < 50, (zr > zm - .012) & (laid > zm - .03), True).astype(np.float32); laid = np.where((zm < 50) & (a[..., 0] * see > .5), zm, laid)
             for _ in range(1): see = (see + np.roll(see, 1, 0) + np.roll(see, 1, 1) + np.roll(np.roll(see, 1, 0), 1, 1)) / 4
         pic = pic * (1 - a * see[..., None]) + man * see[..., None]
     dev["write"](f"{folder}/{n}{'-empty' if os.environ.get('EMPTY') else ''}.png", dev["u8"](dev["to_srgb"](dev["film"](pic * 1.05 * s.get("exposure", 1)))))

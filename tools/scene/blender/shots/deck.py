@@ -1,9 +1,10 @@
 """
 The quarterdeck and waist of the Pelican, from the game's own shape of her (../../shipshape.ts writes it; the drawing of the page): her planks, paint, iron and canvas are made here, for a
 photograph. X runs forward, Y to larboard, Z up, metres, from her own middle at the water; her deck is at 1.0. She lies in Gorey roads with the castle over the rail.
-States: `night` (a horn lantern on the planks and the town's few lights), `morning` (grey and bright), `sunup` (the sun low and warm over her starboard side, SUN), `dusk` (the last yellow in the west), `dawn` (a pale line in the east, and she `sailing`); `lantern:x:y`, the lantern on the planks there; `castle:x:y`, the
-castle there, as she has swung to her anchor; `casks`, `binnacle`; `bag:roll|sack|chest:x:y:turn`, a passenger's things on the planks; `open:x`, her larboard side taken away there; `offing`, nothing over the rail but the sea; and the men on her (../seated.py), whose feet are on her deck.
+States: `night` (a horn lantern on the planks and the town's few lights), `morning` (grey and bright), `sunup` (the sun low and warm over her starboard side, SUN), `dusk` (the last yellow in the west), `dawn` (a pale line in the east, and she `sailing`); `lantern:x:y[:power[:z[:turn]]]`, the lantern on the planks there, or on a keg, so that its flame is z high; `castle:x:y`, the
+castle there, as she has swung to her anchor; `casks`, `binnacle`; `bag:roll|sack|chest:x:y:turn`, a passenger's things on the planks; `arms:x:y:long`, a chest of arms against her side, to sit on; `biscuit:x:y:z:turn:lean`, half of one; `nospar`, without the spare spar on the booms; `open:x`, her larboard side taken away there; `offing`, nothing over the rail but the sea; and the men on her (../seated.py), whose feet are on her deck.
 """
+import bmesh
 import os
 
 import numpy as np
@@ -222,12 +223,21 @@ def granite_far(color):
     return n.done(n.bsdf(n.mix(a, tuple(q * 0.6 for q in color), tuple(q * 1.35 for q in color)), 0.95, normal=n.bump(b, 0.6, 0.5), Specular_IOR_Level=0.1))
 
 
-def lantern(at, turn=0.5):
-    """The horn lantern, standing on the planks: its flame is the night's one light."""
+def keg(at, h):
+    """A small keg on its end, so high, to stand something on."""
+    wood = timber((0.10, 0.062, 0.032), (0.27, 0.175, 0.095), "Z", 40.0, 0.7, wear=0.7, dirt=0.7); r = 0.15
+    lathe("keg", [(0, h - 0.018), (r * 0.90, h - 0.018), (r * 0.91, h), (r * 0.98, h), (r * 1.06, h * 0.75), (r * 1.10, h * 0.5), (r * 1.06, h * 0.25), (r * 0.98, 0), (0, 0)], at=(*at, DECK), mat=wood, seg=48)
+    for z, k in ((0.90, 1.015), (0.76, 1.07), (0.24, 1.07), (0.10, 1.015)): lathe("hoop", [(r * k, h * z - 0.012), (r * k + 0.004, h * z), (r * k, h * z + 0.012)], at=(*at, DECK), mat=iron(0.6), seg=48)
+
+
+def lantern(at, turn=0.5, power=1.0, flame=1.128):
+    """The horn lantern, standing on the planks, or on a keg if its flame is higher than that: its flame is the night's one light."""
+    if flame > 1.14: keg(at, flame - 1.128)
+    at = (*at, flame - 1.128)
     parts, panes, fl = room.lantern("horn")
     low = 0.115 + 0.165 + 0.015
-    group(parts + panes, (*at, DECK + low), (0, 0, turn), "hornlantern")
-    P.flame_light((*at, DECK + low + fl), 1.0, "lantern")
+    group(parts + panes, (*at[:2], DECK + at[2] + low), (0, 0, turn), "hornlantern")
+    P.flame_light((*at[:2], DECK + at[2] + low + fl), power, "lantern")
 
 
 def slate(x, y, z, turn, lean):
@@ -268,14 +278,35 @@ def bag(kind, x, y, turn):
         group(g, (x, y, DECK), (0, 0, turn), "bag")
 
 
+def armschest(x, y, long):
+    """The long chest that her muskets and cutlasses are kept in, against the bulwark: painted deal, a tarred canvas nailed over the lid, rope beckets at its ends. `x`, `y`: its middle."""
+    red, tar, hemp = oldpaint((0.120, 0.034, 0.022), (0.13, 0.08, 0.045), "X", 0.6, 0.8, 0.95), canvas((0.050, 0.043, 0.034)), cloth((0.17, 0.125, 0.070), 260.0, 0.95, 0.25, 0.5); h, d = 0.44, 0.50
+    g = [box("chest", (long, d, h - 0.05), (0, 0, (h - 0.05) / 2 + 0.03), mat=red, bev=0.008), box("lid", (long + 0.04, d + 0.04, 0.045), (0, 0, h - 0.012), mat=tar, bev=0.014)]
+    g += [box("foot", (0.09, d, 0.05), (s * (long / 2 - 0.25), 0, 0.015), mat=red, bev=0.004) for s in (-1, 1)] + [box("hasp", (0.05, 0.012, 0.13), (s * long * 0.27, -d / 2 - 0.012, h - 0.10), mat=iron(0.5), bev=0.003) for s in (-1, 1)]
+    g += [curve("becket", [(s * long / 2, -0.09, 0.28), (s * (long / 2 + 0.035), -0.06, 0.20), (s * (long / 2 + 0.045), 0, 0.17), (s * (long / 2 + 0.035), 0.06, 0.20), (s * long / 2, 0.09, 0.28)], 0.013, hemp, res=6) for s in (-1, 1)]
+    group(g, (x, y, DECK), (0, 0, 0), "armschest")
+
+
+def half_biscuit(at, turn, lean):
+    """Half of a ship's biscuit, broken across, in somebody's fingers: its round edge up, and pricked with holes."""
+    n = N("bread"); c = n.coords(); k = n.noise(c, 90.0, 4, 0.6); m = n.done(n.bsdf(n.mix(k, (0.24, 0.145, 0.060), (0.42, 0.28, 0.135)), 0.95, normal=n.bump(k, 0.6, 0.003))); r, t, q = 0.052, 0.0065, 24
+    rim = [(r * math.cos(math.pi * i / q) * (1 + 0.02 * math.sin(i * 2.3)), r * math.sin(math.pi * i / q)) for i in range(q + 1)] + [(-r + 2 * r * i / 10, 0.005 * math.sin(i * 2.7)) for i in range(1, 10)]; w = len(rim)
+    o = mesh("biscuit", [(x, -t, z) for x, z in rim] + [(x, t, z) for x, z in rim], [tuple(range(w)), tuple(reversed(range(w, 2 * w)))] + [(i, i + w, (i + 1) % w + w, (i + 1) % w) for i in range(w)], m); o.location, o.rotation_euler = at, (lean, 0, turn)
+
+
 def build(state, view):
     s = set(state); night, dusk = "night" in s, "dusk" in s
     ship("sailing" in s, open_at=next((float(q[5:]) for q in state if q.startswith("open:")), None)); sea(); [CASTLE.__setitem__(slice(None), map(float, q.split(":")[1:])) for q in state if q.startswith("castle:")]; world("dawn" if "dawn" in s else "night" if night else "dusk" if dusk else "sunup" if "sunup" in s else "morning")
     if "offing" not in s: shore(night, dusk)
     lamps = [tuple(map(float, q.split(":")[1:])) for q in state if q.startswith("lantern:")]
-    for q in lamps: lantern(q[:2])
+    for q in lamps: lantern(q[:2], q[4] if len(q) > 4 else 0.5, *q[2:4])
     for q in state:
         if q.startswith("bag:"): k, *at = q.split(":")[1:]; bag(k, *map(float, at))
+    for q in (x.split(":") for x in state if x.startswith("biscuit:")): v = list(map(float, q[1:6])); half_biscuit(tuple(v[:3]), v[3], v[4])
+    if "nospar" in s:                                               # without the spare spar on the booms, which is before the lens
+        for o in (o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("ship ")):
+            b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.delete(b, geom=[f for f in b.faces if all(0.7 < v.co.y < 1.1 and 1.4 < v.co.z < 1.7 for v in f.verts)], context="FACES"); b.to_mesh(o.data); b.free()
+    for q in (x.split(":") for x in state if x.startswith("arms:")): armschest(*map(float, q[1:4]))
     if s & {"lift", "tended"}:              # men who are only shapes, about those who are photographed: the night the hurt were brought off (hurt.py)
         import gun, hurt
         gun.rearm((3, 4) if "lift" in s else (2, 3)); hurt.lifting() if "lift" in s else hurt.tended()

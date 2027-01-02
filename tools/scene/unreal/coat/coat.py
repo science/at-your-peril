@@ -10,6 +10,7 @@ import bpy, bmesh
 import numpy as np
 from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 name, rank = sys.argv[sys.argv.index("--") + 1:][:2]
 look = (sys.argv[sys.argv.index("--") + 3:] or [None])[0]
@@ -180,6 +181,25 @@ POSES = {
                        "r": dict(upper=(0.30, 0.48, -0.82), fore=(-0.35, 0.24, 0.90), lie=78, curl=(38, 44, 24), first=(30, 38, 18), thumb=(12, 22), free=True)},
     "asleep": {"r": dict(upper=(0.20, 0.14, -0.97), fore=(-0.52, 0.82, -0.20), lie=10, curl=(22, 28, 16), first=(16, 22, 12), thumb=(4, 12), on=71.5),
                "l": dict(upper=(0.30, 0.10, -0.95), fore=(-0.34, 0.90, -0.24), lie=168, curl=(20, 26, 15), first=(12, 18, 11), thumb=(4, 10), on=66.0)},
+    # On the arms-chest, a week in those clothes (`fetched-four`). `legs`: where his knee, his ankle and his toes are, if he does not sit at a table: sideways outward, before him, and up from the deck. The nephew (`bend` 26), an elbow on his knee,
+    # holds half of his biscuit out to his left; the abbe's hands are empty, and he has them open before him; the count has slid down asleep with one hand on his waistcoat and his feet a long way off; and she sleeps with her hands under her apron.
+    "shares": {"l": dict(upper=(0.42, 0.62, -0.66), fore=(0.40, 0.86, 0.20), lie=128, curl=(30, 36, 20), first=(18, 26, 14), thumb=(6, 16), free=True),
+               "r": dict(upper=(0.20, 0.44, -0.88), fore=(-0.22, 0.90, 0.02), lie=60, curl=(34, 40, 22), first=(26, 34, 16), thumb=(10, 20), free=True),
+               "tilt": 24, "legs": {"l": ((17, -46, 51), (19, -40, 8), (23, -58, 2.5)), "r": ((17, -47, 50), (15, -56, 8), (18, -74, 2.5))}},
+    "empty": {"l": dict(upper=(0.24, 0.16, -0.96), fore=(0.06, 0.96, 0.10), lie=150, curl=(16, 22, 13), first=(6, 12, 8), thumb=(-4, 4), free=True),
+              "r": dict(upper=(0.20, 0.26, -0.94), fore=(-0.22, 0.95, -0.08), lie=128, curl=(22, 28, 16), first=(12, 18, 10), thumb=(0, 8), free=True),
+              "legs": {"l": ((8, -47, 52), (7, -42, 8), (8, -60, 2.5)), "r": ((8, -47, 52), (9, -45, 8), (13, -62, 2.5))}},
+    "slid": {"r": dict(upper=(0.24, 0.02, -0.97), fore=(-0.72, 0.66, 0.10), lie=18, curl=(20, 26, 15), first=(12, 18, 10), thumb=(4, 12), free=True),
+             "l": dict(upper=(0.22, 0.10, -0.97), fore=(0.02, 0.97, -0.22), lie=100, curl=(28, 34, 19), first=(20, 28, 14), thumb=(4, 12), free=True),
+             "tilt": -11, "legs": {"l": ((11, -49, 44), (8, -88, 9), (17, -99, 15)), "r": ((14, -47, 51), (17, -60, 8), (26, -74, 2.5))}},
+    "huddled": {"r": dict(upper=(0.20, 0.10, -0.97), fore=(-0.34, 0.80, -0.50), lie=30, curl=(20, 26, 15), first=(14, 20, 12), thumb=(4, 12), free=True),
+                "l": dict(upper=(0.20, 0.14, -0.97), fore=(-0.30, 0.82, -0.48), lie=30, curl=(20, 26, 15), first=(14, 20, 12), thumb=(4, 12), free=True)},
+    # On the stair, a step above us: his left hand on the rope at the wall, and the other at his side (`castle-stair`).
+    "standing-rope": {"l": dict(upper=(0.52, 0.24, -0.80), fore=(0.62, 0.66, 0.12), lie=84, curl=(50, 58, 30), first=(42, 50, 24), thumb=(22, 34), free=True),
+                      "r": dict(upper=(0.20, 0.06, -0.97), fore=(-0.06, 0.36, -0.93), lie=78, curl=(24, 30, 17), first=(16, 22, 12), thumb=(4, 12), free=True)},
+    # On the jetty at Gorey, seen from behind: his right hand on the edge of a hurdle, and his hat under the other arm (`gorey-captain`).
+    "standing-edge": {"r": dict(upper=(0.34, 0.46, -0.82), fore=(0.06, 0.86, -0.50), lie=12, curl=(26, 32, 18), first=(20, 26, 14), thumb=(4, 12), free=True),
+                      "l": dict(upper=(0.30, -0.10, -0.95), fore=(-0.30, 0.80, 0.16), lie=90, curl=(40, 48, 26), first=(34, 42, 20), thumb=(12, 22), free=True)},
     "standing-hail": {"r": dict(upper=(0.30, 0.34, -0.89), fore=(0.20, 0.92, 0.10), lie=150, curl=(8, 12, 8), first=(2, 6, 4), thumb=(-6, 2), free=True),
                       "l": dict(upper=(0.18, 0.02, -0.98), fore=(0.0, 0.26, -0.96), lie=80, curl=(20, 26, 15), first=(14, 20, 10), thumb=(4, 10), free=True)},
 }
@@ -193,6 +213,8 @@ def in_room(x, y, z):
     b = math.radians(KNEEL["bend"]); z += KNEEL["drop"] - 55; return (x, y * math.cos(b) + z * math.sin(b), -y * math.sin(b) + z * math.cos(b) + 55 + RISE)
 for n_ in ("standing-kneels", "standing-tends"):
     for q in POSES[n_].values(): q["upper"], q["fore"] = leaned(q["upper"]), leaned(q["fore"])
+LEGS = POSES[pose].pop("legs", None) if pose in POSES else None
+TILT = math.radians(POSES[pose].pop("tilt", 0)) if pose in POSES else 0      # he is to be bent so far forward (`bend` in ../../shots.json), and that turns all of him about his hips: his legs are cut that much the other way, so that his feet come down on the deck
 KNEELS = pose in ("standing-kneels", "standing-tends")
 if CLOAK: POSES["standing"] = {k: dict(upper=(0.20, 0.10, -0.97), fore=(0.04, 0.22, -0.97), lie=80, curl=(20, 24, 14), first=(14, 20, 10), thumb=(4, 10), on=80.0) for k in "rl"}      # under it his arms hang
 from mathutils import Quaternion
@@ -311,7 +333,10 @@ for v in vs:
     if BEFORE: hangs = hangs[:len(low) - 1] + [hangs[-1] - Vector((0, 0, 1.5 * ease(9, 19, abs(hangs[-1].x)) * ease(138, 150, hangs[-1].z))) if w else v.copy()]
 fv, ff = read("Face")
 # The body ends in a ragged edge on the breast, where the head's own model takes over: the two are sewn, cut off under the jaw, and stopped.
-body = mesh("body", (hangs if BEFORE else low) + [Vector(v) for v in fv], fs + [[i + len(low) for i in f] for f in ff])
+# An arm lifted far forward draws the body's side of the seam away from the head's, and a body left open makes a shrivelled coat: the head's side goes with the point it is sewn to.
+sewn = KDTree(len(vs)); [sewn.insert(v, i) for i, v in enumerate(vs)]; sewn.balance(); moved_ = hangs if BEFORE else low
+on_it = [moved_[i].copy() if d < 0.12 else Vector(v) for v, (_, i, d) in ((v, sewn.find(v)) for v in fv)]
+body = mesh("body", moved_ + on_it, fs + [[i + len(low) for i in f] for f in ff])
 for cut_ in (163, 162, 161, 160, 159, 158):                         # a long jaw may come under the cut, and then the neck is no one ring and is not stopped: cut lower, till it is
     b = bmesh.new(); b.from_mesh(body.data)
     bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z > cut_], context="VERTS")
@@ -823,8 +848,25 @@ if arms:
             strip(f"skirt{s}", rows, BLUE, 0.45)
             button(f"hip{s}", Vector((s * 5.5, 14.6, 95.5 + up)), Vector((s * 0.2, 1, 0)), 1.1)
     for s in () if STANDS or pose in ("stooping", "tying") else (1, -1):
+        if LEGS or CUT.get("gown"): continue
         limb(f"thigh{s}", [((s * 8, 4, 57 + up), 9.5, 8.5), ((s * 9.5, -14, 58 + up), 9.2, 8.0), ((s * 11, -30, 57 + up), 8.0, 7.2), ((s * 12, -43, 54.5 + up), 6.8, 6.6), ((s * 12, -48.5, 47 + up), 6.0, 6.0), ((s * 12, -48, 40 + up), 5.4, 5.6)], WHITE)
         limb(f"shin{s}", [((s * 12, -48.2, 42 + up), 5.0, 5.2), ((s * 12, -46, 32 + up), 5.4, 6.0), ((s * 12, -45, 20 + up), 4.4, 4.8), ((s * 12, -45, 6 + up), 3.4, 3.9)], LINEN)
+
+    for k, (knee, ankle, toe) in (LEGS or {}).items():              # seen whole, and no two of them sit alike
+        s = 1 if k == "l" else -1; h_, k_, a_, t_ = (Vector((s * x, y * math.cos(TILT) + (z - 55) * math.sin(TILT), 55 - y * math.sin(TILT) + (z - 55) * math.cos(TILT) + up)) for x, y, z in ((8, 4, 57), knee, ankle, toe)); d, e = (k_ - h_).normalized(), (a_ - k_).normalized(); f = (t_ - a_).normalized()
+        limb(f"thigh{s}", [(h_, 9.5, 8.5), (h_.lerp(k_, 0.36) + Vector((0, 0, 1)), 9.2, 8.0), (h_.lerp(k_, 0.72) + Vector((0, 0, 0.6)), 8.0, 7.2), (k_ - d * 3 + Vector((0, 0, 0.5)), 6.9, 6.7), (k_ + (d - e) * 1.2, 6.5, 6.5), (k_ + e * 5, 6.2, 6.3), (k_ + e * 10, 5.9, 6.0)], BREECHES)
+        limb(f"shin{s}", [(k_ + e * 8, 5.1, 5.3), (k_.lerp(a_, 0.38), 5.5, 6.1), (k_.lerp(a_, 0.70), 4.4, 4.8), (a_, 3.5, 4.0), (a_ + e * 3, 3.4, 3.9)], LINEN)
+        heel = a_ - f * 4.5 + (Vector((0, -math.sin(TILT), -math.cos(TILT))) * 3.6 if toe[2] < 6 else e * 3.4); limb(f"shoe{s}", [(heel - f * 1.6, 1.0, 1.0), (heel - f * 0.8, 3.3, 3.5), (heel + f * 5, 3.9, 4.4), (heel + f * 12, 4.5, 3.4), (heel + f * 19, 4.4, 2.5), (heel + f * 23.5, 2.6, 1.5), (heel + f * 24.2, 0.02, 0.02)], HORN)
+    if CUT.get("gown") and not STANDS:                              # her skirts over her knees and down to the planks, in the folds of much stuff gathered at a waist
+        rows = []; way = [(2, 70, 15, 8), (-6, 68, 18, 11), (-18, 67, 21.5, 13), (-32, 66.5, 24, 14), (-43, 64.5, 25.5, 15), (-50, 59, 26.5, 16), (-53, 50, 27.5, 18), (-54.5, 36, 29, 21), (-56, 20, 31, 24), (-58, 5, 33, 27), (-58.5, 2, 33.5, 27.5)]
+        for i in range(81):
+            q = i / 80 * (len(way) - 1); m = min(int(q), len(way) - 2); q -= m; q = q * q * (3 - 2 * q) * 0.35 + q * 0.65; y, z, w, deep = (way[m][j] * (1 - q) + way[m + 1][j] * q for j in range(4)); n = ease(0.35, 0.60, i / 80); row = []      # `n`: over her lap it falls away downward, and before her shins backward
+            for j in range(97):
+                u = j / 48 - 1; a = u * math.pi * 0.56; fold = (0.5 + 1.9 * (i / 80)) * (math.sin(u * 17 + 2.2 * noise.noise(Vector((u * 2, i * 0.03, 4)))) * 0.6 + 0.7 * noise.noise(Vector((u * 5, i * 0.05, 9)))); gap = -2.6 * math.exp(-(u / 0.20) ** 2) * (1 - 0.5 * n); far = deep * (1 - math.cos(a)) - fold - gap
+                row.append(Vector((math.sin(a) * (w + fold * 0.5), y + far * n, max(z - far * (1 - n), 1.5) + up)))
+            rows.append(row)
+        strip("skirt", rows, BLUE, 0.4)
+        for s in (1, -1): heel = Vector((s * 9, -54, 4 + up)); f = Vector((s * 0.18, -1, -0.10)).normalized(); limb(f"shoe{s}", [(heel - f, 2.6, 2.8), (heel + f * 6, 3.6, 3.2), (heel + f * 12, 3.4, 2.2), (heel + f * 15, 0.02, 0.02)], HORN)
 
 if CUT.get("bullion"):                                              # two epaulettes: strap, crescent, bullion
     lies_on = coat_all

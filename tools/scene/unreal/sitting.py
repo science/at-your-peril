@@ -43,6 +43,7 @@ ROOMS["supper"] = dict(probe=("candle", "lamp"), fov=30, wide=16 / 9)
 ROOMS["surgeon"] = dict(probe=("lantern", "candle"), fov=30, wide=16 / 9)
 ROOMS["council"] = dict(probe=("sky",), fov=30, wide=16 / 9)
 ROOMS["castle"] = dict(probe=("sky", "sun", "fire"), beam=(-20, 17), opening=((-1.62, 5.05, .84), (-.62, 5.05, 2.20)), fov=30, wide=16 / 9)
+ROOMS["stair"] = dict(probe=("sky", "sun"), beam=(-85.5, 7.8), opening=((-1.93, 2.26, 1.23), (-1.93, 2.44, 2.00)), fov=24, wide=16 / 9)        # the slit is in the wall at his right side, and its opening runs along Y
 ROOMS["castlenight"] = dict(probe=("candle", "fire"), fov=30, wide=16 / 9)
 ROOMS["study"] = dict(probe=("candle", "fire", "sky"), fov=30, wide=16 / 9)
 room = ROOMS[os.environ.get("ROOM", "flagship")]
@@ -61,13 +62,15 @@ def here(p):      # from the room's measure to his own, where he stands at nough
     x, y, a = p[0] - room["him"][0], p[1] - room["him"][1], -room.get("turn", 0)
     f, z, b = -(x * math.sin(a) + y * math.cos(a)), p[2] + room["drop"], math.radians(room.get("bend", 0))
     if b: h = room["hip"]; f, z = f * math.cos(b) - (z - h) * math.sin(b), f * math.sin(b) + (z - h) * math.cos(b) + h      # he bends forward at the hips (`bend`): it is the room that is tilted about him, and he stands as he was cut
-    return V(x * math.cos(a) - y * math.sin(a), f, z)
+    x = x * math.cos(a) - y * math.sin(a); l = math.radians(room.get("lean", 0))
+    if l: h = room["hip"]; x, z = x * math.cos(l) - (z - h) * math.sin(l), x * math.sin(l) + (z - h) * math.cos(l) + h      # and over to his left (`lean`)
+    return V(x, f, z)
 
 
 def look(eye, at):
     """Turned to look from here to there, level with the room and not with him."""
-    b = math.radians(room.get("bend", 0)); M = unreal.MathLibrary
-    return M.make_rot_from_xz(at - eye, V(0, -math.sin(b), math.cos(b))) if b else M.find_look_at_rotation(eye, at)
+    b, l = math.radians(room.get("bend", 0)), math.radians(room.get("lean", 0)); M = unreal.MathLibrary
+    return M.make_rot_from_xz(at - eye, V(-math.cos(b) * math.sin(l), -math.sin(b), math.cos(b) * math.cos(l))) if b or l else M.find_look_at_rotation(eye, at)
 
 
 def lamp(kind, at, to, w, h, strength):
@@ -124,7 +127,7 @@ def black(name="M_black", grey=0):
 
 def probed(s):
     """The lights of a probed room about him where he sits in this shot; and for the sun, the wall with the hole in it that it comes in by."""
-    cut = json.load(open(f"{os.environ['COATS']}/{who}-{s['pose']}.json"))["drop"]; room["bend"], room["hip"] = s.get("bend", 0), 55 + cut
+    cut = json.load(open(f"{os.environ['COATS']}/{who}-{s['pose']}.json"))["drop"]; room["bend"], room["lean"], room["hip"] = s.get("bend", 0), s.get("lean", 0), 55 + cut
     room["him"], room["turn"], room["drop"] = [c * 100 for c in s["him"][:2]], s.get("turn", 0), cut + s.get("drop", 0) - room.get("floor", 0)      # sat down, stooping, and on what
     cubes, lights, walls = {k: cube_of(f"{probe_name(s)}.{k}") for k in LIGHTS}, {k: [] for k in LIGHTS}, []
     soft = next((float(q[5:]) for q in s.get("state", "").split(",") if q.startswith("soft:")), .0075)
@@ -136,11 +139,12 @@ def probed(s):
             p.set_actor_scale3d(V(2 * f["roof"][0], 2 * f["roof"][0], .01)); p.static_mesh_component.set_material(0, black()); walls.append((k, p))
     if "sunup" in s.get("state", "").split(","): x, y, z = (c * 500 for c in SUNUP); at = [100 * c for c in s["him"][:2]] + [100 * s["face"]]; lights["sun"].append(lamp("sun", (at[0] - x, at[1] - y, at[2] - z), at, 0, 0, 4.0))
     if "beam" in room and "sun" in LIGHTS:
-        a, h = (math.radians(x) for x in room["beam"]); (x0, y, z0), (x1, _, z1) = ([100 * c for c in p] for p in room["opening"]); m = black()
-        x, z = (x0 + x1) / 2, (z0 + z1) / 2; lights["sun"].append(lamp("sun", (x + 500 * math.sin(a) * math.cos(h), y + 500 * math.cos(a) * math.cos(h), z + 500 * math.sin(h)), (x, y, z), 0, 0, 5.0))
-        for cx, cz, w, t in ((x0 - 300, z, 600, 1400), (x1 + 300, z, 600, 1400), (x, z1 + 350, x1 - x0, 700), (x, z0 - 350, x1 - x0, 700)):
-            p = actors.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Cube"), here((cx, y, cz)), unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(room["turn"])))
-            p.set_actor_scale3d(V(w / 100, .02, t / 100)); p.static_mesh_component.set_material(0, m); walls.append(("sun", p))
+        a, h = (math.radians(x) for x in room["beam"]); (x0, y, z0), (x1, y1, z1) = ([100 * c for c in p] for p in room["opening"]); m = black(); side = x0 == x1
+        x, y, z = (x0 + x1) / 2, (y + y1) / 2, (z0 + z1) / 2; lights["sun"].append(lamp("sun", (x + 500 * math.sin(a) * math.cos(h), y + 500 * math.cos(a) * math.cos(h), z + 500 * math.sin(h)), (x, y, z), 0, 0, 5.0))
+        long = abs(y1 - room["opening"][0][1] * 100) if side else x1 - x0
+        for along, up, w, t in ((-long / 2 - 300, 0, 600, 1400), (long / 2 + 300, 0, 600, 1400), (0, z1 - z + 350, long, 700), (0, z0 - z - 350, long, 700)):
+            p = actors.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Cube"), here((x, y + along, z + up) if side else (x + along, y, z + up)), unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(room["turn"])))
+            p.set_actor_scale3d(V(.02, w / 100, t / 100) if side else V(w / 100, .02, t / 100)); p.static_mesh_component.set_material(0, m); walls.append(("sun", p))
     return lights, walls, cubes, dome(cubes[LIGHTS[0]])
 
 
