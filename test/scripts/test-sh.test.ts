@@ -326,6 +326,49 @@ describe("guard: the type check, then a minute of the tests nearest the change",
   });
 });
 
+// Most faults show in a test of a second or two, and waited half an hour to be told of (docs/review/test-throughput.md, "The quick tests first").
+describe("staged: the quick tests first, and the rest only if they pass", () => {
+  /** The staged run with stand-ins for vitest, the compiler, the times kept and the record of the last whole run: each call's test files, and what was printed. */
+  function staged(red: string) {
+    const dir = mkdtempSync(join(tmpdir(), "staged-")), vitest = join(dir, "vitest"), tsc = join(dir, "tsc"), calls = join(dir, "calls"), whole = join(dir, "whole"), times = join(dir, "times.json");
+    try {
+      const name = (n: number) => JSON.stringify([`:${ALL[n]}`, { duration: n % 2 ? 60_000 : 500 }]);
+      writeFileSync(times, `{"results":[${ALL.map((_, n) => name(n)).join(",")}]}`);
+      writeFileSync(vitest, `#!/usr/bin/env bash\necho "$@" >> "${calls}"\nif [[ " $* " == *" ${red} "* ]]; then echo " FAIL  ${red} > it"; exit 1; fi\necho " Test Files  1 passed (1)"\n`);
+      writeFileSync(tsc, "#!/usr/bin/env bash\nexit 0\n"); chmodSync(vitest, 0o755); chmodSync(tsc, 0o755);
+      const r = sh(["staged"], { env: { VITEST_BIN: vitest, TSC: tsc, KEPT_TIMES: times, LAST_WHOLE: whole, STAGED_ON: "HEAD" } });
+      return { ...r, calls: readFileSync(calls, "utf8").trim().split("\n").map((l) => l.split(" ").filter((w) => w.endsWith(".test.ts"))), whole: existsSync(whole) };
+    } finally { rmSync(dir, { recursive: true }); }
+  }
+  const walk = (d: string): string[] => readdirSync(join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith(".test.ts") ? [`${d}/${e.name}`] : []));
+  const ALL = walk("test").sort();
+
+  it("runs every test between the two, each once, and keeps that the whole was run", () => {
+    const r = staged("none");
+    expect(r.calls).toHaveLength(2);
+    expect(r.calls[0]).toContain(ALL[0]); expect(r.calls[0]).not.toContain(ALL[1]); expect(r.calls[1]).toContain(ALL[1]);
+    expect(r.calls.flat().sort()).toEqual(ALL);
+    expect(r.whole).toBe(true);
+    expect(r.last).toBe("test.sh: PASSED");
+  });
+
+  it("stops at a quick test that fails, naming it as the suite does, and has not run the whole", () => {
+    const r = staged(ALL[0]!);
+    expect(r.calls).toHaveLength(1);
+    expect(r.out).toContain(`FAIL  ${ALL[0]}`);
+    expect(r.out).toContain("The rest were not run");
+    expect(r.whole).toBe(false);
+    expect(r.last).toMatch(/^test\.sh: FAILED/);
+  });
+
+  it("a slow test that fails is found by the second part", () => {
+    const r = staged(ALL[1]!);
+    expect(r.calls).toHaveLength(2);
+    expect(r.whole).toBe(false);
+    expect(r.last).toMatch(/^test\.sh: FAILED/);
+  });
+});
+
 // The smoke set was what a session ran before it landed, beside its own tests (docs/review/smoke-set.md): the files that
 // most often caught another session's breakage in the full suite. Its list is test/smoke.txt; SMOKE_LIST names a
 // stand-in list here, so no real smoke run happens inside the suite.

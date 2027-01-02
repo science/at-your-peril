@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2027-01-01: the two corrections to the gunnery go in (the user, having seen the figures)
+
+- **"yes, put both corrections in".** A ball that skips keeps the more of its speed the flatter it meets the water (`SKIP_LOSES`, `flight.ts`). This takes the place of the six tenths it kept at any angle. And the three brigs' sides at the guns are as the builder's contract for an English brig has them, 8.3, 7.6 and 6.8 inches (`BRIG_TOPSIDE`, `rulings.ts`).
+- **French and English sides are alike:** "I think we should assume that hull strength is comparable between french and english vessels." The frigates and the small craft keep what they had.
+- **What the user saw.** The first mission, a hundred games by five plans: our men down 39 where they were 32, and 12 games lost where 9 were. The sham fight is won as before, and is four minutes shorter. Level 3: straight in costs about half as many men again as the other two plans, where it was twice. The rest is in `docs/review/shot-through-the-side.md`.
+- **Nothing was tuned to win the men back.** Men struck by the weight of the ball is left alone, and how high a ball rises from the water is T320.
+## 2027-01-01: the quick tests are run first on staging (the user)
+
+- **The suite on staging runs its quick tests first, and stops if one fails.** In two days 22 of 65 rounds ended in an ejection, each found when the slowest test was done, and 14 of them show in a test of three seconds or less (`docs/review/test-throughput.md`, "The quick tests first").
+- The user's words: "set up the development protocol so that we run more quick tests earlier, and only run the full tests when we are landing a major release". The second half is not built: it has been put to the user what it would let through.
+
 ## 2027-01-01: how level 3's corvette is best taken (the user, by interview)
 
 - **Guns first, and then board when Mr Ashby says that she is ready.** Running straight in stays possible and dear. In twenty mornings it cost 56 men against 24 (`level-3-the-fight.md`).

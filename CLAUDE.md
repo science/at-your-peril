@@ -648,7 +648,8 @@ landing (5 of 27, measured 2026-12-27); the suite on staging catches the rest, a
 
 **Staging runs the tests a batch can have broken, and not all of them** (`./scripts/test.sh staged`, 2026-12-25): those whose
 imports reach a changed file, and those that read files or start programs; everything, when it cannot tell, and at least once in
-twelve hours. So a test must import what it depends on, or read it by itself; nothing in `src/` is to be found by a path made up
+twelve hours. The quick ones, of three seconds or less, go first, and if one fails the rest are not run
+(`scripts/quick.ts`, 2027-01-01). So a test must import what it depends on, or read it by itself; nothing in `src/` is to be found by a path made up
 at run time.
 
 **Read what the script prints as it comes; do not pipe it through `tail`, `grep` or `head`.** It

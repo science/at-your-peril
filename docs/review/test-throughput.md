@@ -484,3 +484,12 @@ The user asked whether the full suite was run too often, and whether agents wait
   six or 30 minutes, 20 suites and 38 minutes; eight or 45 minutes, 17 and 44; twelve or 90 minutes, 10 and 78. Six or 30 was taken: nearly half the suites for 12 minutes more, which nobody now waits for.
 - **The times the guard chooses by were wrong.** Vitest keeps the last time of each file, and a run of one test of it overwrote the whole file's. So a game of three minutes, once touched by `loop`, passed for one of a second. Such runs keep their times apart now (`cacheDir` in `vitest.config.ts`).
 - **What to watch in `traffic`:** the landings ejected for a fault of their own (4 of 63 that day; 16 of 287 in the week before) and the mends that failed. If they climb, the check or the batch was cut too far. The share waiting for a landing should fall to almost nothing, and testing with it.
+
+### The quick tests first (2027-01-01)
+
+The user asked how often a full run fails by one or two faults and is then made again. Read from coord's `events.log` and the times vitest keeps, for the two days to the evening of 1 January:
+
+- **65 rounds: 43 green (24.6 hours), 22 that ended in an ejection (12.5 hours).** Twelve of the 22 failed by one test file. Landings with no fault in them were sent round again 72 times. From staged to `main` took 52 minutes at the median, and 27 in the week before.
+- **Each fault was told of when the slowest test was done, and most of them show in a quick one.** In 14 of the 22 a file of three seconds or less was among those that failed; of 52 ejections in seven days, in 23. Files of three seconds or less are six in ten of all, and about a fiftieth of the work.
+- **So `staged` runs them first, with the type check, and stops if one fails** (`scripts/quick.ts`). Coord then does as it did: runs the failed files again, and finds the landing by those files alone. Nothing is checked less: each test is run once, in the first part or the second. A file never timed is new, and goes first.
+- **A file known to fail may hide others:** a round stopped so has not run the slow tests, and a second fault in the same batch is found a round later. To be watched, as is the share of rounds that stop in the first part.

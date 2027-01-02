@@ -27,7 +27,8 @@
 #                                waiting, whether there is room for more of them, and what found the faults, in the last day
 #                                (or so many) against the week before (scripts/traffic.ts); --jams, only what has got worse
 #   ./scripts/test.sh unit       unit tests only
-#   ./scripts/test.sh staged     typecheck + the tests that what differs from main can break (coord's runs on staging)
+#   ./scripts/test.sh staged     typecheck + the tests that what differs from main can break (coord's runs on staging):
+#                                the quick ones first, and the rest only if those pass
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
 #   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
@@ -213,7 +214,8 @@ vitest() {
   # As many workers as the gate granted this run (vitest starts every worker it may use at once).
   local workers=()
   if [ -n "${AYP_GATE_WORKERS:-}" ]; then workers=(--maxWorkers="$AYP_GATE_WORKERS"); fi
-  node_modules/.bin/vitest run "${silent[@]}" "${workers[@]}" "$@" 2>&1 | tee "$log" | quiet
+  # VITEST_BIN names a stand-in, for test/scripts/test-sh.test.ts.
+  "${VITEST_BIN:-node_modules/.bin/vitest}" run "${silent[@]}" "${workers[@]}" "$@" 2>&1 | tee "$log" | quiet
   status=${PIPESTATUS[0]}
   set -e
   if [ "$status" -ne 0 ] && only_rpc_timeouts "$log"; then
@@ -374,14 +376,25 @@ case "$mode" in
       echo "Every test: the last whole run that passed is more than twelve hours old, or there is none."
       picked="all"
     fi
+    whole=""
     if [ "$picked" = "all" ]; then
-      together
-      date > "$last"
+      whole=1 picked="$(find test -name '*.test.ts' | sort)"
     else
-      mapfile -t files <<< "$picked"
-      echo "The ${#files[@]} test files that what is staged can break, of $(find test -name '*.test.ts' | wc -l), and the type check"
-      together "${files[@]}"
+      echo "The $(wc -l <<< "$picked") test files that what is staged can break, of $(find test -name '*.test.ts' | wc -l), and the type check"
     fi
+    # The quick ones first (scripts/quick.ts), and no more if one fails: most faults show in a test of a second or two, and
+    # were told of when the slowest was done. Each test is run once, in the one part or the other.
+    parts="$(node scripts/quick.ts <<< "$picked")"
+    mapfile -t first < <(sed '/^--$/,$d' <<< "$parts")
+    mapfile -t rest < <(sed '1,/^--$/d' <<< "$parts")
+    if [ "${#first[@]}" -gt 0 ]; then
+      echo "First the ${#first[@]} quick ones, then the other ${#rest[@]}."
+      if ! together "${first[@]}"; then echo "A quick test failed, or the types. The rest were not run."; exit 1; fi
+      if [ "${#rest[@]}" -gt 0 ]; then vitest "${rest[@]}"; fi
+    else
+      together "${rest[@]}"
+    fi
+    [ -z "$whole" ] || date > "$last"
     ;;
   loop)
     export PART_OF_FILES=1
