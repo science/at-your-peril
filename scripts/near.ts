@@ -27,6 +27,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedFrom, graphOf, readTree } from "./affected.ts";
+import { knownFaults } from "./faults.ts";
 
 /** A test file, how near the change it is (more is nearer; Infinity, changed itself), and its time (s). */
 export interface Near { file: string; near: number; seconds: number }
@@ -89,12 +90,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!(budget > 0)) { console.error("usage: ./scripts/test.sh near [seconds of work] [--strict] [--list]"); process.exit(2); }
   const changed = changedFrom(root, "main"), imports = graphOf(readTree(root), (p) => existsSync(join(root, p)));
   const times = keptTimes(root);
-  const near = nearTests(changed, imports, (f) => times.get(f) ?? UNKNOWN), strict = args.includes("--strict");
+  // One that fails on main already says nothing of this change, unless the change is to the test itself.
+  const known = knownFaults(), all = nearTests(changed, imports, (f) => times.get(f) ?? UNKNOWN), strict = args.includes("--strict");
+  const skipped = all.filter((n) => n.near !== Infinity && known.has(n.file)), near = all.filter((n) => !skipped.includes(n));
   const { run, left, work } = within(near, budget, strict);
   // What to run goes to stdout, for test.sh; what is said, to stderr.
   const code = changed.filter((c) => /^(?:src|test|scripts|tools)\//.test(c));
   console.error(`near: ${code.length} files of code changed against main; ${run.filter((n) => n.near === Infinity).length} of them tests${strict ? "" : ", run whatever they take"}; ${run.filter((n) => n.near !== Infinity).length} test files near it, ${Math.round(work)} s of work${left.length ? `; ${left.length} more that reach the change are left out (${Math.round(left.reduce((n, x) => n + x.seconds, 0))} s), the nearest:` : "; none left out."}`);
+  if (skipped.length) console.error(`near: not run, for they fail on main already (./scripts/test.sh faults): ${skipped.map((n) => n.file).join(", ")}`);
   for (const n of left.slice(0, 8)) console.error(`  ${n.file} (${Math.round(n.seconds)} s)`);
-  if (left.length > 8) console.error(`  and ${left.length - 8} more, for the suite on staging.`);
+  if (left.length > 8) console.error(`  and ${left.length - 8} more, for staging and the whole run.`);
   console.log(run.map((n) => n.file).join("\n"));
 }

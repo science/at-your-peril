@@ -18,6 +18,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { faultsOf, readEvents, type Event } from "./faults.ts";
 import { busy, enough, shares, timeOf, transcripts, type Doing, type InLine, type Note, type Shares } from "./agents.ts";
 
 /** A job at the gate, times in ms. `ran`, `mode` and `status` are null while it runs, if it was stopped, and for a job that is not test.sh's. */
@@ -64,7 +65,7 @@ export function readNotes(text: string): Note[] {
 }
 
 /** What kind of job a label or a mode names: `golden 4` is golden, `check tack.test.ts` a check. */
-const kindOf = (name: string) => (name === "all" || name === "staged" ? "the full suite" : name.match(/^(check|golden|tests|files|slow|heap|bench|profile|sail tables|loop)\b/)?.[1] ?? name.replace(/ \d+$/, ""));
+const kindOf = (name: string) => (name === "all" ? "the full suite" : name === "staged" ? "the staged run" : name === "part" ? "the whole run" : name.match(/^(check|golden|tests|files|slow|heap|bench|profile|sail tables|loop)\b/)?.[1] ?? name.replace(/ \d+$/, ""));
 
 /** Ejected for a fault of its own, and not for coming after another or no longer applying. */
 const own = (t: Timing) => t.result === "ejected" && t.reason !== "follows" && t.reason !== "conflict";
@@ -127,6 +128,15 @@ export function agentLines(now: Shares, before: Shares, allowed: number, load: n
     `- ${enough(now, allowed, load)}`,
   ];
 }
+/** Faults on main: open, opened and closed in the last day against a day's share of the time before, and how the whole runs came out. */
+export function faultTrend(events: readonly Event[], now: number, beforeDays: number): string[] {
+  const { open, opened, closed } = faultsOf(events, now), old = (kind: Event["kind"]) => +(events.filter((e) => e.kind === kind && e.time <= now - DAY && e.time > now - (beforeDays + 1) * DAY).length / beforeDays).toFixed(1);
+  const runs = events.filter((e): e is Extract<Event, { kind: "run" }> => e.kind === "run" && e.time > now - DAY);
+  return [
+    `- open: ${open.length}; opened in the last day: ${opened}, closed: ${closed}   (before: ${old("fault")} and ${old("mended")} a day)`,
+    `- whole runs in the last day: ${runs.length}, ${runs.filter((r) => r.ok).length} of them green${runs.length ? `, ${say(spread(runs.map((r) => r.time - r.began)).median)} at the median` : ""}`,
+  ];
+}
 /** Agents held up: a line for each cause. */
 export function agentJams(s: Shares): string[] {
   if (s.work < 2 * 60 * MIN) return [];
@@ -185,6 +195,8 @@ function report(now: Period, before: Period, days: number, beforeDays: number, a
   const f = faults(now.runs);
   for (const x of f) line(`- ${x.mode}: red ${x.red} of ${x.runs} times, for ${say(x.ran)} of running${x.files.length ? `: ${x.files.slice(0, 4).map(([n, k]) => (k > 1 ? `${n} (${k})` : n)).join(", ")}${x.files.length > 4 ? `, and ${x.files.length - 4} more` : ""}` : ""}`);
   if (!f.length) line("- No run was red.");
+  line(); line("Faults that reached main (./scripts/test.sh faults names them):");
+  for (const l of faultTrend(readEvents(), Date.now(), beforeDays)) line(l);
   line(); line("Held up, or got worse:");
   const j = [...agents.jams, ...jams(now, before)];
   for (const x of j) line(`- ${x}`);

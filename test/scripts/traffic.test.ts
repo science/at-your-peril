@@ -1,6 +1,6 @@
 /** Where the time goes (scripts/traffic.ts): what coord, the gate and test.sh record, read into one report. */
 import { describe, expect, it } from "vitest";
-import { agentJams, agentLines, faults, jams, landings, readNotes, readRuns, waits, type Run, type Timing } from "../../scripts/traffic.ts";
+import { agentJams, agentLines, faults, faultTrend, jams, landings, readNotes, readRuns, waits, type Run, type Timing } from "../../scripts/traffic.ts";
 
 const MIN = 60_000, HOUR = 60 * MIN;
 const run = (o: Partial<Run>): Run => ({ id: "r", at: 0, tree: "a", label: "check x.test.ts", mode: "check", waited: 0, ran: 10_000, lane: "quick", behind: [], status: 0, failed: [], over: "", ...o });
@@ -99,5 +99,17 @@ describe("what finds the faults", () => {
   it("counts the red runs of each kind and the files they named, and leaves out the loop, whose red is meant", () => {
     const f = faults([run({ mode: "loop", status: 1, failed: ["test/a.test.ts"] }), run({ mode: "guard", status: 1, failed: ["types"] }), run({ mode: "guard" }), run({ mode: "staged", status: 1, failed: ["test/b.test.ts", "test/c.test.ts"] })]);
     expect(f).toEqual([{ mode: "guard", runs: 2, red: 1, ran: 20_000, files: [["types", 1]] }, { mode: "staged", runs: 1, red: 1, ran: 10_000, files: [["test/b.test.ts", 1], ["test/c.test.ts", 1]] }]);
+  });
+});
+
+describe("the faults that reached main", () => {
+  it("are told as open, and as opened and closed in the last day against a day of the time before, with how the whole runs came out", () => {
+    const now = 100 * 24 * HOUR, day = 24 * HOUR, found = (file: string, time: number) => ({ kind: "fault" as const, file, tests: [], commit: "c", time });
+    const lines = faultTrend([
+      found("a", now - 3 * day), { kind: "mended", file: "a", commit: "c", time: now - 2 * day }, found("b", now - 2 * day), found("c", now - HOUR),
+      { kind: "run", commit: "c", began: now - 2 * HOUR, time: now - HOUR, ok: false, failing: ["c"], log: "" },
+    ], now, 4).join("\n");
+    expect(lines).toContain("open: 2; opened in the last day: 1, closed: 0   (before: 0.5 and 0.3 a day)");
+    expect(lines).toContain("whole runs in the last day: 1, 0 of them green, 60 min at the median");
   });
 });

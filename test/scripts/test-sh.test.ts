@@ -326,45 +326,57 @@ describe("guard: the type check, then a minute of the tests nearest the change",
   });
 });
 
-// Most faults show in a test of a second or two, and waited half an hour to be told of (docs/review/test-throughput.md, "The quick tests first").
-describe("staged: the quick tests first, and the rest only if they pass", () => {
-  /** The staged run with stand-ins for vitest, the compiler, the times kept and the record of the last whole run: each call's test files, and what was printed. */
-  function staged(red: string) {
-    const dir = mkdtempSync(join(tmpdir(), "staged-")), vitest = join(dir, "vitest"), tsc = join(dir, "tsc"), calls = join(dir, "calls"), whole = join(dir, "whole"), times = join(dir, "times.json");
+// What moves main (docs/review/test-throughput.md): most faults show in a test of a second or two, and waited half an hour to be told of.
+describe("staged: the quick tests first, then the slower ones near the change, while they fit", () => {
+  const walk = (d: string): string[] => readdirSync(join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith(".test.ts") ? [`${d}/${e.name}`] : []));
+  const ALL = walk("test").sort(), QUICK = ALL.filter((_, n) => n % 2 === 0), SLOW = ALL.filter((_, n) => n % 2 === 1);
+  /**
+   * The staged run with stand-ins for vitest, the compiler, the times kept (each other file a minute long), what is written down of
+   * main, and the asking of main, where `mains` fail too: each call's test files, and what was printed.
+   */
+  function staged(red: string[], mains: string[] = []) {
+    const dir = mkdtempSync(join(tmpdir(), "staged-")), file = (name: string, text: string) => { writeFileSync(join(dir, name), text); chmodSync(join(dir, name), 0o755); return join(dir, name); };
     try {
-      const name = (n: number) => JSON.stringify([`:${ALL[n]}`, { duration: n % 2 ? 60_000 : 500 }]);
-      writeFileSync(times, `{"results":[${ALL.map((_, n) => name(n)).join(",")}]}`);
-      writeFileSync(vitest, `#!/usr/bin/env bash\necho "$@" >> "${calls}"\nif [[ " $* " == *" ${red} "* ]]; then echo " FAIL  ${red} > it"; exit 1; fi\necho " Test Files  1 passed (1)"\n`);
-      writeFileSync(tsc, "#!/usr/bin/env bash\nexit 0\n"); chmodSync(vitest, 0o755); chmodSync(tsc, 0o755);
-      const r = sh(["staged"], { env: { VITEST_BIN: vitest, TSC: tsc, KEPT_TIMES: times, LAST_WHOLE: whole, STAGED_ON: "HEAD" } });
-      return { ...r, calls: readFileSync(calls, "utf8").trim().split("\n").map((l) => l.split(" ").filter((w) => w.endsWith(".test.ts"))), whole: existsSync(whole) };
+      const times = file("times.json", JSON.stringify({ results: ALL.map((f) => [`:${f}`, { duration: SLOW.includes(f) ? 60_000 : 500 }]) }));
+      const vitest = file("vitest", `#!/usr/bin/env bash\necho "$@" >> "${join(dir, "calls")}"\nbad=0\nfor f in ${red.join(" ")}; do if [[ " $* " == *" $f "* ]]; then echo " FAIL  $f > it"; bad=1; fi; done\necho " Test Files  1 passed (1)"\nexit $bad\n`);
+      const on = file("on-main", `#!/usr/bin/env bash\nfor f in "$@"; do if [[ " ${mains.join(" ")} " == *" $f "* ]]; then echo "$f"; fi; done\n`);
+      const r = sh(["staged"], { env: { VITEST_BIN: vitest, TSC: file("tsc", "#!/usr/bin/env bash\nexit 0\n"), KEPT_TIMES: times, WHOLE_DIR: dir, ON_MAIN: on, STAGED_ON: "HEAD", STAGED_SECONDS: "300" } });
+      return { ...r, calls: readFileSync(join(dir, "calls"), "utf8").trim().split("\n").map((l) => l.split(" ").filter((w) => w.endsWith(".test.ts"))) };
     } finally { rmSync(dir, { recursive: true }); }
   }
-  const walk = (d: string): string[] => readdirSync(join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith(".test.ts") ? [`${d}/${e.name}`] : []));
-  const ALL = walk("test").sort();
+  /** What coord would read as having failed. */
+  const failed = (out: string) => [...out.matchAll(new RegExp((JSON.parse(readFileSync(join(ROOT, ".coord.json"), "utf8")) as { failPattern: string }).failPattern, "gm"))].map((m) => m[1]);
 
-  it("runs every test between the two, each once, and keeps that the whole was run", () => {
-    const r = staged("none");
+  it("runs every quick test, and then slower ones for as long as the budget says; the rest it leaves, and says so", () => {
+    const r = staged([]);
     expect(r.calls).toHaveLength(2);
-    expect(r.calls[0]).toContain(ALL[0]); expect(r.calls[0]).not.toContain(ALL[1]); expect(r.calls[1]).toContain(ALL[1]);
-    expect(r.calls.flat().sort()).toEqual(ALL);
-    expect(r.whole).toBe(true);
+    expect([...r.calls[0]!].sort()).toEqual(QUICK);
+    expect(r.calls[1]!.length).toBeGreaterThanOrEqual(5);
+    expect(r.calls[1]!.length).toBeLessThan(SLOW.length);
+    expect(r.calls[1]!.every((f) => SLOW.includes(f))).toBe(true);
+    expect(r.err).toContain("Left to the whole run");
     expect(r.last).toBe("test.sh: PASSED");
   });
 
-  it("stops at a quick test that fails, naming it as the suite does, and has not run the whole", () => {
-    const r = staged(ALL[0]!);
+  it("stops at a quick test that fails, naming it as coord reads it", () => {
+    const r = staged([QUICK[0]!]);
     expect(r.calls).toHaveLength(1);
-    expect(r.out).toContain(`FAIL  ${ALL[0]}`);
-    expect(r.out).toContain("The rest were not run");
-    expect(r.whole).toBe(false);
+    expect(failed(r.out)).toEqual([QUICK[0]]);
+    expect(r.out).toContain("were not run");
     expect(r.last).toMatch(/^test\.sh: FAILED/);
   });
 
-  it("a slow test that fails is found by the second part", () => {
-    const r = staged(ALL[1]!);
+  it("what fails on main too is main's: it is not named to coord, and the run goes on", () => {
+    const r = staged([QUICK[0]!], [QUICK[0]!]);
     expect(r.calls).toHaveLength(2);
-    expect(r.whole).toBe(false);
+    expect(failed(r.out)).toEqual([]);
+    expect(r.out).toContain(`MAIN'S FAULT, not this batch's: ${QUICK[0]}`);
+    expect(r.last).toBe("test.sh: PASSED");
+  });
+
+  it("of two that fail, only the batch's own is named to coord", () => {
+    const r = staged([QUICK[0]!, QUICK[1]!], [QUICK[0]!]);
+    expect(failed(r.out)).toEqual([QUICK[1]]);
     expect(r.last).toMatch(/^test\.sh: FAILED/);
   });
 });

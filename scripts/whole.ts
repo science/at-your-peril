@@ -91,7 +91,7 @@ async function failing(commit: string, files: readonly string[], why: string): P
 async function look(): Promise<void> {
   const main = git("rev-parse", "main"), files = toLookAt(main);
   if (!files.length) return;
-  const red = await failing(main, files, "the open faults, looked at again");
+  const red = await failing(main, files, "the open faults");
   write({ kind: "look", commit: main, time: Date.now() });
   for (const file of files) if (!red.has(file)) write({ kind: "mended", file, commit: main, time: Date.now() });
 }
@@ -119,15 +119,15 @@ async function everyTest(): Promise<void> {
   const commit = git("rev-parse", "main"), began = Date.now(), log = join(dir, "logs", `${new Date(began).toISOString().slice(0, 16).replace(":", "")}-${commit.slice(0, 9)}.log`);
   const tree = treeAt(".tests-whole", commit), times = keptTimes(tree), files = git("-C", tree, "ls-files", "test").split("\n").filter((f) => f.endsWith(".test.ts"));
   const red = new Map<string, string[]>(), seconds = (f: string) => times.get(f) ?? UNKNOWN;
-  let bad = (await ask(tree, "the whole run: the types", ["--mb", "768", "--cores", "1"], ["typecheck"], log)).status !== 0;
+  let bad = (await ask(tree, "the whole run", ["--mb", "768", "--cores", "1"], ["typecheck"], log)).status !== 0;
   const all = parts(files, seconds, PART);
   for (const [i, part] of all.entries()) {
     writeFileSync(note, JSON.stringify({ ...JSON.parse(readFileSync(note, "utf8")) as object, commit, part: i + 1, of: all.length }));
-    const r = await ask(tree, `the whole run, ${i + 1} of ${all.length}`, [...WORKERS, "2-4"], ["part", ...part], log), its = failuresIn(r.text);
+    const r = await ask(tree, `the whole run ${i + 1}`, [...WORKERS, "2-4"], ["part", ...part], log), its = failuresIn(r.text);
     for (const [f, tests] of its) red.set(f, tests);
     if (r.status !== 0 && !its.size) bad = true;
   }
-  const again = red.size ? await failing(commit, [...red.keys()], "what failed in the whole run, again") : red;
+  const again = red.size ? await failing(commit, [...red.keys()], "what failed in the whole run") : red;
   for (const file of red.keys()) if (!again.has(file)) write({ kind: "flake", file, commit, time: Date.now() });
   // What was open and has passed is mended; a fault already open stays as it was.
   for (const f of openNow()) if (!again.has(f.file)) write({ kind: "mended", file: f.file, commit, time: Date.now() });
@@ -168,6 +168,7 @@ function stop(): string {
 
 /** Of test files that failed on staging, those that fail on main too. */
 function onMain(files: string[]): string[] {
+  if (process.env.AYP_WHOLE === "off") return [];
   const main = git("merge-base", "main", "HEAD"), tree = treeAt(".tests-main", main);
   const r = spawnSync("scripts/test.sh", ["--gated", "files", ...files], { cwd: tree, encoding: "utf8", maxBuffer: 1 << 28 }), red = failuresIn(r.stdout);
   mkdirSync(dir, { recursive: true });

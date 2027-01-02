@@ -27,8 +27,17 @@
 #                                waiting, whether there is room for more of them, and what found the faults, in the last day
 #                                (or so many) against the week before (scripts/traffic.ts); --jams, only what has got worse
 #   ./scripts/test.sh unit       unit tests only
-#   ./scripts/test.sh staged     typecheck + the tests that what differs from main can break (coord's runs on staging):
-#                                the quick ones first, and the rest only if those pass
+#   ./scripts/test.sh staged     what moves main (coord's runs on staging): the type check and, of the tests that what differs
+#                                from main can break, the quick ones; then, if those pass, the slower ones nearest the
+#                                change, 900 s of work (scripts/quick.ts; STAGED_SECONDS=N). What fails on main too is main's
+#                                fault: it is written down, and held against no landing
+#   ./scripts/test.sh whole [--due | --status | --wait | --stop]
+#                                every test, in the background, at main, behind everything else (scripts/whole.ts). The guard
+#                                of a landing starts it when it is due: twelve hours or forty landings after the last
+#   ./scripts/test.sh faults     the faults the whole run found that stand on main, whose they are, and who mends
+#                                (scripts/faults.ts)
+#   ./scripts/test.sh release [commit]
+#                                whether main, or a commit of it, may be given out: yes or no, and why. It changes nothing
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
 #   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
@@ -124,7 +133,9 @@ gate_needs() {
     if [ $# -eq 0 ]; then echo ""; elif [ $# -eq 1 ]; then echo " $first"; else echo " $first and $(( $# - 1 )) more"; fi
   }
   case "$mode" in
-    all | staged) printf '%s\n' --first --mb 1024 --cores 1 --workers "$least-$most" --mb-each "$each" --label "the full suite" ;;
+    all | staged)
+      local what="the full suite"; [ "$mode" = "all" ] || what="the staged run"
+      printf '%s\n' --first --mb 1024 --cores 1 --workers "$least-$most" --mb-each "$each" --label "$what" ;;
     heap)
       if [ $# -le 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each "$each" --label "the full suite, its heap measured"
       else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "heap$(rest "${@:2}")"; fi ;;
@@ -145,7 +156,8 @@ gate_needs() {
       [ "${DECK_GPU:-}" = "1" ] && each=1536 || each=2304
       printf '%s\n' --mb $(( each * ${DECK_WORKERS:-1} )) --cores $(( 3 * ${DECK_WORKERS:-1} )) --label "the deck's browser test" ;;
     site) printf '%s\n' --mb 2304 --cores 3 --label "the public site's browser test" ;;
-    traffic) ;; # reads a few small files
+    traffic | faults | release) ;; # reads a few small files
+    whole) ;; # starts a job of its own, which asks the gate for each part of it
     escorts) ;; # asked for nothing here: the tool shares its games among workers and asks the gate itself (T173 part 4)
     golden | bench | profile | keeper | ways | stages | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
     counts) printf '%s\n' --mb 384 --cores 1 --label "counts" ;;
@@ -288,6 +300,30 @@ together() {
   return "$typed"
 }
 
+# A part of the staged run, its output held back until it is judged. Main may have a fault that no run has found yet; the first
+# batch to run that test would fail by it, and coord would eject a landing that had no part in it. So what fails is run on main
+# too, and what fails there is main's: written down as a fault, and not called FAIL here, which is the word coord reads. ON_MAIN
+# names a stand-in, for test/scripts/test-sh.test.ts.
+judged() {
+  local out status=0 red mains=() left f
+  out="$(mktemp)"
+  "$@" > "$out" 2>&1 || status=$?
+  mapfile -t red < <(failures < "$out")
+  if [ "$status" -ne 0 ] && [ "${#red[@]}" -gt 0 ] && [ "${#red[@]}" -le 20 ]; then
+    mapfile -t mains < <(${ON_MAIN:-node scripts/whole.ts --on-main} "${red[@]}" | grep . || true)
+    for f in "${mains[@]}"; do sed -i "s#^ *FAIL  *$f#MAIN'S FAULT, not this batch's: $f#" "$out"; done
+    left="$(failures < "$out" | tr '\n' ' ')"
+    if [ "${#mains[@]}" -gt 0 ]; then
+      if [[ " $failed_files " == *" types "* ]]; then left+="types"; fi
+      failed_files="${left% }"
+      [ -n "$failed_files" ] || { status=0; echo "What failed, above, fails on main too (./scripts/test.sh faults): it is held against no landing." >> "$out"; }
+    fi
+  fi
+  cat "$out"
+  rm -f "$out"
+  return "$status"
+}
+
 # The smoke list's test files, one per line: each entry a path or a glob, anything after a "#" a comment. An entry
 # that matches no file fails the list, named on stderr, so a stale list is mended rather than run short.
 smoke_files() {
@@ -345,7 +381,7 @@ run_id="${AYP_GATE_RUN:-}" began_at="$(date +%s%3N)" kind_of_run="$mode"
 unset AYP_GATE_RUN # a run inside this one is not counted apart
 [[ "$mode" != */* ]] || kind_of_run="tests" # files or a folder named
 case "$mode" in
-  golden | bench | profile | keeper | ways | stages | slow | counts | escorts | heap | traffic) trap 'ended "$(came_to "$?")"' EXIT ;;
+  golden | bench | profile | keeper | ways | stages | slow | counts | escorts | heap | traffic | whole | faults | release) trap 'ended "$(came_to "$?")"' EXIT ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -367,35 +403,30 @@ case "$mode" in
     together
     ;;
   staged)
-    # The suite on staging: the tests that what is staged can break (scripts/affected.ts), and every test when it cannot
-    # tell, when nothing differs from main, or when the last whole run that passed is more than twelve hours old.
-    last="${LAST_WHOLE:-$(git rev-parse --path-format=absolute --git-common-dir)/ayp-last-whole-suite}"
-    picked="$(node scripts/affected.ts "${STAGED_ON:-main}")" || picked="all"
-    if [ -z "$picked" ]; then picked="all"; fi
-    if [ "$picked" != "all" ] && [ -z "$(find "$last" -mmin -720 2> /dev/null)" ]; then
-      echo "Every test: the last whole run that passed is more than twelve hours old, or there is none."
-      picked="all"
-    fi
-    whole=""
-    if [ "$picked" = "all" ]; then
-      whole=1 picked="$(find test -name '*.test.ts' | sort)"
-    else
-      echo "The $(wc -l <<< "$picked") test files that what is staged can break, of $(find test -name '*.test.ts' | wc -l), and the type check"
-    fi
-    # The quick ones first (scripts/quick.ts), and no more if one fails: most faults show in a test of a second or two, and
-    # were told of when the slowest was done. Each test is run once, in the one part or the other.
-    parts="$(node scripts/quick.ts <<< "$picked")"
+    # Of the tests that what is staged can break (scripts/affected.ts; all of them, when it cannot tell), the quick ones with the
+    # type check, and then the slower ones nearest the change (scripts/quick.ts). The whole run finds what these let through.
+    on="${STAGED_ON:-main}"
+    picked="$(node scripts/affected.ts "$on")" || picked="all"
+    if [ -z "$picked" ] || [ "$picked" = "all" ]; then picked="$(find test -name '*.test.ts' | sort)"; fi
+    echo "$(wc -l <<< "$picked") test files can be broken by what is staged, of $(find test -name '*.test.ts' | wc -l)."
+    parts="$(node scripts/quick.ts "$on" <<< "$picked")"
     mapfile -t first < <(sed '/^--$/,$d' <<< "$parts")
     mapfile -t rest < <(sed '1,/^--$/d' <<< "$parts")
     if [ "${#first[@]}" -gt 0 ]; then
-      echo "First the ${#first[@]} quick ones, then the other ${#rest[@]}."
-      if ! together "${first[@]}"; then echo "A quick test failed, or the types. The rest were not run."; exit 1; fi
-      if [ "${#rest[@]}" -gt 0 ]; then vitest "${rest[@]}"; fi
+      judged together "${first[@]}" || { status=$?; echo "A quick test failed, or the types. The slower ones were not run."; exit "$status"; }
+      if [ "${#rest[@]}" -gt 0 ]; then judged vitest "${rest[@]}"; fi
+    elif [ "${#rest[@]}" -gt 0 ]; then
+      judged together "${rest[@]}"
     else
-      together "${rest[@]}"
+      typecheck || { failed_files=types; exit 1; }
     fi
-    [ -z "$whole" ] || date > "$last"
     ;;
+  part) # of the whole run: scripts/whole.ts
+    vitest "${@:2}"
+    ;;
+  whole) node scripts/whole.ts "${@:2}" ;;
+  faults) node scripts/faults.ts faults "${@:2}" ;;
+  release) node scripts/faults.ts release "${@:2}" ;;
   loop)
     export PART_OF_FILES=1
     named="$(node scripts/loop.ts)" || exit 2
@@ -460,6 +491,8 @@ case "$mode" in
     fi
     # Once in twelve hours at most, and only if something has got worse: where work is held up.
     [ "$mode" != "guard" ] || [ -z "$run_id" ] || node scripts/traffic.ts --jams --seldom 2> /dev/null || true
+    # The faults that stand on main, and the whole run started if it is due: nobody need remember it.
+    [ "$mode" != "guard" ] || [ -z "$run_id" ] || { node scripts/faults.ts faults --brief; node scripts/whole.ts --if-due; } || true
     ;;
   traffic) node scripts/traffic.ts "${@:2}" ;;
   unit)

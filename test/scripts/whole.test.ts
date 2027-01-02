@@ -42,6 +42,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "whole-"));
   git("init", "-q", "-b", "main");
   mkdirSync(join(dir, "scripts")); mkdirSync(join(dir, "test"));
+  // whole.ts and all that it imports.
   for (const f of ["whole.ts", "faults.ts", "near.ts", "affected.ts"]) copyFileSync(join(ROOT, "scripts", f), join(dir, "scripts", f));
   writeFileSync(join(dir, "scripts/test.sh"), TEST_SH); writeFileSync(join(dir, "scripts/gate.sh"), GATE_SH);
   chmodSync(join(dir, "scripts/test.sh"), 0o755); chmodSync(join(dir, "scripts/gate.sh"), 0o755);
