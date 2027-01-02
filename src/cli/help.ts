@@ -3078,6 +3078,29 @@ export function findTopic(query: string): HelpTopic | null {
   return HELP_TOPICS.find((t) => t.id === q) ?? HELP_TOPICS.find((t) => names(t).includes(q)) ?? HELP_TOPICS.find((t) => names(t).some((n) => n.startsWith(q))) ?? null;
 }
 
+/** The things a line may be about, each with the topic that has the words for it. */
+const SPOKEN_OF: readonly (readonly [RegExp, string])[] = [
+  [/\b(?:cutter|jolly boat|launch|boats?)\b(?<!\bmark boat)/, "boats"],
+  [/\b(?:anchors?|kedge|bower|the cable|moor)\b/, "anchor"],
+  [/\b(?:fire|firing|broadsides?|aim|shoot)\b/, "firing"],
+  [/\b(?:guns?|cannons?|carronades?|load|reload|grape|canister)\b/, "gunnery"],
+  [/\b(?:bow|stern|chase)(?: |-)(?:chasers|guns)\b|\bchasers\b/, "chasers"],
+  [/\b(?:sails?|topsails?|topgallants?|courses|royals?|jibs?|staysails?|spanker|canvas|reefs?)\b/, "sails"],
+  [/\b(?:sweeps?|oars|row)\b/, "sweeps"],
+  [/\b(?:signals?|flags|pendant)\b/, "signals"],
+  [/\b(?:colou?rs|ensign|flag)\b/, "colours"],
+  [/\b(?:tow|hawser)\b/, "towing"],
+  [/\b(?:leadsman|soundings?|fathoms)\b/, "lead"],
+  [/\b(?:steer|heading|helm|tack|wear)\b/, "orders"],
+];
+/** The one topic that a line not understood is plainly about; null when it speaks of none of them, or of two. Laying and firing a gun is one thing. */
+export function topicSpokenOf(line: string): string | null {
+  const said = line.toLowerCase(), all = new Set(SPOKEN_OF.filter(([re]) => re.test(said)).map(([, id]) => id));
+  if (all.has("firing") || all.has("chasers")) all.delete("gunnery");
+  if (all.has("chasers")) all.delete("firing");
+  return all.size === 1 ? [...all][0]! : null;
+}
+
 /** Topics in a list, each with what it is about. */
 export const topicsIn = (topics: readonly HelpTopic[]): string => topics.map((t) => `  ${t.id.padEnd(10)} ${t.summary}`).join("\n");
 const topicList = () => topicsIn(HELP_TOPICS);

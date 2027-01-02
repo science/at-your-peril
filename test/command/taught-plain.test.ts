@@ -159,10 +159,13 @@ describe("read with nobody to ask, of the lines that Jev was unsure of", () => {
 
 describe("to be told of the marks is an order of its own, and no aside to the officer", () => {
   const marks = { classify: () => { const a = answer("wait_for_angle"); return Promise.resolve(a); } } satisfies Classifier;
-  it.each(["weigh anchor, then give me a shout as the two marks line up", "get the hook up, then sing out as the marks come in line"])("%s", async (line) => {
+  it.each(["weigh anchor, then give me a shout as the two marks line up"])("%s", async (line) => {
     // Nobody to ask: he does not understand, and never does the half of it in silence.
     expect(interpretOffline(line, SEA).unresolved).toBe(true);
     expect((await interpret(line, SEA, { jev: marks })).reply).toMatchObject({ kind: "directive", directive: { intent: { kind: "anchor", what: "weigh" }, then: { intent: { kind: "measure", what: "wait" } } } });
+  });
+  it("and is read with nobody to ask, where it is said as the lexicon says it (2027-01-01)", () => {
+    expect(interpretOffline("get the hook up, then sing out as the marks come in line", SEA).reply).toMatchObject({ kind: "directive", directive: { intent: { kind: "anchor", what: "weigh" }, then: { intent: { kind: "measure", what: "wait" } } } });
   });
   it("a word to the officer about the order itself is still let go", () => {
     expect(interpretOffline("weigh anchor, and give me a shout when it's done", SEA).reply).toMatchObject({ kind: "directive", directive: { intent: { kind: "anchor", what: "weigh" } } });

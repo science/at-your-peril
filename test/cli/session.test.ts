@@ -325,6 +325,17 @@ describe("orders the offline parser cannot place", () => {
     expect(await submit(s, "make sail topsails while you steer 330")).toEqual(["Officer of the watch: I don't understand, sir. (help lists the orders)"]);
   });
 
+  // The page of help that holds the words for the thing he spoke of (2027-01-01): a player with no key has no other way to find them.
+  it.each([
+    ["do something clever with the cutter", "help boats"], ["the anchor wants looking at somehow", "help anchor"], ["make the guns nicer", "help gunnery"],
+    ["let the topsails do as they like", "help sails"], ["wobble the sweeps", "help sweeps"], ["hoy flags somehow", "help signals"],
+  ])("names the page of help that has the words: %s", async (line, page) => {
+    expect((await submit(session(), line)).join(" ")).toMatch(new RegExp(`I don't understand, sir\\. \\(${page} has the words for it; help lists everything\\.\\)`));
+  });
+  it("names none when the line speaks of two things, or of none", async () => {
+    for (const line of ["the cutter and the anchor, somehow", "flibber it"]) expect((await submit(session(), line)).join(" ")).toMatch(/\(help lists the orders\)/);
+  });
+
   it("lines the offline parser understands never call the model", async () => {
     const s = createSession(frigateAtSea(), { providers: { model: { interpret: async () => { throw new Error("called"); } } } });
     expect(await submit(s, "steer 200")).toEqual(["Master: Aye aye, sir."]);

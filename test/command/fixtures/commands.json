@@ -723,7 +723,8 @@
         "proceed 1 mile",
         "proceed another mile",
         "keep going for a mile",
-        "let her run on for a mile"
+        "let her run on for a mile",
+        "let her go on as she is for another mile"
       ],
       "jev": [
         "no change for another mile",
@@ -811,7 +812,8 @@
         "carry on for ten minutes",
         "keep going for 10 minutes",
         "stand on for ten minutes more",
-        "keep on as we are for ten minutes"
+        "keep on as we are for ten minutes",
+        "keep her like this for the next ten minutes"
       ],
       "jev": [
         "as we are for the next ten minutes"
@@ -1143,7 +1145,8 @@
         "full and by on the larboard tack",
         "close-hauled on the larboard tack",
         "full and by, port tack",
-        "haul your wind on the larboard tack"
+        "haul your wind on the larboard tack",
+        "lay her on the wind, larboard tack"
       ],
       "jev": [
         "larboard tack, close-hauled",
@@ -1568,7 +1571,8 @@
         "hand all sail",
         "take the sail off her",
         "have the sail off her",
-        "furl all sail"
+        "furl all sail",
+        "strip all the sail off her"
       ],
       "jev": [
         "furl everything",
@@ -1993,7 +1997,8 @@
         "round No. 3",
         "round the leeward mark",
         "round number three",
-        "round buoy 3"
+        "round buoy 3",
+        "bring her round No. 3"
       ],
       "jev": [
         "go round the leeward mark",
@@ -2782,7 +2787,8 @@
       },
       "lexicon": [
         "close her to half musket shot",
-        "close the hoy to half musket shot"
+        "close the hoy to half musket shot",
+        "take us within half musket shot of the hoy"
       ],
       "jev": [
         "get within half musket shot of the hoy"
@@ -3004,7 +3010,8 @@
         "cut off the hoy",
         "head off the hoy",
         "steer to intercept the hoy",
-        "shape a course to intercept the hoy"
+        "shape a course to intercept the hoy",
+        "head the hoy off"
       ],
       "jev": [
         "lay a course to meet the hoy where she's heading",
@@ -3032,7 +3039,8 @@
         "gain the weather gauge of the hoy",
         "get to windward of the hoy",
         "gain the wind of the hoy",
-        "work to windward of the hoy"
+        "work to windward of the hoy",
+        "get us up to windward of the hoy and keep us there"
       ],
       "jev": [
         "work up to windward of the hoy and stay there",
@@ -3259,7 +3267,8 @@
         "keep the hoy on our beam",
         "keep the hoy abeam",
         "hold the hoy on our beam",
-        "keep abeam of the hoy"
+        "keep abeam of the hoy",
+        "I want the hoy on our beam"
       ],
       "jev": [
         "keep the hoy where our broadside bears, on the beam",
@@ -3425,7 +3434,8 @@
         "who has the deck?",
         "do I have the helm?",
         "have you the ship?",
-        "who has the helm and the sails?"
+        "who has the helm and the sails?",
+        "who is steering her?"
       ],
       "jev": [
         "is the helm mine or yours?",
@@ -3461,7 +3471,8 @@
         "what is your plan?",
         "state your intentions",
         "why are we steering north-north-west?",
-        "why this course?"
+        "why this course?",
+        "tell me what you intend to do"
       ],
       "jev": [
         "what will you do next, master?",
@@ -4101,7 +4112,8 @@
         "has the anchor bitten?",
         "where is the anchor?",
         "is the anchor up yet?",
-        "how long till the anchor is up?"
+        "how long till the anchor is up?",
+        "is the anchor dragging?"
       ],
       "jev": [
         "is the anchor doing its job?"
@@ -4426,7 +4438,8 @@
         "take her out to sea",
         "claw off the land",
         "head out to sea",
-        "put to sea"
+        "put to sea",
+        "get us out of the bay"
       ],
       "jev": [
         "I want some sea room between us and that coast",
@@ -4456,7 +4469,8 @@
         "can the boat get through the surf?",
         "can we land in this surf?",
         "is it too rough to land?",
-        "how is the beach?"
+        "how is the beach?",
+        "how high are the breakers?"
       ],
       "jev": [
         "would you take a boat in through that?",
@@ -4593,7 +4607,8 @@
         "beat to quarters, quietly",
         "clear for action quietly",
         "beat to quarters without the drum",
-        "quietly beat to quarters"
+        "quietly beat to quarters",
+        "send the hands to quarters without any noise"
       ],
       "jev": [
         "send the men to their quarters, but no drumming",
@@ -5032,7 +5047,8 @@
         }
       },
       "lexicon": [
-        "double shot the starboard guns"
+        "double shot the starboard guns",
+        "starboard guns, double shot to each gun"
       ],
       "jev": [
         "starboard guns, two shot apiece"
@@ -5057,7 +5073,8 @@
         "load all guns with fresh powder",
         "draw the charges and reload",
         "draw and reload",
-        "draw the stale charges and load fresh"
+        "draw the stale charges and load fresh",
+        "renew the charges"
       ],
       "jev": [
         "the powder in the guns is damp, reload them",
@@ -5085,7 +5102,8 @@
         "free fire",
         "fire at any enemy as they bear",
         "open fire on any enemy",
-        "fire on whatever enemy bears"
+        "fire on whatever enemy bears",
+        "shoot at anything that bears"
       ],
       "jev": [
         "let fly at anything French that bears"
@@ -5276,7 +5294,8 @@
         "fire greatguns on the hoy as they bear",
         "fire at the hoy",
         "fire as they bear on the hoy",
-        "tell the gunnery officer to fire on the hoy as the guns bear"
+        "tell the gunnery officer to fire on the hoy as the guns bear",
+        "engage the hoy with every gun as it bears"
       ],
       "jev": [
         "engage the hoy with the guns as they bear",
@@ -5327,7 +5346,8 @@
         "hold the guns for full broadsides",
         "fire each broadside as it's ready",
         "keep firing broadsides",
-        "carry on firing broadsides"
+        "carry on firing broadsides",
+        "from now on fire by broadsides"
       ],
       "jev": [
         "from now on we fire in broadsides",
@@ -8016,7 +8036,8 @@
       "lexicon": [
         "drop a waypoint here",
         "put down a waypoint",
-        "pencil a waypoint on the chart where we are"
+        "pencil a waypoint on the chart where we are",
+        "make a mark on my chart where we are"
       ],
       "jev": [
         "put a cross on my chart where we are",
@@ -8851,7 +8872,8 @@
         "what's the mood of the people?",
         "Mr Ashby, how is the ship's company?",
         "what do the men think of me?",
-        "are the men in good heart?"
+        "are the men in good heart?",
+        "are the men steady?"
       ],
       "jev": [
         "how do the hands stand towards me, mr ashby",
@@ -8991,7 +9013,8 @@
         "where are our boats?",
         "what boat is on board",
         "what boats have we?",
-        "have we a boat to send?"
+        "have we a boat to send?",
+        "which boats are out?"
       ],
       "jev": [
         "is there any boat of ours still aboard",
@@ -9181,7 +9204,8 @@
       },
       "lexicon": [
         "send the waisters to the pumps",
-        "put the sail trimmers on the pumps"
+        "put the sail trimmers on the pumps",
+        "get the sail trimmers working the pumps"
       ],
       "jev": [
         "take the sail trimmers and set them pumping",
@@ -9878,7 +9902,8 @@
       "lexicon": [
         "bend a new jib",
         "shift the jib for a new one",
-        "bend a fresh jib from the sail room"
+        "bend a fresh jib from the sail room",
+        "get a new jib on her"
       ],
       "jev": [
         "the jib has blown out, bend another",
@@ -9993,7 +10018,8 @@
       "lexicon": [
         "signal the hoy to heave to",
         "order the hoy to lie to",
-        "signal hoy heave to"
+        "signal hoy heave to",
+        "order the hoy to hove to"
       ],
       "jev": [
         "make the hoy's signal to stop where she is",
@@ -10089,7 +10115,8 @@
       "lexicon": [
         "signal the prizes to follow me",
         "signal all prizes to keep in my wake",
-        "signal the prizes to keep company"
+        "signal the prizes to keep company",
+        "the prizes are to follow in our wake"
       ],
       "jev": [
         "all prizes to follow in our wake",
@@ -11767,7 +11794,8 @@
         "back the main yards",
         "back the main yard",
         "back the mainsail",
-        "back the main topsail yard"
+        "back the main topsail yard",
+        "brace the main topsail to the mast"
       ],
       "jev": [
         "lay the main topsail to the mast"
@@ -11924,7 +11952,8 @@
         "back the sails",
         "back everything",
         "stop her",
-        "stop the ship"
+        "stop the ship",
+        "get everything aback"
       ],
       "jev": [
         "throw everything aback",
@@ -12300,7 +12329,8 @@
         "return the chasers to their broadside ports",
         "shift the chasers back",
         "house the chase guns",
-        "return the chase guns"
+        "return the chase guns",
+        "put the chasers back where they came from"
       ],
       "jev": [
         "put the chase guns back in the broadside",
@@ -13426,7 +13456,8 @@
         "recover the anchor",
         "pick up the buoyed cable",
         "pick up the buoy",
-        "recover the cable"
+        "recover the cable",
+        "fetch the anchor we left behind"
       ],
       "jev": [
         "go and pick up the anchor we slipped"
@@ -13455,7 +13486,8 @@
         "fire a leeward gun",
         "fire a gun to leeward as a friend",
         "give her a gun to leeward",
-        "fire a salute to leeward"
+        "fire a salute to leeward",
+        "let off a gun to leeward"
       ],
       "jev": [
         "a gun to leeward to show we're friends",
@@ -13620,7 +13652,8 @@
       "lexicon": [
         "repair the sails with four men",
         "send four men to help the sailmaker",
-        "give the sailmaker four hands"
+        "give the sailmaker four hands",
+        "put four hands on the sails"
       ],
       "jev": [
         "let the sailmaker have four men for the canvas",
@@ -13718,7 +13751,8 @@
       "lexicon": [
         "fish the mainmast",
         "fish the main mast",
-        "secure the mainmast"
+        "secure the mainmast",
+        "the mainmast is sprung, secure it"
       ],
       "jev": [
         "get a fish on the mainmast",
@@ -13812,7 +13846,8 @@
         "get the spars aboard",
         "get the wreck aboard",
         "save the spars and sails",
-        "save what we can from the wreck"
+        "save what we can from the wreck",
+        "save the spars from the wreck"
       ],
       "jev": [
         "get the wreckage in over the side",
@@ -13839,7 +13874,8 @@
         "cut the wreck away",
         "clear away the wreck",
         "cut the wreck adrift",
-        "more hands to the wreck"
+        "more hands to the wreck",
+        "cut the wreck free of the side"
       ],
       "jev": [
         "take axes to the wreck",
@@ -13872,7 +13908,8 @@
       "lexicon": [
         "make fighting sail",
         "set fighting tops",
-        "battle sails"
+        "battle sails",
+        "get her down to her fighting canvas"
       ],
       "jev": [
         "get her into her fighting rig"
@@ -15752,7 +15789,8 @@
       },
       "lexicon": [
         "wait till the way is off her",
-        "wait until she has lost her way"
+        "wait until she has lost her way",
+        "hold her until she has lost her way"
       ],
       "jev": [
         "hold her here till she's lost her way"
@@ -15839,7 +15877,8 @@
         }
       },
       "lexicon": [
-        "what flag is the hoy flying?"
+        "what flag is the hoy flying?",
+        "what colours is the hoy showing?"
       ],
       "jev": [
         "whose colours is the hoy wearing"

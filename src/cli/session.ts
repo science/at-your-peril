@@ -150,7 +150,7 @@ import { afterYes, askedApart, ifLight, courseThen, doesThat, doesThatAnd, noAnd
 import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
-import { findTopic, helpFor, HELP_TOPICS, termAsked } from "./help.ts";
+import { findTopic, helpFor, HELP_TOPICS, termAsked, topicSpokenOf } from "./help.ts";
 import { playersHelp } from "./players-help.ts";
 import { placeIn, type Reading } from "../present/reading.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint } from "../exercise/orders.ts";
@@ -2322,7 +2322,9 @@ function notUnderstood(s: Session, text: string, verbs?: string[]): string {
   if (verbs?.length === 1 && verbs[0] === "make-sail" && SAIL_WORD.test(text)) return `No such sail plan, sir. Try: ${presets.join("; ")}`;
   // In a lesson the words that will be understood are beside him (learning-the-ropes.md).
   if (s.learn?.lesson && !s.learn.over) return "I don't understand, sir. (The book says what is best done now, with the words for it: press it, or Alt+B.)";
-  return "I don't understand, sir. (help lists the orders)";
+  // What he spoke of is known, if not what he would have done with it: the page of help with the words for that (2027-01-01).
+  const about = topicSpokenOf(text);
+  return about ? `I don't understand, sir. (help ${about} has the words for it; help lists everything.)` : "I don't understand, sir. (help lists the orders)";
 }
 
 /** "Begin the landing", "begin the raid": an order to the ship, and no exercise on working up's board (misread-orders.md). */

@@ -10,6 +10,7 @@
 import type { ParseContext } from "./context.ts";
 import { HABITS, JOINED, LOOKING, NAMED, type Row } from "./habits.ts";
 import { normalise } from "./normalise.ts";
+import { phrased, turned } from "./phrases.ts";
 
 /** Words said before or after an order that add nothing to it. */
 const LEAD = /^(?:(?:yes|well|now|so|then|right|good|all right|alright|very well|and|but|or rather|i mean|i think|pilot|renouf|mr \w+|i want to|i want you to|i'd like to|i'd like you to|let us|let's|we'll|we will|can you|could you|will you|would you|you can|you may|just) )+/;
@@ -153,6 +154,8 @@ const CRY = /^(?:hurrah|hooray|huzza|huzzah|bravo|oops|whoops|damn|damn it|blast
 const ASIDE = /^(?:(?:no )?(?:don't|we'll not|we won't) leave (?:her|them|him|jolly boat|boats?|anyone|anybody)(?: behind)?|mr \w+|pilot|renouf|gentlemen|let (?:her|ship) (?:stop|come to a stop|lose (?:her )?way)|all right|alright|right|very well|well|now|then|yes|no|oh|ah|(?:just )?(?:as|like) (?:he|you|they|pilot|the pilot|renouf|master|the master|mr \w+) (?:says?|said|told us|told me|tells? (?:us|me)|advises?|advised|suggests?|wants?|would)|(?:she's|she is) yours|you (?:take|have) her(?: now)?|(?:just )?(?:let me|give me (?:a (?:minute|moment)|time|room) to) (?:think|see|look|have a look|have a think|catch my breath)(?: .*)?)$|^(?:and |then |but )*(?:(?:keep|have) (?:a |your )?(?:(?:sharp|good|close|weather) )*(?:eye|eyes|lookout|watch) (?:on|for|out)|tell me|let me know|call me|call out|shout|give a shout|warn me|say (?:when|if)|wake me|give me a shout|sing out)\b.*$|^(?:and |then |but )*(?:do|mind) (?:what|as|whatever) .*\b(?:says?|tells?|told|bids?)\b.*$|^(?:and |then |but )*tell (?:the |our )?(?:4|passengers|guests|friends|visitors|people|them|soldiers)(?: (?:of them|to))* (?:get|be|make|stand by|come|have)\b.*(?:ready|things|together|up|bags|coats|boots)\b.*$|^(?:and |then |but )*tell (?:the )?(?:men|hands|people|them)(?: that| they've| they)? (?:to be (?:quick|careful|smart)|to look sharp|well done|done well|thank|i'm|i am)\b.*$|^(?:and |then |but )*(?:(?:let's not|don't) (?:dawdle|hang about|waste|be long|dally)|(?:be )?(?:quick|sharp|smart)(?: about it)?$|(?:handsomely|gently|carefully|steadily|smartly|easy|softly|nice and (?:easy|slow|steady|quiet))(?: (?:now|then|does it|as you go|lads|all))*$|(?:mind (?:you |we )?)?don't let .*|be quick|look sharp|(?:mr \w+|he|you|they|men|somebody)(?:'s| is| are)?(?: to)? (?:take|have) (?:good )?care of|(?:take|have) (?:good )?care of|look after|quickly|quietly|as quick as|i'll watch|i'll leave it)\b.*$|^(?:and |then |but )*(?:i mean|for me|will you|would you|both of them)$/;
 /** To be told when the marks come into line, or of a bearing or an angle: an order to the master, and no word about how another is done (2026-12-31). */
 const OF_THE_MARKS = /\b(?:marks?|lights?)\b.*\b(?:(?:in|into|in to) (?:one|1|line)|lines? up|lined up|lining up)\b|\b(?:bears|\d+ degrees apart)\b/;
+/** Why an order is given, said before it or after it: of the weather, the men and the work, and never of a ship, or "her" in the order would be somebody else. */
+const REASON = /^(?:breeze|wind|blow|gale|squall|calm|tide|action|fight|battle|danger|work|night|men|hands|rowers|people|those men|crews|guns|sails|powder)(?: (?:in|at|on) \S+)? (?:is|are|has|have|will|'s)\b(?!.*\b(?:i want|must|shall)\b).*$|^we(?: |')(?:may|might|will|shall|ll)(?: well)? (?:want|need|be wanting|be needing) (?:it|her|them|him|that|those)\b.*$/;
 const isAside = (said: string): boolean => !OF_THE_MARKS.test(said) && (ASIDE.test(said) || ASIDE.test(said.replace(LEAD, "")));
 /** Not to be taken apart: a denial, a choice of two, or a condition is his own affair and needs the whole line. */
 const WHOLE = /\b(?:don't|do not|never|not|or|if|unless|instead)\b/;
@@ -205,7 +208,23 @@ function pieceRead(text: string, ctx: ParseContext, reads: (line: string) => boo
     if (habit) return habit;
     if (t !== said && reads(t)) return t;
   }
-  return null;
+  // The same order by another turn of phrase (phrases.ts), last of all.
+  for (const t of new Set(tries)) for (const put of phrased(t, /\?\s*$/.test(text))) {
+    const order = reads(put) ? put : habitOf(put, reads);
+    if (order) return order;
+  }
+  return underSail(said, ctx, reads);
+}
+
+/** One order with an "and" in it ("work up to windward of her and stay there"), which would be taken for two. */
+const joinedTurn = (said: string, reads: (line: string) => boolean): string | null => (/ and | (?:hold it|we will) /.test(`${said} `) ? turned(said).find((t) => reads(t)) ?? null : null);
+
+/** "Make towards the hoy under topsails", "steer north under all the sail she'll bear": where she is to go, and the sail for it. */
+function underSail(said: string, ctx: ParseContext, reads: (line: string) => boolean): string | null {
+  const m = /^(.+?) (?:with|under) ((?:\S+ reefed )?topsails|(?:all )?plain sail|topgallants|storm staysails|all (?:sails?|canvas) .+)(?: only)?$/.exec(said);
+  if (!m) return null;
+  const sail = habitOf(m[2]!, reads) ?? (reads(`set ${m[2]}`) ? `set ${m[2]}` : null), way = sail && pieceRead(m[1]!, ctx, reads);
+  return way && /^(?:steer|steady|head|stand|go|sail|make (?:for|towards?)|full and by|tack|wear|keep|follow|chase|close|intercept)\b/.test(way) ? `${way} then ${sail}` : null;
 }
 
 /** The pieces of a line, each read or let go as a remark; null when one is neither, or none is an order. */
@@ -220,7 +239,7 @@ function piecesRead(pieces: string[], ctx: ParseContext, reads: (line: string) =
     if (!said || CRY.test(said) || isAside(said)) continue;
     const got = one(p);
     if (got) { if (out.at(-1) !== got) out.push(got); }
-    else if (!REMARK.test(said) && !REMARK.test(said.replace(LEAD, ""))) return null;
+    else if (!REMARK.test(said) && !REMARK.test(said.replace(LEAD, "")) && !REASON.test(bareOf(said))) return null;
   }
   return out.length ? out.join(" then ").replace(/\bheave to then wait (?:here )?(?=until|for)/, "wait here ") : null; // to wait here is to heave to: told both, she was to be hove to twice
 }
@@ -240,7 +259,7 @@ export function freeWords(line: string, ctx: ParseContext, reads: (line: string)
     return null;
   };
   // But a course with talk after it is first of all a course ("south then, and hold her there"), and two orders joined are read as two before the line is read as one, or the second would be lost in the talk after the first.
-  const one = (p: string): string | null => habitOf(bareOf(normalise(p).text), reads, JOINED) ?? courseSaid(bareOf(normalise(p).text), reads) ?? byAnd(p) ?? pieceRead(p, ctx, reads);
+  const one = (p: string): string | null => habitOf(bareOf(normalise(p).text), reads, JOINED) ?? joinedTurn(bareOf(normalise(p).text).replace(LEAD, ""), reads) ?? courseSaid(bareOf(normalise(p).text), reads) ?? byAnd(p) ?? pieceRead(p, ctx, reads);
   const sentences = line.split(/(?<=[.?!;:])(?<!\bno\.)\s+/i).filter((x) => /[a-z]/i.test(x) && !/^[\w ]+ (?:miles?|cables?|fathoms?|feet|minutes?|hours?)!+$/i.test(x)); // "Six miles!": what he was told, said over
   return sentences.length > 1 ? piecesRead(sentences, ctx, reads, one) : one(line);
 }

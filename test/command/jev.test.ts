@@ -68,7 +68,7 @@ describe("the layered parse with a classifier", () => {
   });
 
   it("names one kind of order once when Jev is torn between two ways of steering", async () => {
-    const r = await interpret("let her fall off a little", ctx, { jev: stub({ bear_away: 0.62, luff: 0.26 }).c });
+    const r = await interpret("let her drop off a shade", ctx, { jev: stub({ bear_away: 0.62, luff: 0.26 }).c });
     expect(r.reply).toEqual({ kind: "clarify", verb: "steer", question: "Beg pardon, sir: bear away, or luff?" });
   });
 
@@ -111,7 +111,7 @@ describe("the layered parse with a classifier", () => {
 
   it("asks which sail plan when the words name one Jev does not rank among its top two", async () => {
     const preset = { choice: "reefed topsails", probabilities: { "reefed topsails": 0.57, "close-reefed topsails": 0.32, topsails: 0.02 } };
-    const r = await interpret("reef the topsails right down", ctx, { jev: stub({ make_sail: 1 }, { preset }).c });
+    const r = await interpret("have the topsails well reefed down", ctx, { jev: stub({ make_sail: 1 }, { preset }).c });
     expect(r.reply).toMatchObject({ kind: "clarify", verb: "make-sail" });
     expect((r.reply as { question: string }).question).toMatch(/reefed topsails, or close-reefed topsails/i);
   });
