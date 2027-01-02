@@ -5,7 +5,7 @@
  */
 import { countWords } from "../core/words.ts";
 import { place } from "../coast/places.ts";
-import { burialWords, leftAshoreWords, leftWords, THEIR_OFFICER } from "./royalists.ts";
+import { burialWords, leftAshoreWords, leftWords, ofTheirs, spokesman, THEIR_OFFICER, theirPeople, type Royalists } from "./royalists.ts";
 import { districtOf } from "./week-bay.ts";
 import { dayName, endDay, mend, reportDay, reporter } from "./week-day.ts";
 import { justFound, nextStep, whenDone, type Step, type Wait } from "./week-three.ts";
@@ -59,17 +59,17 @@ const MENDED = [
 ];
 /** So many soldiers aboard are enough to be in the way. */
 const A_CROWD = 10;
-const SOLDIERS = [
+const SOLDIERS = (r: Royalists) => [
   `The soldiers sleep through most of it on the deck between the guns, and are stepped over.`,
-  `${THEIR_OFFICER}'s people have found out the way to the galley, and the cook has asked that a stop may be put to it.`,
-  `${THEIR_OFFICER} hears his men say their prayers at sunset, and a good many of the watch take off their hats without being told to.`,
-  `Some of the soldiers have been shown how to haul upon a rope, and they sing at it, until ${THEIR_OFFICER} is asked to tell them that it is not allowed in a King's ship.`,
+  `${cap(theirPeople(r))} have found out the way to the galley, and the cook has asked that a stop may be put to it.`,
+  `${r.leader ? "The Bretons say their prayers at sunset, with nobody to lead them in it" : `${THEIR_OFFICER} hears his men say their prayers at sunset`}, and a good many of the watch take off their hats without being told to.`,
+  `Some of the soldiers have been shown how to haul upon a rope, and they sing at it, until ${spokesman(r)} is asked to tell them that it is not allowed in a King's ship.`,
 ];
-const SICK = [`The soldiers are sick, all of them at once, and ${THEIR_OFFICER}, who is as sick as any, goes about among them with a bucket.`, `Nobody has seen any of the soldiers stand upright since daylight.`, `The soldiers have asked, through ${THEIR_OFFICER}, how much longer it is likely to go on.`];
+const SICK = (r: Royalists) => [`The soldiers are sick, all of them at once, and ${spokesman(r)}, who is as sick as any, goes about among them with a bucket.`, `Nobody has seen any of the soldiers stand upright since daylight.`, `The soldiers have asked, through ${spokesman(r)}, how much longer it is likely to go on.`];
 
 const KIND = { privateer: "lugger", "gun-boat": "gun-boat", convoy: "convoy" } as const;
-const wounded = (n: number, theirs: number): string => {
-  const ours = n ? `${countWords(n)} of ${theirs ? "your own" : "the"} wounded` : ""; return !theirs ? ours : ours ? `${ours} and ${countWords(theirs)} of ${THEIR_OFFICER}'s` : `${countWords(theirs)} of ${THEIR_OFFICER}'s wounded`;
+const wounded = (n: number, theirs: number, r: Royalists | undefined): string => {
+  const ours = n ? `${countWords(n)} of ${theirs ? "your own" : "the"} wounded` : ""; return !theirs ? ours : ours ? `${ours} and ${countWords(theirs)} of ${ofTheirs(r)}` : `${countWords(theirs)} of ${r?.leader ? "the wounded Bretons" : `${THEIR_OFFICER}'s wounded`}`;
 };
 
 /** A day that passes: she is in the offing, the wounded mend, the dead are buried, and what is told of those on shore is told; `told`, if he has been told it this morning already; `buried`, if they have been buried already, in a week by hours. */
@@ -81,7 +81,7 @@ export function passDay(week: Week, told = false, buriedAlready = false): Told {
   const first = buried ?? (stood?.choice.kind === "stand" ? way(CALLED_OFF)(d, districtOf(stood.choice.district).name)
     : her ? way(whenDone(week, found)?.day === 0 ? LET_ALONE : TOO_MUCH_SEA)(d, KIND[her.kind], place(her.harbour).name)
     : week.day === weekDays(week) ? HOME(d) : way(force >= NO_LANDING_FORCE ? HARD : force >= 4 ? FRESH : LIGHT)(d));
-  const well = mended + theirs ? way(MENDED)(wounded(mended, theirs), mended + theirs === 1) : undefined, crowd = !buried && !well && !left && r && r.fit + r.wounded >= A_CROWD ? way(force >= NO_LANDING_FORCE ? SICK : SOLDIERS) : undefined;
+  const well = mended + theirs ? way(MENDED)(wounded(mended, theirs, r), mended + theirs === 1) : undefined, crowd = !buried && !well && !left && r && r.fit + r.wounded >= A_CROWD ? way((force >= NO_LANDING_FORCE ? SICK : SOLDIERS)(r)) : undefined;
   const words = [first, ...(buried && left ? [] : [well ?? crowd])].filter((x) => x !== undefined).join(" ");
   return endDay(week, { kind: "offing" }, "reported", "quiet", left ? `${words}\n${left}` : words, undefined, undefined, { between: true });
 }

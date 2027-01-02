@@ -7,7 +7,7 @@
 import type { Book, Known, Line, When } from "../lightbox.ts";
 
 const came = (...is: string[]): When => ({ fact: "came", is }), both = (...all: When[]): When => ({ all }), at = (has: Record<string, string>): Known => ({ event: "at-gorey", has }), yes = (fact: string): When => ({ fact, is: "yes" });
-const EARLY: When = { fact: "hour", is: "morning" }, LATE: When = { fact: "hour", is: "afternoon" }, SOMEBODY = came("hurt", "some", "all"), SOUND = came("some", "all"), NOBODY = came("none"), CROWDED = both(SOMEBODY, yes("crowded")), ROOM = both(SOMEBODY, { not: yes("crowded") });
+const EARLY: When = { fact: "hour", is: "morning" }, LATE: When = { fact: "hour", is: "afternoon" }, SOMEBODY = came("hurt", "some", "all"), SOUND = came("some", "all"), NOBODY = came("none"), LEFT: When = { all: [SOMEBODY, { fact: "leader", is: "ashore" }] }, CROWDED = both(SOMEBODY, yes("crowded")), ROOM = both(SOMEBODY, { not: yes("crowded") });
 
 /** Jersey in sight, with those whom she has brought. */
 const MORNING: readonly Line[] = [
@@ -24,14 +24,14 @@ export const hurt: Book = {
   opens: "wounded-deck", with: "second-lieutenant", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby", cutter: "Mr Lisle", aboard: "a hundred and forty-three" },
   called: { ashby: { post: "first-lieutenant" }, cutter: { event: "at-gorey", fact: "cutter" }, aboard: { event: "at-gorey", fact: "aboard" } },
   gallery: {},
-  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], crowded: ["yes", "no"], launch: ["no", "yes"], died: ["yes", "no"], fetched: ["yes", "no"], refused: ["no", "yes"] },
+  facts: { came: ["some", "all", "hurt", "none"], hour: ["morning", "afternoon"], crowded: ["yes", "no"], launch: ["no", "yes"], died: ["yes", "no"], fetched: ["yes", "no"], refused: ["no", "yes"], leader: ["aboard", "ashore"] },
   known: {
     came: (["all", "hurt", "none"] as const).map((is) => ({ is, when: at({ came: is }) })), hour: [{ is: "afternoon", when: at({ hour: "afternoon" }) }],
-    crowded: [{ is: "no", when: at({ crowded: "no" }) }], launch: [{ is: "yes", when: at({ launch: "yes" }) }], died: [{ is: "no", when: at({ died: "no" }) }], fetched: [{ is: "no", when: at({ fetched: "no" }) }], refused: [{ is: "yes", when: at({ refused: "yes" }) }],
+    crowded: [{ is: "no", when: at({ crowded: "no" }) }], launch: [{ is: "yes", when: at({ launch: "yes" }) }], died: [{ is: "no", when: at({ died: "no" }) }], fetched: [{ is: "no", when: at({ fetched: "no" }) }], refused: [{ is: "yes", when: at({ refused: "yes" }) }], leader: [{ is: "ashore", when: at({ leader: "ashore" }) }],
   },
   trials: [
     { words: "With all the hurt and some sound men", facts: { came: "some" } }, { words: "With every one of them, and the launch full astern", facts: { came: "all", launch: "yes" } }, { words: "With the hurt alone, and few of them", facts: { came: "hurt", crowded: "no" } },
-    { words: "With nobody", facts: { came: "none", crowded: "no", died: "no" } }, { words: "With nobody, the captain having refused the hurt", facts: { came: "none", crowded: "no", died: "no", refused: "yes" } }, { words: "By day, after a night among the sands", facts: { came: "some", hour: "afternoon" } }, { words: "With the hurt, and the cutter never sent for them", facts: { came: "hurt", fetched: "no" } },
+    { words: "With nobody", facts: { came: "none", crowded: "no", died: "no" } }, { words: "With nobody, the captain having refused the hurt", facts: { came: "none", crowded: "no", died: "no", refused: "yes" } }, { words: "By day, after a night among the sands", facts: { came: "some", hour: "afternoon" } }, { words: "With the hurt, and the cutter never sent for them", facts: { came: "hurt", fetched: "no" } }, { words: "With some sound men, and M. de Kergoat left ashore", facts: { came: "some", leader: "ashore" } },
   ],
   counts: {}, first: "deck",
   moments: {
@@ -46,9 +46,11 @@ export const hurt: Book = {
         { words: "She has {aboard} men in her who are not her own. Mr Rennie has had those who can bear the cold brought up on deck, so that he can come at the others, and they are lying between the guns from the wheel to the forecastle, under blankets and the old main topsail. {ashby} has had to consider which of the ropes he can do without until she is in.", when: CROWDED },
         { words: "Every man of them who could not climb had been got in at the gangway in a chair from the gunroom, slung from a tackle, with one of the people to take the weight of it as it came over the edge of the deck and another to see that nothing touched him where he was hurt; and it had been slow work, because there was only the one chair.", when: both(EARLY, SOMEBODY), shows: ["wounded-side"] },
         // With so many of them more than one boat went in, and he had said that he would go back in the next (wounded-words.ts, `kergoatWords`).
-        { words: "M. de Kergoat is somewhere among them. When he had told you how many they were he might have stayed aboard, and you had seen him go down the side again into the empty boat instead, slowly, with both hands on the ropes, while her six men got their oars out and one of them looked up to see that he found the steps.", when: both(EARLY, CROWDED), shows: ["kergoat-down"] },
+        { words: "M. de Kergoat is somewhere among them. When he had told you how many they were he might have stayed aboard, and you had seen him go down the side again into the empty boat instead, slowly, with both hands on the ropes, while her six men got their oars out and one of them looked up to see that he found the steps.", when: both(EARLY, CROWDED, { not: LEFT }), shows: ["kergoat-down"] },
         { words: "Their own doctor has come up again from below to go round those on the deck, and is on his knees with a man's heel in his two hands, listening to what he says of it. The three sisters are with him. One of them has found a bucket and the water-cask without asking anybody, and the eldest, who has no English, has stopped {ashby} in the middle of an order and made him understand that she must have his lantern.", when: both(EARLY, CROWDED), shows: ["doctor-sisters"] },
         { words: "Those who came off that beach, {aboard} in all, are below, where there was room for them, and the deck is clear.", when: ROOM },
+        // Left in France (the user, 2027-01-01), he is in no picture.
+        { words: "When M. de Kergoat had told you how many they were he might have stayed aboard, and you had seen him go down the side again into the empty boat instead, slowly, with both hands on the ropes, while her six men got their oars out and one of them looked up to see that he found the steps. He is upon that beach still. Not all of his men have heard of it, and when one of them asks for M. de Kergoat {ashby} leaves it to their doctor to tell him.", when: LEFT },
         { words: "Every hour the launch is hauled up under the stern, and some of the men in her come aboard so stiff that they have to be helped over the rail, and others get up from between the guns and go down into their places. Nobody has ordered them to do it.", when: both(SOUND, yes("launch")) },
         { words: "Presently {cutter} comes aft to report that the cutter is hoisted in. He had her at the beach, and he has not changed his clothes, and there is a wet place on the deck where he is standing. He says that one of her oars is sprung, and that her bottom boards must come out to be scrubbed; and when he has said it he stays where he is.", when: both(EARLY, SOMEBODY) },
         { words: "Presently {cutter} comes aft to report upon the cutter. He had her at the beach, and he has not been to bed since, and the salt has dried white upon his coat as high as the armpits. He says that one of her oars is sprung, and that her bottom boards must come out to be scrubbed; and when he has said it he stays where he is.", when: both(LATE, SOMEBODY) },
@@ -68,6 +70,7 @@ export const hurt: Book = {
         // The captain saw them himself, from the ship (the user, 2026-12-31: "Seen from the night glass, these are the men left, as the ship pulls away").
         { words: "You had looked for them yourself in the night glass, while the {ship} was getting under way. One lantern was still burning at the edge of the sand, and those for whom there had been no more time were about it, some of them sitting and some holding one another up, and nobody waved or called out; and you kept them in the glass until you could no longer tell their light from the water.", when: both(EARLY, came("some", "hurt")), shows: ["beach-last"] },
         { words: "You had looked for them yourself in the night glass, when the last of the boats was coming off to you. One lantern was still burning at the edge of the sand, and those for whom there had been no more time were about it, some of them sitting and some holding one another up, and nobody waved or called out; and you kept them in the glass until somebody took up the lantern and they went back with it under the trees.", when: both(LATE, came("some", "hurt")), shows: ["beach-last"] },
+        { words: "One man among them was upon his feet with a paper in his hand, and you took him for M. de Kergoat.", when: LEFT },
       ],
       says: [{ act: "below", words: "(Send him below, and go down yourself.)", told: "You tell him to go and lie down, and when you have seen him go you follow him below." }],
       next: [{ to: "below" }],
@@ -104,7 +107,7 @@ export const hurt: Book = {
         { words: `Mr Rennie comes up the ladder in his shirt, and looks about for you. "One of them has died, sir," he says. "It was at about two in the morning. He was shot through the body ten days ago, and there was nothing that either of us could do for him but keep him warm."`, when: EARLY },
         { words: `Mr Rennie comes up the ladder in his shirt, and looks about for you. "One of them has died, sir," he says. "It was a little before noon. He was shot through the body ten days ago, and there was nothing that either of us could do for him but keep him warm."`, when: LATE },
       ],
-      says: [{ act: "name", words: "What was his name?" }, { act: "kergoat", words: "Does M. de Kergoat know of it?" }],
+      says: [{ act: "name", words: "What was his name?" }, { act: "kergoat", words: "Does M. de Kergoat know of it?", when: { not: LEFT } }, { act: "whom", words: "Who is to be told of it?", when: LEFT }],
       next: [{ to: "sewn" }],
     },
     sewn: { shows: "sister-asleep", lines: [{ words: "The sailmaker goes below with his needle and a hammock, and comes up again without them, for the eldest of the sisters has taken them from him and is doing it herself. The man is to be carried on shore with the others, and buried there." }] },
@@ -120,7 +123,8 @@ export const hurt: Book = {
     below: { answers: [{ words: "The ladder is full of men sitting one above another, and they draw in their knees for you to go by.", when: yes("crowded") }, { words: "You can hear Mr Rennie before you are at the foot of the ladder, asking for more light." }] },
     up: { answers: [{ words: "{ashby} has kept a space for you beside the wheel, four paces long, and you walk in it until Jersey is in sight.", when: yes("crowded") }, { words: "You walk the quarterdeck until Jersey is in sight." }] },
     stays: { answers: [{ words: "You walk the quarterdeck until Jersey is in sight." }] },
-    name: { with: "surgeon", answers: [{ words: `"Le Goff, sir, by M. de Kergoat's list," he says. "He was a weaver, from Plouha."` }] },
+    name: { with: "surgeon", answers: [{ words: `"Le Goff, sir, by what the doctor tells me," he says. "He was a weaver, from Plouha."`, when: LEFT }, { words: `"Le Goff, sir, by M. de Kergoat's list," he says. "He was a weaver, from Plouha."` }] },
+    whom: { with: "surgeon", answers: [{ words: `"There's nobody but their doctor, sir, and he was with him," he says. "M. de Kergoat has the list of them, and he has it upon that beach."` }] },
     kergoat: { with: "surgeon", answers: [{ words: `"He was with him, sir," he says. "He has written the hour against his name."` }] },
   },
   goals: [], ends: [{ id: "over", lines: [] }], after: [{ effect: { service: { jersey: "due" } } }],

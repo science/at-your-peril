@@ -36,7 +36,7 @@ function optionWords(world: World, item: CouncilItem, value: string | number, pl
     case "men": return `${countWords(Number(value))} men${marinesGo(world, plan)}`;
     case "royalists": {
       const n = Number(value), trips = councilTrips(world, { ...plan, royalists: n }), all = n === world.raidGround?.royalists;
-      return n ? `${all ? `all ${countWords(n)}` : `${countWords(n)} of them`}, under M. de Kergoat, in ${trips === 1 ? "one trip" : `${countWords(trips)} trips`} of the boats` : "none of them";
+      return n ? `${all ? `all ${countWords(n)}` : `${countWords(n)} of them`}${world.raidGround?.unled ? "" : ", under M. de Kergoat"}, in ${trips === 1 ? "one trip" : `${countWords(trips)} trips`} of the boats` : "none of them";
     }
     case "place": return placeWords(world, String(value));
     case "carronade": return value === "shipped" ? "in her bow, in the room of eight men" : "left in the ship";
@@ -193,7 +193,7 @@ const LED: Record<string, string> = { "first-lieutenant": "the first lieutenant"
 export function raidReportWords(d: Record<string, unknown>): string {
   const lost = Number(d.lost), name = String(d.name ?? "the battery"), after = afterRoyalists(d);
   const loss = after?.loss ?? (lost ? `with the loss of ${lost === 1 ? "one man" : `${countWords(lost)} killed and wounded`}` : "without loss");
-  const led = d.led ? `${capital(LED[String(d.leader)] ?? "the officer who led them")} ${d.led === "killed" ? "is killed" : "is not come off"}, sir. M. de Kergoat gives this account of it. ` : "";
+  const led = d.led ? `${capital(LED[String(d.leader)] ?? "the officer who led them")} ${d.led === "killed" ? "is killed" : "is not come off"}, sir. ${d.unled ? "The gunner's mate" : "M. de Kergoat"} gives this account of it. ` : "";
   // He was in the boats himself, and speaks of what was fired and not of what it did.
   const guns = d.boatGuns === "carronade" ? " The launch fired grape upon the soldiers while we were getting in." : d.boatGuns ? " The boats kept their swivels going upon the soldiers while we were getting in." : "";
   return `${led}${reportWords(d, loss, name)}${guns}${after?.said ?? ""}`;
@@ -207,9 +207,9 @@ function afterRoyalists(d: Record<string, unknown>): { loss: string; said: strin
   const a = own.killed + own.wounded, b = theirs.killed + theirs.wounded, dead = own.killed + theirs.killed, taken = own.taken + theirs.taken;
   const fate = [dead ? "killed" : "", own.wounded + theirs.wounded ? "wounded" : ""].filter(Boolean).join(" and ");
   const loss = !a && !b ? "without loss" : `with ${a ? countWords(a) : "none"} of ours${b ? `${a ? "" : ","} and ${countWords(b)} of the royalists` : ""} ${fate}${b ? "" : ", and none of the royalists"}`;
-  const left = taken ? ` ${capital(countWords(taken))} of the party are left on that shore${theirs.taken ? ", and the French shoot such men as M. de Kergoat's when they take them in arms" : ""}.` : "";
+  const left = taken ? ` ${capital(countWords(taken))} of the party are left on that shore${theirs.taken ? `, and the French shoot such men as ${d.unled ? "these" : "M. de Kergoat's"} when they take them in arms` : ""}.` : "";
   const buried = !dead ? "" : d.dead === "left" ? ` We had to leave ${dead === 1 ? "our dead man" : "our dead"} where ${dead === 1 ? "he" : "they"} fell.` : ` We've brought ${dead === 1 ? "our dead man" : "our dead"} off with us, to be buried at sea.`;
-  const his = d.led ? "" : b || theirs.taken ? " M. de Kergoat is calling his people's names over in the waist." : d.taken ? " M. de Kergoat says that he has waited three years to walk into a battery of theirs, and is obliged to you." : "";
+  const his = d.led ? "" : d.unled ? (b || theirs.taken ? " The Bretons are calling their own names over in the waist." : d.taken ? " The Bretons are singing in the waist, and I've not liked to stop them." : "") : b || theirs.taken ? " M. de Kergoat is calling his people's names over in the waist." : d.taken ? " M. de Kergoat says that he has waited three years to walk into a battery of theirs, and is obliged to you." : "";
   return { loss, said: `${left}${buried}${his}` };
 }
 

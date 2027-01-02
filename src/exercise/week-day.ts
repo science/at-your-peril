@@ -19,7 +19,7 @@ import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 import { choiceMornings, daysOfChoice, isChoice, STAND_HOURS, whenDone } from "./week-three.ts";
 import type { PilotsWord } from "./council-facts.ts";
 import { goneOf, marinesWords, shareLost, type LostMen } from "./lost-men.ts";
-import { alarmWords, burialWords, COMPANY, costApart, deadOf, deadWords, homeWords, helpOf, leftWords, marinesLanded, musterWords, oursOf, partyOf, shortOfHands, takeOff, THEIR_OFFICER } from "./royalists.ts";
+import { alarmWords, burialWords, COMPANY, costApart, deadOf, deadWords, homeWords, helpOf, leftWords, ledBy, marinesLanded, musterWords, ofTheirs, oursOf, partyOf, shortOfHands, takeOff, THEIR_OFFICER } from "./royalists.ts";
 import { alongsideAt, comes, didBoats, hisPlan, HOURS, lostInBoats, nightOf, type BoatsDid, type Came, type Leader, type Night, type NightPlan } from "./cutting-out.ts";
 import { drawnTo, noiseCounted, sitUpFor } from "./week-feint.ts";
 import { clockOf, dayOf, daylight, endOf, nightOn, timeWords } from "./week-hours.ts";
@@ -184,7 +184,7 @@ function asKnown(week: Week, d: DistrictId): Pick<Parameters<typeof raidNightOf>
 export function raidNightFor(week: Week, c: Extract<Choice, { kind: "raid" }>, leaders: readonly [Leader, Leader] = whoMayLead(week)): RaidNight {
   return raidNightOf({
     battery: c.battery, day: week.day, first: week.first, weather: week.weather[week.day - 1]!, leaders,
-    roused: rousedForRaid(week, c.district), armed: (week.patrols[c.district] ?? []).filter((p) => p !== "chasse-maree").length, strength: Math.max(0, 1 - week.killed / COMPANY), royalists: week.royalists?.fit, warned: week.alarmed, sitting: !!sitUpFor(week, c.district), ...asKnown(week, c.district), weary: wearyAt(week), again: !!beatenAt(week, c.battery),
+    roused: rousedForRaid(week, c.district), armed: (week.patrols[c.district] ?? []).filter((p) => p !== "chasse-maree").length, strength: Math.max(0, 1 - week.killed / COMPANY), royalists: week.royalists?.fit, ...(ledBy(week.royalists) ? {} : { unled: true as const }), warned: week.alarmed, sitting: !!sitUpFor(week, c.district), ...asKnown(week, c.district), weary: wearyAt(week), again: !!beatenAt(week, c.battery),
     ...(week.jetty && c.battery === JETTY_BATTERY ? { jetty: jettyTonight(week, week.hours!.at + pullIn(isUnseen(week, c.district, week.hours!.at))) } : {}),
   }, diceOf(week));
 }
@@ -318,7 +318,7 @@ const whom = (l: LostMen): string => { const w = marinesWords(l); return w && ` 
 function lostTogether(week: Week, l: LostMen, beaten: boolean, party: number): { words: string; dead: Pick<DayLog, "dead"> } | null {
   if (!week.royalists || !l.royalists) return null;
   takeOff(week.royalists, l.royalists); const dead = deadOf(l, beaten, party);
-  return { words: `${costApart(l)}${deadWords(dead, oursOf(l).killed + l.royalists.killed)}`, dead: dead ? { dead } : {} };
+  return { words: `${costApart(l, 0, undefined, week.royalists)}${deadWords(dead, oursOf(l).killed + l.royalists.killed)}`, dead: dead ? { dead } : {} };
 }
 
 /** What was done with the dead of a raid in which no soldiers were, in a week of three choices: in the log, and in words. */
@@ -360,7 +360,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       : outcome === "dragged"
         ? `We rode out the blow at anchor ${rides}, sir, but she dragged in the worst of it: we let go the second bower and she brought up, and we weighed when it took off.`
         : `We rode out the blow at anchor ${rides}, sir, but the best bower's cable parted in the worst of it: the anchor's lost, and she rode to the small bower.`;
-    if (week.royalists?.fit) said += ` ${THEIR_OFFICER}'s people were kept below, clear of the cable, and he says that he has no complaint to make of it.`;
+    if (week.royalists?.fit) said += ledBy(week.royalists) ? ` ${THEIR_OFFICER}'s people were kept below, clear of the cable, and he says that he has no complaint to make of it.` : ` The Bretons were kept below, clear of the cable, and have made no complaint of it.`;
     return endDay(week, choice, "reported", outcome, said);
   }
   if (choice.kind === "stand") {
@@ -369,7 +369,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
   if (choice.kind === "offing") {
     const { mended, theirs } = mend(week, rng), before = week.three ? week.log.filter((l) => l.choice.kind === "offing" && l.outcome === "quiet" && !l.between).length : 0;
     outcome = "quiet";
-    said = `${QUIET[before % QUIET.length]}${mended ? ` ${capital(men(mended))} back to duty from the surgeon's list.` : ""}${theirs ? ` ${THEIR_OFFICER} has ${numberWords(theirs)} of his own on ${theirs === 1 ? "his" : "their"} feet again.` : ""}`;
+    said = `${QUIET[before % QUIET.length]}${mended ? ` ${capital(men(mended))} back to duty from the surgeon's list.` : ""}${theirs && !ledBy(week.royalists) ? ` ${capital(numberWords(theirs))} of the Bretons ${theirs === 1 ? "is" : "are"} on ${theirs === 1 ? "his" : "their"} feet again.` : theirs ? ` ${THEIR_OFFICER} has ${numberWords(theirs)} of his own on ${theirs === 1 ? "his" : "their"} feet again.` : ""}`;
   } else {
     const d = districtOf(choice.district), post = place(d.post).name, patrols = week.patrols[d.id] ?? [], there = arrives(week, d.id);
     const ranIn = d.batteries.some((b) => week.targets[b] === "standing") ? "ran back in under the guns" : "stood away along the shore, for there are no guns there now to run to";
@@ -414,7 +414,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
     } else if (choice.kind === "speak") {
       week.jetty!.paid = bargain(week.hours!.at, choice.louis, roused(week, d.id), rng);
       const renouf = week.jetty!.by === "pilot", gold = numberWords(choice.louis); outcome = "spoken";
-      said = `We put ${renouf ? "Renouf" : `one of ${THEIR_OFFICER}'s people`} ashore under Le Portrieux, sir, at ${timeWords(week.hours!.at + PULL)}, with ${gold} louis in his ${renouf ? "hat" : "stocking"}, and had him off again some two hours afterwards. ${choice.louis === 5 ? `He got the man who keeps the jetty out of his bed, and the man has taken the money, and asked him twice whether there was to be any more.` : `He got the man who keeps the jetty out of his bed, and the man counted the money over twice, and called in his wife to see it, and gave ${renouf ? "Renouf" : "him"} some cider.`} He asks for a day, to speak to the others. After that he'll be at the end of it with a lantern on any night this week, for as long as there's water there, and he'll take our ropes.`;
+      said = `We put ${renouf ? "Renouf" : `one of ${ledBy(week.royalists) ? `${THEIR_OFFICER}'s people` : "the Bretons"}`} ashore under Le Portrieux, sir, at ${timeWords(week.hours!.at + PULL)}, with ${gold} louis in his ${renouf ? "hat" : "stocking"}, and had him off again some two hours afterwards. ${choice.louis === 5 ? `He got the man who keeps the jetty out of his bed, and the man has taken the money, and asked him twice whether there was to be any more.` : `He got the man who keeps the jetty out of his bed, and the man counted the money over twice, and called in his wife to see it, and gave ${renouf ? "Renouf" : "him"} some cider.`} He asks for a day, to speak to the others. After that he'll be at the end of it with a lantern on any night this week, for as long as there's water there, and he'll take our ropes.`;
     } else if (choice.kind === "take") {
       const t = week.temptations.find((x) => x.id === choice.temptation)!, harbour = place(t.harbour).name;
       if (t.kind === "convoy") {
@@ -480,7 +480,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       const die = () => 1 + Math.floor(rng.next() * 100);
       if (week.royalists || week.alarmed || day || weary || again) ({ wounded, killed } = tollOf((carried ? DANGER_CARRIED : DANGER_BEATEN) + DANGER_ROUSED * r + 4 * armed + DAYLIGHT.danger * day + TIRED.danger * weary + AGAIN.danger * again, { killed: die(), wounded: die(), ...(week.alarmed ? { warned: { stoodOff: !carried } } : sitting ? { sitting: true as const } : {}) }, p.theirs ? p.all : SEAMEN_LANDED + marines));
       const lost = shareLost({ wounded, killed }, p.theirs ? marinesLanded(marines, p) : marines, p.theirs ? p.all : SEAMEN_LANDED + marines, marines || p.theirs ? Array.from({ length: p.theirs ? 100 : WOUND_ROLLS + KILL_ROLLS }, die) : [], p.theirs), ours = oursOf(lost), both = lostTogether(week, lost, !carried, p.all), alone = ownDead(week, lost, !carried, p.all);
-      const party = p.theirs ? `${numberWords(p.ours)} of our own people and ${countWords(p.theirs)} of ${THEIR_OFFICER}'s` : marines ? `${numberWords(SEAMEN_LANDED)} seamen and ${numberWords(marines)} marine${marines === 1 ? "" : "s"}` : "the party";
+      const party = p.theirs ? `${numberWords(p.ours)} of our own people and ${countWords(p.theirs)} of ${ofTheirs(week.royalists)}` : marines ? `${numberWords(SEAMEN_LANDED)} seamen and ${numberWords(marines)} marine${marines === 1 ? "" : "s"}` : "the party";
       week.wounded += ours.wounded;
       week.killed += ours.killed;
       done = { ...fell(lost), ...(both ?? alone).dead };

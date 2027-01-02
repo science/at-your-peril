@@ -75,6 +75,8 @@ export interface RaidGround {
   marines?: number;
   /** Royalist soldiers aboard and fit, whom the captain may send with the party (the-royalists.md, R4). */
   royalists?: number;
+  /** Their own officer is not with them (exercise/royalists.ts, `leader`): only what is said of them differs. */
+  unled?: true;
   /** Their sergeant was lost on an earlier raid: he cannot lead. */
   sergeantLost?: true;
   /** The officers' regard for the captain, from the career: those below -2 keep their doubts to themselves. */
@@ -834,5 +836,5 @@ const up = (r: Raid): RaidPlan => (r.loads ? { ...r.plan, royalists: r.loads.red
 /** What the leader's report has besides, with royalists in the party: whose the losses were, how many were left, and their dead. */
 function royalistsTold(world: World): Record<string, unknown> {
   const { killed, wounded, missing, lost, dead } = raidResult(world)!, theirs = lost.royalists!, led = lost.officers[0]?.fate;
-  return { royalists: { killed: theirs.killed, wounded: theirs.wounded, taken: theirs.taken }, own: { killed: killed - theirs.killed, wounded: wounded - theirs.wounded, taken: missing - theirs.taken }, ...(dead ? { dead } : {}), ...(led === "killed" || led === "taken" ? { led } : {}) };
+  return { royalists: { killed: theirs.killed, wounded: theirs.wounded, taken: theirs.taken }, own: { killed: killed - theirs.killed, wounded: wounded - theirs.wounded, taken: missing - theirs.taken }, ...(dead ? { dead } : {}), ...(world.raidGround?.unled ? { unled: true } : {}), ...(led === "killed" || led === "taken" ? { led } : {}) };
 }

@@ -95,7 +95,7 @@ describe("the sound men first, or none", () => {
     expect(ferried(w).aboard).toBe(0); expect(onBeach(w)).toBe(0); expect(soldiersOf(w)!.where).toBe("ashore");
     for (let i = 0; i < 20; i++) say(s, "wait 3");
     expect(ferried(w).aboard).toBe(0); expect(atRest(w)).toBe(true);
-    s.dayEnded = true; expect(channelNight(s)).toMatchObject({ brought: 0, refused: true });
+    s.dayEnded = true; expect(channelNight(s)).toMatchObject({ brought: 0, refused: true, leader: "ashore" });
   }, 240_000);
 });
 const atRest = (w: World) => w.ships.every((v) => !boatOfficerOf(v)?.landing) && !ferried(w).jolly && !ferried(w).launch && !ferried(w).sides && ours(w) !== undefined;

@@ -4,7 +4,7 @@
  */
 import { lastBack, RESTED } from "../exercise/week-reckless.ts";
 import { wrap } from "../exercise/intro.ts";
-import { numberWords } from "../core/words.ts";
+import { numberWords, upperFirst } from "../core/words.ts";
 import { replyOffline } from "../command/replies.ts";
 import { weekChart } from "../exercise/week-chart.ts";
 import { districtOf, type DistrictId } from "../exercise/week-bay.ts";
@@ -130,7 +130,7 @@ function settledOnChart(week: Week): void {
 /** What the officers put to him this morning, so long as she has not moved since. */
 const putNow = (week: Week) => (week.put && week.put.at === week.hours!.at ? week.put : undefined);
 /** Each of their plans as it is called on the chart, and what it comes to; and his own, if he had one before they spoke. */
-export const PLAN_OF = (name: string): string => `${name}'s plan`, MINE = "My own plan";
+export const PLAN_OF = (name: string): string => `${upperFirst(name)}'s plan`, MINE = "My own plan";
 function theirs(week: Week): { line: string; words: string; on?: true }[] {
   const put = putNow(week), now = JSON.stringify(week.hours!.legs); if (!put) return [];
   const of = (line: string, legs: Leg[], aims?: readonly Choice[]) => ({ line, words: `${line}: ${gist(week, legs, aims)}`, ...(JSON.stringify(legs) === now ? { on: true as const } : {}) });

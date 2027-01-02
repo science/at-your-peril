@@ -12,7 +12,7 @@ its weather, and what lies in the harbours. Without `--seed` a new one is drawn 
 
 `npm start the-week -- --royalists 50` begins the week with so many sound royalist soldiers aboard, under way from Gorey: any number up
 to 120. This is a trial of the rules, by name only. In a career they come after the night in [the pilot's channel](landing.md), and nowhere else.
-Their officer is M. de Kergoat, a Breton gentleman, who sits at your council.
+Their officer is M. de Kergoat, a Breton gentleman, who sits at your council. If he was left in France on the night of the landing, the soldiers' doctor sits there in his place, and the men go ashore under your own officers. They are worth as much to a raid as they were with him.
 
 - **On the way to Jersey** the officer who had the cutter tells you what he saw upon the beach, for you could not see it from the ship. Nothing that you say there changes anything.
 - **First she goes to Jersey.** Most of those who come off that beach are hurt, and they are landed at Gorey on the 29th of November. Captain d'Auvergne
@@ -242,7 +242,7 @@ mate leads the party in his own way.
 
 ### The fishermen's jetty at Saint-Quay
 
-At a council, once in the week, M. de Kergoat speaks of a stone jetty at Le Portrieux, ten minutes by the road from the battery of Saint-Quay. If he is not aboard, it is Renouf who knows of it. Hear the council out: it is on the chart after that.
+At a council, once in the week, M. de Kergoat speaks of a stone jetty at Le Portrieux, ten minutes by the road from the battery of Saint-Quay. If he was left in France, it is one of his men who knows of it, and the doctor who tells you. If there are no soldiers aboard, it is Renouf. Hear the council out: it is on the chart after that.
 
 - **It must be arranged first.** Put a man ashore there after dark, to speak with the fisherman who keeps it. It takes three hours. He carries five louis or twenty-five, which come out of your own pocket, and a louis is most of a month's money to a fisherman. Your men do not land for this, and are no more tired by it.
 - **It serves from the next night,** for the man asks for a day.

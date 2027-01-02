@@ -38,6 +38,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { countWords, upperFirst } from "../core/words.ts";
 import { WARNED } from "../orders/raid-warned.ts";
 import { royalistsToGo } from "../orders/raid-council.ts";
+import { ledBy } from "../exercise/royalists.ts";
 import { placeAt } from "../coast/places.ts";
 import type { Coast } from "../coast/coast.ts";
 import { chartedDepth } from "../coast/coast.ts";
@@ -71,6 +72,8 @@ export interface RaidLevelOptions {
   pilot?: true;
   /** The royalist soldiers aboard, fit to go with the party (the-royalists.md, R4). Kept beside the marines, and not in the day. */
   royalists?: number;
+  /** M. de Kergoat is not with them: he was left in France on the landing night (exercise/royalists.ts). */
+  unled?: true;
 }
 /** The options that make the level the career's day: kept in a command log's header (`raid`) so a replay is the same day. */
 export type RaidDay = Omit<RaidLevelOptions, "night" | "marines" | "sergeantLost" | "royalists">;
@@ -115,7 +118,7 @@ export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career
   const roused = rousedForRaid(week, ERQUY_DISTRICT) >= ROUSED_AT, sitting = sitUpFor(week, ERQUY_DISTRICT), weary = wearyAt(week), again = !!beatenAt(week, ERQUY);
   return {
     ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), orders: "service",
-    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...(week.alarmed ? { warned: true as const } : {}), ...(weary ? { weary } : {}), ...(again ? { again: true as const } : sitting ? { sitting: districtOf(sitting.choice.district).name } : {}), ...pilotOf(c), ...(week.royalists?.fit ? { royalists: week.royalists.fit } : {}),
+    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...(week.alarmed ? { warned: true as const } : {}), ...(weary ? { weary } : {}), ...(again ? { again: true as const } : sitting ? { sitting: districtOf(sitting.choice.district).name } : {}), ...pilotOf(c), ...(week.royalists?.fit ? { royalists: week.royalists.fit, ...(ledBy(week.royalists) ? {} : { unled: true as const }) } : {}),
   };
 }
 
@@ -179,14 +182,14 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
     climbS: Object.fromEntries(RAID_PLACES.map((p) => [p.id, p.climbS])), marchS: 20 * 60 * nearer, troops: 60,
     marchFrom: Object.fromEntries(RAID_PLACES.flatMap((p) => ('marchS' in p ? [[p.id, p.marchS * nearer]] : []))),
     ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.sergeantLost ? { sergeantLost: true as const } : {}),
-    ...(opts.royalists ? { royalists: opts.royalists } : {}), ...(opts.weary ? { weary: opts.weary } : {}), ...(opts.warned || opts.again ? { warned: { picket: { ...WARNED.picket }, ...(opts.again ? { again: true as const } : {}) } } : opts.sitting ? { sitting: { since: opts.sitting } } : {}),
+    ...(opts.royalists ? { royalists: opts.royalists, ...(opts.unled ? { unled: true as const } : {}) } : {}), ...(opts.weary ? { weary: opts.weary } : {}), ...(opts.warned || opts.again ? { warned: { picket: { ...WARNED.picket }, ...(opts.again ? { again: true as const } : {}) } } : opts.sitting ? { sitting: { since: opts.sitting } } : {}),
   };
   world.raidLevel = { battery: ERQUY };
   world.levelOrders = raidOrders(world, !!opts.night, opts.orders === "service", !!opts.warned);
   // The royalists are in no paper: the captain is told of them beside the orders.
   if (opts.royalists) {
     world.levelOrders.heads?.push("The soldiers aboard");
-    world.levelOrders.lines.push(`(${upperFirst(countWords(opts.royalists))} royalist soldiers are aboard, under M. de Kergoat, and are in no written order. ${opts.royalists > royalistsToGo(world) ? `As many as ${countWords(royalistsToGo(world))} of them` : "All of them"} may go with the party.)`);
+    world.levelOrders.lines.push(`(${upperFirst(countWords(opts.royalists))} royalist soldiers are aboard, ${opts.unled ? "with nobody of their own to command them" : "under M. de Kergoat"}, and are in no written order. ${opts.royalists > royalistsToGo(world) ? `As many as ${countWords(royalistsToGo(world))} of them` : "All of them"} may go with the party.)`);
   }
   // The coast's signal posts (T88's alarm.ts): a battery alarmed gives it at Erquy's post, and every battery of the
   // district takes it (batteries.md, Decided here 13, the user's decision: realism first).

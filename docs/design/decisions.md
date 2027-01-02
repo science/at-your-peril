@@ -6,6 +6,13 @@ settled questions.
 ## 2027-01-01: how level 3's corvette is best taken (the user, by interview)
 
 - **Guns first, and then board when Mr Ashby says that she is ready.** Running straight in stays possible and dear. In twenty mornings it cost 56 men against 24 (`level-3-the-fight.md`).
+## 2027-01-01: M. de Kergoat left in France (the user: "Scenes without him"; what follows is the worker's, open to the user)
+
+- **The doctor speaks for the soldiers.** He is aboard already, and was with them in the wood. He has no English, commands nobody, and sits at the council to say what the men have asked him to say.
+- **On shore they go under our own officer, and a raid's chances do not change.** What the game gives them in a raid is their number, the ground that they know and their French. It has never given anything for their leader, so nothing is taken off.
+- **Captain d'Auvergne asks where he is, once, and the captain answers.** Neither answer moves his regard: what the night cost was counted on the night.
+- **Nobody says what became of him,** for nobody aboard can know it. The fishing boat that brings news of the others had heard nothing of him.
+- **Refused twice, he took all his men back:** then none are aboard, and Jersey stands as it was written for that.
 
 ## 2027-01-01: a boat dry on the sand with shot coming (the worker's choices, open to the user)
 

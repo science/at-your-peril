@@ -9,7 +9,7 @@
  */
 import { JETTY_DISTRICT, wetWords, type Jetty } from "./week-jetty.ts";
 import { dayOf, timeWords } from "./week-hours.ts";
-import { THEIR_OFFICER } from "./royalists.ts";
+import { ledBy, THEIR_OFFICER } from "./royalists.ts";
 import type { LatLon } from "../core/geo.ts";
 import { compassWords } from "../core/angles.ts";
 import { numberWords } from "../core/words.ts";
@@ -197,7 +197,7 @@ function jettyFact(week: Week, j: Jetty): string {
   const tonight = week.day, on = j.paid && dayOf(j.paid.at) >= tonight ? tonight + 1 : tonight, water = wetWords(week, on), hours = water ? ` There is water at it ${on > today(week) ? "tomorrow night" : "tonight"} ${water}.` : "";
   if (j.done) return "The jetty at Le Portrieux can't be used again: they know of it.";
   if (j.paid) return `The man who keeps the jetty at Le Portrieux has been paid.${hours}`;
-  return `${j.by === "pilot" ? "Renouf" : THEIR_OFFICER} knows of a stone jetty at Le Portrieux, ten minutes by the road from the guns, where a party might be landed if the fisherman who keeps it were spoken to and paid. A louis is most of a month's money to him. The harbour dries.${hours}`;
+  return `${j.by === "pilot" ? "Renouf" : ledBy(week.royalists) ? THEIR_OFFICER : "One of the Bretons"} knows of a stone jetty at Le Portrieux, ten minutes by the road from the guns, where a party might be landed if the fisherman who keeps it were spoken to and paid. A louis is most of a month's money to him. The harbour dries.${hours}`;
 }
 
 function knownOf(week: Week, d: District): Fact[] {

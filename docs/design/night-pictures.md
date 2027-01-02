@@ -351,7 +351,7 @@ Fifty-six names are still drawn as cards in the game. Fifty of them have a paint
 - **The breakfast, 12:** `breakfast-chart`, `-after`, the four of Mr Ashby, three of the master (`-dividers`, `-doubtful`, `-weather`), the three of Renouf.
 - **The boats by night, 19:** the nine `cutting-` and the ten `battery-`.
 
-**Where a picture is asked for and there is none:** M. de Kergoat at the council (above), Mr Sayle at the council, and a stranger in Mr Ashby's place at the supper. Each is shown by the whole table or by the count alone, which is no fault. The letters, the dockyard, the week's evenings and the end of the mission are words on paper and ask for no picture.
+**Where a picture is asked for and there is none:** the soldiers' doctor at the council, in M. de Kergoat's place when he was left in France (`breakfast-doctor-plain`; wanted since 2027-01-01), M. de Kergoat at the council (above), Mr Sayle at the council, and a stranger in Mr Ashby's place at the supper. Each is shown by the whole table or by the count alone, which is no fault. The letters, the dockyard, the week's evenings and the end of the mission are words on paper and ask for no picture.
 
 ## What to look for before a picture is kept
 

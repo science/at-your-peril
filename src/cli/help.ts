@@ -1668,11 +1668,10 @@ npm start the-week -- --royalists 50              0 to 120 sound men aboard, out
 npm start the-week -- --royalists 16 --alarmed    and every battery warned beforehand
 
 A trial of the rules, by name only. In a career they follow the night in the pilot's channel.
-Then she goes to Jersey first. On the way there you hear what was seen upon the beach, and find how
-it is with those aboard. The hurt are landed on the 29th, and those who can march are yours till the
-6th. You choose there: to sea before light, or to lie at Gorey till the 6th. That is
-safe, and costs you the good opinion of Captain d'Auvergne, the Admiralty and your own people. The
-week begins at eight on the 30th, under way to the south of Jersey.
+Then she goes to Jersey first. The hurt are landed on the 29th, and those who can march are yours
+till the 6th. You choose there: to sea before light, or to lie at Gorey till the 6th. That is safe,
+and costs you the good opinion of Captain d'Auvergne, the Admiralty and your own people.
+The week begins at eight on the 30th, under way to the south of Jersey.
 
   As many as forty-seven go in with a landing party, with ten of your own: the three boats hold
   fifty-seven. If they are few, more of your own make up fifty. Any others wait for the next raid.
@@ -1695,6 +1694,7 @@ his men up. None of them leaves the boats till you have answered. Either of thes
   I'll take your men as you see fit to send them
   I'll take your sound men first, or no men at all
 If he goes, and you think better of it:  tell M. de Kergoat I'll take them as he pleases
+He comes off last. Sail before that, and he is left in France, and the week goes on without him.
 
 npm start raid -- --royalists 60                  Erquy's raid, played (or raid-night), 0 to 120
 

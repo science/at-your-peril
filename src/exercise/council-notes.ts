@@ -115,7 +115,7 @@ const spoken = (week: Week, n: CouncilNote): string | undefined => { const on = 
 export function notesOf(week: Week): Notes {
   const notes = (week.council?.notes ?? []).filter((n) => holds(week, n)), out: Notes = { general: [], places: {} };
   // What one man said on one morning of one matter is read as one.
-  const said = (ns: readonly CouncilNote[]): SaidOf[] => { const ss: SaidOf[] = []; for (const n of ns) { const when = spoken(week, n), it = ss.find((s) => s.by === n.by && s.when === when); if (it) it.words += ` ${n.words}`; else ss.push({ by: n.by, words: n.words, ...(when ? { when } : {}) }); } return ss; };
+  const said = (ns: readonly CouncilNote[]): SaidOf[] => { const ss: SaidOf[] = []; for (const n of ns) { const when = spoken(week, n), it = ss.find((s) => s.by === upperFirst(n.by) && s.when === when); if (it) it.words += ` ${n.words}`; else ss.push({ by: upperFirst(n.by), words: n.words, ...(when ? { when } : {}) }); } return ss; };
   out.general = said(notes.filter((n) => !n.at));
   for (const d of DISTRICTS) { const here = notes.filter((n) => n.at === d.id), looks = looksAt(week, d.id).map(({ title, log, found }): NoteGroup => { const on = dateOf(log), when = on === today(week) ? undefined : dayName(on, false, week.first).split(" ")[0]!; return { title, said: found.map((f) => ({ ...f, ...(when ? { when } : {}) })) }; }), groups = [...looks, ...(Object.keys(TITLES) as Bears[]).map((of) => ({ title: TITLES[of], said: said(here.filter((n) => n.of === of)) })).filter((g) => g.said.length)]; if (groups.length) out.places[d.id] = groups; }
   return out;

@@ -47,6 +47,10 @@ describe("the night over", () => {
     expect(r.career!.quit()).toBe("written"); expect(c.load().service).toMatchObject({ part: "week", week: { royalists: { came: 14, hurt: 120 } } }); expect(c.load().service!.week!.alarmed).toBeUndefined();
     expect(openCareer(careerStore("hale", c.dir)).lines.join(" ")).toMatch(/a hundred and thirty-four men in her who are not her own/);
   });
+  it("M. de Kergoat, who went back for the rest of them, is left in France if she sails before he is off; off in the last boat, or never gone back, he is not (the user, 2027-01-01)", () => {
+    const over = (men: number, leader: "aboard" | "ashore", where: "ashore" | "ship") => { const c = career(), r = night(c.dir), w = r.session.clock.world; landed(r.session, men); Object.assign(soldiersOf(w)!, { where }); soldiersOf(w)!.ferried!.leader = leader; r.session.dayEnded = true; r.career!.quit(); return c.load().service!.week!.royalists!; };
+    expect(over(143, "ashore", "ashore")).toMatchObject({ came: 23, leader: "ashore" }); expect(over(143, "aboard", "ashore")).not.toHaveProperty("leader"); expect(over(180, "ashore", "ship")).not.toHaveProperty("leader");
+  });
   it("on the sand at daybreak and away, or with nobody brought off, the career goes on to the week, and is told so (the user, 2026-12-30)", () => {
     const seen = career(), a = night(seen.dir); landed(a.session, 54); a.session.clock.world.channel!.seen = true; execute(a.session, "wait 1"); execute(a.session, "stand out to sea"); expect(a.career!.quit()).toBe("written");
     expect(seen.load().service!.week!.alarmed).toBe(true); expect(openCareer(careerStore("hale", seen.dir)).lines.join(" ")).toMatch(/By ten in the forenoon of the 29th/);

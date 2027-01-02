@@ -22,8 +22,8 @@ export function royalistsAnswer(world: World): string {
   const all = world.raidGround?.royalists ?? 0, r = world.raid, gone = r && r.stage !== "over" ? r.plan.royalists ?? 0 : 0, most = royalistsToGo(world);
   if (!all) return "We've no royalists aboard, sir.";
   const here = all - gone, count = here ? upperFirst(countWords(here)) : "None";
-  if (gone) return `${count}, sir: ${countWords(gone)} of them are gone with the party, and M. de Kergoat with them.`;
-  return `${count}, sir, under M. de Kergoat, and fit to go. ${most < all ? `I'd send no more than ${countWords(most)} of them with the party` : "I'd send all of them with the party"}: they know the country, and speak as its people do.`;
+  if (gone) return `${count}, sir: ${countWords(gone)} of them are gone with the party${world.raidGround?.unled ? "" : ", and M. de Kergoat with them"}.`;
+  return `${count}, sir, ${world.raidGround?.unled ? "with nobody of their own to command them" : "under M. de Kergoat"}, and fit to go. ${most < all ? `I'd send no more than ${countWords(most)} of them with the party` : "I'd send all of them with the party"}: they know the country, and speak as its people do.`;
 }
 
 const apart = (a: Pt, b: Pt): number => Maths.hypot(a.x - b.x, a.y - b.y);

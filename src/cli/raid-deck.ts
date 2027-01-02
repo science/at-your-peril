@@ -77,7 +77,7 @@ export function councilAnswer(world: World, text: string): string[] {
         ? `Aye aye, sir. They'll go down into the ${boatName(ours(world).cls, coming)} as soon as she's in the water.`
         : "Aye aye, sir. They'll go down into the boat as soon as a boat is alongside: there's none on the boat rope now.")];
     }
-    return [spoken("first-lieutenant", at !== undefined && at > world.t ? `Aye aye, sir. They'll go in after dark, at about ${clockTime(at)}.` : royalists ? "Aye aye, sir. The party's going down into the boats. M. de Kergoat asked for a place in the first of them, and he has it." : "Aye aye, sir. The party's going down into the boat.")];
+    return [spoken("first-lieutenant", at !== undefined && at > world.t ? `Aye aye, sir. They'll go in after dark, at about ${clockTime(at)}.` : royalists ? `Aye aye, sir. The party's going down into the boats. ${world.raidGround?.unled ? "The Bretons asked for the first of them, and they have it" : "M. de Kergoat asked for a place in the first of them, and he has it"}.` : "Aye aye, sir. The party's going down into the boat.")];
   }
   // How many of the royalists, in plain words; and a number too great to be one of the choices, when it is they who are asked about.
   if (world.raidGround?.royalists) {

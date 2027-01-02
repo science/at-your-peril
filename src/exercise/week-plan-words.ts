@@ -10,7 +10,7 @@ import { BATTERY_NAMES, reporter, WEEKDAYS } from "./week-day.ts";
 import { dayOf, moonAt, sunAt, timeWords, type Leg, type Until } from "./week-hours.ts";
 import { advised, batteryAt, floatsAt, isWrong, PULL, pullIn, reckon, tideGoes, landingTakes, type Plan, type Reckoned, type Why } from "./week-legs.ts";
 import { hoursWords } from "./week-chart.ts";
-import { THEIR_OFFICER } from "./royalists.ts";
+import { ledBy, THEIR_OFFICER } from "./royalists.ts";
 import { SITES } from "./storming.ts";
 import { maySpeak, PURSES, wetWords } from "./week-jetty.ts";
 import type { Week } from "./week.ts";
@@ -57,7 +57,7 @@ const allowWords = (h: number): string => { const n = Math.floor(h), half = h - 
 const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 
 /** Who speaks of a landing by daylight: their own officer, who knows what is behind that beach, or the first lieutenant, who leads it. */
-const speaker = (week: Week) => (week.royalists?.fit ? THEIR_OFFICER : reporter(week));
+const speaker = (week: Week) => (week.royalists?.fit && ledBy(week.royalists) ? THEIR_OFFICER : reporter(week));
 
 /** What is to be said of a leg, by whoever has the right to say it. The weightiest first; what is only worth knowing comes last. */
 export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boolean }[] {

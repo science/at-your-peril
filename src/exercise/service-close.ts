@@ -17,7 +17,7 @@ import { paragraphs } from "./intro.ts";
 import { asksForMarines } from "./promises.ts";
 import { PASSENGERS } from "./jersey.ts";
 import { AS_HE_ASKED, beachLevel, broughtOff, menLevel, raidsLevel } from "./esteem.ts";
-import { allBrought, FEW, heardOfLeft, landedAtGorey, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
+import { allBrought, FEW, heardOfLeft, landedAtGorey, ledBy, MANY, ofTheirs, THEIR_OFFICER, theirPeople, type Royalists } from "./royalists.ts";
 import type { Beat, Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
 import { DISTRICTS, districtOf } from "./week-bay.ts";
@@ -161,13 +161,15 @@ function farewells(c: Career): string[] {
     const named = w.officers.length ? `, and for ${list(w.officers.map((p) => p.name))} by name` : "";
     const theirs = c.service?.week?.royalists, gone = theirs ? theirs.dead + theirs.missing : 0, left = theirs?.left ?? 0;
     out.push(!w.killed && !w.officers.length && gone
-      ? `The abbé asks how many of ${THEIR_OFFICER}'s men are dead, and when he is told ${numberWords(gone)} he writes it in the back of his breviary, and says that he will say a mass for ${gone === 1 ? "him" : "them"}.`
+      ? `The abbé asks how many of ${theirPeople(theirs, "men")} are dead, and when he is told ${numberWords(gone)} he writes it in the back of his breviary, and says that he will say a mass for ${gone === 1 ? "him" : "them"}.`
       : w.killed || w.officers.length
-      ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)}${gone ? ` of yours and ${numberWords(gone)} of ${THEIR_OFFICER}'s` : ""} he writes it in the back of his breviary, and says that he will say a mass for ${(w.killed || w.officers.length) + gone === 1 ? "him" : "them"}${named}.`
+      ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)}${gone ? ` of yours and ${numberWords(gone)} of ${ofTheirs(theirs)}` : ""} he writes it in the back of his breviary, and says that he will say a mass for ${(w.killed || w.officers.length) + gone === 1 ? "him" : "them"}${named}.`
       : `The abbé thanks God, and then you, that nobody was lost${left ? " who came away in her" : ""}.`);
     // What the captain has been told of them in the week he can tell the abbé (T284).
-    if (left && heardOfLeft(c.service!.week!)) out.push(`He asks for the ${countWords(left).replace(/^a /, "")} who ${left === 1 ? "was" : "were"} left behind, and you tell him what you had from the fishing boat. He leaves a page for ${left === 1 ? "him" : "them"}.`);
-    else if (left) out.push(`Of the ${countWords(left)} who ${left === 1 ? "was" : "were"} left behind nobody can tell him anything, and he leaves a page for them.`);
+    // He puts no more than the name: nobody aboard can tell him what became of the man.
+    const page = ledBy(theirs) ? `a page for ${left === 1 ? "him" : "them"}` : `a page for them, with ${THEIR_OFFICER}'s name at the head of it`;
+    if (left && heardOfLeft(c.service!.week!)) out.push(`He asks for the ${countWords(left).replace(/^a /, "")} who ${left === 1 ? "was" : "were"} left behind, and you tell him what you had from the fishing boat. He leaves ${page}.`);
+    else if (left) out.push(`Of the ${countWords(left)} who ${left === 1 ? "was" : "were"} left behind nobody can tell him anything, and he leaves ${page}.`);
   }
   if (acquaintance(c, "corlay")) {
     out.push(w.nights.length ? `Mademoiselle Corlay says she has been aground in a fishing boat often enough, but never before in a King's ship.`
@@ -205,8 +207,9 @@ const cameHome = (r: Royalists) => r.fit + r.wounded;
 /** The soldiers go ashore at Gorey (the-royalists.md, R3), after the passengers have said goodbye. */
 function soldiersAshore(c: Career): string[] {
   const r = c.service?.week?.royalists; if (!r?.came || c.service!.week!.lay) return [];
-  const n = cameHome(r); if (!n) return [`${THEIR_OFFICER} goes ashore in the same boat as the four, for there is nobody left for him to wait for.`];
-  return [`The castle sends its own boats for ${THEIR_OFFICER}'s people${n > FEW ? `, and they are most of an hour taking off ${countWords(n)} of them` : `, ${n === 1 ? "of whom there is one" : `of whom there are ${countWords(n)}`}`}. ${r.wounded ? "Mr Rennie sees his wounded down in a chair, and is particular about it. " : ""}${THEIR_OFFICER} goes last, and shakes hands with every man in the waist of the ship before he will go over the side.`];
+  const n = cameHome(r), led = ledBy(r); if (!n && !led) return ["The doctor goes ashore in the same boat as the four, with his leather case, for there is nobody left for him to wait for."];
+  if (!n) return [`${THEIR_OFFICER} goes ashore in the same boat as the four, for there is nobody left for him to wait for.`];
+  return [`The castle sends its own boats for ${theirPeople(r)}${n > FEW ? `, and they are most of an hour taking off ${countWords(n)} of them` : `, ${n === 1 ? "of whom there is one" : `of whom there are ${countWords(n)}`}`}. ${r.wounded ? "Mr Rennie sees his wounded down in a chair, and is particular about it. " : ""}${led ? `${THEIR_OFFICER} goes last, and shakes hands with every man in the waist of the ship before he will go over the side` : "The doctor goes last, when he has been round the lower deck with a lantern to see that nobody is left in it"}.`];
 }
 
 /** The same of a night that told the hurt apart (docs/design/the-wounded-first.md): he has had them since the 29th, and counts all who were brought to him. Those who were sound and went in with the landing parties are told of by themselves. */
@@ -214,7 +217,7 @@ function onTheStair(c: Career, r: Royalists): string {
   const surname = c.name.split(" ").at(-1), all = landedAtGorey(r), n = cameHome(r), hurt = r.hurt ?? 0;
   if (!all && r.refused) return `"Nobody came up the hill with you on the 29th, ${surname}, and you told me why. I said that I should not speak of it again, and I won't. You have brought me my four friends, and I am grateful to you for them; but there are three carts in the yard still, with the straw in them, and I have not liked to tell anybody to put them away."`;
   if (!all) return `"Nobody came up the hill with you on the 29th, ${surname}, and I have not asked you why. You have brought me my four friends, and I am grateful to you for them; but there are three carts in the yard still, with the straw in them, and I have not liked to tell anybody to put them away."`;
-  const lay = c.service?.week?.lay, back = !r.came || lay ? "" : !n ? ` Of those who could march Kergoat is the only one to have come back. They went where he had asked for them to be sent.` : ` And there are ${countWords(n)} of them come home this morning who have been in France again since then, and walk like soldiers.`;
+  const lay = c.service?.week?.lay, back = !r.came || lay ? "" : !n ? (ledBy(r) ? ` Of those who could march Kergoat is the only one to have come back. They went where he had asked for them to be sent.` : ` Of those who could march nobody has come back but their doctor.`) : ` And there are ${countWords(n)} of them come home this morning who have been in France again since then, and walk like soldiers.`;
   const mend = hurt >= FEW ? "The surgeon at the hospital had made up his mind to lose the half of them, and he tells me now that it will not be so many." : "They are all in the hospital, and the surgeon will not let me go in to them with my boots on.";
   const men = menLevel(r);
   if (men === 3) return `"You put ${countWords(all)} men on that pier on the 29th, ${surname}, and there was nobody left on the beach for the dragoons to find. I had not thought that it could be done. ${mend}${back} There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`;
@@ -239,10 +242,10 @@ function inPrivate(c: Career): Beat | null {
     : `"${asked}, ${surname}, and you brought off ${many}. I stood at the window for some time this morning in case there should be others. You'll have had your reasons, and I haven't asked you for them. I have now to write to a good many people who have sons."`;
   // Among the guns only where they got in to them: beaten off twice at Bréhat, they never came to the wall (2026-12-30).
   const tookOne = Object.values(c.service!.week!.targets).includes("destroyed") || c.service!.week!.log.some((l) => l.choice.kind === "raid" && (l.outcome === "destroyed" || l.outcome === "spiked"));
-  const gone = !lost ? "" : `"${cap(countWords(lost))} of them ${lost === 1 ? "is" : "are"} not here," he says. "Kergoat tells me that ${lost === 1 ? "he" : "they"} fell ${tookOne ? "among the guns" : "on the rocks under a battery"} with ${lost === 1 ? "a musket in his hand" : "muskets in their hands"}, and that it was what ${lost === 1 ? "he" : "they"} came for."`;
+  const gone = !lost ? "" : `"${cap(countWords(lost))} of them ${lost === 1 ? "is" : "are"} not here," he says. "${ledBy(r) ? "Kergoat tells me" : "Their doctor has it from the others"} that ${lost === 1 ? "he" : "they"} fell ${tookOne ? "among the guns" : "on the rocks under a battery"} with ${lost === 1 ? "a musket in his hand" : "muskets in their hands"}, and that it was what ${lost === 1 ? "he" : "they"} came for."`;
   return {
     title: "On the stair", ...((broughtOff(c) ?? 0) >= FEW ? { shows: "castle-stair" } : {}), lines: paragraphs(
-      `He comes down with you himself as far as the turn of the stair, where the sentry at the bottom cannot hear, and stops there with his hand on the rope.`, words, ...(gone ? [gone] : []),
+      `He comes down with you himself as far as the turn of the stair, where the sentry at the bottom cannot hear, and stops there with his hand on the rope.`, words, ...(gone ? [gone] : []), ...(ledBy(r) || r.refused ? [] : [`"I have heard nothing of Kergoat. I had not expected to, so soon."`]),
       `"There will be nothing of ${allBrought(r) ? "them" : "that"} in my letter to Sir Edmund," he says, "any more than there is in your log."`),
     question: "What do you say to him?",
     choices: [
@@ -268,7 +271,7 @@ function falseLog(c: Career): string[] {
   const says = deeds.length ? `It has ${list(deeds)}, with the powder and shot that ${deeds.length > 1 ? "they" : "it"} cost, ${w.killed ? `and the name${w.killed === 1 ? " of the man" : `s of the ${numberWords(w.killed)} men`} who did not come back, ` : ""}and it has the wind and the soundings for all the rest`
     : week?.log.some((d) => ["look", "show", "raid", "take"].includes(d.choice.kind) && d.outcome !== "kept-off") ? `It has the places where she stood in to the land, and what was seen there, and the wind and the soundings for all the rest`
       : `It has the wind and the soundings for every hour of the week, and very little besides`;
-  const kept = r?.came ? `, and the bread that ${THEIR_OFFICER}'s people ate in a week is put down as spoiled by the damp` : r?.hurt ? ", and the sheets from the gunroom that were torn up for the hurt are put down as lost overboard" : "";
+  const kept = r?.came ? `, and the bread that ${theirPeople(r)} ate in a week is put down as spoiled by the damp` : r?.hurt ? ", and the sheets from the gunroom that were torn up for the hurt are put down as lost overboard" : "";
   if (week?.lay) return [
     `Then he asks for the log, and takes it to the window, where the light is better. It says in ${master}'s round hand that the ${ship} lay in Gorey roads from the 29th of November until the 6th, with the wind and the weather for every day of it, and that a cable was shifted. There is nothing in it of the four passengers, or of the gold that they carried${r?.hurt ? ", or of those who came over with you before them" : ""}.`,
     `"I have looked for my friends in it, and I can't find them," he says, and gives you back the book. "Nor can I find anything else."`,
@@ -386,7 +389,7 @@ function underWay(c: Career): Beat {
   const soldiers = !!r && cameHome(r) > 0, thanked = soldiers || c.missions["a-particular-service"]?.outcome !== "empty";
   return { title: "Under way", lines: paragraphs(
     `The wind comes round to the southeast in the night, and as soon as there is light enough to see the buoys the ${ship} weighs from Gorey roads for Plymouth${thanked ? ", with a cask of Captain d'Auvergne's cider lashed under the boats that nobody has been able to account for" : ""}.`,
-    `${soldiers ? `On the sands below the castle ${THEIR_OFFICER}'s men are being taught to march in step, and when they see who it is going by a good many of them leave off, and wave their hats, and are shouted at`
+    `${soldiers ? `On the sands below the castle ${theirPeople(r, "men")} are being taught to march in step, and when they see who it is going by a good many of them leave off, and wave their hats, and are shouted at`
       : thanked ? "The castle dips its colours to her as she goes by, which it is not obliged to do for a sloop" : "A sentry on the castle wall stops to look at her as she goes by, and then walks on to the end of his beat"}. ${cap(master)} watches it through the glass until the point shuts it in, and then goes to the slate and writes in the log the hour, the wind, and the depth of water.`) };
 }
 

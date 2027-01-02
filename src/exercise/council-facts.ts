@@ -10,7 +10,7 @@ import { place } from "../coast/places.ts";
 import { DEFAULT_NAME, PELICAN_PEOPLE, type Career, type Person, type Role } from "./career.ts";
 import { coveOf, DAY_HOURS, DISTRICTS, passage, passageHours, type DistrictId, type Station } from "./week-bay.ts";
 import { marinesLeft, sergeantLost } from "./promises.ts";
-import { onList, THEIR_OFFICER } from "./royalists.ts";
+import { onList, spokesman } from "./royalists.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { weekChart, type WeekChart } from "./week-chart.ts";
 import { BATTERY_NAMES, dayName, GUARDS, NO_LANDING_FORCE, shelters, temptationWords } from "./week-day.ts";
@@ -19,7 +19,7 @@ import { dateOf, isLeeShore, today as thisDay, weekDays, type DayWeather, type K
 
 /**
  * A place at the table, which is a matter to know and not a post: the lieutenant who has the orders and the people, the one who speaks French like a Frenchman, the
- * master, the surgeon, and the Jersey pilot; and, in a week that has them (royalists.ts), the officer of the royalist soldiers. Mr Lisle is `french` whichever lieutenant he is (following.ts).
+ * master, the surgeon, and the Jersey pilot; and, in a week that has them (royalists.ts), the officer of the royalist soldiers, or the doctor in his place if he was left in France. Mr Lisle is `french` whichever lieutenant he is (following.ts).
  */
 export type Seat = "order" | "french" | "master" | "surgeon" | "pilot" | "royalist";
 /** Who has a seat: his name as he is spoken of, and his post, or for the pilot none. */
@@ -64,7 +64,7 @@ export function companyOf(c: Career | null, week: Week): Company {
   if (onList(week) > 0) sit("surgeon", people.find((p) => p.role === "surgeon"));
   const marines = c ? marinesLeft(c) : 0; if (marines) out.lent = { marines, ...(sergeantLost(c!) ? { corporal: true as const } : {}) };
   if (!c || c.service?.pilot === "smuggler") out.sitters.push({ seat: "pilot", name: "Renouf" });
-  if (week.royalists?.came) out.sitters.push({ seat: "royalist", name: THEIR_OFFICER });
+  if (week.royalists?.came) out.sitters.push({ seat: "royalist", name: spokesman(week.royalists) });
   return out;
 }
 
