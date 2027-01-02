@@ -524,6 +524,7 @@ at every landing until its faults were mended; and that is not needed, for the f
 - It runs in parts of ten minutes' work, each asked of the gate as background work and run at low priority. Between two parts whoever waits goes first.
 - **A fault on `main` would have every batch ejected that runs its test,** and coord would blame the first landing in it. So the tests known to fail on `main` are left out of the staged run and of the guard; and what fails on staging is run on `main` too before it is called a failure. If it fails there it is written down as a fault,
   and held against no landing.
+- **For a release, `whole --now`** runs only what the last whole run does not answer for, with the workers of a suite and first at the gate. Most changes to the game reach most tests: of the week's rounds the middle one could break 6,000 s of work in 10,700, which is 25 minutes on four workers. With no whole run to go by it is all of them, about 40.
 - A fault is closed when its file passes on `main`: looked at when a landing's guard finds that `main` has moved.
 
 **What to watch:** `./scripts/test.sh faults`, and "Faults that reached main" in `traffic`. If more than three a day are opened, raise the budget (`BUDGET` in `quick.ts`). If whole runs take half a day to end, the gate has no room for them: fewer workers, or the run at night.

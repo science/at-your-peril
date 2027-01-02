@@ -31,13 +31,15 @@
 #                                from main can break, the quick ones; then, if those pass, the slower ones nearest the
 #                                change, 900 s of work (scripts/quick.ts; STAGED_SECONDS=N). What fails on main too is main's
 #                                fault: it is written down, and held against no landing
-#   ./scripts/test.sh whole [--due | --status | --wait | --stop]
+#   ./scripts/test.sh whole [--now | --due | --status | --wait | --stop]
 #                                every test, in the background, at main, behind everything else (scripts/whole.ts). The guard
-#                                of a landing starts it when it is due: twelve hours or forty landings after the last
+#                                of a landing starts it when it is due: twelve hours or forty landings after the last.
+#                                --now, for a release: ahead of everything else, and only what is not known to pass yet
 #   ./scripts/test.sh faults     the faults the whole run found that stand on main, whose they are, and who mends
 #                                (scripts/faults.ts). It has them looked at again, in the background, if main has moved
 #   ./scripts/test.sh release [commit]
-#                                whether main, or a commit of it, may be given out: yes or no, and why. It changes nothing
+#                                whether main, or a commit of it, may be given out: yes or no, why, how long what is missing would take,
+#                                and which browser tests it does not vouch for
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
 #   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
@@ -426,11 +428,11 @@ case "$mode" in
     ;;
   whole) node scripts/whole.ts "${@:2}" ;;
   faults)
-    node scripts/faults.ts faults "${@:2}"
+    node scripts/faults.ts "${@:2}"
     # If main has moved they are looked at again, in the background: the last mend of a night has no landing after it to do so.
     node scripts/whole.ts --if-due
     ;;
-  release) node scripts/faults.ts release "${@:2}" ;;
+  release) node scripts/whole.ts --release "${@:2}" ;;
   loop)
     export PART_OF_FILES=1
     named="$(node scripts/loop.ts)" || exit 2
@@ -496,7 +498,7 @@ case "$mode" in
     # Once in twelve hours at most, and only if something has got worse: where work is held up.
     [ "$mode" != "guard" ] || [ -z "$run_id" ] || node scripts/traffic.ts --jams --seldom 2> /dev/null || true
     # The faults that stand on main, and the whole run started if it is due: nobody need remember it.
-    [ "$mode" != "guard" ] || [ -z "$run_id" ] || { node scripts/faults.ts faults --brief; node scripts/whole.ts --if-due; } || true
+    [ "$mode" != "guard" ] || [ -z "$run_id" ] || { node scripts/faults.ts --brief; node scripts/whole.ts --if-due; } || true
     ;;
   traffic) node scripts/traffic.ts "${@:2}" ;;
   unit)

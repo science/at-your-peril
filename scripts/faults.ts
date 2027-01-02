@@ -2,7 +2,6 @@
  * The faults that stand on main, and what follows from them (docs/review/test-throughput.md, "The whole run in the background").
  *
  *   ./scripts/test.sh faults               those open, the oldest first, whose they are, and who mends
- *   ./scripts/test.sh release [commit]     whether a commit (main's) may be given out: yes or no, and why. It changes nothing
  *
  * Main moves on the quick tests and on those nearest the change, so a fault in a slow test may pass. The whole run finds it
  * (whole.ts, which writes `events.log` in the repository's shared .git, under ayp-whole), and finds the landing that made it.
@@ -15,7 +14,8 @@ import { join } from "node:path";
 /** A landing as coord wrote it down when it reached main. */
 export interface Landing { name: string; summary: string; from: string; to: string; time: number; files: string[] }
 export type Event =
-  | { kind: "run"; commit: string; began: number; time: number; ok: boolean; failing: string[]; log: string }
+  /** `part`: it asked only the tests that the last run does not answer for (whole.ts, `--now`). */
+  | { kind: "run"; commit: string; began: number; time: number; ok: boolean; failing: string[]; log: string; part?: true }
   | { kind: "stopped"; commit: string; time: number }
   | { kind: "fault"; file: string; tests: string[]; commit: string; time: number }
   | { kind: "placed"; file: string; landing: Landing | null; time: number }
@@ -70,7 +70,7 @@ const runsOf = (events: readonly Event[]): RunEvent[] => events.filter((e): e is
 
 /** Whether a whole run is due. `landed`: how many landings have reached main since the last. */
 export function due(events: readonly Event[], landed: number, now: number): { due: boolean; why: string } {
-  const last = runsOf(events).at(-1);
+  const last = runsOf(events).filter((r) => !r.part).at(-1);
   if (!last) return { due: true, why: "there has been no whole run" };
   const since = `the last whole run ended ${ago(now - last.time)} ago, ${last.ok ? "green" : "red"}, and ${plural(landed, "landing")} ${landed === 1 ? "has" : "have"} reached main since it began`;
   return { due: landed > 0 && (landed >= LANDINGS || now - last.time >= EVERY), why: since };
@@ -82,7 +82,7 @@ export interface Main { isIn: (a: string, b: string) => boolean; between: (a: st
 /** Whether `commit` may be released: a whole run was green at it, or its faults are all mended at it; and no more than documents has landed since. */
 export function releasable(events: readonly Event[], commit: string, main: Main, now: number): { yes: boolean; why: string } {
   const run = runsOf(events).filter((e) => main.isIn(e.commit, commit)).at(-1), { open } = faultsOf(events, now);
-  if (!run) return { yes: false, why: "there has been no whole run at this commit, nor behind it. ./scripts/test.sh whole starts one" };
+  if (!run) return { yes: false, why: "there has been no whole run at this commit, nor behind it" };
   if (open.length) return { yes: false, why: `${plural(open.length, "fault")} open on main: ${open.map((f) => f.file).join(", ")}. (If they are mended, ./scripts/test.sh faults has them looked at again)` };
   if (!run.ok && !run.failing.length) return { yes: false, why: `the whole run at ${run.commit.slice(0, 9)} was red and named no test file: ${run.log}` };
   // The mends of a red run, and what reached main with them, belong to it.
@@ -91,7 +91,7 @@ export function releasable(events: readonly Event[], commit: string, main: Main,
   const proved = mends.reduce((at, m) => (main.isIn(at, m.commit) ? m.commit : at), run.commit);
   const since = main.between(proved, commit).filter((l) => !main.untested(l.files));
   const of = run.ok ? `the whole run at ${run.commit.slice(0, 9)} was green` : `the whole run at ${run.commit.slice(0, 9)} was red, and its faults are mended at ${proved.slice(0, 9)}`;
-  if (since.length) return { yes: false, why: `${of}, but ${plural(since.length, "landing")} since ${since.length === 1 ? "has" : "have"} had only the tests near ${since.length === 1 ? "it" : "them"}. ./scripts/test.sh whole starts a run` };
+  if (since.length) return { yes: false, why: `${of}, but ${plural(since.length, "landing")} since ${since.length === 1 ? "has" : "have"} had only the tests near ${since.length === 1 ? "it" : "them"}` };
   const along = run.ok ? 0 : main.between(run.commit, proved).filter((l) => !main.untested(l.files)).length;
   return { yes: true, why: `${of}${along ? ` (${plural(along, "landing")} came in with the mends, and had only the tests near them)` : ""}, and nothing but documents has landed since` };
 }
@@ -149,20 +149,11 @@ export function landingsBetween(a: string | null, b: string): Landing[] {
 }
 const settings = (): { workers?: number; untested?: string[] } => JSON.parse(readFileSync(".coord.json", "utf8")) as { workers?: number; untested?: string[] };
 /** coord's `untested` paths: a folder ("docs/design/**") or a file. */
-const untested = (files: readonly string[]) => { const of = settings().untested ?? []; return files.every((f) => of.some((p) => (p.endsWith("/**") ? f.startsWith(p.slice(0, -2)) : f === p))); };
+export const untested = (files: readonly string[]) => { const of = settings().untested ?? []; return files.every((f) => of.some((p) => (p.endsWith("/**") ? f.startsWith(p.slice(0, -2)) : f === p))); };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [what, ...args] = process.argv.slice(2), events = readEvents(), now = Date.now();
-  if (what === "release") {
-    const r = spawnSync("git", ["rev-parse", "--verify", "--quiet", `${args[0] ?? "main"}^{commit}`], { encoding: "utf8" }), commit = r.stdout.trim();
-    if (!commit) { console.error(`No such commit: ${args[0]}`); process.exit(2); }
-    const { yes, why } = releasable(events, commit, { isIn, between: landingsBetween, untested }, now);
-    console.log(`${yes ? "Yes" : "No"}: ${commit.slice(0, 9)} ${yes ? "may" : "may not"} be released. ${why[0]!.toUpperCase()}${why.slice(1)}.`);
-    process.exitCode = yes ? 0 : 1;
-  } else {
-    const said = faultLines(events, now, settings().workers ?? 5);
-    // For the guard: the count and what follows, and nothing at all while none is open.
-    if (!args.includes("--brief")) console.log(said.join("\n"));
-    else if (said.length > 2) console.log(`Faults (./scripts/test.sh faults): ${said[0]} ${said.at(-1)!.replace("What follows: ", "")}`);
-  }
+  const args = process.argv.slice(2), said = faultLines(readEvents(), Date.now(), settings().workers ?? 5);
+  // For the guard: the count and what follows, and nothing at all while none is open.
+  if (!args.includes("--brief")) console.log(said.join("\n"));
+  else if (said.length > 2) console.log(`Faults (./scripts/test.sh faults): ${said[0]} ${said.at(-1)!.replace("What follows: ", "")}`);
 }

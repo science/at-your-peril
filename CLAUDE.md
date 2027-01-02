@@ -637,7 +637,8 @@ names those open on `main`, whose they are, and who mends; the guard prints its 
 Mend it as any other: `coord sync`, the file red in the loop, green, `coord land`. It is closed of itself when its file passes on `main`.
 
 **A release** (the user's copy `scenes-16` brought up to date, or the site published) needs `./scripts/test.sh release [commit]` to say yes: a whole run green there, or its
-faults all mended, and only documents landed since. If it says no: `./scripts/test.sh whole`, and go on with other work.
+faults all mended, and only documents landed since. If it says no and somebody is waiting: `./scripts/test.sh whole --now` runs only what is not known yet, ahead of all else. It ends by
+naming the browser tests to be run beside it, which no whole run has.
 
 **Staged is done: go on with the next thing** (the user, 2026-12-28: "changing the landing rule so that agents aren't waiting
 around for tests to run or code to be accepted"). Nobody sleeps in a loop on `coord staging` or `git log`, and nobody holds back the next piece of work

@@ -61,6 +61,9 @@ describe("whether a whole run is due", () => {
     expect(due([run("c", T0)], 39, T0 + H).due).toBe(false);
     expect(due([run("c", T0)], 40, T0 + H).due).toBe(true);
   });
+  it("a run for a release, which asked only what was not known, does not put off the next of every test", () => {
+    expect(due([run("c", T0), { kind: "run", commit: "d", began: T0, time: T0 + 11 * H, ok: true, failing: [], log: "", part: true }], 5, T0 + 12 * H).due).toBe(true);
+  });
   // A red run is not made again at each landing until it is green: its faults are mended, and looked at by themselves.
   it("a red run counts like a green one, and one that was stopped does not count", () => {
     expect(due([run("c", T0, ["a"])], 5, T0 + H).due).toBe(false);

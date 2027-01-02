@@ -31,7 +31,8 @@ The user when he had seen it: "All good with the imagery, and maps/tools/rose." 
 - **The second half (T322): `main` moves on the quick tests and on the slower ones nearest the change, and every test is run in the background.** Told that some faults would then reach `main`, and offered a whole run before each release and twice a day, the user: "It's fine to run them periodically, but where possible, full tests should be pipelined -- so agents are working on other stuff while the tests run. If test are finding faults faster than agents are fixing and developing new ones, then I guess rebalance more workers/cores on fixing until we catch back up. (That should be systemized and ideally documented whether in coord-agent or here in this project - I'm neutral on that)."
 - **Why 900 s of slower tests, forty landings, and two, three and six faults:** the week's record played again (`docs/review/test-throughput.md`, "What moves main").
 - **A test that fails on `main` is held against no landing.** Otherwise coord would eject the first landing of every batch that ran it.
-- **A release** needs a whole run green at its commit, or one whose faults are all mended, with only documents landed since (`./scripts/test.sh release`).
+- **A release** needs a whole run green at its commit, or one whose faults are all mended, with only documents landed since (`./scripts/test.sh release`). With somebody waiting, `whole --now` runs only the tests that the landings since the last whole run can have broken, ahead of everything else. The browser tests are in no whole run: `release` names them.
+- **A consequence, of which the user has been told:** coord pushes `main` to the public repository each time it moves, so what is pushed has passed the quick tests and the nearest, and not every test. The site is published only on a release.
 
 ## 2027-01-01: how level 3's corvette is best taken (the user, by interview)
 
