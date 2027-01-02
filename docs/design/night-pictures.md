@@ -391,6 +391,7 @@ The user on the first painting of the frigate in the spyglass (`m3-frigate`, 1 J
 - **At 8.6 miles,** some ten to thirty minutes later, the sea hides 6 m and she is 36 pixels high. Her hull lifts at 8.3 miles.
 - **No flag is painted.** With that glass a ship's flags are read within three miles and a third.
 - **How it is made:** `shipshape.ts` writes the game's own frigate out, `blender/hulldown.py` photographs the sea and the ship through that glass with the sea bent as the game bends it, the sea alone is painted, and `hulldown-lay.py` sets the ship on its horizon. The paint is never asked for the ship, since it would choose her size itself. She is painted plainer than the air would leave her, or nobody would find her.
+- **Farther off, and through a real glass** (the user, the same day, of the picture at ten miles: pushed "further", so that the lookout would say "I think she's a three master but I can't swear to it"; and "some of the failure/aberrations as with the night glass"). At thirteen miles the sea hides 21 m of her: the heads of the fore and main topsails stand 3 and 6 pixels above it, and the mizzen's 1 or 2. `hulldown-farther.py` works that out from the picture already taken. The level's air lets nobody see past ten miles, so thirteen is the picture's and not the level's. `day-glass.py` lays the faults of the glass on, the same on every picture by day. It has no scratch, which looked like something in the sky, and no dust on the horizon, where it looked like a sail.
 
 ## Questions for the user
 
