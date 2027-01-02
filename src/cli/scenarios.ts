@@ -29,6 +29,8 @@ import { knots } from "../core/units.ts";
 import { thickWeather } from "./thick-weather.ts";
 import { landingLevel, landingNightOf, pickupLevel, pickupNightOf, type CoveDay, type LandingHour } from "./landing-level.ts";
 import { anchorageLevel, type AnchorageDay, type AnchorageOptions } from "./anchorage-level.ts";
+import { LOOK_HARBOURS, lookInLevel } from "./look-in-level.ts";
+import { place } from "../coast/places.ts";
 
 /**
  * The milestone 1 demo: HMS Apollo hove to under topsails in a moderate breeze (force 4) from
@@ -110,6 +112,16 @@ export interface Scenario {
 
 /** What a level played by name says of itself while it is being built; not said to a captain who comes to it in his career. */
 export const BEING_BUILT = "\n(This level is still being built, and is in no menu and no career.)";
+
+/** A look into each harbour of the bay (the-captain-aloft.md): `look-in` is Bréhat's, and `look-in-binic` and the rest the others'. By name only. */
+const LOOKS_IN: Record<string, Scenario> = Object.fromEntries(LOOK_HARBOURS.map((h): [string, Scenario] => [h === "brehat" ? "look-in" : `look-in-${h}`, {
+  title: `A look into ${place(h).name}, by the captain himself (being built)`,
+  kind: "sailing",
+  hidden: true,
+  describe: `A look into ${place(h).name}.\n`
+    + `HMS Pelican, 18, brig-sloop, hove to off ${place(h).name}, the 2nd of December 1796, at ten in the forenoon, and out of the reach of the guns there. You are to see what lies in it. There is more to be seen over the land from the masthead than from the deck: say "go aloft", or press F7 on the page, and hold the glass upon each thing ashore to make out what it is. "Come down" when you have seen enough.`,
+  create: (seed?: number) => lookInLevel(h, seed ?? 1),
+}]));
 
 export const SCENARIOS: Record<string, Scenario> = {
   demo: {
@@ -269,6 +281,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "must be off the cove to take off your passengers, and whatever you do now, you must do it with that before you.",
     create: (seed?: number) => calledOnDeckLevel(seed ?? 1),
   },
+  ...LOOKS_IN,
   // Level 3 as one piece (level-three.ts): the picket's morning, and then the road home. A prototype, started by name, in no menu and no career.
   "level-three": {
     title: "Level three: a French corvette at daybreak, and what comes of it (a prototype)",

@@ -162,6 +162,8 @@ export interface PovFrame {
   land?: LandPlace;
   /** The pilot's marks on the land that can be made out now (landmarks.ts): in his channel alone, where the sextant and the chart are on deck too; none in the dark. */
   landmarks?: LandmarkSeen[];
+  /** The landmarks are those of a harbour looked into, which is so called: no chart and no sextant are brought on deck for them. */
+  harbour?: string;
   /** The same in the dark, to be drawn and nothing else: the page neither names them nor lets the glass or the sextant find them. */
   landShapes?: LandmarkSeen[];
   /**
@@ -354,7 +356,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null, ...(stationOf(world).moving ? { arrives: stationOf(world).moving!.arrives } : {}), ...(upTheShrouds(world) > 0 ? { up: upTheShrouds(world) } : {}), ...(world.wounded ? { wounded: true as const } : {}) },
     ...night,
     ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
-    ...(world.channel ? { landmarks: landmarksSeen(world)!, ...darkShapes(world) } : {}),
+    ...(world.channel ? { landmarks: landmarksSeen(world)!, ...darkShapes(world) } : world.look ? { landmarks: landmarksSeen(world)!, harbour: world.look.name } : {}),
     ...(world.coast && soundingLines(world).length ? { soundings: soundingLines(world) } : {}),
     anchors: anchorsSeen(world, me),
     ...((world.nightFleet || world.patrol || world.cliff) && me === ours(world) ? { night: nightSeen(world)! } : {}),

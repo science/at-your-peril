@@ -50,7 +50,7 @@ import { ground } from "./fine/ground.ts";
 import { meshGround } from "./woods.ts";
 import { WoodsView } from "./woods3d.ts";
 import { ChartPage, type RuledLeg } from "./chart-view.ts";
-import { STATIONS, aloftAt, aloftSide, goWords, nextStation, shroudsStep, stationAt, stationForKey, weatherSide } from "./stations.ts";
+import { STATIONS, aloftAt, aloftSide, sideFor, goWords, nextStation, shroudsStep, stationAt, stationForKey, weatherSide } from "./stations.ts";
 import { blockersOf, firstShown, hiddenBehind, inTheWay, stopped, type Blockers } from "./blocked.ts";
 import { HiddenMarks, hidWords, sailWord } from "./hidden.ts";
 import { landAway, landBySight, type LandBySight } from "./ashore.ts";
@@ -128,7 +128,9 @@ const scene = new THREE.Scene();
 const landView = new LandView(scene);
 const woodsView = new WoodsView((sheet) => (fine ? ground(sheet) : meshGround(sheet)));
 scene.add(woodsView.root);
-const landmarksView = new LandmarksView(scene);
+const landmarksView = new LandmarksView(scene, (id) => { const s = shapeDrawn(id); return s ? buildShip(s, fine ? { sails: sailMaker, hull: hullMaker } : {}) : null; });
+/** The pilot's marks are on the chart, and the chart and the sextant are on deck for them; not so the things of a harbour looked into (T312). */
+const onPaper = (f: PovFrame | null | undefined): boolean => !!f?.landmarks && !f.harbour;
 /** The ground under the marks: the lower of the two that the new view draws, its own near at hand and the blocks beyond. */
 let groundOf: { sheet: LandSheet; h: (x: number, y: number) => number } | null = null;
 function groundDrawn(sheet: LandSheet): (x: number, y: number) => number {
@@ -176,7 +178,7 @@ let chartedOff = false;
 function drawCharted(f: PovFrame, dark: number): void {
   const opacity = chartedOpacity(dark), below = offDeck(f.captain);
   // None in the pilot's channel: she is taken in by the marks on the land, over ground the chart has wrong (the user's UAT, 2026-12-27).
-  chartedShown = !!chartedCoast && !!f.reckoned && !f.landmarks && opacity > 0 && !below;
+  chartedShown = !!chartedCoast && !!f.reckoned && !onPaper(f) && opacity > 0 && !below;
   // The master's doubt (ce's field, `reckoned.doubt`, metres, his "within so much"): optional, so read loosely.
   chartedDoubt = (f.reckoned as { doubt?: number } | undefined)?.doubt;
   const plain = opacity / chartedOpacity(1);
@@ -341,16 +343,21 @@ function stepAside(shape: ShipShape, station: THREE.Vector3, dt: number, serving
 /** Below, or on the ladder there: nothing of the sea before him. In the shrouds and at the crosstrees it is. */
 function offDeck(c: PovFrame["captain"] | undefined): boolean { return !!c && (c.at === "below" ? !inShrouds(c) : c.to !== null && !inShrouds(c)); }
 /** How far up he is drawn, brought smoothly to where the game has him, and the side of the mast he is on: the weather side as he goes up (T312). */
-let upShown = 0, aloftOn: 1 | -1 | null = null;
+let upShown = 0, aloftOn: 1 | -1 | null = null, roundMast = 1;
+const toUp = new THREE.Vector3(), upTurn = new THREE.Quaternion();
 function stepAloft(f: PovFrame, dt: number): void {
   const up = f.captain?.up ?? 0;
+  const was = aloftOn;
   aloftOn = up > 0 || upShown > 0 ? aloftOn ?? (f.wind.apparentAngle >= 0 ? 1 : -1) : null;
+  // At the crosstrees he puts his head to the side of the mast that he looks out on; in the shrouds he keeps to those he is climbing.
+  if (aloftOn !== null && up >= 1) aloftOn = sideFor(look.yaw, aloftOn);
+  roundMast = was === null ? aloftOn ?? 1 : roundMast + ((aloftOn ?? 1) - roundMast) * Math.min(1, 7 * Math.max(0, dt));
   upShown = up === 0 && upShown < 0.04 ? 0 : upShown + (up - upShown) * Math.min(1, 4 * dt);
   // He wants both hands for the shrouds.
   if (look.glass && inShrouds(f.captain)) { lowerSextant(); Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
 }
 function stationPoint(shape: ShipShape, frame: PovFrame): THREE.Vector3 {
-  if (upShown > 0) { const p = aloftAt(shape, aloftOn ?? 1, upShown, frame.own.masthead); return new THREE.Vector3(p.x, p.z, p.y); }
+  if (upShown > 0) { const p = aloftAt(shape, roundMast, upShown, frame.own.masthead); return new THREE.Vector3(p.x, p.z, p.y); }
   // Body axes to the ship's local: x forward, y up, z starboard (ship3d.ts).
   const p = stationAt(shape, look.station, frame.own.eye, shroudSide ?? (frame.wind.apparentAngle >= 0 ? 1 : -1));
   return new THREE.Vector3(p.x, p.z, p.y);
@@ -776,7 +783,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   const k = swayFactor(steady);
   const sway = look.glass ? { y: k * (0.35 * Math.sin(wall * 1.1) + 0.04 * f.own.roll), p: k * 0.25 * Math.sin(wall * 1.7 + 1) } : { y: 0, p: 0 };
   camera.rotation.set((look.pitch + sway.p) * RAD, yawOf(f.own.heading) - (90 + look.yaw + sway.y) * RAD, 0);
-  if (sextant.up && (!look.glass || !f.landmarks)) lowerSextant();
+  if (sextant.up && (!look.glass || !onPaper(f))) lowerSextant();
   const fov = look.glass ? FOV / (sextant.up ? SEXTANT_GAIN : GLASS_GAIN) : FOV;
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   // Our sails seen through (T119, sail-fade.ts): inside the glass's field, or where his gaze has rested on sea they hide.
@@ -790,7 +797,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   gazeOnSails = onSails;
   sailFade = fadeStep(sailFade, onDeck && !look.glass && wantsFade({ held: dwell.held, onSails, elevation: look.pitch }), dt);
   lastHole = onDeck && !seeThroughOff ? seeThroughHole({ glass: look.glass, amount: sailFade, fov: camera.fov, width: window.innerWidth, height: window.innerHeight, dpr: renderer.getPixelRatio(), aloft: Math.min(1, 3 * upShown) }) : null;
-  own.seeThrough(lastHole);
+  own.seeThrough(lastHole, toUp.set(0, 1, 0).applyQuaternion(camera.getWorldQuaternion(upTurn).invert()), Math.tan((camera.fov * Math.PI) / 360));
 
   drawThings(f, wall);
   drawFray(f, shape, onDeck && !aloft && look.station < 4 ? { x: station.x, y: station.z } : null);
@@ -1854,7 +1861,7 @@ function wireInput(): void {
     e.preventDefault();
     const line = input.value.trim();
     // The sextant's arm is the page's own: "set the sextant to 84" goes no further (the-pilots-channel.md, PC5).
-    const arm = feed.latest()?.landmarks ? angleSet(line) : null;
+    const arm = onPaper(feed.latest()) ? angleSet(line) : null;
     if (arm !== null) { sextant.deg = arm; if (!sextant.up) raiseSextant(); showArm(); }
     else if (!line && sheet.enter()) { /* he has read it, and goes on */ }
     else if (line || sheet.takesEnter) { sheet.typed(); send(line); }
@@ -2266,7 +2273,7 @@ function showBrief(page: 0 | 1 | null): void {
 function openAtChart(): void {
   const plan = chartPage.chart?.plan;
   if (plan?.waiting) {
-    if (briefed || !feed.latest()?.landmarks) return;
+    if (briefed || !onPaper(feed.latest())) return;
     briefed = true;
     if (feed.latest()!.captain?.at !== "below") { holdChart(true); inCabin = true; }
     showStation(feed.latest()!.captain);
@@ -2278,7 +2285,7 @@ function holdChart(up: boolean): void {
   if (!up && inCabin) { addWords(["(You are in your cabin. Press \"Go on deck\" at the left, or give an order to the ship.)"]); return; }
   const f = feed.latest();
   if (up && upShown > 0) { addWords(["(The chart is on deck: F7 to come down.)"]); return; }
-  if (up && (!f?.landmarks || f.captain?.at === "below")) { addWords([f?.captain?.at === "below" ? "(You are at the chart.)" : "(The chart is below: F6.)"]); return; }
+  if (up && (!onPaper(f) || f?.captain?.at === "below")) { addWords([f?.captain?.at === "below" ? "(You are at the chart.)" : "(The chart is below: F6.)"]); return; }
   chartUp = up;
   if (up && look.glass) { lowerSextant(); Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
   showStation(f?.captain);
@@ -2286,7 +2293,7 @@ function holdChart(up: boolean): void {
 
 function raiseSextant(): void {
   const f = feed.latest();
-  if (!f?.landmarks || f.captain?.at === "below" || chartUp) { addWords(["(There is nothing here to use the sextant on.)"]); return; }
+  if (!f || !onPaper(f) || f.captain?.at === "below" || chartUp) { addWords(["(There is nothing here to use the sextant on.)"]); return; }
   if (!look.glass) Object.assign(look, raiseGlass(look, camera.position.y));
   sextant.up = true;
   $("glass-ring").hidden = false;
@@ -2343,7 +2350,7 @@ function drawMirror(f: PovFrame, dt: number, wall: number): void {
 }
 function showStation(c: PovFrame["captain"] | undefined): void {
   // Wounded (--nerve), he is in the cockpit: no chart there (the-captain-wounded.md).
-  if (chartUp && (!feed.latest()?.landmarks || !c || c.at === "below" || c.to !== null)) chartUp = false;
+  if (chartUp && (!onPaper(feed.latest()) || !c || c.at === "below" || c.to !== null)) chartUp = false;
   const below = chartUp || offDeck(c), atTable = chartUp || (!!c && c.at === "below" && c.to === null && !c.wounded);
   $("below").hidden = !below;
   if (!below && connected) $("conn").textContent = "on deck";

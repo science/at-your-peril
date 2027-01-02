@@ -141,6 +141,8 @@ import { insideTheWind, adviseCaptain, answerQuestion, askOfRake, matterOf, clos
 import { settles } from "../orders/settles.ts";
 import { keptOnDeck } from "../orders/captain-aloft.ts";
 import { staysOnDeck } from "../present/aloft-words.ts";
+import { endLook, thingNamed, thingSeen } from "../orders/harbour-look.ts";
+import { glassOn, lookReport, thingBears } from "../present/look-words.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { pilotsWord, type PilotsWord } from "../orders/pilots-word.ts";
 import { afterYes, askedApart, ifLight, courseThen, doesThat, doesThatAnd, noAndMore, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
@@ -523,6 +525,13 @@ function onEvent(s: Session, e: GameEvent): void {
   // The false lights over (the-false-lights.md): what the moon shows, or how she was taken, is the night's last page.
   if (e.type === "FleetNight" && e.data?.what === "ended") {
     s.pending.push("", ...ending(s, "The night is over", [text ?? ""]), "", `(The level is over${e.data.why === "taken" ? ": the Pelican is taken" : ""}. Quit to leave it.)`);
+    s.dayEnded = true;
+    pause(s.clock);
+    return;
+  }
+  // A harbour looked into, and the captain satisfied (the-captain-aloft.md).
+  if (e.type === "LookEnded") {
+    s.pending.push("", ...ending(s, "The look is over", lookReport(s.clock.world)), "", "(The level is over. Quit to leave it.)");
     s.dayEnded = true;
     pause(s.clock);
     return;
@@ -1999,7 +2008,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // Yes to his offer to leave the rest of the anchorage's day to the officers (T109): the day ends at once.
   if (specs.length === 1 && specs[0]!.kind === "leave-the-day") {
     s.pending.push(spoken("first-lieutenant", "Aye aye, sir."));
-    endTheDayNow(s, leaveTheDay(world));
+    endTheDayNow(s, world.look ? endLook(world) : leaveTheDay(world));
     return drain(s);
   }
   // Yes to his offer to make for the rendezvous, both escorts struck (T132): the day ends at once.
@@ -2630,6 +2639,9 @@ function studyCommand(s: Session, rest: string[]): string[] {
   const mark = seesOut(world) ? markOf(world, name) : null;
   if (mark && words.has("found")) { findLandmark(world, mark); return []; }
   if (mark) return words.has("harm") ? [] : [spoken("master", takeBearing(world, mark))];
+  // A thing in a harbour looked into: held in the glass it is made out, and made out its bearing is taken.
+  const ashore = seesOut(world) && !words.has("harm") ? thingNamed(world, name) : null;
+  if (ashore) return [!words.has("found") && world.look!.found.includes(ashore.id) && thingSeen(world, ashore) ? spoken("master", thingBears(world, ashore)) : glassOn(world, ashore)];
   const id = studiedId(world, name) ?? name;
   const r = studyHer(world, id, { steady: words.has("steady"), harm: words.has("harm") });
   if (!r.ok) {

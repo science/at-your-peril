@@ -6,7 +6,7 @@
  * - With the glass up, our sails inside its round field are drawn `GLASS_SAILS` opaque.
  * - Without it, when the gaze rests `REST_S` on sea our sails hide, they fade to `FADED` where they cross his line of
  *   sight (within `GAZE_HALF` of it, as the crew step out of it), and come back over `BACK_S` when he looks away.
- * - Aloft (T312) the canvas is at his elbow, and he leans out past it: every sail of ours is drawn `ALOFT_SAILS` opaque.
+ * - Aloft (T312) the canvas is at his elbow, and he leans out past it: at the horizon and for some way under it our sails are all but clear. Well below him they hide the sea as they do in truth, but for enough to see the deck by.
  *
  * Drawing only: what blocks a study is T117's (blocked.ts), and sails never do. Pure, as `dwellStep` is for the crew;
  * main.ts hands the hole to the sails' material (ship3d.ts, `seeThrough`).
@@ -19,8 +19,10 @@ export const REST_S = 1;
 export const FADE_S = 0.3, BACK_S = 0.5;
 /** Our sails' opacity where the gaze rests, faded; and inside the glass. */
 export const FADED = 0.4, GLASS_SAILS = 0.35;
-/** Our sails' opacity to the eye at the crosstrees, which has one of them close before it and the foremast's beyond; and in the glass up there. */
-export const ALOFT_SAILS = 0.16, ALOFT_GLASS = 0.1;
+/** Our sails' opacity to the eye at the crosstrees, which has one of them close before it and the foremast's beyond; in the glass up there; and well below him. */
+export const ALOFT_SAILS = 0.05, ALOFT_GLASS = 0.04, ALOFT_BELOW = 0.45;
+/** They are clear to this far under the horizon, and as they are below him from there (deg). */
+export const CLEAR_TO = -14, WHOLE_FROM = -36;
 /** Above this elevation (deg) the gaze is on the sky, and the sails hide no sea. */
 export const HORIZON_UP = 1;
 /** The glass's round field: clear to 38vh, dark by 40vh (style.css, `#glass-ring`); its middle. */
@@ -39,13 +41,13 @@ export function fadeStep(amount: number, wanted: boolean, dt: number): number {
 }
 
 /** Where our sails are drawn thin: a circle in the drawing buffer's pixels (its middle, its radius) and their opacity there. */
-export interface Hole { x: number; y: number; r: number; opacity: number }
+export interface Hole { x: number; y: number; r: number; opacity: number; /** Their opacity well below the horizon, for an eye aloft. */ below?: number }
 
 /** The hole for this picture: the glass's field, or the gaze as far as the fade has gone; null for none. */
 export function seeThroughHole(p: { glass: boolean; amount: number; fov: number; width: number; height: number; dpr: number; /** How far aloft he is, 1 at the crosstrees. */ aloft?: number }): Hole | null {
   const x = (p.width / 2) * p.dpr, y = (p.height / 2) * p.dpr;
   if (p.glass) return { x, y, r: GLASS_FIELD * p.height * p.dpr, opacity: p.aloft ? ALOFT_GLASS : GLASS_SAILS };
-  if (p.aloft) return { x, y, r: 1.2 * Math.hypot(x, y), opacity: 1 - Math.min(1, p.aloft) * (1 - ALOFT_SAILS) };
+  if (p.aloft) return { x, y, r: 1.2 * Math.hypot(x, y), opacity: 1 - Math.min(1, p.aloft) * (1 - ALOFT_SAILS), below: 1 - Math.min(1, p.aloft) * (1 - ALOFT_BELOW) };
   if (p.amount <= 0) return null;
   const r = (Math.tan((GAZE_HALF * Math.PI) / 180) / Math.tan((p.fov * Math.PI) / 360)) * (p.height / 2) * p.dpr;
   return { x, y, r, opacity: 1 - p.amount * (1 - FADED) };

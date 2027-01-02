@@ -67,6 +67,7 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 import { dayComplete, leaveTheDayOffered, makeForPortOffered } from "./convoy.ts";
 import { yawFireChecks } from "./yaw-fire.ts";
+import { lookDone } from "./harbour-look.ts";
 import { tackleOf } from "./anchors.ts";
 
 export interface LieutenantState {
@@ -145,7 +146,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world), ...quartersChecks(world), ...yawFireChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world), ...convoyChecks(world), ...repelChecks(world), ...batteryChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world), ...yawFireChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world), ...convoyChecks(world), ...lookChecks(world), ...repelChecks(world), ...batteryChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -887,6 +888,12 @@ function boatFacts(world: World, b: BoatChoice): Record<string, string> {
  * offers the boat, again each hour she lies; nothing of the convoy seen an hour, he says so and offers to stand
  * toward where the last of it was seen, again each hour more.
  */
+/** Down again from his look into a harbour (the-captain-aloft.md): whether the captain has seen what he wanted. */
+function lookChecks(world: World): Seen[] {
+  const looked = lookDone(world);
+  return looked === null ? [] : [noticed("leave-the-day", { due: world.t, matter: "leave-the-day", level: looked, facts: { look: world.look!.name }, proposal: { kind: "leave-the-day" } })];
+}
+
 function convoyChecks(world: World): Seen[] {
   const c = world.convoy, me = ours(world);
   if (!c || c.ended) return [];

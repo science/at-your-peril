@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { STATIONS, SHROUDS, stationForKey, stationKey, weatherSide, nextStation, aloftAt, aloftSide, stationAt, goWords, shroudsStep, onDeckPlaces } from "../../tools/deck/src/stations.ts";
+import { STATIONS, SHROUDS, stationForKey, stationKey, weatherSide, nextStation, aloftAt, aloftSide, sideFor, stationAt, goWords, shroudsStep, onDeckPlaces } from "../../tools/deck/src/stations.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
+import { standingRigging } from "../../tools/deck/src/rigging.ts";
 import { halfBreadthAt } from "../../src/core/shapes.ts";
 import { heightsOf } from "../../src/ship/heights.ts";
 
@@ -121,6 +122,25 @@ describe("the captain at the crosstrees (T312)", () => {
         expect(Math.sign(p.y), cls.id).toBe(side);
         expect(Math.abs(p.y), cls.id).toBeGreaterThan(0.6);
         expect(Math.abs(p.y), cls.id).toBeLessThan(1.5);
+      }
+    }
+  });
+
+  it("puts his head to the side of the mast that he looks out on, and leaves it there when he looks ahead or astern", () => {
+    expect(sideFor(90, -1)).toBe(1); expect(sideFor(-45, 1)).toBe(-1); expect(sideFor(-135, 1)).toBe(-1);
+    for (const ahead of [0, 10, -10, 175, -175]) { expect(sideFor(ahead, 1)).toBe(1); expect(sideFor(ahead, -1)).toBe(-1); }
+    // On his way round he goes abaft the mast, and not through it.
+    const shape = shapeOf(SHIP_CLASSES.find((c) => c.id === "albatross")!), a = aloftAt(shape, 1, 1, 24), b = aloftAt(shape, 0, 1, 24);
+    expect(b.x).toBeLessThan(a.x - 0.5);
+  });
+
+  it("has nothing of the rigging within a foot of his eye in the way he looks, at the crosstrees", () => {
+    const shape = shapeOf(SHIP_CLASSES.find((c) => c.id === "albatross")!), lines = standingRigging(shape).lines;
+    for (const yaw of [-150, -120, -90, -60, -30, 30, 60, 90, 120, 150]) {
+      const e = aloftAt(shape, sideFor(yaw, 1), 1, 24), g = [Math.cos((yaw * Math.PI) / 180), Math.sin((yaw * Math.PI) / 180)];
+      for (let i = 0; i + 1 < lines.length; i += 2) for (let k = 0; k <= 60; k++) {
+        const t = k / 60, p = lines[i]!.map((v, j) => v + (lines[i + 1]![j]! - v) * t), d = [p[0]! - e.x, p[1]! - e.y, p[2]! - e.z] as const, far = Math.hypot(...d);
+        if ((d[0] * g[0]! + d[1] * g[1]!) / far > Math.cos((40 * Math.PI) / 180)) expect(far, `${yaw}`).toBeGreaterThan(1);
       }
     }
   });

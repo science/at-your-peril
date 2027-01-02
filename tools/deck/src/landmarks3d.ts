@@ -8,7 +8,9 @@ import { CHANCE } from "./chance.ts";
 import { curvatureDrop } from "../../../src/core/horizon.ts";
 import type { LandPlace } from "../../../src/present/land.ts";
 import type { LandmarkSeen } from "../../../src/present/landmarks.ts";
-import { offsetToScene } from "./geometry.ts";
+import { offsetToScene, yawOf } from "./geometry.ts";
+import { ashoreParts } from "./ashore3d.ts";
+import type { ShipModel } from "./ship3d.ts";
 
 export interface LandmarkModel {
   root: THREE.Group;
@@ -59,8 +61,22 @@ function starlitTop(rock: THREE.Mesh, h: number): THREE.Mesh<THREE.BufferGeometr
  */
 export const glimpseShown = (m: Pick<LandmarkSeen, "glimpse">, glass: boolean): number => (m.glimpse ? (glass ? m.glimpse.glass ** 0.6 : m.glimpse.eye) : 0);
 
+/** So far astern of one another lie the vessels of a row (m). */
+const ROW = 45;
+/** A vessel in a harbour looked into, or a row of them, from a model of her class: at rest, no sail set, and no people to be told at that distance. */
+function buildVessels(make: (shape: string) => ShipModel | null, m: Pick<LandmarkSeen, "shape" | "many" | "heading">, h: number): LandmarkModel | null {
+  const root = new THREE.Group(), ships: ShipModel[] = [];
+  for (let i = 0; i < (m.many ?? 1); i++) {
+    const s = make(m.shape ?? ""); if (!s) return null;
+    s.update({ braces: {}, sails: Object.fromEntries(s.shape.sails.map((x) => [x.id, { shown: false, reef: 0, gear: false, flogging: false }])), lost: [], windFrom: 0, windSpeed: 4, time: 0 });
+    s.detail(400); s.root.position.set(-ROW * i, 0, 0); root.add(s.root); ships.push(s);
+  }
+  root.rotation.y = yawOf(m.heading ?? 0);
+  return { root, height: h, fade(air, toward) { for (const s of ships) s.fade(air, toward); }, dispose() { for (const s of ships) s.dispose(); } };
+}
+
 /** A mark by its kind, `h` metres from its foot to its top. */
-export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkModel {
+export function buildLandmark(kind: LandmarkSeen["kind"], h: number, m: Pick<LandmarkSeen, "many" | "heading"> = {}): LandmarkModel {
   const root = new THREE.Group(), mats: { m: THREE.MeshLambertMaterial; base: THREE.Color; glow: THREE.Color }[] = [];
   const mesh = (g: THREE.BufferGeometry, m: THREE.MeshLambertMaterial, x = 0, y = 0, z = 0) => {
     if (!mats.some((e) => e.m === m)) mats.push({ m, base: m.color.clone(), glow: m.emissive.clone() });
@@ -107,6 +123,9 @@ export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkMo
       }
     }
   }
+  // What is ashore in a harbour looked into, turned the way it looks.
+  for (const p of ashoreParts({ kind, many: m.many })) mesh(p.g, lambert(p.color));
+  if (m.heading !== undefined) root.rotation.y = yawOf(m.heading);
   let shine: ReturnType<typeof starlitTop> | null = null;
   return {
     root, height: h,
@@ -153,7 +172,9 @@ export const takenAgo = (s: number): string => s < 1.5 ? "just now" : `${s < 90 
 export class LandmarksView {
   private models = new Map<string, LandmarkModel>();
   private readonly scene: THREE.Scene;
-  constructor(scene: THREE.Scene) { this.scene = scene; }
+  private readonly make: (shape: string) => ShipModel | null;
+  /** `make`: a ship's model by her class, for a vessel in a harbour looked into. */
+  constructor(scene: THREE.Scene, make: (shape: string) => ShipModel | null = () => null) { this.scene = scene; this.make = make; }
   /** How strongly the rock's starlight is to be drawn, for it to come to the same on the screen: the new view holds a plain colour down by night. */
   starlight = 1;
   /** The rock is to be given its trace by night (the older view), or has it of the light already. */
@@ -164,11 +185,12 @@ export class LandmarksView {
     const seen = new Set<string>();
     for (const m of list ?? []) {
       seen.add(m.id);
-      const { foot, top } = stoodOn(m, ground), h = top - foot;
+      const afloat = m.kind === "vessel", { foot, top } = stoodOn(m, afloat ? null : ground), h = afloat ? m.top - m.foot : top - foot;
       let v = this.models.get(m.id);
       if (!v || Math.abs(v.height - h) > 1) {
         if (v) { this.scene.remove(v.root); v.dispose(); }
-        this.models.set(m.id, v = buildLandmark(m.kind, h));
+        v = (afloat ? buildVessels(this.make, m, h) : null) ?? buildLandmark(m.kind, h, m);
+        this.models.set(m.id, v);
         this.scene.add(v.root);
       }
       const [x, y, z] = offsetToScene(m.dx, m.dy);

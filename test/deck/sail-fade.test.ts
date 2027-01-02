@@ -5,7 +5,7 @@
  * Drawing only: pure, as `dwellStep` is for the crew.
  */
 import { describe, expect, it } from "vitest";
-import { ALOFT_SAILS, BACK_S, FADED, GLASS_SAILS, REST_S, fadeStep, seeThroughHole, wantsFade } from "../../tools/deck/src/sail-fade.ts";
+import { ALOFT_BELOW, ALOFT_SAILS, BACK_S, FADED, GLASS_SAILS, REST_S, fadeStep, seeThroughHole, wantsFade } from "../../tools/deck/src/sail-fade.ts";
 
 describe("our sails seen through", () => {
   it("wants the fade only when the gaze has rested a second on sails, looking at the sea or the horizon", () => {
@@ -49,6 +49,9 @@ describe("our sails seen through", () => {
     const h = seeThroughHole({ ...p, aloft: 1 })!;
     expect(h.r).toBeGreaterThan(Math.hypot(500, 300) * 1.09);
     expect(h.opacity).toBeCloseTo(ALOFT_SAILS, 9);
+    // All but clear at the horizon, and hiding more of the sea well below him.
+    expect(h.opacity).toBeLessThan(0.08);
+    expect(h.below).toBeCloseTo(ALOFT_BELOW, 9);
     expect(seeThroughHole({ ...p, aloft: 0.5 })!.opacity).toBeCloseTo(1 - 0.5 * (1 - ALOFT_SAILS), 9);
     expect(seeThroughHole({ ...p, glass: true, aloft: 1 })!.opacity).toBeLessThan(GLASS_SAILS);
   });

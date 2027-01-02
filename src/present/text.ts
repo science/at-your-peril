@@ -49,6 +49,7 @@ import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
 import { postOf, stationOf as captainsPlace } from "../orders/cabin.ts";
 import { lookoutTells, wantedOnDeck } from "./aloft-words.ts";
+import { lookoutPoints } from "./look-words.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
 import { rangeWords } from "../core/distance.ts";
 import { compassName, compassWords, courseName, courseWords, describeRelative, headName, norm180, POINT } from "../core/angles.ts";
@@ -929,7 +930,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `She's taken our gun for a friend's, sir: her glass is off us a while. That's another ${Number(d.seconds) >= 60 ? "minute" : "half minute"}.`;
     case "FiredUnderFalseColours": return e.data?.none ? "We have fired with no colours flying, sir. It will be known; there's no undoing it." : "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
-    case "LookoutTells": return lookoutTells(world);
+    case "LookoutTells": return [lookoutPoints(world), lookoutTells(world)].filter(Boolean).join(" ");
+    case "LookEnded": return null; // the session closes the level (cli/session.ts)
     case "CaptainWanted": return wantedOnDeck(d);
     case "AloftDown": return `${d.officer} has come down from the masthead ${d.why === "quarters" ? "to his guns" : `to take the ${d.boatName}`}, sir.`;
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
@@ -1504,7 +1506,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "risk-boat": { const ask = f.last ? "Shall we risk it?" : f.hard ? "Shall we risk it, or show them two lights and come back tomorrow?" : "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
     case "another-night": { const ask = !f.gone ? "Shall we give it up all the same?" : f.last ? "Shall we stand out to sea?" : "Shall we stand out, and come back tomorrow night?"; return [ask, ask]; }
     case "go-for": { const ask = p.from || p.lines ? "Shall we go for her?" : "Shall we engage her?"; return [ask, p.from || p.lines ? `Shall we go for ${theOf(p.name)}?` : `Shall we engage ${theOf(p.name)}?`]; }
-    case "leave-the-day": { const ask = "Shall I leave the rest of the day to the officers?"; return [ask, ask]; }
+    case "leave-the-day": { const ask = f.look ? "Shall I make sail?" : "Shall I leave the rest of the day to the officers?"; return [ask, ask]; }
     case "make-for-port": {
       if (f.day || f.asked) { const ask = homeAsk(f); return [ask, ask]; }
       if (f.complete) { const ask = "Shall we gather the prizes and make for the rendezvous, or is there more to be done?"; return [ask, ask]; }
@@ -1878,6 +1880,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "friends-gone":
       return end(f.last === "only" ? `The water's gone from before that beach, sir, and ${f.aboard ? "we've the passengers aboard yet" : f.seen ? "we never answered their light" : "we've not had their light"}. No boat can come to them now, and there's no other night for it.` : `It's nine o'clock, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}: they'll have gone home${f.last ? ", and this was the last of the three nights" : " for the night"}.`);
     case "leave-the-day":
+      if (f.look) return end(`If you've seen what you want of ${f.look}, sir, we might stand off now.`);
       return end(`The wind's down to a moderate breeze, sir, and she has held ${f.at === "anchor" ? "at her anchors" : "her own"} this hour past.`);
     case "give-up-search": case "make-for-port": {
       // His question when the captain orders it (going-home.ts): what is left undone.

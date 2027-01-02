@@ -28,6 +28,7 @@ import type { SailMaker } from "./fine/sails.ts";
 import type { HullMaker } from "./fine/hull.ts";
 import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
 import { blocks, screens } from "./blocked.ts";
+import { CLEAR_TO, WHOLE_FROM } from "./sail-fade.ts";
 import { boatGunsKit } from "./boat-guns3d.ts";
 import { oarPoses, splashOf, type Sides } from "./oars.ts";
 
@@ -98,7 +99,7 @@ export interface ShipModel {
    * Our sails drawn thin inside a circle of the picture (T119, sail-fade.ts): its middle and radius in the drawing
    * buffer's pixels and their opacity there; null for whole.
    */
-  seeThrough(hole: { x: number; y: number; r: number; opacity: number } | null): void;
+  seeThrough(hole: { x: number; y: number; r: number; opacity: number; below?: number } | null, /** With `below`: which way is up to the camera, and the tangent of half its field. */ up?: THREE.Vector3, tan?: number): void;
   /** Whether a ray (in the scene) strikes one of her sails as drawn now (T119). */
   sailHit(ray: THREE.Raycaster): boolean;
   /** The sail the eye meets first on its way to each point (scene), by its id; null where none is in the way. */
@@ -264,11 +265,15 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   // The hole her own captain sees through (T119): x, y and radius in the drawing buffer's pixels, and the sails'
   // opacity inside it, the edge softened over the outer twelfth. Radius 0 draws them whole.
   const hole = { value: new THREE.Vector4(0, 0, 0, 1) };
+  // For an eye aloft: up in the camera's axes and the tangent of half its field (0, none of this), and how opaque they are well below the horizon.
+  const level = { value: new THREE.Vector4(0, 1, 0, 0) }, below = { value: 1 };
   for (const m of [sailMat, tornMat]) {
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uHole = hole;
-      sh.fragmentShader = `uniform vec4 uHole;\n${sh.fragmentShader}`.replace("#include <dithering_fragment>", `#include <dithering_fragment>
-  if (uHole.z > 0.0) gl_FragColor.a *= mix(1.0, uHole.w, 1.0 - smoothstep(uHole.z * 0.92, uHole.z, distance(gl_FragCoord.xy, uHole.xy)));`);
+      sh.uniforms.uHole = hole; sh.uniforms.uLevel = level; sh.uniforms.uBelow = below;
+      sh.fragmentShader = `uniform vec4 uHole, uLevel; uniform float uBelow;\n${sh.fragmentShader}`.replace("#include <dithering_fragment>", `#include <dithering_fragment>
+  float seen_ = uHole.w;
+  if (uLevel.w > 0.0) { float e_ = dot(normalize(vec3((gl_FragCoord.xy - uHole.xy) / uHole.y * uLevel.w, -1.0)), uLevel.xyz); seen_ = mix(uBelow, uHole.w, smoothstep(${Math.sin((WHOLE_FROM * Math.PI) / 180).toFixed(3)}, ${Math.sin((CLEAR_TO * Math.PI) / 180).toFixed(3)}, e_)); }
+  if (uHole.z > 0.0) gl_FragColor.a *= mix(1.0, seen_, 1.0 - smoothstep(uHole.z * 0.92, uHole.z, distance(gl_FragCoord.xy, uHole.xy)));`);
     };
   }
   // In the new view a sail with a hole hides what is beyond it all round the hole, whatever is drawn after it: other ships' ropes come first
@@ -590,7 +595,8 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       const a = Math.max(0, Math.min(1, air));
       for (const { m, base } of materials) m.color.copy(base).lerp(toward, 1 - a);
     },
-    seeThrough(h) {
+    seeThrough(h, up, tan) {
+      below.value = h?.below ?? 1; level.value.set(up?.x ?? 0, up?.y ?? 1, up?.z ?? 0, h?.below !== undefined && up ? tan ?? 0 : 0);
       const on = !!h && h.opacity < 1;
       if (o.sails) veil(on);
       hole.value.set(h?.x ?? 0, h?.y ?? 0, on ? h!.r : 0, h?.opacity ?? 1);

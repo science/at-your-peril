@@ -119,6 +119,7 @@ import { stepMidshipman } from "./midshipman.ts";
 import { heldByPlan, stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
 import { stepCaptainAloft } from "./captain-aloft.ts";
+import { stepLook, type HarbourLook } from "./harbour-look.ts";
 import { callTheCaptain, type NightOrders } from "./night-orders.ts";
 import { shoalStop } from "./shoal-stop.ts";
 import { beginReckoning, keepReckoning, reckonedOf, type Reckoned } from "./dead-reckoning.ts";
@@ -334,6 +335,8 @@ export interface World {
   road?: NewsRoad;
   /** Vessels come out from under a battery by day to look at us (sortie.ts): what they are about, and what our officers have said of it. Its level alone. */
   sortie?: Sortie;
+  /** A harbour looked into from the sea (harbour-look.ts): what is there, and what the captain has made out of it. Its level alone. */
+  look?: HarbourLook;
   /** A corvette gone ahead of her fleet, and the frigate that passes her signals on (picket.ts). Its level alone. */
   picket?: Picket;
   /** A ship fast alongside, and the fight on her deck and ours (boarding.ts). Its level alone. */
@@ -927,6 +930,7 @@ export function stepWorld(world: World): GameEvent[] {
     if (f && !("wait" in f)) events[i] = { ...e, data: { ...e.data, herKn: f.speedKn, ourKn: toKnots(Maths.hypot(me.ship.u, me.ship.v)) } };
   }
   if (world.cabin) events.push(...stepCabin(world), ...stepCaptainAloft(world));
+  if (world.look) events.push(...stepLook(world, DT));
   if (me.aloft) events.push(...stepAloft(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev, met)).filter((e) => !toldByTheFight(world, e)));
   if (met) events.push(...met.events.filter((x) => x.to.includes(me.id) && !toldByTheFight(world, x.event)).map((x) => x.event));
