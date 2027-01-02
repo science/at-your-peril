@@ -73,6 +73,13 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - The public site hands out the program, so its page of credits must say where the source is.
 - As settled: the program under the GPL, version 3 or later; the pictures and the story's words under CC BY-SA 4.0, since a painting's source holds figures of Epic's that may not be given away; the owner named is Steve Midgley. `LICENSE`, `LICENSE-CC-BY-SA-4.0`, the README's last section, `package.json` and the site's page of credits say it.
 
+### T320. Balls that skip rise too little from the water (found 2027-01-01) *For later; not to be built now.*
+
+- **What is wrong:** a ball in the game leaves the water at a third of the angle it came down at (`meetWater`, `src/ballistics/flight.ts`). That third is an estimate. So it skips too low, and touches again too soon and too often. In the trial of HMS *Excellent* in 1838 a 32-pound ball fired at half a degree skipped once, and was still clear of the water at 1,200 yards. In the game it would have touched again well before that.
+- **What it would do is not known.** A ball that rises more passes over what it would have struck low down, and it loses speed less often. The two may work against each other.
+- **Before it is changed** it is measured by itself, as the other two were (`docs/review/shot-through-the-side.md`): the first mission's five plans, the sham fight and level 3. The user sees the figures first.
+- **Sources:** Sir Howard Douglas, *A Treatise on Naval Gunnery*, edition of 1855, articles 139, 161 and 162.
+
 ### T319. Level 3 when M. de Kergoat was left ashore (found 2027-01-01) *When level 3 joins the career.*
 
 - `picket`, `the-news` and `level-three` have him aboard. They are started by name today. Once they follow mission 2, a captain who left him has to play them without him (`test/exercise/kergoat-ashore.test.ts` shows how the week does it).

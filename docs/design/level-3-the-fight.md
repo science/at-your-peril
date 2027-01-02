@@ -12,7 +12,7 @@ It begins at daybreak and ends on paper. It is to be played from the deck page a
 
 ## Decided
 
-- **Guns first, and then board** (the user, by interview, 2027-01-01). The clever way to take her is to fight her with the guns, and to board when Mr Ashby says that she is ready. Running straight in stays possible, and stays dear. The figures are under "Guns first, and then in to board" below. Mr Ashby's words, `help picket` and the player guide say the same. He no longer offers to board a ship that is hardly hurt when we have had the worst of it: he advises hauling off to refit.
+- **Guns first, and then board** (the user, by interview, 2027-01-01). The clever way to take her is to fight her with the guns, and to board when Mr Ashby says that she is ready. Running straight in stays possible, and stays dear. The figures are under "After the gunnery was mended" below, and the older ones above it. Mr Ashby's words, `help picket` and the player guide say the same. He no longer offers to board a ship that is hardly hurt when we have had the worst of it: he advises hauling off to refit.
 
 ## What the French would have done
 
@@ -119,7 +119,15 @@ Her captain was made by the same rule in both, and our fifty soldiers were place
 - **No grape.** Our guns fired round shot alone in both levels, because the script does not order grape in those two plans. She fires it at us.
 - **Nobody is told off to board till the ships touch.** The script does not give "stand by to board", which the game has. In the fights read, the first party was formed about a minute after touching, when the ships were already coming apart. Both levels are alike in this, and it matters more here.
 
-**A doubt under all of it,** looked into the same day: `docs/review/shot-through-the-side.md`. Most 32-pound carronade balls fired within a cable stick in our side in the game, where most 8-pound balls go through. That was put down here to the thickness of our side. It is mostly something else: three in four of those that stuck had skipped off the water first, and the game takes four tenths of a ball's speed at each skip. Of the balls that came straight, four in five went through. The side is too thick as well, and a ball strikes as many men whatever its weight, for which there is no source. The review has what the record gives. Both plans were fought again there with all three changed: running in cost 42 men and lying off 24, so the order stands.
+**After the gunnery was mended** (2027-01-01, by the user's word; `docs/review/shot-through-the-side.md`). A ball that skips off the water now keeps more of its speed, and a brig's side is thinner at her guns. All the figures above are from before it. Twenty mornings were fought again in the three ways. In three or four of them they never came to action. The middle figures:
+
+- **Lying off with the guns:** won 16 of 17, in 31 minutes, with 44 of our men killed and wounded. The *Pelican* taken in 2.
+- **Guns first, and in when Mr Ashby says:** won 17 of 17, in 28 minutes, with 41. The *Pelican* taken in 2.
+- **Straight in:** won 15 of 16, in 30 minutes, with 60. The *Pelican* taken in 8.
+
+So the order of the three stands. All of them cost more than they did. **Straight in now costs about half as many men again, and no longer twice as many,** and it is no quicker.
+
+**A doubt under all of it,** looked into the same day, and since mended: `docs/review/shot-through-the-side.md`. Most 32-pound carronade balls fired within a cable stick in our side in the game, where most 8-pound balls go through. That was put down here to the thickness of our side. It is mostly something else: three in four of those that stuck had skipped off the water first, and the game takes four tenths of a ball's speed at each skip. Of the balls that came straight, four in five went through. The side is too thick as well, and a ball strikes as many men whatever its weight, for which there is no source. The review has what the record gives. Both plans were fought again there with all three changed: running in cost 42 men and lying off 24, so the order stands.
 
 **Sailing off with her.** After the twenty fights lying off, the script's captain got clear with the prize in 13; after the twenty running in, in 9. The *Pelican* was herself taken in 3 and in 8, every time with the frigate come up by then. Once the frigate took the prize back. What a player would do may be better or worse.
 

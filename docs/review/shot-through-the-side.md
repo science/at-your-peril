@@ -1,10 +1,10 @@
 # Shot through the side: what the record gives, and what the game has
 
-2027-01-01. Nothing in the game is changed by this yet. It is for the user's decision, because a change here moves every fight in the game, the first mission's among them.
+2027-01-01. **The skip and the brigs' sides are in the game,** by the user's word when he had seen the figures: "yes, put both corrections in". They move every fight in the game, the first mission's among them. What is left open is at the end of the next part. What comes after "The question came out of" was written before anything was changed, and "the game" there is the game as it was.
 
 ## What the user has ruled (2027-01-01)
 
-- **Mend both the skip and the brigs' sides** ("Yes, mend both"). The skip comes first, and each is measured by itself. The user is to see the first mission's figures before either goes into the game.
+- **Mend both the skip and the brigs' sides** ("Yes, mend both"). The skip came first, and each was measured by itself. The user saw the first mission's figures, and said: "yes, put both corrections in".
 - **Men struck by the weight of the ball is left alone.** It is a guess.
 - **French and English sides are alike.** The user: "I think we should assume that hull strength is comparable between french and english vessels."
 
@@ -20,7 +20,7 @@ The same seeds each time, and nothing tuned. Each figure is given three times ov
 
 **The first mission,** in real damage, its two escorts under the commodore's orders, twenty games to each of the five coded plans:
 
-- **All hundred games.** Lost: 9, 13, 12. Our men: 32, 37, 39. At least fifty of our men down: 18 games, 23, 33. The brig beaten: 91, 87, 88. Both escorts beaten: 45, 51, 50. Par met: 21, 23, 24. The brig's fight: 29 minutes, 25, 23.
+- **All hundred games.** Lost: 9, 13, 12. Our men: 32, 38, 39. At least fifty of our men down: 18 games, 23, 33. The brig beaten: 91, 87, 88. Both escorts beaten: 45, 51, 50. Par met: 21, 23, 24. The brig's fight: 29 minutes, 25, 23.
 - **The demo's plan** (the prize first, then the brig, then the lugger). Lost: 5, 5, 4. Our men: 35, 45, 43. Par met: 1, 4, 5.
 - **The ruse.** Lost: 1, 3, 2. Our men: 30, 38, 41. Par met: 1, 3, 2.
 - **Straight in under our own colours.** Lost: none, none, none. Our men: 27, 27, 31. Par met: none in any.
@@ -28,6 +28,12 @@ The same seeds each time, and nothing tuned. Each figure is given three times ov
 - **The prize, then the lugger, then the brig,** which is the best of the five. Lost: 1, 4, 3. Our men: 34, 42, 42. Par met: 19, 16, 17.
 
 Game by game, the two together cost us 7 men more, give or take 2, so that is no chance. The skip alone is 5 of them, give or take 2. The sides add 2, give or take 1½, which could be chance. **That the mission is lost oftener is not sure:** with both, seven games are lost that were not before, and four are saved that were lost.
+
+**The balls themselves,** in ten of those games (straight in, seeds 1 to 10). Of those that struck a side and did not glance off, so many in the hundred went through:
+
+- **Ours in the brig:** 44, then 76, then 83.
+- **The brig's in us:** 40, 67, 70.
+- **The lugger's in us:** 42, 39, 41.
 
 **The sham fight,** twenty-four seeds. Both ships are frigates, so the sides do not touch it, and the last two figures are the same. Won: 24, 24, 24. Minutes: 54, 50, 50. Our men: 31, 35, 35, and hers 75, 81, 81. Par, on the average: 46 minutes, 45, 45. Our men rise by 3, give or take 4, which could be chance. Par moves a good deal at single seeds, either way.
 
@@ -39,7 +45,7 @@ Game by game, the two together cost us 7 men more, give or take 2, so that is no
 
 So the three plans stand in the same order, and straight in is still the dear one. It is less dear beside the others than it was: about half as much again, where it was nearly twice.
 
-**A limit of the skip as it is.** The ball fired in 1838 at half a degree skipped once and was still clear of the water at 1,200 yards. In the game a ball rises from the water at a third of the angle it came down at, and would have touched again well before that. So the game's balls skip too low and too often. That third is an estimate too, and was not part of what was asked.
+**A limit of the skip as it is.** The ball fired in 1838 at half a degree skipped once and was still clear of the water at 1,200 yards. In the game a ball rises from the water at a third of the angle it came down at, and would have touched again well before that. So the game's balls skip too low and too often. That third is an estimate too, and was not part of what was asked. It is ticket T320: to be measured by itself and shown to the user before it is changed.
 
 **A French figure was looked for, and none was found for a brig.** The search was stopped when the ruling came.
 
@@ -156,6 +162,8 @@ What it says:
 **Not measured:** the first mission and its par, the sham fight, the frigates, the batteries and the boats. The skip and the men touch every gun in the game.
 
 ## Chosen, open to the user
+
+Written before the user's answer. The first two are settled by it, and the third is left alone.
 
 - **Nothing is changed until the user says.**
 - **My advice is to take the skip first.** It has the best evidence, it is the chief cause, and it is one line. Then the side, for the brigs at once and the frigates when Steel's tables have been read from the page images.

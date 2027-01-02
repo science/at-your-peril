@@ -512,7 +512,8 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
    to the ranges (long guns 538 m/s, first grazes within 4% of Adye's for the long 18; carronades
    220 m/s, Douglas's 218 yd point blank, short of Adye's carronade table, which stays the gun
    captain's table); double, bar, chain, grape and canister fitted to Adye's ratios; grape and
-   canister as cones of balls; the graze and ricochet below 6 degrees. `strike.ts`: her hull, each
+   canister as cones of balls; the graze and ricochet below 6 degrees (since 2027-01-01 a ball keeps the
+   more of its speed the flatter it meets the water: `docs/review/shot-through-the-side.md`). `strike.ts`: her hull, each
    sail set and each mast as boxes heeled with her; through sails, stopped by hull or mast; raking;
    below the waterline when heeled away; the balls of a cone that fall on her. `src/orders/shot.ts`:
    each gun fired looses its shot, flown in 0.02 s steps against every other vessel; `ShotStruck`
@@ -648,7 +649,8 @@ must not alter the existing game prove it with `./scripts/test.sh golden check`.
      of `docs/references/gunnery.md`. It goes through if that depth reaches the oak's thickness
      along its path (the thickness over the cosine of the angle it strikes at, to 75 degrees).
    - **The oak's thickness (ESTIMATES, Steel not read):** an Apollo's side 0.42 m (16½ in), a
-     Thames's 0.38 m; the bulwarks of the quarterdeck and forecastle 0.12 m; her stern 0.10 m, its
+     Thames's 0.38 m (the three brigs' sides are thinner at the guns than at the wales since 2027-01-01,
+     by a builder's contract: 0.21 m for the Albatross); the bulwarks of the quarterdeck and forecastle 0.12 m; her stern 0.10 m, its
      windows and light framing; her deck 0.10 m. A 12-pounder at a mile cannot pierce the Apollo's
      side: it lodges in it or falls back, the user's ball that bounces off, and does nothing.
      Grape and canister pierce nothing but bulwarks; above them each ball may strike a man.
