@@ -22,9 +22,9 @@ lets you move through that time quickly, and stops when something needs you.
   of set length run, a tack or wear finished, a mark rounded, a trial's objective met. It also
   stops for anything that needs you.
   - If the order in hand has no definite end (a course with no distance, `full and by`, no
-    orders at all), `next` asks first, because she could run on for hours (in a raid, [not always](#a-long-passage)). Answer `yes` to run
-    on (four hours at most), or anything else to drop it. `next` typed again is no answer, so that
-    typing it twice from habit is safe: he tells you that "yes" is what he waits for.
+    orders at all), `next` asks first, once in a day, because she could run on for hours (in a raid, [not always](#a-long-passage)). Answer
+    `yes` to run on (four hours at most), or anything else to drop it. He does not ask it again that day: after that `next` runs on until
+    something happens, and never more than four hours.
   - On a night with one task to do ashore, and your word for it wanted, `next` has the first lieutenant ask for it,
     each time, until you say yes or no. After a no, he does not ask again unless things have changed.
   - In the pilot's channel, `next` typed at the moment that an officer has asked you something has him ask it once more, for the tide does not wait. `next` again runs on. Under way

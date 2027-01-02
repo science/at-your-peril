@@ -6,6 +6,24 @@ settled questions.
 ## 2027-01-01: how level 3's corvette is best taken (the user, by interview)
 
 - **Guns first, and then board when Mr Ashby says that she is ready.** Running straight in stays possible and dear. In twenty mornings it cost 56 men against 24 (`level-3-the-fight.md`).
+## 2027-01-01: going home, and the questions of mission 1's newcomer
+
+The user's:
+
+- **"Head to port" and "head out to sea" both end the mission,** in every level that has an end to be asked for. They are one order, with every plain way of saying the same.
+- **"The evening fog" is "the fog" everywhere.**
+- **The letter has one sentence on vessels that struck and were left.**
+- **When everything is lost to sight he may go home,** and the day is judged as it would be at the fog.
+- **`next` with nothing to wait for asks once in a day,** and after that runs on until something happens.
+
+The worker's choices, open to the user:
+
+- **The first lieutenant asks once, always,** and the order given again is a yes. "Make for port" used to end the day at once when no struck escort lay near. Working up's own "that will do for today" still ends the day with no question.
+- **"Head to port" is for home; "go to port", "steer to port" and "turn to port" stay the helm's,** and are asked how far.
+- **On the French coast both are the order to take her out to sea.** The night ends only as the level has it: nothing ends it with boats or people on the beach.
+- **A trial, the sham fight and a lesson are not ended by it.** He says that `quit` leaves them.
+- **Everything lost to sight is not offered by him, and `quit` does not count it as an end.** He may be a minute from sighting them again, and the order is his to give.
+
 ## 2027-01-01: M. de Kergoat left in France (the user: "Scenes without him"; what follows is the worker's, open to the user)
 
 - **The doctor speaks for the soldiers.** He is aboard already, and was with them in the wood. He has no English, commands nobody, and sits at the council to say what the men have asked him to say.

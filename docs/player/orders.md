@@ -217,6 +217,27 @@ tack and fill away and steer W."
     boat").
   - A grapnel that holds is let go only by `cast off`.
 
+## Going home
+
+One order ends the day's business, in every level that has an end to be asked for: `head to port`. Say it as you like: `head out
+to sea`, `make for home`, `return to harbour`, `let's go home`, `make for Plymouth`, `end the mission`, `that will do for today`.
+
+It cannot be taken back, so the first lieutenant asks once, and tells you what is left undone: "The Furet has struck, sir, and nobody of ours is in
+her. Shall we make for the rendezvous all the same?" Yes ends the day, and so does the order given again. No, and you go on. Where you may not
+go yet, he says what stands in the way.
+
+- **[The first command](first-command.md#the-end-of-the-day):** once both escorts have struck, or once nothing of the convoy is left in sight.
+- **A night on the French coast** ([landing people](landing.md)): the master takes her out to sea. The night is over when its work is done and the boats are back.
+  Until then the first lieutenant says who is still to be landed or brought off, and the night goes on.
+- **[A raid](batteries.md):** he asks whether you leave the battery for tonight. Yes gives it up.
+- **[The anchorage](anchoring.md):** when the gale has blown itself out. Before that you are to lie there, and he says so.
+- **[Working up](working-up.md):** at any time. An exercise in hand goes down as not accomplished, and he tells you so. `that will do for today` ends the day there with no question.
+- **The corvette at daybreak:** when she and the frigate are dealt with. The road home is then laid off on the chart.
+- **A trial, the sham fight or a lesson** has no such end. `quit` leaves it.
+
+"Port" is also a side of the ship, the older word being larboard. `head to port` is always for home. `ten degrees to port`, `turn to port` and `hard to port`
+are for the helm.
+
 ## Two orders in one
 
 Join orders with "then": `tack, then make for No. 1` or `wear, then steer south`. The second

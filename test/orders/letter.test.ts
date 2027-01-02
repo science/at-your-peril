@@ -19,10 +19,16 @@ function ended(set: (w: World) => void): string {
 const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
 
 describe("the letter to the Admiral", () => {
-  it("struck vessels not boarded were not boarded before the fog came down: they did not make off", () => {
-    const letter = ended((w) => { cv(w, "marie-jeanne").state = "struck"; });
-    expect(letter).toContain("Marie-Jeanne struck, but could not be boarded before the fog came down.");
+  it("of vessels that struck and were left: that they struck, that no boat was sent, and that they were gone when the fog came down (the user, 2027-01-01)", () => {
+    const letter = ended((w) => { cv(w, "marie-jeanne").state = "struck"; cv(w, "deux-freres").state = "struck"; });
+    expect(letter).toContain("Marie-Jeanne and Deux Frères struck. No boat was sent to them, and they were gone when the fog came down.");
     expect(letter).not.toContain("made off");
+  });
+
+  it("with the cutter on her way to one that struck, it is not said that no boat was sent", () => {
+    const letter = ended((w) => { cv(w, "marie-jeanne").state = "struck"; w.boardPrize = { target: "marie-jeanne" } as unknown as World["boardPrize"]; });
+    expect(letter).toContain("Marie-Jeanne struck, but could not be boarded before the fog came down.");
+    expect(letter).not.toContain("No boat was sent");
   });
 
   it("an escort that neither struck nor fled is named", () => {

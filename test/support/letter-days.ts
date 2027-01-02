@@ -14,6 +14,8 @@ export const DAYS = {
   retaken: { ...DAY, ...both, retaken: ["Marie-Jeanne"], merchants: ["Providence"] },
   unboarded: { ...DAY, ...both, boarded: [], ended: "port" },
   ran: { ...DAY, ...both, ran: ["Marie-Jeanne", "Providence"], merchants: [] },
+  left: { ...DAY, ...both, left: ["Deux Frères"], ran: ["Providence"], rigs: { ...DAY.rigs, "Deux Frères": "chasse-marée" } },
+  "colours and left": { ...DAY, falseColours: "none", verdict: "superseded", struck: [], boarded: [], away: ["Vigilante", "Furet"], merchants: [], left: ["Marie-Jeanne", "Deux Frères"], ran: ["Providence"] },
   colours: { ...DAY, falseColours: "French", verdict: "superseded" },
   none: { ...DAY, struck: [], boarded: [], merchants: [], away: ["Vigilante", "Furet"], fought: undefined, killed: 1, wounded: 0, verdict: "nothing" },
-} as unknown as Record<"trial" | "costly" | "perfect" | "retaken" | "unboarded" | "ran" | "colours" | "none", LetterDay>;
+} as unknown as Record<"trial" | "costly" | "perfect" | "retaken" | "unboarded" | "ran" | "left" | "colours and left" | "colours" | "none", LetterDay>;

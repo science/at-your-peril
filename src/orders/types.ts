@@ -192,7 +192,7 @@ export type OrderSpec =
   /** The landing left for another night (surf-counsel.ts): the master's question on a fair one. */
   | { kind: "another-night" }
   /** The first command's day ended, both escorts struck (T132): the first lieutenant's offer to make for the rendezvous. */
-  | { kind: "make-for-port" }
+  | { kind: "make-for-port"; /** The day of working up, and no convoy's. */ day?: true }
   /** Yawing to fire beyond the guns' best work, the captain's yes (T107 part 3): held until the range changes band. */
   | { kind: "yaw-beyond" }
   /** A gun fired with no shot (signal-gun.ts): the signal midshipman's offer with a recall unread (T147, 6). */

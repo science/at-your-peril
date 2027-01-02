@@ -77,12 +77,14 @@ describe("ending the first command's day once both escorts have struck (T132)", 
     expect(say(s, "wait 15")).toContain("counted a success");
   });
 
-  it("the order: refused while an escort has not struck, and ends the day once both have", () => {
+  it("the order: refused while an escort has not struck; once both have he asks, and yes ends the day (the user, 2027-01-01)", () => {
     const s = play(), w = s.clock.world;
     expect(say(s, "make for port")).toContain("The Vigilante and the Furet have not struck, sir.");
     expect(w.convoy!.ended).toBeNull();
     escortsStruck(w, false);
-    const out = say(s, "that will do for today");
+    expect(say(s, "that will do for today")).toMatch(/Shall we make for the rendezvous all the same\?/);
+    expect(w.convoy!.ended).toBeNull();
+    const out = say(s, "yes");
     expect(w.convoy!.ended).toBe("made-port");
     expect(out).toContain("Your letter to Admiral Sir Edmund Carrow");
   });
@@ -95,7 +97,7 @@ describe("ending the first command's day once both escorts have struck (T132)", 
     furet.x = me.x + Math.sin(lee) * 370;
     furet.y = me.y + Math.cos(lee) * 370;
     const asked = say(s, "that will do for today");
-    expect(asked).toContain("The Furet lies under our lee, sir, struck and not boarded. Leave her?");
+    expect(asked).toMatch(/The Furet lies under our lee, sir, struck and not boarded\. The Vigilante has struck, and nobody of ours is in her\..* Shall we make for the rendezvous all the same\?/);
     expect(w.convoy!.ended).toBeNull();
     say(s, "no");
     say(s, "wait 1");

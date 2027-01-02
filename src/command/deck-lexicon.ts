@@ -9,6 +9,7 @@
  * order, as it was before (`parseClause` in lexicon.ts). Like every lexicon frame, a reader takes
  * the clause only if it accounts for every word in it; anything else goes to the tiers above.
  */
+import { goesHome } from "./home-words.ts";
 import { readSweeps, sweepsFound } from "./sweeps-words.ts";
 import { royalistsIn } from "./royalist-words.ts";
 import type { PrizeStep } from "../orders/prizes.ts";
@@ -1378,23 +1379,6 @@ function readRally(said: string): DeckIntent | null {
 }
 
 /**
- * The first command's day ended once both escorts have struck (T132): make for the rendezvous, let the rest go. Read
- * from words with "the" dropped (`wordsOf`), before "make for <a vessel>" can take "port" for her name.
- */
-const HOME = "(?:port|home|rendezvous|ushant|admiral|flag|fleet|plymouth|england)";
-const MAKE_PORT = [
-  new RegExp(`^(?:make|steer|stand|bear up|shape (?:a )?course|head|set (?:a )?course) (?:for|to|towards?) ${HOME}$`),
-  new RegExp(`^(?:make|set|crowd|clap on) (?:all )?sail (?:for|to|towards?) ${HOME}$`),
-  new RegExp(`^(?:gather|collect|take|round up) (?:up )?(?:our |my )?(?:prizes?|them) and (?:make(?: sail)?|steer|stand|head|set (?:a )?course|sail) (?:for|to|towards?) ${HOME}$`),
-  new RegExp(`^(?:let|leave) (?:rest|others|merchants|convoy) (?:go|be)(?: and (?:make(?: sail)?|steer|stand|head) (?:for|to|towards?) ${HOME})?$`),
-  /^that (?:will|ll|ill) do (?:for (?:today|day|now)|today)$/,
-  /^(?:call it a day|we(?: re| are)? done (?:for (?:today|day)|here)|that s enough for (?:today|one day)|end (?:day|day s work)|enough for (?:today|one day))$/,
-  new RegExp(`^(?:rejoin|go back to|return to|back to) ${HOME}$`),
-  // "Port" is a side too, so only home and its names here: "take us to Plymouth", "let's go home".
-  /^(?:(?:let ?'?s|we ?'?ll|we will|we shall) )?(?:(?:take|bring|carry|get) (?:us|her|ship)|go|sail|run|return|put back)(?: back)?(?: (?:in|to|into|for))*(?: (?:home|plymouth|england))$/,
-];
-
-/**
  * The landing left for tonight (T178 part 2): "come back tomorrow", "not tonight", "we'll try again tomorrow night". Read
  * from words with "the" dropped.
  */
@@ -1409,8 +1393,12 @@ const ANOTHER_NIGHT = [
   /^(?:not tonight|no landing tonight|we won ?'?t land them tonight|we will not land them tonight|it(?: ?'?s| is) too rough tonight)$/,
 ];
 
+/**
+ * The day's business ended (T132; the user, 2027-01-01): go home, make for the rendezvous, let the rest go. Read from words with "the" dropped (`wordsOf`), before "make for
+ * <a vessel>" can take "port" for her name.
+ */
 function readMakePort(said: string, ctx: ParseContext): DeckIntent | null {
-  if (!MAKE_PORT.some((f) => f.test(said))) return null;
+  if (!goesHome(said)) return null;
   if (ctx.service) return null; // from the coast at night, home is out to sea (service-words.ts)
   // Working up's rendezvous is a mark on the sea to sail to: "make for the rendezvous" is the master's course there.
   if (/\brendezvous\b/.test(said) && ctx.marks.some((m) => m.id === "rendezvous")) return null;

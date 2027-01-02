@@ -2,6 +2,8 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { seaFirst, seaIsHome } from "../orders/going-home.ts";
+import { whyNotHome } from "../present/going-home.ts";
 import { answersOfFour, fourStay } from "../orders/seats.ts";
 import { readLeave } from "../command/hurt-words.ts";
 import { answerLeave, AS_YOU_SEND, leaveWanted, SOUND_OR_NONE } from "../orders/kergoat-leave.ts";
@@ -35,7 +37,7 @@ import { chartFrame } from "../present/chart-frame.ts";
 import { nightOrdersWords } from "../orders/night-orders.ts";
 import { NoWater } from "../orders/shoal-route.ts";
 import { firstLieutenantAway } from "../orders/raid-ashore.ts";
-import { escortsNotStruck, leaveTheDay, makeForPort, mayMakeForPort } from "../orders/convoy.ts";
+import { escortsNotStruck, leaveTheDay, makeForPort, mayGoHome, mayMakeForPort } from "../orders/convoy.ts";
 import { acceptYawBeyond } from "../orders/yaw-fire.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer, councilOpen } from "./raid-deck.ts";
@@ -55,7 +57,7 @@ import { anchorWhenThere, weighThen, weighingNow, tackleOf } from "../orders/anc
 import { anchorName, FATHOM } from "../ship/ground-tackle.ts";
 import { sameBerth } from "../orders/same-berth.ts";
 import { countWords, knotsWords, numberWords, theCount } from "../core/words.ts";
-import { soundHerIn, tideAnswer, waterAlong } from "../orders/pilotage.ts";
+import { soundHerIn, tideAnswer, waterAlong, seawardCourse } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } from "../orders/master-asks.ts";
 import { gunRangeAnswer, type GunsAsked } from "../orders/gun-range.ts";
@@ -135,7 +137,7 @@ import { BOAT_BLOW, lastPickupGone, leaveForTonight, leaveThemAshore, mayComeAga
 import { lapse, lapsedLately, takeUpAgain } from "../orders/heard.ts";
 import { specOf } from "../orders/findings.ts";
 import { WAY_TO_COME_UP } from "../orders/round-up.ts";
-import { insideTheWind, adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
+import { insideTheWind, adviseCaptain, answerQuestion, askOfRake, matterOf, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { pilotsWord, type PilotsWord } from "../orders/pilots-word.ts";
@@ -318,6 +320,8 @@ export interface Session {
   askedNext: boolean;
   /** When it was asked (game s): an officer who has put something since has the next yes (`runOnAsked`). */
   askedNextAt?: number;
+  /** He has asked it today, and does not again: "next" with nothing to wait for runs on until something happens (the user, 2027-01-01). */
+  nextToldToday?: true;
   /** When the whole of his aims was last told him (game time): asked again soon, he is told the step alone. */
   aimsTold?: number;
   /** The officer's question that "next" put again in place of asking whether to run on (its key): each is so put once. */
@@ -342,6 +346,8 @@ export interface Session {
   lettingGo?: boolean;
   /** Standing out to sea with a raid not begun, he has been asked whether to give it up (T229): the order again does. */
   raidLeft?: true;
+  /** When he was asked whether to leave what is left behind, standing out to sea: a yes on the next line leaves it, as the order given again does. */
+  askedLeave?: number;
   /** Told that she is fast, on the pickup, when he would have stood out to sea: the order again leaves her to the officers. */
   leftFast?: true;
   /** Working up: save the progress now (cli/saves.ts sets it when there is a save to keep). */
@@ -1256,6 +1262,18 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       s.beforeLastOrder = belayMarks(world);
       return drain(s, carryOutDeck(world, { kind: "hoist", way: "in", boat: hoistAsked }));
     }
+    // So is "We'll leave the battery for tonight, then, sir?": yes is the order to stand out given again, and no goes on with it (the user, 2027-01-01: "a yes ends it").
+    const leaveAsked = s.askedLeave !== undefined && !((world.officers.inquiry?.at ?? -Infinity) > s.askedLeave) ? replyOffline(text) : null;
+    delete s.askedLeave;
+    if (leaveAsked === "yes" || leaveAsked === "no") {
+      const entry: CommandEntry = { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      note(s, { kind: "answer", answer: leaveAsked, tier: "lexicon" });
+      if (leaveAsked === "yes") return carriedOut(s, () => runLine(s, "stand out to sea", undefined, false) as string[]);
+      delete s.raidLeft; delete s.boatLeft;
+      return [spoken("first-lieutenant", "Very good, sir.")];
+    }
     // The raid's council (batteries.md, model 8): while it is open, every line is an answer to it, but for the game's
     // own help and status (T90: they were answered "Beg pardon").
     if (world.council && cmd !== "record" && cmd !== "help" && !(cmd === "status" && alone) && !((cmd === "quit" || cmd === "exit") && alone)) {
@@ -1482,6 +1500,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       const v = ours(world);
       if (!v.crew.moored && !underSweeps(v) && !v.ship.aground && v.ship.u >= WAY_TO_COME_UP) reply.directive = { ...reply.directive, intent: { kind: "steer", course: { kind: "absolute", deg: reply.directive.intent.turn } } };
     }
+    if (reply.kind === "directive") reply.directive = homeOrSea(world, reply.directive, text);
     // An order of several parts, one of them to wait for another (in-turn.ts): what is to be done first now, and the rest when that is done.
     const past = world.inTurn ? overtakes(world, reply.directive) : [];
     const { now, rest: later } = waitLeads(reply.directive) >= 0 ? { now: reply.directive, rest: null } : partTurns(reply.directive);
@@ -1527,6 +1546,11 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
           deckSaid.push(...told);
           continue;
         }
+        // To go home, when that is what he has been asked: the order again is his yes, and so it is to the first lieutenant's own offer of it (going-home.ts).
+        if (a.kind === "make-port" && ["make-for-port", "leave-the-day"].includes(String(world.officers.inquiry?.proposal?.kind))) {
+          note(s, { kind: "order" });
+          return [...deckSaid, ...answerOfficer(s, "yes")];
+        }
         const asked = () => { const p = world.officers.inquiry?.proposal; return p?.kind === "send-early" ? p.also?.length ?? 0 : 0; };
         const open = world.officers.inquiry, had = asked(), said = carryOutDeck(world, a);
         if (open && world.officers.inquiry === open && asked() > had) deckSaid.pop(); // asked of the one boat, and now of the others too: one question (asksBeforeLight)
@@ -1544,16 +1568,10 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
         if (hands) deckSaid.push(spoken("master", hands));
       }
       note(s, { kind: "order" });
-      // Make for port (T132): both escorts struck, the day ends at once, the letter after the first lieutenant's yes.
-      if (acts.some((a) => a.kind === "make-port") && mayMakeForPort(world)) {
-        // A struck escort close by and not boarded (T147, 8): he asks first, in place of his "aye aye".
-        if (offerLeaveStruck(world)) {
-          pause(s.clock);
-          const ask = spoken("first-lieutenant", inquiryWords(world.officers.inquiry!, world));
-          return [...deckSaid.filter((l) => !l.includes("we'll make for the rendezvous")), ask];
-        }
-        endTheDayNow(s, makeForPort(world));
-        return [...deckSaid, ...drain(s)];
+      // Going home (the user, 2027-01-01): the day stands still for his answer; or why he may not, and it goes on. With no officer to ask, it ends at once.
+      if (acts.some((a) => a.kind === "make-port")) {
+        if (!world.officers.enabled && (world.board || mayGoHome(world))) return world.board ? endTheDay(s) : (endTheDayNow(s, makeForPort(world)), drain(s));
+        if (world.officers.inquiry?.at === world.t && ["make-for-port", "leave-the-day"].includes(world.officers.inquiry.proposal?.kind ?? "")) { pause(s.clock); return [...deckSaid, ...drain(s)]; }
       }
       // Every order starts the clock (T115), but an officer's question still open waits on the captain (T95).
       if (!others) {
@@ -1702,16 +1720,16 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     const byChannel = specs[0]!.kind === "steer" && specs[0]!.seaward ? standOutAnswer(world) : null;
     if (byChannel) { const left = leftBehind(world); return [...deckSaid, spoken("master", saidOrders(world, byChannel)), ...(left ? [spoken("first-lieutenant", left)] : [])]; }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && guideAway(world) && !s.boatLeft) {
-      s.boatLeft = true;
+      s.boatLeft = true; s.askedLeave = world.t;
       return [...deckSaid, spoken("first-lieutenant", "The jolly boat's pulling after us yet, sir, with five men in her. Shall we leave them? (heave to picks them up; stand out to sea leaves them, and ends the night)")];
     }
     const at = shuttles(soldiersOf(world)?.ferried)[0], jolly = at && shuttleOf(soldiersOf(world)!.ferried, at);
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && jolly && !s.boatLeft) {
-      s.boatLeft = true;
+      s.boatLeft = true; s.askedLeave = world.t;
       return [...deckSaid, spoken("first-lieutenant", `The ${boatName(ours(world).cls, at!)}'s not back yet, sir${jolly.load ? `, and she has ${countWords(jolly.load)} of the soldiers in her` : ""}. Shall we leave her? (stand out to sea leaves her, and ends the night; next waits for her)`)];
     }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && errandBoat(world) && !s.boatLeft) {
-      s.boatLeft = true;
+      s.boatLeft = true; s.askedLeave = world.t;
       return [...deckSaid, ...leftUndone(world).map((l) => `${l} Shall we leave her? (stand out to sea leaves her, and ends the night; next waits for her)`)];
     }
     // The raid not begun, or given up (T229, the user): asked once, and the order again ends the night. Any order between, and he goes on with it.
@@ -1719,7 +1737,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     delete s.raidLeft;
     if (seaward && mayLeaveRaid(world)) {
       if (leaving) { closeInquiry(world); s.pending.push(spoken("master", STAND_OUT)); endTheDayNow(s, leaveRaid(world)); return [...deckSaid, ...drain(s)]; }
-      s.raidLeft = true;
+      s.raidLeft = true; s.askedLeave = world.t;
       deckSaid.push(spoken("first-lieutenant", "We'll leave the battery for tonight, then, sir? (stand out to sea again gives it up, and ends the night; any other order goes on with it)"));
     }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && (nightDone(world) || (s.boatLeft && world.service?.ended))) return [...deckSaid, ...nightOver(s)];
@@ -1975,6 +1993,9 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   }
   // Yes to his offer to make for the rendezvous, both escorts struck (T132): the day ends at once.
   if (specs.length === 1 && specs[0]!.kind === "make-for-port") {
+    if (specs[0]!.day) return endTheDay(s);
+    // One of them come in sight again since he was asked.
+    if (!mayGoHome(world)) return drain(s, [spoken("first-lieutenant", whyNotHome(world))]);
     s.pending.push(spoken("first-lieutenant", "Aye aye, sir."));
     endTheDayNow(s, makeForPort(world));
     return drain(s);
@@ -2305,9 +2326,8 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (takesOver([cmd, ...rest].join(" "))) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone && !BEGUN_ORDER.test(arg.toLowerCase()))) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
-  // Working up's day (the board): "that will do for today" is the game's. With a convoy to leave it is the order to make
-  // for port (T132), read by the parser.
-  if (endsTheDay(cmd, rest) && !s.clock.world.convoy) return true;
+  // Working up's day (the board): "that will do for today" is the game's. Everywhere else it is the order to go home, read by the parser (going-home.ts).
+  if (endsTheDay(cmd, rest) && s.clock.world.board) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
   if (cmd === "wait" && waitMinutes(rest.join(" ")) !== null) return true;
@@ -2356,7 +2376,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   }
   if (cmd === "course") return course(s);
   const day = endsTheDay(cmd, rest);
-  if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters" || day) && !world.board) return [spoken("first-lieutenant", "There's no working-up board in these orders, sir.") + (s.players ? "" : " (npm start working-up)")];
+  if ((cmd === "board" || cmd === "begin" || cmd === "abandon" || cmd === "letters") && !world.board) return [spoken("first-lieutenant", "There's no working-up board in these orders, sir.") + (s.players ? "" : " (npm start working-up)")];
   if (day) return endTheDay(s);
   if (cmd === "letters") return letters(s, rest[0] === "all");
   if (cmd === "board") return boardList(s);
@@ -2442,7 +2462,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // In the pilot's channel she is on her way out, or shut in and waiting for the morning tide: the bar, the lead, the lights and the officers call him, and he is asked for no yes.
     const outward = inChannel && (ours(world).crew.moored ? !!shutIn(world) : !ours(world).ship.aground);
     if (runsOn(world) || outward) { s.askedNext = false; return runOn(s); }
-    return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];
+    if (s.nextToldToday) { s.askedNext = false; return runOn(s); }
+    s.nextToldToday = true;
+    return [spoken("master", nextQuestion(world))];
   }
   const call = callWords(cmd, rest);
   if (call !== null) return callAt(s, call);
@@ -2968,11 +2990,8 @@ function nextQuestion(world: World): string {
   const o = ours(world).order;
   const why = o ? `There's no end to wait for, sir: "${describeOrder(o.spec)}" holds till told otherwise.`
     : "There are no orders in hand to see through, sir: she'll carry on as she is.";
-  return `${why} Run on until something turns up, four hours at most? (yes; or give a time: next 30, wait 30)`;
+  return `${why} Run on until something turns up, four hours at most? I'll not ask it again today. (yes; or give a time: next 30, wait 30)`;
 }
-
-/** `next` typed again at his question: what he waits for (T187, 8). */
-const NEXT_AGAIN = 'I wait for your "yes", sir, to run on: she has nothing in hand that ends. (yes; or give a time: next 30, wait 30)';
 
 /**
  * Run time compressed: "next" stops when an order completes, and when the order with a definite
@@ -3525,6 +3544,16 @@ function endTheDay(s: Session): string[] {
   return drain(s, [`First lieutenant: Very good, sir.${warn} I'll tell the master we're done for the day.`, ...closeOfDay(s)]);
 }
 
+/** Words for an offing and no more: in the open sea there is no land to take it from. */
+const OFFING_ONLY = /\b(?:land|shore|coast|offing|claw)\b/i;
+
+/** "Head to port" and "head out to sea" are one order (going-home.ts): on the French coast she is taken out to sea, and in the open sea the day is ended. */
+function homeOrSea(world: World, d: Directive, text: string): Directive {
+  if (d.intent.kind === "make-port" && seaFirst(world)) return { ...d, intent: { kind: "stand-out" } };
+  if (d.intent.kind === "stand-out" && !d.then && !OFFING_ONLY.test(text) && seaIsHome(world) && seawardCourse(world, ours(world)) === null) return { ...d, intent: { kind: "make-port" } };
+  return d;
+}
+
 /** At the close of the day: saved, the letters (or that there is nothing to report), and the question about tomorrow. */
 function closeOfDay(s: Session): string[] {
   const b = s.clock.world.board!;
@@ -3630,6 +3659,7 @@ function newDay(s: Session): string[] {
   s.beganAt = world.t;
   s.dayEnded = false;
   s.askedNext = false;
+  delete s.nextToldToday;
   s.lastReport = null;
   s.lastReportT = 0;
   const nb = world.board!;

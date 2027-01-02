@@ -793,7 +793,7 @@ once.
 ## The end of the day
 
 The day ends when both escorts have struck and every merchant is taken or gone, or when the
-evening fog comes down, six hours after daybreak.
+fog comes down, six hours after daybreak.
 
 **Once the day is a success you are told so, and may end it.** A success is one escort beaten and
 a prize taken, or better. When it holds and no French man-of-war that has not struck is within half a
@@ -804,17 +804,25 @@ for more, and he asks again in half an hour, then each hour. `status` says so wh
 not told how well the day went: the Admiral's answer to your letter says that.
 
 **Once both escorts have struck you may end it yourself,** even with no prize taken. The merchants still running are
-mopping up, and you need not chase them. `make for port` (or "that will do for today", "gather
+mopping up, and you need not chase them. `head to port` (or "make for port", "let's go home", "that will do for today", "gather
 the prizes and make sail for home", "let the rest go") ends the day there: the sloop makes for
-the rendezvous off Ushant with what prizes she has. It is judged as it stands: par with a prize
+the rendezvous off Ushant with what prizes she has. The first lieutenant asks once, with what is left undone, for it cannot be taken back: "The Vigilante and the
+Furet have struck, sir, and nobody of ours is in them. Shall we make for the rendezvous all the same?" Yes ends the day, and so does the order given again
+([going home](orders.md#going-home)). It is judged as it stands: par with a prize
 taken, and the merchants neither taken nor struck count as escaped. Before both escorts have
-struck the first lieutenant says which has not ("The Furet has not struck, sir, and we've lost sight of her."). When both have
+struck he says which has not ("The Furet has not struck, sir."), and the day goes on.
+
+**With nothing left in sight you may end it too,** whoever has struck. When every vessel of the convoy that is not yours is lost to sight, you may look for
+them, or go home: the first lieutenant asks whether to give up the search. The day is then judged as it would be when the fog comes down. `status` says so
+while it holds. If one of them comes in sight before you have answered, he says so, and the day goes on.
+
+When both have
 struck and no struck vessel is waiting for a boat, he offers it: "Both escorts have struck, sir,
 and we have two prizes. Shall we gather them and make for the rendezvous off Ushant, and let the
 rest go?" Tell him no and he asks again in half an hour, then each hour; the clock runs on
 meanwhile. He does not offer it once every merchant is taken or gone: the day then ends of itself.
-If you end it with a struck escort within a mile of you, not boarded, he asks first: "The Furet
-lies under our lee, sir, struck and not boarded. Leave her?" Yes ends the day; no, and you go on. `status` says when the day may be ended. **Quit** after both escorts have struck ends the
+A struck escort within a mile of you, not boarded, is the first thing he names: "The Furet
+lies under our lee, sir, struck and not boarded." `status` says when the day may be ended. **Quit** after both escorts have struck ends the
 day the same way: the letter is written and the career goes on. Quit before then leaves the day
 unfinished, and says so: the career waits at it. A struck escort still to be taken holds the day
 open while she lies within two miles of you, for up to an hour after she struck, and for as long as
@@ -867,7 +875,7 @@ and says if they ruled the sloop beaten. A loss of a fifth of your people or mor
   the captain's view (fog, haze, the masthead).
 - **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
-  struck, and the time until the evening fog; once both escorts have struck, that you may make for
+  struck, and the time until the fog comes down; once both escorts have struck, that you may make for
   port.
 - **Damage:** the French do not man their pumps, and what they see of your harm does not move their
   resolve to fight on (`docs/design/real-damage.md`).

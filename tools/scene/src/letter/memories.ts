@@ -29,7 +29,7 @@ const CLERKS: readonly Rule[] = [
   [/^The people stood to their guns/, ["mem-gun-crew"]],
   [/^Every officer and man did his duty/, ["mem-company"]],
   [/colours were flying|before her own colours/, ["mem-colours"]],
-  [/retaken/, ["mem-retaken"]], [/got away from me|hauled off/, ["mem-away"]], [/boat away in time|before a boat could be got/, ["mem-unboarded"]], [/having struck, made off again/, ["mem-ran"]],
+  [/retaken/, ["mem-retaken"]], [/got away from me|hauled off/, ["mem-away"]], [/boat away in time|before a boat could be got/, ["mem-unboarded"]], [/having struck, made off again|sent a boat to (?:them|her), and did not|no boat to send|[Nn]o boat was sent/, ["mem-ran"]],
   [/^\(Leave it out\.?\)$/, ["mem-log"]],
   [/I find I knew (him|them all)/, ["mem-dead"]], [/^Our loss is/, ["mem-surgeon"]], [/^The surgeon's list goes with this/, ["mem-empty"]],
   [/^\(Nothing\.?\)$/, ["mem-quiet"]], [/^I beg leave to recommend Mr Ashby/, ["mem-command"]], [/taken in hand by the yard/, ["mem-yard"]],

@@ -65,7 +65,7 @@ The question was whether the first command is where a newcomer is lost. He can b
 
 ## What was noticed and left
 
-- `next` with no order that ends always asks "There's no end to wait for".
+- `next` with no order that ends always asks "There's no end to wait for". (Mended on 1 January 2027: once in a day.)
 - Guns fire, and often nobody says where the shot fell.
 - Three or four merchantmen making for the *Vigilante* are told in as many lines that are nearly the same.
 - The master brings her up with a prize at six knots, pointing at her, and gives back the helm a cable off. A slow player runs her down.
@@ -92,9 +92,9 @@ The question was whether the first command is where a newcomer is lost. He can b
 ## Questions for the user
 
 1. **May a player whose day went badly play it again, or begin a new career?** *Decided on the 31st, and built:* yes to both. The old career is kept.
-2. **"The evening fog" at two in the afternoon.** The day is six hours by design. I recommend calling it "the fog" everywhere: in the status, the officers' words and the letter. The recorded readings of the letter by Jev name it and would be made again, for a few cents.
-3. **Vessels that struck and were left.** Should the letter offer a sentence on them? I recommend one: that they struck, that no boat was sent, and that they were gone when the fog came down.
-4. **When everything is lost to sight, may he go home?** Today he may not until both warships have struck, and he can only wait for 14:00. I recommend letting him, with the day judged as it would be at the fog.
+2. **"The evening fog" at two in the afternoon.** The day is six hours by design. I recommend calling it "the fog" everywhere: in the status, the officers' words and the letter. The recorded readings of the letter by Jev name it and would be made again, for a few cents. *Decided on 1 January 2027, and built:* "the fog".
+3. **Vessels that struck and were left.** Should the letter offer a sentence on them? I recommend one: that they struck, that no boat was sent, and that they were gone when the fog came down. *Decided on 1 January 2027, and built.*
+4. **When everything is lost to sight, may he go home?** Today he may not until both warships have struck, and he can only wait for 14:00. I recommend letting him, with the day judged as it would be at the fog. *Decided on 1 January 2027, and built:* "head to port" and "head out to sea" are the order, and the first lieutenant asks once.
 5. **Should there be an order to surrender?** "I surrender" is answered that the game gives none. I recommend leaving the rule, and having the first lieutenant say it in his own voice without speaking of the game.
-6. **Should `next` ask every time when there is no end to wait for?** I recommend asking once in a day, and after that running on until something happens.
+6. **Should `next` ask every time when there is no end to wait for?** I recommend asking once in a day, and after that running on until something happens. *Decided on 1 January 2027, and built.*
 7. **The aim shown on the page, "Beat the convoy's escorts",** stands there before anybody has seen that there are escorts. His written orders name them, so it is not false. I recommend leaving it.

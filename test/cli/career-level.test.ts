@@ -19,11 +19,11 @@ function begin(dir: string) {
   return r;
 }
 
-/** The day let run out with nothing done, from half a minute before the evening fog (the idle day is played whole in first-command.test.ts); what is said. */
+/** The day let run out with nothing done, from half a minute before the fog (the idle day is played whole in first-command.test.ts); what is said. */
 function toTheFog(s: ReturnType<typeof begin>["session"]): string {
   s.clock.world.t = DAY_LENGTH - 30;
   const said = execute(s, "wait 10").join("\n");
-  expect(said).toContain("The evening fog comes down over the sea, and the day is done.");
+  expect(said).toContain("The fog comes down over the sea, and the day is done.");
   return said;
 }
 

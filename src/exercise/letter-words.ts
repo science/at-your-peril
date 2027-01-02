@@ -22,6 +22,8 @@ export interface LetterDay {
   away: string[];
   merchants: string[];
   ran: string[];
+  /** Merchantmen that struck and had no boat sent to them, and had not made off when last seen. */
+  left?: string[];
   retaken: string[];
   /** Minutes from the first shot to the first escort's striking, and from daybreak to the first shot. */
   fought?: number;
@@ -92,9 +94,17 @@ export function wrongOf(d: LetterDay): { kind: Wrong; name: string; many: boolea
   if (d.retaken.length) return { kind: "retaken", name: listed(d.retaken), many: d.retaken.length > 1 };
   if (d.away.length) return { kind: "away", name: listed(d.away), many: d.away.length > 1 };
   if (d.struck.length && !d.boarded.length) return { kind: "unboarded", name: listed(d.struck), many: d.struck.length > 1 };
-  if (d.ran.length) return { kind: "ran", name: listed(d.ran), many: d.ran.length > 1 };
+  const lost = unsent(d);
+  if (lost.length) return { kind: "ran", name: listed(lost), many: lost.length > 1 };
   return null;
 }
+
+/** Those that struck and were left, whether or not they were seen to make off: of each the letter has the same to say (the user, 2027-01-01). */
+export const unsent = (d: LetterDay): string[] => [...(d.left ?? []), ...d.ran];
+/** What became of them, for the end of the sentence. */
+const gone = (d: LetterDay): string => { const many = unsent(d).length > 1, they = many ? "they" : "she"; return d.ended === "fog" ? `${they} ${many ? "were" : "was"} gone when the fog came down` : `${they} ${many ? "are" : "is"} not in my hands`; };
+/** That they struck: "also", where something else did or was taken. */
+const struckToMe = (d: LetterDay): string => `The ${listed(unsent(d))} struck to me${d.struck.length || d.merchants.length ? " also" : ""}.`;
 
 /** The matters this day's letter has, in the order the clerk asks them. */
 export const mattersOf = (d: LetterDay): Matter[] =>
@@ -117,7 +127,7 @@ export function kittoAsks(m: Matter, d: LetterDay, c: Career, own: boolean): str
       : w!.kind === "away" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.many ? w!.name : rigged(d, w!.name)}, sir." He does not look up. "${w!.many ? "They are" : "She is"} in the log. ${ashby} keeps the log."`
       : w!.kind === "retaken" ? `"Then there ${w!.many ? "are" : "is"} the ${w!.name}, sir, that we had, and have not." He does not look up. "${w!.many ? "They are" : "She is"} in the log."`
       : w!.kind === "unboarded" ? `"${w!.many ? "They" : "She"} struck, sir, and I have nothing here to say that we went and took ${w!.many ? "them" : "her"}. It is in the log that we did not."`
-      : `"There ${w!.many ? "are" : "is"} the ${w!.name}, sir, that struck, and then thought better of it. It is in the log."`;
+      : `"There ${w!.many ? "are" : "is"} the ${w!.name}, sir, that struck, and ${d.left?.length ? "nobody went to" : "then thought better of it"}${d.left?.length ? (w!.many ? " them" : " her") : ""}. It is in the log."`;
     case "dead": return easy(d) ? `Mr Kitto looks at Mr Rennie's list, and then for somewhere else to look. "${cap(numberWords(d.killed))}, sir. At Plymouth they will call it a small number."` : `Mr Kitto has Mr Rennie's list under his hand, and keeps it there. "${cap(numberWords(d.killed))}, sir. The usual thing is to give the number."`;
     case "ask": return easy(d) ? "\"It is a good letter to ask for something on, sir, if there is anything you want. One does not always have so good a one.\"" : "\"And will you be asking for anything, sir? It is the last place for it, and the usual one.\"";
   }
@@ -161,6 +171,8 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): Wording[] {
   const ashby = short(c, "first-lieutenant"), lisle = short(c, "second-lieutenant");
   const time = d.fought ? spell(d.fought) : "a short action", struck = listed(d.struck.map((n, i) => `${i ? "the " : ""}${rigged(d, n)}`)), won = d.struck.length > 0;
   const prizes = d.merchants.length ? ` The ${listed(d.merchants)} of the convoy ${d.merchants.length === 1 ? "is" : "are"} taken also.` : "";
+  // Where the letter has something worse to own to, those that were left are told with the rest of the day.
+  const others = unsent(d).length && wrongOf(d)?.kind !== "ran" ? ` ${struckToMe(d)} No boat was sent to ${unsent(d).length > 1 ? "them" : "her"}, and ${gone(d)}.` : "";
   const held = !d.boarded.length ? "" : d.boarded.length === d.struck.length ? `, and ${d.boarded.length === 1 ? "is" : "are"} in my possession` : `, and I have possession of the ${listed(d.boarded)}`;
   // The matter of the dead is not raised when there are none, so the day's good fortune is told with the rest of it.
   const whole = d.killed ? "" : ` I have the satisfaction to add that we have nobody killed${d.wounded ? `, and ${numberWords(d.wounded)} wounded` : " or wounded"}.`;
@@ -168,14 +180,14 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): Wording[] {
   switch (m) {
     case "telling":
       if (!won) return [
-        { gist: "Plainly, and briefly.", words: `${met ? "I brought the escort to action, but could not make any of them strike." : "I stood for the escort, but could not bring them to action."}${prizes}${whole}`, reads: { manner: "plain" } },
-        { gist: "Fully, that he may see it was tried.", words: `I made sail for the nearest of the escort as soon as the fog would let me see her, ${met ? "and we exchanged fire for some time. None of them struck." : "and could not come up with her."}${prizes}${whole}`, reads: { manner: "plain" } },
-        { gist: "With an apology.", words: `I am sensible that an abler officer would have made more of such a morning. ${met ? "I engaged the escort, and could not make any of them strike." : "I could not bring the escort to action."}${prizes}${whole}`, reads: { manner: "humble" } },
+        { gist: "Plainly, and briefly.", words: `${met ? "I brought the escort to action, but could not make any of them strike." : "I stood for the escort, but could not bring them to action."}${prizes}${others}${whole}`, reads: { manner: "plain" } },
+        { gist: "Fully, that he may see it was tried.", words: `I made sail for the nearest of the escort as soon as the fog would let me see her, ${met ? "and we exchanged fire for some time. None of them struck." : "and could not come up with her."}${prizes}${others}${whole}`, reads: { manner: "plain" } },
+        { gist: "With an apology.", words: `I am sensible that an abler officer would have made more of such a morning. ${met ? "I engaged the escort, and could not make any of them strike." : "I could not bring the escort to action."}${prizes}${others}${whole}`, reads: { manner: "humble" } },
       ];
       return [
-        { gist: "Plainly, as the service writes.", words: `I closed with the escort, and after ${time} the ${struck} struck${held}.${prizes}${whole}`, reads: { manner: "plain" } },
-        { gist: "Fully, every move of it.", words: `I stood for the ${rigged(d, d.struck[0]!)} as soon as she could be made out. We were engaged for ${time}${d.raked ? ", and were raked," : ""} before her colours came down.${d.struck[1] ? ` The ${rigged(d, d.struck[1])} struck in her turn.` : ""}${d.boarded.length ? ` I have possession of the ${listed(d.boarded)}.` : ""}${prizes}${whole}`, reads: { manner: "plain" } },
-        { gist: "Humbly, as a first letter.", words: `I can claim little for myself in what followed, ${(d.fought ?? 99) < 45 ? "beyond having been there" : "and a better officer would have been quicker about it"}. After ${time} the ${struck} struck${held}.${prizes}${whole}`, reads: { manner: "humble" } },
+        { gist: "Plainly, as the service writes.", words: `I closed with the escort, and after ${time} the ${struck} struck${held}.${prizes}${others}${whole}`, reads: { manner: "plain" } },
+        { gist: "Fully, every move of it.", words: `I stood for the ${rigged(d, d.struck[0]!)} as soon as she could be made out. We were engaged for ${time}${d.raked ? ", and were raked," : ""} before her colours came down.${d.struck[1] ? ` The ${rigged(d, d.struck[1])} struck in her turn.` : ""}${d.boarded.length ? ` I have possession of the ${listed(d.boarded)}.` : ""}${prizes}${others}${whole}`, reads: { manner: "plain" } },
+        { gist: "Humbly, as a first letter.", words: `I can claim little for myself in what followed, ${(d.fought ?? 99) < 45 ? "beyond having been there" : "and a better officer would have been quicker about it"}. After ${time} the ${struck} struck${held}.${prizes}${others}${whole}`, reads: { manner: "humble" } },
       ];
     case "credit":
       if (!won) return [
@@ -201,13 +213,13 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): Wording[] {
           { gist: "Tell it, and give the reason.", words: `The ${n} ${w.many ? "were" : "was"} retaken while the sloop was engaged elsewhere, and I could not come to ${w.many ? "them" : "her"}.`, reads: { fault: "excused" } }, silent];
         case "away": return [
           { gist: "Tell it, and take it on yourself.", words: `The ${n} got away from me. That is my own fault, and I make no excuse for it.`, reads: { fault: "owned" } },
-          { gist: "Tell it, and give the reason.", words: `The ${n} hauled off, and I could not come up with ${w.many ? "them before they were" : "her before she was"} lost to sight${d.ended === "fog" ? " in the evening fog" : ""}.`, reads: { fault: "excused" } }, silent];
+          { gist: "Tell it, and give the reason.", words: `The ${n} hauled off, and I could not come up with ${w.many ? "them before they were" : "her before she was"} lost to sight${d.ended === "fog" ? " in the fog" : ""}.`, reads: { fault: "excused" } }, silent];
         case "unboarded": return [
           { gist: "Tell it, and take it on yourself.", words: `I had not a boat away in time to take possession of the ${n}, and that is my own fault.`, reads: { fault: "owned" } },
           { gist: "Tell it, and give the reason.", words: `The day ended before a boat could be got to the ${n}, and I was obliged to leave ${w.many ? "them" : "her"}.`, reads: { fault: "excused" } }, silent];
         case "ran": return [
-          { gist: "Tell it, and take it on yourself.", words: `The ${n}, having struck, made off again. I left no boat by ${w.many ? "them" : "her"}, and ought to have.`, reads: { fault: "owned" } },
-          { gist: "Tell it, and give the reason.", words: `The ${n}, having struck, made off again while I was engaged with the escort.`, reads: { fault: "excused" } }, silent];
+          { gist: "Tell it, and take it on yourself.", words: `${struckToMe(d)} I ought to have sent a boat to ${w.many ? "them" : "her"}, and did not, and ${gone(d)}.`, reads: { fault: "owned" } },
+          { gist: "Tell it, and give the reason.", words: `${struckToMe(d)} I had no boat to send to ${w.many ? "them" : "her"} while I was engaged with the escort, and ${gone(d)}.`, reads: { fault: "excused" } }, silent];
       }
     }
     // eslint-disable-next-line no-fallthrough
@@ -266,7 +278,7 @@ const COLOURS = (d: LetterDay) => (d.falseColours === "none" ? "without first sh
  */
 const believed = (d: LetterDay, r: LetterReading): LetterDay => {
   const w = r.fault === "denied" && good(d) ? wrongOf(d)?.kind : undefined;
-  return w === "away" ? { ...d, away: [], verdict: "par" } : w === "retaken" ? { ...d, retaken: [] } : w === "ran" ? { ...d, ran: [] } : d;
+  return w === "away" ? { ...d, away: [], verdict: "par" } : w === "retaken" ? { ...d, retaken: [] } : w === "ran" ? { ...d, ran: [], left: [] } : d;
 };
 /** Whether it says nothing of an escort that got away. */
 const silentOfHer = (d: LetterDay, r: LetterReading) => r.fault === "leftout" && wrongOf(d)?.kind === "away";

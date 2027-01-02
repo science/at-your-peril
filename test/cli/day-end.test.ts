@@ -62,8 +62,8 @@ describe("ending the day by word", () => {
     expect(store.saved).toHaveLength(0);
   });
 
-  it("off the board, there is no day to end; a bare \"that will do\" still answers an officer's question", () => {
-    expect(say(createSession(demo(1)), "that will do for today")).toMatch(/no working-up board/);
+  it("off the board, it is the order to go home, and where there is no day to end he says so; a bare \"that will do\" still answers an officer's question", () => {
+    expect(say(createSession(demo(1)), "that will do for today")).toMatch(/There's no business here to be ended, sir/);
     // A reply must match a whole part of the line: the longer phrase is never read as silence.
     expect(replyOffline("that will do")).toBe("silence");
     expect(replyOffline("that will do for today")).toBeNull();

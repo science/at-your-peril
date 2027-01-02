@@ -22,7 +22,7 @@ import { lieOutsideWords, outFirstWords, barPlaceWords, barWords, lieOutQuestion
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
-import { coloursExcused, escortsNotStruck, mayMakeForPort, summon } from "../orders/convoy.ts";
+import { coloursExcused, summon } from "../orders/convoy.ts";
 import { takeDeparture } from "../orders/departure.ts";
 import { orderSweeps, sweepsOut, underSweeps } from "../orders/sweeps.ts";
 import { moveBySweeps } from "../orders/sweeps-moves.ts";
@@ -122,7 +122,8 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { harmWords, bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, describeEvent, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spoken, spokenAll, type Speaker } from "../present/speaker.ts";
-import { homeAnswer } from "../present/prize-answer.ts";
+import { askToGoHome } from "../orders/going-home.ts";
+import { whyNotHome } from "../present/going-home.ts";
 import { agoWords, minutesWords, perceive, sailsSet, secondsWords } from "../present/view.ts";
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
@@ -1321,24 +1322,6 @@ function fireOnceHoisted(world: World): string[] {
 }
 
 /**
- * "Make for port" (T132): once both escorts have struck, the first lieutenant's yes, and the session ends the day; before,
- * why not. Not in a level with no convoy to leave.
- */
-function makePortAnswer(world: World): string {
-  const c = world.convoy;
-  if (world.picket && !world.picket.watch?.over) return homeAnswer(world);
-  if (!c || c.stranger) return "We've no convoy here to leave, sir.";
-  if (c.ended) return "The day is done, sir.";
-  if (mayMakeForPort(world)) return "Aye aye, sir: we'll make for the rendezvous, and let the rest go.";
-  const left = escortsNotStruck(world);
-  // Not made out, they have no names to be told by.
-  if (left.some((x) => !x.name)) return "The convoy's warships have not struck, sir.";
-  const names = left.map((x) => `the ${x.name}`), lost = left.every((x) => { const k = knownOf(ours(world), x.id); return !!k && (k.lostAt !== undefined || (!k.deck && !k.masthead)); });
-  const who = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "the escort";
-  return `${who[0]!.toUpperCase()}${who.slice(1)} ${names.length > 1 ? "have" : "has"} not struck, sir${lost ? `, and we've lost sight of ${names.length > 1 ? "them" : "her"}` : ""}.`;
-}
-
-/**
  * "Come back tomorrow" (T178 part 2): the landing left for tonight, which the session ends; or why it cannot be. On a
  * last of the three nights the master says so, and asks first.
  */
@@ -1569,7 +1552,8 @@ function boatDone(world: World, order: DeckIntent, x: { id: string; want: BoatWa
 function deckOrder(world: World, order: DeckIntent): string[] {
   const fight = deckFightAnswer(world, order); // an enemy fast alongside
   if (fight || order.kind === "deck-fight") return fight ?? [];
-  if (order.kind === "make-port") return [makePortAnswer(world)];
+  // Asked once, for it cannot be taken back (going-home.ts); or why he may not go.
+  if (order.kind === "make-port") return [askToGoHome(world) ? inquiryWords(world.officers.inquiry!, world) : whyNotHome(world)];
   if (order.kind === "another-night") return [anotherNightAnswer(world)];
   if (order.kind === "glass-aloft") return [aloftAnswer(world, !!order.down)];
   if (order.kind === "make-of" && order.asked) return [flagAsked(world, order.vessel)];

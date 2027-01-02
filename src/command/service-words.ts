@@ -273,7 +273,7 @@ const OUT = [
   new RegExp(`^${LET_US}(?:get|take) (?:us|her|the ship) (?:out of|away from|clear of) (?:here|there|this place|the (?:land|coast|shore|cove))$|^${LET_US}(?:get|clear) out(?: of here)?$|^${LET_US}(?:be off|be gone|leave|leave here|leave this place|leave the coast|depart)$`),
   new RegExp(`^${LET_US}(?:sail|steer|head|stand|go|move|turn) (?:us |her )?(?:away|off|out)(?: (?:from|off))? (?:the |this )?(?:land|coast|shore|cove|here|beach)$`),
 ];
-const HOME = new RegExp(`^${LET_US}(?:(?:head|make|steer|sail|go|set (?:a )?course|take (?:us|her)|bring (?:us|her)|return|get(?: us| her)?|back) )*(?:back )?(?:(?:for|to|towards?) )?(?:home|jersey|port|gorey|saint helier|st helier)(?: again| now)?$`);
+const HOME = new RegExp(`^${LET_US}(?:(?:head|make|steer|sail|go|set (?:a )?course|take (?:us|her)|bring (?:us|her)|return|get(?: us| her)?|back) )*(?:back )?(?:(?:for|to|towards?) )?(?:home|jersey|port|harbour|gorey|plymouth|england|saint helier|st helier)(?: again| now)?$|^${LET_US}(?:end|finish) (?:the |our |this )?(?:mission|day|level)$|^(?:let's )?call it a (?:day|night)$|^that(?:'ll| will) do for (?:today|tonight|now|the (?:day|night))$`);
 
 /** Away from the land with the service on hand or done. "Home" is Jersey and the sea road to it. */
 export function readBeGone(line: string, ctx: ParseContext): Intent | null {

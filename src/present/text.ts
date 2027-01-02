@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { homeAsk, leftWords } from "./going-home.ts";
 import { gunsWait } from "../orders/boarding.ts";
 import * as Maths from "../core/maths.ts";
 import { beachTold } from "./wounded-words.ts";
@@ -1500,7 +1501,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "go-for": { const ask = p.from || p.lines ? "Shall we go for her?" : "Shall we engage her?"; return [ask, p.from || p.lines ? `Shall we go for ${theOf(p.name)}?` : `Shall we engage ${theOf(p.name)}?`]; }
     case "leave-the-day": { const ask = "Shall I leave the rest of the day to the officers?"; return [ask, ask]; }
     case "make-for-port": {
-      if (f.left) return ["Leave her?", "Leave her?"];
+      if (f.day || f.asked) { const ask = homeAsk(f); return [ask, ask]; }
       if (f.complete) { const ask = "Shall we gather the prizes and make for the rendezvous, or is there more to be done?"; return [ask, ask]; }
       const n = Number(f.prizes ?? 0), ask = `Shall we ${n ? `gather ${n === 1 ? "her" : "them"} and ` : ""}make for the rendezvous off Ushant, and let the rest go?`;
       return [ask, ask];
@@ -1874,8 +1875,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "leave-the-day":
       return end(`The wind's down to a moderate breeze, sir, and she has held ${f.at === "anchor" ? "at her anchors" : "her own"} this hour past.`);
     case "make-for-port": {
-      // A struck escort close by and not boarded (T147, 8).
-      if (f.left) return end(`The ${f.left} lies ${f.lee === "yes" ? "under our lee" : `${cablesWords(Number(f.cables) * CABLE)} off`}, sir, struck and not boarded.`);
+      // His question when the captain orders it (going-home.ts): what is left undone.
+      if (f.day || f.asked) return end(leftWords(f)).trim();
       if (f.complete) return end("The day's work may be counted a success, sir.");
       const n = Number(f.prizes ?? 0);
       return end(`Both escorts have struck, sir, ${n === 0 ? "though we have no prize" : n === 1 ? "and we have a prize" : `and we have ${countWords(n)} prizes`}.`);

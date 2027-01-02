@@ -13,6 +13,7 @@
 import { FLAGSHIP, FOUGHT, HOME } from "./calendar.ts";
 import { numberWords } from "../core/words.ts";
 import type { GunSide } from "../ship/guns.ts";
+import { nobodySent } from "../orders/convoy.ts";
 import { ours, type Vessel, type World } from "../orders/world.ts";
 import type { Answers, Ask, Questions } from "../core/questions.ts";
 import type { Career, Letter, Role } from "./career.ts";
@@ -48,7 +49,7 @@ export interface Through {
 /** The day, as her captain has it by that evening. */
 export interface Day {
   ship: string;
-  /** How it ended: by the evening fog, by making for port, or with nothing left to do. */
+  /** How it ended: by the fog, by making for port, or with nothing left to do. */
   ended: "fog" | "port" | "done";
   killed: number;
   wounded: number;
@@ -61,6 +62,8 @@ export interface Day {
   /** Merchantmen in his hands; those that had struck and made off; prizes the enemy had back. */
   merchants: string[];
   ran: string[];
+  /** Merchantmen that struck and had no boat sent to them. */
+  left: string[];
   retaken: string[];
   /** Minutes from the first ball to strike either ship to the first escort's colours coming down. */
   fought?: number;
@@ -108,6 +111,7 @@ export function theDay(w: World): Rigged | null {
     away: names((x) => x.role === "escort" && !beaten(x.id) && x.state !== "taken"),
     merchants: names((x) => x.role === "merchant" && x.state === "taken"),
     ran: names((x) => x.role === "merchant" && !!x.ranAfterStriking && x.state !== "taken" && !x.retakenBy),
+    left: names((x) => nobodySent(w, x)),
     retaken: names((x) => !!x.retakenBy && x.state !== "taken"),
     ...(Number.isFinite(first) && hits.length ? { fought: Math.max(1, Math.round((first - Math.min(...hits)) / 60)) } : {}),
     raked: (r?.log ?? []).filter((l) => l.kind === "through" && l.rakedFrom === "astern").length,

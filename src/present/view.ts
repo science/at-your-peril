@@ -547,7 +547,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "call-for-light": return "call you when their light shows";
     case "risk-boat": return "risk the boat in the surf";
     case "another-night": return "leave it for tonight and come back tomorrow";
-    case "make-for-port": return "make for the rendezvous and let the rest go";
+    case "make-for-port": return spec.day ? "make an end of the day" : "make for the rendezvous and let the rest go";
     case "yaw-beyond": return "yaw her and fire at this range";
     case "draw": return `draw the charges and load with ${SHOT_NAMES[spec.shot]}`;
     case "repel-boarders": return "muster the people to repel boarders";

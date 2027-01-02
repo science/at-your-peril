@@ -209,7 +209,7 @@ export interface Convoy {
   vessels: ConvoyVessel[];
   /** Where the merchants run to: the fog bank (world m). */
   fog: { x: number; y: number };
-  /** When the evening fog closes and the day ends (game s). */
+  /** When the fog closes and the day ends (game s). */
   endsAt: number;
   nextLook: number;
   /**
@@ -229,7 +229,7 @@ export interface Convoy {
   blow?: { gale: boolean; easedSince: number | null };
   /**
    * One stranger and no escorts (the anchorage, anchoring.md Decided here 20): she runs for the open sea (`fog` is her
-   * offing), and the day ends at `endsAt` with no evening fog. The first command's own words (its count in the
+   * offing), and the day ends at `endsAt` with no fog. The first command's own words (its count in the
    * status, its report, the convoy lost to sight) are not said.
    */
   stranger?: true;
@@ -270,6 +270,9 @@ export const obeys = (dice: Rng): boolean => dice.next() < OBEYS;
 export function createConvoy(vessels: ConvoyVessel[], fog: { x: number; y: number }, endsAt: number): Convoy {
   return { vessels, fog, endsAt, nextLook: 0, firedUnderFalseColours: false, ended: null };
 }
+
+/** A merchantman that has struck, and no boat of ours is there or on her way. */
+export const nobodySent = (w: World, x: ConvoyVessel): boolean => x.role === "merchant" && x.state === "struck" && !x.herBoat && !boatBoundFor(w, x.id);
 
 const vesselOf = (w: World, id: string) => w.ships.find((v) => v.id === id);
 
@@ -952,6 +955,18 @@ export function mayMakeForPort(w: World): boolean {
   return (n.escorts > 0 && n.escortsBeaten === n.escorts) || dayComplete(w);
 }
 
+/**
+ * Every vessel of the convoy that is not ours lost to sight, and one at least had been seen (the user, 2027-01-01): he could only search an empty sea till the fog came down. He may go
+ * home then, and the day is judged as it would be at the fog.
+ */
+export const nothingInSight = (w: World): boolean => !!w.convoy && !w.convoy.ended && !w.convoy.stranger && noneInSight(w);
+/** The same, the day over or not. */
+export const noneInSight = (w: World): boolean => w.convoy!.vessels.some((x) => knownOf(ours(w), x.id)) && !w.convoy!.vessels.some((x) => x.state !== "taken" && isInSight(w, x.id));
+/** Whether our book has her in sight now, from the deck or the masthead. */
+export const isInSight = (w: World, id: string): boolean => { const k = knownOf(ours(w), id); return !!k && k.lostAt === undefined && (k.deck || k.masthead); };
+/** Whether his order to go home would be carried out, once he has said yes to it. */
+export const mayGoHome = (w: World): boolean => mayMakeForPort(w) || nothingInSight(w);
+
 /** An unstruck enemy man-of-war this near (m) is still fighting us, and the day is not yet done (T149: "say 1/2 mile"). */
 export const STILL_FIGHTING = NAUTICAL_MILE / 2;
 
@@ -1005,12 +1020,12 @@ export function struckLeftNear(w: World): { id: string; name: string; lee: boole
 }
 
 /**
- * The day ended by the captain once both escorts have struck (T132): judged as it stands, a merchant not taken or
+ * The day ended by the captain once both escorts have struck (T132), or with nothing left in sight: judged as it stands, a merchant not taken or
  * struck counted as escaped (as at the fog), a struck one as she is. The end at once; null if it may not be ended.
  */
 export function makeForPort(w: World): GameEvent | null {
   const c = w.convoy;
-  if (!c || !mayMakeForPort(w)) return null;
+  if (!c || !mayGoHome(w)) return null;
   c.ended = "made-port";
   for (const x of c.vessels) if (x.role === "merchant" && x.state !== "taken" && x.state !== "struck") x.state = "escaped";
   return ev(w, "ConvoyEnded", 3, { how: c.ended, ...convoyCount(w) });

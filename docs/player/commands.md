@@ -64,6 +64,7 @@ Type help <topic> for any of these:
   cove       the landing level: finding the cove, and your officers' counsel on the surf
   pilot      Jean Renouf of Jersey, if you asked for him: what he knows, and what he tells you
   lessons    learning the ropes a few minutes at a time, with a book that says what is best done now
+  home       one order that ends the day, in every level that has an end to be asked for
   waypoints  places you mark on the chart, which the master calls as she comes to them
   chart-book the wider charts behind the close one, and passages laid off and compared
   marks      the bearing of a mark, the angle between two by the sextant, and two marks kept in line
@@ -380,7 +381,7 @@ TIME
                               x1 to x100
   next                        run on quickly until the order in hand is done (a course of set
                               length run, a mark rounded, a tack finished). With no definite end
-                              (a course with no distance, full and by, no orders) it asks first.
+                              (a course with no distance, no orders) he asks first, once a day.
                               A boat away on a landing: until she is sighted, or anything happens.
                               On a long passage of the master's, and in a raid: to the first thing
                               that matters, past shifts of wind, courses steadied on and sail set.
@@ -1959,6 +1960,36 @@ is the whole game as a newcomer meets it.
 More: docs/player/lessons.md
 ```
 
+## help home: Going home: ending the day's business
+
+Also found by: go home, going home, head to port, port, head out to sea, end the mission, end the day, finish. The guide's page: [Going home: ending the day's business](orders.md).
+
+```text
+GOING HOME
+
+  head to port                  ends the day's business, and takes her home
+Say it as you like: head out to sea, make for home, return to harbour, let's go home, make for
+Plymouth, end the mission, that will do for today.
+
+It cannot be taken back, so the first lieutenant asks once, and says what is left undone. Yes ends
+it, and so does the order given again. No, and you go on. Where you may not go yet, he says why.
+
+  The first command   once both escorts have struck, or once nothing is left in sight
+  A night on the      the master takes her out to sea. The night is over when its work is done and
+  French coast        the boats are back; until then he says who is still to come, or to be landed
+  A raid              given up, when he has asked you and you have said yes
+  The anchorage       when the gale has blown itself out
+  Working up          at any time: the day's exercises are ended, and the letters come
+  The corvette at     when she and the frigate are dealt with: then it is the long road home,
+  daybreak            laid off on the chart
+
+A trial, the sham fight or a lesson has no such end: quit leaves it.
+
+"Port" is also a side of the ship. "Head to port" is always for home; "ten degrees to port", "turn
+to port" and "hard to port" are for the helm.
+More: docs/player/orders.md
+```
+
 ## help waypoints: Waypoints on the chart
 
 Also found by: waypoint, way point, way points, beating to a place. The guide's page: [Waypoints on the chart](chart.md).
@@ -2425,9 +2456,9 @@ pumps. Repairs: fother the leak, fish the mainmast, repair the sails, cut away t
 "Send men back to the guns" recalls repair parties till the crews are full; the work stands.
 Ordered to fire under French colours, the first lieutenant asks to hoist yours: "no" is perfidy.
 
-The day ends when all is struck or gone, at the evening fog, when an escort boards you beaten
-(three in five down, or disabled; "repel boarders" holds her off), or by your word (make for port,
-or quit) once both escorts have struck or you are told the day is a success: end it, or play on.
+The day ends when all is struck or gone, when the fog comes down, when an escort boards you beaten
+(three in five down, or disabled; "repel boarders" holds her off), or by your word (head to port)
+once both escorts have struck, or none is left in sight: he asks once (help home). Or play on.
 More: docs/player/first-command.md
 ```
 
@@ -2534,7 +2565,7 @@ part is the sea trials; the second is boarding the hoy and following the cutter 
                               and how each part stands
   course                      the legs of the exercise in hand
   letters                     the latest day's letters (letters all: every one received)
-  that will do for today      end the day where she is (or say: end the day)
+  that will do for today      end the day where she is (or: end the day). "Head to port" asks first
 
 How it works:
   - The exercises lie across and down the wind from the rendezvous, two to four miles apart,

@@ -7,6 +7,7 @@
  * and the sea's words put in its place. A line the lexicon reads as typed is never rewritten (`interpret.ts` looks here
  * only when it cannot), so "turn right ten degrees", "stop her" and "stop firing" keep the readings they have.
  */
+import { HEADS_TO_PORT } from "./home-words.ts";
 import type { IntentKind } from "../orders/directive.ts";
 
 export interface LandsmanWord {
@@ -220,7 +221,8 @@ export const LANDSMAN_ASKS: readonly LandsmanAsk[] = [
   {
     // A turn to a side with no amount: how far.
     id: "how-far",
-    said: new RegExp(`^(?:(?:${TURN}|bring (?:her|us)|hard|come round|come about) (?:to )?|to )?(larboard|port|starboard)$`),
+    // "Head to port" is for home (home-words.ts).
+    said: new RegExp(`^(?!${HEADS_TO_PORT.source.slice(1)})(?:(?:${TURN}|bring (?:her|us)|hard|come round|come about) (?:to )?|to )?(larboard|port|starboard)$`),
     question: "How far to $1, sir?",
     word: "how far",
     verb: "steer",

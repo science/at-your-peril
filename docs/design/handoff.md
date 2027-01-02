@@ -16,6 +16,30 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## The captain goes aloft (T312, 2027-01-01)
+
+`the-captain-aloft.md`. His third place, `aloft`, in `src/orders/cabin.ts` (`climbSeconds`, `seesOut`, `postOf`, `upTheShrouds`); when he may not go, and the hail to come down, in `src/orders/captain-aloft.ts`; what is said, in `src/present/aloft-words.ts`.
+
+- **`onDeck` or `seesOut`:** ask `onDeck` for what needs him on the deck itself (struck down there, steadying the people), and `seesOut` for what needs the sea before him. Most of what asked the first wanted the second.
+- **The post of the eye** is `postOf(world)`. The captain's frame, `perceive`, his study through the glass and the pilot's marks take it; a new thing seen by the captain must too.
+- **The order** is the intent `go-aloft`. It is carried out by `goToStation` in the session, with his other walks, and so is refused with the clock stopped. "Come down" is his own only while he is up there (`ParseContext.aloft`); else it is the officer's with the glass.
+- **The page:** `aloftAt` in `stations.ts`, `stepAloft` in `main.ts`. `offDeck` is what hides the sea; being on the way up does not.
+- **A harbour looked into:** `World.look` (`src/orders/harbour-look.ts`), its places in `src/exercise/look-places.ts`, the levels `look-in` and `look-in-<harbour>` (`src/cli/look-in-level.ts`). The frame sends its things as `landmarks` with `harbour` set, which means that no chart and no sextant are on deck for them (`onPaper`, `main.ts`).
+- **From the week:** `carryOn` stops with `why: "look"`; `lookDayOf` in, `lookResult` and `lookEnded` (`service.ts`) out. The level's options go through the log's header as `look`. `DayLog.missed`: looked into, and what lies there not made out.
+- **The hole that our sails are seen through by** (`sail-fade.ts`) is measured in the picture that is drawn. In the new view at a lower quality that is smaller than the window, and the hole stood off to one side of the glass, on deck also, since the view was built (mended, `drawn`).
+- **Found:** a vessel heading along his line of sight is a few dots in the glass, so each berth lies across it. The land opens and shuts with four metres of tide: where she heaves to off Bréhat goes by it (`shipLow`).
+## Going home, one order; and four of mission 1's questions (2027-01-01)
+
+- **The order.** The intent is `make-port`, as before, and `stand-out` on a coast. The words are in `src/command/home-words.ts` (and `HOME` in `service-words.ts` for a night's service). `homeOrSea` in `session.ts` turns one into the other: `make-port` becomes `stand-out` where she must be taken off a coast first (`seaFirst`),
+  and `stand-out` with no land near becomes `make-port` where the level has a day to be ended (`seaIsHome`). Landsman's "to port" leaves "head to port" alone (`HEADS_TO_PORT`).
+- **The question.** `askToGoHome` in `src/orders/going-home.ts` asks, or says that there is nothing here to be asked. Its words, and why he may not go, are in `src/present/going-home.ts` (`leftWords`, `homeAsk`, `whyNotHome`): a new level that has an end to be asked for goes in both. The day's end itself is where it was: `makeForPort`, `leaveTheDay`, `endTheDay`.
+- **A yes to a question of the session's own** ("We'll leave the battery for tonight, then, sir?", a boat not back) is now an answer: it used to say that no question was waiting (`Session.askedLeave`).
+- **Nothing in sight:** `nothingInSight` and `mayGoHome` in `convoy.ts`. `mayMakeForPort` still means both escorts struck, and is what `quit` and his own offer go by.
+- **The letter** has `Day.left`: those that struck to us, had no boat and got away (`nobodySent`). When a worse fault is the letter's choice of words, the sentence stands in every wording.
+- **`next`:** `Session.nextToldToday`, put back by a new day.
+- **Found:** the report said "Both escorts having struck" when a day was ended as a success with one of them unbeaten. It now says only that you make sail.
+- **Test:** `test/cli/going-home.test.ts`, `test/command/going-home-words.test.ts`, `test/exercise/letter-left.test.ts`.
+
 ## A boat left dry beside the ship, and shot coming (2027-01-01)
 
 From an independent player's night: the cutter's crew sat in her on dry sand beside the grounded ship from a quarter past seven, and lost one killed and seven wounded to the field-piece. `src/orders/dry-boat.ts`, words in `src/present/dry-boat-words.ts`, test `test/orders/crew-out.test.ts`.

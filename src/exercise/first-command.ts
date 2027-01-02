@@ -27,7 +27,7 @@ import { drawFrenchCrew } from "../ship/crews.ts";
 import { crewCompany } from "../crew/enemy-company.ts";
 import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { seedFor } from "../orders/world.ts";
-import { belowParMet, convoyCount, createConvoy, dayComplete, mayMakeForPort, parMet, type ConvoyVessel } from "../orders/convoy.ts";
+import { belowParMet, convoyCount, createConvoy, dayComplete, mayMakeForPort, nobodySent, noneInSight, nothingInSight, parMet, type ConvoyVessel } from "../orders/convoy.ts";
 import { drawMaster } from "../orders/merchant-master.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -52,7 +52,7 @@ export const FIRST_COMMAND_WIND = { from: 200, kn: 6 };
 const RISES_TO_KN = 9;
 /** The old sea from the three days' south-easter, still running (m). */
 const OLD_SEA = 1.6;
-/** Daybreak to the evening fog (s): the day's end, when whatever is out of sight has escaped. */
+/** Daybreak to the fog (s): the day's end, when whatever is out of sight has escaped. */
 export const DAY_LENGTH = 6 * 3600;
 
 /** A point `nm` miles from the sloop on bearing `deg`: x east, y north (m). */
@@ -135,17 +135,18 @@ const count = (n: number, one: string, many = `${one}s`) => `${numberWords(n)} $
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const listed = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
-/** The status line's count: prizes, the escorts and the daylight left before the evening fog. */
+/** The status line's count: prizes, the escorts and the daylight left before the fog comes down. */
 export function convoyStatus(w: World): string {
   const c = w.convoy!, n = convoyCount(w);
   const left = Math.max(0, c.endsAt - w.t), h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60);
   const taken = c.vessels.filter((x) => x.state === "taken").length, struck = c.vessels.filter((x) => x.state === "struck").length;
   const sent = w.ships.filter((v) => v.prize?.sentIn !== undefined).length;
   const prizes = [taken ? `${count(taken, "prize")} taken${sent ? ` (${sent === taken ? (taken === 1 ? "sent in" : "all sent in") : `${numberWords(sent)} sent in`})` : ""}` : "", struck ? `${count(struck, "vessel")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
-  const day = c.ended ? "the day is done" : `${h ? `${h} h ` : ""}${m} min until the evening fog`;
+  const day = c.ended ? "the day is done" : `${h ? `${h} h ` : ""}${m} min until the fog comes down`;
   // Once the day may be ended (T132), said: the rest is mopping up, and may be left.
   // The day a success (T149): said so while it holds, never whether above or below par.
   const may = dayComplete(w) ? " The day's work may be counted a success: you may end it now (make for port, or quit), or play on for more."
+    : nothingInSight(w) ? " There is none of them in sight: you may look for them, or make for port."
     : mayMakeForPort(w) ? " Both escorts have struck: you may make for port (make for port, or quit) and let the rest go." : "";
   return `The convoy: ${prizes}; ${n.escortsBeaten} of ${n.escorts} escorts struck; ${day}.${may}`;
 }
@@ -320,7 +321,7 @@ export function firstCommandReport(w: World): string[] {
   // A beaten escort is told once, in the action's sentence (step 7: she was named again as struck and not boarded).
   const escortBeaten = (x: ConvoyVessel) => x.role === "escort" && !!w.ships.find((v) => v.id === x.id)?.rulings?.beaten;
   const takenSent = (sent: boolean) => named((x) => x.state === "taken" && (w.ships.find((v) => v.id === x.id)?.prize?.sentIn !== undefined) === sent);
-  const taken = named((x) => x.state === "taken"), struck = named((x) => x.state === "struck" && !escortBeaten(x)), escaped = named((x) => x.state === "escaped" && !x.retakenBy && !x.ranAfterStriking);
+  const taken = named((x) => x.state === "taken"), struck = named((x) => x.state === "struck" && !escortBeaten(x) && !nobodySent(w, x)), left = named((x) => nobodySent(w, x)), escaped = named((x) => x.state === "escaped" && !x.retakenBy && !x.ranAfterStriking);
   // T151: struck, left, and made off; told apart, by what we were doing when she ran.
   const madeOff = (how: "engaged" | "left") => named((x) => x.state === "escaped" && !x.retakenBy && !!x.ranAfterStriking && (x.ranWhile ?? "left") === how);
   const retaken = c.vessels.filter((x) => x.retakenBy && x.state !== "taken").map((x) => `the ${w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id}, taken possession of, was retaken by the ${x.retakenBy}`);
@@ -332,7 +333,8 @@ export function firstCommandReport(w: World): string[] {
   const weFired = c.lastShot !== undefined, firedOn = killed + wounded > 0 || !!us?.log.length || menOut(ours(w)) > 0;
   // Made for the rendezvous once both escorts had struck (T132): the rest let go.
   const port = c.ended === "made-port";
-  const lines: string[] = [c.ended === "fog" ? "The evening fog comes down over the sea, and the day is done."
+  const lines: string[] = [c.ended === "fog" ? "The fog comes down over the sea, and the day is done."
+    : port && beaten.length < c.vessels.filter((x) => x.role === "escort").length ? `${noneInSight(w) ? "With none of them in sight, you make sail" : "You make sail"} for the rendezvous off Ushant, and the day is done.`
     : port ? "Both escorts having struck, you make sail for the rendezvous off Ushant, and the day is done." : "The work of the day is done."];
   lines.push("", "Your letter to Admiral Sir Edmund Carrow, as your clerk wrote it from the log:", "");
   const p: string[] = ["Sir, I have the honour to acquaint you that His Majesty's sloop under my command, at daybreak this morning, the fog breaking, fell in with a French convoy scattered by the late gale."];
@@ -361,6 +363,8 @@ export function firstCommandReport(w: World): string[] {
   // Stores expended of necessity, as the boatswain's and gunner's accounts will show them (anchoring.md, M9).
   for (const e of bookAtClose(w, ours(w))) if (e.why === "necessity") p.push(expendedSentence(e));
   if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before ${port ? "I made sail" : "the fog came down"}.`);
+  // No boat sent to them at all (the user, 2027-01-01): said, and not that there was no time for it.
+  if (left.length) p.push(`${listed(left)} struck. No boat was sent to ${left.length > 1 ? "them" : "her"}, and ${port ? `I left ${left.length > 1 ? "them" : "her"} when I made sail` : `${left.length > 1 ? "they were" : "she was"} gone when the fog came down`}.`);
   for (const [how, names] of [["engaged", madeOff("engaged")], ["left", madeOff("left")]] as const) {
     if (!names.length) continue;
     const one = names.length === 1;

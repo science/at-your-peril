@@ -62,7 +62,7 @@ describe("the first command, played", () => {
     let ours = "";
     for (let i = 0; i < 60 && !ours.includes("Marie-Jeanne is ours"); i++) ours += say(s, "wait 1");
     expect(ours).toContain("Marie-Jeanne is ours, sir. Mr Lisle has put three men aboard her, and our colours fly over hers.");
-    expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the evening fog\./);
+    expect(say(s, "status")).toMatch(/The convoy: one prize taken; 0 of 2 escorts struck; \d h \d+ min until the fog comes down\./);
   });
 
   it("the god view's frame carries each French vessel's belief and state, and nothing for our own", () => {
@@ -223,7 +223,7 @@ describe("the first command, played", () => {
 
   it("the status line counts the prizes and the daylight left", () => {
     const { s } = play();
-    expect(say(s, "status")).toContain("The convoy: no prizes; 0 of 2 escorts struck; 6 h 0 min until the evening fog.");
+    expect(say(s, "status")).toContain("The convoy: no prizes; 0 of 2 escorts struck; 6 h 0 min until the fog comes down.");
   });
 
   it("ordered to fire under French colours, the first lieutenant asks to hoist our own first; yes hoists them", () => {
@@ -253,13 +253,13 @@ describe("the first command, played", () => {
   });
 
   // One day played to its end serves both (each took eleven seconds to play).
-  it("the evening fog ends the day, and the captain has his letter to the admiral to write; with a save, the day's end is written into the career, begun if there was none", () => {
+  it("the fog ends the day, and the captain has his letter to the admiral to write; with a save, the day's end is written into the career, begun if there was none", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
     const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: "hale", replay: null, dir });
     if ("error" in r) throw new Error(r.error);
     expect(r.lines.join("\n")).toContain("hale.career.json");
     const out = say(r.session, "wait 370");
-    expect(out).toContain("The evening fog comes down over the sea");
+    expect(out).toContain("The fog comes down over the sea");
     // With a career the letter is still to be written, below (T200, W4); without one the clerk's is read out.
     expect(out).toContain("your letter to Admiral Sir Edmund Carrow is still to write");
     expect(firstCommandReport(r.session.clock.world).join("\n")).toMatch(/Your letter to Admiral Sir Edmund Carrow[\s\S]*The Admiral's answer/);

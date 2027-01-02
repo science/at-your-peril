@@ -4425,6 +4425,7 @@
         "get clear of the land",
         "take her out to sea",
         "claw off the land",
+        "head out to sea",
         "put to sea"
       ],
       "jev": [
@@ -7253,10 +7254,17 @@
         "call it a day",
         "rejoin the admiral",
         "take us to plymouth",
-        "let's go home"
+        "let's go home",
+        "head to port",
+        "head back to port",
+        "return to harbour",
+        "make for home",
+        "end the mission"
       ],
       "jev": [
-        "we've done enough, take us back to the admiral"
+        "we've done enough, take us back to the admiral",
+        "I think the job's finished, have her back in harbour by supper",
+        "I've had my fill of this mission, home we go"
       ],
       "model": [
         "leave the merchants to it, the day's work is done: shape a course for the rendezvous"

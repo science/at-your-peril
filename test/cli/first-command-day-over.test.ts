@@ -9,14 +9,14 @@ import { execute } from "../../src/cli/session.ts";
 import { DAY_LENGTH } from "../../src/exercise/first-command.ts";
 
 describe("the first command's day, once ended", () => {
-  it("at the evening fog: the letter, then time stands and orders are answered that the day is done", () => {
+  it("at the fog: the letter, then time stands and orders are answered that the day is done", () => {
     const r = startLevel("first-command", { seed: 1, autoPause: "normal", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
     const s = r.session, w = s.clock.world;
     w.t = DAY_LENGTH - 30;
     let said = "";
     for (let i = 0; i < 6 && !w.convoy!.ended; i++) said += execute(s, "wait 5").join("\n");
-    expect(said).toContain("The evening fog comes down over the sea, and the day is done.");
+    expect(said).toContain("The fog comes down over the sea, and the day is done.");
     expect(said).toContain("(The level is over: the day is done. Quit to leave it.)");
     const t = w.t;
     expect(execute(s, "wait 30").join("\n")).toContain("The day is done, sir: there is no more to be done today. (quit to leave the level)");

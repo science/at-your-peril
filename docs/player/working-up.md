@@ -72,7 +72,8 @@ first day's wind is north-east, force 4, as in the single trials.
   in hand, as you have been told it (see [the chart table](chart.md)).
 - `course`: the legs of the exercise in hand, the splits and the result.
 - `letters`: the letters of the latest day; `letters all` for every one received.
-- `that will do for today` (or `end the day`): end the day where she is. See below.
+- `that will do for today` (or `end the day`): end the day where she is. See below. `head to port`, or `let's go home`, does the same, and the
+  first lieutenant asks once before it is done.
 
 ## How an exercise begins
 

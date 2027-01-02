@@ -375,7 +375,7 @@ describe("false colours and the end of the day", () => {
     expect(recordFirstCommand(newCareer("Thomas Hale"), w).stains).toEqual(["fired under no colours"]);
   });
 
-  it("the evening fog ends the day: whatever was not taken or struck is lost in it, and the letter says so", () => {
+  it("the fog ends the day: whatever was not taken or struck is lost in it, and the letter says so", () => {
     const w = knowTheFrenchIn(createFirstCommand(1));
     w.t = DAY_LENGTH;
     const out = look(w);
@@ -383,7 +383,7 @@ describe("false colours and the end of the day", () => {
     expect(w.convoy!.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "escaped")).toBe(true);
     expect(firstCommandVerdict(w)).toBe("nothing");
     const letter = firstCommandReport(w).join("\n");
-    expect(letter).toContain("The evening fog comes down");
+    expect(letter).toContain("The fog comes down");
     expect(letter).toContain("I regret that I was unable to bring any of them to action");
     expect(letter).toContain("disappointed");
     expect(look(w)).toEqual([]); // ended, the convoy does no more
@@ -589,7 +589,7 @@ describe("the day waits for a struck escort to be taken (T79)", () => {
     expect(look(w).find((e) => e.type === "ConvoyEnded")?.data?.how).toBe("all-done");
   });
 
-  it("the evening fog, coming within the hour, ends it all the same", () => {
+  it("the fog, coming within the hour, ends it all the same", () => {
     const w = knowTheFrenchIn(createFirstCommand(1));
     w.t = DAY_LENGTH - 600;
     bothStruck(w, 2 * CABLE);

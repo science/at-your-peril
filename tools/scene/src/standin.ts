@@ -12,7 +12,7 @@ export function letter(base: SceneFrame): Answer {
   const head: Part[] = [{ kind: "head", words: "Pelican, off Ushant, April 1796" }, { kind: "salute", words: "Sir," }, body("I have the honour to acquaint you that at daybreak this day the Pelican fell in with a French convoy, and that before dark the brig Vigilante had struck to her.")];
   const foot: Part[] = [{ kind: "close", words: "I have the honour to be, sir," }, { kind: "sign", words: "James Darrow" }];
   const matters = [
-    { q: "And the Furet, sir?", c: ["That the Furet is not in my hands also is my own fault. I make no excuse for it.", "The Furet hauled off while we were securing the Vigilante, and was lost to sight in the evening fog.", "(Say nothing of her.)"] },
+    { q: "And the Furet, sir?", c: ["That the Furet is not in my hands also is my own fault. I make no excuse for it.", "The Furet hauled off while we were securing the Vigilante, and was lost to sight in the fog.", "(Say nothing of her.)"] },
     { q: "To whom is it owing, sir?", c: ["Mr Ashby had the guns, and they were never better served.", "I have never seen people behave better, and I do not know which of them to name.", "Every officer and man did his duty."] },
     { q: "The dead, sir. In form?", c: ["I enclose the surgeon's list of the killed and wounded.", "Eight men are dead who were alive this morning, and I feel the loss of every one.", "(Leave it to the list.)"] },
   ];

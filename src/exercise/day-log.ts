@@ -5,7 +5,7 @@
  */
 import type { Career } from "./career.ts";
 import { happened, tell, type Happening } from "./career-log.ts";
-import type { LetterDay } from "./letter-words.ts";
+import { unsent, type LetterDay } from "./letter-words.ts";
 
 /** The day as the log wants it: the letter's, with when each escort struck and who had the prizes back, where that is known. */
 type LoggedDay = LetterDay & { struckAt?: Record<string, number>; retakenBy?: Record<string, string> };
@@ -19,7 +19,7 @@ function dayEvents(d: LoggedDay, lost?: { fought: boolean }): Omit<Happening, "w
     ...struck.filter((v) => !d.boarded.includes(v)).map((v) => ({ kind: "escort-not-possessed", facts: about(v) })),
     ...d.away.map((v) => ({ kind: "escort-got-away", facts: about(v) })),
     ...d.merchants.map((v) => ({ kind: "prize-taken", facts: about(v) })),
-    ...d.ran.map((v) => ({ kind: "prize-ran", facts: about(v) })),
+    ...unsent(d).map((v) => ({ kind: "prize-ran", facts: about(v) })),
     ...d.retaken.map((v) => ({ kind: "prize-retaken", facts: { ...about(v), by: d.retakenBy?.[v] ?? "the French" } })),
     ...(d.killed || d.wounded ? [{ kind: "people-lost", facts: { killed: d.killed, wounded: d.wounded, heavy: d.heavy } }] : []),
     ...(d.falseColours ? [{ kind: "fired-under-false-colours", facts: { colours: d.falseColours } }] : []),

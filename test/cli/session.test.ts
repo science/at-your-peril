@@ -390,15 +390,26 @@ describe("the REPL in a sea trial", () => {
 describe("'next' only runs unasked when there is a definite end to wait for", () => {
   const yes = /no end to wait for.*yes/is;
 
-  it("typed twice from habit, it runs nothing on, and he says that yes is what he waits for (T187, 8)", () => {
+  it("he asks once in a day, and says so; after that it runs on until something happens (the user, 2027-01-01)", () => {
     const s = session();
     execute(s, "steer 270");
     expect(execute(s, "next").join("\n")).toMatch(yes);
-    const t = s.clock.world.t;
-    expect(execute(s, "next").join("\n")).toBe('Master: I wait for your "yes", sir, to run on: she has nothing in hand that ends. (yes; or give a time: next 30, wait 30)');
-    expect(s.clock.world.t).toBe(t);
-    execute(s, "yes");
+    expect(s.clock.world.t).toBe(0);
+    const again = execute(s, "next").join("\n"), t = s.clock.world.t;
+    expect(t).toBeGreaterThan(0);
+    expect(again).not.toMatch(/no end to wait for/);
+    execute(s, "steer 191");
+    expect(execute(s, "next").join("\n")).not.toMatch(/no end to wait for/);
     expect(s.clock.world.t).toBeGreaterThan(t);
+  });
+
+  it("told no, he does not ask it again that day: the captain has only to give it once more", () => {
+    const s = session();
+    execute(s, "steer 191");
+    expect(execute(s, "next").join("\n")).toMatch(/I'll not ask it again today/);
+    expect(execute(s, "no")).toEqual(["Master: Very good, sir."]);
+    execute(s, "next");
+    expect(s.clock.world.t).toBeGreaterThan(0);
   });
 
   it("a course with no distance has no end: 'next' asks first, and time stands still", () => {
@@ -428,10 +439,12 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
     expect(execute(s, "no")).toEqual(["Master: Very good, sir."]);
     execute(s, "yes");
     expect(s.clock.world.t).toBe(0);
-    execute(s, "next");
-    execute(s, "status");
-    execute(s, "yes");
-    expect(s.clock.world.t).toBe(0);
+    const other = session();
+    execute(other, "steer 191");
+    execute(other, "next");
+    execute(other, "status");
+    execute(other, "yes");
+    expect(other.clock.world.t).toBe(0);
   });
 
   it("with no order at all, 'next' asks too", () => {
