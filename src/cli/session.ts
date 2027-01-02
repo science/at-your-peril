@@ -2647,7 +2647,7 @@ function studyCommand(s: Session, rest: string[]): string[] {
   const id = studiedId(world, name) ?? name;
   const r = studyHer(world, id, { steady: words.has("steady"), harm: words.has("harm") });
   if (!r.ok) {
-    return [r.why === "below" ? "(You are below: the glass is on deck.)" : r.why === "own-boat" ? "(Our own boat: there is nothing to study.)"
+    return [r.why === "below" ? (upTheShrouds(world) > 0 ? "(You are in the shrouds, with both hands for yourself: the glass waits till you are there.)" : "(You are below: the glass is on deck.)") : r.why === "own-boat" ? "(Our own boat: there is nothing to study.)"
       : r.why === "not-in-sight" ? "(She is not in sight from the deck.)" : `(No vessel known as "${name}" is in sight.)`];
   }
   const f = captainFrame(world).things.find((t) => t.id === id)?.study;

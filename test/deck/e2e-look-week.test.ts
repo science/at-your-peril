@@ -38,7 +38,7 @@ describe.skipIf(!RUN)("a look into Bréhat from the week, on the pages alone", (
   it("goes up, has two masts over the land in his glass, comes down; and the chart's notes say that her hull was not seen", async () => {
     await press("Go up to the crosstrees", "#plan");
     await g.pressOn((o) => o.title === "Your orders");
-    await order("go aloft"); await said("Lookout: That's Bréhat", 400_000);
+    await order("x4"); await order("go aloft"); await said("Lookout: That's Bréhat", 400_000);
     await order("study masts"); await said("Two masts over the land.*Her hull is not to be seen from here");
     await g.shot("masts-over-the-land");
     await order("come down"); await said("Shall I make sail", 400_000); await order("yes");

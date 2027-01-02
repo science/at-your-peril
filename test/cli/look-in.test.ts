@@ -13,6 +13,7 @@ describe("npm start look-in", () => {
     const s = start("look-in");
     expect(say(s, "study masts")).toMatch(/Two masts over the land, and no yards across them.*Her hull is not to be seen from here\. \(There may be more.*go aloft/);
     expect(say(s, "go aloft")).toContain("I have the deck");
+    run(s, 2); expect(say(s, "study masts")).toBe("(You are in the shrouds, with both hands for yourself: the glass waits till you are there.)");
     expect(run(s, 180)).toMatch(/Lookout: That's Bréhat, sir, .*I can see the battery, some men on the shore, some houses, some boats and two masts in the road.*Lookout: There's more of her opening over the land, sir\. You may see her hull now\./s);
     expect(say(s, "study masts")).toMatch(/Through the glass: A lugger at anchor/);
     expect(say(s, "study the lugger")).toMatch(/The lugger bears south.* degrees, sir/);
