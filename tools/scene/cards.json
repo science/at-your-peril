@@ -891,9 +891,39 @@
   }
  },
  "sketches": {
+  "sketch-ashby-amused": {
+   "of": "breakfast-ashby-amused",
+   "title": "Mr Ashby is amused",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-ashby-counting": {
+   "of": "breakfast-ashby-counting",
+   "title": "Mr Ashby counts the days",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-ashby-plain": {
+   "of": "breakfast-ashby-plain",
+   "title": "Mr Ashby",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
   "sketch-ashby-troubled": {
    "of": "breakfast-ashby-troubled",
    "title": "Mr Ashby does not like it",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-doctor-plain": {
+   "of": "breakfast-doctor-plain",
+   "title": "The doctor at the table",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-kergoat-plain": {
+   "of": "breakfast-kergoat-plain",
+   "title": "M. de Kergoat at the table",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-lisle-crestfallen": {
+   "of": "breakfast-lisle-crestfallen",
+   "title": "Mr Lisle was wrong",
    "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
   },
   "sketch-lisle-eager": {
@@ -901,9 +931,59 @@
    "title": "Mr Lisle wants to go",
    "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
   },
+  "sketch-lisle-stubborn": {
+   "of": "breakfast-lisle-stubborn",
+   "title": "Mr Lisle does not agree",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-lisle-telling": {
+   "of": "breakfast-lisle-telling",
+   "title": "Mr Lisle tells what he heard",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
   "sketch-penhallow-dividers": {
    "of": "breakfast-penhallow-dividers",
    "title": "Mr Penhallow measures it off",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-penhallow-doubtful": {
+   "of": "breakfast-penhallow-doubtful",
+   "title": "The master, pensive but not afraid",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-penhallow-plain": {
+   "of": "breakfast-penhallow-plain",
+   "title": "Mr Penhallow, the master",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-penhallow-weather": {
+   "of": "breakfast-penhallow-weather",
+   "title": "The master looks at the weather",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-rennie-grave": {
+   "of": "breakfast-rennie-grave",
+   "title": "Mr Rennie gives his list",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-rennie-plain": {
+   "of": "breakfast-rennie-plain",
+   "title": "Mr Rennie, the surgeon",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-renouf-amused": {
+   "of": "breakfast-renouf-amused",
+   "title": "Renouf is amused",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-renouf-plain": {
+   "of": "breakfast-renouf-plain",
+   "title": "Renouf, the pilot",
+   "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
+  },
+  "sketch-renouf-remembering": {
+   "of": "breakfast-renouf-remembering",
+   "title": "Renouf remembers the place",
    "seen": "The same man in the same mood, drawn in pencil with a little watercolour, and no more of him than the head and shoulders; nothing behind him but the paper."
   }
  }

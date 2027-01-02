@@ -1,11 +1,11 @@
 /**
  * The face of whoever speaks at the council, in the corner of the chart (docs/design/the-council.md, "On the chart"; T321): for each picture that a line calls for, a file, and how the head and shoulders are cut out of it.
  *
- * For the time being they are cut out of the oils, in an oval. In their place comes a sketch in pencil and watercolour on a torn scrap of paper (scrap.ts). The sketches have their files by name (`sketchOf`), and nothing else is needed for one
- * than that its file is there: `npx tsx tools/scene/sketches.ts <folder>` brings them in.
+ * Each is a sketch in pencil and watercolour on a torn scrap of paper (scrap.ts), and has its file by name (`sketchOf`): `npx tsx tools/scene/sketches.ts <folder>` brings them in. The oils that they stand for are kept in the table, each with how it is cut
+ * to an oval, for a day on which they are wanted again (`SKETCHED`).
  */
-/** Whether the men are sketched. It is turned for all of them at once, when the user has approved the whole set, and not before. `?sketches` on the page shows those that are there, to be looked at. */
-export const SKETCHED: boolean = false;
+/** Whether the men are sketched: all of them, or, with `false`, none. */
+export const SKETCHED: boolean = true;
 /** The sketch that stands for a picture: "breakfast-ashby-plain" is "sketch-ashby-plain.webp". */
 export const sketchOf = (picture: string): string => `${picture.replace(/^breakfast-/, "sketch-")}.webp`;
 /** Whose picture it is: his scrap of paper is his own, whatever his mood. */
