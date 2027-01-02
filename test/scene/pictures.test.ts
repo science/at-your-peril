@@ -55,8 +55,8 @@ describe("the picture a scene opens on, under its title", () => {
 });
 
 describe("the cards with words that are left", () => {
-  it("are only of what is not painted yet: the hurt at the edge of the wood, which the user sent back (2027-01-01)", () => {
-    expect(readdirSync("tools/scene/public/stills").filter((f) => f.endsWith(".webp") && cardSized(`tools/scene/public/stills/${f}`))).toEqual(["wounded-wood.webp"]);
+  it("are none: the last of them, the hurt at the edge of the wood, is painted (2027-01-01)", () => {
+    expect(readdirSync("tools/scene/public/stills").filter((f) => f.endsWith(".webp") && cardSized(`tools/scene/public/stills/${f}`))).toEqual([]);
   });
 });
 

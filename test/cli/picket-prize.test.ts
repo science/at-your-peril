@@ -43,8 +43,12 @@ describe("the aim once she has struck", () => {
   it("under way no longer, the sail and the course are an order; and the frigate in sight, he says how far off and advises nothing upon it", () => {
     const w = taken(); w.ships[1]!.prize!.duty = { kind: "follow" }; ours(w).ship.u = 0;
     expect(prizeStage(w)).toBe("make-sail"); expect(buttons(prizeAnswer(w)!, w)).toHaveLength(1);
-    ours(w).ship.u = 3; const f = w.ships[2]!, me = ours(w).ship; w.picket!.friend.mood = "comes"; w.picket!.friend.from = w.t; Object.assign(f.ship, { x: me.x, y: me.y - 4 * NAUTICAL_MILE }); for (let i = 0; i < 20 && !knownOf(ours(w), f.id)?.masthead; i++) run(w, 30); ours(w).ship.u = 3;
-    expect(levelStep(w)!.aim).toMatch(/until the frigate is out of sight/); expect(prizeAnswer(w)).toMatch(/^The frigate's .* off, sir/); expect(prizeAnswer(w)).not.toMatch(/should|must|leave her|I'd/);
+    ours(w).ship.u = 3; const f = w.ships[2]!, me = ours(w).ship; expect(levelStep(w)!.aim).toMatch(/until you are sure that nothing is after you/); w.picket!.friend.mood = "comes"; w.picket!.friend.from = w.t; Object.assign(f.ship, { x: me.x, y: me.y - 4 * NAUTICAL_MILE }); for (let i = 0; i < 20 && !knownOf(ours(w), f.id)?.masthead; i++) run(w, 30); ours(w).ship.u = 3;
+    // A sail has been hailed, and nobody has made her out: she is that sail to everybody, and it is not said that nothing is after him. Made out by the master, she is the frigate.
+    const told = w.picket!.watch!.told; expect(told.made).toBeUndefined();
+    expect(levelStep(w)!.aim).toMatch(/until that sail is out of sight/); expect(prizeAnswer(w)).toMatch(/^That sail is .* off, sir/); expect(prizeAnswer(w)).not.toMatch(/should|must|leave her|I'd|frigate/);
+    told.friend = told.made = w.t;
+    expect(levelStep(w)!.aim).toMatch(/until the frigate is out of sight/); expect(prizeAnswer(w)).toMatch(/^The frigate is .* off, sir/); expect(prizeAnswer(w)).not.toMatch(/should|must|leave her|I'd/);
   });
   it("with our people in her already, no boat is sent, and his own words are an order", () => {
     const w = struck(), s = createSession(w); w.picket!.watch!.possess = w.t + 200;

@@ -5,9 +5,34 @@
  */
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import * as Maths from "../core/maths.ts";
-import { CABLE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { knownOf } from "./known.ts";
+import { GLASS, hoistsFlying, legible } from "./signals.ts";
 import { ours, type Vessel, type World } from "./world.ts";
+
+/**
+ * What our people can say of her, as she comes nearer, each told once (the user, 2027-01-01): at first a sail that may be a three-master, and nobody will swear to it; then, her rig made
+ * out by the rule for every strange sail (stages.ts) or so near that nobody could mistake her though she comes end-on with her masts in one, a ship, and a frigate by her sails; then her flags, when they can be read, or when
+ * she is so near that they ought to be and they blow straight along the line of sight. Null when there is nothing new. Who speaks sees her from where he is.
+ */
+export type Stage = "sail" | "made" | "flags" | "flags-end-on";
+/** So long after she is hailed the glass has been on her (s); nobody mistakes her within this (m); and her flags ought to be read at this (m). ESTIMATES. */
+const GLASS_ON_S = 120, PLAIN = 4 * NAUTICAL_MILE, OUGHT = 2.5 * NAUTICAL_MILE;
+export function nextStage(world: World, v: Vessel, told: { friend?: number; made?: number; flags?: number }): Stage | null {
+  const me = ours(world), k = knownOf(me, v.id)!, off = rangeTo(me.ship, v.ship);
+  if (told.made === undefined) {
+    if (k.made?.rig !== undefined || k.made?.force !== undefined || off < PLAIN) return "made";
+    return told.friend === undefined && k.made?.reading?.rig === undefined && world.t - k.first.t >= GLASS_ON_S ? "sail" : null;
+  }
+  if (told.flags !== undefined || !hoistsFlying(v, world.t).some((h) => h.kind === "signal")) return null;
+  const l = legible(world, v, me, GLASS);
+  return l.ok ? "flags" : l.why === "edge-on" && off < OUGHT ? "flags-end-on" : null;
+}
+/** What she is called by our people, by what the captain has been told of her: a sail, from the lookout's first hail; the frigate, once the master has made her out; null before anybody has seen her. */
+export function friendName(world: World): "that sail" | "the frigate" | null {
+  const p = world.picket;
+  return !p ? null : p.watch?.told.made !== undefined ? "the frigate" : knownOf(ours(world), p.frigate) ? "that sail" : null;
+}
 
 /** An hour, half an hour, a quarter, and within gunshot (min). */
 export type Mark = 60 | 30 | 15 | 0;
@@ -54,11 +79,14 @@ export function watchComing(world: World, v: Vessel, c: Coming): Mark | "level" 
   const mark = MARKS.find((m) => (m === 0 ? off <= UPON : mins <= m + 2));
   return mark === undefined || c.told.includes(mark) ? null : mark;
 }
+/** The range has been watched long enough to judge by it. */
+export const judged = (world: World, c: Coming): boolean => world.t - c.seen[0]!.t >= ENOUGH_S;
 /** He has been told how long it is: the marks as long or longer are behind him. */
 export function toldOfComing(c: Coming, mins: number | null): void {
   if (mins === null) return;
   c.said = true;
-  for (const m of MARKS) if (m >= mins - 2 && !c.told.includes(m)) c.told.push(m);
+  // "Half an hour" is said of anything under thirty-eight minutes, and is not said again at thirty.
+  for (const m of MARKS) if (m >= 0.8 * mins && !c.told.includes(m)) c.told.push(m);
 }
 
 /** The frigate with us under her guns, seen from our deck; null when she is not. */

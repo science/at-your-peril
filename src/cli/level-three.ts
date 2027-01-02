@@ -52,7 +52,7 @@ export function afterTheMorning(world: World): AfterThePicket {
     counted: { line: OF_THE_LINE, course: "to the westward" },
     killed: Math.max(c?.killed ?? 0, r?.killed ?? 0), wounded: Math.max(c?.wounded ?? 0, r?.wounded ?? 0),
     soldiers: s ? s.began - s.killed - s.taken : 0, ...(s?.wounded ? { soldiersHurt: s.wounded } : {}), ...(s?.killed ? { soldiersKilled: s.killed } : {}), ...(s?.led === false ? { kergoat: true as const } : {}),
-    how, over: world.t / 3600 - 16, where: toLatLon(world.origin, me.ship), wind: world.wind.meanDir, frigate: p.friend.mood === "back" ? "back" : "lost",
+    how, over: world.t / 3600 - 16, where: toLatLon(world.origin, me.ship), wind: world.wind.meanDir, ...(w.told.made !== undefined ? { frigate: p.friend.mood === "back" ? "back" as const : "lost" as const } : {}),
     ...(how === "retaken" && by === LEADS.first ? { lisle: "taken" as const, prisoners: w.men! } : fell ? { lisle: "hurt" as const } : {}),
     ...(world.wounded ? { captain: true as const } : {}),
     ...(w.told.line !== undefined ? { hailed: "counted" as const } : w.told.fleet !== undefined ? { hailed: "sail" as const } : {}),

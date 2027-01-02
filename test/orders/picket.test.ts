@@ -121,10 +121,20 @@ describe("the frigate", () => {
 });
 
 describe("the frigate told of", () => {
+  it("keeps her signal flying till she is near enough to fight with", () => {
+    const w = level({ bearing: 15, nm: 4 }), f = w.ships[2]!, me = ours(w).ship, off = (nm: number) => Object.assign(f.ship, { x: me.x, y: me.y - nm * NAUTICAL_MILE });
+    off(5); w.lastGun = { t: w.t, x: me.x, y: me.y }; run(w, 60); off(2.5); run(w, 120);
+    expect(w.picket!.friend.mood).toBe("fights"); expect(hoistsFlying(f, w.t)).toHaveLength(1);
+    off(0.8); run(w, 30); expect(hoistsFlying(f, w.t)).toHaveLength(0);
+  });
+  it("by the name that our people have for her, though she fires on us", () => {
+    const w = level({ bearing: 15, nm: 4 }), f = w.ships[2]!.ship, me = ours(w).ship; Object.assign(f, { x: me.x, y: me.y - 4 * NAUTICAL_MILE }); run(w, 200);
+    expect(describeEvent({ t: w.t, type: "OpenedFire", significance: 2, data: { by: w.picket!.frigate, name: "Cocarde" } }, w)).toMatch(/Master: The .*(sail|ship|frigate) has opened fire on us, sir!/);
+  });
   it("by the master: what is seen of her, how far off, and when she would be up; and nothing advised", () => {
     const w = level({ bearing: 15, nm: 4 }), d = { who: "master", rel: 90, nm: 9, mins: 110, hers: "fights" };
-    const said = ["friend", "friend-near", "friend-in"].map((what) => picketWords({ ...d, what }, w));
-    expect(said[0]).toMatch(/topgallant sails/); for (const x of said) { expect(x).toMatch(/nine miles off/); expect(x).toMatch(/up with us in two hours/); expect(x).not.toMatch(/\(|must|should|finish|leave/i); }
+    const said = ["friend-made", "friend-in"].map((what) => picketWords({ ...d, what }, w));
+    for (const x of said) { expect(x).toMatch(/nine miles off/); expect(x).toMatch(/up with us in two hours/); expect(x).not.toMatch(/\(|must|should|finish|leave/i); }
   });
 });
 
@@ -152,7 +162,7 @@ describe("the fleet, hailed from the masthead in the fight", () => {
   });
   it("once hailed, every ending that is told says whom the frigate spoke to; before it, that he has not seen them", () => {
     for (const how of ["away", "left", "retaken", "by", "taken"] as const) for (const hailed of [false, true]) {
-      const w = fight(); run(w, 20); const p = w.picket!; p.watch = { ...p.watch!, over: { how, t: w.t }, told: hailed ? { fleet: w.t, line: w.t } : {} };
+      const w = fight(); run(w, 20); const p = w.picket!; p.watch = { ...p.watch!, over: { how, t: w.t }, told: { friend: 0, made: 0, flags: 0, ...(hailed ? { fleet: w.t, line: w.t } : {}) } };
       const said = picketReport(w).join(" ");
       expect(/whom you have not seen/.test(said), `${how} ${hailed}`).toBe(!hailed); expect(/seven ships of the line that Mr Hext counted/.test(said)).toBe(hailed); expect(said).not.toMatch(/undefined/);
     }

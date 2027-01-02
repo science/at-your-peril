@@ -119,13 +119,13 @@ describe("the week", () => {
     }
   });
   it("the doctor sits at the council, in the seat that he had, and says so little as he knows; the soldiers go by their own name", () => {
-    const { told } = weekTold(over(179, 120, LEFT, 3), "dark"); expect(told).toMatch(/The doctor has the seat that was kept for M\. de Kergoat/); expect(told).toMatch(/says the doctor/); expect(told).toMatch(/the Bretons/);
+    const { told, shown } = weekTold(over(179, 120, LEFT, 3), "dark"); expect(shown).toContain("breakfast-doctor-plain"); expect(told).toMatch(/The doctor has the seat that was kept for M\. de Kergoat/); expect(told).toMatch(/says the doctor/); expect(told).toMatch(/the Bretons/);
   });
   it("the doctor's name begins a line with a capital, where a man's own name has one: his notes, and his plan on the chart", () => {
     const week = structuredClone(over(179, 120, LEFT, 7).service!.week!); week.council = { notes: [{ id: "a", at: "frehel", of: "for", by: "the doctor", words: "Would go in.", day: 1 }] } as never;
     expect(notesOf(week).places.frehel!.flatMap((g) => g.said).map((s) => s.by)).toEqual(["The doctor"]); expect(PLAN_OF("the doctor")).toBe("The doctor's plan"); expect(PLAN_OF("Mr Ashby")).toBe("Mr Ashby's plan");
   });
-  it("with him aboard he is in it as he was", () => { const { told } = weekTold(over(179, 120, {}, 3), "dark"); expect(told).toMatch(/M\. de Kergoat/); expect(told).not.toMatch(/says the doctor|The doctor has the seat/); });
+  it("with him aboard he is in it as he was", () => { const { told, shown } = weekTold(over(179, 120, {}, 3), "dark"); expect(shown).toContain("breakfast-kergoat-plain"); expect(shown).not.toContain("breakfast-doctor-plain"); expect(told).toMatch(/M\. de Kergoat/); expect(told).not.toMatch(/says the doctor|The doctor has the seat/); });
 });
 
 describe("the end of it at Gorey", () => {

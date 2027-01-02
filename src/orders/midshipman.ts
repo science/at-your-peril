@@ -112,6 +112,10 @@ export function stepMidshipman(world: World): GameEvent[] {
       if (!flying) { s.done = true; continue; }
       if (s.noticedAt === undefined) {
         if (t < s.noticeAt) continue;
+        // The frigate's are told of by the first lieutenant, when he can read them (picket-friend.ts).
+        if (v.id === world.picket?.frigate && world.picket.watch?.told.flags !== undefined) { s.done = true; continue; }
+        // Nor are there flags to be seen in her while nobody can say what she is (the frigate at nine miles, 2027-01-01).
+        if (h.kind === "signal" && h.number === undefined && knownOf(me, v.id)!.made?.rig === undefined && !knownOf(me, v.id)!.named) { s.noticeAt = t + NOTICE_TIME[1]; continue; }
         s.noticedAt = t;
         s.lookAt = t + Math.round(rngOf(world, v).range(READ_TIME[0], READ_TIME[1]));
         speak("SignalSeen", 1, { role: "lookout", vessel: v.id, name: nameOf(world, v.id) });

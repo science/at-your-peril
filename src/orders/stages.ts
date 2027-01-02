@@ -168,7 +168,7 @@ function ensignHoist(cls: ShipClass): number {
 }
 
 /** Her port sills above the water (m): about her waist deck, and never under half a metre. */
-function portSill(cls: ShipClass): number {
+export function portSill(cls: ShipClass): number {
   return Math.max(0.5, shapeOf(cls).hull.deck + 0.4);
 }
 

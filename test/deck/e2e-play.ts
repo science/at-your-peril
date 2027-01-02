@@ -6,6 +6,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "vitest";
+import { sceneHandler } from "../../src/cli/scene-server.ts";
 import { createSession, type Session } from "../../src/cli/session.ts";
 import { startVizServer } from "../../src/cli/viz-server.ts";
 import { clockWithSeconds } from "../../src/core/clock.ts";
@@ -49,7 +50,9 @@ export interface Played {
 export async function playOnPage(level: string, world: World, seed: number, o: { every?: number } = {}): Promise<Played> {
   const s = createSession(world, { scenario: level, seed, autoPause: "normal" }), errors: string[] = [];
   pause(s.clock);
-  const server = await startVizServer(s, { port: 0, deckDir: PAGE, liveHz: 10 }), browser = await deckBrowser(), page = await deckPage(browser, errors);
+  // The paintings that the deck shows are the scenes', served beside it as the game does.
+  const scene = sceneHandler({ dir: join(import.meta.dirname, "..", "..", "tools", "scene", "dist"), at: () => null, say: async () => {} });
+  const server = await startVizServer(s, { port: 0, deckDir: PAGE, liveHz: 10, scene }), browser = await deckBrowser(), page = await deckPage(browser, errors);
   await (page as unknown as { addInitScript(f: (ms: number) => void, ms: number): Promise<void> }).addInitScript((ms) => { const next = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => window.setTimeout(() => next(f), ms); }, o.every ?? 2500);
   // The game and the page's driver are one process here: a long "next" holds the driver up, which a player's browser never sees.
   (page as unknown as { setDefaultTimeout(ms: number): void }).setDefaultTimeout(240_000);

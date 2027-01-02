@@ -236,6 +236,8 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
         const name = nameOf(world, k), rigBefore = k.made?.rig !== undefined;
         for (const r of readStages(world, v, ship, (k.made ??= {}))) {
           if (!ours) continue;
+          // What the frigate is, the officers of that morning say themselves, and say once (picket-friend.ts).
+          if (k.id === world.picket?.frigate && (r.detail === "rig" || r.detail === "character")) continue;
           // Her character (T133): judged now, a supposition with his reason.
           if (r.detail === "character") {
             const j = (k.judged = judgeHer(world, v, ship));

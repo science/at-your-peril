@@ -19,7 +19,7 @@ import { deedOf, reckon } from "./week-legs.ts";
 import { hourWords, lengthWords, whyWords } from "./week-plan-words.ts";
 import { patrolWords } from "./week-patrols.ts";
 import { worthTelling } from "./week-jetty.ts";
-import { FEW, FULL, LANDED, ledBy, onList, partyOf, THEIR_OFFICER, theirPeople } from "./royalists.ts";
+import { FEW, FULL, LANDED, ledBy, onList, partyOf, THEIR_DOCTOR, THEIR_OFFICER, theirPeople } from "./royalists.ts";
 import { choicesLeft, daysOfChoice, newsDeed, newsFrom } from "./week-three.ts";
 import { drawnTo, heardOn, sitUpFor } from "./week-feint.ts";
 import { dateOf, isLeeShore, today, weekDays, type Week } from "./week.ts";
@@ -27,7 +27,7 @@ import { dateOf, isLeeShore, today, weekDays, type Week } from "./week.ts";
 /** The moods a man is painted in at the table (tools/scene/cards.json, "breakfast-..."). */
 const FACES: Readonly<Record<string, { id: string; moods: readonly string[] }>> = {
   "Mr Ashby": { id: "ashby", moods: ["plain", "counting", "troubled", "amused"] }, "Mr Penhallow": { id: "penhallow", moods: ["plain", "dividers", "doubtful", "weather"] }, "Mr Lisle": { id: "lisle", moods: ["eager", "telling", "stubborn", "crestfallen"] },
-  Renouf: { id: "renouf", moods: ["plain", "remembering", "amused"] }, "Mr Rennie": { id: "rennie", moods: ["plain", "grave"] }, [THEIR_OFFICER]: { id: "kergoat", moods: ["plain"] },
+  Renouf: { id: "renouf", moods: ["plain", "remembering", "amused"] }, "Mr Rennie": { id: "rennie", moods: ["plain", "grave"] }, [THEIR_OFFICER]: { id: "kergoat", moods: ["plain"] }, [THEIR_DOCTOR]: { id: "doctor", moods: ["plain"] },
 };
 /** His picture in a mood; the table itself for a man who has not been painted. */
 export const face = (name: string, mood: string): string => { const f = FACES[name]; return f ? `breakfast-${f.id}-${f.moods.includes(mood) ? mood : f.moods[0]!}` : "breakfast-table"; };

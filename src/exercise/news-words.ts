@@ -63,6 +63,8 @@ const dotted = (deg: number): string => `${[...compassName(Math.round(deg / 22.5
 function frigateWords(n: News): string {
   const { how, frigate } = n.after;
   if (how === undefined) return "The French frigate was last seen at nine, hull down to the southward, and the masthead has had nothing to report of her since.";
+  // He was never told of a frigate that morning.
+  if (frigate === undefined && how !== "retaken") return `${how === "away" ? "" : how === "by" ? "The brig has gone to her friends. " : "The brig has her own colours up again, and when you last saw her she was standing away to the southward. "}The masthead has had nothing to report since.`;
   if (how === "left" || how === "retaken") return "The French frigate has the Hermine to put to rights, and when you last saw the two of them they were standing away to the southward together.";
   if (how === "by") return "The brig has gone to her friends, and the French frigate has not thought you worth following.";
   return frigate === "back" ? "The French frigate has gone back to the southward, and the masthead has had nothing to report of her since." : "The French frigate has been out of sight of the masthead this hour and more.";
@@ -239,7 +241,9 @@ export const metWith = (n: News): string[] => [
 /** An English port, as he gives the news in himself. */
 export function inPort(n: News, port: PortId): Page {
   const name = portOf(port).name, when = whenWords(n.t), already = n.sent.some((s) => s.port === port && s.arrives < n.t), night = n.t % 24 < 7 || n.t % 24 >= 22;
-  if (port === "plymouth") return { title: "PLYMOUTH", lines: [
+  // He is painted as he rings, his room in the Dock lit by candles and the sky behind him nearly dark: within two hours of sunset, or as it begins to be light.
+  const h = n.t % 24, dusky = (h >= SUN.down + 0.5 && h < SUN.down + 2) || (h >= SUN.up - 1 && h < SUN.up - 0.25);
+  if (port === "plymouth") return { title: "PLYMOUTH", ...(dusky && !already ? { shows: "m3-dock" } : {}), lines: [
     `You let go in the Sound at ${when}, and are at Sir Edmund's door in Dock before the sails are furled. ${night ? "The porter has to be knocked up to let you in, and Sir Edmund reads your account of it at the foot of the stairs, by the porter's lantern." : "He reads your account of it without sitting down."} ${already ? "He has had the substance of it already, by your own boat, and wishes to be told the rest." : `Then he ${night ? "has his secretary called" : "rings for his secretary"}, and asks him how soon a man could be on the London road.`}`,
     `"You were sent to find Colpoys, and you have found Morard de Galles," he says. "I do not know that I have ever had an order so much exceeded." ${n.after.soldiers ? night ? "The soldiers are to be landed at the Barbican as soon as it is light, and M. de Kergoat has come on shore already to ask where." : "The soldiers are being landed at the Barbican while he speaks, and M. de Kergoat is heard upon the stairs." : "M. de Kergoat is heard upon the stairs."}` ] };
   const up = port === "portsmouth" ? toLondon(port, n.t, clearOn(n))! : null, why = noTelegraph(n, n.t);

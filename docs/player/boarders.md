@@ -126,5 +126,5 @@ It ends when one side has the other's deck, when one of you strikes, or, after y
 - **The aim says what comes next,** from the moment she strikes until you are both away: who is to go into her, when to signal her, which way to steer. `What now?` has Mr Ashby say it, with the orders that do it.
 - **`Make for Plymouth` is for afterwards.** It is a hundred and forty miles, and is laid off on the chart when the morning is over. He says so, and what course is nearest to it for now.
 - **Listen for the masthead in the fight.** What is hailed from there to the southward is worth knowing afterwards.
-- **You will be told of whoever is coming:** what is seen of her, how far off, and when she would be up with you. What you do about it is yours to settle.
+- **You will be told of whoever is coming, as she comes nearer.** At first she is a sail, and the lookout will not swear to what she is. As she rises you are told what she is, how far off, and when she would be up with you. Her flags are read last, and not at all if they blow straight toward you or away. What you do about it is yours to settle.
 - **Then be gone.** `Signal her to follow us`. Given while the two ships are still fast, she does it as soon as she is cast off. If you run off and leave her she will be taken back, and your people with her.

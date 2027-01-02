@@ -98,7 +98,7 @@ describe("the painting over the day's paper", () => {
   it("is of her signal where she has got by, if he saw it made; and of the prize where she is ours, holed and with no more of her masts gone than is painted", () => {
     const by = over("by"); expect(picketPicture(by)).toEqual({}); by.picket!.watch!.told.signal = 0; expect(picketPicture(by)).toEqual({ shows: "m3-signal" });
     const ours = over("away"); expect(picketPicture(ours)).toEqual({}); const her = ours.ships.find((v) => v.id === ours.picket!.her)!; her.ship.water = 20000; expect(picketPicture(ours)).toEqual({ shows: "m3-prize" });
-    carryAway(her.ship, her.cls, "fore-topgallant"); expect(picketPicture(ours)).toEqual({ shows: "m3-prize" }); carryAway(her.ship, her.cls, "main-top"); expect(picketPicture(ours)).toEqual({});
+    carryAway(her.ship, her.cls, "fore-topgallant"); expect(picketPicture(ours)).toEqual({ shows: "m3-prize-mast" }); carryAway(her.ship, her.cls, "main-top"); expect(picketPicture(ours)).toEqual({});
     for (const how of ["left", "retaken", "taken"] as const) { const w = over(how); w.picket!.watch!.told.signal = 0; expect(picketPicture(w), how).toEqual({}); }
   });
 });

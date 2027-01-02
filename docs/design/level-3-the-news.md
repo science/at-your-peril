@@ -97,7 +97,7 @@ What is not there:
 
 ## Pictures wanted
 
-Four are in the game since 1 January 2027, as the user judged them: Mr Hext's slate, Captain d'Auvergne by night, the cutter going out and Lord Spencer at his desk. Two more are over the paper that ends the fight. When each is shown is in `night-pictures.md`, "Level 3's road home". Every other scene is a page of words until the user has judged a picture for it: the letter on the chart (`m3-letter`), Sir Edmund's room at Dock (`m3-dock`, being made again), Sir Peter Parker's window and the hill (`m3-portsmouth`), and the newspaper (`m3-gazette`).
+Five are in the game since 1 January 2027, as the user judged them: Mr Hext's slate, Captain d'Auvergne by night, the cutter going out, Sir Edmund ringing for his secretary and Lord Spencer at his desk. Three more are over the paper that ends the fight, and two are of the frigate through the glass. When each is shown is in `night-pictures.md`, "Level 3's road home". Every other scene is a page of words until the user has judged a picture for it: the letter on the chart (`m3-letter`), Sir Peter Parker's window and the hill (`m3-portsmouth`), and the newspaper (`m3-gazette`).
 
 ## Steps
 

@@ -65,7 +65,7 @@ describe.skipIf(!RUN)("the corvette at daybreak, played from the page alone by a
         await look(2); await shot("her-flags"); await p.glass(true); await look(2); await shot("her-flags-glass"); await p.glass(false);
       }
       const now = when.findIndex(([x]) => x.test(said)); if (now >= 0 && !p.s.dayEnded) for (const x of when.splice(now, 1)[0]!.slice(1) as string[]) if (!p.s.dayEnded) said += ` ${await say(x)}`;
-      if (/three flags up|whom she was talking to|opened fire on us|has struck|She's ours|fast, sir|She's by us/.test(said) || turns % 15 === 14) await shot(`t${turns}`);
+      if (/three flags up|has a hoist up|swear to it|has risen|opened fire on us|has struck|She's ours|fast, sir|She's by us/.test(said) || turns % 15 === 14) await shot(`t${turns}`);
     }
     log(`END after ${turns} turns\n${flat(ended)}\nAIM ${await p.aim()}`);
     await shot("end");

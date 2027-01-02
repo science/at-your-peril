@@ -29,7 +29,7 @@ export interface AfterThePicket {
   how?: "away" | "left" | "retaken" | "by"; over?: number; where?: LatLon;
   /** The morning's wind (deg true), which goes round to the north before he sits down to the chart. */
   wind?: number;
-  /** The frigate: gone back of herself, or only lost sight of. */
+  /** The frigate: gone back of herself, or only lost sight of; absent where he was never told of one. */
   frigate?: "back" | "lost";
   /** Mr Lisle, if he is not to be had: struck down, or a prisoner in the prize with so many men. */
   lisle?: "hurt" | "taken"; prisoners?: number;

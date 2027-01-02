@@ -199,6 +199,8 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 - *New:* his face, shaved; his coat; the sleeves of the other two, plain Blender. *Hard?* Middling.
 - *Where it is asked for:* the council gives him the whole table today (`FACES` in `council-words.ts`). One line there, with its painting, puts him in.
 
+**`breakfast-doctor-plain`** (in the game since 2027-01-01, by the user's judgement). *Story:* M. de Kergoat was left in France, and the Bretons' doctor sits in his seat and says what the men have asked him to say. It is shown whenever he speaks at the council.
+
 ### B. The wounded
 
 **`kergoat-news`.** *Story:* he has come out of turn, to say that they were told wrongly, that there are more of them and most are hurt, and that he is sorry for it.
@@ -273,7 +275,7 @@ Lengths of lens are given as `shots.json` has them, by the width of the view in 
 - *Hands and eyes:* each of her people is at another thing with his oar as she comes alongside (the user's rule of 2026-12-31, T286: nobody in lockstep); one rows in his shirt, and his jacket is over a man.
 - *Made:* the boat and her crew. *New:* men lying. *Hard?* Easy.
 
-**`wounded-wood`.** *Story:* there are far more of them than they were told. By the words it is shown over they stand back to let the four go through, and one of them is in the water and holds the boat.
+**`wounded-wood`.** *Story:* there are far more of them than they were told. By the words it is shown over they stand back to let the four go through, and one of them is in the water and holds the boat. Painted, and in the game since 1 January 2027: it was the last of the cards with words. The young Chevalier carries his box before him against his breast.
 - *Camera:* in the boat's bow, 0.9 m over the water, 34 degrees.
 - *Light:* one lantern sixty metres off, and its long light on the wet sand.
 - *Hard?* Easy, for they are legs and hems. *Watch:* no white rock, no hill with a mill, nothing by which the place could be laid off.
@@ -351,7 +353,7 @@ Fifty-six names are still drawn as cards in the game. Fifty of them have a paint
 - **The breakfast, 12:** `breakfast-chart`, `-after`, the four of Mr Ashby, three of the master (`-dividers`, `-doubtful`, `-weather`), the three of Renouf.
 - **The boats by night, 19:** the nine `cutting-` and the ten `battery-`.
 
-**Where a picture is asked for and there is none:** the soldiers' doctor at the council, in M. de Kergoat's place when he was left in France (`breakfast-doctor-plain`; wanted since 2027-01-01), M. de Kergoat at the council (above), Mr Sayle at the council, and a stranger in Mr Ashby's place at the supper. Each is shown by the whole table or by the count alone, which is no fault. The letters, the dockyard, the week's evenings and the end of the mission are words on paper and ask for no picture.
+**Where a picture is asked for and there is none:** Mr Sayle at the council, and a stranger in Mr Ashby's place at the supper. Each is shown by the whole table or by the count alone, which is no fault. The letters, the dockyard, the week's evenings and the end of the mission are words on paper and ask for no picture.
 
 ## What to look for before a picture is kept
 
@@ -375,12 +377,9 @@ Five, asked for on 1 January 2027, for the scenes of `level-3-the-news.md`, whic
 3. `m3-cutter-away`, over the page on which a letter goes, if it goes in a cutter (the packet or the *Brave*) between eight and four.
 4. `m3-spencer`, over Lord Spencer's own letter. Where his secretary writes there is none.
 5. `m3-signal`, over the day's paper at the end of the fight, where she has got by and he had seen her signal.
-6. `m3-prize`, over the same paper, where she is ours, has water in her, and has no more of her masts gone than the painting has. In it her fore topgallant mast is gone. In the four of twelve fights that ended so it still stood, and the words do not speak of it.
-
-**To be made again:**
-
-- `m3-dock`. Sir Edmund, at Plymouth Dock, rings for his secretary and goes on reading. His hand clips the paper and does not hold it.
-- `m3-frigate`. The *Cocarde* through the glass: too near and too sharp for a ship whose hull is under the horizon.
+6. `m3-prize`, over the same paper, where she is ours, has water in her, and has all her masts. `m3-prize-mast` is the same painting with her fore topgallant mast gone, and is shown only where it is. With any other mast gone there is no picture.
+7. `m3-dock`, over the page on which he gives the news in at Plymouth, if Sir Edmund has it from him first and so rings for his secretary, and if the sky is as it is painted: from half past four to six, or from seven to a quarter to eight in the morning.
+8. `m3-frigate-far` and `m3-frigate`, the *Cocarde* through the glass: a dark notch on the horizon, and then a ship with three masts and her hull below it. They are not on paper. The round of the glass stands over the middle of the deck while the clock stands still, at the lookout's words when she is a sail that may be a three-master, and at the master's when she has risen (`tools/deck/src/glimpse.ts`). A click, Escape or the next order puts it away, and it is gone when the clock runs. Nobody sees it who is below, or after ten o'clock, or where she is nearer than she is painted (8 miles for the first, 4½ for the second). She is painted thirteen miles off and the level's air allows ten: the user leaves that as it is.
 
 ## A ship in the glass, at her true size
 

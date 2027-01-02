@@ -81,6 +81,8 @@ const OFF = NAUTICAL_MILE, ON = 0.4 * NAUTICAL_MILE;
 const READS_LUX = 1;
 /** Her flags are left flying so long (s), though she be brought to action meanwhile. */
 const FLIES_S = 180;
+/** And the frigate's till she is so near us (m), where she clears her halyards to fight. ESTIMATE. */
+const FLIES_TO = NAUTICAL_MILE;
 
 const shipOf = (w: World, id: string): Vessel | undefined => w.ships.find((v) => v.id === id);
 const rad = (deg: number): number => (deg * Math.PI) / 180;
@@ -174,7 +176,7 @@ export function stepPicket(world: World): GameEvent[] {
   }
   // Her flags come down when she is fighting, or has struck; and the frigate's when she is near enough to fight.
   if (!free || (p.mood === "fighting" && world.t - (p.signal ?? world.t) >= FLIES_S)) for (const h of hoistsFlying(her, world.t)) haulDown(world, h);
-  if (friend && p.friend.mood === "fights") for (const h of hoistsFlying(friend, world.t)) haulDown(world, h);
+  if (friend && p.friend.mood === "fights" && rangeTo(friend.ship, me.ship) < FLIES_TO) for (const h of hoistsFlying(friend, world.t)) haulDown(world, h);
   if (friend) friendLooks(world, p, me, her, friend, free, out);
   return [...out, ...watchPicket(world, p)];
 }

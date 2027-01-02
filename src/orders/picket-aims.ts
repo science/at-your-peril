@@ -3,6 +3,7 @@ import { compassWords } from "../core/angles.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { knownOf, spokenName } from "./known.ts";
+import { friendName } from "./picket-friend.ts";
 import { prizeCourse } from "./picket-watch.ts";
 import { prizeDuty } from "./prizes.ts";
 import { hoistsOf } from "./signals.ts";
@@ -40,7 +41,7 @@ function prizeAim(world: World, stage: PrizeStage, name: string): LevelStep {
     case "unmanned": return { aim: `Send a boat to take possession of ${name}, or lay her aboard.` };
     case "signal": return { aim: `Get away with ${name}: signal her to follow you, and stand to the ${course}.`, same: "away with her" };
     case "make-sail": return { aim: `Get under way, to the ${course}. ${name.charAt(0).toUpperCase()}${name.slice(1)} will follow you.`, same: "under way with her" };
-    case "going": return { aim: frigateInSight(world) ? `Hold on with ${name} until the frigate is out of sight.` : `Hold on with ${name} until you are sure that nothing is after you.` };
+    case "going": return { aim: frigateInSight(world) && friendName(world) ? `Hold on with ${name} until ${friendName(world)} is out of sight.` : `Hold on with ${name} until you are sure that nothing is after you.` };
   }
 }
 

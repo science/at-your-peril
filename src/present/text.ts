@@ -792,7 +792,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "DamageReported": return damageWords(d, ours(world).cls, !!ours(world).quarters);
     case "SeenOfHer": return seenWords(d);
     case "HerLooks": return looksWords(d);
-    case "OpenedFire": return `${capital(String(d.name))} has opened fire on us, sir!`;
+    case "OpenedFire": return `${capital(spokenName(world, String(d.by)) ?? "a vessel that we can't make out")} has opened fire on us, sir!`;
     case "RuledBeaten": return world.damage === "real" ? `${d.name} has struck her colours, sir! Cease firing!${notYetOurs(world, String(d.on), String(d.name))}` : d.on === world.ships[0]?.id
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
       : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours: cease firing!${notYetOurs(world, String(d.on), String(d.name))}`;

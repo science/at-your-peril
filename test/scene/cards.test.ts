@@ -20,8 +20,8 @@ const picturesOf = (b: Book) => [...Object.values(b.cast?.as ?? {}).flatMap((x) 
 /** Every picture that the officers' council shows (T227), which is made each morning: over many weeks, with this man's plan taken or that one's. */
 function atBreakfast(): string[] {
   const out = new Set<string>();
-  // One week in four has the royalist soldiers in it, and their officer at the table (T298).
-  for (let s = 1; s <= 16; s++) { const w = createWeek(s, 29, s % 4 ? {} : { royalists: royalistsOf(120) }); while (w.day <= weekDays(w)) { const co = companyOf(null, w), ps = proposals(w, co); for (const p of picturesOf(councilOf(w, co).book)) out.add(p); settled(w, ps[s % ps.length]!, []); const cs = morningChoices(w), aim = JSON.stringify(ps[s % ps.length]!.aims[0]); reportDay(w, cs.find((c) => JSON.stringify(c) === aim) ?? cs[0]!); judged(w); w.council = { held: 1, said: {} }; } }
+  // One week in four has the royalist soldiers in it, and their officer at the table (T298), or their doctor, when he was left in France.
+  for (let s = 1; s <= 16; s++) { const w = createWeek(s, 29, s % 4 ? {} : { royalists: { ...royalistsOf(120), ...(s % 8 ? {} : { leader: "ashore" as const }) } }); while (w.day <= weekDays(w)) { const co = companyOf(null, w), ps = proposals(w, co); for (const p of picturesOf(councilOf(w, co).book)) out.add(p); settled(w, ps[s % ps.length]!, []); const cs = morningChoices(w), aim = JSON.stringify(ps[s % ps.length]!.aims[0]); reportDay(w, cs.find((c) => JSON.stringify(c) === aim) ?? cs[0]!); judged(w); w.council = { held: 1, said: {} }; } }
   return [...out];
 }
 

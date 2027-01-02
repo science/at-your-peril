@@ -414,6 +414,15 @@
    "seen": "M. de Kergoat seen to the waist across the breakfast table, squeezed between two others of whom a blue sleeve is seen at each edge. Forty-six years old, big-boned and gone thin, his nose once broken, newly shaved, which nobody else has had time for, his jaw paler than the rest of his face; his dark hair, going grey, is damp, combed back over the tops of his ears and tied behind. A plain brown coat, brushed and still creased, a clean neckcloth. Both his hands are round a pewter mug for the warmth of it, the fingers laced in front of it and the thumbs together at its rim. A folded list of names lies under his wrist. He has asked something for his men that he has asked before, and does not much expect it: his eyes are a little down, and his shoulders have fallen. He has slept a little, and it has not left him. Grey morning light from the stern windows; behind him the cream-painted boards of the cabin and the cold black stove; on the table the chart, two mugs and a pewter coffee pot.",
    "size": "2048x1152"
   },
+  "breakfast-doctor-plain": {
+   "title": "The doctor at the table",
+   "place": "breakfast",
+   "who": [
+    "doctor"
+   ],
+   "seen": "The Bretons' own doctor seen to the waist across the breakfast table, in the seat that was kept for M. de Kergoat, squeezed between two others of whom a blue sleeve is seen at each edge. A big man with curling dark red hair and a red beard, his lids heavy and tired. A grey wool jacket over a brown waistcoat and an open shirt. His arms are folded on the table before him, and he looks down to the left and not at the captain: he has no command of these men, and says only what they have asked him to say. On the table the chart, three pewter mugs and a pewter coffee pot; behind him the cream-painted boards of the cabin and the recess of the black stove.",
+   "size": "2048x1152"
+  },
   "breakfast-lisle-eager": {
    "title": "Mr Lisle wants to go",
    "place": "breakfast",
@@ -668,7 +677,7 @@
    "who": [
     "royalists"
    ],
-   "seen": "What Mr Lisle saw from the bow of the cutter when he had landed the four, low over the water: up the wet sand the black wall of a wood, and at the foot of it a man who stands aside with a lantern held low. Its light comes down the sand to us in a long broken line. Four people have their backs to us and go up into the wood by it: an old man with a stick, a young one with a small chest on his shoulder, a slight one with a bag, and last a woman in a linen cap, who has turned her head. On both sides of them a great many men have stood back to let them through, and no two stand alike: one has his hat off; one has an arm round another who cannot stand alone; one leans on a cut branch; one draws a boy back by the sleeve; two have one blanket between them; one is on his knees by a man who lies. Behind them the light gives out, and there are more between the trees, of whom one sees only the legs. Near us, dark, one man stands in the water to his ribs beside the boat's stem and holds her with both hands, and he has turned his face back to the wood.",
+   "seen": "What Mr Lisle saw from the bow of the cutter when he had landed the four, low over the water: up the wet sand the black wall of a wood, and at the foot of it a man who stands aside with a lantern held low. Its light comes down the sand to us in a long broken line. Four people have their backs to us and go up into the wood by it: an old man with a stick, a young one who carries a small chest before him against his breast, a slight one with a bag, and last a woman in a linen cap, who has turned her head. On both sides of them a great many men have stood back to let them through, and no two stand alike: one has his hat off; one has an arm round another who cannot stand alone; one leans on a cut branch; one draws a boy back by the sleeve; two have one blanket between them; one is on his knees by a man who lies. Behind them the light gives out, and there are more between the trees, of whom one sees only the legs. Near us, dark, one man stands in the water to his ribs beside the boat's stem and holds her with both hands, and he has turned his face back to the wood.",
    "size": "3840x2160"
   },
   "kergoat-down": {
@@ -773,6 +782,13 @@
    "title": "The prize follows us",
    "place": "ushant",
    "who": [],
+   "seen": "By daylight, in our wake: the Hermine under her two topsails, a jib and the sail on her gaff, all her masts standing and her upper sails furled on their yards, with a red ensign flying over the French colours. There are holes in the topsails, a long tear in one and a new patch in the other. Amidships her side is beaten in under the rail, and the water from her pumps runs down it. A few of our own people are about her deck, and one is on his way aloft.",
+   "size": "3840x2160"
+  },
+  "m3-prize-mast": {
+   "title": "The prize follows us, a mast the less",
+   "place": "ushant",
+   "who": [],
    "seen": "By daylight, in our wake: the Hermine under her two topsails, a jib and the sail on her gaff, with a red ensign flying over the French colours. There are holes in the topsails, and a long tear in one. Her fore topgallant mast is gone, and a loose rope streams from the head of the topmast. Amidships her side is beaten in under the rail, and the water from her pumps runs down it. A few of our own people are about her deck, and one is on his way aloft.",
    "size": "3840x2160"
   },
@@ -810,18 +826,32 @@
    ],
    "seen": "Late at night in a high panelled room at the Admiralty, by two candles. Lord Spencer sits at a big mahogany desk and is writing a letter. He has stopped in the middle of a line: the pen in his right hand stays over the paper, and he reads again in the captain's own letter, a sheet that has been folded small and has been wet, which lies beside it and which he keeps flat with his left hand. Round him are heaps of papers, tied and untied, a packet with its seal broken, a pewter inkstand. Behind him is old green-grey panelling with a dark sea piece in a worn gilt frame, and at the right a tall press of books that goes up into the dark.",
    "size": "2048x1152"
-  }
- },
- "planned": {
+  },
   "m3-dock": {
    "title": "Sir Edmund rings for his secretary",
    "place": "dock",
    "who": [
     "carrow"
    ],
-   "seen": "At half past five on a December evening, in Sir Edmund Carrow's working room at Plymouth Dock. The admiral is on his feet behind his desk, his chair pushed back from it. He holds the account of the fleet in his right hand, tilted to the two candles on the desk, and goes on reading it while with his left he rings a small brass hand bell for his secretary. His eyes do not leave the paper. Behind him is a broad sash window, nearly dark: a thin dull orange line is all that is left of the day, low over the hills across the water, with the masts of a hulk or two against it, and the roofs of the Dock with a light in one of them. At the right, in the dark, stands a tall press of old books. On the desk are papers, an inkstand with its pen, and two books.",
+   "seen": "At half past five on a December evening, in Sir Edmund Carrow's working room at Plymouth Dock. The admiral is on his feet behind his desk, his chair pushed back from it. He has read the account of the fleet, and it lies open on the desk before him between two candles. With his left hand he rings a small brass hand bell for his secretary, his right behind his back, and he looks toward the door. Behind him is a broad sash window, nearly dark: a thin dull orange line is all that is left of the day, low over the hills across the water, with the masts of a hulk or two against it, and the roofs of the Dock with a light in one of them. At the right, in the dark, stands a tall press of old books. On the desk are papers, an inkstand with its pen, and two books.",
    "size": "2048x1152"
   },
+  "m3-frigate-far": {
+   "title": "A sail",
+   "place": "ushant",
+   "who": [],
+   "seen": "Through a spyglass, by early light: the round of the glass stands a little to the left in the dark of its tube, with a faint warm rim and a few specks of dust upon the lens. In it are a grey sea with the wind on it, and a low cloudy sky, pink and orange over the horizon. On the line between them is one small dark notch, which is the upper sails of a ship, and it cannot be said what she is.",
+   "size": "3840x2160"
+  },
+  "m3-frigate": {
+   "title": "She has risen",
+   "place": "ushant",
+   "who": [],
+   "seen": "Through a spyglass, by early light: the round of the glass stands a little to the left in the dark of its tube, with a faint warm rim and a few specks of dust upon the lens. In it are a grey sea with the wind on it, and a low cloudy sky, pink and orange over the horizon. On the line between them stands a ship, small and grey: three masts with square sails on all of them, and a sail before them, and her hull still below the horizon.",
+   "size": "3840x2160"
+  }
+ },
+ "planned": {
   "gorey-captain": {
    "title": "Captain d'Auvergne among them",
    "place": "gorey",

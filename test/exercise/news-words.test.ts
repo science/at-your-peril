@@ -97,6 +97,12 @@ describe("the paintings over the pages (judged by the user, 2027-01-01)", () => 
     for (const left of [42.5, 47, 53, 55]) expect(away("mail", left), String(left)).toBeUndefined();
     expect(away("aristocrat", 35)).toBeUndefined(); expect(away("hermine", 35)).toBeUndefined();
   });
+  it("Sir Edmund is seen ringing for his secretary where he rings for him, with the sky as it is painted: at dusk, or as it begins to be light", () => {
+    const of = (t: number, sent: News["sent"] = []) => inPort(at(t, { at: { kind: "port", port: "plymouth" }, sent }), "plymouth").shows;
+    for (const t of [41, 41.5, 55.2, 65]) expect(of(t), String(t)).toBe("m3-dock");
+    for (const t of [39, 42.5, 47, 53, 56.5, 60]) expect(of(t), String(t)).toBeUndefined();
+    expect(of(41.5, [{ vessel: "mail", bearer: "lisle", letter, port: "plymouth", left: 20, arrives: 38 }])).toBeUndefined();
+  });
   it("Lord Spencer is seen writing where the letter is his own, and not where his secretary writes it", () => {
     const of = (t: number) => whatCameOfIt(at(t, { at: { kind: "port", port: "portsmouth" }, came: [{ t, at: { kind: "port", port: "portsmouth" } }], own: { port: "portsmouth", left: 11, arrives: t, letter } }));
     const seen = [55, 90, 110, 120].flatMap(of); expect(seen.some((p) => /SPENCER/.test(p.title))).toBe(true); expect(seen.some((p) => /SECRETARY/.test(p.title))).toBe(true);

@@ -45,6 +45,7 @@ import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import type { Reading } from "../../../src/present/reading.ts";
 import type { LandSheet } from "../../../src/present/land.ts";
+import { Glimpse } from "./glimpse.ts";
 import { LandView } from "./land3d.ts";
 import { ground } from "./fine/ground.ts";
 import { meshGround } from "./woods.ts";
@@ -441,6 +442,7 @@ function follow(to: string, read?: Reading): void {
 }
 
 function send(line: string): void {
+  glimpse.putAway();
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "command", line }));
 }
 
@@ -464,6 +466,8 @@ let aboardHint = "", heardBefore: boolean | null = null;
 
 /** Whatever is to be read and is not said aboard, on paper over the deck (paper.ts; all-on-the-page.md, P2). */
 const sheet = new Sheet($("paper"), { send, closed: () => $<HTMLInputElement>("cmd-input").focus() });
+/** What he sees through the glass when he is told of it, painted (glimpse.ts). */
+const glimpse = new Glimpse($("glimpse"));
 /** The book beside a lesson or a trial (book.ts). */
 const book = new Book($("book"), { take: (tool) => chartPage.setTool(tool as Parameters<typeof chartPage.setTool>[0]), back: () => $<HTMLInputElement>("cmd-input").focus(), send: (line) => { send(line); $<HTMLInputElement>("cmd-input").focus(); }, fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); }, look: (id) => {
   const f = feed.latest(), t = f?.things.find((x) => x.id === id);
@@ -1936,6 +1940,7 @@ function wireInput(): void {
     sound.start();
     const typing = document.activeElement === input && input.value.length > 0;
     if (sheet.key(e, typing)) return;
+    if (e.key === "Escape" && glimpse.putAway()) { e.preventDefault(); return; }
     // The book is in a lesson or a trial, and the pilot's marks in his channel: never both. Alt+B can be reached by the left hand with the right upon the mouse (the user, 2026-12-31).
     if (e.altKey && e.code === "KeyB") { e.preventDefault(); if (book.shown) book.turn(); else measureBearing(); return; }
     if (e.altKey && e.code === "KeyR") { e.preventDefault(); readOrders(); return; }
@@ -2368,7 +2373,7 @@ function showStation(c: PovFrame["captain"] | undefined): void {
     : c!.to === "below" ? "Going below…" : "Going on deck…";
 }
 const push = feed.push.bind(feed);
-feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; sheet.clock(paused); push(frame, rate, paused); if (!briefed) openAtChart(); };
+feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; sheet.clock(paused); glimpse.frame(frame.painting, paused); push(frame, rate, paused); if (!briefed) openAtChart(); };
 
 /** For the browser test (test/deck/e2e.test.ts). */
 (window as unknown as { __deck: object }).__deck = {

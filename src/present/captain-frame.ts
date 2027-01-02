@@ -23,6 +23,7 @@
  * nor has seen leaves the frame the same, byte for byte (test/present/captain-frame.test.ts).
  */
 // The world first: its modules load in the order the game itself loads them (signals before the officers who read them).
+import { seenInTheGlass } from "./picket-words.ts";
 import { ropeOf } from "../orders/berths.ts";
 import * as Maths from "../core/maths.ts";
 import { soundingLines } from "./soundings.ts";
@@ -179,6 +180,8 @@ export interface PovFrame {
   night?: NightSeen;
   /** Her anchors in use as the captain knows them: the slate's lines, and the cables and buoys the deck draws (A11). */
   anchors?: AnchorsSeen;
+  /** A painting of what he sees at this moment, for the page to show while the clock stands still, by its name among the stills (picket-words.ts). */
+  painting?: string;
   /** With an enemy fast alongside or coming at us to board: the people on both decks, as he sees them (deck-seen.ts, B9). In those levels alone. */
   fight?: DeckSeen;
   /** With `--boarding`: the ropes between us and a ship close aboard, as he sees them (ropes-seen.ts, B9). Absent when there are none. */
@@ -359,6 +362,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     ...(world.channel ? { landmarks: landmarksSeen(world)!, ...darkShapes(world) } : world.look ? { landmarks: landmarksSeen(world)!, harbour: world.look.name } : {}),
     ...(world.coast && soundingLines(world).length ? { soundings: soundingLines(world) } : {}),
     anchors: anchorsSeen(world, me),
+    ...(world.picket && seenInTheGlass(world).shows ? { painting: seenInTheGlass(world).shows! } : {}),
     ...((world.nightFleet || world.patrol || world.cliff) && me === ours(world) ? { night: nightSeen(world)! } : {}),
     ...fightOf(world, me),
     ...ropesOf(world, me),

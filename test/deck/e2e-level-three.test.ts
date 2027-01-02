@@ -26,7 +26,12 @@ describe.skipIf(!RUN)("level 3, whole, from the page alone", () => {
     await g.page.evaluate(() => { (window as unknown as { __seldom?: boolean }).__seldom = true; });
     await g.page.click('#log-tabs button[data-filter="alerts"]');
     let all = "", last = "";
-    const over = async () => /day is over/i.test((await g.offered()).title), say = async (x: string) => { const r = (await g.type(x)).join(" "); all += ` ${r}`; log(`> ${x}\n   ${r}`); return r; };
+    // Told of the frigate, he sees her: the painting is up while the clock stands still, and his next order puts it away.
+    const seen: string[] = [], told = async (r: string) => {
+      const glass = /can't swear to it/.test(r) ? "m3-frigate-far" : /That sail has risen[^.]*(?:five|six|seven) miles/.test(r) ? "m3-frigate" : null;
+      if (glass) { await g.page.waitForSelector(`#glimpse:not([hidden]) img[src*="/${glass}.webp"]`, { timeout: 60_000 }); seen.push(glass); await g.shot(glass); await g.page.setViewportSize({ width: 1920, height: 1080 }); await g.shot(`${glass}-wide`); await g.page.setViewportSize({ width: 1280, height: 720 }); } else expect(await g.page.evaluate(() => !(document.querySelector("#glimpse") as HTMLElement).hidden)).toBe(false);
+    };
+    const over = async () => /day is over/i.test((await g.offered()).title), say = async (x: string) => { const r = (await g.type(x)).join(" "); all += ` ${r}`; log(`> ${x}\n   ${r}`); await told(r); return r; };
     for (let i = 0; i < 12 && !/Now why should she do that/.test(all); i++) await say("next");
     for (const x of OPENS) await say(x);
     const when = [...WHEN];
@@ -36,6 +41,8 @@ describe.skipIf(!RUN)("level 3, whole, from the page alone", () => {
       if (k >= 0) for (const x of when.splice(k, 1)[0]!.slice(1) as string[]) if (!(await over())) await say(x);
     }
     expect(await over()).toBe(true);
+    // The game is a live one, and in some mornings the day is over before she has risen, or she is nearer then than she is painted.
+    expect(seen[0]).toBe("m3-frigate-far");
     await g.page.evaluate(() => { (window as unknown as { __seldom?: boolean }).__seldom = false; });
     expect(all).toMatch(/Deck there! Another sail, to the southward/); expect(all).toMatch(/I can count seven/);
     const end = await g.offered(); log(`${end.title}\n${end.words}`); await g.shot("the-day-is-over"); expect(end.on).toBe("Go on"); expect(end.words).toMatch(/seven ships of the line that Mr Hext counted/);

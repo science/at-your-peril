@@ -10,6 +10,7 @@ import { numberWords } from "../core/words.ts";
 import { between, portOf } from "../exercise/news-road.ts";
 import { knownOf } from "../orders/known.ts";
 import { frigateInSight, prizeStage } from "../orders/picket-aims.ts";
+import { friendName } from "../orders/picket-friend.ts";
 import { minutesOff, prizeCourse } from "../orders/picket-watch.ts";
 import { ours, type World } from "../orders/world.ts";
 import { picketAdvice, picketWords } from "./picket-words.ts";
@@ -26,7 +27,7 @@ export function prizeAnswer(world: World): string | null {
     case "boat": return `There's a boat going to her, sir. We've only to lie by till our people are in her. (next)`;
     case "make-sail": return `${cap(her)} will follow us, sir, and we've no way on. (steer ${course}; make all sail)`;
     case "going": {
-      const f = frigateInSight(world);
+      const f = friendName(world) ? frigateInSight(world) : null;
       // How far off, and when she would be up, as the master has it; and nothing advised upon it.
       if (f) return `${picketWords({ what: "friend-up", rel: relativeBearing(me.ship, f.ship), nm: rangeTo(me.ship, f.ship) / NAUTICAL_MILE, mins: minutesOff(world, f) }, world)} ${cap(her)} has her signal, and is coming with us. (next)`;
       return `${cap(her)} has her signal, sir, and is coming with us, and there's nothing in sight after us. I'd hold on till we're sure of it. (next)`;
@@ -41,5 +42,5 @@ export function homeAnswer(world: World): string {
   if (stage) return `${far} when we're clear of this. ${prizeAnswer(world)!.replace(/, sir(?=[,:. ])/, "")}`;
   if (!knownOf(ours(world), p.her)) return `${far} when there's light enough to see what we have about us. (next)`;
   const course = compassWords(norm360(prizeCourse(world)));
-  return `${far} when we're clear of ${frigateInSight(world) ? "the two of them" : orderName(world, p.her)}. If you mean to leave her alone, ${course} is as near to it as I'd go. (steer ${course}; make all sail)`;
+  return `${far} when we're clear of ${friendName(world) && frigateInSight(world) ? "the two of them" : orderName(world, p.her)}. If you mean to leave her alone, ${course} is as near to it as I'd go. (steer ${course}; make all sail)`;
 }
