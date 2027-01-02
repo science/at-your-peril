@@ -16,6 +16,11 @@ stops here. That is right for entries added. If you changed an entry that was al
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
 
+## Small known faults (2027-01-02)
+
+- **A constant made at the top of a module from another module's** stops any program that comes into the ring of imports by another door: `interpret.ts` could not be loaded by itself. Vitest hides it, and gives `undefined`. `captain-aloft.ts` re-exports `REACH` as `GUNSHOT` now; `test/command/loads-alone.test.ts` loads the parser alone.
+- **A boat sent to the bar** with no more said is the jolly boat with her light (`guide-words.ts`, `SENT_THERE`); `boat` in the intent is the one that he named, for the answer alone.
+
 ## Plain wordings read with no key (T322, 2027-01-01)
 
 `src/command/phrases.ts`, tried last by `freeWords`. The counts, what was taught and what is left: `docs/review/plain-wordings.md`.
@@ -24,7 +29,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **`WHAT` keeps "her", "them" and the colours out of the grammar's turns:** "get the colours brought in" would be a surrender.
 - **A line that Jev's tests use must be one the lexicon leaves.** Teaching the lexicon may turn `jev.test.ts` or `taught-plain.test.ts` red for that reason alone: give the test another line.
 - **The answer to a line not understood** names the page of help for the one thing it speaks of (`topicSpokenOf`, `src/cli/help.ts`).
-- **Found and not mended:** "slip the cable and put a buoy on it" is read as two orders, the slipping and then the buoy.
+- **The cable slipped and buoyed is one order,** whichever is named first (`slip-words.ts`, 2027-01-02): the line is put right before it is parted at "then" and "and".
 
 ## The council held on the chart, and the rose (T321, 2027-01-01)
 

@@ -215,7 +215,6 @@ export const PHRASES: readonly Turn[] = [
   [new RegExp(`^(?:get|pass|send|run|throw)(?: a)? (?:line|hawser|tow|tow rope|towline|rope) (?:across |over )?to (.+?)(?:,? (?:and|we will|we'll) tow (?:her|it))?$`), "pass a hawser to $1"],
   [/^(?:let off|fire|give)(?: her| them)? a gun (?:on|to|from) (lee|weather)(?: side)?$/, "fire a gun to $1ward"],
   [/^(?:get|put|pass|haul) a sail (?:under|over|on) (?:her|it|leak|hole)(?: and)? (?:fother|stop) (?:that )?leak$/, "fother the leak"],
-  [/^slip cable and (?:leave|put) a buoy on it$/, "slip and buoy the cable"],
   // Repairs, the pumps and the sweeps.
   [/^(?:(?:put|set|send|let (?:our )?sailmaker have|give (?:our )?sailmaker) )?(\d+) (?:men|hands)(?: (?:to|to help|to help with|for|on|mend|mending|patch|patching|repair|repairing))+ (?:our )?(?:sails|canvas)$/, "repair the sails with $1 men"],
   [/^(fother|fish|mend|repair|plug|splice)(?: that)? (.+?) using (?:our )?(gun crews|idlers|sail trimmers|marines)$/, (_m: string, work: string, what: string, who: string) => `${work} the ${what} with ${who === "gun crews" ? "men from the guns" : `the ${who}`}`],

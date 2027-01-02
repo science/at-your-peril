@@ -70,3 +70,17 @@ it("with too much way on her for a boat to be lowered, he says what she must com
 it("the cutter asked for, it is the jolly boat that goes, and he says so", () => {
   const s = going(); expect(say(s, "send the cutter ahead to sound the channel")).toMatch(/jolly boat will do it better.*jolly boat, aye aye/s); expect(s.clock.world.channel!.guide).toMatchObject({ want: "lead" });
 });
+
+describe("a boat sent to the bar, and no more said", () => {
+  it.each<[string, object]>([
+    ["send the cutter to the bar", { boat: "cutter" }], ["send the cutter down to the bar", { boat: "cutter" }], ["get the cutter out to the bar", { boat: "cutter" }],
+    ["send the launch to the bar", { boat: "launch" }], ["send the launch to the bar with a light", { boat: "launch" }],
+    ["send a boat to the bar", {}], ["launch a boat and send it to the bar", {}], ["send the jolly boat to the bar", {}], ["send the jolly boat ahead to the bar", {}],
+  ])("%s", (line, more) => { for (const w of [plain().s.clock.world, left().s.clock.world]) expect(read(w, line)).toEqual({ kind: "guide", want: "lie", ...more }); });
+  it("the launch to sound ahead", () => expect(read(plain().s.clock.world, "send the launch ahead to sound")).toEqual({ kind: "guide", want: "lead", boat: "launch" }));
+  it.each(["take her to the bar", "how far is the boat to the bar?", "send the cutter to the bar and then to the beach", "don't send the cutter to the bar", "the cutter has been to the bar", "send the launch for the soldiers"])(
+    "not %s", (line) => { for (const w of [plain().s.clock.world, left().s.clock.world]) expect(read(w, line)).not.toMatchObject({ kind: "guide" }); });
+  it("the launch asked for, the jolly boat goes, and why", () => {
+    const s = going(); expect(say(s, "send the launch to the bar")).toMatch(/jolly boat will do it better.*jolly boat, aye aye/s); expect(s.clock.world.channel!.guide).toMatchObject({ want: "lie" });
+  });
+});

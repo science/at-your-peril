@@ -8160,6 +8160,62 @@
       "model": []
     },
     {
+      "id": "guide-lie-cutter",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the cutter to the bar",
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        }
+      ],
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guide",
+          "want": "lie",
+          "boat": "cutter"
+        }
+      },
+      "lexicon": [
+        "send the cutter to the bar",
+        "send the cutter down to the bar with a light"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "guide-lie-launch",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the launch to the bar",
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        }
+      ],
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guide",
+          "want": "lie",
+          "boat": "launch"
+        }
+      },
+      "lexicon": [
+        "send the launch to the bar",
+        "send the launch down to the bar with a light"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "guide-lead",
       "section": "deck",
       "status": "active",
@@ -13103,7 +13159,10 @@
         "slip and buoy it",
         "slip and buoy the cable",
         "slip our cable",
-        "slip the cable and buoy it"
+        "slip the cable and buoy it",
+        "slip the cable and put a buoy on it",
+        "slip the cable with a buoy on it",
+        "buoy the cable and slip"
       ],
       "jev": [
         "slip the cable and leave a buoy on it",

@@ -6,7 +6,7 @@
  */
 import * as Maths from "../core/maths.ts";
 import { canServe } from "./battery.ts";
-import { REACH } from "./battery-commander.ts";
+import { REACH as GUNSHOT } from "./battery-commander.ts";
 import { climbSeconds, goTo, stationOf } from "./cabin.ts";
 import { knownOf, nameOf } from "./known.ts";
 import { atQuarters, enemiesInSight } from "./quarters.ts";
@@ -19,7 +19,7 @@ export { climbSeconds };
 export type Kept = { why: "quarters" } | { why: "gunshot"; id: string; name: string };
 
 /** As far as shot is thrown at all, from a ship as from a battery (m): three times what she is fired at with any aim, for he wants minutes to come down. */
-export const GUNSHOT = REACH;
+export { GUNSHOT };
 
 /** What keeps him on deck now; null when nothing does. Only a ship made out an enemy counts: to see what a strange sail is, is what he goes up for. */
 export function keptOnDeck(world: World): Kept | null {

@@ -191,7 +191,7 @@ first lieutenant asks about the buoy once she is brought up.
   she is being brought to: `drop anchor and buoy the cable`. Ordered before that, it is kept: "we'll buoy it when we let
   go." If she drives with all her cable out, no other anchor
   ready, and the cable buoyed, the master offers to slip.
-- `slip the cable` (or `slip and buoy it`): a buoy on the cable's end, and she is free in a minute.
+- `slip the cable` (or `slip and buoy it`, or `buoy it and slip`: the buoy goes on first, whichever you name first): a buoy on the cable's end, and she is free in a minute.
   The anchor stays where it lay. `recover the anchor` sends a boat to the buoy when she is within two
   cables of it with no way on her, and the anchor is weighed.
 - With two anchors down and neither named, slipping or cutting is of both, for either would hold her.

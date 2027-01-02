@@ -23,6 +23,9 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**A boat sent to the bar, and the cable buoyed and slipped (2027-01-02), read by the lexicon: no new verb.** "Send the cutter to the bar" is `guide` (`want: "lie"`, `boat: "cutter"` or `"launch"`), and "buoy the cable and slip" is `slip` alone (groups `guide-lie-cutter`, `guide-lie-launch`, `anchor-slip`).
+Jev: to `send_guide_boat`'s words add "any boat sent to the bar of the channel, with a light or to sound"; and to `slip_cable`'s, "a buoy put on the cable first or last is the same order". To try: "one of the boats had better be at the bar", "get a buoy on that cable and let it go".
+
 **The captain goes aloft (T312, 2027-01-01), read by the lexicon.** Intent `{ kind: "go-aloft"; down?: true }`: the captain himself to the crosstrees, or down from them; `glass-aloft` stays the officer's errand. In every level.
 Read by `readGoAloft` in `src/command/deck-lexicon.ts` (groups `go-aloft`, `go-aloft-down`), and "crow's nest" by the landsman's row in `landsman.ts`. Jev: one verb `go_aloft`: "The captain himself climbs to the masthead to look, or comes down from it: 'I'll go aloft', 'I want to see it from up there for myself', 'I'm coming down'", up or down read from the words. And to `glass_aloft`, "not the captain himself".
 To try: "I've a mind to see that harbour from the top of the mast", "give me your glass, I'm going up", "that will do, I'm on my way down".

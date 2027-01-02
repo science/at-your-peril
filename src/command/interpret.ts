@@ -23,6 +23,7 @@ import { freeWords } from "./free-words.ts";
 import { normalise as plainWords } from "./normalise.ts";
 import { boatsEach } from "./plain-service.ts";
 import { guideWhole } from "./guide-words.ts";
+import { slipWithBuoy } from "./slip-words.ts";
 import { meetApart } from "./meet-outside.ts";
 import { tagsRead } from "./tags.ts";
 import { kindRead, pickRead } from "./kinds.ts";
@@ -232,7 +233,7 @@ function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretatio
   // "The lugger or the brig first?" asks of the two escorts, and not which lugger is meant (T171).
   const kind = readFirstQuestion(n.text) ? { text: n.text } : kindRead(pickRead(n.text, ctx), ctx);
   if ("ask" in kind) return { text: n.text, clauses: [n.text], reply: { kind: "clarify", question: kind.ask, complete: kind.complete, ways: kind.ways }, unresolved: false, tier: "lexicon" };
-  const text = kind.text;
+  const text = slipWithBuoy(kind.text);
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
   const whole = wholeSignalToVessel(text, ctx) ? [text] : guideWhole(text, ctx) ?? meetApart(text, ctx) ?? onceAfloat(text, ctx) ?? aloneIn(text, ctx), parts = whole ?? splitClauses(text);
   const each = parts.map((c) => anchorOff(c, ctx) ?? boatsEach(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]), clauses = each.flat();

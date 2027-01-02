@@ -71,6 +71,27 @@ describe("an order turned about", () => {
   });
 });
 
+describe("the cable slipped with a buoy on it", () => {
+  const slip = { kind: "anchor", what: "slip" }, buoy = { kind: "anchor", what: "buoy" };
+  // One piece of work, whichever he names first: the buoy is bent on before the cable goes.
+  it.each([
+    "slip the cable and put a buoy on it", "slip the cable and leave a buoy on it", "slip the cable with a buoy on it", "slip the cable, but buoy it first", "slip the cable and put a buoy on the end", "slip and leave a buoy", "slip with a buoy", "slip the cable and buoy the anchor",
+    "slip it and buoy the end", "buoy the cable and slip", "buoy the cable and slip it", "buoy and slip the cable", "buoy it and slip", "buoy the anchor and slip the cable", "put a buoy on the cable and slip it", "put a buoy on the cable, then slip", "slip the cable then buoy it",
+  ])("%s", (line) => expect(read(line)).toEqual(slip));
+  it("of the anchor named", () => {
+    expect(read("slip the small bower and put a buoy on it")).toEqual({ ...slip, anchor: "small-bower" });
+    expect(read("buoy the best bower and slip it")).toEqual({ ...slip, anchor: "best-bower" });
+  });
+  it("what comes after it is an order of its own", () => {
+    expect(read("buoy the cable and slip, then steer north")).toEqual([slip, to(0)]);
+    expect(read("buoy the cable then steer north")).toEqual([buoy, to(0)]);
+  });
+  // A cut cable leaves the anchor its own buoy: none is kept for the next anchor.
+  it("cut, and buoyed", () => expect(read("cut the cable and buoy it")).toEqual({ kind: "anchor", what: "cut" }));
+  it.each(["buoy the cable", "buoy the cable, ready to slip", "put a buoy on the cable so we can slip it"])("only to be ready: %s", (line) => expect(read(line)).toEqual(buoy));
+  it("two anchors named are two orders", () => expect(read("slip the best bower's cable and buoy the small bower")).toEqual([{ ...slip, anchor: "best-bower" }, { ...buoy, anchor: "small-bower" }]));
+});
+
 describe("a line that is not to be made out is left", () => {
   it.each([
     "don't get the royals furled", "I want the topsails set, but not the courses", "get the royals furled or reefed", "get the royals furled if it blows", // a "not", an "or", an "if"

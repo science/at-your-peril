@@ -22,7 +22,7 @@ In `src/command/phrases.ts`, tried last of all, when everything else has failed:
 - **A course and the sail for it:** "make towards the brig under topsails".
 - **Other verbs for the same order,** some two hundred rows: "put her on 330", "give me more sail", "are we hit?".
 
-One old misreading was found and mended: "run two miles north and heave to" was two miles on the old course, and then north.
+Two old misreadings were found and mended: "run two miles north and heave to" was two miles on the old course, and then north; and "slip the cable and put a buoy on it" was the slipping, and then a buoy kept for the next anchor (`src/command/slip-words.ts`, 2027-01-02).
 
 ## The answer when he is not understood
 

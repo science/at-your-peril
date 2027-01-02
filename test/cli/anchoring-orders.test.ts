@@ -80,6 +80,14 @@ describe("the anchoring orders on deck (anchoring.md, A10)", () => {
     expect(say("recover the anchor")).toMatch(/^First lieutenant: .*minutes/);
   });
 
+  it.each(["slip the cable and put a buoy on it", "buoy the cable, then slip"])("'%s': one piece of work, and no buoy promised for the next anchor", (line) => {
+    const { w, v, say, bower } = atAnchor();
+    expect(say(line)).toMatch(/^First lieutenant: Slip the cable, aye aye, sir: a buoy on the end[^\n]*$/);
+    rideFor(w, 2);
+    expect(bower()).toMatchObject({ where: "slipped", buoy: { x: expect.any(Number) } });
+    expect(v.buoyNext).toBeUndefined();
+  });
+
   it("'cut the cable': at once", () => {
     const { say, bower } = atAnchor();
     say("cut the cable");
