@@ -19,8 +19,8 @@
  *   degrees); canister, half-pound balls (two to every pound of shot) at 0.59 (0.4). Grape and canister
  *   spread in a cone: about 1 and 3 degrees (ESTIMATES).
  * - **The graze.** A ball meeting the water at less than about 6 degrees ricochets, rising at a third
- *   of its fall and keeping six tenths of its way (ESTIMATES); gunners counted on it. Steeper, or slower
- *   than 60 m/s, or a spreading charge of small balls, it sinks.
+ *   of its fall (ESTIMATE); gunners counted on it. It keeps the more of its way the flatter it meets the water
+ *   (`SKIP_LOSES`). Steeper, or slower than 60 m/s, or a spreading charge of small balls, it sinks.
  *
  * Positions are metres, x east, y north, z up from the sea; velocities m/s.
  */
@@ -134,6 +134,15 @@ export function advance(f: Flight, dt: number): { from: P3; to: P3 } {
   return { from, to: { x: f.x, y: f.y, z: f.z } };
 }
 
+/**
+ * The share of its way a ball loses in a skip for each degree it meets the water at: 7% at one degree, a fifth at three, four tenths at six. At 1,200 yards a 32-pounder's ball that had skipped once went
+ * 28 inches into very good wood, where balls flown straight went 22 to 48 (HMS Excellent, 1838), and pointed down five degrees from 36 yards balls skipped and entered the Leviathan's side, and at seven only
+ * lodged (Douglas, 1855, arts. 139, 161, 162). The sources give no rate: the line is drawn through these (docs/review/shot-through-the-side.md). ESTIMATE.
+ */
+const SKIP_LOSES = 0.07;
+/** Rising less than this clear of the water (m), a ball has skipped its last. (Keeping six tenths of its way it was spent before it came to this.) */
+const RISES = 0.01;
+
 /** If the piece just flown met the water, it grazes and ricochets, or sinks. */
 export function meetWater(f: Flight, seg: { from: P3; to: P3 }): Landing | null {
   if (seg.to.z > 0 || f.vz >= 0) return null;
@@ -144,11 +153,12 @@ export function meetWater(f: Flight, seg: { from: P3; to: P3 }): Landing | null 
   const angle = Maths.atan2(-f.vz, horizontal) / RAD;
   f.x = x;
   f.y = y;
-  if (angle < 6 && speed > 60 && f.pellets <= 2) {
+  if (angle < 6 && speed > 60 && f.pellets <= 2 && (f.vz / 3) ** 2 > 2 * G * RISES) {
     f.z = 0;
     f.vz = -f.vz / 3;
-    f.vx *= 0.6;
-    f.vy *= 0.6;
+    const keeps = 1 - SKIP_LOSES * angle;
+    f.vx *= keeps;
+    f.vy *= keeps;
     f.grazes++;
     return { kind: "graze", x, y, angle };
   }

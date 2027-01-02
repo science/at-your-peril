@@ -66,6 +66,29 @@ describe("the shot in flight", () => {
     expect(steep[0]!.kind).toBe("sink");
   });
 
+  it("a ball keeps the more of its way in a skip the flatter it meets the water (HMS Excellent, 1838, and the Leviathan's side: Douglas, 1855, arts. 139, 161, 162)", () => {
+    const kept = (angle: number, speed = 300) => {
+      const f = launch(k("long-18"), "round", { x: 0, y: 0, z: 0 }, 90, 0), a = (angle * Math.PI) / 180;
+      Object.assign(f, { vx: speed * Math.cos(a), vy: 0, vz: -speed * Math.sin(a) });
+      const l = meetWater(f, { from: { x: 0, y: 0, z: 0 }, to: { x: 5, y: 0, z: -0.1 } })!;
+      return { kind: l.kind, share: f.vx / (speed * Math.cos(a)) };
+    };
+    expect(kept(1)).toMatchObject({ kind: "graze", share: expect.closeTo(0.93, 2) });
+    expect(kept(3).share).toBeCloseTo(0.79, 2);
+    expect(kept(5.9).share).toBeCloseTo(0.59, 2); // near the steepest it skips at, as it always was
+    expect(kept(1, 150).share).toBeCloseTo(kept(1, 300).share, 6);
+    expect(kept(6.5).kind).toBe("sink");
+  });
+  it("a ball that no longer rises clear of the water has skipped its last: it does not lie skipping in one place for seconds together", () => {
+    for (const e of [0, 0.5, 1]) {
+      const f = launch(k("long-18"), "round", { x: 0, y: 0, z: H }, 90, e), at: number[] = [];
+      for (let i = 0; i < 2000 && f.alive; i++) { const l = meetWater(f, advance(f, 0.02)); if (l) at.push(l.x); }
+      expect(f.alive).toBe(false);
+      expect(at.length).toBeGreaterThan(2); expect(at.length).toBeLessThan(8);
+      for (let i = 1; i < at.length; i++) expect(at[i]! - at[i - 1]!).toBeGreaterThan(1);
+    }
+  });
+
   it("carries the ship's own motion with the shot", () => {
     const still = launch(k("long-18"), "round", { x: 0, y: 0, z: H }, 90, 0);
     const moving = launch(k("long-18"), "round", { x: 0, y: 0, z: H }, 90, 0, { east: 0, north: 4 });
