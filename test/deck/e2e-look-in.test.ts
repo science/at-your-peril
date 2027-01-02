@@ -33,7 +33,7 @@ describe.skipIf(!RUN)("a look into Bréhat from the masthead, on the page", () =
   }, id);
 
   beforeAll(async () => {
-    s = createSession(lookInLevel("brehat", 1, { day: 3, t: 7200, wind: { from: 250, kn: 10 }, contents: { guns: true, soldiers: 1, lying: "privateer" } }), { scenario: "look-in", seed: 1, autoPause: false });
+    s = createSession(lookInLevel("brehat", 1, { day: 3, t: 25_200, wind: { from: 250, kn: 10 }, contents: { guns: true, soldiers: 1, lying: "privateer" } }), { scenario: "look-in", seed: 1, autoPause: false });
     s.clock.paused = true;
     server = await startVizServer(s, { port: 0, deckDir: PAGE, liveHz: 20 }); browser = await deckBrowser(); page = await deckPage(browser, errors);
     await page.goto(`${server.url}deck/${VIEW}`);

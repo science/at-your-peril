@@ -8,7 +8,7 @@
 import * as Maths from "../core/maths.ts";
 import { bearingTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
-import { hiddenHeight } from "../core/horizon.ts";
+import { curvatureDrop, hiddenHeight } from "../core/horizon.ts";
 import type { Pt } from "../core/shapes.ts";
 import { depthAt } from "../coast/coast.ts";
 import { giveAlarm } from "./alarm.ts";
@@ -31,6 +31,8 @@ export interface LookThing extends Pt {
   name: string;
   /** What he sees of it through the glass, a sentence or two. */
   told: string;
+  /** What the glass gives of a vessel whose hull the land hides: her masts, and how she may be rigged. */
+  rig?: string;
   /** Its height above its foot (m); a vessel's, above her waterline. */
   tall: number;
   /** A vessel's class, and how she lies (deg true); which way guns or soldiers face. */
@@ -50,6 +52,10 @@ export interface HarbourLook {
   alarmAt?: number;
   /** Made out with the glass, by id, in the order that he found them; and those that have shown to him at the masthead. */
   found: string[];
+  /** Vessels of which the glass gave him the masts over the land, and no hull. */
+  rigs?: string[];
+  /** When each hull was last open to him, so that the lookout says it once each time that one opens, and not for a rock that she goes by. */
+  open?: Record<string, number>;
   glimpsed: string[];
   bearings: Record<string, { t: number; bearing: number }>;
   /** How long he has been at the masthead (s), and when he was back on deck after it. */
@@ -60,8 +66,14 @@ export interface HarbourLook {
   lost?: true;
 }
 
-/** So much of a vessel must show for her to be made out (m above her waterline). */
-const HULL = 3;
+/**
+ * A vessel is made out when her hull shows from so far above her waterline (m): all but the foot of it. Over the land less of her than that is masts, and a strip of bulwark that tells nobody what ports she has; and what
+ * cannot be seen is said to be unseen (2027-01-01).
+ */
+const HULL = 1;
+
+/** A low island's crest is narrow: the line to a hull is looked along this closely (m). */
+const CREST = 15;
 
 /** How a thing stands to his eye: its foot and its top above the water (m), how plain it is through the air (0 to 1), and whether enough of it shows to be made out. */
 export interface ThingSeen { thing: LookThing; foot: number; top: number; air: number; plain: boolean }
@@ -73,8 +85,9 @@ export function thingSeen(world: World, t: LookThing): ThingSeen | null {
   const s = seeing(world, me, post, { id: t.id, x: t.x, y: t.y, height: Math.max(SMALL, top) });
   if (s.clarity <= 0 || (top < SMALL && landShuts(world, eye, { x: t.x, y: t.y, height: top }))) return null;
   if (t.kind !== "vessel") return { thing: t, foot, top, air: s.air, plain: true };
-  const hull = { x: t.x, y: t.y, height: foot + HULL };
-  return { thing: t, foot, top, air: s.air, plain: hiddenHeight(Maths.hypot(t.x - eye.x, t.y - eye.y), eye.eye) < hull.height && !landShuts(world, eye, hull) };
+  // `landShuts` takes the sea for flat. Three miles off she is a metre and a half below that, and land half way to her hides half as much more of her.
+  const d = Maths.hypot(t.x - eye.x, t.y - eye.y), hull = { x: t.x, y: t.y, height: foot + HULL };
+  return { thing: t, foot, top, air: s.air, plain: hiddenHeight(d, eye.eye) < hull.height && !landShuts(world, eye, { ...hull, height: hull.height - curvatureDrop(d) / 2 }, CREST) };
 }
 
 /** All of them that show from there now. */
@@ -90,9 +103,18 @@ export function thingNamed(world: World, said: string): LookThing | null {
 
 /** The glass held on it. `shut`: it does not show at all from here; `masts`: only her masts do. */
 export function makeOut(world: World, t: LookThing): "made-out" | "masts" | "shut" {
-  const s = thingSeen(world, t); if (!s) return "shut"; if (!s.plain) return "masts";
-  const l = world.look!; if (!l.found.includes(t.id)) l.found.push(t.id);
+  const s = thingSeen(world, t), l = world.look!; if (!s) return "shut";
+  if (!s.plain) { if (!(l.rigs ??= []).includes(t.id)) l.rigs.push(t.id); return "masts"; }
+  if (!l.found.includes(t.id)) l.found.push(t.id);
   return "made-out";
+}
+
+/** What he has of a vessel whose hull he never saw, as it is written down; null for one made out, or not seen at all. */
+export function mastsOnly(l: HarbourLook, t: LookThing): string | null {
+  if (t.kind !== "vessel" || l.found.includes(t.id)) return null;
+  if (l.rigs?.includes(t.id)) return `${t.rig} ${(t.many ?? 1) > 1 ? "Their hulls were" : "Her hull was"} not seen.`;
+  const one = /^an? /.test(t.glance) && !/masts/.test(t.glance);
+  return l.glimpsed.includes(t.id) ? `There ${one ? "was" : "were"} ${t.glance}, and nobody put a glass to ${one ? "it" : "them"}.` : null;
 }
 
 /** Its bearing by the compass, to a degree; nothing is ruled, for none of them is on the chart. */
@@ -105,8 +127,8 @@ export function lookBearing(world: World, t: LookThing): number {
 /** Which way the place lies from her head (deg, starboard positive). */
 export const placeLies = (world: World): number => { const me = ours(world).ship, ts = world.look!.things, mid = { x: ts.reduce((s, t) => s + t.x, 0) / ts.length, y: ts.reduce((s, t) => s + t.y, 0) / ts.length }; return norm180(bearingTo(me, mid) - me.heading); };
 
-/** What shows is looked over this often (s). */
-const LOOKS = 10;
+/** What shows is looked over this often (s); and a hull shut in for longer than this is worth a word when it opens again. */
+const LOOKS = 10, SHUT = 180;
 /** Each step: the post ashore sees her, and his time at the masthead is counted. */
 export function stepLook(world: World, dt: number): GameEvent[] {
   const l = world.look; if (!l || l.ended || world.forecast) return [];
@@ -116,7 +138,14 @@ export function stepLook(world: World, dt: number): GameEvent[] {
   if (l.alarmAt !== undefined && world.t >= l.alarmAt) { delete l.alarmAt; const given = giveAlarm(world, l.post); if (given) out.push(given); }
   if (postOf(world) === "masthead") {
     delete l.downAt; l.aloft += dt;
-    if (Math.floor(l.aloft / LOOKS) !== Math.floor((l.aloft - dt) / LOOKS)) for (const s of thingsSeen(world)) if (!l.glimpsed.includes(s.thing.id)) l.glimpsed.push(s.thing.id);
+    if (Math.floor(l.aloft / LOOKS) !== Math.floor((l.aloft - dt) / LOOKS)) {
+      const seen = thingsSeen(world), open = seen.filter((s) => s.plain && s.thing.kind === "vessel").map((s) => s.thing.id);
+      for (const s of seen) if (!l.glimpsed.includes(s.thing.id)) l.glimpsed.push(s.thing.id);
+      // Her masts were all that he had of her in the glass, and she is opening from behind the land.
+      const now = open.filter((id) => l.rigs?.includes(id) && !l.found.includes(id) && world.t - (l.open?.[id] ?? -Infinity) > SHUT);
+      if (now.length) out.push({ t: world.t, type: "HullOpens", significance: 2, data: { many: now.length + (l.things.find((t) => t.id === now[0])!.many ?? 1) - 1 } });
+      for (const id of open) (l.open ??= {})[id] = world.t;
+    }
   } else if (l.aloft > 0 && onDeck(world)) l.downAt ??= world.t;
   return out;
 }

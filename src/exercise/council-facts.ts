@@ -154,7 +154,7 @@ export function councilFacts(week: Week, company: Company, chart: WeekChart = we
       const name = place(harbour).name, look = week.log.filter((l) => l.choice.kind === "look" && l.choice.harbour === harbour && l.outcome === "looked").at(-1), t = week.temptations.find((x) => x.harbour === harbour && x.known !== undefined);
       if (!look) say({ id: "unseen", by: eyes, about, harbour, from: "chart", words: `Nobody has looked into ${name}.` });
       // Looked into by the captain, who did not make out what lies there (T312): it is still to be found.
-      else if (look.missed && !t) say({ id: "unseen", by: eyes, about, harbour, from: "chart", words: `Nobody has made out what lies in ${name}.` });
+      else if (look.missed && !t) say({ id: "unseen", by: eyes, about, harbour, from: "chart", words: look.masts ? `In ${name}, and made out no farther than this: ${look.masts}` : `Nobody has made out what lies in ${name}.` });
       else if (t?.state === "there") say({ id: "lies", by: eyes, about, harbour, kind: t.kind, what: temptationWords(t), from: "seen", ...dated(look), words: `${temptationWords(t)} in ${name}.` });
       else if (!t) say({ id: "quiet", by: eyes, about, harbour, from: "seen", ...dated(look), words: `Nothing armed in ${name}.` });
     }

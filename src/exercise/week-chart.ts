@@ -186,7 +186,7 @@ function sawIn(week: Week, log: DayLog, harbour: string): string | undefined {
 
 /** A day's doings in a district, as the ship herself knows them. */
 function doneThere(week: Week, l: DayLog): string {
-  const c = l.choice, craftOut = !!l.met?.patrols?.length, saw = c.kind === "look" && l.outcome === "looked" ? `: ${sawIn(week, l, c.harbour) ?? (l.missed ? "what lies there was not made out" : week.log.some((x) => x.day < l.day && x.choice.kind === "look" && x.choice.harbour === c.harbour && x.outcome === "looked" && !x.missed && !sawIn(week, x, c.harbour)) ? `as it was before${craftOut ? "" : ", with nothing armed"}` : quietWords(c.harbour, craftOut))}` : "";
+  const c = l.choice, craftOut = !!l.met?.patrols?.length, saw = c.kind === "look" && l.outcome === "looked" ? `: ${sawIn(week, l, c.harbour) ?? (l.masts ? `no more than this was made out: ${l.masts.replace(/\.$/, "")}` : l.missed ? "what lies there was not made out" : week.log.some((x) => x.day < l.day && x.choice.kind === "look" && x.choice.harbour === c.harbour && x.outcome === "looked" && !x.missed && !sawIn(week, x, c.harbour)) ? `as it was before${craftOut ? "" : ", with nothing armed"}` : quietWords(c.harbour, craftOut))}` : "";
   const craft = l.met?.patrols?.length ? ` ${capital(patrolWords(l.met.patrols))} ${c.kind === "raid" ? "lay under the battery" : c.kind === "look" ? "lay outside it" : "came out"}.` : "";
   const when = c.kind === "beach" && l.at !== undefined ? `, at ${timeWords(l.at)}` : "";
   return `We ${dayDone(l, week)}${when}${saw}.${craft}${l.saw ? ` ${capital(GUARDS[l.saw])} turned out on the shore.` : ""}`;

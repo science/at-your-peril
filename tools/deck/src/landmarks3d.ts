@@ -180,6 +180,9 @@ export class LandmarksView {
   /** The rock is to be given its trace by night (the older view), or has it of the light already. */
   traced = true;
 
+  /** The vessels in a harbour are given their haze by the new view's own light, as other ships are, and not here besides: twice over, she was lost against the land (2027-01-01). */
+  lit = false;
+
   /** Each stood where this frame says, faded by the air; those not seen now taken away. */
   place(list: readonly LandmarkSeen[] | undefined, toward: THREE.Color, day = 1, ground: DrawnGround | null = null, glass = false): void {
     const seen = new Set<string>();
@@ -195,7 +198,7 @@ export class LandmarksView {
       }
       const [x, y, z] = offsetToScene(m.dx, m.dy);
       v.root.position.set(x, y + foot, z);
-      v.fade(Math.sqrt(m.air), toward, day, this.starlight * glimpseShown(m, glass), this.traced && glass && m.kind === "rock" ? TRACE : 0);
+      v.fade(afloat && this.lit ? 1 : Math.sqrt(m.air), toward, day, this.starlight * glimpseShown(m, glass), this.traced && glass && m.kind === "rock" ? TRACE : 0);
     }
     for (const [id, v] of this.models) if (!seen.has(id)) { this.scene.remove(v.root); v.dispose(); this.models.delete(id); }
   }

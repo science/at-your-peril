@@ -36,6 +36,8 @@ interface Place {
 }
 
 const TWO = (where: string) => `Two guns behind a bank of earth ${where}, and both of them look at the sea.`;
+/** Her rig, by her masts alone. A lug sail's yard comes down with it, so a lugger at anchor shows none. */
+const LUGS = "Two masts over the land, and no yards across them: a lugger or a chasse-marée, by her rig.", MANY = "A number of masts over the land, close together, with yards across them.";
 const coaster = (told: string) => ({ glance: "a mast", name: "the coaster", told, shape: "chasse-maree" });
 
 /** Each harbour, in the coast's plane (m east and north of its origin). */
@@ -84,11 +86,12 @@ export const LOOK_PLACES: Readonly<Record<string, Place>> = {
   },
 };
 
-const LYING: Readonly<Record<Temptation["kind"], readonly { glance: string; name: string; told: string; shape: string; astern: number }[]>> = {
+const BRIG = "Two tall masts over the land, with yards across both of them: a brig.";
+const LYING: Readonly<Record<Temptation["kind"], readonly { glance: string; name: string; told: string; shape: string; rig?: string; astern: number }[]>> = {
   privateer: [{ glance: "two masts in the road", name: "the lugger", told: "A lugger at anchor, painted black, with ports in her side and her sails bent. She's a privateer, and could be out of there in ten minutes.", shape: "lugger", astern: 0 }],
   "gun-boat": [{ glance: "two masts in the road", name: "the gun-boat", told: "A gun-boat at her moorings, with one long gun in her bows and her people sitting about the deck.", shape: "chasse-maree", astern: 0 }],
   convoy: [
-    { glance: "a ship's masts in the road", name: "the corvette", told: "A corvette at single anchor with her topgallant yards across: eight ports in the side that she shows, so sixteen guns. She is there to guard the coasters.", shape: "brig-corvette", astern: 0 },
+    { glance: "a ship's masts in the road", name: "the corvette", told: "A corvette at single anchor with her topgallant yards across: eight ports in the side that she shows, so sixteen guns. She is there to guard the coasters.", shape: "brig-corvette", rig: BRIG, astern: 0 },
     ...[1, 2, 3].map((k) => ({ glance: "a coaster's masts", name: ["the first coaster", "the second coaster", "the third coaster"][k - 1]!, told: ["A coaster at anchor, deep with whatever she carries.", "Another coaster, astern of the first, as deep as she is.", "A third, the smallest of them, with a boat alongside."][k - 1]!, shape: "chasse-maree", astern: k * 50 })),
   ],
 };
@@ -114,10 +117,10 @@ export function harbourLook(harbour: string, c: LookContents, alarmAt: number): 
   things.push({ id: "houses", kind: "houses", x: p.houses.x, y: p.houses.y, glance: "some houses", name: "the houses", told: p.houseWords, tall: 7, heading: faces(p.houses), many: 6 });
   things.push({ id: "boats", kind: "boats", x: p.boats.x, y: p.boats.y, glance: "some boats", name: "the boats", told: p.boatWords, tall: 2, heading: faces(p.boats), many: p.fishing });
   const astern = (m: number) => ({ x: p.berth.x - m * Maths.sin((p.berth.heading * Math.PI) / 180), y: p.berth.y - m * Maths.cos((p.berth.heading * Math.PI) / 180) });
-  const vessel = (id: string, v: { glance: string; name: string; told: string; shape: string }, m: number, many?: number) => things.push({ id, kind: "vessel", ...astern(m), glance: v.glance, name: v.name, told: v.told, tall: truckOf(v.shape), shape: v.shape, heading: p.berth.heading, ...(many ? { many } : {}) });
+  const vessel = (id: string, v: { glance: string; name: string; told: string; shape: string; rig?: string }, m: number, many?: number) => things.push({ id, kind: "vessel", ...astern(m), glance: v.glance, name: v.name, told: v.told, rig: v.rig ?? (many && many > 2 ? MANY : LUGS), tall: truckOf(v.shape), shape: v.shape, heading: p.berth.heading, ...(many ? { many } : {}) });
   if (c.lying) LYING[c.lying].forEach((v, i) => vessel(i ? `vessel-${i + 1}` : "vessel", v, v.astern));
   else if (p.quiet) vessel("vessel", p.quiet, 0, p.quiet.many);
   const off = p.works[0] ?? p.boats, out = p.keep ?? { x: off.x + KEPT_OFF * (ship.x - off.x), y: off.y + KEPT_OFF * (ship.y - off.y) }, along = ((bearingTo(off, ship) + 90) * Math.PI) / 180;
-  (c.patrols ?? []).forEach((k, i) => things.push({ id: `patrol-${i + 1}`, kind: "vessel", x: out.x + APART * i * Maths.sin(along), y: out.y + APART * i * Maths.cos(along), ...KEEPS[k], tall: truckOf(k), shape: k, heading: Math.round(bearingTo(ship, off)) }));
+  (c.patrols ?? []).forEach((k, i) => things.push({ id: `patrol-${i + 1}`, kind: "vessel", x: out.x + APART * i * Maths.sin(along), y: out.y + APART * i * Maths.cos(along), ...KEEPS[k], rig: k === "gun-brig" ? BRIG : LUGS, tall: truckOf(k), shape: k, heading: Math.round(bearingTo(ship, off)) }));
   return { place: harbour, name: place(harbour).name, things, post: DISTRICTS.find((d) => d.harbours.includes(harbour))!.post, alarmAt, found: [], glimpsed: [], bearings: {}, aloft: 0 };
 }

@@ -27,6 +27,15 @@ describe("the land of a harbour looked into", () => {
     }
   });
 
+  it("over the low land of Bréhat, where her hull opens and shuts as she drifts, no hull is made out that the picture hides", () => {
+    for (const hour of [9, 10, 13, 15]) {
+      const w = lookInLevel("brehat", 1, { day: 3, t: (hour - 8) * 3600, wind: { from: 250, kn: 10 }, contents: { guns: true, soldiers: 1, lying: "privateer" } }), sheet = landOf(w)!, v = w.look!.things.find((t) => t.id === "vessel")!; goTo(w, "aloft");
+      for (let i = 1; i <= 2400; i++) { stepWorld(w); if (i < 360 || i % 60 || !thingSeen(w, v)?.plain) continue;
+        const me = ours(w), at = landPlace(w)!, eye = eyeOf(me, "masthead"), east = v.x - me.ship.x, north = v.y - me.ship.y, d = Math.hypot(east, north), of = meshGround(sheet); let hides = 0;
+        for (let m = 100; m < d - 100; m += 20) { const z = of(east * m / d - at.dx, north * m / d - at.dy) - at.tide; if (z > 0) hides = Math.max(hides, eye + (z - curvatureDrop(m) - eye) * d / m + curvatureDrop(d)); }
+        expect(hides, `${hour} h, ${i / 120} min`).toBeLessThan(2); }
+    }
+  });
   it("is no great thing to send, and the bay's own sheet is as it was", () => {
     const w = look("brehat"), sheet = landOf(w)!, bay = landOf({ ...w, look: undefined } as typeof w)!;
     expect(sheet.beach).toBeDefined(); expect(bay.beach).toBeUndefined(); expect(landOf(w)).toBe(sheet);

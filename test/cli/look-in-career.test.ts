@@ -11,6 +11,7 @@ import { careerStore } from "../../src/cli/saves.ts";
 import { execute, tick, type Session } from "../../src/cli/session.ts";
 import { openWeek, weekLine, weekOpen } from "../../src/cli/week-flow.ts";
 import { landingEnded, lookEnded, playedInHand } from "../../src/exercise/service.ts";
+import { companyOf, councilFacts } from "../../src/exercise/council-facts.ts";
 import { createWeek, type Temptation, type Week } from "../../src/exercise/week.ts";
 import { lookPlayed, reportDay } from "../../src/exercise/week-day.ts";
 
@@ -20,10 +21,10 @@ const text = (lines: string[]) => lines.join(" ").replace(/\s+/g, " ");
 const LUGGER: Temptation = { id: "privateer", kind: "privateer", district: "brehat", harbour: "brehat", state: "there" };
 const calm = (w: Week, there: Temptation[] = [LUGGER]) => { w.weather = w.weather.map(() => ({ from: 250, force: 3 })); w.temptations = structuredClone(there); return w; };
 /** A career in the week, and she off Bréhat in the forenoon with the look laid off. */
-function offBrehat() {
+function offBrehat(hour = "10 am") {
   const store = careerStore("look", mkdtempSync(join(tmpdir(), "look-"))), c = landingEnded({ ...careerAtService("James Darrow"), path: ["a-particular-service"] }, "landed", 3); calm(c.service!.week!); delete c.service!.evening; store.save(c);
   const { flow } = openCareer(store), say = (l: string) => flowLine(flow, l);
-  say("sail to brehat"); say("wait till 10 am on thursday"); say("look into brehat");
+  say("sail to brehat"); say(`wait till ${hour} on thursday`); say("look into brehat");
   return { store, flow, say, asked: say("go") };
 }
 const command = (s: Session, line: string) => { resume(s.clock); return execute(s, line); };
@@ -31,19 +32,26 @@ const run = (s: Session, seconds: number) => { const t = s.clock.world.t + secon
 
 describe("a harbour looked into for himself, from the week", () => {
   it("is asked of him off the place, played with what the week has there, and written down as he saw it", () => {
-    const { store, say, asked } = offBrehat();
-    expect(text(asked.lines)).toMatch(/Bréhat's under our lee.*Will you go up and look for yourself, or shall I\? 1\. Go up to the crosstrees.*2\. Leave it to them/);
+    const { store, say, asked } = offBrehat("3 pm");
+    expect(text(asked.lines)).toMatch(/Bréhat's under our lee.*within a mile and a half of them your place would be on deck.*Will you go up and look for yourself, or shall I\? 1\. Go up to the crosstrees.*2\. Leave it to them/);
     const up = say("1"); expect(up.then).toEqual({ level: "look-in", service: true }); expect(store.load()!.service!.pending!.choice.kind).toBe("look");
-    const day = lookDayOf(store.load())!; expect(day).toMatchObject({ day: 3, first: 29, t: 7200, ship: "Pelican", contents: { guns: true, lying: "privateer" } });
+    const day = lookDayOf(store.load())!; expect(day).toMatchObject({ day: 3, first: 29, t: 25200, ship: "Pelican", contents: { guns: true, lying: "privateer" } });
     const r = startLevel("look-in", { seed: 1, autoPause: "normal", station: null, save: "look", dir: store.where.replace(/\/[^/]*$/, ""), replay: null, service: true }); if ("error" in r) throw new Error(r.error);
-    const s = r.session, l = s.clock.world.look!; expect(text(r.lines)).toMatch(/the 1st of December 1796, at ten o'clock in the forenoon/);
-    command(s, "go aloft"); run(s, 220); command(s, "study masts"); command(s, "study battery"); expect(l.found).toEqual(["vessel", "battery"]);
+    const s = r.session, l = s.clock.world.look!; expect(text(r.lines)).toMatch(/the 1st of December 1796, at three o'clock in the afternoon/);
+    command(s, "go aloft"); run(s, 220); command(s, "study battery"); command(s, "study masts"); expect(l.found).toEqual(["battery", "vessel"]);
     command(s, "come down"); run(s, 300); command(s, "yes"); expect(s.dayEnded).toBe(true);
     const kept = store.load()!, w = kept.service!.week!, log = w.log.at(-1)!; expect(kept.service!.pending).toBeUndefined();
-    expect(log).toMatchObject({ how: "in-hand", outcome: "looked" }); expect(log.words).toMatch(/You looked into Bréhat from the crosstrees at ten o'clock in the forenoon, sir, and this is what you found there: a privateer lugger at anchor\. You counted two guns\./);
+    expect(log).toMatchObject({ how: "in-hand", outcome: "looked" }); expect(log.words).toMatch(/You looked into Bréhat from the crosstrees at three o'clock in the afternoon, sir, and this is what you found there: a privateer lugger at anchor\. You counted two guns\./);
     expect(w.temptations[0]!.known).toBeDefined();
     // Back at the chart he is told of it, and the week goes on from an hour and a half after.
-    const back = openCareer(store); expect(text(back.lines)).toMatch(/You looked into Bréhat from the crosstrees.*half past eleven/i); expect(text(flowLine(back.flow, "brehat").lines)).toMatch(/privateer lugger/);
+    const back = openCareer(store); expect(text(back.lines)).toMatch(/You looked into Bréhat from the crosstrees.*half past four/i); expect(text(flowLine(back.flow, "brehat").lines)).toMatch(/privateer lugger/);
+  });
+  it("on the ebb in the forenoon her hull never opens: the notes have her masts, and that her hull was not seen", () => {
+    const { store, say } = offBrehat(); say("1");
+    const r = startLevel("look-in", { seed: 1, autoPause: "normal", station: null, save: "look", dir: store.where.replace(/\/[^/]*$/, ""), replay: null, service: true }); if ("error" in r) throw new Error(r.error);
+    const s = r.session; command(s, "go aloft"); run(s, 220); command(s, "study masts"); run(s, 900); command(s, "study masts"); expect(s.clock.world.look).toMatchObject({ found: [], rigs: ["vessel"] });
+    command(s, "come down"); run(s, 300); command(s, "yes"); const w = store.load()!.service!.week!;
+    expect(w.log.at(-1)!.words).toMatch(/You looked into Bréhat from the crosstrees.*sir\. Two masts over the land, and no yards across them: a lugger or a chasse-marée, by her rig\. Her hull was not seen\./); expect(w.log.at(-1)!.words).not.toMatch(/privateer/); expect(w.temptations[0]!.known).toBeUndefined();
   });
   it("left to the officers, or left before it was over, is their look, as it always was", () => {
     const a = offBrehat(); expect(text(a.say("2").lines)).toMatch(/We looked into Bréhat .*: a privateer lugger at anchor/);
@@ -67,6 +75,12 @@ describe("what he did not make out", () => {
   it("is not known, and nothing tells him that there was anything", () => {
     const own = { lies: false, guns: 0, soldiers: "none" } as const, a = week(), b = week([]), said = lookPlayed(a, look, own).words;
     expect(said).toMatch(/did not make out what lies there/); expect(said).toBe(lookPlayed(b, look, own).words); expect(a.temptations[0]!.known).toBeUndefined();
+  });
+  it("but for her masts over the land: the notes have those, that her hull was not seen, and no more", () => {
+    const masts = "Two masts over the land, and no yards across them: a lugger or a chasse-marée, by her rig. Her hull was not seen.", a = week(), said = lookPlayed(a, look, { lies: false, masts, guns: 2, soldiers: "none" }).words;
+    expect(said).toMatch(/You looked into Bréhat from the crosstrees at .*, sir\. Two masts over the land.*Her hull was not seen\. You counted two guns\./); expect(said).not.toMatch(/privateer|did not make out/);
+    expect(a.temptations[0]!.known).toBeUndefined(); expect(a.log.at(-1)).toMatchObject({ missed: true, masts });
+    expect(JSON.stringify(councilFacts(a, companyOf(null, a)))).toMatch(/In Bréhat.*Two masts over the land.*Her hull was not seen/); expect(JSON.stringify(councilFacts(a, companyOf(null, a)))).not.toMatch(/Nobody has made out what lies in Bréhat/);
   });
   it("costs what the officers' look costs, by the same dice", () => {
     const a = week(), b = week(); lookPlayed(a, look, { lies: true, guns: 2, soldiers: "none" }); reportDay(b, look); expect(a.attention).toEqual(b.attention); expect(a.hours!.owes).toBe(b.hours!.owes); expect(a.known.map((k) => k.text)).toEqual(b.known.map((k) => k.text));

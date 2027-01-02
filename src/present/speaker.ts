@@ -235,7 +235,7 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   // A name read on her stern (T27): the officer of the watch, with his glass.
   if (e.type === "NameRead" || e.type === "AloftDown") return "officer-of-the-watch";
   if (e.type === "CaptainWanted") return "first-lieutenant";
-  if (e.type === "LookoutTells") return "lookout";
+  if (e.type === "LookoutTells" || e.type === "HullOpens") return "lookout";
   // Another ship's course afire (T125): the officer of the watch, as he sees it.
   if (e.type === "HerFire") return "officer-of-the-watch";
   // Real damage: the officer whose matter it is (real-damage.md).

@@ -58,6 +58,7 @@ describe("our sails seen through", () => {
     expect(h.opacity).toBeLessThan(0.08);
     expect(h.below).toBeCloseTo(ALOFT_BELOW, 9);
     expect(seeThroughHole({ ...p, aloft: 0.5 })!.opacity).toBeCloseTo(1 - 0.5 * (1 - ALOFT_SAILS), 9);
-    expect(seeThroughHole({ ...p, glass: true, aloft: 1 })!.opacity).toBeLessThan(GLASS_SAILS);
+    // In the glass he looks past his own sail: it is not drawn in the glass's field, nor round it.
+    const g = seeThroughHole({ ...p, glass: true, aloft: 1 })!; expect(g.opacity).toBe(0); expect(g.r).toBeGreaterThan(Math.hypot(500, 300) * 1.09);
   });
 });

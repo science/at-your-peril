@@ -931,6 +931,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "FiredUnderFalseColours": return e.data?.none ? "We have fired with no colours flying, sir. It will be known; there's no undoing it." : "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
     case "LookoutTells": return [lookoutPoints(world), lookoutTells(world)].filter(Boolean).join(" ");
+    case "HullOpens": return Number(d.many) > 1 ? "There's more of them opening over the land, sir. You may see their hulls now." : "There's more of her opening over the land, sir. You may see her hull now.";
     case "LookEnded": return null; // the session closes the level (cli/session.ts)
     case "CaptainWanted": return wantedOnDeck(d);
     case "AloftDown": return `${d.officer} has come down from the masthead ${d.why === "quarters" ? "to his guns" : `to take the ${d.boatName}`}, sir.`;

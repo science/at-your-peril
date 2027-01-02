@@ -35,10 +35,10 @@ const STEP = 50, ENDS = 100;
 interface Eye { x: number; y: number; eye: number }
 
 /** Whether the land lies between an eye and a thing `height` metres above the water. */
-export function landShuts(world: World, at: Eye, target: { x: number; y: number; height: number }): boolean {
+export function landShuts(world: World, at: Eye, target: { x: number; y: number; height: number }, /** Looked at so closely along the line (m). */ every = STEP): boolean {
   if (!world.coast) return false;
   const dx = target.x - at.x, dy = target.y - at.y, d = Maths.hypot(dx, dy), tide = tideHeight(world, world.t, at);
-  for (let m = ENDS; m < d - ENDS; m += STEP) {
+  for (let m = ENDS; m < d - ENDS; m += every) {
     const k = m / d, ground = -chartedDepth(world, { x: at.x + dx * k, y: at.y + dy * k }) - tide;
     if (ground > at.eye + (target.height - at.eye) * k) return true;
   }

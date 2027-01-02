@@ -11,6 +11,7 @@ import { bearingTo } from "../core/relative.ts";
 import { PELICAN_PEOPLE, pilotOf, type Career } from "../exercise/career.ts";
 import { roused, turnedOut, type LookPlayed } from "../exercise/week-day.ts";
 import { harbourLook, LOOK_PLACES, type LookContents } from "../exercise/look-places.ts";
+import { mastsOnly } from "../orders/harbour-look.ts";
 import { dayEpoch, MEAN_FROM, TWO_POINTS } from "../exercise/week.ts";
 import { DISTRICTS } from "../exercise/week-bay.ts";
 import { createAlarm } from "../orders/alarm.ts";
@@ -63,7 +64,8 @@ export function lookDayOf(c: Career | null): LookDay | null {
 /** What he made out, for the week. */
 export function lookResult(world: World): LookPlayed {
   const l = world.look!, made = (id: string) => l.found.includes(id), lies = l.things.some((t) => t.id === "vessel") ? made("vessel") : made("boats");
-  return { lies, guns: l.things.filter((t) => t.kind === "works" && made(t.id)).reduce((n, t) => n + (t.many ?? 0), 0), soldiers: made("soldiers") ? "counted" : l.glimpsed.includes("soldiers") ? "some" : "none" };
+  const masts = lies ? [] : [...new Set(l.things.flatMap((t) => (/^vessel/.test(t.id) ? mastsOnly(l, t) ?? [] : [])))];
+  return { lies, ...(masts.length ? { masts: masts.join(" ") } : {}), guns: l.things.filter((t) => t.kind === "works" && made(t.id)).reduce((n, t) => n + (t.many ?? 0), 0), soldiers: made("soldiers") ? "counted" : l.glimpsed.includes("soldiers") ? "some" : "none" };
 }
 
 /** The tide is well down, below this (m). */

@@ -124,6 +124,8 @@ export interface DayLog {
   saw?: 0 | 1 | 2;
   /** He looked into a harbour for himself (T312), and did not make out what lies in it. */
   missed?: true;
+  /** But for the masts of it over the land, and how she may be rigged; her hull was not seen. */
+  masts?: string;
   /** They saw her from the shore, though she lay well out (T290). */
   noticed?: true;
   /** Who fell, on a day left to the officers on which anybody did (T214): the marines from the flagship apart from the seamen. Absent on a day in hand, and in older weeks. */
