@@ -9,6 +9,8 @@ import { cloneWorld, ours, stepWorld, type GameEvent, type Vessel, type World } 
 import { describeEvent } from "../../src/present/text.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { BRIG_CORVETTE } from "../../src/ship/classes/brig-corvette.ts";
+import { GUN_BRIG } from "../../src/ship/classes/gun-brig.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { carryAway } from "../../src/ship/ship.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
@@ -52,11 +54,18 @@ describe("whether a ball goes through (gunnery.md, D8)", () => {
   });
 
   // Steel's contract for a brig of her guns, breadth and depth (1822, pp. lix to lxiv): 8½ inches of wood at the guns on the average, gaps between the timbers and all, and about 13 at the wales.
-  it("the Albatross's side is as thick at the wales as it was, and at her guns what the contract gives; a class without a source of her own keeps one thickness", () => {
+  // The user, 2027-01-01: "hull strength is comparable between french and english vessels". So every brig of war has it, smaller by her breadth as her side at the wales is.
+  it("a brig's side is as thick at the wales as it was, and at her guns what the contract gives, an English brig and a French alike; no other class is changed", () => {
     const sc = scantlingsOf(ALBATROSS);
     expect(sc.topside! / 0.0254).toBeCloseTo(8.5, 0);
     expect(sc.side / 0.0254).toBeCloseTo(13.2, 0);
-    for (const cls of SHIP_CLASSES) if (cls !== ALBATROSS) expect(scantlingsOf(cls).topside, cls.id).toBeUndefined();
+    const brigs = [ALBATROSS, BRIG_CORVETTE, GUN_BRIG];
+    for (const b of brigs) expect(scantlingsOf(b).topside! / b.hull.beam, b.id).toBeCloseTo(sc.topside! / ALBATROSS.hull.beam, 6);
+    expect(scantlingsOf(BRIG_CORVETTE).topside! / 0.0254).toBeCloseTo(7.6, 1);
+    expect(scantlingsOf(GUN_BRIG).topside! / 0.0254).toBeCloseTo(6.8, 1);
+    for (const cls of SHIP_CLASSES) if (!brigs.includes(cls)) expect(scantlingsOf(cls).topside, cls.id).toBeUndefined();
+    // The two frigates, one of them the French Circe's class, are comparable by the same rule already.
+    expect(scantlingsOf(THAMES).side / THAMES.hull.beam / (scantlingsOf(APOLLO).side / APOLLO.hull.beam)).toBeCloseTo(1, 1);
     // A 32-pounder carronade's ball from two hundred yards, fifty degrees from square on.
     const w = engaged({ south: 300 }), v = target(w), sill = Math.min(...ALBATROSS.armament!.filter((g) => g.deck === "upper").map((g) => g.sill));
     for (const x of w.ships) Object.assign(x, { cls: ALBATROSS });
