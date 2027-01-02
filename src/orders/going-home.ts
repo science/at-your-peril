@@ -44,11 +44,15 @@ const SEARCHED = 5400;
 /** So near the fog (s) the day is as good as over, and he lets it end. */
 const LATE = 1800;
 
-/** His own offer to give up the search, from the moment that the last of them is lost, due when they have been looked for long enough; null while any is in sight, or when he offers to go home anyhow. */
+/**
+ * His own offer to give up the search, from the moment that the last of them is lost, due when they have been looked for long enough; null while any is in sight, when he offers to go home
+ * anyhow, or where none of them was ever seen. A prize was the last seen of the convoy when she was taken, and not since, though she is in company: with no word of when, he counts from the
+ * day's start (nought).
+ */
 export function searchOffer(world: World): Seen | null {
   const c = world.convoy;
   if (!c || !nothingInSight(world) || makeForPortOffered(world) || c.endsAt - world.t < LATE) return null;
-  const last = Math.max(...c.vessels.flatMap((x) => { const k = x.state === "taken" ? null : knownOf(ours(world), x.id); return k ? [k.last.t] : []; }));
+  const last = Math.max(0, ...c.vessels.map((x) => (x.state === "taken" ? x.takenAt : knownOf(ours(world), x.id)?.last.t) ?? 0));
   return searchEnded(world, last + SEARCHED, { since: String(Math.max(3, Math.round((world.t - last) / 1800))) });
 }
 /** One question, whether he offers it or the captain's order raises it: a no to either is a no to both. */

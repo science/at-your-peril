@@ -9,7 +9,11 @@ import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { keepKnown } from "../../src/orders/known.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
+import { searchOffer } from "../../src/orders/going-home.ts";
+import { possess } from "../../src/orders/boat-officer.ts";
+import { hoistOut } from "../../src/orders/boats.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { has, quietScene, run, struckAt } from "./prize-scene.ts";
 
 /** Every one of them seen now, and then gone over the horizon. */
 function seenAndLost(w: World): void {
@@ -97,5 +101,42 @@ describe("the offer to give up the search", () => {
     expect(offers(late.s, 5400)).toEqual([]);
     const w = createFirstCommand(1); for (const v of w.ships.slice(1)) v.ship.x += 90 * NAUTICAL_MILE;
     expect(offers(createSession(w, { autoPause: "off" }), 5400)).toEqual([]);
+  });
+
+  /** One of them taken by our boat, the rest over the horizon; `before` is done first, as soon as the boat is in the water. */
+  function prizeTaken(before: (w: World) => void = () => {}): { w: World; taken: number } {
+    const w = quietScene(createFirstCommand(1));
+    if (!hoistOut(w).ok) throw new Error("no cutter");
+    run(w, 1200, has("BoatHoistedOut")); before(w);
+    struckAt(w, "marie-jeanne", 0, 3 * CABLE); possess(w, "marie-jeanne");
+    run(w, 1800, has("PrizeTaken", "marie-jeanne"));
+    expect(w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state).toBe("taken");
+    return { w, taken: w.t };
+  }
+
+  it("the only one of them ever seen is our prize: he counts from when she was taken, and never from nothing", () => {
+    const { w, taken } = prizeTaken();
+    expect(searchOffer(w)).toMatchObject({ due: taken + 5400, facts: { since: "3" } });
+    w.officers.enabled = true;
+    expect(offers(createSession(w, { autoPause: "off" }), 600)).toEqual([]);
+    const made = offers(createSession(w, { autoPause: "off" }), 4700, null);
+    expect(made).toHaveLength(1); expect(made[0]).toContain("Nothing has been seen of the convoy this hour and a half, sir.");
+  });
+
+  it("the others lost long before a prize was taken: from the taking of her, for she was of the convoy, and seen", () => {
+    const { w, taken } = prizeTaken((x) => {
+      const us = ours(x), furet = x.ships.find((v) => v.id === "furet")!;
+      Object.assign(furet.ship, { x: us.ship.x + 15 * CABLE, y: us.ship.y + 15 * CABLE }); run(x, 120);
+      furet.ship.x += 90 * NAUTICAL_MILE; run(x, 60); x.t += 3600;
+      expect(us.known!.list.furet).toMatchObject({ deck: false, masthead: false });
+    });
+    expect(searchOffer(w)!.due).toBe(taken + 5400);
+  });
+
+  it("a prize put in a world with no word of when she was taken: from the day's start", () => {
+    const w = createFirstCommand(1); seenAndLost(w); w.t = 600;
+    for (const x of w.convoy!.vessels) if (x.id !== "marie-jeanne") delete ours(w).known!.list[x.id];
+    w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state = "taken";
+    expect(searchOffer(w)).toMatchObject({ due: 5400, facts: { since: "3" } });
   });
 });

@@ -152,6 +152,8 @@ export interface ConvoyVessel {
   follows?: string;
   /** When she struck (T79: the day waits for an escort to be taken; T83 d: the first lieutenant reminds of her). */
   struckAt?: number;
+  /** When she was taken. */
+  takenAt?: number;
   /** Possession: since when the sloop has lain by her, struck. */
   byUsSince?: number | null;
   /** Summoned by hail to strike (T155, item 5): when her master gives his answer (s). */
@@ -1065,6 +1067,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
     const cv = c.vessels.find((x) => x.id === e.data?.vessel), v = cv && vesselOf(w, cv.id);
     if (!cv || !v || cv.state !== "struck" || !underOurColours(w)) continue;
     cv.state = "taken";
+    cv.takenAt = w.t;
     showColours(v, nationOf(us));
     takePrize(w, v);
     manPrize(w, v.id, Number(e.data?.men ?? 0), e.data?.boat === undefined ? undefined : String(e.data.boat));
