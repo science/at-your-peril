@@ -131,13 +131,13 @@ const aftOf = (cls: ShipClass, g: { guns?: string[] }) => Math.max(...(g.guns ??
 
 /**
  * Draw `men` to the party doing `id` (made if it is new), from the stations named. Not at quarters the
- * watch does it. Men already out of action (`out`) or in another party are not there to take.
+ * watch does it, unless they are `gone` out of the ship (raid-hands.ts). Men already out of action (`out`) or in another party are not there to take.
  */
-export function drawParty(world: World, v: Vessel, id: string, men: number, from: PartyFrom, out: Record<string, number> = v.rulings?.out ?? {}, opts: { whole?: true } = {}): Drawn {
+export function drawParty(world: World, v: Vessel, id: string, men: number, from: PartyFrom, out: Record<string, number> = v.rulings?.out ?? {}, opts: { whole?: true; gone?: true } = {}): Drawn {
   const parties = (v.parties ??= []);
   let p = parties.find((x) => x.id === id);
   if (!p) parties.push((p = { id, from: {}, since: world.t }));
-  if (from === "watch" || !atQuarters(world, v)) {
+  if (from === "watch" || (!opts.gone && !atQuarters(world, v))) {
     p.from.watch = (p.from.watch ?? 0) + men;
     return (p.last = { ok: true, men, from: "watch", silenced: 0 });
   }

@@ -22,6 +22,7 @@ import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { strikesWhy } from "./strike.ts";
 import { roomToWork, shotAmongSoldiers } from "./soldiers.ts";
 import { nobodyIn } from "./dry-boat.ts";
+import { RAID_HANDS } from "./raid-hands.ts";
 import { atHome, GUN_CREWS, idlersLeft, MADE_UP, makeUpGuns, menAt, menAway, partyOf, setGunCrewsDraft, strikeMan, SURPLUS_SHARE, surplusLeft, TRIMMERS_TO_GUNS } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { rigWorkSeconds, type RigWork } from "./rig-work.ts";
@@ -675,7 +676,7 @@ function noteSilent(world: World, v: Vessel): void {
   const r = v.rulings!, silent = v.guns?.silent ?? [], told = r.silentTold ?? [];
   if (silent.length <= told.length) { if (silent.length < told.length) r.silentTold = silent; return; }
   r.silentTold = silent;
-  const pumps = partyOf(v, "pumps"), other = (v.parties ?? []).filter((p) => p.id !== "pumps" && p.id !== GUN_CREWS && p.id !== MADE_UP);
+  const pumps = partyOf(v, "pumps"), other = (v.parties ?? []).filter((p) => p.id !== "pumps" && p.id !== GUN_CREWS && p.id !== MADE_UP && p.id !== RAID_HANDS);
   const sum = (from: Record<string, number>) => Object.values(from).reduce((n, x) => n + x, 0);
   const free = { pumps: pumps ? sum(pumps.from) : 0, other: other.reduce((n, p) => n + sum(p.from), 0) };
   (r.found ??= []).push({ what: "crews", by: "first-lieutenant", after: SEEN_S, due: world.t + SEEN_S, crews: silent, free });

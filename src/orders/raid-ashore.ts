@@ -71,6 +71,8 @@ export interface RaidGround {
   placeSaid?: true;
   /** He has said what the launch's carronade would cost: once in the raid. */
   gunSaid?: true;
+  /** What he last said the party would leave the ship's guns (raid-hands.ts): said again only when it is otherwise. */
+  handsSaid?: string;
   /** Marines lent, who go with the party, and their sergeant may lead it. */
   marines?: number;
   /** Royalist soldiers aboard and fit, whom the captain may send with the party (the-royalists.md, R4). */
@@ -144,6 +146,8 @@ export interface Raid {
   lostAt?: "battery" | "beach" | "boat";
   /** Whether the troops of the district were up when they were. */
   lostToTroops?: boolean;
+  /** The losses counted into the ship's own when it was over (raid-hands.ts); how many of the whole party were left ashore; and how many of the marines lent and of the royalists were hit, who are none of hers. */
+  reckoned?: { killed: number; wounded: number; taken: number; marines: number; royalists: number };
 }
 
 /** The fates of a raid's people (J6, finding 3): the officers by role, and the marines and seamen by number. */

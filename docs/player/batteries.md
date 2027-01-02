@@ -67,6 +67,7 @@ The plan as it stands is laid out in numbered items:
 1. **Who leads:** the first lieutenant, the second lieutenant, or the sergeant of marines if marines were lent. The
    first lieutenant is the best in an assault, but the ship is short at the guns while he is away.
 2. **How many:** twenty, thirty or forty men, or as many as the boats have room for beside the marines. The cutter stands for the cutter and the launch, which land forty-five together; the jolly boat lands twelve. Fewer climb more quietly; more carry the assault.
+   They come from the ship's own company, and some stay with the boats besides, so the more you send the fewer are left at the guns: see [While the party is ashore](#while-the-party-is-ashore).
 3. **Where:** the landing places, each with the length of its climb. Unless you named one, a place out of every
    battery's arc is offered first, and the shortest climb of those.
 4. **The work:** spike the guns (five minutes; the French will have them served again in hours), or destroy them
@@ -138,6 +139,11 @@ guns. Marines who were lent to you go only when more of ours are wanted. Forty-s
 The troops of the village march on the beach once they are alarmed, and any who wait there for a second trip are the ones they find.
 
 ## While the party is ashore
+
+The people who are gone with the party, and those who stay with the boats at the beach, are missed from the ship until they are back. The hands to spare go first, then sail trimmers, and then men
+from the gun crews. In the *Albatross* twenty ashore leave every gun its crew; with thirty or forty every gun can still be worked, but some of the crews are short of men and load slower. If she has lost men already, some guns may have to
+stand idle. The first lieutenant says what it comes to, once, as he lays the plan before you, and again if you change the party and the answer with it. The sails are worked a little slower too. Marines who were lent to you, and royalist soldiers, are none of
+your ship's company, and you do not miss them. Of those who come back, the killed and the wounded are out of her for the rest of that day, and are in the answer to "how many men have we lost?".
 
 You stay aboard. What happens ashore reaches you as the ship would learn it: musket shots on the heights if they are
 seen, firing at the battery as they go in, the colours coming down (by night, a rocket) if they carry it, an

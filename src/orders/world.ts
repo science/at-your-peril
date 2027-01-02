@@ -140,6 +140,7 @@ import { coursesNearGuns, gunsIn, stepFires, type Fire } from "./fire.ts";
 import { watchHerFires } from "./seen.ts";
 import { stepAloft, type Aloft } from "./aloft.ts";
 import { watchPicket } from "./raid-warned.ts";
+import { stepRaidHands } from "./raid-hands.ts";
 import { stepRaid, watchRaidLevel, type Raid, type RaidGround, type RaidLevel } from "./raid-ashore.ts";
 import type { Council } from "./raid-council.ts";
 import type { RaidPlan } from "./raid.ts";
@@ -1046,7 +1047,7 @@ export function stepWorld(world: World): GameEvent[] {
   // The level's written orders: the aim of the moment, and the first lieutenant's reminder (tickets.md T93).
   if (world.levelOrders) events.push(...stepLevelOrders(world));
   // A raid on a battery: its beats ashore on game time (batteries.md, model 8).
-  if (world.raid || world.raidDue) events.push(...stepRaid(world));
+  if (world.raid || world.raidDue) { events.push(...stepRaid(world)); stepRaidHands(world); } // and its people missed from their stations (T302)
   if (world.raidLevel) events.push(...watchRaidLevel(world));
   if (world.raidGround?.warned) events.push(...watchPicket(world));
   // Fires aboard: found, fought, spreading or out (batteries.md, model 6). Ours are told; another ship's course afire is

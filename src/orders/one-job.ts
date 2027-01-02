@@ -15,6 +15,7 @@ import { atQuarters } from "./quarters.ts";
 import { menOut } from "./rulings.ts";
 import { MEN_SEEN_RANGE } from "./seen.ts";
 import { inSight } from "./signals.ts";
+import { RAID_HANDS } from "./raid-hands.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** The boats of ours whose people went away in them before she was at quarters: a party for each, to be drawn; and those back aboard, sent to their stations. */
@@ -25,6 +26,7 @@ function boatsPeople(world: World): void {
     const empty = !v || crewOut(world, b.id) || (o?.duty === "in-tow" && o.towedBy === me.id && !o.send);
     if (party?.missed && empty) { releaseParty(me, id); continue; }
     if (party || empty || !o) continue;
+    if (b.id === world.raid?.boat && partyOf(me, RAID_HANDS)) continue; // her people are counted with the raid's
     // Those of her crew put into prizes are counted there (manPrize, boats.ts).
     const put = o.prize !== undefined && o.men !== undefined ? Math.max(0, prizeMenOf(me.cls, b.id) - o.men) : 0, men = (b.crew ?? 6) - put;
     if (men > 0) (me.parties ??= []).push({ id, from: { watch: men }, since: world.t, missed: true });

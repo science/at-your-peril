@@ -11,6 +11,7 @@ import { partySize, type FlawId, type RaidLeader, type RaidPlan } from "../order
 import { placeOf } from "../orders/landing.ts";
 import { guardAdded } from "../orders/raid-warned.ts";
 import { GUN_SEATS } from "../ship/boat-guns.ts";
+import { shipLosses } from "../orders/raid-hands.ts";
 import { boatCarries, loadsOf, marchFor, raidResult, soundBoats, tripCarries } from "../orders/raid-ashore.ts";
 import { boatName } from "../orders/boats.ts";
 import { PER_HEAD, PULL_RECKONED } from "../orders/landing.ts";
@@ -133,6 +134,15 @@ function gunWords(world: World, plan: RaidPlan): string[] {
   return [spoken("first-lieutenant", `There's a twelve-pounder carronade that ships in the launch's bow, sir, if you care to have it there. The launch could fire grape with it upon any soldiers who came down to the beach after our people. ${cost}`)];
 }
 
+/** What the party's going leaves the ship's guns, once, and again if the party is changed and the guns with it (T302). */
+function handsWords(world: World): string[] {
+  const g = world.council?.handsTold;
+  if (!g) return [];
+  const names = g.idle.map((id) => countWords(Number(id.slice(id.lastIndexOf("-") + 1)))), list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+  const left = names.length ? `we couldn't work the number ${list} guns` : `we can still work every gun, but ${g.short === g.crews ? "every crew" : `${countWords(g.short)} of the crews`} will be short of men`;
+  return [spoken("first-lieutenant", `With ${countWords(g.land)} of our people ashore and ${countWords(g.keep)} in the boat${g.boats === 1 ? "" : "s"}, sir, ${left}.`)];
+}
+
 /** The boats' guns heard or seen to open upon the soldiers at the beach (boat-guns.ts). */
 export function boatGunsWords(d: Record<string, unknown>): string {
   if (d.carronade) return d.again ? "There goes the launch's carronade, sir." : d.dark ? "That was a gun by the beach, sir: the launch's carronade." : "The launch has opened with her carronade, sir, on the soldiers above the beach.";
@@ -170,7 +180,7 @@ export function councilLines(world: World): string[] {
   const items = councilItems(world).map((item, i) => `  ${i + 1}. ${ITEM_NAMES[item]}: ${optionWords(world, item, valueOf(plan, item), plan)}${item === "men" && world.raidGround?.marines && !plan.marines ? "; the marines stay in the ship" : ""}`);
   const head = `To take ${b?.name ?? "the battery"} from the land side, sir: ${LEADERS[plan.leader]}, as it stands.`;
   const flaws = councilFlaws(world).map((f) => spoken(FLAW_SPEAKER[f.who] ?? "first-lieutenant", flawWords(world, f.flaw, plan)));
-  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...placeAdvice(world, plan), ...longPull(world, plan), ...leftAboard(world, plan), ...gunWords(world, plan), ...warnedWords(world, plan), ...flaws];
+  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...placeAdvice(world, plan), ...longPull(world, plan), ...leftAboard(world, plan), ...gunWords(world, plan), ...handsWords(world), ...warnedWords(world, plan), ...flaws];
 }
 
 /** The options of the item asked, numbered. */
@@ -253,7 +263,7 @@ export function raidLetter(world: World): string[] {
   const fought = (world.batteries ?? []).filter((b) => b.opened !== undefined), silenced = fought.filter((b) => b.silenced !== undefined).map((b) => b.name);
   // The royalists are in no paper that goes home (the user, 2026-12-28): neither those sent nor those lost.
   const theirs = res?.lost.royalists;
-  const ship = { killed: me.rulings?.killed ?? 0, wounded: me.rulings?.wounded ?? 0 };
+  const ship = shipLosses(world); // the party's are in its own result
   const fight = fought.length ? ` I was fired upon by ${fought.length === 1 ? fought[0]!.name : "the batteries on the Cap d'Erquy"} as the sloop stood in${silenced.length ? `, and engaged them; ${silenced.join(" and ")} ${silenced.length === 1 ? "was" : "were"} silenced` : ""}.` : "";
   if ((!r || !res) && fought.length) parts.push(`I have the honour to acquaint you that, standing in to look into the bay of Erquy, I found ${name} and the batteries about it.${fight.replace(" as the sloop stood in", "")} Finding them too strong to be attempted by a party from the sloop, I stood out again.`);
   else if (!r || !res) parts.push(`I have the honour to acquaint you that, having looked into the bay of Erquy and found ${name} and the batteries about it, I did not judge it prudent to attempt them, and stood out again.`);

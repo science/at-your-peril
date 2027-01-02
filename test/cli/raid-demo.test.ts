@@ -12,6 +12,7 @@ import { batteryOf } from "../../src/orders/battery.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { raidResult } from "../../src/orders/raid-ashore.ts";
+import { shipLosses } from "../../src/orders/raid-hands.ts";
 
 /** A player's session: each line typed and what came back, kept in the log. */
 function player(s: Session) {
@@ -76,10 +77,10 @@ function dayRaid(seed: number, way: "par" | "smart") {
   say("1");
   say("carry on");
   waitUntil(() => s.dayEnded, 240);
-  const r = raidResult(w)!, me = ours(w);
+  const r = raidResult(w)!, aboard = shipLosses(w);
   return {
     spiked: r.state === "spiked" || r.state === "destroyed" ? 1 : 0,
-    lost: r.killed + r.wounded + r.missing + (me.rulings?.killed ?? 0) + (me.rulings?.wounded ?? 0),
+    lost: r.killed + r.wounded + r.missing + aboard.killed + aboard.wounded,
     engaged: w.batteries!.some((b) => b.alarm?.why === "ship" || b.alarm?.why === "fired-on"),
   };
 }

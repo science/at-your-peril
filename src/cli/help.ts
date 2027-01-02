@@ -2195,8 +2195,8 @@ Taking it from the land side ("take us in closer" is to the landing place; hoist
   land the party to destroy the battery    the same, the guns destroyed and not only spiked
 ("Attack the battery" and "send the men in" do too.) The plan's items, changed by their numbers:
   1 who leads   2 how many   3 where   4 the work (spike or destroy)   5 when (now or after dark)
-Last: the launch's carronade in her bow, or left in the ship (help boat-guns).
-The officers say the flaws they see. "carry on" sends them, in whatever boat is on the boat rope,
+Last: the launch's carronade (help boat-guns). The officers say the flaws they see, and how many gun
+crews will be short while the party is gone. "carry on" sends them in the boat on the boat rope,
 as many as she lands: the cutter forty-five, with the launch in company; the jolly boat twelve.
 With none alongside they go as soon as one is. "belay" gives it up. Its buttons: Alerts.
 Near enough, he says whether to heave to for her or to anchor; run on without her, and he tells you.

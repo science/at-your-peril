@@ -17,6 +17,7 @@ import { placeFor, placeOf } from "./landing.ts";
 import { beginRaid, boatCarries, loadsOf, marchFor, RAID_BOAT, soundBoats, tripCarries } from "./raid-ashore.ts";
 import { flawsIn, marinesAmong, MOST_ROYALISTS, OURS_WITH_THEM, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
 import { awaited, guardAdded } from "./raid-warned.ts";
+import { gunsLeftBy, type GunsLeft } from "./raid-hands.ts";
 import { ours, type World } from "./world.ts";
 
 export type CouncilItem = "leader" | "men" | "place" | "work" | "when" | "royalists" | "carronade";
@@ -34,6 +35,16 @@ export interface Council {
   advises?: true;
   /** He says what the launch's carronade is and what room it takes: the same, once (`RaidGround.gunSaid`). */
   gunTold?: true;
+  /** What the party as it now stands would leave the ship's guns, where he has not said it yet (`RaidGround.handsSaid`; T302). */
+  handsTold?: GunsLeft;
+}
+
+/** The plan laid or changed: what it would leave the guns is to be said, if it is not what he last said. */
+function guns(world: World): void {
+  const c = world.council!, g = world.raidGround!, left = gunsLeftBy(world, c.plan), said = left.idle.length || left.short ? `${left.idle.join()}/${left.short}` : undefined;
+  delete c.handsTold;
+  if (said && said !== g.handsSaid) c.handsTold = left;
+  if (said) g.handsSaid = said; else delete g.handsSaid;
 }
 
 /** The seamen whom the first lieutenant sends when there are no royalists. */
@@ -68,6 +79,7 @@ export function royalistsGo(world: World, said: number | "all" | "half"): number
   if (n) c.plan.royalists = n;
   else delete c.plan.royalists;
   if (aboard) makeUp(world);
+  guns(world);
   return n;
 }
 
@@ -85,6 +97,7 @@ export function gunGoes(world: World, on: boolean): void {
   else delete p.carronade;
   if (p.royalists && filled) p.royalists = inOneTrip(world);
   makeUp(world);
+  guns(world);
 }
 
 /** The trips the boats make to land the party as it stands. */
@@ -175,6 +188,7 @@ export function openCouncil(world: World, opts: { battery?: string; work?: RaidW
   if (places.length > 1 && !g.placeSaid) g.placeSaid = world.council.advises = true;
   if (!g.gunSaid && councilItems(world).includes("carronade")) g.gunSaid = world.council.gunTold = true;
   if (g.royalists) royalistsGo(world, opts.royalists ?? inOneTrip(world));
+  else guns(world);
   return { ok: true };
 }
 
@@ -200,6 +214,7 @@ export function councilPick(world: World, n: number): { asking: CouncilItem } | 
   const c = world.council!;
   delete c.advises;
   delete c.gunTold;
+  delete c.handsTold;
   if (!c.asking) {
     const item = councilItems(world)[n - 1];
     if (!item) return { refused: true };
@@ -218,6 +233,7 @@ export function councilPick(world: World, n: number): { asking: CouncilItem } | 
   else if (item === "carronade") gunGoes(world, value === "shipped");
   else if (value === "now") delete p.at;
   else p.at = nextDark(world)!;
+  if (item !== "royalists" && item !== "carronade") guns(world);
   return { set: item };
 }
 

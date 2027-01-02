@@ -81,6 +81,7 @@ import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, hailPrize, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
 import { GUN_CREWS, gunsLeftWords, partyOf } from "../orders/parties.ts";
+import { RAID_HANDS } from "../orders/raid-hands.ts";
 import { tideTooLate } from "../orders/boat-tide.ts";
 import { boatWaterAnswer, tideShutWords } from "../present/boat-tide-words.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
@@ -1877,17 +1878,18 @@ function workNamed(id: string): string {
 function menBackAnswer(world: World, side?: GunSide): string {
   const me = ours(world);
   if (!me.cls.armament?.length) return "We have no guns, sir.";
-  const r = recallToGuns(world, me, side), crews = side ? `the ${side} guns' crews` : "the guns' crews";
+  const r = recallToGuns(world, me, side), crews = side ? `the ${side} guns' crews` : "the guns' crews", ashore = !!partyOf(me, RAID_HANDS);
   if (!r.ok) {
     if (r.why === "not at quarters") return "We're not at quarters, sir: every man goes to his gun when the drum beats.";
     if (r.why === "manned") return `${capital(crews)} have their men, sir.`;
     const pumps = partyOf(me, "pumps");
+    if (!pumps && ashore) return `There's nobody at work to send back, sir: ${crews} are short of the men who are gone with the party.`;
     return pumps ? `There's nobody at work but the pumps, sir: secure the pumps and their men go back to the guns.` : `There's nobody at work to send back, sir: ${crews} are short of the men we've lost.`;
   }
   const what = r.parties.map(workNamed);
   const list = what.length > 1 ? `${what.slice(0, -1).join(", ")} and ${what.at(-1)}` : what[0]!;
   const stands = r.parties.some((p) => p.startsWith("fish:") || p === "fother") ? " That work stands till you order it again." : "";
-  const left = r.short ? ` ${capital(countWords(r.short))} ${r.short === 1 ? "crew is" : "crews are"} still short of the men we've lost.` : ` ${capital(crews)} have their men.`;
+  const left = r.short ? ` ${capital(countWords(r.short))} ${r.short === 1 ? "crew is" : "crews are"} still short of the men ${ashore ? "who are gone with the party" : "we've lost"}.` : ` ${capital(crews)} have their men.`;
   return `Aye aye, sir: the ${countWords(r.men)} men ${list} back to the guns.${stands}${left}`;
 }
 

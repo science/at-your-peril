@@ -258,9 +258,14 @@ function actionOver(world: World, r: Rulings, v: Vessel): boolean {
  * go over the side); after it, the surgeon's count. Speaker first, as the session prints it.
  */
 export function lossesAnswer(world: World, v: Vessel = world.ships[0]!): string[] {
-  const own = crewLosses(world, v), s = v.soldiers, down = s ? s.killed + s.wounded : 0;
+  const s = v.soldiers, down = s ? s.killed + s.wounded : 0, own = [...crewLosses(world, v), ...(v === world.ships[0] ? raidOthers(world) : [])];
   // Soldiers carried in her are told by themselves (soldiers.ts): they are none of her company.
   return !s ? own : [...own, `First lieutenant: ${down ? `And ${said(down)} of the soldiers, sir, killed and hurt together` : "And none of the soldiers, sir"}.`];
+}
+/** Of a raid's party: those hit who are none of her company, the marines lent and the royalists; and those left ashore (raid-hands.ts). */
+function raidOthers(world: World): string[] {
+  const r = world.raid?.reckoned, of = [r?.marines ? `${said(r.marines)} of the marines` : "", r?.royalists ? `${said(r.royalists)} of the royalists` : ""].filter(Boolean);
+  return [...(of.length ? [`First lieutenant: And ${of.join(" and ")}, sir, killed and hurt together.`] : []), ...(r?.taken ? [`First lieutenant: And ${said(r.taken)} of the party left ashore, sir.`] : [])];
 }
 function crewLosses(world: World, v: Vessel): string[] {
   // With the umpires, the men they have ruled out of action (ticket T30: "We've lost no men" with ten ruled out).
@@ -269,7 +274,7 @@ function crewLosses(world: World, v: Vessel): string[] {
     if (out) return [`First lieutenant: The umpires have ruled ${said(out)} of our people out of action, sir.`];
   }
   const r = casualtiesOf(v), men = r.killed + r.wounded;
-  if (!men) return ["First lieutenant: We've lost no men, sir."];
+  if (!men) return [raidOthers(world).length ? "First lieutenant: None of our own killed or hurt, sir." : "First lieutenant: We've lost no men, sir."];
   if (!actionOver(world, r, v)) {
     // The surgeon has counted already: that count, and whether more are down since (ticket T30).
     const c = r.countedAs;

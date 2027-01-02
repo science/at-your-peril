@@ -3,6 +3,11 @@
  * propose the strand, because the cove lies under the gun above the town? Played whole on the game's own rules, the boats steered and the ship at her anchor.
  *
  *   npx tsx scripts/raid-guns.ts [--seeds 30] [--jobs 6] [--only cove] [--men 0,50] [--wake falls,town,boats,heard] [--all]
+ *   npx tsx scripts/raid-guns.ts --fight [--party 0,20,30,40] [--men 0,47] [--metres 600]
+ *
+ * `--fight` (T302): what a party away costs her guns. She is at quarters off the gun on the point, held where she is with her broadside to it, and fires on it as her guns
+ * bear from the time the party is in at the battery (till then under French colours, and nobody alarmed by her) until it is aboard again, or for half an hour if that is less; with a party of
+ * none, for half an hour. By day, the party by the cove.
  *
  * Where she lies, for each place: off the cove in reach of the gun (a mile off) or out of every gun's reach (a mile and a half); off the strand out of every
  * arc (half a mile) or a mile off, in the arc of the gun above the town. By day she is under French colours, by night darkened.
@@ -25,6 +30,8 @@ import { showColours } from "../src/orders/colours.ts";
 import { placeOf } from "../src/orders/landing.ts";
 import { raidResult } from "../src/orders/raid-ashore.ts";
 import { carryOn, openCouncil } from "../src/orders/raid-council.ts";
+import { runOutAndFire, setGunTarget, sideToFight } from "../src/orders/firing.ts";
+import { beatToQuarters, clearedForAction } from "../src/orders/quarters.ts";
 import { cloneWorld, ours, stepWorld, type World } from "../src/orders/world.ts";
 
 type Wake = "falls" | "town" | "boats" | "heard";
@@ -92,8 +99,8 @@ function raid(from: World, c: Case, seed: number): Raid {
     if (c.wake === "heard" && w.raid!.alarmAt === undefined) w.raid!.alarmAt = w.batteries!.find((b) => b.id === TOWN)!.opened;
     if (c.wake === "boats") fired += atBoats(w, dice);
   }
-  const r = raidResult(w)!, x = me.rulings;
-  return { carried: r.state !== "standing", killed: r.killed, wounded: r.wounded, taken: r.missing, ship, hurt: (x?.killed ?? 0) + (x?.wounded ?? 0), boats, fired, hours: (w.t - t0) / 3600 };
+  const r = raidResult(w)!, x = aboard(w);
+  return { carried: r.state !== "standing", killed: r.killed, wounded: r.wounded, taken: r.missing, ship, hurt: x.killed + x.wounded, boats, fired, hours: (w.t - t0) / 3600 };
 }
 
 /**
@@ -112,17 +119,84 @@ const mean = (xs: number[]): string => {
   const m = xs.reduce((a, b) => a + b, 0) / xs.length, sd = Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, xs.length - 1));
   return `${m.toFixed(1)} (${((2 * sd) / Math.sqrt(xs.length)).toFixed(1)})`;
 };
+/** A raid with the ship engaged (`--fight`): `party` of our own, and so many royalists. */
+interface Duel { party: number; men: number; metres: number; seeds: number; fight: true }
+/** The minutes of our fire, the half hour at the most; our rounds a minute; the share of them in which the gun on the point was quiet, in a hundred, and whether it was silenced; its own shot a minute; the gun crews short of men as we open. */
+interface Fought { carried: boolean; lost: number; taken: number; hurt: number; killed: number; minutes: number; rounds: number; quiet: number; silenced: number; fired: number; short: number }
+const POINT = "erquy-point", HALF_HOUR = 1800;
+
+/** Her own killed and wounded, but for those of the party who are counted with them (raid-hands.ts). */
+const aboard = (w: World): { killed: number; wounded: number } => {
+  const x = ours(w).rulings, r = (w.raid as { reckoned?: { killed: number; wounded: number } } | undefined)?.reckoned;
+  return { killed: (x?.killed ?? 0) - (r?.killed ?? 0), wounded: (x?.wounded ?? 0) - (r?.wounded ?? 0) };
+};
+
+function duel(c: Duel, seed: number): Fought {
+  const w = raidLevel(seed, c.men ? { royalists: c.men } : {}), me = ours(w), p = w.batteries!.find((b) => b.id === POINT)!, off = (315 * Math.PI) / 180;
+  const at = { x: p.x + c.metres * Math.sin(off), y: p.y + c.metres * Math.cos(off), heading: 45, u: 0, v: 0, r: 0 };
+  const step = () => { const es = stepWorld(w); Object.assign(me.ship, at); return es; };
+  w.officers.enabled = false;
+  w.umpires = {};
+  Object.assign(me.ship, at);
+  delete w.reckoned;
+  showColours(me, "french");
+  // With nobody to send she hoists out nothing: a boat alongside lies in the way of the guns on that side.
+  if (c.party && !hoistOut(w, "first-cutter").ok) throw new Error("no boat");
+  for (let i = 0; c.party && i < 3600 && (me.boats.boats["first-cutter"]?.stage !== "afloat" || me.boats.work); i++) step();
+  beatToQuarters(w);
+  for (let i = 0, more = 1200; i < 7200 && more > 0; i++) { step(); if (clearedForAction(w)) more--; } // and ten minutes, for the guns to be cast loose and loaded
+  setGunTarget(w, POINT);
+  if (c.party) {
+    openCouncil(w, { work: "spike", place: placeOf(w, "cove")!.name });
+    w.council!.plan.men = c.party;
+    carryOn(w);
+  }
+  const t0 = w.t, out: Fought = { carried: false, lost: 0, taken: 0, hurt: 0, killed: 0, minutes: 0, rounds: 0, quiet: 0, silenced: 0, fired: 0, short: 0 };
+  let from: number | undefined;
+  while (w.t - t0 < LONGEST && (c.party ? w.raid!.stage !== "over" : w.t - t0 < HALF_HOUR)) {
+    const es = step();
+    if (from === undefined && (!c.party || !["boats", "climbing", "assault"].includes(w.raid!.stage))) {
+      from = w.t; showColours(me, "british"); runOutAndFire(w, sideToFight(w), "as-they-bear");
+      out.short = Object.keys(me.guns?.men ?? {}).length;
+    }
+    if (from === undefined || w.t - from > HALF_HOUR) continue;
+    out.minutes += 0.5 / 60;
+    for (const e of es) {
+      if (e.type === "ShotsFired") out.rounds += (e.data!.shots as unknown[]).length;
+      if (e.type === "BatteryFired" && e.data!.battery === POINT) out.fired++;
+    }
+    if (p.silenced !== undefined || (p.slackUntil ?? 0) > w.t) out.quiet += 0.5 / 60;
+    if (p.silenced !== undefined) out.silenced = 100;
+  }
+  const m = Math.max(out.minutes, 1 / 60);
+  Object.assign(out, { rounds: out.rounds / m, fired: out.fired / m, quiet: (100 * out.quiet) / m });
+  const r = raidResult(w), x = aboard(w);
+  return { ...out, carried: !!r && r.state !== "standing", lost: (r?.killed ?? 0) + (r?.wounded ?? 0), taken: r?.missing ?? 0, hurt: x.killed + x.wounded, killed: x.killed };
+}
+const fought = (c: Duel, rs: Fought[]): string => {
+  const of = (k: Exclude<keyof Fought, "carried">) => mean(rs.map((r) => r[k]));
+  return `party ${c.party} of ours${c.men ? ` and royalists (${c.men} aboard)` : ""}: ${of("short")} crews short as she opens; ${of("minutes")} minutes of fire, ${of("rounds")} rounds a minute; the gun quiet ${of("quiet")} of them in 100, silenced in ${of("silenced")} raids of 100, its shot ${of("fired")} a minute; `
+    + `aboard ${of("hurt")} hurt, ${of("killed")} of them killed; carried ${rs.filter((r) => r.carried).length} of ${rs.length}, party lost ${of("lost")} and ${of("taken")} taken`;
+};
+
 const said = (c: Case, rs: Raid[]): string => {
   const of = (k: Exclude<keyof Raid, "carried">) => mean(rs.map((r) => r[k]));
   return `${c.night ? "night" : "day  "} ${c.berth.place.padEnd(6)} ${c.berth.said}, royalists ${c.men}, ${c.wake}: carried ${Math.round((100 * rs.filter((r) => r.carried).length) / rs.length)} in 100; party ${of("killed")} killed ${of("wounded")} wounded ${of("taken")} taken; `
     + `the gun above the town fired ${of("fired")}; ship struck ${of("ship")}, hurt aboard ${of("hurt")}; boats struck ${of("boats")}; ${of("hours")} h (${rs.length} raids)`;
 };
 
-if (isWorker()) serveTasks((c: Case) => { const w = lying(c); return Array.from({ length: c.seeds }, (_, i) => raid(w, c, i + 1)); });
+if (isWorker()) serveTasks((c: Case | Duel) => { if ("fight" in c) return Array.from({ length: c.seeds }, (_, i) => duel(c, i + 1)); const w = lying(c); return Array.from({ length: c.seeds }, (_, i) => raid(w, c, i + 1)); });
 else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (name: string, or: string) => { const i = process.argv.indexOf(name); return i < 0 ? or : process.argv[i + 1]!; };
   const seeds = Number(arg("--seeds", "30")), jobs = Number(arg("--jobs", "6")), only = arg("--only", "");
   const men = arg("--men", "0,50").split(",").map(Number), wakes = arg("--wake", "falls,town,boats,heard").split(",") as Wake[];
+  if (process.argv.includes("--fight")) {
+    const duels: Duel[] = arg("--party", "0,20,30,40").split(",").map(Number).flatMap((party) => (party ? arg("--men", "0").split(",").map(Number) : [0]).map((m) => ({ party, men: m, metres: Number(arg("--metres", "600")), seeds, fight: true as const })));
+    await throughGate({ mb: 300, cores: 0, workers: [1, jobs], mbEach: WORKER_MB, background: true, label: "raid with the ship engaged" });
+    const put = inOrder<Fought[]>(duels.length, (i, rs) => console.log(fought(duels[i]!, rs)));
+    await shareTasks<Duel, Fought[]>(fileURLToPath(import.meta.url), duels, Math.min(grantedWorkers(jobs), duels.length), put);
+    process.exit(0);
+  }
   const cases: Case[] = [false, true].flatMap((night) => BERTHS.filter((b) => !only || b.place === only).flatMap((berth) => wakes.flatMap((wake) => men.map((m) => ({ berth, night, men: m, wake, seeds })))))
     .filter((c) => process.argv.includes("--all") || telling(c));
   await throughGate({ mb: 300, cores: 0, workers: [1, jobs], mbEach: WORKER_MB, background: true, label: "raid under the guns" });
