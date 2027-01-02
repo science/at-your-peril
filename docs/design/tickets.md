@@ -61,6 +61,22 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - The user: "We do need to make sure that boarding is something a captain knows they can do: so roadmap item to have a boarding training mission that uses the new boarding mechanics (we had an old one but used simplified boarding mechanics)."
 - The hoy of working up is the old one. The new: laying her aboard under fire, grapnels and lashings, sending men over, calling them back (`boarding-while-fighting.md`, `npm start boarders`). In the lessons (`learning-the-ropes.md`), with the book that says what is best done now. Wanted before level 3 is joined to the career.
 
+### T317. The page for keys (the user, 2027-01-01; with T303) *After T312.*
+
+- A page where the player enters the keys for free wording, in the setting-up before the game.
+- The user, of the public site: "Keep it in localstorage by default, with a checkbox to not store it there (don't remember). So default behavior is storage locally; optional untick a box behavior is forget when browser exits."
+- A button takes a kept key away. The key goes to its own service and nowhere else, and never into a log, a save, a journal or a report. To be found out first: whether the service may be called from a page at all.
+
+### T318. The licence, GPLv3 (the user, 2027-01-01) *A draft is shown to the user first.*
+
+- Everything borrowed allows it: the packages are MIT or Apache 2.0, the coast CC BY 4.0 or the Licence Ouverte 2.0, the fonts SIL OFL and the Hershey fonts' own terms.
+- The public site hands out the program, so its page of credits must say where the source is.
+- To be settled with the user: whether the pictures and words go under the GPL too, or under a licence made for them.
+
+### T319. Level 3 when M. de Kergoat was left ashore (found 2027-01-01) *When level 3 joins the career.*
+
+- `picket`, `the-news` and `level-three` have him aboard. They are started by name today. Once they follow mission 2, a captain who left him has to play them without him (`test/exercise/kergoat-ashore.test.ts` shows how the week does it).
+
 ### T316. Her boats hung at their davits (found 2027-01-01) *For later; not to be built now.*
 
 - The user, of the boats drawn on board (2026-12-31): "let it alone until we dig into that level of detail down the road".
@@ -70,7 +86,7 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - **What it needs:** davits at the quarter and the stern; each boat hung outboard of them in both views, and gone when she is lowered (`showStowed`, from `boatsOut`, does that for the booms already); what they hide from the captain on his quarterdeck, and of a mark on the land (`hidden.ts`); and a jolly boat at the stern that the main boom clears.
 - **To be settled first:** whether a sloop of 1796 had quarter davits at all. `docs/references/ships-boats.md` gives a model of about 1810 for the pair at the quarters and *Atalante* in 1807 for the one at the stern. On which quarter the one cutter hung is not known. The Apollo's boats are all on her booms.
 
-### T312. The captain goes aloft to look for himself (the user, 2026-12-31) *On the roadmap; not started.*
+### T312. The captain goes aloft to look for himself (the user, 2026-12-31) *Being built by the user's word of 2027-01-01.*
 
 - "I think this set of missions creates an opportunity for our "crow's nest" idea, where the captain climbs the crow's nest to look in at Brehat (or elsewhere) for himself. Since it's non-combat, it seems reasonable to allow it."
 - **First use:** in mission 2's week, a look at a landing or into a harbour may be made by the captain himself. He goes up to the fore or the main crosstrees with a glass, and sees the shore in the deck page's view. He also tried to go on deck from the week's chart, and there is no deck to go to there: this gives him one.

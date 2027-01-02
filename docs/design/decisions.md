@@ -13,6 +13,19 @@ settled questions.
 - **Captain d'Auvergne asks where he is, once, and the captain answers.** Neither answer moves his regard: what the night cost was counted on the night.
 - **Nobody says what became of him,** for nobody aboard can know it. The fishing boat that brings news of the others had heard nothing of him.
 - **Refused twice, he took all his men back:** then none are aboard, and Jersey stands as it was written for that.
+## 2027-01-01: the user's interview of the afternoon
+
+- **Level 3, the clever way is the guns first,** and then boarding when Mr Ashby says that she is ready. Running straight in stays possible and dear: 56 killed and wounded, the middle of twenty fights, against 24. This takes the place of the evening's answer of 31 December ("running in close is the clever way"), which was given on a figure of mine that did not hold in this level.
+- **The gunnery is mended by the sources** (`docs/review/shot-through-the-side.md`): a ball that skips off the water keeps nearly all its speed, and a brig's side is as thick as her contract made it. Each is measured by itself. The user sees mission 1's figures before either goes into the game. Men struck by weight of ball is left.
+- **M. de Kergoat left on the beach is left there.** The scenes at Jersey and in the week go on without him, somebody else speaks for the soldiers, and his absence is felt.
+- **Nobody sits in an idle boat under fire.** Her people stay in the ship till the captain wants the boat or the gun has stopped.
+- **Jersey's advantage in level 3 is enough as measured:** close for a sound ship, plain for a hurt one.
+- **A fast enemy coming up from astern on our own course is let come up,** when the captain has ordered the master to close her or to keep her on the beam. This takes the place of the rule of 2026-12-11, by which he turned to meet her unless he had the wind of her.
+- **A player's key on the public site is kept in his browser by default,** with a box which, when it is unticked, has it forgotten as the browser closes. The user's words are in T303's place in `tickets.md`, T317.
+- **Mission 1:** "the fog" and no longer "the evening fog"; a sentence in the letter on vessels that struck and were left; leave to go home when everything is lost to sight; `next` asks once a day. And "head to port" or "head out to sea" ends the mission, "a term that can have general use".
+- **The licence is GPLv3:** "fully open and drag-along right with somewhat infectious licensing". A draft is shown to the user before it is added (T318).
+- **Next to be built: the captain goes aloft** (T312), before the lesson in boarding, more of level 3 and the page for keys.
+- **The glass is eight times,** in the pictures as in the game: a ship painted as seen in it is no larger than eight times would make her.
 
 ## 2027-01-01: a boat dry on the sand with shot coming (the worker's choices, open to the user)
 
