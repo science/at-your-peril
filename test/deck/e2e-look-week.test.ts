@@ -45,6 +45,7 @@ describe.skipIf(!RUN)("a look into Bréhat from the week, on the pages alone", (
     const over = await g.pressOn((o) => o.title === "The look is over"); void over;
     await g.pressOn((o) => o.path === "/scene/week.html");
     const week = g.store.load()!.service!.week!; expect(week.log.at(-1)).toMatchObject({ how: "in-hand", missed: true, masts: expect.stringContaining("Two masts over the land") }); expect(week.temptations[0]!.known).toBeUndefined();
+    expect(await g.page.evaluate(() => document.body.textContent!)).not.toMatch(/nothing armed/);
     await g.page.click('#places button:has-text("Bréhat")', LONG); await g.page.waitForSelector('#here h2:text-is("Bréhat")', LONG);
     expect(await g.page.evaluate(() => document.querySelector("#table")!.textContent!)).toMatch(/Her hull was not seen/); expect(await g.page.evaluate(() => document.body.textContent!)).not.toMatch(/privateer lugger at anchor/);
     await g.shot("the-notes"); expect(await g.unsent()).toEqual([]);

@@ -184,7 +184,7 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   // In a week of three choices she may be off it only tomorrow, and be wanted the night after.
   const when = week.three ? whenDone(week, aim) : null, laid = week.hours && d ? whole(week, { aims: [aim], by }) : undefined;
   say("back-in-time", laid ? laid.home.spare < NEAR_THING : !!d && (week.three ? !!when && week.day + when.day === weekDays(week) && homeward(week, d, noisy ? LATEST : DUSK).late : (days === 1 && homeward(week, d, noisy ? LATEST : DUSK).late) || (days === 2 && aim.kind === "stand" && homeward(week, d, LATEST).late)), "master", "order");
-  say("seen-already", aim.kind === "look" && week.log.some((l) => same(l.choice, aim) && l.outcome === "looked"), "french", "order", "master");
+  say("seen-already", aim.kind === "look" && week.log.filter((l) => same(l.choice, aim) && l.outcome === "looked").at(-1)?.missed === undefined && week.log.some((l) => same(l.choice, aim) && l.outcome === "looked"), "french", "order", "master");
   say("no-landing", noisy && w.force >= NO_LANDING_FORCE, "master");
   say("forbidden", aim.kind === "take" && week.temptations.find((t) => t.id === aim.temptation)?.kind === "convoy", "order", "master");
   say("near-the-cove", !!d && !isFar(d), "order", "pilot", "master");

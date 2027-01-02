@@ -156,6 +156,11 @@ describe("what is pencilled beside a harbour", () => {
     expect(seen(w, "binic")).toEqual({ words: "nothing armed", date: "Thursday 1 December" });
     expect(seen(w, "dahouet")).toBeUndefined();
   });
+  it("where her hull was hidden by the land, her masts and no more; and not made out, where the captain came down without it (T312)", () => {
+    const w = westerly(1, []); reportDay(w, { kind: "look", district: "saint-quay", harbour: "binic" }); const l = w.log.at(-1)!;
+    Object.assign(l, { missed: true, masts: "Two masts over the land. Her hull was not seen." }); expect(seen(w, "binic")).toEqual({ words: "masts, and no hull seen", date: "Wednesday 30 November" });
+    delete l.masts; expect(seen(w, "binic")).toEqual({ words: "not made out", date: "Wednesday 30 November" });
+  });
 });
 
 describe("what is never on it", () => {

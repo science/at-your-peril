@@ -27,7 +27,7 @@ const OF_THE_PROGRAM = [/^(Play|God view \(the truth\)|The deck in the older vie
   /^[^a-z]+ {2}\([^)]*179\d\)$/, /^THE MORNING OF [^a-z]+ {2}\(day \d of \d(; the \w+ of \w+ choices)?\)$/, /^The chart of the bay is on the table\./,
   // A page older than its source, built as the game begins.
   /^Building the .* page, /];
-const PROMPT = /^(?:(?:level|captain(?: \([^)]*\))?)?> )+/;
+const PROMPT = /^(?:(?:level|captain(?: \([^)]*\))?(?: ⚑)?)?> )+/;
 /** The words alone, however they are broken into lines or set about with marks. */
 const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 

@@ -144,7 +144,7 @@ function lastSeen(week: Week, harbour: string): Mark["seen"] {
   const l = week.log.filter((x) => (x.choice.kind === "look" && x.choice.harbour === harbour && x.outcome === "looked") || (x.outcome === "taken" && tookIn(week, x) === harbour)).at(-1);
   if (!l) return undefined;
   const t = week.temptations.find((x) => x.harbour === harbour && x.known !== undefined), short = t && { privateer: "a privateer", "gun-boat": "a gun-boat", convoy: "a convoy, a corvette" }[t.kind];
-  return { words: l.outcome === "taken" ? `${short} cut out` : !sawIn(week, l, harbour) ? "nothing armed" : short!, date: dayName(dateOf(l), false, week.first) };
+  return { words: l.outcome === "taken" ? `${short} cut out` : sawIn(week, l, harbour) ? short! : l.masts ? "masts, and no hull seen" : l.missed ? "not made out" : "nothing armed", date: dayName(dateOf(l), false, week.first) };
 }
 /** The harbour a vessel was cut out of on a day. */
 const tookIn = (week: Week, l: DayLog) => { const c = l.choice; return c.kind === "take" ? week.temptations.find((t) => t.id === c.temptation)?.harbour : undefined; };

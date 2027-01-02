@@ -150,3 +150,11 @@ describe("a raid left to chance on the night's own table (T227)", () => {
   });
   it("a party that lost its way, or was called off, is nobody's bad advice", () => { for (const went of ["lost", "called"] as const) expect(judged(after("withdrawn", went)), went).toEqual([]); });
 });
+
+describe("a harbour that the captain looked into without making her out (T312)", () => {
+  it("nobody says that they know what was there, till it has been looked into again to better purpose", () => {
+    const w = createWeek(3), aim = { kind: "look", district: "saint-quay", harbour: "binic" } as const, whys = () => objections(w, companyOf(career(), w), aim, "captain").map((o) => o.why);
+    const look = { choice: aim, outcome: "looked", day: 1, missed: true }; w.log.push(look as unknown as Week["log"][number]); w.day = 2; expect(whys()).not.toContain("seen-already");
+    w.log.push({ ...look, missed: undefined } as unknown as Week["log"][number]); expect(whys()).toContain("seen-already");
+  });
+});
