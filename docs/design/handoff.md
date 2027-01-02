@@ -27,6 +27,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The raid's losses are in `rulings.killed` and `wounded` from then on.** Anything that adds the ship's losses to the raid's must take `shipLosses(world)` for the ship's, or count them twice (`Raid.reckoned`).
 - **What it leaves her guns:** `gunsLeftBy`, said at the council (`Council.handsTold`, `handsWords`), once for each answer (`RaidGround.handsSaid`).
 - **Figures:** `batteries.md`. The raids by the usual plans are the same to the man; a ship that fires while forty are away fires less than half as fast. `scripts/raid-guns.ts --fight` measures it.
+- **A close-hauled course on the other tack, ordered as a puff headed her** (`orderHelmRound`, `HEADED`, `src/crew/master.ts`): he took it for a course that she could not lie and left it to the helm, which luffed her up until she was in irons ("stand out to sea", the cable slipped). Within twelve degrees of close-hauled, and with way on her, he now goes about for it. The golden runs are unchanged, and so is every fight's end in level 3 at twenty seeds.
 
 ## Plain wordings read with no key (T322, 2027-01-01)
 

@@ -71,3 +71,15 @@ describe("the opposite course, as long one way round as the other (played on the
     }
   });
 });
+
+describe("a close-hauled course on the other tack, ordered in a puff that heads it", () => {
+  // The cable slipped and "stand out to sea", 2027-01-02: the wind veered eight degrees in the second that he got the order. He thought it a course that she could not lie, left it to the helm, and was taken aback and in irons.
+  const ordered = (short: number, kn = 4) => {
+    const ship = createShip(APOLLO, { name: "Test", preset: "topsails", heading: 290, speed: knots(kn) }), crew = createCrew({ closeHauledTwa: CLOSE_HAULED, madeGoodTwa: MADE_GOOD }, { kind: "course", heading: 290 });
+    const env = { wind: { dir: 0, speed: knots(12) }, waveHeight: 0.5, current: { east: 0, north: 0 } };
+    return orderHelmRound(crew, ship, env, { kind: "course", heading: CLOSE_HAULED - short }, APOLLO)?.kind;
+  };
+  it("he goes about for it", () => { for (const short of [0, 4, 8, 11]) expect(ordered(short), `${short}`).toMatch(/^(?:tack|wear)$/); });
+  it("without way on her it is the captain's own helm, as it was", () => { for (const kn of [-1, 0, 1]) expect(ordered(8, kn), `${kn}`).toBeUndefined(); });
+  it("but not for a course in the wind's eye, which is no other tack", () => { for (const short of [20, 40]) expect(ordered(short), `${short}`).toBeUndefined(); });
+});

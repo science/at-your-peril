@@ -21,7 +21,7 @@ import type { Env } from "../sailing/step.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
 import { closestToWind, createHelm, desiredHeading, setHelmOrder, steer, type HelmOrder, type HelmState } from "./helmsman.ts";
-import { stepUnderWay, type UnderWayTask } from "./under-way.ts";
+import { stepUnderWay, UNDER_COMMAND, type UnderWayTask } from "./under-way.ts";
 import { goAbout, startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
 import { stepRoute, windward, type RouteTask } from "./pilot.ts";
 import type { Bending } from "./bending.ts";
@@ -177,7 +177,7 @@ export function orderHelmRound(crew: CrewState, ship: ShipState, env: Env, order
   const close = crew.weatherliness.closeHauledTwa;
   const now = norm180(env.wind.dir - ship.heading);
   const want = norm180(env.wind.dir - desiredHeading(order, env, ship.heading));
-  if (Math.sign(now) === Math.sign(want) || Math.abs(want) < close - 1 || Math.abs(now) + Math.abs(want) > 180 + EITHER_WAY) return null;
+  if (Math.sign(now) === Math.sign(want) || Math.abs(want) < close - (ship.u > UNDER_COMMAND ? HEADED : 1) || Math.abs(now) + Math.abs(want) > 180 + EITHER_WAY) return null;
   // Sailing large, or bound to: wear her, and come to on the course's wind rather than close-hauled.
   const m = Math.abs(now) >= LARGE || Math.abs(want) >= LARGE ? startWear(ship, env, close, crew.boat) : goAbout(ship, crew.helm, cls, env, close, crew.boat);
   if (m.kind === "wear") m.targetTwa = Math.sign(want) * Math.min(COME_TO_MOST, Math.max(close, Math.abs(want)));
@@ -190,6 +190,11 @@ export function orderHelmRound(crew: CrewState, ship: ShipState, env: Env, order
  * the way she came, she luffed, was taken aback and fell into irons (the pickup played on the page, 2026-12-30). He wears her. ESTIMATE.
  */
 const EITHER_WAY = 4;
+/**
+ * A puff may head her by this much (degrees) in the moment that he is given a close-hauled course on the other tack: it is that course still, and he goes about for it. Left to
+ * the helm for one that she could not lie, she was taken aback and fell into irons ("stand out to sea", the cable slipped, 2027-01-02). Not without way on her: in irons, or going astern, nothing is done for him that he has not ordered (laying-aback.md). ESTIMATE.
+ */
+const HEADED = 12;
 /** The wind this far aft (degrees off her head) or more, she is sailing large: wearing is the shorter turn. */
 const LARGE = 90;
 /** A wear comes to once the wind is forward of this (manoeuvres.ts, "gybe"): further off, the order's helm finishes it. */
