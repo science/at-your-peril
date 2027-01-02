@@ -225,7 +225,7 @@ export function wordingsOf(m: Matter, d: LetterDay, c: Career): Wording[] {
     // eslint-disable-next-line no-fallthrough
     case "dead": return [
       { gist: "The number, and the surgeon's list.", words: `Our loss is ${numberWords(d.killed)} killed and ${d.wounded ? numberWords(d.wounded) : "none"} wounded. The surgeon's list goes with this.`, reads: { dead: "form" } },
-      { gist: "The number, and a word for them.", words: `We have ${numberWords(d.killed)} killed and ${d.wounded ? numberWords(d.wounded) : "none"} wounded. I had not commanded them two months, and I find ${d.killed === 1 ? "I knew him" : "I knew them all"}.`, reads: { dead: "felt" } },
+      { gist: "The number, and a word for them.", words: `We have ${numberWords(d.killed)} killed and ${d.wounded ? numberWords(d.wounded) : "none"} wounded. I had not commanded them a fortnight, and I find ${d.killed === 1 ? "I knew him" : "I knew them all"}.`, reads: { dead: "felt" } },
       { gist: "Leave it to the surgeon's list.", words: "The surgeon's list goes with this.", reads: { dead: "unsaid" } },
     ];
     case "ask": return [

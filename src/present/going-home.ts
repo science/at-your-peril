@@ -9,15 +9,23 @@ import { cablesWords } from "./view.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** "this hour and a half", "these two hours": half-hours counted. */
+function halfHours(n: number): string {
+  const h = Math.floor(n / 2), half = n % 2 ? " and a half" : "";
+  return h === 1 ? `this hour${half}` : `these ${countWords(h)} hours${half}`;
+}
+
 /** What is left undone, from his question's facts: a sentence for each thing, and only the first says "sir". */
 export function leftWords(f: Record<string, string>): string {
   if (f.day) return f.exercise ? `${f.exercise} is not finished, sir, and will go down as not accomplished.` : "";
   const many = (n?: string) => Number(n) > 1, out: string[] = [], sir = () => (out.length ? "" : ", sir");
-  if (f.lost) out.push("There's none of them in sight now, sir.");
+  if (f.since) out.push(`Nothing has been seen of the convoy ${halfHours(Number(f.since))}, sir.`);
+  else if (f.lost) out.push("There's none of them in sight now, sir.");
   if (f.left) out.push(`The ${f.left} lies ${f.lee === "yes" ? "under our lee" : `${cablesWords(Number(f.cables) * CABLE)} off`}${sir()}, struck and not boarded.`);
   if (f.struckN) out.push(`${f.struck ? cap(f.struck) : cap(countWords(Number(f.struckN)))} ${many(f.struckN) ? "have" : "has"} struck${sir()}, and nobody of ours is in ${many(f.struckN) ? "them" : "her"}.`);
   if (f.unbeatenN) out.push(`${f.unbeaten ? cap(f.unbeaten) : many(f.unbeatenN) ? "The convoy's warships" : "One of the convoy's warships"} ${many(f.unbeatenN) ? "have" : "has"} not struck${sir()}.`);
   if (f.seen) out.push(`There ${many(f.seen) ? "are" : "is"} ${countWords(Number(f.seen))} of the convoy in sight yet${sir()}.`);
+  if (f.nothing) out.push(`We should have nothing to show the Admiral for the day${f.time ? ", and there's time yet to look for them" : ""}.`);
   return out.length ? out.join(" ") : "There's nothing left to do here that I know of, sir.";
 }
 

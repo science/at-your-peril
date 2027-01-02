@@ -29,10 +29,10 @@ export function askJev(o: { client?: Client; waitMs?: number; failed?: (e: Error
 }
 
 /** Answers from a recording: for tests. One not recorded throws, so that a reworded question is noticed. With `live`, each is asked and kept (`Recording.save` writes them). */
-export function askRecorded(recording: Recording, live?: Ask): Ask {
+export function askRecorded(recording: Recording, live?: Ask, o: { /** Ask live only for what is not recorded: a few words changed, and the rest not paid for again. */ missing?: boolean } = {}): Ask {
   return async <Q extends Questions>(about: Record<string, string>, questions: Q) => {
     const key = hashOf(askRequest(about, questions)), name = Object.values(about).join(" | ").slice(0, 160);
-    if (live) { const a = await live(about, questions); if (a) recording.put(key, name, a); return a; }
+    if (live && !(o.missing && recording.get(key))) { const a = await live(about, questions); if (a) recording.put(key, name, a); return a; }
     const kept = recording.get<Answers<Q>>(key);
     if (!kept) throw new NotRecorded(`Jev on "${name}"`);
     return structuredClone(kept);

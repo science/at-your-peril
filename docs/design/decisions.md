@@ -33,7 +33,14 @@ The worker's choices, open to the user:
 - **"Head to port" is for home; "go to port", "steer to port" and "turn to port" stay the helm's,** and are asked how far.
 - **On the French coast both are the order to take her out to sea.** The night ends only as the level has it: nothing ends it with boats or people on the beach.
 - **A trial, the sham fight and a lesson are not ended by it.** He says that `quit` leaves them.
-- **Everything lost to sight is not offered by him, and `quit` does not count it as an end.** He may be a minute from sighting them again, and the order is his to give.
+- **`quit` does not count everything lost to sight as an end.** The day is left unfinished, as before.
+
+The user's answers to the three questions of this work, the same day ("yes, he should offer once, and keep the letter as is. Fine to fix the slip to reflect the correct amount of time."):
+
+- **With nothing in sight the first lieutenant offers once to give up the search and go home.** The worker's choices, open to the user: he offers after an hour and a half with nothing seen, half an hour after he has said where to look for them, and not in the last half hour before the fog.
+  A no is kept for the day, and so is a no to the same question when the captain's own order raised it. It is offered again only if one of them has been in sight for five minutes or more since, and then nothing for another hour and a half.
+- **The sentence on vessels that struck and were left stays in every wording that the clerk offers.**
+- **"I had not commanded them two months" is "a fortnight".** The commission is dated the 4th of October and the fight was on the 18th: fourteen days. He read it aboard some days after its date, and before his orders of the 8th, so "not a fortnight" is true by either day. In the January talk at the inn "nine months to think" since the same letter is now "three months".
 
 ## 2027-01-01: M. de Kergoat left in France (the user: "Scenes without him"; what follows is the worker's, open to the user)
 

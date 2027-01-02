@@ -814,7 +814,9 @@ struck he says which has not ("The Furet has not struck, sir."), and the day goe
 
 **With nothing left in sight you may end it too,** whoever has struck. When every vessel of the convoy that is not yours is lost to sight, you may look for
 them, or go home: the first lieutenant asks whether to give up the search. The day is then judged as it would be when the fog comes down. `status` says so
-while it holds. If one of them comes in sight before you have answered, he says so, and the day goes on.
+while it holds. After an hour and a half with nothing seen he offers it himself: "Nothing has been seen of the convoy this hour and a half, sir. The Vigilante and the
+Furet have not struck. We should have nothing to show the Admiral for the day, and there's time yet to look for them. Shall we give up the search, and make for the
+rendezvous?" He offers it once. Tell him no and he does not ask again that day, unless one of them has been sighted since and lost again. If one of them comes in sight before you have answered, he says so, and the day goes on.
 
 When both have
 struck and no struck vessel is waiting for a boat, he offers it: "Both escorts have struck, sir,

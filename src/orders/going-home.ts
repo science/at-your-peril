@@ -6,9 +6,9 @@
  * - The first command: once she may go (`mayGoHome`). Working up: at any time. The anchorage: once the first lieutenant would offer it himself.
  * - Everywhere else there is no end to be asked for, and he says what ends it, or what stands in the way (present/going-home.ts).
  */
-import { isInSight, leaveTheDayOffered, mayGoHome, nothingInSight, struckLeftNear } from "./convoy.ts";
+import { isInSight, leaveTheDayOffered, makeForPortOffered, mayGoHome, nothingInSight, struckLeftNear } from "./convoy.ts";
 import { noticed } from "./findings.ts";
-import { spokenName } from "./known.ts";
+import { knownOf, spokenName } from "./known.ts";
 import { askNow, type Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
 
@@ -28,14 +28,32 @@ function convoyFacts(world: World): Record<string, string> {
   const struck = names((x) => x.state === "struck" && x.id !== near?.id), fighting = names((x) => x.role === "escort" && x.state !== "taken" && !world.ships.find((v) => v.id === x.id)?.rulings?.beaten);
   const seen = c.vessels.filter((x) => x.role === "merchant" && !["taken", "struck", "escaped"].includes(x.state ?? "") && isInSight(world, x.id)).length;
   const known = (xs: (string | null)[]) => andList(xs.filter((x): x is string => !!x));
+  const lost = nothingInSight(world), nothing = lost && !c.vessels.some((x) => x.state === "taken" || x.state === "struck" || world.ships.find((v) => v.id === x.id)?.rulings?.beaten);
   return {
     asked: "yes", prizes: String(c.vessels.filter((x) => x.state === "taken").length),
     ...(near ? { left: near.name, lee: near.lee ? "yes" : "no", cables: String(near.cables) } : {}),
     ...(struck.length ? { struck: known(struck), struckN: String(struck.length) } : {}),
     ...(fighting.length ? { unbeaten: known(fighting), unbeatenN: String(fighting.length) } : {}),
-    ...(seen ? { seen: String(seen) } : {}), ...(nothingInSight(world) ? { lost: "yes" } : {}),
+    ...(seen ? { seen: String(seen) } : {}), ...(lost ? { lost: "yes" } : {}),
+    ...(nothing ? { nothing: "yes", ...(c.endsAt - world.t >= LATE ? { time: "yes" } : {}) } : {}),
   };
 }
+
+/** Nothing seen of the convoy this long (s), and he offers to give up the search: half an hour after he has said where to look for them (`CONVOY_LOST_S`), so that it has been looked for there. */
+const SEARCHED = 5400;
+/** So near the fog (s) the day is as good as over, and he lets it end. */
+const LATE = 1800;
+
+/** His own offer to give up the search, from the moment that the last of them is lost, due when they have been looked for long enough; null while any is in sight, or when he offers to go home anyhow. */
+export function searchOffer(world: World): Seen | null {
+  const c = world.convoy;
+  if (!c || !nothingInSight(world) || makeForPortOffered(world) || c.endsAt - world.t < LATE) return null;
+  const last = Math.max(...c.vessels.flatMap((x) => { const k = x.state === "taken" ? null : knownOf(ours(world), x.id); return k ? [k.last.t] : []; }));
+  return searchEnded(world, last + SEARCHED, { since: String(Math.max(3, Math.round((world.t - last) / 1800))) });
+}
+/** One question, whether he offers it or the captain's order raises it: a no to either is a no to both. */
+const searchEnded = (world: World, due: number, more: Record<string, string> = {}): Seen =>
+  noticed("give-up-search", { due, matter: "search", facts: { ...convoyFacts(world), ...more }, proposal: { kind: "make-for-port" } });
 
 /** What he would ask, if there is a day here that may be ended now. */
 function question(world: World): Seen | null {
@@ -46,6 +64,7 @@ function question(world: World): Seen | null {
   }
   if (c?.stranger) return leaveTheDayOffered(world) === null ? null
     : noticed("leave-the-day", { due, matter: "leave-the-day", facts: { at: ours(world).crew.moored ? "anchor" : "sea" }, proposal: { kind: "leave-the-day" } });
+  if (c && nothingInSight(world)) return searchEnded(world, due);
   return mayGoHome(world) ? noticed("make-for-port", { due, matter: "make-for-port", facts: convoyFacts(world), proposal: { kind: "make-for-port" } }) : null;
 }
 

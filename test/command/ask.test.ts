@@ -24,6 +24,14 @@ describe("asking Jev a set of questions about a text (T200)", () => {
     expect(why).toEqual(["down", "no answer in time", 'Jev gave no choice for "chief"']);
     expect(await askNobody({ letter: "x" }, Q)).toBeNull();
   });
+  it("a live run for what is missing asks that alone, and pays for nothing twice", async () => {
+    let asked = 0;
+    const live = askJev({ client: { systemOne: async () => { asked++; return { answers: RAW }; } } }), rec = new Recording(join(mkdtempSync(join(tmpdir(), "ask-")), "a.json"));
+    await askRecorded(rec, live)({ letter: "a" }, Q);
+    const ask = askRecorded(rec, live, { missing: true });
+    expect(await ask({ letter: "a" }, Q)).toEqual(READ); expect(asked).toBe(1);
+    await ask({ letter: "b" }, Q); await ask({ letter: "b" }, Q); expect(asked).toBe(2);
+  });
   it("answers from what was recorded, and refuses what was not or has been reworded", async () => {
     const file = join(mkdtempSync(join(tmpdir(), "ask-")), "a.json"), rec = new Recording(file);
     await askRecorded(rec, askJev({ client: { systemOne: async () => ({ answers: RAW }) } }))({ letter: "a" }, Q); rec.save();

@@ -98,7 +98,7 @@ function escorts(world: World): string | null {
   const one = left.length === 1, name = world.briefing?.escorts?.find((e) => e.id === left[0]!.id)?.name ?? "other of her escorts";
   // He has asked what he would do, and waits for his answer: that again, and no second plan beside it.
   const asked = world.officers.inquiry;
-  if (!known.length && asked && (asked.kind === "convoy-lost" || asked.kind === "prize-waiting")) return inquiryWords(asked, world);
+  if (!known.length && asked && (asked.kind === "convoy-lost" || asked.kind === "give-up-search" || asked.kind === "prize-waiting")) return inquiryWords(asked, world);
   // One that has struck and has none of our people in her is not ours yet, and may make off (mission-1-newcomer.md).
   const waits = known[0] && known[0].last.range < HOT ? null : c.vessels.filter((x) => x.state === "struck" && !x.herBoat && !boatBoundFor(world, x.id))
     .flatMap((x) => { const k = knownOf(us, x.id); return inSight(k) ? [k] : []; }).sort((a, b) => a.last.range - b.last.range)[0];

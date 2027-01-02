@@ -1349,7 +1349,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "shoal-water": "shoal water ahead", "course-again": "going back to what was ordered", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "stern-bank": "her stern and the bank", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
-  "give-up-chase": "giving up the chase", "board-done": "every exercise performed", "next-station": "the next station",
+  "give-up-chase": "giving up the chase", "give-up-search": "giving up the search", "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
   "anchor-to-wait": "an anchorage to wait in", "buoy-offered": "buoying the cable",
@@ -1874,7 +1874,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.last === "only" ? `The water's gone from before that beach, sir, and ${f.aboard ? "we've the passengers aboard yet" : f.seen ? "we never answered their light" : "we've not had their light"}. No boat can come to them now, and there's no other night for it.` : `It's nine o'clock, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}: they'll have gone home${f.last ? ", and this was the last of the three nights" : " for the night"}.`);
     case "leave-the-day":
       return end(`The wind's down to a moderate breeze, sir, and she has held ${f.at === "anchor" ? "at her anchors" : "her own"} this hour past.`);
-    case "make-for-port": {
+    case "give-up-search": case "make-for-port": {
       // His question when the captain orders it (going-home.ts): what is left undone.
       if (f.day || f.asked) return end(leftWords(f)).trim();
       if (f.complete) return end("The day's work may be counted a success, sir.");

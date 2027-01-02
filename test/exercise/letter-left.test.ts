@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { newCareer } from "../../src/exercise/career.ts";
+import { COMMISSIONED, FOUGHT, ORDERED } from "../../src/exercise/calendar.ts";
 import { theDay } from "../../src/exercise/evening.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { mattersOf, wordingsOf, wrongOf } from "../../src/exercise/letter-words.ts";
@@ -11,6 +12,18 @@ import { DAY, DAYS } from "../support/letter-days.ts";
 
 const c = newCareer("James Darrow", "parson");
 const words = (m: "telling" | "fault", d = DAY) => wordingsOf(m, d, c).map((w) => w.words);
+
+/** Days from the one date of the calendar to the other. */
+const days = (from: string, to: string) => (Date.parse(`${to} UTC`) - Date.parse(`${from} UTC`)) / 86_400_000;
+const plain = (d: string) => d.replace(/^the (\d+)\w+ of (\w+),/, "$1 $2");
+
+describe("how long he had commanded them", () => {
+  it("a fortnight by the day on his commission, and less by the day he read it aboard: the letter says not a fortnight", () => {
+    expect(days(plain(COMMISSIONED), FOUGHT)).toBe(14);
+    expect(days(plain(ORDERED), FOUGHT)).toBe(10); // he had read himself in before these orders were given him
+    expect(wordingsOf("dead", DAY, c).map((w) => w.words).join(" ")).toContain("I had not commanded them a fortnight, and I find I knew them all.");
+  });
+});
 
 describe("the letter on vessels that struck and were left", () => {
   it("the day has them, and not one that a boat was on her way to", () => {

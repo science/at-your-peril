@@ -1886,7 +1886,8 @@ Plymouth, end the mission, that will do for today.
 It cannot be taken back, so the first lieutenant asks once, and says what is left undone. Yes ends
 it, and so does the order given again. No, and you go on. Where you may not go yet, he says why.
 
-  The first command   once both escorts have struck, or once nothing is left in sight
+  The first command   once both escorts have struck, or once nothing is left in sight (he offers
+                      it himself after an hour and a half of that, once)
   A night on the      the master takes her out to sea. The night is over when its work is done and
   French coast        the boats are back; until then he says who is still to come, or to be landed
   A raid              given up, when he has asked you and you have said yes

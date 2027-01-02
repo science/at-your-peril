@@ -35,6 +35,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The question.** `askToGoHome` in `src/orders/going-home.ts` asks, or says that there is nothing here to be asked. Its words, and why he may not go, are in `src/present/going-home.ts` (`leftWords`, `homeAsk`, `whyNotHome`): a new level that has an end to be asked for goes in both. The day's end itself is where it was: `makeForPort`, `leaveTheDay`, `endTheDay`.
 - **A yes to a question of the session's own** ("We'll leave the battery for tonight, then, sir?", a boat not back) is now an answer: it used to say that no question was waiting (`Session.askedLeave`).
 - **Nothing in sight:** `nothingInSight` and `mayGoHome` in `convoy.ts`. `mayMakeForPort` still means both escorts struck, and is what `quit` and his own offer go by.
+- **His own offer to give up the search:** `searchOffer` in `going-home.ts`, the finding `give-up-search`. It is a finding from the moment that the last of them is lost, and due an hour and a half after, so that a no given early is remembered. While it is due and not yet made, `convoy-lost` (where to look for them) is not raised, and lapses if it is open.
 - **The letter** has `Day.left`: those that struck to us, had no boat and got away (`nobodySent`). When a worse fault is the letter's choice of words, the sentence stands in every wording.
 - **`next`:** `Session.nextToldToday`, put back by a new day.
 - **Found:** the report said "Both escorts having struck" when a day was ended as a success with one of them unbeaten. It now says only that you make sail.
@@ -50,6 +51,16 @@ The repository came under the GPL, and two small formulas in the pages had no li
 - **Pink noise:** `pinkened` in `tools/deck/src/fine/voices.ts`, with its derivation; its slope is tested.
 - **The white rock by starlight:** the sine hash came out differently on each graphics card (its rounding is magnified 43,758 times), so there was no one old mottling to keep. What is kept is how much light the crown has, by where in our chance the mottling begins (`starlitTop`, `landmarks3d.ts`); `e2e-rock` measures it.
 - **The wide charts were not made again:** `scripts/coast/sheets.ts` would now put each sounding in a slightly different place. `wide-coasts.ts` stays as it was made until somebody has the depths (EMODnet, not in the repository) and a reason.
+## Shot that skips, and the brigs' sides (2027-01-01)
+
+By the user's word when he had seen the figures: "yes, put both corrections in". The sources, the figures and what is left open are in `docs/review/shot-through-the-side.md`. **Every fight in the game is changed by it.**
+
+- **The skip** (`meetWater`, `src/ballistics/flight.ts`): a ball that meets the water keeps all its speed but seven parts in a hundred for each degree of the angle (`SKIP_LOSES`). It kept six tenths at any angle. One that would rise less than a centimetre clear of the water has skipped its last (`RISES`): without that, a spent ball went on "skipping" in one place for seconds.
+- **The brigs' sides** (`BRIG_TOPSIDE`, `src/orders/rulings.ts`): at the guns of the Albatross, the brig-corvette and the gun-brig, the contract's 0.21 m by the ship's breadth. Lower, at the wales, they keep what they had. `Scantlings.topside` is read for a ball that strikes her at the upper deck. Frigates and small craft have none, and are as they were.
+- **What had to follow in the tests:** two plans in `first-command-strategies.test.ts` go by other seeds (the straight fight 5, the lugger first 22), with the counts of each in the comments. `soldiers-demo.test.ts` no longer takes "(yes; no)" for an order.
+- **Made again by their tools:** the coded matches, both pairings (`docs/review/matches-coded.txt`, `matches-swapped.txt`), and the live part of the captain's corpus (`situations.jsonl`), for the first time since 8 December, so they carry every change since then and not this one alone. The labels are kept with their facts and do not move: 328 of 364. Par is reckoned when it is asked for. The sail tables have no guns in them.
+- **Left open:** how high a ball rises from the water (T320), men struck by the weight of the ball, and the frigates' sides till Steel's tables are read.
+- **Test:** `test/cli/going-home.test.ts`, `test/command/going-home-words.test.ts`, `test/exercise/letter-left.test.ts`, `test/orders/give-up-search.test.ts`.
 
 ## A boat left dry beside the ship, and shot coming (2027-01-01)
 

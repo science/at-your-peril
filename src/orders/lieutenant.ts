@@ -27,8 +27,9 @@ import { byEye, rangeWords } from "../core/distance.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint } from "./objectives.ts";
 import { noticed } from "./findings.ts";
+import { searchOffer } from "./going-home.ts";
 import { officerToSend } from "./remedies.ts";
-import type { Seen } from "./officers.ts";
+import { matterOf, type Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
 import { cloneWorld, envOf, meantVessels, type Vessel, type World, ours } from "./world.ts";
@@ -948,10 +949,14 @@ function convoyChecks(world: World): Seen[] {
     // The day a success (T149): said as such, never above or below par.
     out.push(noticed("make-for-port", { due: world.t, matter: "make-for-port", level: 0, facts: { prizes: String(prizes), ...(dayComplete(world) ? { complete: "yes" } : {}) }, proposal: { kind: "make-for-port" } }));
   }
+  const search = searchOffer(world);
+  if (search) out.push(search);
   // The anchorage's one stranger is no convoy to lose (anchoring.md, Decided here 20).
   const open = c.stranger ? [] : c.vessels.filter((x) => x.state !== "taken" && x.state !== "escaped" && world.ships.some((v) => v.id === x.id));
   const book = me.known?.list ?? {};
-  if (open.length && !open.some((x) => book[x.id]?.deck || book[x.id]?.masthead)) {
+  // His one offer to give up the search come due, he asks that, and no longer where to look for them.
+  const ending = !!search && search.due! <= world.t && !world.officers.memory[matterOf(search)];
+  if (!ending && open.length && !open.some((x) => book[x.id]?.deck || book[x.id]?.masthead)) {
     const seen = open.map((x) => book[x.id]).filter((k) => !!k).sort((a, b) => b!.last.t - a!.last.t)[0];
     const gone = world.t - (seen?.last.t ?? 0);
     if (gone >= CONVOY_LOST_S) {

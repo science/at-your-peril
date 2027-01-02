@@ -1,7 +1,8 @@
 /**
  * The captain's letter against Jev's own answers, recorded (T200): the clerk's wordings each stand where they are said to stand, and the trial's sample
  * letters (docs/review/jev-letter-trial) are read as they were marked. A question reworded in src/exercise/letter.ts misses its recording and fails here:
- * record again with LIVE_JEV=1 (a paid run, a few cents, the user's approval), `LIVE_JEV=1 ./scripts/test.sh check test/command/letter-read.test.ts`.
+ * record again with LIVE_JEV=1 (a paid run, a few cents, the user's approval), `LIVE_JEV=1 ./scripts/test.sh check test/command/letter-read.test.ts`;
+ * with LIVE_MISSING=1 beside it, only what has no recorded answer is asked and paid for.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,7 +18,7 @@ import { DAY, DAYS } from "../support/letter-days.ts";
 const FILE = join(import.meta.dirname, "../fixtures/letter/jev.json"), LIVE = process.env.LIVE_JEV === "1";
 if (LIVE) loadKeys();
 const recording = new Recording(FILE), failed: string[] = [];
-const ask = askRecorded(recording, LIVE ? askJev({ waitMs: 60_000, failed: (e) => failed.push(e.message) }) : undefined);
+const ask = askRecorded(recording, LIVE ? askJev({ waitMs: 60_000, failed: (e) => failed.push(e.message) }) : undefined, { missing: process.env.LIVE_MISSING === "1" });
 const c = newCareer("James Darrow", "parson");
 /** Many asked at once, a few at a time. */
 async function each<T, R>(xs: readonly T[], f: (x: T) => Promise<R>): Promise<R[]> { const out: R[] = []; for (let i = 0; i < xs.length; i += 8) out.push(...await Promise.all(xs.slice(i, i + 8).map(f))); return out; }

@@ -248,6 +248,9 @@ export const FINDINGS = {
   // The first lieutenant's (T185): the master having said the chase can't be caught, shall we go back for the escort struck?
   "give-up-chase": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause", reask: ONCE },
   "convoy-lost": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
+  // Nothing seen of them for an hour and a half: shall we give up the search and go home (going-home.ts; the user, 2027-01-01: "he should offer once")? Told no, never again
+  // that day, unless one of them has been in sight since for five minutes (an objective's `forget`) and lost again.
+  "give-up-search": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
   // The first lieutenant's (T109): the anchorage's gale blown out, an hour quiet, shall he leave the rest of the day to
   // the officers? Told no, asked again each hour by its level.
   "leave-the-day": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },

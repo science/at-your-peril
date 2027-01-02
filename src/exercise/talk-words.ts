@@ -138,7 +138,7 @@ export const MOMENTS: Record<MomentId, Moment> = {
       : "Mr Ashby thinks about that. \"It is kind of you to say so, sir,\" he says. \"I looked for it in the letter.\" He says it quite gently, as he would tell you that you had your hat on crooked."],
     says: (s) => [
       say(s.letter === "blamed" ? "You are right. I wrote it with the ship still on my hands, and it was not just, and I have no reason that does me any credit." : "You are right. I should have written it, and I did not, and I have no reason that does me any credit.", "owns", "none", "letter"),
-      say(s.letter === "blamed" ? "I wrote what I thought that night. I have had nine months to think since." : "A letter to an admiral is not the place for everything one thinks.", "advises", "none", "letter"),
+      say(s.letter === "blamed" ? "I wrote what I thought that night. I have had three months to think since." : "A letter to an admiral is not the place for everything one thinks.", "advises", "none", "letter"),
       say(s.spring ? "I will write to Sir Edmund again. Tonight, and with the reasons in it this time." : "I will write it now. To Sir Edmund, tonight, with your name in it.", "promises", "step", "letter"),
     ],
   },

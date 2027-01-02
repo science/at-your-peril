@@ -77,7 +77,7 @@ All the endings the user decided were reached (goes; stays; asked, and goes an a
 14. **Sir Edmund's scene, seen in passing** (`books/flagship.ts`). At "a quarter past ten in the forenoon" the captain may plead "the light going as it was". "The people were disappointed of the last [prizes]" is offered
     when a prize was taken and the papers say the people "still talk of the prizes". "A crew that had been more than a week together" is against the letter's "I had not commanded them two months". The first may be meant for a poor
     excuse, but nobody remarks on it.
-    **Mended.** The day is over soon after noon, so the light is out of the excuse, and Sir Edmund's answers to the wind that is left in it ("The French had the same weather, I believe") already remark on it. The prizes are now hoped for "for the people's sake", which is true whatever was taken. The crew had been "more than a fortnight together": she was commissioned on the 4th of October and fought on the 18th. The letter's "I had not commanded them two months" is true, and is left, since a wording of the clerk's changed is a new asking of Jev.
+    **Mended.** The day is over soon after noon, so the light is out of the excuse, and Sir Edmund's answers to the wind that is left in it ("The French had the same weather, I believe") already remark on it. The prizes are now hoped for "for the people's sake", which is true whatever was taken. The crew had been "more than a fortnight together": she was commissioned on the 4th of October and fought on the 18th. The letter's "I had not commanded them two months" was true and misleading, and is "a fortnight" since 1 January 2027.
 
 ## Questions for the user (taste)
 

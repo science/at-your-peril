@@ -73,7 +73,7 @@ The question was whether the first command is where a newcomer is lost. He can b
 - After sail is shortened for the guns nobody offers to make it again.
 - The mark of our own cutter on the ribbon of bearings said "201 min ago".
 - What a sail is called changes from minute to minute as more is made out, and the last name is then not understood.
-- The letter says "I had not commanded them two months". It was a fortnight: the commission is dated the 4th of October and the action the 18th.
+- The letter says "I had not commanded them two months". It was a fortnight: the commission is dated the 4th of October and the action the 18th. (Mended on 1 January 2027: "I had not commanded them a fortnight".)
 - `help first-command` tells the whole convoy, ship by ship, in one long page.
 
 ## Lines still not understood
@@ -94,7 +94,7 @@ The question was whether the first command is where a newcomer is lost. He can b
 1. **May a player whose day went badly play it again, or begin a new career?** *Decided on the 31st, and built:* yes to both. The old career is kept.
 2. **"The evening fog" at two in the afternoon.** The day is six hours by design. I recommend calling it "the fog" everywhere: in the status, the officers' words and the letter. The recorded readings of the letter by Jev name it and would be made again, for a few cents. *Decided on 1 January 2027, and built:* "the fog".
 3. **Vessels that struck and were left.** Should the letter offer a sentence on them? I recommend one: that they struck, that no boat was sent, and that they were gone when the fog came down. *Decided on 1 January 2027, and built.*
-4. **When everything is lost to sight, may he go home?** Today he may not until both warships have struck, and he can only wait for 14:00. I recommend letting him, with the day judged as it would be at the fog. *Decided on 1 January 2027, and built:* "head to port" and "head out to sea" are the order, and the first lieutenant asks once.
+4. **When everything is lost to sight, may he go home?** Today he may not until both warships have struck, and he can only wait for 14:00. I recommend letting him, with the day judged as it would be at the fog. *Decided on 1 January 2027, and built:* "head to port" and "head out to sea" are the order, and the first lieutenant asks once. After an hour and a half with nothing seen he offers it himself, once.
 5. **Should there be an order to surrender?** "I surrender" is answered that the game gives none. I recommend leaving the rule, and having the first lieutenant say it in his own voice without speaking of the game.
 6. **Should `next` ask every time when there is no end to wait for?** I recommend asking once in a day, and after that running on until something happens. *Decided on 1 January 2027, and built.*
 7. **The aim shown on the page, "Beat the convoy's escorts",** stands there before anybody has seen that there are escorts. His written orders name them, so it is not false. I recommend leaving it.
