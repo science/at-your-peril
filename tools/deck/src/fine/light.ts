@@ -27,14 +27,14 @@ const GATHER = /* glsl */ `
 /** For any shader that lights something: needs three's shadow chunks before it when `USE_SHADOWMAP` is on. */
 export const DAYLIGHT = /* glsl */ `
   ${SKY_LOOK} ${NOISE}
-  uniform sampler2D uIrr; uniform float uHazeK, uFoggy, uAirOf, uGlass; uniform vec3 uFogLight;
+  uniform sampler2D uIrr; uniform float uHazeK, uFoggy, uAirOf, uUnder, uGlass; uniform vec3 uFogLight;
   float n2s(vec2 p) { return n2(p) * 0.65 + n2(p * 2.7 + 5.0) * 0.35; }
   vec3 skyIrr(vec3 n) { vec3 i = texture2D(uIrr, vec2(atan(n.x, -n.z) * 0.15915494 + 0.5, asin(clamp(n.y, -1.0, 1.0)) * 0.31830989 + 0.5)).rgb; return mix(i, uFogLight * PI * (0.68 + 0.32 * n.y), uFoggy); }
   vec3 skySeen(vec3 d, float lod) { return mix(skyLook(d, lod), uFogLight, uFoggy); }
   vec3 airBetween(vec3 c, vec3 at) {
     vec3 d = at - cameraPosition; float r = length(d), T = uAirOf >= 0.0 ? uAirOf : exp(-pow(r * uHazeK, 2.0)); // a ship as clear as the game says she is
     vec3 h = normalize(vec3(d.x, 0.02 * r, d.z));
-    if (uAirOf >= 0.0) c *= mix(0.15, 1.0, smoothstep(0.70, 0.90, T)); // far off, she is a dark shape before the sky, and her sails with her
+    if (uAirOf >= 0.0) { c *= mix(mix(0.15, 1.0, smoothstep(0.70, 0.90, T)), 0.35, uUnder); T = mix(T, 1.0, 0.7 * uUnder); } // far off, she is a dark shape before the sky, and her sails with her; before the land, with less of the air (clear.ts, beforeLand)
     return mix(skySeen(h, 6.0), c, T);
   }
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && ! defined( NO_SHADE )
@@ -58,7 +58,7 @@ export const DAYLIGHT = /* glsl */ `
 `;
 
 /** How plain the game says a ship or a mark is (`value`), and for a boat or a mark by night (night.ts, `smallAtNight`) her lift and how much of her is drawn. */
-export interface Air { value: number; star: { value: THREE.Vector2 } }
+export interface Air { value: number; star: { value: THREE.Vector2 }; under: { value: number } }
 export type Stuff = "wood" | "paint" | "deck" | "iron" | "brass" | "sail" | "cloth" | "people" | "tar" | "plain" | "side" | "bulwark" | "hammock" | "red" | "land" | "ground" | "folk" | "pane" | "lamp" | "leaf";
 /** Roughness, how much it shines (reflectance head on), metal or not, and how much light goes through it. */
 export const HOW: Record<Stuff, [number, number, number, number]> = {
@@ -74,7 +74,7 @@ export class Light {
   private readonly seen = new WeakSet<THREE.Material>();
   constructor(private readonly r: THREE.WebGLRenderer, sky: Sky) {
     this.gather = new Pass(GATHER, { ...sky.u, uBelow: sky.below });
-    this.u = { ...sky.u, uIrr: { value: this.irr.texture }, uHazeK: { value: 0 }, uFoggy: { value: 0 }, uAirOf: { value: -1 }, uStar: { value: new THREE.Vector2(0, 1) }, uWild: { value: 0 }, uFogLight: { value: new THREE.Vector3(1, 1, 1) }, uAO: { value: null }, uAOWas: { value: new THREE.Matrix4() }, uAOOn: { value: 0 }, uWetness: { value: 0.25 }, uLamp: { value: 0 }, uLampAt: { value: new THREE.Vector4() }, uEyeNow: { value: null }, uLampWay: { value: new THREE.Vector3(1, 0, 0) }, uGlass: { value: 0 }, uFlash: { value: new THREE.Vector4() }, uRoom: { value: new THREE.Vector4(0, 0, -1, 0) } };
+    this.u = { ...sky.u, uIrr: { value: this.irr.texture }, uHazeK: { value: 0 }, uFoggy: { value: 0 }, uAirOf: { value: -1 }, uUnder: { value: 0 }, uStar: { value: new THREE.Vector2(0, 1) }, uWild: { value: 0 }, uFogLight: { value: new THREE.Vector3(1, 1, 1) }, uAO: { value: null }, uAOWas: { value: new THREE.Matrix4() }, uAOOn: { value: 0 }, uWetness: { value: 0.25 }, uLamp: { value: 0 }, uLampAt: { value: new THREE.Vector4() }, uEyeNow: { value: null }, uLampWay: { value: new THREE.Vector3(1, 0, 0) }, uGlass: { value: 0 }, uFlash: { value: new THREE.Vector4() }, uRoom: { value: new THREE.Vector4(0, 0, -1, 0) } };
   }
   refresh(): void { this.gather.to(this.r, this.irr); }
 
@@ -97,7 +97,7 @@ export class Light {
     const before = m.onBeforeCompile, [rough, f0, metal, thin] = HOW[stuff], key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => {
       before.call(m, sh, r);
-      Object.assign(sh.uniforms, this.u, air ? { uAirOf: air, uStar: air.star } : {});
+      Object.assign(sh.uniforms, this.u, air ? { uAirOf: air, uUnder: air.under, uStar: air.star } : {});
       const h = m.userData.hull as { band: THREE.Vector4; ports: number[] } | undefined;
       if (h) { sh.uniforms.uBand = { value: h.band }; sh.uniforms.uPorts = { value: h.ports }; }
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt; varying vec3 vOwn;")

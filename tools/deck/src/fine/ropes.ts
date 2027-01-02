@@ -67,7 +67,7 @@ export class Ropes {
   constructor(private readonly light: Light) {}
 
   /** Make ropes of the lines under a root. `thick` gives the half-thickness (m) of each. */
-  make(root: THREE.Object3D, thick: (l: THREE.LineSegments, k: number) => number, shadows: boolean, air?: { value: number }): void {
+  make(root: THREE.Object3D, thick: (l: THREE.LineSegments, k: number) => number, shadows: boolean, air?: { value: number; under: { value: number } }): void {
     const lines: THREE.LineSegments[] = [];
     root.traverse((o) => { if (o instanceof THREE.LineSegments && !this.done.has(o)) lines.push(o); });
     lines.forEach((l, k) => {
@@ -79,7 +79,7 @@ export class Ropes {
       g.setIndex([0, 1, 2, 0, 2, 3]);
       g.setAttribute("aFrom", new THREE.InterleavedBufferAttribute(buffer, 3, 0)); g.setAttribute("aTo", new THREE.InterleavedBufferAttribute(buffer, 3, 3));
       const from = l.material as THREE.LineBasicMaterial, t = { value: thick(l, k) }, colour = new THREE.Color();
-      const m = new THREE.ShaderMaterial({ uniforms: { ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights]), ...this.light.u, ...(air ? { uAirOf: air } : {}), uThick: t, uPixel: this.pixel, uColour: { value: colour }, uOpacity: { value: 1 } }, lights: true, transparent: true, side: THREE.DoubleSide, vertexShader: VERTEX, fragmentShader: FRAGMENT });
+      const m = new THREE.ShaderMaterial({ uniforms: { ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights]), ...this.light.u, ...(air ? { uAirOf: air, uUnder: air.under } : {}), uThick: t, uPixel: this.pixel, uColour: { value: colour }, uOpacity: { value: 1 } }, lights: true, transparent: true, side: THREE.DoubleSide, vertexShader: VERTEX, fragmentShader: FRAGMENT });
       const cast = new THREE.ShaderMaterial({ uniforms: { uThick: t, uPixel: this.pixel, uGlass: this.light.u.uGlass! }, side: THREE.DoubleSide, vertexShader: `#define CASTING\n${VERTEX.replace("#include <shadowmap_pars_vertex>", "").replace("#include <shadowmap_vertex>", "")}`, fragmentShader: "void main() { gl_FragColor = vec4(1.0); }" });
       const mesh = new THREE.Mesh(g, m);
       mesh.customDepthMaterial = cast; mesh.castShadow = shadows; mesh.receiveShadow = shadows; mesh.frustumCulled = false; mesh.renderOrder = shadows ? 2 : 1; // other ships' ropes before our own sails are laid over them (ship3d.ts, the glass)

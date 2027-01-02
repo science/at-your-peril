@@ -90,9 +90,9 @@ export class FineView {
   }
 
   /** Dress what the page has built and not yet been dressed: ships, people, marks. */
-  dress(root: THREE.Object3D, own = false, clear?: number, small?: { lift: number; seen: number }): void {
+  dress(root: THREE.Object3D, own = false, clear?: number, small?: { lift: number; seen: number }, under = 0): void {
     let air = this.airs.get(root);
-    if (clear !== undefined) { if (!air) this.airs.set(root, air = { value: 1, star: { value: new THREE.Vector2(0, 1) } }); air.value = clear; if (small) air.star.value.set(small.lift, small.seen); }
+    if (clear !== undefined) { if (!air) this.airs.set(root, air = { value: 1, star: { value: new THREE.Vector2(0, 1) }, under: { value: 0 } }); air.value = clear; air.under.value = under; if (small) air.star.value.set(small.lift, small.seen); }
     this.light.dress(root, madeOf, air);
     // The shadows fall on her sails too.
     if (own) root.traverse((o) => { if (o instanceof THREE.Mesh && !(o.material instanceof THREE.ShaderMaterial)) o.receiveShadow = true; });
@@ -101,7 +101,7 @@ export class FineView {
 
   /** A sail not made out: one soft patch in place of the model's own parts. */
   unknown(root: THREE.Object3D, tall: number, clear: number): void {
-    let air = this.airs.get(root); if (!air) this.airs.set(root, air = { value: 1, star: { value: new THREE.Vector2(0, 1) } }); air.value = clear;
+    let air = this.airs.get(root); if (!air) this.airs.set(root, air = { value: 1, star: { value: new THREE.Vector2(0, 1) }, under: { value: 0 } }); air.value = clear;
     let far = root.children.find((c) => c.name === "far sail"); if (!far) root.add(far = farSail(tall, this.light, air));
     for (const c of root.children) c.visible = c === far;
   }

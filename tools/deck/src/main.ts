@@ -90,7 +90,7 @@ import { projected } from "./projected.ts";
 import { GRADES, type Grade } from "./fine/grade.ts";
 import { firedBy, firedClose, ourFire, type Fired } from "./fine/fired.ts";
 import { hullMaker } from "./fine/hull.ts";
-import { shownAt } from "./fine/clear.ts";
+import { beforeLand, shownAt } from "./fine/clear.ts";
 import { HOY, hoyTrim } from "./fine/hoy.ts";
 import { sailMaker } from "./fine/sails.ts";
 import { FineView } from "./fine/view.ts";
@@ -932,7 +932,7 @@ function drawFine(f: PovFrame, toSun: THREE.Vector3, seen: number, fogginess: nu
   const smalls = new Map(f.things.map((t) => [t.id, smallOf(f, t)]));
   for (const [id, x] of vessels) { const small = smalls.get(id), clear = THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0); if (x.shape === "sail") { v.unknown(x.model.root, x.model.shape.masts[0]!.tops.at(-1)!, clear); continue; } v.dress(x.model.root, false, clear, small); x.model.fade(1, fogColour); x.crew?.fade(1, fogColour); x.bow.mesh.visible = false; }
   for (const [id, x] of marks) { const small = smalls.get(id); v.dress(x.model.root, false, THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0), small); x.model.fade(1, fogColour); }
-  for (const [id, root] of landmarksView.roots) { const m = (f.landShapes ?? f.landmarks)?.find((x) => x.id === id); if (m) v.dress(root, false, m.kind === "vessel" ? Math.max(shownAt(m.air, fogginess), Math.exp(-((Math.hypot(m.dx, m.dy) * fogDensity(seen)) ** 2))) : shownAt(m.air, fogginess)); }
+  for (const [id, root] of landmarksView.roots) { const m = (f.landShapes ?? f.landmarks)?.find((x) => x.id === id); if (m) v.dress(root, false, m.kind === "vessel" ? Math.max(shownAt(m.air, fogginess), Math.exp(-((Math.hypot(m.dx, m.dy) * fogDensity(seen)) ** 2))) : shownAt(m.air, fogginess), undefined, m.kind === "vessel" ? beforeLand(fogginess) : 0); }
   v.land(landView.wide, landView.rocks, landView.sent, f.land, scene, woodsView.root);
   // Their wakes are in the water's own foam.
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) w.mesh.mesh.visible = false;
