@@ -64,7 +64,7 @@ describe("whether a ball goes through (gunnery.md, D8)", () => {
     expect(scantlingsOf(BRIG_CORVETTE).topside! / 0.0254).toBeCloseTo(7.6, 1);
     expect(scantlingsOf(GUN_BRIG).topside! / 0.0254).toBeCloseTo(6.8, 1);
     for (const cls of SHIP_CLASSES) if (!brigs.includes(cls)) expect(scantlingsOf(cls).topside, cls.id).toBeUndefined();
-    // The two frigates, one of them the French Circe's class, are comparable by the same rule already.
+    // The two frigates' sides go by their breadth alike already, within a tenth.
     expect(scantlingsOf(THAMES).side / THAMES.hull.beam / (scantlingsOf(APOLLO).side / APOLLO.hull.beam)).toBeCloseTo(1, 1);
     // A 32-pounder carronade's ball from two hundred yards, fifty degrees from square on.
     const w = engaged({ south: 300 }), v = target(w), sill = Math.min(...ALBATROSS.armament!.filter((g) => g.deck === "upper").map((g) => g.sill));

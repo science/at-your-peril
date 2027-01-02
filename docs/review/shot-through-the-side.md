@@ -1,6 +1,24 @@
 # Shot through the side: what the record gives, and what the game has
 
-2027-01-01. Nothing in the game is changed by this. It is for the user's decision, because a change here moves every fight in the game, the first mission's among them.
+2027-01-01. Nothing in the game is changed by this yet. It is for the user's decision, because a change here moves every fight in the game, the first mission's among them.
+
+## What the user has ruled (2027-01-01)
+
+- **Mend both the skip and the brigs' sides** ("Yes, mend both"). The skip comes first, and each is measured by itself. The user is to see the first mission's figures before either goes into the game.
+- **Men struck by the weight of the ball is left alone.** It is a guess.
+- **French and English sides are alike.** The user: "I think we should assume that hull strength is comparable between french and english vessels."
+
+What follows from the last, class by class:
+
+- **The three brigs** (our *Albatross*, the French brig-corvette and the French gun-brig) all have the contract's side at the guns, which is thinner than at the wales. It is made less by the ship's breadth, just as the game already makes her side at the wales. That gives 8.3 inches at the guns for ours, 7.6 for the brig-corvette and 6.8 for the gun-brig. At the wales they keep 13.2, 12.1 and 10.8. An English brig of their size would be given the same.
+- **The two frigates,** the Apollo and the Thames, are both English classes. Their sides go by their breadth already, within a fiftieth part (16.5 and 15.0 inches). Neither is changed, and both may be too thick until Steel's tables for frigates have been read.
+- **The lugger, the chasse-marée and the cutter keep what they have.** The ruling is between the nations. The contract is for a brig of war, and no English vessel of their kind has been read either.
+
+**A French figure was looked for, and none was found for a brig.** The search was stopped when the ruling came.
+
+- **Vial du Clairbois,** *Traité élémentaire de la construction des bâtimens de mer* (1805; archive.org `bub_gb_dOFIBHM_uygC`), prints a table of the frames and planks of one ship, at each height of her side. She is a frigate of the 12-pounder sort. The scanned text is too broken to give her thickness surely, and the page image was not read. It is the place to begin for the frigates.
+- **The *Encyclopédie méthodique, Marine*** (volume 2, 1786; `bub_gb_yq0oOuVXpyUC`) reprints Geoffroy's table of timbers by a ship's breadth, from Duhamel's book. It is older, and was not read down to a brig's breadth.
+- **Boudriot's monograph on the brig *Cygne* of 1806** would have it, and is not to be read on the web.
 
 The question came out of `docs/design/level-3-the-fight.md`. In the game half or more of the 32-pound carronade balls that strike our brig from within a cable (200 yards) stick in her side, while four in five of a long 8-pounder's go through. And a ball that goes through strikes as many men whatever its weight. The carronade was feared for just the opposite.
 
