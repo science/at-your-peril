@@ -7,8 +7,9 @@
  * - Everywhere else there is no end to be asked for, and he says what ends it, or what stands in the way (present/going-home.ts).
  */
 import { isInSight, leaveTheDayOffered, mayGoHome, nothingInSight, struckLeftNear } from "./convoy.ts";
-import { ofKind } from "./findings.ts";
+import { noticed } from "./findings.ts";
 import { spokenName } from "./known.ts";
+import { askNow, type Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
 
 /** Home is out to sea first: the order is to take her off this coast, and what is left there is asked about by that order (session.ts). */
@@ -36,21 +37,23 @@ function convoyFacts(world: World): Record<string, string> {
   };
 }
 
-/** He asks, if there is a day here that may be ended now; false if there is none, or nobody to ask. */
-export function askToGoHome(world: World): boolean {
-  const o = world.officers, c = world.convoy;
-  if (!o.enabled) return false;
+/** What he would ask, if there is a day here that may be ended now. */
+function question(world: World): Seen | null {
+  const c = world.convoy, due = world.t;
   if (world.board) {
     const ex = world.exercise && !world.exercise.result && world.exercise.progress.started ? world.exercise.title : null;
-    o.inquiry = { ...ofKind("make-for-port"), facts: { day: "yes", ...(ex ? { exercise: ex } : {}) }, proposal: { kind: "make-for-port", day: true }, at: world.t, matter: "go home", offered: true };
-    return true;
+    return noticed("make-for-port", { due, matter: "make-for-port", facts: { day: "yes", ...(ex ? { exercise: ex } : {}) }, proposal: { kind: "make-for-port", day: true } });
   }
-  if (c?.stranger) {
-    if (leaveTheDayOffered(world) === null) return false;
-    o.inquiry = { ...ofKind("leave-the-day"), facts: { at: ours(world).crew.moored ? "anchor" : "sea" }, proposal: { kind: "leave-the-day" }, at: world.t, matter: "leave-the-day", offered: true };
-    return true;
-  }
-  if (!mayGoHome(world)) return false;
-  o.inquiry = { ...ofKind("make-for-port"), facts: convoyFacts(world), proposal: { kind: "make-for-port" }, at: world.t, matter: "go home", offered: true };
+  if (c?.stranger) return leaveTheDayOffered(world) === null ? null
+    : noticed("leave-the-day", { due, matter: "leave-the-day", facts: { at: ours(world).crew.moored ? "anchor" : "sea" }, proposal: { kind: "leave-the-day" } });
+  return mayGoHome(world) ? noticed("make-for-port", { due, matter: "make-for-port", facts: convoyFacts(world), proposal: { kind: "make-for-port" } }) : null;
+}
+
+/** He asks, and it stands till it is answered; false if there is nothing here to ask, or nobody to ask it. Told no, he waits as long before offering it of himself as if he had offered it now. */
+export function askToGoHome(world: World): boolean {
+  const ask = world.officers.enabled ? question(world) : null;
+  if (!ask) return false;
+  askNow(world, ask);
+  world.officers.inquiry!.offered = true;
   return true;
 }

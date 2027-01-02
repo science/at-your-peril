@@ -370,7 +370,7 @@ export function firstCommandReport(w: World): string[] {
     const one = names.length === 1;
     p.push(`${listed(names)}, having struck, made off ${how === "engaged" ? "while I was engaged with the escort" : `before I could take possession of ${one ? "her" : "them"}`}.`);
   }
-  if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);
+  if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${c.ended === "made-port" && !noneInSight(w) ? `I left ${unbeaten.length === 1 ? "her" : "them"} when I made sail` : `${unbeaten.length === 1 ? "was" : "were"} lost to sight${c.ended === "made-port" ? "" : " in the fog"}`}.`);
   if (port) p.push(`I then made sail for the rendezvous${taken.length ? ` with ${taken.length === 1 ? "my prize" : "my prizes"}` : ""}${escaped.length ? `, and ${listed(escaped)} ${escaped.length === 1 ? "was" : "were"} left to make ${escaped.length === 1 ? "her" : "their"} escape` : ""}.`);
   else if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);
   if (!beaten.length && !taken.length) p.push(weFired ? "We exchanged fire with the escort, but I was unable to make any of them strike, or to take possession of any."

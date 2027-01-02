@@ -100,9 +100,10 @@ describe("ending the first command's day once both escorts have struck (T132)", 
     expect(asked).toMatch(/The Furet lies under our lee, sir, struck and not boarded\. The Vigilante has struck, and nobody of ours is in her\..* Shall we make for the rendezvous all the same\?/);
     expect(w.convoy!.ended).toBeNull();
     say(s, "no");
-    say(s, "wait 1");
+    // Told no, he makes no offer of his own a minute after.
+    expect(say(s, "wait 1")).not.toMatch(/make for the rendezvous/);
     expect(w.convoy!.ended).toBeNull();
-    say(s, "that will do for today");
+    expect(say(s, "that will do for today")).toMatch(/Shall we make for the rendezvous all the same\?/);
     expect(say(s, "yes")).toContain("Your letter to Admiral Sir Edmund Carrow");
     expect(w.convoy!.ended).toBe("made-port");
   });

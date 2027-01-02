@@ -22,6 +22,7 @@ function strike(w: World, ...ids: string[]): void {
 /** Everything lost to sight, as the book has it: all of them run far off, but those named. */
 function lose(w: World, ...but: string[]): void {
   const me = ours(w);
+  keepKnown(w, me); // seen first, then lost
   for (const x of w.convoy!.vessels) if (!but.includes(x.id)) Object.assign(w.ships.find((v) => v.id === x.id)!.ship, { x: me.ship.x + 60_000, y: me.ship.y });
   keepKnown(w, me);
 }
@@ -55,10 +56,11 @@ describe("the first command", () => {
   it("everything lost to sight, he may go home, and the day is judged as at the fog (mission-1-newcomer.md, question 4)", () => {
     const { s, w } = first(); strike(w, "vigilante"); lose(w);
     expect(say(s, "status")).toMatch(/There is none of them in sight: you may look for them, or make for port\./);
-    expect(say(s, "let's go home")).toMatch(/There's none of them in sight now, sir\. The Furet has not struck.*Shall we give up the search, and make for the rendezvous\?/);
+    expect(say(s, "let's go home")).toMatch(/There's none of them in sight now, sir\. The Vigilante has struck, and nobody of ours is in her\. The Furet has not struck\. Shall we give up the search, and make for the rendezvous\?/);
     const said = say(s, "yes");
     expect(said).toContain("With none of them in sight, you make sail for the rendezvous off Ushant, and the day is done.");
     expect(said).not.toMatch(/Both escorts having struck/);
+    expect(said).toContain("Furet did not strike, and was lost to sight."); // and in no fog: he went home before it
     expect(w.convoy!.ended).toBe("made-port"); expect(firstCommandVerdict(w)).toBe("some");
     for (const x of w.convoy!.vessels) if (x.role === "merchant") expect(x.state).toBe("escaped");
   });
@@ -66,7 +68,7 @@ describe("the first command", () => {
   it("one of them in sight, he may not; nor before any of them has been seen", () => {
     const { s, w } = first(); lose(w, "furet");
     expect(say(s, "head to port")).toMatch(/have not struck, sir/); expect(w.officers.inquiry?.kind).not.toBe("make-for-port");
-    const r = begin("first-command"); r.clock.world.ships[0]!.known!.list = {};
+    const r = begin("first-command");
     expect(say(r, "head to port")).toMatch(/warships have not struck, sir/);
   });
 
