@@ -130,5 +130,7 @@ describe("reading and dividing a run", () => {
     expect(parts([], seconds, 600)).toEqual([]);
     // Eight hundred files of no length took a quarter of an hour: each is a second's work to begin.
     expect(parts(Array.from({ length: 10 }, (_, i) => `f${i}`), () => 0, 5).map((p) => p.length)).toEqual([5, 5]);
+    // Two long ones side by side take no longer than one, on the two workers that a part has.
+    expect(parts(["x", "y", "z"], () => 200, 300)).toEqual([["x", "y"], ["z"]]);
   });
 });

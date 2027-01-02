@@ -37,8 +37,8 @@ import { affected, readTree } from "./affected.ts";
 import { due, failuresIn, faultsOf, gitDir, isIn, landingsBetween, parts, placeFaults, readEvents, releasable, untested, wholeDir, type Event, type Landing } from "./faults.ts";
 import { keptTimes, UNKNOWN } from "./near.ts";
 
-/** One part of the whole run (s of work): three or four minutes on two workers, which is the longest that anyone waits for it. A start costs 15 s. */
-const PART = 300;
+/** One part of the whole run (s of work): three or four minutes on two workers, which is the longest that anyone waits for it. A start costs 15 s. For a release twice as much: it goes first in any case. */
+const PART = 300, PART_NOW = 600;
 /** Workers for a run that somebody waits for: as many as the suite on staging has (gate_needs in test.sh). */
 const MOST = Math.max(1, Math.floor(availableParallelism() * 0.6)), LEAST = Math.min(4, MOST);
 
@@ -78,7 +78,7 @@ function notKnown(tree: string, commit: string, passed: readonly string[]): stri
 function missing(commit: string): { files: string[]; say: string } {
   const n = readNote(), times = keptTimes(top), files = notKnown(top, commit, n?.commit === commit ? n.passed ?? [] : []), work = files.reduce((s, f) => s + (times.get(f) ?? UNKNOWN), 0);
   const longest = Math.max(0, ...files.map((f) => times.get(f) ?? UNKNOWN));
-  return { files, say: `${files.length} test file${files.length === 1 ? "" : "s"}, about ${Math.ceil((Math.max(work / MOST, longest) + 30 + 8 * Math.ceil(work / PART)) / 60)} min on ${MOST} workers` };
+  return { files, say: `${files.length} test file${files.length === 1 ? "" : "s"}, about ${Math.ceil((Math.max(work / MOST, longest) + 30 + 15 * Math.ceil(work / PART_NOW)) / 60)} min on ${MOST} workers` };
 }
 /** Whether there is anything for the job to do but a whole run: a fault with no landing yet, or one not looked at since main moved. */
 const unsettled = (): boolean => {
@@ -160,7 +160,7 @@ async function everyTest(passed: string[]): Promise<void> {
   const tree = treeAt(".tests-whole", commit), times = keptTimes(tree), files = urgent ? notKnown(tree, commit, passed) : git("-C", tree, "ls-files", "test").split("\n").filter((f) => f.endsWith(".test.ts") && !passed.includes(f));
   const red = new Map<string, string[]>(), seconds = (f: string) => times.get(f) ?? UNKNOWN;
   const say = (part: number, of: number) => writeFileSync(note, JSON.stringify({ ...readNote()!, commit, part, of, passed }));
-  const all = parts(files, seconds, PART);
+  const all = parts(files, seconds, urgent ? PART_NOW : PART);
   say(0, all.length);
   let bad = (await ask(tree, "the whole run", ["--mb", "768", "--cores", "1"], ["typecheck"], log)).status !== 0;
   for (const [i, part] of all.entries()) {
