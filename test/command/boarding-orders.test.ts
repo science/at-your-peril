@@ -59,6 +59,30 @@ describe("the orders of a fight in which she may be laid aboard, before she is",
   });
 });
 
+describe("the plain words of one who has never boarded anything (the lesson in boarding, T315)", () => {
+  const ctx = { marks: [{ id: "hermine", name: "the Hermine", aliases: ["hermine", "brig"] }], quarry: "hermine", foe: "hermine" } as unknown as ParseContext;
+  const say = (s: string) => readLayingOn(s, ctx);
+  it("asked whether it is time, he is answered, and nobody runs the ship aboard of her for it", () => {
+    for (const s of ["can we board her", "can we board her now", "could we board her yet", "may we board her", "shall we board", "shall we board her now", "should we board her", "should i board her", "is it time to board her", "is it time to board", "is she ready to be boarded", "can she be boarded", "when can we board her", "when should we board", "is it safe to board her", "are we ready to board her"])
+      expect(say(s), s).toEqual({ kind: "ask", about: "task" });
+  });
+  it("sends her alongside by any way of saying it", () => {
+    for (const s of ["take her by boarding", "jump aboard her", "storm her", "run into her", "tie up to her", "get next to her and board", "capture her", "get us onto her deck"]) expect(say(s), s).toMatchObject({ kind: "lay-aboard", target: "hermine" });
+  });
+  it("loads with grape, and holds it till she touches", () => { for (const s of ["load with grape and hold it", "load grape and hold it till we touch", "load with grape and hold it for the moment she touches"]) expect(say(s), s).toEqual({ kind: "load", shot: "grape" }); });
+  it("with her fast, sends them over, gets them ready, ties her up and asks who is winning", () => {
+    for (const s of ["send the men over", "send the men across", "send our people over", "send them over", "send them across", "send everyone", "get over there", "attack her deck", "jump aboard her", "send the people across", "capture her", "men over"]) expect(read(s), s).toMatchObject({ what: "away" });
+    for (const s of ["get the men ready", "arm the men", "get the men ready to board", "get the people ready to go across"]) expect(read(s), s).toMatchObject({ what: "stand-by" });
+    for (const s of ["tie her up", "tie her to us", "don't let go of her"]) expect(read(s), s).toMatchObject({ what: "keep-fast" });
+    for (const s of ["who is winning", "are we winning", "are they winning", "how are our men doing"]) expect(read(s), s).toMatchObject({ what: "how" });
+    for (const s of ["can we board her now", "should i send them over", "shall we board", "is it time to send the men over"]) expect(read(s), s).toEqual({ kind: "ask", about: "task" });
+  });
+  it("and is none of these when it is of something else", () => {
+    for (const s of ["can we reach her", "shall we tack", "capture the hoy", "get the men ready to make sail", "get the guns ready", "send the cutter over", "can the guns bear"]) expect(say(s), s).toBeNull();
+    for (const s of ["send the wounded below", "send a boat", "arm the cutter", "how many men have we lost"]) expect(read(s), s).toBeNull();
+  });
+});
+
 describe("the orders to soldiers carried in the ship (B8)", () => {
   const troops = { ...fast, troops: true } as ParseContext, guns = { marks: [], foe: "hermine", troops: true } as unknown as ParseContext;
   const LINES: [string, object][] = [

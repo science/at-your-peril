@@ -24,7 +24,7 @@ const OPEN_AWAY = 4 * NAUTICAL_MILE, OPEN_LONG_S = 4 * 3600;
 const NOBODY_LEFT = 0.75;
 
 /** So many of her people out of action in all: those the guns had not put out already are taken from every station by who stands there, and then from the parties (T297). */
-function lose(v: Vessel, n: number): void {
+export function putOut(v: Vessel, n: number): void {
   const { out } = rulingsOf(v), at = billFor(v.cls).groups.map((g) => ({ id: g.id, men: menAt(v, g.id) })), all = at.reduce((s, g) => s + g.men, 0), more = Math.max(0, n - menOut(v));
   let left = more;
   for (const g of at) for (let k = Math.min(g.men, left, Math.round((Math.min(more, all) * g.men) / Math.max(1, all))); k > 0 && strikeMan(v, out, g.id); k--) left--;
@@ -43,7 +43,7 @@ function knows(t: number, v: Vessel, share: number): void {
 export function toTheGuns(world: World, b: HandToHand): void {
   const v = world.ships.find((x) => x.id === b.enemy)!, me = ours(world), f = b.fight;
   const gone = (side: "ours" | "hers") => f.decks[side].down + f.parties.reduce((n, p) => n + (p.side === side && !p.embarked ? p.taken ?? 0 : 0), 0);
-  lose(me, gone("ours")); lose(v, gone("hers"));
+  putOut(me, gone("ours")); putOut(v, gone("hers"));
   rulingsOf(v).real = true;
   knows(world.t, v, gone("hers") / Math.max(1, f.decks.hers.company));
   if (b.open) { gunsAgain(world, v, b); delete world.sailedOnly; return; }

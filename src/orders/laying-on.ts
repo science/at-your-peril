@@ -216,7 +216,8 @@ function minds(world: World, v: Vessel, her: Vessel, c: Captain, m: BoardMind, t
   else if (m.stands && !m.said.waits) { m.said.waits = true; tell({ what: "waits" }, 2); }
 }
 /** They look at each other so often (s); and as many of hers down as in the ships that were carried, he says there is a chance. */
-const LOOKS_EVERY = 10, RIPE = 0.25;
+const LOOKS_EVERY = 10;
+export const RIPE = 0.25;
 
 /** Whether a ship is being laid aboard the other by whoever commands her. */
 function meansTo(v: Vessel, other: Vessel): boolean {

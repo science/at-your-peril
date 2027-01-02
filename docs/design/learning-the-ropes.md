@@ -97,9 +97,27 @@ stops it says so, and thanks him.
 5. **The working-up board is not on the players' menu:** the same trials are, one by one.
 6. **Nothing is asked before the first lesson,** not even which kind of player he is.
 
+## The tenth lesson: boarding (T315, built 2027-01-01)
+
+The user: "We do need to make sure that boarding is something a captain knows they can do: so roadmap item to have a boarding training mission that uses the new boarding mechanics". In level 3 the clever way is guns first, and then to board when Mr Ashby says that she is ready. `npm start learn-boarding`; `src/learn/boarding.ts`.
+
+**The situation, and why.** A real enemy and no exercise. When she is ready to be boarded is judged by the people she has lost and by their nerve. With nobody hurt no crew breaks and no captain strikes, so a sham fight with our own people would teach a thing that is not so. She is the *Fauvette*, an invented privateer of Saint-Malo, a brig of the class of level 3's corvette with as many men, 130. What is learned of her is true there.
+
+**Only the opening is kind.** Nothing in the fight is altered. When he comes on deck it has gone on for half an hour:
+
+- She has 27 men down, both topmasts and her wheel gone, and lies half a cable off on our starboard beam. She hardly moves, so the master can lay her aboard in five minutes and not in twenty.
+- We have six down. Seven of our nine guns on that side have torn their bolts out with their own firing. This is the reason to board: two guns would take all day. It happened to HMS *Epervier*, a sloop like ours, in 1814 (`docs/references/morale-in-action.md`).
+- Her captain has tried twice to board us and will not again, so that the lesson is his to board and not to be boarded. Her people stand by him well. Mr Ashby counts right.
+
+**What he learns, in order:** to ask whether she can be boarded, and be told not yet; to wait until Mr Ashby says so; to have her laid aboard, grape loaded and the boarders told off; that the ships are then held; to clear her rail, send the men over, keep the ships fast and back them up. What it cost is told once, on the last page.
+
+**Measured** (MEASURED)
+
+**Left out:** repelling boarders, soldiers, muskets in the tops, rallying a beaten party, and going himself. The help has them (`help boarders`).
+
 ## As built (2026-12-30)
 
-**Nine lessons,** in this order: `talk`, `buoy`, `sail`, `tack`, `stop`, `chart`, `strange` (the strange sail), `guns`, `alongside`. The last was added on 2026-12-31, after a stranger's visit: *Board the hoy* is the same thing as a trial, but it is half an hour long and comes to a person who has not been told that the thing exists. In the lesson the people are at quarters already, there is no line to cross, and it takes about a minute and a half at twenty times.
+**Nine lessons,** in this order: `talk`, `buoy`, `sail`, `tack`, `stop`, `chart`, `strange` (the strange sail), `guns`, `alongside` (and since 2027-01-01 a tenth, `boarding`, above). `alongside` was added on 2026-12-31, after a stranger's visit: *Board the hoy* is the same thing as a trial, but it is half an hour long and comes to a person who has not been told that the thing exists. In the lesson the people are at quarters already, there is no line to cross, and it takes about a minute and a half at twenty times.
 
 What came out differently, and what was found:
 

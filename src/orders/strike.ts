@@ -79,6 +79,9 @@ export function toldOf(r: Rulings): { men: number; gunIds: string[] } {
 export function strikesWhy(world: World, v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
   const r = v.rulings;
   if (!r) return null;
+  // It is being fought out on deck: whether she strikes is settled there (deck-fight.ts), and no man hauls her colours down here while they go on with it (T315).
+  const b = world.handToHand;
+  if (b && b.enemy === v.id && b.guns === undefined && !b.ended) return null;
   // Our own boats: striking is the captain's, not a boat officer's (the raid's cutter swamped coming home, BA9h).
   if (v.cls.boat && ours(world).boats.boats[v.id]) return null;
   // A merchant's master decides for himself, by the shot about him (the-merchant-masters.md).

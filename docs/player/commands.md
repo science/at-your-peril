@@ -49,6 +49,7 @@ Type help <topic> for any of these:
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   lead       the leadsman in the chains, his calls, and what water she is in
   boarders   a prototype: a French brig fast alongside, and when to send your people over
+  taking-her when a ship that still fights may be boarded, and the orders for it
   hand-to-hand a prototype: a brig of your own size, to beat with the guns or lay aboard
   picket     a prototype: a French corvette to stop, or to let by, and a frigate that comes for her
   soldiers-aboard a prototype: soldiers carried in your ship, or in hers, and what they are good for
@@ -1439,6 +1440,38 @@ lies on, or from the weather shrouds (Alt+E). Red coats are yours, blue ones are
 More: docs/player/boarders.md
 ```
 
+## help taking-her: Taking a ship by boarding
+
+Also found by: take her by boarding, boarding an enemy, board a ship, when to board. The guide's page: [Taking a ship by boarding](lessons.md).
+
+```text
+TAKING A SHIP BY BOARDING
+
+The lesson "Boarding her" has the whole of it, a step at a time, with the book beside you.
+
+  can we board her now?       Mr Ashby says. He goes by the people she has lost and by how many
+                              you have to send. He says it unasked when he thinks she is ready
+  board her on the quarter    the master lays you against her, near her stern, where few of her
+                              guns bear. Grapnels are thrown as you touch. Or "board her"
+  load with grape             for the moment the sides meet. Say no when he offers to draw the
+                              round shot: that takes six minutes
+  stand by to board           two men from each gun and the topmen, under Mr Lisle
+  clear her quarterdeck with grape     before anybody goes: or her waist, or her forecastle
+  boarders away               over her rail, one man at a time
+  keep her fast               another lashing. If she breaks away, whoever is in her is lost
+  second party after him      the boatswain's people, while the first have a footing
+  how does Mr Lisle do?       what can be seen of it from your own deck
+  recall the boarders         and, if they come back beaten, "rally the boarders"
+  cut her clear               to be rid of her
+
+Wait for his word. Run in on her before her people are beaten down, send yours across before the
+grape has gone home, and it costs about three times as many, and sometimes the ship.
+
+In the first command of the career an enemy who still fights cannot be boarded: beat her until she
+strikes, and then send the cutter.
+More: docs/player/lessons.md
+```
+
 ## help hand-to-hand: Boarding her in the open sea
 
 Also found by: laying aboard, lay her aboard while she fights, board an enemy, open sea fight. The guide's page: [Boarding her in the open sea](boarders.md).
@@ -1938,7 +1971,8 @@ THE LESSONS, AND THE BOOK
 
 Each lesson is a small piece of sea in HMS Pelican, with one new thing in it and something to do
 with it: a buoy to look at, a race to win, letters to be fetched from up the wind. They take a few
-minutes each. Take them in any order, leave one when you like, and begin it again if you please.
+minutes each, and the last of them ten. Take them in any order, leave one when you like, and begin
+it again if you please.
 
 The book lies at the left of the page, "By the book". Shut, it says what is to be done. Open it
 (a click, or Alt+B) and it says what is best done now, and why, with the words for it. Press the
@@ -1955,8 +1989,8 @@ The book lies beside the sea trials too, and says there what the master would do
 sea with you in your career: there you have your officers, who know only what they see.
 
 The lessons are begun by name: npm start learn-talk, and learn-buoy, learn-sail, learn-tack,
-learn-stop, learn-chart, learn-strange, learn-guns and learn-alongside. "npm start -- --players"
-is the whole game as a newcomer meets it.
+learn-stop, learn-chart, learn-strange, learn-guns, learn-alongside and learn-boarding.
+"npm start -- --players" is the whole game as a newcomer meets it.
 
 More: docs/player/lessons.md
 ```

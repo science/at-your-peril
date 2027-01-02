@@ -485,6 +485,7 @@ function reading(s: Session, r: Reading): string[] {
 }
 
 const LEAVE = { words: "Leave the level", line: "quit" };
+const AGAIN = { words: "Begin again", line: "begin again" }, LESSONS_ALL = { words: "All the lessons", line: "another lesson" };
 /** How the level ended, told whoever is to read it, with the way out of it at the foot. */
 /** In the career nobody leaves anything: the story goes on from it. */
 const GOES_ON = { words: "Go on", line: "quit" };
@@ -546,6 +547,11 @@ function onEvent(s: Session, e: GameEvent): void {
   if (e.type === "BoatAfloat") s.pending.push(...doneAfloat(s.clock.world, e).map((l) => `[${shipsTime(e.t).slice(0, 5)}] ${l}`));
   // A ship boarded, however it came out (boarding.ts).
   if (e.type === "DeckFight" && e.data?.what === "ended" && !s.clock.world.picket) {
+    // In a lesson the last page is the lesson's own, if she is taken (`lessonDone`); if not, he may begin again.
+    if (s.learn?.lesson) {
+      if (!["carried", "struck"].includes(String(e.data.how))) { s.pending.push("", ...ending(s, "It is over", boardingReport(s.clock.world), [AGAIN, LESSONS_ALL]), "", "(“Begin again” takes it from the beginning.)"); pause(s.clock); }
+      return;
+    }
     s.pending.push("", ...ending(s, "It is over", boardingReport(s.clock.world)), "", "(The level is over. Quit to leave it.)");
     s.dayEnded = true;
     pause(s.clock);
@@ -925,9 +931,9 @@ export function ruledLines(s: Session, legs: readonly { a: LatLon; b: LatLon }[]
 }
 /** The lesson's last page, with the ways on from it. */
 function lessonDone(s: Session): string[] {
-  const l = s.learn!.lesson!, next = after(l);
-  return ["", ...reading(s, { title: l.title, lines: l.ending.flatMap((x, i) => (i ? ["", x] : [x])), unasked: true,
-    buttons: [next ? { words: `Next: ${next.title}`, line: "next lesson" } : { words: "Take command", line: "take command" }, { words: "Stay and sail on", line: "sail on", shuts: true }, { words: "All the lessons", line: "another lesson" }] })];
+  const l = s.learn!.lesson!, next = after(l), w = s.clock.world;
+  return ["", ...reading(s, { title: l.title, lines: (l.closing?.(w) ?? l.ending).flatMap((x, i) => (i ? ["", x] : [x])), unasked: true,
+    buttons: [...(l.again?.(w) ? [AGAIN] : []), next ? { words: `Next: ${next.title}`, line: "next lesson" } : { words: "Take command", line: "take command" }, { words: "Stay and sail on", line: "sail on", shuts: true }, LESSONS_ALL] })];
 }
 /** A line that is said of the lesson, and not to the ship; null if it is none. */
 function ofTheLesson(s: Session, line: string): string[] | null {

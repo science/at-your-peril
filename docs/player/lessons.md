@@ -3,7 +3,7 @@
 # The lessons, and the book
 
 A lesson is a small piece of sea in HMS *Pelican*, the ship of the first command, with one new thing in
-it. None takes longer than a few minutes. You may take them in any order, leave one half way, or
+it. None takes longer than a few minutes; the last may take ten. You may take them in any order, leave one half way, or
 begin one again.
 
 `npm start -- --players` opens the game as it is on the public site, with the lessons first on its
@@ -18,6 +18,7 @@ menu. In the ordinary game each is begun by its name: `npm start learn-talk`.
 7. **What ship is that?** (`learn-strange`): a sail in the haze, what the officers make of her, and her colours.
 8. **The great guns** (`learn-guns`): quarters, a side run out, a cask to fire at, and the ship turned until the guns point at it.
 9. **Alongside** (`learn-alongside`): a vessel that will not stop, chased, come up with, held by grapnels, and boarded.
+10. **Boarding her** (`learn-boarding`): a French privateer beaten half down. When Mr Ashby thinks that she can be boarded, laying her aboard, holding her, clearing her rail with grape, and sending your people across.
 
 ## The book
 

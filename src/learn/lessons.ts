@@ -29,6 +29,7 @@ import { perceive } from "../present/view.ts";
 import { presetArea, setSailArea } from "../ship/ship.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { away, bearing, CABLE, far, goingAbout, helmOrder, hoveTo, inHand, making, mark, MILE, me, offBow, offWind, ordered, pointedAt, ranOn, sailWork, speedKn, spilled, tack, waitFor } from "./look.ts";
+import { BOARDING } from "./boarding.ts";
 import { at, seaOf } from "./sea.ts";
 import { lessonLevel } from "./names.ts";
 import type { Eye, Lesson, Page } from "./types.ts";
@@ -593,12 +594,11 @@ const ALONGSIDE: Lesson = {
   rest: 6,
   ending: [
     "The boatswain's party goes over the rail with cutlasses and a barrow. The hoy's master looks up from his egg at eleven armed men, and asks them to speak louder. In a quarter of an hour the cheese is across, and so is a note to the dockyard, which the first lieutenant has been wanting to write for some years.",
-    "To chase, to come up from behind, to take the way off, to hold her, and only then to board: it is the same with an enemy, who will be firing at you.",
-    "You have the whole of it now: where she is to go, how fast, and what she does when she is there. What remains is that other people have captains too.",
+    "To chase, to come up from behind, to take the way off, to hold her, and only then to board: it is the same with an enemy, who will be firing at you, and who comes next.",
   ],
 };
 
 /** In the order in which each thing is wanted. */
-export const LESSONS: readonly Lesson[] = [TALK, BUOY, SAIL, UP, STOP, CHART, STRANGE, GUNS, ALONGSIDE];
+export const LESSONS: readonly Lesson[] = [TALK, BUOY, SAIL, UP, STOP, CHART, STRANGE, GUNS, ALONGSIDE, BOARDING];
 export const lessonOf = (level: string | null): Lesson | null => LESSONS.find((l) => lessonLevel(l.id) === level) ?? null;
 export type { Eye };

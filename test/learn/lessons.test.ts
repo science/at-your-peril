@@ -5,6 +5,8 @@ import { toLatLon } from "../../src/core/geo.ts";
 import { rangeTo } from "../../src/core/relative.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { knownOf } from "../../src/orders/known.ts";
+import { bandState, wholeCost } from "../../src/orders/boarding.ts";
+import { putOut } from "../../src/orders/boarding-guns.ts";
 import { ours } from "../../src/orders/world.ts";
 import { perceive } from "../../src/present/view.ts";
 import { pageOf } from "../../src/cli/learning.ts";
@@ -29,10 +31,10 @@ describe("by the book alone", () => {
       expect(r.over, r.lines.join(" | ")).toBe(true);
       expect(r.amiss, "nothing went amiss").toEqual([]);
       expect(r.wallS, "minutes of his").toBeLessThan(8 * 60);
-      expect(perceive(s.clock.world).damage, "nothing carried away").toEqual([]);
+      if (l.id !== "boarding") expect(perceive(s.clock.world).damage, "nothing carried away").toEqual([]); // that one is a fight
     });
     for (const pace of [3, 30]) it(`${l.id}, by one who ${pace < 10 ? "does not stop to read" : "reads slowly"}`, () => {
-      const r = byTheBook(lesson(l.id, 4), { pace });
+      const r = byTheBook(lesson(l.id, 4), { pace, turns: pace < 10 ? 150 : 60 });
       expect(r.over, r.lines.join(" | ")).toBe(true);
       expect(r.unread).toEqual([]);
     });
@@ -200,5 +202,80 @@ describe("alongside: the hoy with the ship's cheese in her", () => {
     expect(execute(s, "grapple her").join()).toMatch(/not alongside/i);
     byTheBook(s, { turns: 90 });
     expect(s.clock.world.toBoard).toBeUndefined();
+  });
+});
+
+describe("boarding her: a privateer half beaten, in the mechanics of every open fight (T315)", () => {
+  const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const page = (s: Session) => pageOf(s.learn!, s.clock);
+  const fight = (s: Session) => s.clock.world.handToHand!;
+  const hurt = (s: Session) => { const c = wholeCost(s.clock.world, fight(s)); return c.killed + c.wounded; };
+  /** One who will not wait: run aboard of her at once, and the boarders over as soon as they are up, whatever Mr Ashby says. */
+  const rush = (seed: number): Session => {
+    const s = lesson("boarding", seed), w = s.clock.world;
+    execute(s, "board her"); execute(s, "stand by to board");
+    for (let i = 0; i < 700 && !fight(s).ended && !s.learn!.over; i++) {
+      if (s.clock.paused) { if (w.officers.inquiry) execute(s, "no"); execute(s, "x5"); }
+      const b = fight(s);
+      if (b.guns === undefined && ["stations", "ready"].includes(bandState(b, "first")) && !b.fight.apart) execute(s, "boarders away");
+      else if (b.guns !== undefined && !b.ended && ours(w).crew.task?.kind !== "alongside") { execute(s, "board her"); execute(s, "stand by to board"); }
+      tick(s, 1);
+    }
+    return s;
+  };
+  it("by the book she is taken at every one of ten seeds, by people who cross at most of them; and to run in too soon costs more than twice as many, and may cost the ship", () => {
+    const book = SEEDS.map((seed) => { const s = lesson("boarding", seed), r = byTheBook(s, { turns: 90 }); return { over: r.over, lines: r.lines, hurt: hurt(s) }; }), early = SEEDS.map(rush);
+    expect(book.map((x) => x.over)).toEqual(SEEDS.map(() => true));
+    expect(book.filter((x) => x.lines.includes("boarders away")).length).toBeGreaterThanOrEqual(6);
+    const mean = (xs: number[]) => xs.reduce((n, x) => n + x, 0) / xs.length, soon = early.map(hurt);
+    expect(mean(soon), `${soon.join()} against ${book.map((x) => x.hurt).join()}`).toBeGreaterThan(2 * mean(book.map((x) => x.hurt)));
+  });
+  it("the last page says whether he waited until she was ready, by how many of her people were down when he had her fast", () => {
+    const s = SEEDS.map((seed) => { const x = lesson("boarding", seed); byTheBook(x, { turns: 90 }); return x; }).find((x) => fight(x).open!.times > 0)!, w = s.clock.world, page = () => s.learn!.lesson!.closing!(w).join(" ");
+    expect(page()).toMatch(/You waited until she was ready/);
+    fight(s).fight.decks.hers.before = 27;
+    expect(page()).toMatch(/You went in before she was ready/);
+  });
+  it("he asks, and is told not yet; Mr Ashby says when; then the grape, the boarders, and over", () => {
+    const s = lesson("boarding", 1), said = execute(s, "can we board her now?").join();
+    expect(said).toMatch(/Ashby.*guns first/);
+    expect([...s.learn!.met]).toEqual(["ask"]);
+    const r = byTheBook(s, { turns: 90 });
+    expect(r.said.join()).toMatch(/I think we could board her now/);
+    const own = [...new Set(r.lines)].filter((l) => !/^(?:x\d+|resume|yes|no|hold on)$/.test(l));
+    expect(own.indexOf("board her on the quarter")).toBeGreaterThanOrEqual(0);
+    expect(own.indexOf("load with grape")).toBeGreaterThan(own.indexOf("board her on the quarter"));
+    expect(own.indexOf("boarders away")).toBeGreaterThan(own.indexOf("stand by to board"));
+  });
+  it("what it cost is told once, as it ends, with the reason to wait, and no level is over", () => {
+    const s = lesson("boarding", 1), all = byTheBook(s, { turns: 90 }).said.join("\n");
+    expect(all.match(/it has cost you/g)).toHaveLength(1);
+    expect(all).toMatch(/You waited until she was ready/);
+    expect(all).not.toMatch(/The level is over|Quit to leave/);
+    expect(s.readings.at(-1)!.buttons!.map((b) => b.line)).toEqual(["take command", "sail on", "another lesson"]);
+  });
+  it("she strikes to the guns before he has touched her: he is told that it was not needed, and may do it again", () => {
+    const s = lesson("boarding", 1), her = s.clock.world.ships.find((v) => v.id === "fauvette")!;
+    her.rulings!.told = [{ t: 0, items: [{ what: "men", by: "first-lieutenant", after: 0, men: 90 }] }];
+    execute(s, "x5"); until(s, () => s.learn!.over);
+    expect(s.readings.at(-1)!.lines.join(" ")).toMatch(/no need to board her/);
+    expect(s.readings.at(-1)!.buttons![0]).toEqual({ words: "Begin again", line: "begin again" });
+  });
+  it("the ship lost, he may begin again", () => {
+    const s = lesson("boarding", 1), me = ours(s.clock.world);
+    putOut(me, 100);
+    execute(s, "x5");
+    for (let i = 0; i < 60 && !fight(s).ended; i++) { if (s.clock.paused) execute(s, "resume"); tick(s, 1); }
+    expect(fight(s).ended!.how).toBe("lost");
+    expect(page(s)).toMatchObject({ line: "begin again", amiss: expect.stringMatching(/lost/) });
+    expect(s.readings.at(-1)!.buttons!.map((b) => b.line)).toEqual(["begin again", "another lesson"]);
+  });
+  it("the clock runs slowly enough for it to be seen", () => {
+    const s = lesson("boarding", 1);
+    execute(s, "x20"); tick(s, 0.5);
+    expect(s.clock.rate).toBeLessThanOrEqual(5);
+    byTheBook(s, { turns: 90, done: () => fight(s).guns === undefined });
+    execute(s, "x20"); tick(s, 0.5);
+    expect(s.clock.rate).toBeLessThanOrEqual(2);
   });
 });

@@ -41,8 +41,16 @@ function readTroops(s: string): DeckFightIntent | null {
   return at || /\brepel\b/.test(s) ? k("post", at) : null;
 }
 
+/** Whether it is time, or may be done: a question to the first lieutenant, and the ship is not run aboard of her for it (T315). */
+const WHETHER = /^(?:can|could|may|might|shall|should|ought|do|does|is|are|when|dare)\b.*\b(?:board(?:ed|ing)?|send (?:them|the (?:men|people|boarders)|our (?:men|people)) (?:over|across))\b/;
+const ASKED: Intent = { kind: "ask", about: "task" };
+/** The people of the ship by a landsman's words, sent across or got ready for it. */
+const HANDS = "(?:(?:the |our |all (?:the |our )?|your )*(?:men|people|hands|crew|lads|sailors)|them|them all|everyone|everybody|all of them)";
+const SENT_OVER = new RegExp(`^(?:(?:send|get|put|throw) )?${HANDS} (?:over|across|aboard(?: of)?(?: her)?|on ?to her(?: deck)?)(?: there| to her| now)?$|^send (?:everyone|everybody|them all)$|^(?:get|go|jump|leap|climb|swarm) (?:over there|across|aboard(?: her)?|on ?to her(?: deck)?)$|^(?:capture|seize) her$`);
+const MADE_READY = new RegExp(`^(?:get|make|have) ${HANDS} ready(?: to (?:board(?: her)?|go (?:over|across)))?$|^arm ${HANDS}$`);
+
 /** Null unless it is one of them. */
-export function readDeckFight(text: string, ctx: ParseContext): DeckFightIntent | null {
+export function readDeckFight(text: string, ctx: ParseContext): DeckFightIntent | Extract<Intent, { kind: "ask" }> | null {
   // With nobody to fight the soldiers aboard are asked after, and not ordered.
   if (ctx.troopsAboard && /^(?:how|where|what|report)\b/.test(text) && readTroops(text)) return { kind: "deck-fight", what: "how", who: "soldiers" };
   if (!ctx.fast) return null;
@@ -51,6 +59,11 @@ export function readDeckFight(text: string, ctx: ParseContext): DeckFightIntent 
   const k = (what: DeckFightIntent["what"], more: Partial<DeckFightIntent> = {}): DeckFightIntent => ({ kind: "deck-fight", what, ...more });
 
   if (ctx.troops) { const theirs = readTroops(s); if (theirs) return theirs; }
+  if (WHETHER.test(s)) return ASKED as Extract<Intent, { kind: "ask" }>;
+  if (/^(?:who(?:'s| is)|are (?:we|they)) winning$/.test(s)) return k("how");
+  if (SENT_OVER.test(s)) return k("away");
+  if (MADE_READY.test(s)) return k("stand-by");
+  if (/^(?:tie|rope|fasten|bind) (?:her|us|them)(?: (?:up|on|to (?:us|her)|together))*$|\b(?:do not|don'?t|never) let go\b/.test(s)) return k("keep-fast");
   // What is none of these, though it has their words in it.
   if (/\b(?:cheer|under way|how fast|surgeon|cutter|launch)\b/.test(s) || (/^load\b/.test(s) && !/\bgrape\b/.test(s))) return null;
   if (/\b(?:i|i'll|i shall|i'm|me|myself|captain)\b.*\b(?:lead|go|going|board|cross|join|over)\b|\bfollow me\b/.test(s) && !/\b(?:let|tell) me\b/.test(s)) return k("lead");
@@ -117,6 +130,7 @@ const AT: [RegExp, NonNullable<Extract<Intent, { kind: "lay-aboard" }>["at"]>][]
   [/\b(?:bows?|forward|fore ?castle|fo'?c'?s'?le|head|fore part)\b/, "bow"],
 ];
 /** To run our side against hers: any way of saying it that is not a boat's business, or a sail's. */
+const PLAINLY = /^(?:take her by boarding|(?:jump|leap|climb|swarm) aboard(?: (?:of )?her)?|(?:storm|capture|seize) her|run in ?to her|tie (?:us |her )?up to (?:her|us)|(?:get|put|bring) (?:us|the men|our men) on ?to her (?:deck|ship))$/;
 const LAY = /\bboard\b(?! (?:the )?(?:fore|main) ?tack)|\b(?:lay|run|put|bring|get|take|go|come|range|sheer)\b.*\b(?:aboard|alongside)\b|\bram\b/;
 /**
  * The orders of an open-sea fight in which she may be laid aboard, while she is not fast yet (laying-on.ts): where the master is to lay us against her, and
@@ -125,8 +139,10 @@ const LAY = /\bboard\b(?! (?:the )?(?:fore|main) ?tack)|\b(?:lay|run|put|bring|g
 export function readLayingOn(text: string, ctx: ParseContext): Intent | null {
   if (!ctx.foe || ctx.fast) return null;
   const fight = readDeckFight(text, { ...ctx, fast: true });
+  if (fight?.kind === "ask") return fight;
+  if (/^load (?:(?:the |our )?guns )?(?:with )?grape(?: ?shot)?,? and hold (?:it|them|your fire|fire)\b/.test(text)) return { kind: "load", shot: "grape" };
   if (fight && (fight.who === "soldiers" || fight.what === "lead" || fight.what === "post" || fight.what === "stand-by")) return fight;
-  if (!LAY.test(text) || /\b(?:boat|cutter|jolly|launch|prize crew|tacks?|do not|don'?t|how|what|when|should|can|could|is|are)\b/.test(text)) return null;
+  if (!(LAY.test(text) || PLAINLY.test(text)) || /\b(?:boat|cutter|jolly|launch|prize crew|tacks?|do not|don'?t|how|what|when|should|can|could|is|are)\b/.test(text)) return null;
   // Another vessel named is another order.
   if (ctx.marks.some((m) => m.id !== ctx.foe && [m.name.replace(/^the /i, ""), ...m.aliases].some((n) => new RegExp(`\\b${n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text)))) return null;
   const to = /\b(larboard|port|starboard) side to\b/.exec(text)?.[1], hers = to ? undefined : /\b(lee|leeward|weather|windward|larboard|port|starboard)\b/.exec(text)?.[1];

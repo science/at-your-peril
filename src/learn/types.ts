@@ -82,6 +82,10 @@ export interface Lesson {
   slow?: (e: Eye) => number | undefined;
   /** What he can do now that he could not before: said as it ends. */
   ending: string[];
+  /** The whole of its last page, where that hangs on how it went: what it cost, and then `ending`. */
+  closing?: (w: World) => string[];
+  /** It ended before he had done the thing that it is for: he is offered it again. */
+  again?: (w: World) => boolean;
 }
 
 /** The book as the page draws it. */
